@@ -26,7 +26,7 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
-### New in 9.0.0 – one grid, one editor, steadier pages
+### New in 9.0.0 – one grid, one editor, more SteamVR
 - 🧱 **4-column grid everywhere:** every card area now uses the same grid with four equal columns (two on narrow windows, one on phones). Each card has one of four sizes – **S** (1 column), **M** (2, default), **L** (3) or **XL** (full width) – and free space on the right is always filled. Cards always grow with their content, so nothing overlaps or spills over a card border any more; the grid re-checks itself after expanding/collapsing sections, loading images and fonts.
 - 🪟 **Windows between the sidebars:** profile, world, group and all other pop-up windows now sit between the menu on the left and the friends list on the right – both sidebars stay visible and usable.
 - 👤 **Profile window rebuilt:** the left column (profile card, Message / Call / Community profile, and the five stat tiles stacked) stays put, only the right side with the tabs scrolls. “When is X online?” sits on the left of the Info tab with “My note” next to it; the duplicate “Together” section is gone (see the “Mutual friends” tab).
@@ -35,6 +35,14 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 - 🥽 **SteamVR tools (Tools → SteamVR):** all devices (headset, controllers, trackers, base stations) with battery, charging and connection state, battery warnings (at your threshold and again at 10 %), make a controller or tracker vibrate to find it, switch SteamVR render resolution (50–200 % or automatic) and see your play area size. Runs as a small helper whenever SteamVR is on – no overlay needed (Settings → VR).
 - ⏱ **Stopwatch & timer** with an optional live countdown in the VRChat chatbox, and 🔤 **font generator** (bold, script, fraktur, circles, wide, small caps …) to copy or send straight to the chatbox.
 - 🧭 **No more jumping while scrolling:** pages and lists that redraw in the background no longer throw you back to the top.
+- 🧩 **Choose your own tile sizes:** the new “🧩 Layout” button in the header lets you set every card to S, M, L or XL; your choice is remembered per page (“Reset” restores the defaults).
+- 📐 **Play area profiles (Tools → Spielbereich & Auflösung je Welt):** save your SteamVR play area under a name and switch between them. Before applying, the current area is backed up – one click on “Undo” brings it back. Profiles only fit the same base-station/tracking setup.
+- 🖥 **Render resolution per world:** rules “world → resolution” that apply automatically when you join a world; elsewhere the resolution stays unchanged (or automatic / a fixed default).
+- 📍 **Tracker overview & calibration help:** all trackers with battery, connection and SteamVR role, your own labels (hip, feet, chest …), “Find” shows a blinking ring above the tracker in VR, and a step-by-step calibration checklist with a live “all trackers tracked” indicator.
+- 🔋 **Batteries in the HUD and on the watch:** controller and tracker batteries as a compact line in the VR HUD (Settings → VR) and as a new “Batteries” page on the Nexus Watch, which vibrates once when a device drops below your warning level.
+- ⏳ **Instance queue:** when an instance is full, “Queue” in the instance window checks every 45 s (30–300 s) and sends you a self-invite as soon as a slot is free – one queue at a time, longer waits on errors, stops after 60 minutes at the latest.
+- 🎭 **Avatar per world:** rules “world → avatar”, optionally switching back when you leave. Panic always wins, and 18+ avatars are never switched to automatically without the unlock.
+- 🔔 **World watch list:** bookmark worlds (🔔 in the world window or the Collection); they are checked for updates every 6 hours and marked “updated”.
 - 🔞 *** (details in the app)
 
 ### New in 8.5.4
