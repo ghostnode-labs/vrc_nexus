@@ -233,7 +233,10 @@ class Nsfw {
     }
     async selectAvatar(id) { await this.app.tools.call('PUT', '/avatars/' + encodeURIComponent(id) + '/select'); }
     /** Panik: sicherer Avatar, Chatbox aus, Privat-Modus, Spielzeug stopp */
+    /** 9.0: Panik gerade aktiv (Privat-Modus oder Panik in den letzten 30 Minuten, bis zur Entwarnung)? Automatische Avatar-Wechsel warten dann. */
+    panicActive() { return !!this.private || (!!this.panicAt && Date.now() - this.panicAt < 30 * 60000); }
     async panic(opts = {}) {
+        this.panicAt = Date.now();
         const c = this.cfg(), done = [];
         if (!opts.remote && this.app.lansync) Promise.resolve().then(() => this.app.lansync.panicOut()).catch(() => {});   // 8.2: andere gekoppelte PCs stoppen mit
         if (opts.remote) done.push('ausgelöst von einem gekoppelten PC');
@@ -273,6 +276,7 @@ class Nsfw {
     /** 4.3: Entwarnung – Privat-Modus aus, Chatbox-Rotation wieder frei, Wallpaper zurück */
     async allClear() {
         const c = this.cfg(), done = [];
+        this.panicAt = 0;
         if (this.private) { this.private = false; done.push('Privat-Modus aus'); }
         if (this.app.game.suppressRotator) { this.app.game.suppressRotator = false; done.push('Chatbox-Rotation frei'); }
         if (c.panic_we && c.panic_we !== 'off') { try { const m = await this.we().restore(c); if (m) done.push(m); } catch (e) { done.push('⚠ Wallpaper: ' + e.message); } }

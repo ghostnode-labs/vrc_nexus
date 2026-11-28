@@ -20,20 +20,21 @@ class Collections {
         for (const x of this.all().filter(y => !kind || y.kind === kind)) for (const t of x.tags) tags[t] = (tags[t] || 0) + 1;
         return { items: l.sort((a, b) => b.added - a.added), tags: Object.entries(tags).sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ tag: t, n })), total: this.all().length };
     }
-    async add(id, tags, note) {
+    async add(id, tags, note, pre) {
         id = str(id).trim();
         const m = /(wrld|avtr)_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.exec(id);
         if (!m) throw new UserError('Bitte eine Welt- oder Avatar-ID bzw. einen Link einfügen.');
         id = m[0];
         const kind = m[1] === 'wrld' ? 'world' : 'avatar';
-        const acc = this.app.vrc.account();
+        const acc = pre ? true : this.app.vrc.account();
         if (!acc) throw new VrcAuthError('Kein VRChat-Konto verbunden.');
-        const d = await this.app.vrc.call(acc, 'GET', '/' + (kind === 'world' ? 'worlds' : 'avatars') + '/' + id);
+        const d = pre || await this.app.vrc.call(acc, 'GET', '/' + (kind === 'world' ? 'worlds' : 'avatars') + '/' + id);
         const perf = (d.unityPackages || []).filter(p => p.performanceRating).map(p => ({ platform: str(p.platform), rating: str(p.performanceRating) }));
         const l = this.all().filter(x => x.id !== id);
         const old = this.all().find(x => x.id === id);
         l.push({ id, kind, name: str(d.name), author: str(d.authorName), thumb: str(d.thumbnailImageUrl), status: str(d.releaseStatus),
             tags: [...new Set((old ? old.tags : []).concat(str(tags).split(',').map(TAG).filter(Boolean)))].slice(0, 20), note: cut(str(note || (old && old.note) || ''), 300),
+            ...(old && old.watch ? { watch: true, wnew: !!old.wnew, wupd: old.wupd, wver: old.wver, wchk: old.wchk, adult: old.adult } : {}),
             perf, quest_poor: perf.some(p => /android|quest/i.test(p.platform) && /verypoor|very poor/i.test(p.rating)), added: old ? old.added : now() });
         this.write(l);
         return l.find(x => x.id === id);

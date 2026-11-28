@@ -1,0 +1,29 @@
+– Avatar wählen –	– Choose avatar –	– Choisir un avatar –	– アバターを選択 –
+Avatar je Welt	Avatar per world	Avatar par monde	ワールド別アバター
+Beim Betreten einer Welt wird automatisch der passende Avatar gewählt (höchstens alle 20 Sekunden). Bei Panik, im Privat-Modus oder bei gesperrtem 18+ wird nie gewechselt.	When you enter a world, the matching avatar is picked automatically (at most every 20 seconds). Never switches during panic, in private mode or while 18+ is locked.	En entrant dans un monde, l'avatar correspondant est choisi automatiquement (au plus toutes les 20 secondes). Aucun changement en cas de panique, en mode privé ou quand le 18+ est verrouillé.	ワールドに入ると対応するアバターが自動で選ばれます（最短20秒間隔）。パニック時、プライベートモード中、18+がロック中は切り替えません。
+Avatar je Welt automatisch wechseln	Switch avatar per world automatically	Changer d'avatar automatiquement par monde	ワールドごとにアバターを自動で切り替える
+beim Verlassen zurück	back when leaving	retour en partant	退出時に戻す
+Noch keine Regeln.	No rules yet.	Pas encore de règles.	ルールはまだありません。
+Regel speichern	Save rule	Enregistrer la règle	ルールを保存
+Aktuelle Welt und aktuellen Avatar als Regel	Current world and current avatar as a rule	Monde et avatar actuels comme règle	現在のワールドとアバターをルールにする
+Aktuelle Welt + Avatar	Current world + avatar	Monde + avatar actuels	現在のワールド＋アバター
+Aktuelle Welt	Current world	Monde actuel	現在のワールド
+Merkliste	Watch list	Liste de suivi	ウォッチリスト
+Gemerkte Welten werden alle 6 Stunden auf Updates geprüft. Neu aktualisierte Welten tragen ein Kennzeichen, bis du sie als gesehen markierst.	Saved worlds are checked for updates every 6 hours. Newly updated worlds carry a badge until you mark them as seen.	Les mondes suivis sont vérifiés toutes les 6 heures. Les mondes mis à jour portent un badge jusqu'à ce que tu les marques comme vus.	保存したワールドは6時間ごとに更新を確認します。更新されたワールドは「確認済み」にするまでバッジが付きます。
+geprüft	checked	vérifié	確認日時
+Von der Merkliste entfernen	Remove from watch list	Retirer de la liste de suivi	ウォッチリストから削除
+Noch keine Welt gemerkt. Im Welt-Fenster gibt es den Knopf „🔔 Merken“.	No world saved yet. The world window has a “🔔 Watch” button.	Aucun monde suivi. La fenêtre du monde a un bouton « 🔔 Suivre ».	ワールドはまだありません。ワールド画面の「🔔 ウォッチ」ボタンで追加できます。
+Bitte Welt und Avatar angeben.	Please enter a world and an avatar.	Indique un monde et un avatar.	ワールドとアバターを指定してください。
+Panik/Privat-Modus aktiv	Panic/private mode active	Panique/mode privé actif	パニック／プライベートモード中
+Regel gespeichert.	Rule saved.	Règle enregistrée.	ルールを保存しました。
+Regel entfernt.	Rule removed.	Règle supprimée.	ルールを削除しました。
+Auf der Merkliste.	On the watch list.	Sur la liste de suivi.	ウォッチリストに追加しました。
+Von der Merkliste entfernt.	Removed from the watch list.	Retiré de la liste de suivi.	ウォッチリストから削除しました。
+Keine Änderungen.	No changes.	Aucun changement.	変更はありません。
+blockiert	blocked	bloqué	ブロック中
+gewechselt	switched	changé	切り替え済み
+schon getragen	already worn	déjà porté	着用済み
+zu schnell	too fast	trop rapide	間隔が短すぎます
+18+ gesperrt	18+ locked	18+ verrouillé	18+ ロック中
+Prüfung fehlgeschlagen	Check failed	Vérification échouée	確認に失敗
+keine Regel	no rule	aucune règle	ルールなし
