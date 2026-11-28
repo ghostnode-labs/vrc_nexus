@@ -30,6 +30,9 @@ Von der Besitzerin gemeldet (29.11.2026, mit Screenshots):
 - [ ] **Freunde-Orte** – Welten/Instanzen generell untereinander (1 Spalte, volle Breite); der Bereich „Privat“ als große Box (L–XL, 3–4 Spalten).
 
 
+Webseite (gleiche Runde, eigenes Repo ghostenode):
+- [ ] **Admin → Mein Konto** – große leere Fläche oben links (Raster füllt nicht auf; Karten „Discord/E-Mail“ und „Zwei-Faktor“ rutschen weit nach unten), rechts laufen Karten über den Rand (Protokoll, Meine Geräte abgeschnitten), Navigation oben rechts ragt über den Rand (Suche/Theme/Sprache teils abgeschnitten). Ganzen Admin-Bereich mit echten Datenmengen (langes Protokoll) prüfen.
+
 Aus den 9.0-Prüfungen bekannt (Vorschlag zum Mitnehmen):
 - [ ] **Layout** – 7 Seiten haben eine einzelne breite Karte, die bei kleiner Kachelgröße in sich seitlich scrollt statt umzubrechen (Aktivität, Spiel & OSC → Kamera/Live/Sprache, Einstellungen → Integrationen, Statistik, Werkzeuge → Stream Deck).
 - [ ] **Layout** – Kachelgrößen der Community-Seiten hängen davon ab, ob das Menü links oder oben ist (Seiten-Schlüssel vereinheitlichen).
