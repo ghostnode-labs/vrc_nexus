@@ -12,3 +12,24 @@
 - UI texts German; new strings in `apps/vrc-nexus/renderer/i18n/*.tsv` (de, en, fr, ja; no duplicates), then `node scripts/i18n-build.js`.
 - README/changelog in English with "### New in X". **NSFW details only in `backend/CHANGELOG-NSFW.md`**; README and public notes write "🔞 ***".
 - Commit messages neutral. No PRs unless asked. Never publish the owner's e-mail address.
+
+## What the parts do
+- **`apps/vrc-nexus`** – the Windows desktop app (Electron, AGPL-3.0-only). Companion for VRChat: friends & locations, history/statistics, game log + OSC/OSCQuery, chatbox modules, voice (STT/TTS/subtitles), avatar debugger & presets, worlds/avatars/groups (moderation, instances, instance queue, avatar per world, world watch list), stream bot + OBS, Stream Deck plugin, plugins (.nxp), local Client-API (WebSocket), SteamVR helper (`overlay/Program.cs`: HUD overlay, devices/batteries, play-area profiles, render resolution, trackers), encrypted E2E chat/calls, Nexus account/community via the website, 🔞 area (only Verified 18+ + unlock; details only in `backend/CHANGELOG-NSFW.md`). Data stays local in the user's `userData` (SQLite).
+- **`apps/vrc-nexus-android`** – Android app built from the same renderer/backend (`node build.mjs`), standalone, no PC functions.
+- **`apps/vrc-nexus-watch`** – Wear OS app (plain Java, heart rate, panic, menus, toy remote, batteries) + watch face; talks to the desktop app on the LAN (`backend/watch.js`).
+- **`apps/nexus-live`** – real-time WebSocket service on the GhostNode root server (remote control, live events), checks rights with the website.
+- **`apps/hyperate-relay`** – keeps the HypeRate API key on the server; apps get heart rate via SSE.
+- **`apps/nexus-pet`** – separate Android virtual-pet app (Geistling).
+- **`apps/twitch-extension`** – Twitch panel extension fed by the desktop app via the website (EBS).
+- **`apps/unity-tools`** – Unity editor helpers for avatar/world creators (VIP board, toy bridge …).
+- **`apps/woltlab-plugin`** – WoltLab Suite package with VRChat BBCodes.
+- **CI** (`.github/workflows`): `vrc-nexus-app.yml` (Windows release), `vrc-nexus-android.yml` (Android, watch, watch face, pet, Twitch zip), Discord news, Patreon supporters.
+
+## Backup policy
+- **Git is the backup for code.** Commit locally after every finished step (small, neutral commits). The cloud container is temporary – work that exists only there is lost when the session ends.
+- **Release work that must not be built yet** (the owner said "wait until everything is done"): never push it to the working branch (every push there builds a release). Back it up to a branch **`backup/<topic>`** instead – both release workflows ignore `backup/**`. Delete the backup branch after the release is out.
+- **Before risky operations** (merge of many branches, rebase, `reset --hard`, mass search-and-replace, schema/migration changes) create a local safety point: `git branch backup/<date>-<topic>` (or a tag). Never force-push the working branch or `main`, never rewrite pushed history.
+- **Helper agents** work in git worktrees under `.claude/worktrees/` (excluded via `.git/info/exclude`, never committed); the lead reviews, merges and runs `npm test` before anything is pushed. Remove worktrees after merging.
+- **User data is never in Git** (no real accounts, tokens, databases or logs; tests use mocks only).
+- **User data backups in the app:** encrypted cloud backup of the app database (`backend/cloudbackup.js`: gzip + AES-256-GCM with the user's backup password, uploaded to their own dashboard, last N kept; restore is applied on next start and the old DB file stays as a spare – `backend/db.js`), plus settings export/import (`backend/clienttools.js`, never imports server addresses/webhooks). Don't weaken these: no plaintext uploads, no silent overwrite without a spare copy.
+- **DB changes** must be backward-compatible and migrate on start; never delete user data in a migration without keeping a copy.

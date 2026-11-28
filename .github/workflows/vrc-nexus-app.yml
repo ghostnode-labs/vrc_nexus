@@ -2,6 +2,8 @@ name: VRC Nexus App (Windows, Linux, macOS)
 
 on:
   push:
+    branches-ignore:
+      - 'backup/**'   # Sicherungs-Zweige bauen kein Release (siehe CLAUDE.md → Backup policy)
     paths:
       - 'apps/vrc-nexus/**'
       - 'apps/unity-tools/**'
