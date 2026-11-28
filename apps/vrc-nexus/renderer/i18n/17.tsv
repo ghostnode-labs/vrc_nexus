@@ -1,0 +1,93 @@
+Muster-Editor	Pattern editor	Éditeur de motifs	パターンエディター
+Toy-Editor	Toy editor	Éditeur de jouet	トイエディター
+Muster zeichnen – Punkte ziehen, Klick = neuer Punkt, Doppelklick = löschen	Draw a pattern – drag points, click = new point, double-click = delete	Dessiner un motif – glisser les points, clic = nouveau point, double-clic = supprimer	パターンを描く – 点をドラッグ、クリック＝新しい点、ダブルクリック＝削除
+Neues Muster	New pattern	Nouveau motif	新しいパターン
+Name des Musters	Pattern name	Nom du motif	パターン名
+am Raster einrasten	snap to grid	aligner sur la grille	グリッドにスナップ
+Punkt	Point	Point	点
+Punkt löschen	Delete point	Supprimer le point	点を削除
+Rückgängig	Undo	Annuler	元に戻す
+Generatoren & Werkzeuge	Generators & tools	Générateurs et outils	ジェネレーターとツール
+Länge	Length	Durée	長さ
+spiegeln	mirror	miroir	反転（左右）
+umkehren	invert	inverser	反転（上下）
+langsamer	slower	plus lent	遅く
+schneller	faster	plus rapide	速く
+schwächer	weaker	plus faible	弱く
+stärker	stronger	plus fort	強く
+alles weich	all smooth	tout en douceur	すべてなめらかに
+Am Spielzeug testen	Test on toy	Tester sur le jouet	トイでテスト
+Spielzeug aus	Toy off	Jouet arrêté	トイ停止
+Lust-Editor	Arousal editor	Éditeur d’excitation	興奮エディター
+Wie die Lust steigt, abklingt und was bei jeder Stufe passiert	How arousal rises, fades and what happens at each stage	Comment l’excitation monte, retombe et ce qui se passe à chaque palier	興奮の上がり方・下がり方と各段階で起こること
+kommt gerade vom Avatar (PCS)	currently comes from the avatar (PCS)	provient actuellement de l’avatar (PCS)	現在アバター（PCS）から取得中
+ab Lust in %	from arousal in %	à partir de l’excitation en %	興奮度（%）から
+Chatbox-Text (leer = nichts)	Chatbox text (empty = nothing)	Texte de chatbox (vide = rien)	チャットボックスのテキスト（空＝なし）
+Höchststärke in dieser Stufe	Maximum strength in this stage	Intensité maximale à ce palier	この段階の最大強度
+Noch keine Stufen – z. B. „warm“ ab 30 %, „heiß“ ab 60 %, „kurz davor“ ab 85 %.	No stages yet – e.g. “warm” from 30 %, “hot” from 60 %, “close” from 85 %.	Aucun palier – p. ex. « chaud » dès 30 %, « brûlant » dès 60 %, « presque » dès 85 %.	段階はまだありません – 例：30 %から「温かい」、60 %から「熱い」、85 %から「もうすぐ」。
+Vorschlag einsetzen	Insert suggestion	Insérer une suggestion	提案を挿入
+Chatbox und Parameter nie im Privat-Modus. Höchststärke kann nur senken.	Chatbox and parameters never in private mode. Maximum strength can only lower.	Chatbox et paramètres jamais en mode privé. L’intensité maximale ne peut que baisser.	プライベートモードではチャットボックスとパラメーターは使われません。最大強度は下げることしかできません。
+Höchstens 60 Punkte.	At most 60 points.	60 points maximum.	最大60点です。
+Mindestens 2 Punkte.	At least 2 points.	Au moins 2 points.	最低2点必要です。
+Muster gespeichert – läuft jetzt überall als „	Pattern saved – now runs everywhere as “	Motif enregistré – s’exécute partout sous « 	パターンを保存しました – どこでも次の名前で使えます：「
+Test läuft.	Test running.	Test en cours.	テスト中です。
+Gestoppt.	Stopped.	Arrêté.	停止しました。
+Lust-Editor gespeichert.	Arousal editor saved.	Éditeur d’excitation enregistré.	興奮エディターを保存しました。
+Editoren	Editors	Éditeurs	エディター
+🌊 Welle	🌊 Wave	🌊 Vague	🌊 ウェーブ
+📈 Rampe	📈 Ramp	📈 Rampe	📈 ランプ
+🪜 Treppe	🪜 Stairs	🪜 Escalier	🪜 階段
+💓 Herzschlag	💓 Heartbeat	💓 Battement	💓 鼓動
+⛰ Steigerung	⛰ Build-up	⛰ Montée	⛰ 盛り上がり
+🎲 Zufall	🎲 Random	🎲 Aléatoire	🎲 ランダム
+warm	warm	chaud	温かい
+heiß	hot	brûlant	熱い
+kurz davor	close	presque	もうすぐ
+Bis zum Höhepunkt bei voller Stärke	Until climax at full strength	Jusqu’à l’apogée à pleine intensité	最大強度で絶頂まで
+Abklingen von 100 auf 0	Fade from 100 to 0	Retombée de 100 à 0	100から0まで下がる時間
+Neustart nach dem Höhepunkt	Restart after climax	Reprise après l’apogée	絶頂後の再開値
+Pause zwischen Höhepunkten	Pause between climaxes	Pause entre les apogées	絶頂の間の休止
+Zählt ab Spielzeug-Stärke	Counts from toy strength	Compte à partir de l’intensité du jouet	トイ強度がこの値以上で加算
+(Gruppen, in denen du mindestens kicken darfst – zum Bearbeiten aufklappen)	(groups where you can at least kick – expand to edit)	(groupes où tu peux au moins expulser – déplier pour modifier)	（少なくともキックできるグループ – 展開して編集）
+Rechts	Right	Droite	右
+Vibrieren lassen, um ihn wiederzufinden	Vibrate to find it again	Faire vibrer pour le retrouver	振動させて見つける
+Finden	Find	Trouver	探す
+SteamVR-Geräte	SteamVR devices	Appareils SteamVR	SteamVRデバイス
+Der SteamVR-Helfer läuft nicht	The SteamVR helper is not running	L’assistant SteamVR ne tourne pas	SteamVRヘルパーが動作していません
+SteamVR starten – die Werkzeuge verbinden sich automatisch.	Start SteamVR – the tools connect automatically.	Lance SteamVR – les outils se connectent automatiquement.	SteamVRを起動すると自動で接続します。
+Noch keine Geräte gemeldet.	No devices reported yet.	Aucun appareil signalé pour l’instant.	まだデバイスが報告されていません。
+Neu einlesen	Re-read	Relire	再読み込み
+Akkus	Batteries	Batteries	バッテリー
+Alle Akkus in Ordnung.	All batteries are fine.	Toutes les batteries vont bien.	すべてのバッテリーは正常です。
+Warnung als Hinweis ab	Notification from	Notification à partir de	通知のしきい値：
+und bei 10 % – einstellbar unter Einstellungen → VR.	and at 10 % – adjustable in Settings → VR.	et à 10 % – réglable dans Paramètres → VR.	と10 %（設定 → VRで変更可）
+Render-Auflösung	Render resolution	Résolution de rendu	レンダー解像度
+Supersampling von SteamVR – höher = schärfer, aber mehr Last. „Automatisch“ lässt SteamVR entscheiden.	SteamVR supersampling – higher = sharper but more load. “Automatic” lets SteamVR decide.	Suréchantillonnage SteamVR – plus haut = plus net mais plus de charge. « Automatique » laisse SteamVR décider.	SteamVRのスーパーサンプリング – 高いほど鮮明ですが負荷も増えます。「自動」はSteamVRに任せます。
+pro Auge	per eye	par œil	片目あたり
+Spielbereich	Play area	Zone de jeu	プレイエリア
+Größe laut SteamVR-Raumeinrichtung.	Size from the SteamVR room setup.	Taille selon la configuration de pièce SteamVR.	SteamVRのルームセットアップによるサイズ。
+Kein Spielbereich eingerichtet (z. B. nur Sitzen/Stehen).	No play area set up (e.g. seated/standing only).	Aucune zone de jeu (p. ex. assis/debout uniquement).	プレイエリア未設定（座位/立位のみなど）。
+Zeit ist um!	Time is up!	Le temps est écoulé !	時間です！
+Stoppuhr & Timer	Stopwatch & timer	Chronomètre et minuteur	ストップウォッチとタイマー
+Stoppuhr	Stopwatch	Chronomètre	ストップウォッチ
+Countdown in der VRChat-Chatbox zeigen (alle 5 s)	Show the countdown in the VRChat chatbox (every 5 s)	Afficher le compte à rebours dans la chatbox VRChat (toutes les 5 s)	VRChatのチャットボックスにカウントダウンを表示（5秒ごと）
+Text davor	Prefix text	Texte avant	前に付けるテキスト
+Schrift-Generator	Font generator	Générateur de polices	フォントジェネレーター
+Text in besonderen Unicode-Schriften – geht in der VRChat-Chatbox, im Status und in Bios. Umlaute und Sonderzeichen bleiben normal.	Text in special Unicode fonts – works in the VRChat chatbox, status and bios. Accented and special characters stay normal.	Texte en polices Unicode spéciales – fonctionne dans la chatbox VRChat, le statut et les bios. Les accents et caractères spéciaux restent normaux.	特殊なUnicodeフォントのテキスト – VRChatのチャットボックス、ステータス、自己紹介で使えます。記号やウムラウトはそのままです。
+Text eingeben …	Enter text …	Saisir un texte …	テキストを入力 …
+In die Chatbox senden	Send to chatbox	Envoyer à la chatbox	チャットボックスに送信
+In die Chatbox gesendet.	Sent to the chatbox.	Envoyé à la chatbox.	チャットボックスに送信しました。
+Headset	Headset	Casque	ヘッドセット
+Tracker	Tracker	Tracker	トラッカー
+Basisstation	Base station	Station de base	ベースステーション
+VR & Extras	VR & extras	VR et extras	VRとその他
+SteamVR	SteamVR	SteamVR	SteamVR
+Geräte & Akkus, Controller wiederfinden, Render-Auflösung, Spielbereich	Devices & batteries, find controllers, render resolution, play area	Appareils et batteries, retrouver les manettes, résolution, zone de jeu	デバイスとバッテリー、コントローラー探し、解像度、プレイエリア
+Countdown auf Wunsch live in der VRChat-Chatbox	Countdown live in the VRChat chatbox if you like	Compte à rebours en direct dans la chatbox VRChat si tu veux	必要ならVRChatチャットボックスにライブ表示
+Besondere Unicode-Schriften für Chatbox, Status und Bio	Special Unicode fonts for chatbox, status and bio	Polices Unicode spéciales pour chatbox, statut et bio	チャットボックス・ステータス・自己紹介用の特殊フォント
+SteamVR-Werkzeuge	SteamVR tools	Outils SteamVR	SteamVRツール
+SteamVR-Werkzeuge (Geräte, Akkus, Render-Auflösung)	SteamVR tools (devices, batteries, render resolution)	Outils SteamVR (appareils, batteries, résolution)	SteamVRツール（デバイス、バッテリー、解像度）
+Startet einen kleinen Helfer, sobald SteamVR läuft – ohne Overlay. Werkzeuge → 🥽 SteamVR.	Starts a small helper as soon as SteamVR runs – without overlay. Tools → 🥽 SteamVR.	Lance un petit assistant dès que SteamVR tourne – sans overlay. Outils → 🥽 SteamVR.	SteamVR起動時に小さなヘルパーを起動します（オーバーレイなし）。ツール → 🥽 SteamVR。
+Warnen, wenn ein Controller oder Tracker schwach wird	Warn when a controller or tracker runs low	Avertir quand une manette ou un tracker est faible	コントローラーやトラッカーの電池が少ないと警告
+Akku-Warnung ab (%)	Battery warning from (%)	Alerte batterie à partir de (%)	バッテリー警告のしきい値（%）
+Zweite Warnung bei 10 %. Nach dem Laden wird erneut gewarnt.	Second warning at 10 %. Warns again after charging.	Deuxième alerte à 10 %. Nouvelle alerte après recharge.	10 %で2回目の警告。充電後は再び警告します。

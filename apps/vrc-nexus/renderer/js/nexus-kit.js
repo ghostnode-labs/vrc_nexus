@@ -141,7 +141,7 @@
             : '<p class="small muted">' + esc(T('Noch niemand in der Kontakt-Pflege.')) + '</p>';
         set(card('💬 ' + esc(T('Kontakt-Pflege')), '<p class="small muted">' + esc(T('Für Menschen, die dir wichtig sind: Nexus erinnert dich einmal am Tag, wenn ihr euch länger nicht gesehen habt (Spiel-Log) oder du keinen Kontakt vermerkt hast.')) + '</p>'
             + '<div class="nc-row">' + pick('kFr') + '<select id="kDays">' + [7, 14, 30, 60, 90].map(n => '<option value="' + n + '"' + (n === 14 ? ' selected' : '') + '>' + esc(T('alle')) + ' ' + n + ' ' + esc(T('Tage')) + '</option>').join('') + '</select>'
-            + btn('cr_add', '＋ ' + esc(T('Hinzufügen')), 'btn-gold') + '</div>') + card('📋 ' + d.list.filter(x => x.due).length + ' ' + esc(T('fällig')), rows, true));
+            + btn('cr_add', '＋ ' + esc(T('Hinzufügen')), 'btn-gold') + '</div>') + card('📋 ' + d.list.filter(x => x.due).length + ' ' + esc(T('fällig')), rows));   // 8.6: neben der Eingabe statt darunter (keine leere Fläche)
     }
 
     const after = d => { if (d && d.msg) toast(d.msg); draw(); };

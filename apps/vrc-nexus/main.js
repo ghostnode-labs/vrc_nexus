@@ -164,6 +164,7 @@ const host = {
     restart: () => { quitting = true; app.relaunch(); app.quit(); },
     overlayToggle: async on => { if (!vr) throw new Error('Overlay nicht verfügbar.'); return vr.toggle(on); },
     spaceCmd: op => { if (!vr) throw new Error('SteamVR-Helfer nicht verfügbar.'); return vr.spaceCmd(op); },
+    vrTools: (op, input) => { if (!vr) throw new Error('SteamVR-Werkzeuge gibt es nur in der Windows-App.'); return vr.vrTools(op, input || {}); },   // 9.0
     /** 6.3: freie globale Tastenkürzel */
     applyKeys: list => {
         for (const a of host.keyList || []) { try { globalShortcut.unregister(a); } catch (e) { /* egal */ } }

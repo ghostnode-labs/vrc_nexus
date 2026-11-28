@@ -300,6 +300,11 @@ class NexusApp {
             if (act.startsWith('subs_')) { if (!this.subs) throw new UserError('Übersetzer gibt es nur in der Windows-App.'); return await this.subs.action(act, input); }
             if (act.startsWith('speech_')) { if (!this.speech) throw new UserError('Spracheingabe gibt es nur in der Windows-App.'); return await this.speech.action(act, input); }
             if (act.startsWith('space_')) return await this.vrspace.action(act, input);   // 3.3 VR-Bewegung
+            if (act.startsWith('svr_')) {   // 9.0 SteamVR-Werkzeuge (Windows-App mit Helfer)
+                const host = this.tools && this.tools.host;
+                if (!host || !host.vrTools) { if (act === 'svr_state') return { running: false, status: 'nur in der Windows-App', devices: null }; throw new UserError('SteamVR-Werkzeuge gibt es nur in der Windows-App.'); }
+                try { return host.vrTools(act.slice(4), input); } catch (e) { throw new UserError(e.message); }
+            }
             if (act.startsWith('prof_')) return await this.profiles.action(act, input);   // 3.4 Multiaccount (Konten wechseln)
             if (act === 'overlay_act') return await this.tools.apiAction(str(input.action), input);
             if (act === 'overlay_cfg') { const s = this.settings.all(); return { phrases: str(s['vr.overlay_phrases']).split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40), translate: !!s['vr.overlay_translate'], target: str(s['tr.chat_target'] || ''),

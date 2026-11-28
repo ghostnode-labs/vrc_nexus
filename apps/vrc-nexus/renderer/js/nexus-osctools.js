@@ -23,11 +23,19 @@
     const TPL = [['🎵 Jetzt läuft', '🎵 {musik_titel} – {musik_kuenstler}/n{musik_balken} {musik_zeit}'], ['🌐 Welt-Info', '🌐 {welt} · 👥 {spieler}/n⏱ seit {dauer}'],
         ['🕒 Uhr & Datum', '🕒 {uhr} · {wochentag}, {datum}'], ['💤 AFK', '💤 Kurz AFK – seit {afk_zeit}/nBin gleich zurück!'], ['👋 Begrüßung', '{zufall:Hey|Hi|Moin} {spieler_neu}! 👋'],
         ['🎄 Countdown', '🎄 Noch {countdown:2026-12-24 18:00} bis Heiligabend!'], ['🎮 Status', '{status} · {statustext}/n👥 {freunde_online} Freunde online']];
+    // 8.6: Chatbox und Studio sind ein Editor – rechts neben dem Textfeld: Vorschau, Platzhalter, Vorlagen, Schnelltexte
     function studioHtml() {
-        return '<details class="cbx-studio" open><summary><b>🎨 ' + esc(T('Chatbox-Studio')) + '</b></summary>'
-            + '<div class="cbx-bubble-wrap"><div class="cbx-bubble" id="cbxBubble" data-no-i18n><span class="muted">' + esc(T('Vorschau wie in VRChat …')) + '</span></div><small id="cbxBubbleLen"></small></div>'
-            + '<div class="cbx-ph">' + PH.map(([ic, l]) => '<span>' + ic + '</span>' + l.map(k => '<button type="button" class="chip" data-cph="' + esc(k) + '">{' + esc(k.split(':')[0]) + '}</button>').join('')).join('') + '</div>'
-            + '<div class="cbx-tpl"><span class="muted small">' + esc(T('Vorlagen:')) + '</span>' + TPL.map((t, i) => '<button type="button" class="chip" data-ctpl="' + i + '">' + esc(T(t[0])) + '</button>').join('') + '</div></details>';
+        return '<div class="cbx-bubble-wrap"><div class="cbx-bubble" id="cbxBubble" data-no-i18n><span class="muted">' + esc(T('Vorschau wie in VRChat …')) + '</span></div><small id="cbxBubbleLen"></small></div>'
+            + '<details class="cbx-fold"><summary>{ } ' + esc(T('Platzhalter')) + '</summary><div class="cbx-ph">' + PH.map(([ic, l]) => '<span>' + ic + '</span>' + l.map(k => '<button type="button" class="chip" data-cph="' + esc(k) + '">{' + esc(k.split(':')[0]) + '}</button>').join('')).join('') + '</div></details>'
+            + '<details class="cbx-fold"><summary>📋 ' + esc(T('Vorlagen')) + '</summary><div class="cbx-tpl">' + TPL.map((t, i) => '<button type="button" class="chip" data-ctpl="' + i + '">' + esc(T(t[0])) + '</button>').join('') + '</div></details>';
+    }
+    function sideBox() {
+        const form = $('#ncChat');
+        if (!form) return null;
+        form.classList.add('cbx-editor', 'sz-xl');
+        let side = form.querySelector('.cbx-side');
+        if (!side) { side = document.createElement('div'); side.className = 'cbx-side'; form.append(side); }
+        return side;
     }
     function bubble(text, len) {
         const b = $('#cbxBubble'), n = $('#cbxBubbleLen'); if (!b) return;
@@ -38,11 +46,17 @@
     function renderCbx() {
         const box = $('#cbxBox');
         if (!box) return;
-        box.innerHTML = studioHtml() + '<h4>⚡ Schnelltexte</h4>'
+        const side = sideBox(), keep = side ? [...side.querySelectorAll('details.cbx-fold')].map(d => d.open) : [];
+        const quickH = '<h4>⚡ Schnelltexte</h4>'
             + (cbx.quick.length ? '<div class="cbx-quick">' + cbx.quick.map(q => '<span class="cbx-q"><button type="button" class="chip" data-cq="' + esc(q.id) + '" title="' + esc(q.text) + ' – Klick sendet, Umschalt+Klick ins Feld">' + esc(q.label || q.text.slice(0, 28)) + '</button><button type="button" class="cbx-x" data-cqdel="' + esc(q.id) + '" title="Löschen">✕</button></span>').join('') + '</div>'
-                : '<p class="muted small">Noch keine – Text oben eingeben und „＋ Schnelltext“.</p>')
-            + '<div class="nc-row"><input type="text" id="cbxLabel" maxlength="30" placeholder="Name (optional)"><button type="button" class="btn btn-sm" data-cbx="quick">＋ Schnelltext aus Feld</button></div>'
-            + '<h4 style="margin-top:12px">⏰ Geplant</h4>'
+                : '<p class="muted small">Noch keine – Text links eingeben und „＋ Schnelltext“.</p>')
+            + '<div class="nc-row"><input type="text" id="cbxLabel" maxlength="30" placeholder="Name (optional)"><button type="button" class="btn btn-sm" data-cbx="quick">＋ Schnelltext aus Feld</button></div>';
+        if (side) {
+            side.innerHTML = studioHtml() + quickH;
+            side.querySelectorAll('details.cbx-fold').forEach((d, i) => { if (keep[i]) d.open = true; });
+            if (field() && field().value.trim()) preview();
+        }
+        box.innerHTML = (side ? '' : studioHtml() + quickH) + '<h4>⏰ Geplant</h4>'
             + (cbx.sched.length ? '<div class="cbx-list">' + cbx.sched.map(x => '<div class="cbx-row"><span class="mono small">' + esc(fmtT(x.at)) + '</span><span class="cbx-t" data-no-i18n>' + esc(x.text) + '</span><button type="button" class="cbx-x" data-csdel="' + esc(x.id) + '" title="Abbrechen">✕</button></div>').join('') + '</div>' : '')
             + '<div class="nc-row"><input type="time" id="cbxAt" title="Uhrzeit"><span class="muted small">oder in</span><input type="number" id="cbxMins" min="1" max="1440" placeholder="Min." style="width:80px"><button type="button" class="btn btn-sm" data-cbx="sched">⏰ Feld-Text planen</button></div>'
             + '<h4 style="margin-top:12px">🕘 Verlauf</h4>'
@@ -65,7 +79,7 @@
         const f = field();
         if (f) f.addEventListener('input', () => { clearTimeout(prevTimer); prevTimer = setTimeout(preview, 300); });
         document.addEventListener('click', e => {
-            if (!e.target.closest('#cbxBox')) return;
+            if (!e.target.closest('#cbxBox, #ncChat .cbx-side')) return;
             const ph = e.target.closest('[data-cph]'), tp = e.target.closest('[data-ctpl]');   // 6.4: Studio
             if (ph && field()) return insertAt(field(), '{' + ph.dataset.cph + '}');
             if (tp && field()) { field().value = TPL[+tp.dataset.ctpl][1]; field().dispatchEvent(new Event('input', { bubbles: true })); return field().focus(); }

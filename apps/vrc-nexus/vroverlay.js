@@ -38,7 +38,7 @@ class VrOverlay {
     }
     /** VR-Bewegung gewünscht? (eingeschaltet oder „beim Start von VRChat in VR“ und VRChat läuft) */
     wantSpace() { const s = this.cfg; return !!s['vr.space'] || (!!s['vr.space_autostart'] && this.vrchat); }
-    wantHelper() { return !!this.cfg['vr.overlay'] || this.wantSpace(); }
+    wantHelper() { return !!this.cfg['vr.overlay'] || this.wantSpace() || this.cfg['vr.tools'] !== false; }   // 9.0: SteamVR-Werkzeuge (Akkus, Geräte) – Standard an
     sendSpace() {
         if (!this.proc) return;
         const c = VrSpace.command(this.cfg);
@@ -63,7 +63,7 @@ class VrOverlay {
     apply(s) {
         this.cfg = s;
         clearInterval(this.watch);
-        if (!s['vr.overlay'] && !s['vr.space'] && !s['vr.space_autostart']) { this.stop(); this.status = 'aus'; return; }
+        if (!s['vr.overlay'] && !s['vr.space'] && !s['vr.space_autostart'] && s['vr.tools'] === false) { this.stop(); this.status = 'aus'; return; }
         if (!fs.existsSync(this.exe)) { this.status = 'NexusOverlay.exe fehlt (nur im Windows-Build enthalten)'; return; }
         // alle 15 s schauen, ob SteamVR läuft (und für „beim Start von VRChat“: ob VRChat läuft)
         const check = () => Promise.all([this.steamVrRunning(), s['vr.space_autostart'] ? this.vrchatRunning() : Promise.resolve(false)]).then(([on, vrc]) => {
@@ -213,6 +213,8 @@ class VrOverlay {
             case 'space_reset': this.space = Object.assign({}, this.space, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0 }); this.saveSetting('vr.space_orig', ''); break;
             case 'gravity': this.saveSetting('vr.fly_gravity', m.v ? '1' : '0'); break;
             case 'space_error': this.spaceErr = String(m.msg || 'Fehler'); break;
+            case 'devices': this.onDevices(m); break;   // 9.0 SteamVR-Werkzeuge
+            case 'ss_set': this.ssMsg = m.ok ? '' : String(m.msg || ''); break;
             case 'fps': this.fps = { app: Number(m.app) || 0, min: Number(m.min) || 0, at: Date.now() }; break;
             case 'visible': this.visible = !!m.v; break;
             case 'toggled': this.visible = !!m.v; break;
@@ -233,6 +235,39 @@ class VrOverlay {
                 break;
             case 'scroll': if (wc) wc.sendInputEvent({ type: 'mouseWheel', x: W / 2, y: H / 2, deltaX: 0, deltaY: Math.round(m.dy * 120), canScroll: true }); break;
         }
+    }
+    /** 9.0: Geräteliste vom Helfer – Akku-Warnungen (einmal je Gerät und Schwelle, erneut nach dem Laden) */
+    onDevices(m) {
+        const list = Array.isArray(m.list) ? m.list : [];
+        this.devices = { list, area: Array.isArray(m.area) ? m.area : null, ss: Number(m.ss) || 0, ss_manual: !!m.ss_manual, render: Array.isArray(m.render) ? m.render : null, at: Date.now() };
+        const warn = Math.max(5, Math.min(60, Number(this.cfg['vr.bat_warn']) || 20));
+        this.batWarned = this.batWarned || {};
+        for (const d of list) {
+            if (d.bat < 0 || !d.on || d.cls === 'hmd' || d.cls === 'base') continue;
+            const key = d.serial || String(d.i), name = VrOverlay.devName(d), last = this.batWarned[key] || 101;
+            if (d.chg || d.bat > warn + 5) { delete this.batWarned[key]; continue; }
+            const lvl = d.bat <= 10 ? 10 : d.bat <= warn ? warn : 101;
+            if (lvl < last && this.cfg['vr.bat_notify'] !== false) { this.batWarned[key] = lvl; this.notify('🔋 ' + name + ' – ' + d.bat + ' %', d.bat <= 10 ? 'Akku fast leer – bald laden!' : 'Akku wird schwach.'); }
+        }
+    }
+    static devName(d) {
+        const cls = { hmd: 'Headset', controller: 'Controller', tracker: 'Tracker', base: 'Basisstation' }[d.cls] || 'Gerät';
+        return (d.role === 'left' ? 'Linker ' : d.role === 'right' ? 'Rechter ' : '') + cls + (d.model ? ' (' + d.model + ')' : '');
+    }
+    /** 9.0: SteamVR-Werkzeuge – Status und Befehle (vibrieren, Render-Auflösung, neu einlesen) */
+    vrTools(op, input) {
+        if (op === 'state') return { running: !!this.proc, status: this.status, devices: this.devices || null, ss_msg: this.ssMsg || '', bat_warn: Number(this.cfg['vr.bat_warn']) || 20 };
+        if (!this.proc) throw new Error('Der SteamVR-Helfer läuft nicht (SteamVR starten; Einstellungen → VR → SteamVR-Werkzeuge).');
+        if (op === 'refresh') { this.cmd({ cmd: 'devices' }); return { msg: 'Geräte werden neu eingelesen.' }; }
+        if (op === 'haptic') { const i = Math.max(0, Math.min(63, parseInt(input.index, 10) || 0)); this.cmd({ cmd: 'haptic', index: i, ms: Math.max(100, Math.min(3000, parseInt(input.ms, 10) || 800)) }); return { msg: 'Vibriert …' }; }
+        if (op === 'ss') {
+            const raw = Number(input.value);
+            if (input.value !== 'auto' && !(raw > 0)) throw new Error('Ungültiger Wert.');
+            const v = input.value === 'auto' ? 0 : Math.max(0.2, Math.min(5, raw));
+            this.cmd({ cmd: 'ss', value: v });
+            return { msg: v ? 'Render-Auflösung: ' + Math.round(v * 100) + ' %' : 'Render-Auflösung: automatisch (SteamVR)' };
+        }
+        throw new Error('Unbekannter Befehl.');
     }
     /** an/aus (on undefined = umschalten) – für Stream Deck, Startseite, Overlay selbst */
     toggle(on) {

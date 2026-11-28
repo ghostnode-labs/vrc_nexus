@@ -2454,7 +2454,7 @@ test('3.3: VR-Bewegung – Einstellungen, Befehl an den SteamVR-Helfer (gemockt)
         assert.strictEqual(VrSpace.command(Object.assign({}, app.settings.all(), { 'vr.space_orig': '1,0,0,0,0,1,0,0,0,0,1,0' })).orig, '1,0,0,0,0,1,0,0,0,0,1,0');
         // Autostart: erst mit laufendem VRChat
         vo.stop();
-        vo.apply(Object.assign({}, app.settings.all(), { 'vr.space': false, 'vr.space_autostart': true, 'vr.overlay': false }));
+        vo.apply(Object.assign({}, app.settings.all(), { 'vr.space': false, 'vr.space_autostart': true, 'vr.overlay': false, 'vr.tools': false }));
         await flush();
         assert.strictEqual(procs.length, 1, 'ohne VRChat kein Helfer'); assert.strictEqual(vo.status, 'wartet auf VRChat');
         vrc = true;
@@ -3410,6 +3410,27 @@ test('4.1: Buttplug-Funktionen (Aktoren, Rotation, Stroker, Sensoren, Gerät-Ein
     await app.post({ act: 'toys_cfg', lust: JSON.stringify({ source: 'own' }), edge: JSON.stringify({ on: '0' }) }, {});
     t.lust.climaxAt = 0; t.lust.v = 0.999; t.cur.set(0, 1); t.lust.at = Date.now() - 1000; t.tickLust(t.cfg());
     assert.ok(t.lust.climaxes >= 2 && t.lust.v < 0.5, 'eigener Höhepunkt, danach zurück');
+    // 8.6: 💗 Lust-Editor – Anstieg, Neustart-Wert, Stufen (Chatbox, Parameter, Höchststärke), Prüfung der Eingaben
+    await app.post({ act: 'toys_cfg', lustx: JSON.stringify({ rise_s: 20, fall_s: 60, restart: 10, cool_s: 5, min_out: 5,
+        stages: JSON.stringify([{ at: 70, name: 'heiß', emoji: '🔥', chat: '🔥 heiß', param: 'NX/Hot', cap: 40 }, { at: 30, name: 'warm', param: 'böse param!', cap: 3 }, { at: 30, name: 'doppelt' }, ...Array.from({ length: 10 }, (_, i) => ({ at: 40 + i, name: 'x' + i }))]) }) }, {});
+    const lxc = t.cfg().lustx;
+    assert.strictEqual(lxc.rise_s, 20); assert.strictEqual(lxc.stages.length, 8, 'höchstens 8 Stufen');
+    assert.strictEqual(lxc.stages[0].at, 30); assert.strictEqual(lxc.stages[0].param, '', 'ungültiger Parameter verworfen'); assert.strictEqual(lxc.stages[0].cap, 5, 'Höchststärke mind. 5 %');
+    assert.ok(!lxc.stages.some(x => x.name === 'doppelt'), 'gleiche Schwelle nur einmal');
+    await app.post({ act: 'toys_cfg', lustx: JSON.stringify({ stages: JSON.stringify([{ at: 30, name: 'warm' }, { at: 70, name: 'heiß', emoji: '🔥', chat: '🔥 heiß', param: 'NX/Hot', cap: 40 }]) }) }, {});
+    t.lust.v = 0.5; t.lust.stage = undefined; t.lust.at = Date.now() - 1000; t.cur.set(0, 1); t.tickLust(t.cfg());
+    assert.ok(t.lust.v > 0.5 + 0.04, 'Anstieg nach rise_s (20 s bis 100 %)');
+    assert.strictEqual(t.status().lust.stage.name, 'warm');
+    t.lust.v = 0.8; t.lust.at = Date.now(); t.tickLust(t.cfg()); await U.sleep(10);
+    assert.strictEqual(t.status().lust.stage.name, 'heiß');
+    assert.ok(chat.includes('🔥 heiß') && osc.some(([a, v]) => a === '/avatar/parameters/NX/Hot' && v === true), 'Stufe: Chatbox + Parameter');
+    t.level.set(0, 1); assert.strictEqual(Math.round(t.shaped(t.devices.get(0)) * 100), 40, 'Stufe begrenzt auf 40 %');
+    t.nsfw = null; const nChat = chat.length;
+    if (app.nsfw) { app.nsfw.private = true; t.lust.v = 0.2; t.tickLust(t.cfg()); t.lust.v = 0.8; t.tickLust(t.cfg()); await U.sleep(10); assert.strictEqual(chat.length, nChat, 'Privat-Modus: keine Chatbox'); app.nsfw.private = false; }
+    t.lust.climaxAt = 0; t.lust.v = 0.999; t.lust.at = Date.now() - 1000; t.tickLust(t.cfg());
+    assert.ok(Math.abs(t.lust.v - 0.1) < 0.02, 'Neustart-Wert 10 % nach dem Höhepunkt');
+    await app.post({ act: 'toys_cfg', lustx: JSON.stringify({ rise_s: 150, fall_s: 240, restart: 35, cool_s: 20, min_out: 8, stages: '[]' }) }, {});
+    t.lust.stage = undefined;
     // Szene → Ende stoppt und Aftercare fällig
     st = await app.post({ act: 'toys_scene', name: 'Test', minutes: '5' }, {});
     assert.ok(st.scene && st.scene.left > 250);
@@ -6398,4 +6419,30 @@ test('🔞 Stream Deck (zweites Plugin, nur Webseite): gleicher Schlüssel, Rech
         if (child) child.kill(); if (wss) wss.close();
         app.tools.api.stop(); t.stop(); app.tools.stop(); delete process.env.NEXUS_OWNER_HASH;
     }
+});
+
+test('9.0: 🥽 SteamVR-Werkzeuge – Geräte, Akku-Warnung (einmal je Schwelle, nach dem Laden erneut), Befehle an den Helfer (gemockt)', async () => {
+    const { VrOverlay } = require('../vroverlay');
+    const notes = [], sent = [];
+    const vo = new VrOverlay({ exe: '/gibt/es/nicht.exe', notify: (t, b) => notes.push(t + ' ' + b) });
+    vo.cfg = { 'vr.bat_warn': 20 };
+    assert.ok(vo.wantHelper(), 'Werkzeuge sind ab Werk an');
+    vo.cfg['vr.tools'] = false; assert.ok(!vo.wantHelper()); vo.cfg['vr.tools'] = true;
+    const dev = (bat, chg) => ({ ev: 'devices', list: [{ i: 0, cls: 'hmd', on: true, bat: -1 }, { i: 1, cls: 'controller', role: 'left', model: 'Knuckles', serial: 'L1', on: true, bat, chg: !!chg }], area: [3, 2.5], ss: 1.5, ss_manual: true, render: [2000, 2000] });
+    vo.onEvent(JSON.stringify(dev(55)));
+    assert.strictEqual(vo.vrTools('state', {}).devices.list.length, 2); assert.deepStrictEqual(vo.devices.area, [3, 2.5]);
+    assert.strictEqual(notes.length, 0);
+    vo.onEvent(JSON.stringify(dev(18))); vo.onEvent(JSON.stringify(dev(17)));
+    assert.strictEqual(notes.length, 1, 'einmal bei 20 %'); assert.ok(/Linker Controller/.test(notes[0]));
+    vo.onEvent(JSON.stringify(dev(9))); assert.strictEqual(notes.length, 2, 'zweite Warnung bei 10 %');
+    vo.onEvent(JSON.stringify(dev(9, true))); vo.onEvent(JSON.stringify(dev(15))); assert.strictEqual(notes.length, 3, 'nach dem Laden erneut');
+    vo.cfg['vr.bat_notify'] = false; vo.batWarned = {}; vo.onEvent(JSON.stringify(dev(5))); assert.strictEqual(notes.length, 3, 'abschaltbar');
+    assert.throws(() => vo.vrTools('haptic', { index: 1 }), /läuft nicht/);
+    vo.proc = { stdin: { write: b => sent.push(JSON.parse(Buffer.from(b).subarray(5).toString('utf8'))) } };
+    vo.vrTools('haptic', { index: '99', ms: '99999' });
+    assert.deepStrictEqual(sent.pop(), { cmd: 'haptic', index: 63, ms: 3000 }, 'Grenzen');
+    assert.ok(/150 %/.test(vo.vrTools('ss', { value: '1.5' }).msg)); assert.deepStrictEqual(sent.pop(), { cmd: 'ss', value: 1.5 });
+    vo.vrTools('ss', { value: 'auto' }); assert.deepStrictEqual(sent.pop(), { cmd: 'ss', value: 0 });
+    assert.throws(() => vo.vrTools('ss', { value: 'x' }), /Ungültig/);
+    vo.proc = null;
 });

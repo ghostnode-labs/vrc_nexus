@@ -406,6 +406,8 @@
             ['kit:tz', '🕐', 'Ortszeit von Freunden', 'Wie spät ist es gerade bei deinen Freunden?'], ['kit:notes', '📝', 'Notizblock', 'Notizen und Checklisten, nur auf diesem Gerät'],
             ['kit:calendar', '📆', 'Geburtstags-Kalender', 'Geburtstage und Freundschaftstage als Kalender (ICS)'], ['kit:budget', '⏳', 'Spielzeit-Budget', 'Tages- und Wochenbudget mit freundlichem Hinweis'],
             ['kit:vrcstatus', '🚦', 'VRChat-Serverstatus', 'Störungen bei VRChat auf einen Blick'], ['kit:care', '💬', 'Kontakt-Pflege', 'Erinnert dich, dich bei wichtigen Menschen zu melden']]],
+        ['VR & Extras', [['t9:steamvr', '🥽', 'SteamVR', 'Geräte & Akkus, Controller wiederfinden, Render-Auflösung, Spielbereich'], ['t9:timer', '⏱', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
+            ['t9:fonts', '🔤', 'Schrift-Generator', 'Besondere Unicode-Schriften für Chatbox, Status und Bio']]],
         ['Verknüpfungen', [['f:photos', '🖼', 'VRChat-Fotos', 'Öffnet deinen VRChat-Fotoordner'], ['f:steam', '🎞', 'Steam-Screenshots', 'Öffnet deinen Steam-Screenshot-Ordner für VRChat'],
             ['f:nexus', '📁', 'VRC-Nexus-Daten', 'Öffnet den Datenordner dieser App'], ['f:vrchat', '📂', 'VRChat-Daten', 'Öffnet den VRChat-Datenordner (LocalLow)'],
             ['f:logs', '📜', 'VRChat-Logs', 'Öffnet den Ordner mit den VRChat-Logdateien'], ['f:crashes', '💥', 'Absturzberichte', 'Öffnet den Ordner mit VRChat-Crash-Dumps']]],
@@ -421,7 +423,7 @@
             ['x:friends', '📋', 'Freundesliste exportieren', 'Freundesliste als CSV'], ['x:avatars', '🎭', 'Eigene Avatare exportieren', 'Deine Avatare als CSV']]],
     ];
     // Auf Android: nur, was ohne PC funktioniert
-    const PC_ONLY = new Set(['watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
+    const PC_ONLY = new Set(['t9:steamvr', 'watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
     if (MOBILE) TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => !PC_ONLY.has(t[0])); });
     else TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => t[0] !== 'pc'); });   // „Mit PC verbinden“ nur in der Handy-App
     for (let i = TOOLS.length - 1; i >= 0; i--) if (!TOOLS[i][1].length) TOOLS.splice(i, 1);
@@ -447,6 +449,7 @@
     function tool(id) {
         if (id === 'back') return renderTools();
         if (id.startsWith('f:')) return run('tools_folder', { which: id.slice(2) }).catch(() => {});
+        if (id.startsWith('t9:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusTools9) window.NexusTools9.render(id.slice(3), b); return; }   // 9.0
         if (id.startsWith('kit:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusKit) window.NexusKit.render(id.slice(4), b); return; }   // 8.2 Alltag
         if (id === 'x:friends') { dl('nexus.php?export=friends'); return; }
         if (id === 'x:avatars') { toast('Avatare werden abgefragt …'); dl('nexus.php?tools_export=avatars'); return; }
@@ -1193,7 +1196,13 @@
         const more = document.createElement('button');
         more.type = 'button'; more.className = 'btn btn-sm u-more'; more.textContent = '⋯'; more.title = 'Mehr';
         head.append(more);
-        body.append(bar, info);
+        // 8.6: linke Spalte (Profilkarte, Community-Knöpfe, Werte) bleibt stehen, nur rechts (Reiter) scrollt
+        const left = document.createElement('div'), right = document.createElement('div');
+        left.className = 'u-left'; right.className = 'u-right';
+        head.before(left); left.append(head);
+        const kp = info.querySelector('.u-kpis'); if (kp) left.append(kp);
+        right.append(bar, info);
+        body.append(right);
         // 3.8.1: Community direkt aus dem Profil – Chat, Anruf, Community-Profil
         const closeM = () => { const m = document.getElementById('userModal'); if (m) { m.hidden = true; document.body.style.overflow = ''; } };
         const toChat = () => { closeM(); if (window.NexusCommunity && window.NexusCommunity.openTo) window.NexusCommunity.openTo('chat', u.id); };
@@ -1206,7 +1215,7 @@
             + '<button type="button" class="btn btn-sm" data-uc="chat">💬 ' + esc(T('Nachricht')) + '</button>'
             + (window.NexusVoice ? '<button type="button" class="btn btn-sm" data-uc="call">📞 ' + esc(T('Anrufen')) + '</button>' : '')
             + '<button type="button" class="btn btn-sm" data-uc="prof">👤 ' + esc(T('Community-Profil')) + '</button>';
-        info.prepend(comm);
+        left.insertBefore(comm, head.nextSibling);
         comm.addEventListener('click', e => { const b = e.target.closest('[data-uc]'); if (!b) return; ({ chat: toChat, call: toCall, prof: toProf })[b.dataset.uc](); });
         more.addEventListener('click', () => menu(more, [
             { icon: '⟳', label: 'Aktualisieren', fn: () => UI.openUser(u.id) },
@@ -1262,7 +1271,7 @@
         $$('.u-pane', body).forEach(p => { p.hidden = p.dataset.up !== t; });
         let pane = body.querySelector('.u-pane[data-up="' + t + '"]');
         if (pane && t !== 'json') return;
-        if (!pane) { pane = document.createElement('div'); pane.className = 'u-pane'; pane.dataset.up = t; body.append(pane); }
+        if (!pane) { pane = document.createElement('div'); pane.className = 'u-pane'; pane.dataset.up = t; (body.querySelector('.u-right') || body).append(pane); }
         loading(pane);
         const card = (o, attr) => '<button type="button" class="vx-card" ' + attr + '="' + esc(o.id) + '">' + img(o.thumb, 'vx-card-img', o.name) + '<span class="vx-card-body"><b>' + esc(o.name) + '</b><small>'
             + esc(o.author ? 'von ' + o.author : '') + '</small><span class="vx-card-meta">' + (o.occupants ? '<span>🟢 ' + UI.num(o.occupants) + '</span>' : '') + (o.favorites ? '<span>⭐ ' + UI.num(o.favorites) + '</span>' : '')

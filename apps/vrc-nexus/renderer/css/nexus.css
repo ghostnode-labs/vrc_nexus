@@ -251,8 +251,16 @@ span.vx-card-img { display: flex; align-items: center; justify-content: center; 
 .vx-pill.mutual { --pc: var(--accent-green); }
 .vx-pron { font-size: 0.66rem; color: var(--accent-purple); border: 1px solid rgba(189, 147, 249, 0.4); padding: 0 5px; margin-left: 5px; font-weight: 400; }
 .vx-umods { display: flex; flex-direction: column; gap: 6px; }
-.vx-umod { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border: 1px solid rgba(80, 250, 123, 0.25); background: rgba(80, 250, 123, 0.03); }
-.vx-umod > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.vx-umod { border: 1px solid rgba(80, 250, 123, 0.25); background: rgba(80, 250, 123, 0.03); }
+.vx-umod > summary { display: flex; gap: 10px; align-items: center; padding: 6px 8px; cursor: pointer; list-style: none; }
+.vx-umod > summary::-webkit-details-marker { display: none; }
+.vx-umod > summary:hover { background: rgba(80, 250, 123, 0.06); }
+.vx-umod-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.vx-umod-t b, .vx-umod-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vx-umod-c { transition: transform .15s; opacity: .7; }
+.vx-umod[open] .vx-umod-c { transform: rotate(180deg); }
+.vx-umod-b { display: flex; flex-direction: column; gap: 6px; padding: 4px 10px 10px 54px; border-top: 1px solid rgba(80, 250, 123, 0.15); }
+.vx-umod-n:empty { display: none; }
 .vx-umod small { color: var(--text-muted); font-size: 0.72rem; }
 .vx-g-icon.sm { width: 34px; height: 34px; }
 .vx-calcols { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
@@ -852,5 +860,9 @@ body.nx-eco *, body.nx-eco *::before, body.nx-eco *::after { animation: none !im
 
 /* Mauerwerk-Raster (js/nexus-masonry.js): feine Zeilen, jede Karte belegt so viele, wie sie hoch ist → keine Lücken unter kürzeren Karten */
 .nxm-on { grid-auto-rows: 4px !important; row-gap: 0 !important; align-items: start !important; }
-.nxm-on > * { align-self: start !important; }
+.nxm-on > * { align-self: start !important; height: auto !important; }   /* 8.6: Karten wachsen immer mit ihrem Inhalt – nie über den Rand */
 .nxm-on.nxm-dense { grid-auto-flow: row dense !important; }
+/* 8.6 GRUNDREGEL 4er-Raster: 4 gleich breite Spalten (schmal 2, Handy 1); Kacheln S=1, M=2 (Standard), L=3, XL=4 Spalten */
+.nxm-on.nxm-c4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.nxm-on.nxm-c2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.nxm-on.nxm-c1 { grid-template-columns: minmax(0, 1fr) !important; }

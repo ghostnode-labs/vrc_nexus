@@ -1175,7 +1175,7 @@ body.nav-side .i18n-fab.i18n-admin { flex: 0 0 36px; }   /* klein in der Mitte �
 /* 3.8.3 Profil: Karte links, Reiter rechts */
 #userBody.u-prof { display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); gap: 0 16px; align-items: start; }
 #userBody.u-prof > .vx-u-head { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 0; }
-#userBody.u-prof > :not(.vx-u-head):not(.u-gpop) { grid-column: 2; min-width: 0; }
+#userBody.u-prof > :not(.vx-u-head):not(.u-gpop):not(.u-left):not(.nx-pride) { grid-column: 2; min-width: 0; }
 .u-card { display: block !important; position: relative; padding: 0 0 12px !important; border-radius: 10px; overflow: hidden; border: 1px solid var(--line, rgba(255,255,255,.1)); background: rgba(255,255,255,.03); }
 .u-card .u-more { position: absolute; top: 132px; right: 12px; z-index: 2; }
 .u-banner { height: 120px; background: linear-gradient(135deg, var(--accent, #38d5e6), transparent) center / cover no-repeat; opacity: .95; }
@@ -1209,7 +1209,8 @@ body.nav-side .i18n-fab.i18n-admin { flex: 0 0 36px; }   /* klein in der Mitte �
 @media (max-width: 860px) { #userBody.u-prof { display: block; } #userBody.u-prof > .vx-u-head { position: static; margin-bottom: 10px; } }
 
 /* 3.8.4 Detail-Fenster über die volle Breite des Inhaltsbereichs */
-#userModal { padding-left: calc(var(--pm-l, 0px) + 12px); padding-right: calc(var(--pm-r, 0px) + 12px); }
+/* 8.6: das Fenster liegt nur zwischen den Seitenleisten – die Leisten bleiben sichtbar und bedienbar (Seitenleiste | Inhalt | Seitenleiste) */
+#userModal { left: var(--pm-l, 0px); right: var(--pm-r, 0px); padding-left: 12px; padding-right: 12px; }
 #userModal .pm-box { max-width: none; width: 100%; }
 @media (max-width: 899px) { #userModal .pm-box { max-width: 860px; } }
 
@@ -1692,3 +1693,87 @@ select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: va
 .ad-tagtab td { vertical-align: top; } .ad-tagtab tr.ns-rev td { opacity: .5; } .ad-tagtab tr.ns-rev td:last-child { opacity: 1; }
 .ad-tagext { max-width: 130px; }
 .nx-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; } .nx-tags:empty { display: none; }
+
+/* 8.6 Profil-Fenster: linke Spalte fest (Karte, Community-Knöpfe, Werte untereinander), nur rechts scrollt */
+@media (min-width: 861px) {
+    #userModal .pm-box:has(.u-left) { height: 92vh; display: flex; flex-direction: column; }
+    #userModal .pm-box:has(.u-left) > #userBody { flex: 1; min-height: 0; }
+    #userBody.u-prof:has(> .u-left) { height: 100%; grid-template-rows: auto minmax(0, 1fr); }
+    #userBody.u-prof > .nx-pride { grid-row: 1; grid-column: 1 / -1; }
+    #userBody.u-prof > .u-left { grid-row: 2; grid-column: 1; overflow-y: auto; max-height: 100%; padding-right: 4px; }
+    #userBody.u-prof > .u-right { grid-row: 2; grid-column: 2; overflow-y: auto; max-height: 100%; padding-right: 6px; }
+}
+.u-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.u-left > .vx-u-head { position: static !important; }
+.u-left > .u-comm { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; padding: 10px; }
+.u-left > .u-comm > b, .u-left > .u-comm > .u-comm-st { grid-column: 1 / -1; }
+.u-left > .u-comm > .btn { width: 100%; padding-left: 4px; padding-right: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.u-left > .u-kpis { display: flex !important; flex-direction: column; gap: 6px; margin: 0; }
+.u-left > .u-kpis > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; text-align: left; padding: 8px 12px; }
+.u-left > .u-kpis > div > b { order: 2; font-size: 1.05rem; }
+.u-right { min-width: 0; }
+.u-top2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; margin: 10px 0; }
+.u-top2 > :only-child { grid-column: 1 / -1; }
+.u-top2 > .vx-uheat { margin: 0; }
+.u-top2 .u-note > h4:first-child { margin-top: 0; }
+@media (max-width: 1100px) { .u-top2 { grid-template-columns: 1fr; } }
+
+/* 8.6 Chatbox-Editor: Chatbox + Studio in einer Karte – links schreiben & Optionen, rechts Vorschau, Platzhalter, Vorlagen, Schnelltexte */
+.nc-grid > .cbx-editor { grid-column: 1 / -1; }
+.cbx-editor { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 20px; row-gap: 0; align-content: start; }
+.cbx-editor > * { grid-column: 1; min-width: 0; }
+.cbx-editor > .cbx-side { grid-column: 2; grid-row: 1 / span 30; align-self: start; display: flex; flex-direction: column; gap: 8px; padding-left: 18px; border-left: 1px solid var(--border-color); }
+.cbx-editor > textarea { min-height: 110px; }
+.cbx-editor > .tr-chat, .cbx-editor > .nc-row, .cbx-editor > .cbx-prev { margin-top: 8px; }
+.cbx-editor .tr-hist, .cbx-editor > .cbx-prev { display: none !important; }   /* „Zuletzt“ = Verlauf (Karte darunter) */
+.cbx-side h4 { margin: 6px 0 0; }
+.cbx-side .cbx-bubble-wrap { padding: 18px 8px 12px; }
+.cbx-fold { border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 10px; background: rgba(255, 255, 255, .02); }
+.cbx-fold > summary { cursor: pointer; font-weight: 700; font-size: .85rem; }
+.cbx-fold[open] > summary { margin-bottom: 4px; }
+.cbx-fold .cbx-ph, .cbx-fold .cbx-tpl { margin-top: 4px; }
+@media (max-width: 1000px) { .cbx-editor { display: block; } .cbx-editor > .cbx-side { padding-left: 0; border-left: 0; margin-top: 12px; } }
+
+/* 8.6 🎛 Toy- & Lust-Editor */
+.x8-ed h4 small { font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.x8-canvas { margin: 8px 0; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(0, 0, 0, .25); overflow: hidden; }
+.x8-svg { display: block; width: 100%; height: 230px; touch-action: none; user-select: none; outline: none; }
+.x8-lsvg { height: 150px; margin: 8px 0; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(0, 0, 0, .25); }
+.x8-grid { stroke: rgba(255, 255, 255, .08); stroke-width: 1; }
+.x8-lbl { fill: var(--text-muted); font-size: 10px; }
+.x8-area { fill: rgba(var(--accent-rgb, 56, 213, 230), .12); }
+.x8-line { fill: none; stroke: var(--accent-cyan, #38d5e6); stroke-width: 2.5; }
+.x8-line.pink { stroke: #ff7ab8; }
+.x8-stage { stroke: rgba(243, 194, 98, .55); stroke-dasharray: 5 4; }
+.x8-pt { fill: var(--panel-bg, #0b1118); stroke: var(--accent-cyan, #38d5e6); stroke-width: 2.5; cursor: grab; }
+.x8-pt.on { fill: var(--accent-gold, #f3c262); stroke: #fff; }
+.x8-head { stroke: #ff7ab8; stroke-width: 2; }
+.x8-fold { margin: 6px 0; border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 10px; }
+.x8-fold > summary { cursor: pointer; font-weight: 700; font-size: .85rem; }
+.x8-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.x8-num { display: flex; flex-direction: column; gap: 3px; font-size: .78rem; color: var(--text-muted); }
+.x8-num input { width: 100%; }
+.x8-num small { align-self: flex-end; margin-top: -24px; margin-right: 8px; pointer-events: none; }
+.x8-lnow { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.x8-lnow b { font-size: 1.6rem; color: #ff7ab8; }
+.x8-stages { display: flex; flex-direction: column; gap: 6px; }
+.x8-st { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(255, 255, 255, .02); }
+.x8-ed .nc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.x8-ed .nc-row > select, .x8-ed .nc-row input[type=number], .x8-ed .nc-row label > input[type=number] { width: auto; flex: 0 0 auto; }
+.x8-ed .nc-row > input[type=text] { flex: 1 1 160px; width: auto; }
+
+/* 8.6 GRUNDREGEL: Fenster und Popups liegen immer zwischen den Seitenleisten – Seitenleiste | Inhalt | Seitenleiste.
+   Menü links und Freundesleiste rechts bleiben sichtbar und bedienbar (Werte setzt fitModal() in nexus.js). */
+.pm, .modal-overlay, .u-gpop, .nx-bgpick, .nx-lb { left: var(--side-l, 0px) !important; right: var(--side-r, 0px) !important; }
+#userModal { padding-left: 12px; padding-right: 12px; }
+
+/* 9.0 Werkzeuge: SteamVR, Stoppuhr & Timer, Schrift-Generator */
+.t9-devs { display: flex; flex-direction: column; gap: 4px; }
+.t9-ic { font-size: 1.2rem; width: 26px; text-align: center; }
+.t9-bat { position: relative; display: inline-block; width: 120px; height: 20px; border: 1px solid var(--border-color); border-radius: 5px; overflow: hidden; margin-left: auto; }
+.t9-bat i { position: absolute; inset: 0 auto 0 0; background: rgba(80, 250, 123, .35); }
+.t9-bat.warn i { background: rgba(243, 194, 98, .45); } .t9-bat.bad i { background: rgba(255, 85, 85, .5); }
+.t9-bat em { position: relative; font-style: normal; font-size: .75rem; display: block; text-align: center; line-height: 18px; }
+.t9-big { font: 700 3.4rem/1.1 ui-monospace, Consolas, monospace; text-align: center; margin: 14px 0; color: var(--accent-gold); font-variant-numeric: tabular-nums; }
+.t9-laps { columns: 2; margin: 8px 0 0 18px; font-family: ui-monospace, Consolas, monospace; }
+.t9-fonts .nc-mrow { gap: 10px; } .t9-fn { width: 170px; flex: 0 0 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .t9-fo { flex: 1; font-size: 1.1rem; word-break: break-all; }

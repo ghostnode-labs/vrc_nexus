@@ -39,6 +39,8 @@ const DEF = { sync_extra: 0, url: 'ws://127.0.0.1:12345', auto: false, max: 100,
     pcs: { on: false, device: 'all', w_depth: 60, w_speed: 80, w_lust: 20, impulses: true },
     lust: { source: 'auto', climax: true, climax_pattern: 'hoehepunkt', climax_chat: '', climax_param: '', chat_show: false },
     edge: { on: false, at: 85, cap: 20 },
+    // 8.6: 💗 Lust-Editor – Anstieg/Abfall, Neustart nach dem Höhepunkt, Pause, Mindest-Stärke und Stufen (Name, Emoji, Chatbox, Avatar-Parameter, Höchststärke)
+    lustx: { rise_s: 150, fall_s: 240, restart: 35, cool_s: 20, min_out: 8, stages: [] },
     heart: { on: false, device: 'all', lo: 75, hi: 150 },
     voice: { on: false, device: 'all', gain: 100 },
     consent: { param: 'NX/Consent', chat: true, yellow: 50 },
@@ -55,6 +57,13 @@ const SRC = { pen_others: ['penothers'], touch_others: ['touchothers', 'others']
 const SRC_DEF = { pen_others: true, touch_others: true, frot_others: true, pen_self: false, touch_self: false, frot_self: false };
 /** PCS (Dismay Custom): Zonen-Schalter pcs/select/<zone> */
 const PCS_ZONES = ['mouth', 'boobs', 'pussy', 'ass', 'custom1', 'custom2', 'custom3', 'custom4', 'custom5', 'custom6', 'custom7', 'custom8'];
+/** 8.6: Lust-Stufen prüfen – höchstens 8, aufsteigend nach Schwelle (5–99 %), Höchststärke 5–100 % */
+function normStages(list) {
+    return arr(list).map(x => x || {}).map(x => ({ at: Math.max(5, Math.min(99, int(x.at))), name: cut(str(x.name).trim(), 24) || 'Stufe', emoji: cut(str(x.emoji).trim(), 8),
+        chat: cut(str(x.chat).replace(/[\r\n]+/g, ' ').trim(), 144), param: /^[\w./\-]{1,80}$/.test(str(x.param)) ? str(x.param) : '', notify: yes(x.notify),
+        cap: x.cap === undefined || x.cap === '' ? 100 : Math.max(5, Math.min(100, int(x.cap))) }))
+        .sort((a, b) => a.at - b.at).filter((x, i, all) => !i || x.at > all[i - 1].at).slice(0, 8);
+}
 const ERR = { 0: 'unbekannter Fehler', 1: 'Anmeldung fehlgeschlagen', 2: 'Ping verpasst – Verbindung wurde getrennt', 3: 'ungültige Nachricht / nicht erlaubt', 4: 'Gerätefehler' };
 
 /** 🌊 Muster: t = Sekunden seit Start (schon mit Tempo multipliziert), Ergebnis 0…1 */
@@ -102,7 +111,8 @@ class Toys {
     cfg() {
         let c; try { c = JSON.parse(this.app.db.setting('toys_cfg', '{}')); } catch (e) { c = {}; }
         const o = Object.assign({}, DEF, c);
-        for (const k of ['pcs', 'lust', 'edge', 'heart', 'voice', 'consent', 'aftercare', 'autopause']) o[k] = Object.assign({}, DEF[k], c[k] || {});
+        for (const k of ['pcs', 'lust', 'edge', 'heart', 'voice', 'consent', 'aftercare', 'autopause', 'lustx']) o[k] = Object.assign({}, DEF[k], c[k] || {});
+        o.lustx.stages = Array.isArray(o.lustx.stages) ? o.lustx.stages : [];
         return o;
     }
     /** Geräte-Objekt vervollständigen (auch für von außen/Tests gesetzte Geräte) */
@@ -174,6 +184,14 @@ class Toys {
         grp('pcs', [['on', 'b'], ['device', 'd'], ['w_depth', 'n', 0, 100], ['w_speed', 'n', 0, 100], ['w_lust', 'n', 0, 100], ['impulses', 'b']]);
         grp('lust', [['source', 's', 0, 8], ['climax', 'b'], ['climax_pattern', 's', 0, 20], ['climax_chat', 's', 0, 144], ['climax_param', 's', 0, 80], ['chat_show', 'b']]);
         grp('edge', [['on', 'b'], ['at', 'n', 30, 99], ['cap', 'n', 0, 80]]);
+        grp('lustx', [['rise_s', 'n', 20, 1800], ['fall_s', 'n', 20, 3600], ['restart', 'n', 0, 90], ['cool_s', 'n', 5, 600], ['min_out', 'n', 0, 50]]);
+        if (c.lustx !== undefined) {   // 8.6: Stufen
+            let v = c.lustx; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = {}; } }
+            if (v && v.stages !== undefined) {
+                const st = typeof v.stages === 'string' ? (() => { try { return JSON.parse(v.stages); } catch (e) { return []; } })() : v.stages;
+                n.lustx = Object.assign({}, n.lustx || cur.lustx, { stages: normStages(st) });
+            }
+        }
         grp('heart', [['on', 'b'], ['device', 'd'], ['lo', 'n', 40, 180], ['hi', 'n', 60, 220]]);
         grp('voice', [['on', 'b'], ['device', 'd'], ['gain', 'n', 10, 400]]);
         grp('consent', [['param', 's', 0, 80], ['chat', 'b'], ['yellow', 'n', 10, 90]]);
@@ -216,7 +234,7 @@ class Toys {
             patterns: this.allPatterns(),
             stats: { active: Math.round(this.stats.active), peak: Math.round(this.stats.peak * 100), patterns: this.stats.patterns, since: this.stats.since },
             pcs: { active: Date.now() - this.pcs.at < 3000, seen: [...this.pcs.seen].slice(0, 30), depth: Math.round(this.pcs.depth * 100), vel: Math.round(this.pcs.vel * 100), zones: [...this.pcs.zones], event: this.pcs.event, level: Math.round(this.pcsLevel() * 100) },
-            lust: { v: Math.round(this.lust.v * 100), ext: this.lust.ext, hist: this.lust.hist.slice(-60), climaxes: this.lust.climaxes, edging: this.lust.edgeHold, release_left: Math.max(0, Math.round((this.lust.releaseUntil - Date.now()) / 1000)) },
+            lust: { stage: (() => { const z = (this.cfg().lustx.stages || [])[this.lust.stage === undefined ? -1 : this.lust.stage]; return z ? { name: z.name, emoji: z.emoji } : null; })(), v: Math.round(this.lust.v * 100), ext: this.lust.ext, hist: this.lust.hist.slice(-60), climaxes: this.lust.climaxes, edging: this.lust.edgeHold, release_left: Math.max(0, Math.round((this.lust.releaseUntil - Date.now()) / 1000)) },
             heart: this.app.heart && this.app.heart.active ? this.app.heart.bpm : 0, voice: Math.round(this.voiceLv * 100), consent: this.consent,
             scene: this.scene ? { built: this.scenes ? this.scenes.state() : null, name: this.scene.name, left: Math.max(0, Math.round((this.scene.until - Date.now()) / 1000)), total: Math.round((this.scene.until - this.scene.start) / 1000) } : null,
             session: { running: !!this.session.start, secs: this.session.start ? Math.round((Date.now() - this.session.start) / 1000) : 0, aftercare_due: this.session.due },
@@ -414,7 +432,7 @@ class Toys {
         let x = this.level.get(d.index) || 0;
         if (!dc.on) return 0;
         if (this.paused && Date.now() < this.paused.until) return 0;   // 8.2: automatische Pause
-        x *= this.consentFactor() * this.edgeFactor(x) * (this.lab ? this.lab.factor(d, x) : 1);   // 8.2: Labor kann nur senken
+        x *= this.consentFactor() * this.edgeFactor(x) * this.stageFactor(x) * (this.lab ? this.lab.factor(d, x) : 1);   // 8.2: Labor kann nur senken · 8.6: Lust-Stufe auch
         if (x <= 0.001) return 0;
         x = Math.pow(x, dc.curve);
         return dc.min / 100 + (dc.max - dc.min) / 100 * x;
@@ -808,13 +826,15 @@ class Toys {
         const t = Date.now(), dt = Math.min(2, (t - this.lust.at) / 1000); this.lust.at = t;
         const L = this.lust, pcsLive = this.pcs.lust >= 0 && t - this.pcs.at < 10000;
         const usePcs = c.lust.source === 'pcs' || (c.lust.source === 'auto' && pcsLive);
-        const out = Math.max(0, ...[...this.cur.values()]);
+        const out = Math.max(0, ...[...this.cur.values()]), X = c.lustx;
         if (usePcs) { L.v = Math.max(0, this.pcs.lust); L.ext = true; }
         else {
             L.ext = false;
-            L.v = out > 0.08 ? Math.min(1, L.v + dt * out / 150) : Math.max(0, L.v - dt / 240);   // ca. 2,5 min bei voller Stärke bis zum Höhepunkt
-            if (L.v >= 1 && t - L.climaxAt > 20000) { this.climax('own'); L.v = 0.35; }
+            // 8.6: Anstieg/Abfall aus dem Lust-Editor (Standard: ca. 2,5 min bei voller Stärke bis zum Höhepunkt, 4 min zum Abklingen)
+            L.v = out > X.min_out / 100 ? Math.min(1, L.v + dt * out / X.rise_s) : Math.max(0, L.v - dt / X.fall_s);
+            if (L.v >= 1 && t - L.climaxAt > X.cool_s * 1000) { this.climax('own'); L.v = X.restart / 100; }
         }
+        this.lustStage(c, t);
         // N5: Edging – ab Schwelle bremsen, bis die Lust deutlich gesunken ist
         if (c.edge.on && t > L.releaseUntil) { if (L.v * 100 >= c.edge.at) L.edgeHold = true; else if (L.v * 100 < c.edge.at - 15) L.edgeHold = false; } else L.edgeHold = false;
         if (!L.histAt || t - L.histAt >= 5000) { L.histAt = t; L.hist.push(Math.round(L.v * 100)); if (L.hist.length > 120) L.hist.shift(); }
@@ -855,7 +875,7 @@ class Toys {
     /** N4: Höhepunkt – Muster, Chatbox, Avatar-Parameter */
     climax(from) {
         const c = this.cfg(), L = this.lust, t = Date.now();
-        if (!c.lust.climax || t - L.climaxAt < 20000) return;
+        if (!c.lust.climax || t - L.climaxAt < c.lustx.cool_s * 1000) return;
         L.climaxAt = t; L.climaxes++;
         if (this.devices.size && this.ws && this.patternFn(c.lust.climax_pattern)) { try { this.startPattern({ id: c.lust.climax_pattern, speed: 1, strength: 100, seconds: 14 }); } catch (e) { /* ohne Gerät */ } }
         const priv = this.app.nsfw && this.app.nsfw.private;
@@ -865,6 +885,29 @@ class Toys {
             osc.sendParam(a, true, 'bool').catch(() => {}); setTimeout(() => osc.sendParam(a, false, 'bool').catch(() => {}), 3000);
         }
         this.lastClimax = { from, at: t };
+    }
+    /** 8.6: Lust-Stufen – beim Aufsteigen in eine Stufe: Chatbox-Text, Hinweis; Avatar-Parameter an, solange die Stufe gilt (nie im Privat-Modus) */
+    lustStage(c, t) {
+        const L = this.lust, stages = c.lustx.stages || [], pct = L.v * 100;
+        let k = -1; stages.forEach((s, i) => { if (pct >= s.at) k = i; });
+        const prev = L.stage === undefined ? -1 : L.stage;
+        if (k === prev) return;
+        L.stage = k;
+        const g = this.app.game, priv = this.app.nsfw && this.app.nsfw.private;
+        const allowed = !priv && !(this.app.nsfw && this.app.nsfw.access && !this.app.nsfw.access().features.includes('toys'));
+        const old = stages[prev], now = stages[k];
+        if (old && old.param && g && g.osc && allowed) g.osc.sendParam(old.param, false, 'bool').catch(() => {});
+        if (!now || k < prev) { if (now && now.param && g && g.osc && allowed) g.osc.sendParam(now.param, true, 'bool').catch(() => {}); return; }
+        if (!allowed) return;
+        if (now.param && g && g.osc) g.osc.sendParam(now.param, true, 'bool').catch(() => {});
+        if (now.chat && g && g.osc && t - (L.stageChatAt || 0) > 10000) { L.stageChatAt = t; g.osc.chatbox(now.chat, false).catch(() => {}); }
+        if (now.notify && this.app.tools && this.app.tools.host && this.app.tools.host.notify) this.app.tools.host.notify((now.emoji || '💗') + ' ' + (now.name || 'Lust'), Math.round(pct) + ' %');
+    }
+    /** 8.6: Höchststärke der aktuellen Lust-Stufe (nur senken) */
+    stageFactor(x) {
+        const st = (this.cfg().lustx.stages || [])[this.lust.stage === undefined ? -1 : this.lust.stage];
+        if (!st || st.cap >= 100 || x <= 0) return 1;
+        return Math.min(1, (st.cap / 100) / x);
     }
     edgeFactor(x) {
         const c = this.cfg().edge;
@@ -1040,4 +1083,4 @@ class Toys {
     stop() { this.stopped = true; if (this.lab) this.lab.stop(); clearInterval(this.timer); clearInterval(this.linkTimer); clearInterval(this.driveTimer); clearTimeout(this.retryT); this.disconnect(); }
 }
 
-module.exports = { Toys, SRC, SRC_DEF, PATTERNS, PCS_ZONES };
+module.exports = { Toys, SRC, SRC_DEF, PATTERNS, PCS_ZONES, normStages };

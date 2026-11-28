@@ -34,7 +34,7 @@ namespace NexusOverlay
         static uint curW = 1024, curH = 640;
         static bool gaze = true, interactive = true;
         static ulong actSet, actToggle, actHand;   // 8.0.5: Handmenü
-        static long lastGaze, lastFps;
+        static long lastGaze, lastFps, lastDev;
         static readonly Compositor_FrameTiming[] timings = new Compositor_FrameTiming[90];
         static volatile bool running = true;
 
@@ -93,11 +93,97 @@ namespace NexusOverlay
                 try { SpaceTick(); } catch (Exception e) { Out("{\"ev\":\"space_error\",\"msg\":" + Q(e.Message) + "}"); spOn = false; }
                 if (hudVisible && gaze && Environment.TickCount - lastGaze > 100) { lastGaze = Environment.TickCount; GazeCheck(); }
                 if (Environment.TickCount - lastFps > 1000) { lastFps = Environment.TickCount; ReportFps(); }
+                if (Environment.TickCount - lastDev > 5000) { lastDev = Environment.TickCount; ReportDevices(); }   // 9.0: Geräte & Akkus
                 Thread.Sleep(11);
             }
             if (spMoved) { try { SpaceReset(); } catch (Exception) { } }   // beim Beenden den ursprünglichen Spielbereich wiederherstellen
             OpenVR.Shutdown();
             return 0;
+        }
+
+        // =====================================================================================================
+        // 9.0 SteamVR-Werkzeuge: Geräte (Headset, Controller, Tracker, Basisstationen) mit Akku/Laden/Verbindung,
+        // Spielbereich-Größe, aktuelle Render-Auflösung; Controller/Tracker zum Wiederfinden vibrieren lassen;
+        // Render-Auflösung (Supersampling) schnell umstellen bzw. zurück auf „automatisch“.
+        // =====================================================================================================
+        static string Prop(uint i, ETrackedDeviceProperty p)
+        {
+            var e = ETrackedPropertyError.TrackedProp_Success;
+            var sb = new StringBuilder(256);
+            OpenVR.System.GetStringTrackedDeviceProperty(i, p, sb, 256, ref e);
+            return e == ETrackedPropertyError.TrackedProp_Success ? sb.ToString() : "";
+        }
+        static void ReportDevices()
+        {
+            try
+            {
+                var sys = OpenVR.System; if (sys == null) return;
+                var ci = System.Globalization.CultureInfo.InvariantCulture;
+                var sb = new StringBuilder("{\"ev\":\"devices\",\"list\":[");
+                bool first = true;
+                for (uint i = 0; i < OpenVR.k_unMaxTrackedDeviceCount; i++)
+                {
+                    var cls = sys.GetTrackedDeviceClass(i);
+                    if (cls == ETrackedDeviceClass.Invalid) continue;
+                    var e = ETrackedPropertyError.TrackedProp_Success;
+                    bool hasBat = sys.GetBoolTrackedDeviceProperty(i, ETrackedDeviceProperty.Prop_DeviceProvidesBatteryStatus_Bool, ref e) && e == ETrackedPropertyError.TrackedProp_Success;
+                    float bat = hasBat ? sys.GetFloatTrackedDeviceProperty(i, ETrackedDeviceProperty.Prop_DeviceBatteryPercentage_Float, ref e) : -1f;
+                    bool chg = hasBat && sys.GetBoolTrackedDeviceProperty(i, ETrackedDeviceProperty.Prop_DeviceIsCharging_Bool, ref e);
+                    string c = cls == ETrackedDeviceClass.HMD ? "hmd" : cls == ETrackedDeviceClass.Controller ? "controller" : cls == ETrackedDeviceClass.GenericTracker ? "tracker" : cls == ETrackedDeviceClass.TrackingReference ? "base" : "other";
+                    var role = sys.GetControllerRoleForTrackedDeviceIndex(i);
+                    string r = role == ETrackedControllerRole.LeftHand ? "left" : role == ETrackedControllerRole.RightHand ? "right" : "";
+                    string tr = Prop(i, ETrackedDeviceProperty.Prop_ControllerType_String);
+                    if (!first) sb.Append(','); first = false;
+                    sb.Append("{\"i\":").Append(i).Append(",\"cls\":").Append(Q(c)).Append(",\"role\":").Append(Q(r))
+                      .Append(",\"model\":").Append(Q(Prop(i, ETrackedDeviceProperty.Prop_ModelNumber_String))).Append(",\"maker\":").Append(Q(Prop(i, ETrackedDeviceProperty.Prop_ManufacturerName_String)))
+                      .Append(",\"serial\":").Append(Q(Prop(i, ETrackedDeviceProperty.Prop_SerialNumber_String))).Append(",\"type\":").Append(Q(tr))
+                      .Append(",\"on\":").Append(sys.IsTrackedDeviceConnected(i) ? "true" : "false")
+                      .Append(",\"bat\":").Append(hasBat ? Math.Round(bat * 100).ToString(ci) : "-1").Append(",\"chg\":").Append(chg ? "true" : "false").Append('}');
+                }
+                sb.Append(']');
+                float w = 0, d = 0;
+                if (OpenVR.Chaperone != null && OpenVR.Chaperone.GetPlayAreaSize(ref w, ref d)) sb.Append(",\"area\":[").Append(w.ToString("0.00", ci)).Append(',').Append(d.ToString("0.00", ci)).Append(']');
+                if (OpenVR.Settings != null)
+                {
+                    var se = EVRSettingsError.None;
+                    float ss = OpenVR.Settings.GetFloat("steamvr", "supersampleScale", ref se);
+                    bool man = OpenVR.Settings.GetBool("steamvr", "supersampleManualOverride", ref se);
+                    sb.Append(",\"ss\":").Append(ss.ToString("0.00", ci)).Append(",\"ss_manual\":").Append(man ? "true" : "false");
+                }
+                uint rw = 0, rh = 0; sys.GetRecommendedRenderTargetSize(ref rw, ref rh);
+                sb.Append(",\"render\":[").Append(rw).Append(',').Append(rh).Append("]}");
+                Out(sb.ToString());
+            }
+            catch (Exception e) { Out("{\"ev\":\"devices_error\",\"msg\":" + Q(e.Message) + "}"); }
+        }
+        /** Controller/Tracker kurz vibrieren lassen (zum Wiederfinden) – in eigenem Faden, damit die Schleife weiterläuft */
+        static void Haptic(uint index, int ms)
+        {
+            ms = Math.Max(100, Math.Min(3000, ms));
+            new Thread(() =>
+            {
+                long end = Environment.TickCount + ms;
+                while (running && Environment.TickCount < end)
+                {
+                    try { OpenVR.System.TriggerHapticPulse(index, 0, 3999); } catch (Exception) { return; }
+                    Thread.Sleep(5);
+                }
+            }) { IsBackground = true }.Start();
+            Out("{\"ev\":\"haptic\",\"i\":" + index + "}");
+        }
+        /** Render-Auflösung: value > 0 = fester Wert (0,2…5,0), 0 = zurück auf SteamVR-Automatik */
+        static void SetSupersample(float value)
+        {
+            if (OpenVR.Settings == null) return;
+            var se = EVRSettingsError.None;
+            if (value <= 0) OpenVR.Settings.SetBool("steamvr", "supersampleManualOverride", false, ref se);
+            else
+            {
+                OpenVR.Settings.SetBool("steamvr", "supersampleManualOverride", true, ref se);
+                OpenVR.Settings.SetFloat("steamvr", "supersampleScale", Math.Max(0.2f, Math.Min(5f, value)), ref se);
+            }
+            Out("{\"ev\":\"ss_set\",\"ok\":" + (se == EVRSettingsError.None ? "true" : "false") + ",\"msg\":" + Q(se.ToString()) + "}");
+            ReportDevices();
         }
 
         // ---------- Controller: SteamVR-Eingabeaktion „Overlay ein/aus“ (in SteamVR → Controller-Belegung änderbar) ----------
@@ -295,6 +381,9 @@ namespace NexusOverlay
             else if (cmd == "quit") running = false;
             else if (cmd == "space") { SpaceCommand(json); return; }
             else if (cmd == "space_reset") { SpaceReset(); return; }
+            else if (cmd == "devices") { ReportDevices(); return; }   // 9.0 SteamVR-Werkzeuge
+            else if (cmd == "haptic") { Haptic((uint)(Num(json, "index") ?? 0), (int)(Num(json, "ms") ?? 600)); return; }
+            else if (cmd == "ss") { SetSupersample(Num(json, "value") ?? 0); return; }
             else if (cmd == "info")
             {
                 var on = Num(json, "show"); if (on.HasValue) infoOn = on.Value > 0;
