@@ -31,7 +31,7 @@
     }
     function card(p, page) {
         const st = ST[p.status] || ST.stopped;
-        return '<section class="panel pl-card' + (p.enabled ? '' : ' off') + '" data-plid="' + esc(p.id) + '">'
+        return '<section class="panel pl-card' + (p.enabled ? '' : ' off') + '" data-plid="' + esc(p.id) + '" data-card="p-' + esc(p.id) + '">'
             + '<div class="pl-top"><span class="pl-ic">' + esc(p.icon || '🧩') + '</span><div class="pl-meta"><b>' + esc(p.name) + '</b> <small class="muted">' + esc(p.version) + (p.author ? ' · ' + esc(p.author) : '') + '</small>'
             + '<div class="small">' + st[0] + ' ' + esc(T(st[1])) + (p.error ? ' – <span class="bad">' + esc(p.error) + '</span>' : '') + '</div>'
             + (p.description ? '<div class="small muted">' + esc(p.description) + '</div>' : '')
@@ -54,14 +54,14 @@
             + [['settings', '⚙ ' + T('Einstellungen')], ['market', '🛒 ' + T('Marktplatz') + (mk && mk.updates ? ' (' + mk.updates + ')' : '')]]
                 .concat(d.items.map(p => [p.id, (ST[p.status] || ST.stopped)[0] + ' ' + (p.icon || '🧩') + ' ' + p.name]))
                 .map(([k, l]) => '<button type="button" role="tab" aria-selected="' + (ptab === k) + '" data-pltab="' + esc(k) + '" class="' + (ptab === k ? 'on' : '') + '">' + esc(l) + '</button>').join('') + '</div>';
-        box.innerHTML = '<div class="panel pl-head"><h2>🧩 ' + esc(T('Plugins')) + '</h2>' + tabs + (ptab === 'settings' ? (''
+        box.innerHTML = '<div class="panel pl-head sz-xl" data-card="kopf"><h2>🧩 ' + esc(T('Plugins')) + '</h2>' + tabs + (ptab === 'settings' ? (''
             + '<p class="small muted">' + esc(T('Erweiterungen für VRC Nexus im Format .nxp. Jedes Plugin läuft abgeschottet in einem eigenen Prozess und darf nur das, was du bei der Installation erlaubst. Installiere trotzdem nur Plugins aus Quellen, denen du vertraust.')) + '</p>'
             + '<div class="nc-row"><label class="btn btn-gold">📦 ' + esc(T('Plugin installieren (.nxp)')) + '<input type="file" accept=".nxp" data-plfile="1" hidden></label>'
             + (d.example ? '<button type="button" class="btn" data-plexample="1">📝 ' + esc(T('Beispiel: Text-Plugin')) + '</button>' : '')
             + '<button type="button" class="btn" data-plopen="1" title="' + esc(d.dir || '') + '">📂 ' + esc(T('Plugin-Ordner öffnen')) + '</button>'
             + '<label class="check small" title="' + esc(T('Stoppt alle Plugins sofort – bleibt auch nach einem Neustart so, bis du es wieder ausschaltest.')) + '"><input type="checkbox" data-plpause="1"' + (d.paused ? ' checked' : '') + '> ⏸ ' + esc(T('Alle Plugins pausieren')) + '</label>'
             + (d.dir ? '<p class="small muted">📁 <code>' + esc(d.dir) + '</code></p>' : '') + gnBox()) : '') + '</div>'
-            + (check ? '<div class="panel pl-check"><h3>' + esc(check.manifest.icon) + ' ' + esc(check.manifest.name) + ' <small class="muted">' + esc(check.manifest.version) + '</small></h3>'
+            + (check ? '<div class="panel pl-check sz-xl" data-card="pruefung"><h3>' + esc(check.manifest.icon) + ' ' + esc(check.manifest.name) + ' <small class="muted">' + esc(check.manifest.version) + '</small></h3>'
                 + '<p class="small">' + (check.manifest.author ? esc(T('von')) + ' <b>' + esc(check.manifest.author) + '</b> · ' : '') + check.files + ' ' + esc(T('Dateien')) + ' · ' + Math.ceil(check.size / 1024) + ' KB'
                 + (check.update ? ' · ' + esc(T('ersetzt Version')) + ' ' + esc(check.update) : '') + '</p>'
                 + (check.manifest.description ? '<p>' + esc(check.manifest.description) + '</p>' : '')
@@ -94,7 +94,7 @@
         if (mk.error) return '<div class="panel vx-error">⚠ ' + esc(mk.error) + ' <button type="button" class="btn btn-sm" data-plmkre="1">↻</button></div>';
         const q = mkQ.trim().toLowerCase(), list = mk.items.filter(i => (!q || (i.name + ' ' + i.description + ' ' + i.author + ' ' + (i.tags || []).join(' ')).toLowerCase().includes(q)) && (!mkTag || (i.tags || []).includes(mkTag)));
         const tags = {}; mk.items.forEach(i => (i.tags || []).forEach(t => { tags[t] = (tags[t] || 0) + 1; }));
-        return '<div class="panel pl-mk"><div class="nc-row"><h3 style="margin:0;flex:1">🛒 ' + esc(T('Marktplatz')) + '</h3><input type="search" data-plmkq="1" value="' + esc(mkQ) + '" placeholder="' + esc(T('Plugins suchen …')) + '">'
+        return '<div class="panel pl-mk sz-xl" data-card="marktplatz"><div class="nc-row"><h3 style="margin:0;flex:1">🛒 ' + esc(T('Marktplatz')) + '</h3><input type="search" data-plmkq="1" value="' + esc(mkQ) + '" placeholder="' + esc(T('Plugins suchen …')) + '">'
             + '<button type="button" class="btn btn-sm" data-plmkre="1" title="' + esc(T('Neu laden')) + '">↻</button></div>'
             + '<p class="small muted">' + esc(T('Alle Plugins hier wurden vor der Veröffentlichung geprüft. Der Katalog ist signiert, jedes Paket wird vor der Installation auf Echtheit geprüft – die Rechte bestätigst du trotzdem selbst.')) + '</p>'
             + (Object.keys(tags).length ? '<div class="pl-perms">' + Object.keys(tags).sort().map(t => '<button type="button" class="vx-pill' + (mkTag === t ? ' on' : '') + '" data-plmktag="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</div>' : '')

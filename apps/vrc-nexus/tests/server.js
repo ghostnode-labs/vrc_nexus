@@ -30,6 +30,12 @@ const crypt = { encrypt: s => 'plain:' + Buffer.from(s).toString('base64'), decr
         } : undefined, showTab: t => console.log('[reiter]', t), setTray: t => { host.tray = t; }, setLoginItem: on => console.log('[autostart]', on),
     };
     const nexus = new NexusApp({ db, crypt, host, notify: (t, b) => console.log('[Benachrichtigung]', t, b) });
+    // Nur Test: 18+-Bereich ohne echtes Nexus-Konto zeigen (NEXUS_FAKE_ADULT=1; „owner“ zusätzlich als Besitzer → Admin-Seite). Nie in der App.
+    if (process.env.NEXUS_FAKE_ADULT) {
+        const until = () => Math.floor(Date.now() / 1000) + 86400;
+        nexus.account.age = () => ({ connected: true, verified: true, nsfw_on: true, age_until: until(), age_status: '18+', name: 'Test' });
+        if (process.env.NEXUS_FAKE_ADULT === 'owner') process.env.NEXUS_OWNER_HASH = require('crypto').createHash('sha256').update('usr_00000000-0000-4000-8000-000000000001').digest('hex');
+    }
     nexus.game.start(1000);
     nexus.tools.start();
     nexus.link.start();

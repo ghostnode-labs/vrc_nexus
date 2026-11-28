@@ -478,24 +478,24 @@
         };
         list.sort(by[sort] || by.name);
         const groups = [
-            ['⭐ Favoriten', list.filter(f => f.favorite && f.state !== 'offline')],
-            ['🎮 Im Spiel', list.filter(f => f.state === 'online' && !f.favorite)],
-            ['💻 Website / App', list.filter(f => f.state === 'active' && !f.favorite)],
+            ['⭐ Favoriten', list.filter(f => f.favorite && f.state !== 'offline'), 'favoriten'],
+            ['🎮 Im Spiel', list.filter(f => f.state === 'online' && !f.favorite), 'im-spiel'],
+            ['💻 Website / App', list.filter(f => f.state === 'active' && !f.favorite), 'website-app'],
         ];
-        if (off || q) groups.push(['⚫ Offline', list.filter(f => f.state === 'offline')]);
+        if (off || q) groups.push(['⚫ Offline', list.filter(f => f.state === 'offline'), 'offline']);
         const inst = {};
         state.friends.filter(f => f.state === 'online' && f.loc && f.loc.kind === 'world').forEach(f => { (inst[f.loc.location] = inst[f.loc.location] || []).push(f); });
         const together = Object.values(inst).filter(a => a.length > 1).sort((a, b) => b.length - a.length);
         let html = '';
         if (together.length && !q && !favFilter) {
-            html += '<div class="vx-sec"><h3>👯 Zusammen unterwegs <small>' + together.length + '</small></h3><div class="vx-inst">'
+            html += '<div class="vx-sec" data-card="zusammen-unterwegs"><h3>👯 Zusammen unterwegs <small>' + together.length + '</small></h3><div class="vx-inst">'
                 + together.map(a => '<div class="vx-inst-card">' + img(a[0].loc.world_thumb, 'vx-inst-img', '') + '<div><b><a href="#" data-world="' + esc(a[0].loc.world) + '">' + esc(a[0].loc.world_name || 'Welt') + '</a></b><small>' + esc(a[0].loc.access) + ' · ' + esc(a[0].loc.region) + ' · ' + a.length + ' Freunde</small><span>'
                     + a.map(f => '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a>').join(', ') + '</span><span class="vx-u-btns">'
                     + (joinable(a[0].loc) ? '<a class="btn btn-sm btn-gold" href="' + esc(launch(a[0].loc.location)) + '">▶ Beitreten</a>' : '') + '<button type="button" class="btn btn-sm" data-inst="' + esc(a[0].loc.location) + '">Info</button></span></div></div>').join('') + '</div></div>';
         }
-        groups.forEach(([title, items]) => {
+        groups.forEach(([title, items, key]) => {
             if (!items.length && title.startsWith('⭐')) return;
-            html += '<div class="vx-sec"><h3>' + title + ' <small>' + items.length + '</small></h3>'
+            html += '<div class="vx-sec" data-card="' + key + '"><h3>' + title + ' <small>' + items.length + '</small></h3>'
                 + (items.length ? '<div class="vx-grid' + ($('#compactView').checked ? ' compact' : '') + '">' + items.map(friendCard).join('') + '</div>' : '<div class="vx-empty">Niemand.</div>') + '</div>';
         });
         if (!state.friends.length) html = '<div class="vx-empty">' + (document.body.classList.contains('has-gestures') ? 'Noch keine Freunde geladen – zum Aktualisieren nach unten ziehen.' : 'Noch keine Freunde geladen – oben auf „⟳ Aktualisieren“ klicken.') + '</div>';
@@ -1029,7 +1029,7 @@
         const lim = Date.now() - 30 * 86400000;
         const list = state.friends.filter(f => f.state === 'offline' && f.last_login && new Date(f.last_login).getTime() < lim)
             .sort((a, b) => new Date(a.last_login) - new Date(b.last_login)).slice(0, 25);
-        return '<div class="panel"><div class="panel-title">💤 Lange nicht online <small>(über 30 Tage)</small></div>' + (list.length ? '<div class="vx-members">' + list.map(f => '<div class="vx-member">' + img(f.image, 'vx-av sm', f.name)
+        return '<div class="panel" data-card="lange-offline"><div class="panel-title">💤 Lange nicht online <small>(über 30 Tage)</small></div>' + (list.length ? '<div class="vx-members">' + list.map(f => '<div class="vx-member">' + img(f.image, 'vx-av sm', f.name)
             + '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a><small>zuletzt ' + esc(isoDate(f.last_login)) + ' · ' + Math.floor((Date.now() - new Date(f.last_login)) / 86400000) + ' Tage</small></div>').join('') + '</div>'
             : '<div class="vx-empty">Alle deine Freunde waren in den letzten 30 Tagen online. 🎉</div>') + '</div>';
     }
@@ -1045,18 +1045,18 @@
                 + '<div><b>' + hm(s.total_play) + '</b><span>Spielzeit Top-Freunde (30 T.)</span></div><div><b>' + num(t.online || 0) + '</b><span>Logins (30 T.)</span></div>'
                 + '<div><b>' + num(t.gps || 0) + '</b><span>Weltwechsel (30 T.)</span></div><div><b>' + ((t.friend_add || 0) + ' / ' + (t.friend_remove || 0)) + '</b><span>Freunde + / −</span></div>'
                 + '<div><b>' + (s.recording_since ? esc(new Date(s.recording_since * 1000).toLocaleDateString(nxLoc())) : '–') + '</b><span>Aufzeichnung seit</span></div></div>'
-                + '<div class="panel"><div class="panel-title">Freunde online – letzte 7 Tage</div>' + lineChart(s.history) + '</div>'
-                + '<div class="panel" id="tlPanel"><div class="panel-title">📊 Zeitleiste – wer war wann online? <span class="chips" id="tlDays"><button type="button" class="chip on" data-day="0">Heute</button><button type="button" class="chip" data-day="1">Gestern</button><button type="button" class="chip" data-day="2">Vorgestern</button></span></div><div id="tlBox"><div class="vx-loading">Lade …</div></div></div>'
                 + '<div class="vx-cols">'
-                + '<div class="panel"><div class="panel-title">🏆 Meiste Spielzeit (30 Tage)</div>' + (s.play.length ? bars(s.play.map(p => Object.assign(p, { _v: hm(p.seconds) })), p => p.seconds, p => '<a href="#" data-user="' + esc(p.id) + '">' + esc(p.name) + '</a>') : '<div class="vx-empty">Noch keine Daten.</div>') + '</div>'
-                + '<div class="panel"><div class="panel-title">🌐 Beliebteste Welten deiner Freunde</div>' + (s.worlds.length ? bars(s.worlds, w => w.count, w => '<a href="#" data-world="' + esc(w.id) + '">' + esc(w.name) + '</a>') : '<div class="vx-empty">Noch keine Daten.</div>') + '</div>'
-                + '<div class="panel"><div class="panel-title">🕐 Wann kommen deine Freunde online?</div>' + heatmap(s.heat) + '</div>'
-                + '<div class="panel"><div class="panel-title">🛡️ Vertrauensstufen</div>' + bars(s.trust, x => x.count, x => '<span style="color:' + esc(x.color) + '">' + esc(x.name) + '</span>', x => x.color) + '</div>'
-                + '<div class="panel"><div class="panel-title">💻 Plattformen (zuletzt)</div>' + bars(Object.entries(s.platform).map(([k, v]) => ({ k, v })), x => x.v, x => esc(x.k)) + '</div>'
+                + '<div class="panel sz-xl" data-card="online-7-tage"><div class="panel-title">Freunde online – letzte 7 Tage</div>' + lineChart(s.history) + '</div>'
+                + '<div class="panel sz-xl" id="tlPanel" data-card="zeitleiste"><div class="panel-title">📊 Zeitleiste – wer war wann online? <span class="chips" id="tlDays"><button type="button" class="chip on" data-day="0">Heute</button><button type="button" class="chip" data-day="1">Gestern</button><button type="button" class="chip" data-day="2">Vorgestern</button></span></div><div id="tlBox"><div class="vx-loading">Lade …</div></div></div>'
+                + '<div class="panel" data-card="meiste-spielzeit"><div class="panel-title">🏆 Meiste Spielzeit (30 Tage)</div>' + (s.play.length ? bars(s.play.map(p => Object.assign(p, { _v: hm(p.seconds) })), p => p.seconds, p => '<a href="#" data-user="' + esc(p.id) + '">' + esc(p.name) + '</a>') : '<div class="vx-empty">Noch keine Daten.</div>') + '</div>'
+                + '<div class="panel" data-card="beliebteste-welten"><div class="panel-title">🌐 Beliebteste Welten deiner Freunde</div>' + (s.worlds.length ? bars(s.worlds, w => w.count, w => '<a href="#" data-world="' + esc(w.id) + '">' + esc(w.name) + '</a>') : '<div class="vx-empty">Noch keine Daten.</div>') + '</div>'
+                + '<div class="panel" data-card="heatmap"><div class="panel-title">🕐 Wann kommen deine Freunde online?</div>' + heatmap(s.heat) + '</div>'
+                + '<div class="panel" data-card="vertrauensstufen"><div class="panel-title">🛡️ Vertrauensstufen</div>' + bars(s.trust, x => x.count, x => '<span style="color:' + esc(x.color) + '">' + esc(x.name) + '</span>', x => x.color) + '</div>'
+                + '<div class="panel" data-card="plattformen"><div class="panel-title">💻 Plattformen (zuletzt)</div>' + bars(Object.entries(s.platform).map(([k, v]) => ({ k, v })), x => x.v, x => esc(x.k)) + '</div>'
                 + inactivePanel()
-                + '<div class="panel"><div class="panel-title">🤝 Zuletzt zusammen mit <small>(gleiche Instanz, 30 Tage)</small></div><div id="encBox"><div class="vx-loading">Lade …</div></div></div>'
+                + '<div class="panel" data-card="zusammen-mit"><div class="panel-title">🤝 Zuletzt zusammen mit <small>(gleiche Instanz, 30 Tage)</small></div><div id="encBox"><div class="vx-loading">Lade …</div></div></div>'
                 + anniversaryPanel()
-                + '<div class="panel"><div class="panel-title">🧭 Deine meistbesuchten Welten</div>' + (s.my_worlds.length ? bars(s.my_worlds, w => w.count, w => '<a href="#" data-world="' + esc(w.id) + '">' + esc(w.name) + '</a>') : '<div class="vx-empty">Wird aufgezeichnet, sobald du im Spiel bist und diese Seite offen ist.</div>') + '</div>'
+                + '<div class="panel" data-card="meistbesuchte-welten"><div class="panel-title">🧭 Deine meistbesuchten Welten</div>' + (s.my_worlds.length ? bars(s.my_worlds, w => w.count, w => '<a href="#" data-world="' + esc(w.id) + '">' + esc(w.name) + '</a>') : '<div class="vx-empty">Wird aufgezeichnet, sobald du im Spiel bist und diese Seite offen ist.</div>') + '</div>'
                 + '</div>';
             loadTimeline(0); loadEncounters();
         }).catch(fail(box));
@@ -1097,7 +1097,7 @@
         });
         list.sort((a, b) => a.days - b.days);
         const newest = state.friends.filter(f => f.friend_since > 0 && Date.now() / 1000 - f.friend_since < 30 * 86400).sort((a, b) => b.friend_since - a.friend_since).slice(0, 12);
-        return '<div class="panel"><div class="panel-title">🎂 Freundschafts-Jahrestage <small>(nächste 30 Tage)</small></div>'
+        return '<div class="panel" data-card="jahrestage"><div class="panel-title">🎂 Freundschafts-Jahrestage <small>(nächste 30 Tage)</small></div>'
             + (list.length ? '<div class="vx-members">' + list.map(x => '<div class="vx-member">' + img(x.f.image, 'vx-av sm', x.f.name) + '<a href="#" data-user="' + esc(x.f.id) + '">' + esc(x.f.name) + '</a><small>' + (x.days === 0 ? '🎉 <b>heute</b>' : 'in ' + x.days + ' Tag' + (x.days === 1 ? '' : 'en')) + ' · ' + x.years + ' Jahr' + (x.years === 1 ? '' : 'e') + ' befreundet</small></div>').join('') + '</div>'
                 : '<div class="vx-empty">Keine Jahrestage in den nächsten 30 Tagen' + (state.friends.some(f => f.friend_since > 0) ? '.' : ' – Freundschaften werden ab Beginn der Aufzeichnung gezählt.') + '</div>')
             + (newest.length ? '<h4 class="vx-sub">🆕 Neueste Freunde</h4><div class="vx-members">' + newest.map(f => '<div class="vx-member">' + img(f.image, 'vx-av sm', f.name) + '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a><small>seit ' + esc(new Date(f.friend_since * 1000).toLocaleDateString(nxLoc())) + '</small></div>').join('') + '</div>' : '')
@@ -1706,13 +1706,13 @@
                 + (d.errors.length ? '<div class="vx-note small">ℹ Nicht verfügbar: ' + esc(d.errors.join(' · ')) + '</div>' : '')
                 + '<p class="muted small">Kaufen geht bewusst nur im <a href="https://vrchat.com/home/marketplace" target="_blank" rel="noopener noreferrer">VRChat-Marktplatz</a> – hier kannst du alles in Ruhe ansehen.</p>'
                 + '<div id="shopSaved"></div><div id="shopStore"></div>'
-                + (d.subs.length ? '<div class="vx-sec"><h3>💎 Abos</h3><div class="sh-list">' + d.subs.map(s => '<div class="sh-row"><b>' + esc(s.name) + '</b><span>' + (s.active ? '🟢 aktiv' : '⚪ ' + esc(s.status || 'beendet')) + '</span><span class="muted small">'
+                + (d.subs.length ? '<div class="vx-sec" data-card="abos"><h3>💎 Abos</h3><div class="sh-list">' + d.subs.map(s => '<div class="sh-row"><b>' + esc(s.name) + '</b><span>' + (s.active ? '🟢 aktiv' : '⚪ ' + esc(s.status || 'beendet')) + '</span><span class="muted small">'
                     + esc([({ year: 'jährlich', month: 'monatlich' })[s.period] || s.period, s.store, s.gift ? 'Geschenk' : '', s.starts ? 'seit ' + isoDate(s.starts) : '', s.expires ? 'bis ' + isoDate(s.expires) : ''].filter(Boolean).join(' · ')) + '</span></div>').join('') + '</div></div>' : '')
-                + '<div class="vx-sec"><h3>🧾 Meine Käufe</h3>' + (d.purchases.length ? '<div class="sh-list">' + d.purchases.map(p => '<div class="sh-row">' + (fileImg(p.image_id, 'sh-thumb') || '<span class="sh-thumb vx-noimg">🛒</span>')
+                + '<div class="vx-sec" data-card="kaeufe"><h3>🧾 Meine Käufe</h3>' + (d.purchases.length ? '<div class="sh-list">' + d.purchases.map(p => '<div class="sh-row">' + (fileImg(p.image_id, 'sh-thumb') || '<span class="sh-thumb vx-noimg">🛒</span>')
                     + '<b>' + esc(p.name) + (p.subtitle ? ' <small>' + esc(p.subtitle) + '</small>' : '') + '</b><span>' + credits(p.price) + '</span><span class="muted small">' + esc(isoDate(p.date))
                     + (p.seller ? ' · von <a href="#" data-user="' + esc(p.seller_id) + '">' + esc(p.seller) + '</a>' : '') + (p.gift ? ' · 🎁 ' + esc(p.receiver ? 'an ' + p.receiver : 'Geschenk') : '')
                     + (p.end ? ' · bis ' + esc(isoDate(p.end)) : '') + (p.recurs ? ' · verlängert sich' : '') + (p.active ? '' : ' · abgelaufen') + '</span></div>').join('') + '</div>' : '<div class="vx-empty">Noch nichts gekauft.</div>') + '</div>'
-                + (d.listings.length ? '<div class="vx-sec"><h3>🏷️ Meine Angebote</h3><div class="sh-grid">' + d.listings.map(listingCard).join('') + '</div></div>' : '');
+                + (d.listings.length ? '<div class="vx-sec" data-card="angebote"><h3>🏷️ Meine Angebote</h3><div class="sh-grid">' + d.listings.map(listingCard).join('') + '</div></div>' : '');
             renderSaved(); loadSaved().then(loadStore);
         }).catch(fail(box));
     }
@@ -1725,7 +1725,7 @@
     });
 
     // ---------- VRChat weltweit ----------
-    let gDays = 1;
+    let gDays = 1, hotHtml = '';
     function sparkPath(series, w, h) {
         if (series.length < 2) return '';
         const t0 = series[0][0], t1 = series[series.length - 1][0], vals = series.map(s => s[1]);
@@ -1748,20 +1748,23 @@
                 + '<div class="sh-kpi"><span>⌀</span><b>' + (d.avg === null ? '–' : num(d.avg)) + '</b><small>Durchschnitt</small></div>'
                 + '<div class="sh-kpi"><span>🏆</span><b>' + (d.record ? num(d.record.online) : '–') + '</b><small>Rekord' + (d.record ? ' · ' + ago2(d.record.ts) : '') + '</small></div>'
                 + '<div class="sh-kpi"><span>👥</span><b>' + num(fr.online) + ' / ' + num(fr.n) + '</b><small>deiner Freund*innen im Spiel</small></div></div>'
-                + '<div class="vx-sec"><h3>Spieler online <span class="chips gl-days">' + [[1, '24 Std.'], [7, '7 Tage'], [30, '30 Tage'], [365, '1 Jahr']].map(([v, l]) => '<button type="button" class="chip' + (v === gDays ? ' on' : '') + '" data-gdays="' + v + '">' + l + '</button>').join('') + '</span></h3>'
+                + '<div class="vx-sec" data-card="spieler-online"><h3>Spieler online <span class="chips gl-days">' + [[1, '24 Std.'], [7, '7 Tage'], [30, '30 Tage'], [365, '1 Jahr']].map(([v, l]) => '<button type="button" class="chip' + (v === gDays ? ' on' : '') + '" data-gdays="' + v + '">' + l + '</button>').join('') + '</span></h3>'
                 + (path ? '<svg class="gl-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><path d="' + path + ' L' + W + ' ' + H + ' L0 ' + H + ' Z" class="gl-area"/><path d="' + path + '" class="gl-line"/></svg>'
                     + '<div class="gl-axis"><span>' + ago2(d.series[0][0]) + '</span><span>' + d.samples + ' Messpunkte</span><span>' + ago2(d.series[d.series.length - 1][0]) + '</span></div>'
                     : '<div class="vx-empty">Noch zu wenige Messpunkte – ' + (window.VRCX.app ? 'VRC Nexus misst alle 15 Minuten, solange die App läuft.' : 'das Dashboard misst alle 10–15 Minuten (Aufgabenplaner „VRChat-Spielerzahl“).') + ' Morgen gibt es hier eine Kurve.</div>')
                 + '</div>'
-                + (hv.length > 5 ? '<div class="vx-sec"><h3>⌀ Spieler je Wochentag & Uhrzeit <small>seit ' + new Date(d.since * 1000).toLocaleDateString(nxLoc()) + '</small></h3><div class="gl-heat"><span></span>'
+                + (hv.length > 5 ? '<div class="vx-sec" data-card="wochentag-uhrzeit"><h3>⌀ Spieler je Wochentag & Uhrzeit <small>seit ' + new Date(d.since * 1000).toLocaleDateString(nxLoc()) + '</small></h3><div class="gl-heat"><span></span>'
                     + Array.from({ length: 24 }, (_, h) => '<span class="gl-h">' + (h % 3 ? '' : h) + '</span>').join('')
                     + d.heat.map((row, i) => '<span class="gl-d">' + days[i] + '</span>' + row.map((v, h) => '<i title="' + days[i] + ' ' + h + ' Uhr: ' + (v === null ? 'keine Daten' : num(v)) + '" style="opacity:' + (v === null ? 0.06 : (0.15 + 0.85 * (v - hmin) / Math.max(1, hmax - hmin)).toFixed(2)) + '"></i>').join('')).join('')
-                    + '</div></div>' : '');
+                    + '</div></div>' : '')
+                + '<div class="vx-sec" data-card="beliebte-welten"><h3>🔥 Gerade beliebte Welten</h3><div id="hotWorlds">' + (hotHtml || '') + '</div></div>';
         }).catch(fail(box));
         if (!loaded.hot) api('hot_worlds').then(d => {
             loaded.hot = true;
-            $('#hotWorlds').innerHTML = d.worlds.length ? '<div class="gl-worlds">' + d.worlds.map((w, i) => '<a href="#" class="gl-w" data-world="' + esc(w.id) + '">' + img(w.thumb, 'gl-wimg', '') + '<span class="gl-rank">' + (i + 1) + '</span><b>' + esc(w.name) + '</b><small>👥 ' + num(w.occupants) + ' · ⭐ ' + num(w.favorites) + ' · von ' + esc(w.author) + '</small></a>').join('') + '</div>' : '<div class="vx-empty">Keine Daten.</div>';
-        }).catch(fail($('#hotWorlds')));
+            const hw = $('#hotWorlds');
+            hotHtml = d.worlds.length ? '<div class="gl-worlds">' + d.worlds.map((w, i) => '<a href="#" class="gl-w" data-world="' + esc(w.id) + '">' + img(w.thumb, 'gl-wimg', '') + '<span class="gl-rank">' + (i + 1) + '</span><b>' + esc(w.name) + '</b><small>👥 ' + num(w.occupants) + ' · ⭐ ' + num(w.favorites) + ' · von ' + esc(w.author) + '</small></a>').join('') + '</div>' : '<div class="vx-empty">Keine Daten.</div>';
+            if (hw) hw.innerHTML = hotHtml;
+        }).catch(fail($('#hotWorlds') || box));
     }
     $('#globalBox').addEventListener('click', e => { const b = e.target.closest('[data-gdays]'); if (b) { gDays = +b.dataset.gdays; loadGlobal(); } });
 
@@ -1773,7 +1776,7 @@
         api('moderations').then(d => {
             const by = {};
             d.items.forEach(m => { (by[m.type] = by[m.type] || []).push(m); });
-            box.innerHTML = d.items.length ? Object.entries(by).map(([t, list]) => '<div class="vx-sec"><h3>' + esc(MT[t] || t) + ' <small>' + list.length + '</small></h3><div class="vx-members">'
+            box.innerHTML = d.items.length ? Object.entries(by).map(([t, list]) => '<div class="vx-sec" data-card="' + esc(t) + '"><h3>' + esc(MT[t] || t) + ' <small>' + list.length + '</small></h3><div class="vx-members">'
                 + list.map(m => '<div class="vx-member"><a href="#" data-user="' + esc(m.user) + '">' + esc(m.name) + '</a><small>' + esc(isoDT(m.created)) + '</small><span class="vx-m-acts"><button type="button" class="btn btn-sm" data-mact="' + esc(t) + '" data-user="' + esc(m.user) + '">Aufheben</button></span></div>').join('')
                 + '</div></div>').join('') : '<div class="vx-empty">Keine Moderationen – du hast niemanden blockiert oder stummgeschaltet.</div>';
         }).catch(fail(box));

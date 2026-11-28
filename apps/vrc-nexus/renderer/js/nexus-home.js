@@ -440,6 +440,8 @@
             clearInterval(clockTimer); clockTimer = setInterval(() => { const c = $('#hmClock b'); if (c) c.textContent = new Date().toLocaleTimeString(nxLoc()); const cd = $('#hmCdBox'); if (cd) cd.innerHTML = countdown(); }, 1000);
         },
         close() { clearInterval(timer); clearInterval(clockTimer); },
+        /** 9.1: von „Layout bearbeiten“ (nexus-layout.js): Startseiten-Widgets haben eigene Größen S/M/L/XL – dieselbe Bearbeiten-Ansicht ein-/ausschalten */
+        edit(on) { on = !!on; if (editing === on) return; editing = on; render(); },
     };
     // Startseite war schon beim Laden gewählt (nexus.js läuft vorher)
     const pane = document.querySelector('[data-pane=home]');

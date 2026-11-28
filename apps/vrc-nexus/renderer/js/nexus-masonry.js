@@ -5,7 +5,7 @@
     /** Raster, die immer als Mauerwerk laufen (Karten unterschiedlicher Höhe) */
     var CONTAINERS = '.nc-grid, .rc-grid, .vx-cols, .sh-grid, .sb-evgrid, .sb-cfg, .sp, .pl-list, .pl-mkgrid, .vx-inst, .nw-grid, .cl-grid';
     /** Karten: ist ihr Elternelement ein mehrspaltiges Grid, wird es automatisch zum Mauerwerk */
-    var CARDS = '.nc-card, .nw-card, .nx-panel, .panel';
+    var CARDS = '.nc-card, .nw-card, .nx-panel, .panel, .vx-sec, .set-sec, .nx-sec, .loc-inst, [data-card]';
     /** nie anfassen: Start-Seite (eigenes Mauerwerk), Kalender/Tabellen-artige Raster, gleich hohe Kacheln, Formulare */
     var SKIP = '.hm-grid, .dy-grid, .vx-kpis, .nc-kpis, .sh-kpis, .cl-kpis, .rc-kpis, .perf-grid, .nx-form, .cl-form, .tg-games, .tg-badges, .vx-grid, .nx-tiles, .vx-menu';
     /*
@@ -25,12 +25,19 @@
      * (z. B. .ns-wide) gelten als XL. Freie Plätze rechts werden immer aufgefüllt („dense“).
      */
     var SIZES = { s: 1, m: 2, l: 3, xl: 4 }, sizeOf = new WeakMap();
+    /** 9.1: automatisch erkannte Stapel (Klasse nxm-auto): Kopfzeilen/Werkzeugleisten (keine Karten) gehen über die ganze Breite */
+    var AUTO = 'nxm-auto';
+    var isAuto = function (c) { return !!c && c.classList.contains(AUTO); };
+    function isCard(k) { var c = k.parentElement; return !isAuto(c) || k.matches(CARDS); }
+    /** breiter Inhalt (Tabellen, Zeitleisten, Karten-Raster …) → Standardgröße XL statt M, damit nichts gequetscht wird */
+    var WIDE = 'table, .vx-tl, .dy-grid, .vx-heat, .vx-grid, .vx-cards, .nx-list, .perf-charts, .perf-grid, .cm-post, .nc-pane, svg[viewBox]';
     function sizeFor(k) {
         var z = 0, u = k.dataset && SIZES[k.dataset.usz];
         if (u) return u;                                              // 9.0: eigene Wahl des Nutzers (Layout bearbeiten) schlägt die Standardgröße
         var m = /(?:^|\s)sz-(s|m|l|xl)(?:\s|$)/.exec(typeof k.className === 'string' ? k.className : '');
         if (m) return SIZES[m[1]];                                    // Klasse/Attribut immer frisch lesen (kann später gesetzt werden)
         if (k.dataset && SIZES[k.dataset.sz]) return SIZES[k.dataset.sz];
+        if (isAuto(k.parentElement)) return !k.matches(CARDS) ? 4 : (k.querySelector(WIDE) ? 4 : 2);
         if (sizeOf.has(k)) return sizeOf.get(k);
         { var kc = getComputedStyle(k); z = (kc.gridColumnEnd === '-1' || /^span (?:[4-9]|\d\d)/.test(kc.gridColumnEnd)) ? 4 : 2; }
         sizeOf.set(k, z);
@@ -42,10 +49,35 @@
     var dirty = new Set(), full = false, raf = 0;
     var tracks = function (cs) { return cs.gridTemplateColumns.replace(/\[[^\]]*\]/g, ' ').trim().split(/\s+/).filter(function (t) { return parseFloat(t) > 0; }).length; };
     var skip = function (el) { return SKIP && el.matches(SKIP); };
+    var inCard = function (c) {   // liegt der Stapel in einer Karte eines Mauerwerks? (dann bleibt er normaler Karteninhalt)
+        for (var a = c.parentElement && c.parentElement.closest(CARDS); a; a = a.parentElement && a.parentElement.closest(CARDS)) {
+            var pa = a.parentElement; if (pa && (pa.classList.contains(ON) || isAuto(pa))) return true;
+        }
+        return false;
+    };
+    /** 9.1: Stapel aus ≥ 2 Karten in einer Seite (Block-Container) werden automatisch zum Mauerwerk; mit data-nxm="off" ausnehmen */
+    function autoOK(c) {
+        if (!c.isConnected || !c.closest('.vx-tab') || c.closest('[data-nxm="off"]') || skip(c)) return false;
+        if (!isAuto(c)) {
+            var cs = getComputedStyle(c);
+            if (!(cs.display === 'block' || cs.display === 'flow-root' || (cs.display === 'flex' && /column/.test(cs.flexDirection)))) return false;
+        }
+        var n = 0; for (var i = 0; i < c.children.length && n < 2; i++) if (c.children[i].matches(CARDS)) n++;
+        return n >= 2 && !inCard(c);
+    }
     function off(c) {
         if (!c.classList.contains(ON)) return;
         c.classList.remove(ON, 'nxm-dense', 'nxm-c1', 'nxm-c2', 'nxm-c4');
         for (var i = 0; i < c.children.length; i++) { var k = c.children[i]; if (touched.has(k)) { k.style.gridRowEnd = ''; k.style.gridColumn = ''; touched.delete(k); } }
+    }
+    /** 9.1: Sicherheitsnetz – ragt der Inhalt einer Kachel seitlich über sie hinaus (z. B. Tabelle in einer kleinen Kachel), scrollt nur diese Kachel waagerecht
+     *  (Klasse nxm-xs); passt wieder alles, verschwindet die Klasse. So wird nie etwas abgeschnitten oder ragt in die Nachbarkachel. */
+    function xscroll(c) {
+        for (var i = 0; i < c.children.length; i++) {
+            var k = c.children[i]; if (!touched.has(k) || !k.getClientRects().length) continue;
+            var over = k.scrollWidth > k.clientWidth + 1;
+            if (over !== k.classList.contains('nxm-xs')) k.classList.toggle('nxm-xs', over);
+        }
     }
     function layout(c) {
         var i;
@@ -82,13 +114,23 @@
             if (list[i][0].style.gridRowEnd !== v) list[i][0].style.gridRowEnd = v;
             touched.add(list[i][0]);
         }
+        xscroll(c);
     }
     function scan() {
         var found = new Set(), i, l;
         if (BOXES) { l = document.querySelectorAll(BOXES); for (i = 0; i < l.length; i++) found.add(l[i]); }
         if (CARDS) { l = document.querySelectorAll(CARDS); for (i = 0; i < l.length; i++) if (l[i].parentElement) found.add(l[i].parentElement); }
+        found.forEach(function (c) {                                   // 9.1: Block-Stapel von Karten automatisch zum Mauerwerk machen (und wieder zurück, wenn sie keiner mehr sind)
+            var a = isAuto(c);
+            if (!a && !c.classList.contains('nx-masonry') && autoOK(c)) { c.classList.add('nx-masonry', AUTO); }
+            else if (a && !autoOK(c)) { off(c); c.classList.remove('nx-masonry', AUTO); known.delete(c); }
+        });
+        known.forEach(function (c) {
+            if (isAuto(c) && !autoOK(c)) { off(c); c.classList.remove('nx-masonry', AUTO); known.delete(c); }
+            else if (!isAuto(c) && inCard(c)) { off(c); known.delete(c); }
+        });
         found.forEach(function (c) {
-            if (known.has(c) || skip(c)) return;
+            if (known.has(c) || skip(c) || inCard(c)) return;               // 9.1: Raster in der Kachel eines Mauerwerks bleiben normaler Karteninhalt (kein Mauerwerk im Mauerwerk)
             if (CARDS && !(BOXES && c.matches(BOXES)) && !/grid/.test(getComputedStyle(c).display)) return;
             known.add(c); ro.observe(c);
         });
@@ -107,6 +149,7 @@
             var need = Math.ceil((h + (gaps.get(c) || 0)) / ROW);
             if (need !== span) { k.style.gridRowEnd = 'span ' + Math.max(1, need); }
         }
+        xscroll(c);
     }
     var checkT = 0;
     function run() {
@@ -130,6 +173,6 @@
     document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') queue(); }, true);
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { queue(); });
     /** von außen: Raster sofort neu berechnen (z. B. nach eigenem Umsortieren) */
-    window.nxMasonry = { refresh: function () { queue(); }, ROW: ROW, size: sizeFor, decorate: null };   // decorate: setzt nexus-layout.js
+    window.nxMasonry = { refresh: function () { queue(); }, ROW: ROW, size: sizeFor, isCard: isCard, decorate: null };   // decorate: setzt nexus-layout.js
     queue();
 })();
