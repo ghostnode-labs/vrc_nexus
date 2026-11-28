@@ -24,7 +24,7 @@ html[data-theme="midnight"] {
     --accent-gold: #ff8fc7; --gold-rgb: 255, 143, 199;
     --accent-green: #6ee7b7; --accent-purple: #c4b5fd; --accent-red: #ff6b8b;
     --accent-glow: rgba(183, 148, 255, 0.3); --border-color: rgba(183, 148, 255, 0.28);
-    --text-main: #ece6ff; --text-muted: #8f84ad; --text-strong: #ffffff;
+    --text-main: #ece6ff; --text-muted: #a69cc4; --text-strong: #ffffff;
     --surface: #170f28; --line: #3d3159; --grid-line: rgba(183, 148, 255, 0.05);
 }
 
@@ -34,13 +34,13 @@ html[data-theme="snow"] {
     --bg-color: #edf1f7; --bg-rgb: 237, 241, 247;
     --panel-rgb: 255, 255, 255; --panel2-rgb: 226, 233, 243;
     --panel-bg: rgba(255, 255, 255, 0.92); --panel-hover: rgba(232, 238, 247, 0.98);
-    --accent-cyan: #0b7fa3; --accent-rgb: 11, 127, 163;
-    --accent-gold: #b26a00; --gold-rgb: 178, 106, 0;
-    --accent-green: #15803d; --accent-purple: #6d28d9; --accent-red: #d32f2f;
-    --accent-glow: rgba(11, 127, 163, 0.18); --border-color: rgba(11, 127, 163, 0.3);
-    --text-main: #1e293b; --text-muted: #5b6b82; --text-strong: #0b1220;
+    --accent-cyan: #07688a; --accent-rgb: 7, 104, 138;
+    --accent-gold: #8a5200; --gold-rgb: 138, 82, 0;
+    --accent-green: #10692f; --accent-purple: #6d28d9; --accent-red: #b42020;
+    --accent-glow: rgba(7, 104, 138, 0.18); --border-color: rgba(7, 104, 138, 0.34);
+    --text-main: #1e293b; --text-muted: #4a586d; --text-strong: #0b1220;
     --ink-rgb: 15, 23, 42; --shade-rgb: 15, 23, 42; --shade-k: 0.18;
-    --surface: #ffffff; --line: #c5cfdc; --grid-line: rgba(11, 127, 163, 0.05);
+    --surface: #ffffff; --line: #c5cfdc; --grid-line: rgba(7, 104, 138, 0.05);
 }
 
 /* 🌸 Sakura – hell, warmes Rosa */
@@ -49,13 +49,13 @@ html[data-theme="sakura"] {
     --bg-color: #fbf0f3; --bg-rgb: 251, 240, 243;
     --panel-rgb: 255, 252, 253; --panel2-rgb: 249, 226, 234;
     --panel-bg: rgba(255, 252, 253, 0.93); --panel-hover: rgba(250, 232, 239, 0.98);
-    --accent-cyan: #c2255c; --accent-rgb: 194, 37, 92;
-    --accent-gold: #b45309; --gold-rgb: 180, 83, 9;
-    --accent-green: #2f855a; --accent-purple: #7e3fb4; --accent-red: #c92a2a;
-    --accent-glow: rgba(194, 37, 92, 0.16); --border-color: rgba(194, 37, 92, 0.28);
-    --text-main: #3a2430; --text-muted: #8c6576; --text-strong: #24101a;
+    --accent-cyan: #a31c4e; --accent-rgb: 163, 28, 78;
+    --accent-gold: #8f420a; --gold-rgb: 143, 66, 10;
+    --accent-green: #226c47; --accent-purple: #7e3fb4; --accent-red: #a82020;
+    --accent-glow: rgba(163, 28, 78, 0.16); --border-color: rgba(163, 28, 78, 0.32);
+    --text-main: #3a2430; --text-muted: #6f4a5a; --text-strong: #24101a;
     --ink-rgb: 58, 20, 38; --shade-rgb: 80, 30, 50; --shade-k: 0.16;
-    --surface: #fffafc; --line: #eac3d2; --grid-line: rgba(194, 37, 92, 0.05);
+    --surface: #fffafc; --line: #eac3d2; --grid-line: rgba(163, 28, 78, 0.05);
 }
 
 /* 🌴 Neon Beach – dunkel: Sonnenuntergang über dem Meer, Pink/Orange/Türkis (angelehnt an den Retro-Miami-Neon-Look, eigene Umsetzung) */
@@ -91,6 +91,37 @@ html[data-theme="beach"] .btn-gold { background: linear-gradient(100deg, rgba(25
 html[data-theme="beach"] .btn-gold:hover { background: var(--beach-grad); color: #1a0b2e; box-shadow: 0 0 16px rgba(255, 79, 163, 0.55); border-color: transparent; }
 html[data-theme="beach"] .chip.on { background: linear-gradient(100deg, rgba(255, 79, 163, 0.3), rgba(63, 224, 197, 0.2)); border-color: #ff4fa3; color: #fff; }
 
+/* 🍂 Warm – hell und ruhig: Papier-Weiß, fast Schwarz, Orange als Hauptakzent, Blau und Grün als Nebenakzente (9.0, optional).
+ * Palette: #141413 · #faf9f5 · #b0aea5 · #e8e6dc · Orange #d97757 · Blau #6a9bcc · Grün #788c5d.
+ * Als Schrift auf hellem Grund sind die Akzente zu hell → für Text dunklere Töne derselben Farbe (Kontrast ≥ 4,5:1);
+ * die Originalfarben füllen Flächen (Hauptknopf, Schalter, Linien), #b0aea5 nur für Linien/Rahmen, nie für Text.
+ * Schrift: Überschriften Poppins (sonst Arial), Fließtext Lora (sonst Georgia) – nicht mitgeliefert, nur falls installiert. */
+html[data-theme="warm"] {
+    --scheme: light;
+    --bg-color: #faf9f5; --bg-rgb: 250, 249, 245;
+    --panel-rgb: 255, 255, 255; --panel2-rgb: 232, 230, 220;
+    --panel-bg: rgba(255, 255, 255, 0.75); --panel-hover: rgba(232, 230, 220, 0.9);
+    --accent-cyan: #a4492a; --accent-rgb: 164, 73, 42;          /* Orange (Text-Ton von #d97757), 5,6:1 */
+    --accent-gold: #3a6894; --gold-rgb: 58, 104, 148;           /* Blau (Text-Ton von #6a9bcc), 5,6:1 */
+    --accent-green: #4f6339; --accent-purple: #3a6894; --accent-red: #a63a26;
+    --accent-glow: rgba(217, 119, 87, 0.18); --border-color: rgba(176, 174, 165, 0.75);
+    --text-main: #141413; --text-muted: #5c5a52; --text-strong: #141413;   /* gedämpft 6,6:1 auf #faf9f5, 5,5:1 auf #e8e6dc */
+    --ink-rgb: 20, 20, 19; --shade-rgb: 20, 20, 19; --shade-k: 0.14;
+    --surface: #ffffff; --line: #b0aea5; --grid-line: rgba(176, 174, 165, 0.12);
+    --warm-orange: #d97757; --warm-blue: #6a9bcc; --warm-green: #788c5d;
+    --warm-head: Poppins, Arial, "Helvetica Neue", sans-serif; --warm-body: Lora, Georgia, "Times New Roman", serif;
+}
+html[data-theme="warm"] body { font-family: var(--warm-body); }
+html[data-theme="warm"] :is(h1, h2, h3, h4, .panel-title, .nc-card h4, .hud-tag, .vx-msec, .vx-sidebrand, .btn, .chip, .vx-tabbtn, .vx-mtop, .vx-hbtn) { font-family: var(--warm-head); }
+html[data-theme="warm"] h1 { color: var(--text-strong); text-shadow: none; }
+html[data-theme="warm"] .hud-tag::before { background: var(--warm-orange); box-shadow: none; }
+html[data-theme="warm"] body::before { opacity: 0; }   /* keine Scanlines: ruhige Fläche */
+/* Hauptknopf: Fläche im Original-Orange, Schrift nach Hintergrund (#141413 auf #d97757 = 5,9:1) */
+html[data-theme="warm"] .btn.btn-gold { background-color: var(--warm-orange); border-color: var(--warm-orange); color: #141413; }
+html[data-theme="warm"] .switch input:checked + i { background: var(--warm-orange); }
+html[data-theme="warm"] .vx-menu .vx-tabbtn.active, html[data-theme="warm"] body.nav-side .vx-mgroup.active > .vx-mtop { box-shadow: inset 3px 0 0 var(--warm-orange); }
+html[data-theme="warm"] input[type=checkbox], html[data-theme="warm"] input[type=radio], html[data-theme="warm"] input[type=range] { accent-color: var(--warm-orange); }
+
 /* helle Themes: Leuchten/Schrift-Schein abschwächen, Bilder-Platzhalter hell */
 html[data-scheme="light"] body { background-image: radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.10), transparent 65%), linear-gradient(rgba(var(--bg-rgb), 0.9), rgba(var(--bg-rgb), 1)); }
 html[data-scheme="light"] body::before, html[data-scheme="light"] body::after { opacity: 0.25; }
@@ -107,7 +138,7 @@ html[data-scheme="light"] [style*="#cccccc"] { color: #6b7280 !important; }
 .th-card.on { border-color: var(--accent-cyan); }
 .th-card i { display: flex; height: 38px; border-radius: 3px; overflow: hidden; border: 1px solid rgba(var(--shade-rgb), 0.2); }
 .th-card i span { flex: 1; }
-.th-card b { font-size: 0.82rem; } .th-card small { font-size: 0.7rem; color: var(--text-muted); }
+.th-card b { font-size: 0.82rem; } .th-card small { font-size: 0.75rem; color: var(--text-muted); }
 
 /* Ecke unten rechts: Sprache (Flaggen) + Theme */
 .i18n-corner { position: fixed; right: 14px; bottom: 14px; z-index: 6000; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 0.85rem; }
@@ -118,7 +149,7 @@ html[data-scheme="light"] [style*="#cccccc"] { color: #6b7280 !important; }
 .i18n-fab svg, .i18n-menu i svg { width: 100%; height: 100%; display: block; }
 .i18n-menu { min-width: 190px; background: var(--surface); border: 1px solid var(--border-color); box-shadow: 0 12px 30px rgba(var(--shade-rgb), calc(0.6 * var(--shade-k))); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
 .i18n-menu[hidden] { display: none; }
-.i18n-menu > b { font-size: 0.66rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); padding: 4px 8px; }
+.i18n-menu > b { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); padding: 4px 8px; }
 .i18n-menu button { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: none; border: 1px solid transparent; color: var(--text-main); font: inherit; cursor: pointer; text-align: left; }
 .i18n-menu button:hover { background: rgba(var(--accent-rgb), 0.1); }
 .i18n-menu button.on { border-color: var(--accent-cyan); color: var(--text-strong); font-weight: 700; }

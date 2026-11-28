@@ -1,0 +1,163 @@
+/* VRC Nexus 9.0 – Gestaltungs-Grundlagen, angelehnt an Apples Human Interface Guidelines (als Prinzipien für die Electron-App),
+ * gleich wie die GhostNode-Website (assets/css/hig.css): lesbare Schrift (≥ 12px), genug Kontrast in jedem Theme (Werte in themes.css),
+ * eine Systemschrift + eine Mono-Schrift, ausreichend große Klickflächen, klare Knopf-Rangfolge, Glas/Unschärfe nur auf schwebenden
+ * Ebenen, Rücksicht auf Systemeinstellungen (weniger Bewegung, weniger Transparenz, mehr Kontrast, erzwungene Farben).
+ * Der eigene Look (HUD, Neon-Akzente, Großbuchstaben-Überschriften, Themes) bleibt – er lebt in Farbe, Überschriften und Akzenten.
+ * Wird als letztes Stylesheet in page.html geladen; Raster (nexus-masonry.js) und Layout-Bearbeiten (nexus-layout.js) bleiben unberührt. */
+
+:root {
+    --nx-hit: 28px;                    /* Mindesthöhe Bedienelemente am Desktop (Maus) */
+    --nx-hit-min: 24px;                /* kleinste Klickfläche für reine Symbol-Knöpfe */
+    --nx-r-s: 4px; --nx-r-m: 8px; --nx-r-l: 14px;   /* Ecken: Knöpfe/Felder · Menüs/Popups · Start-Kacheln */
+    --accent: var(--accent-cyan);      /* ältere Regeln nutzen var(--accent, #38d5e6) – so folgen sie dem Theme statt festem Cyan */
+    --on-gold: rgb(var(--bg-rgb));     /* Schrift auf dem hervorgehobenen Knopf (dunkle Themes: Hintergrundfarbe) */
+}
+html[data-scheme="light"] { --on-gold: #ffffff; }
+
+/* ---------- Schrift: eine Systemschrift für Text und Bedienung, eine für Code ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font-family: var(--nx-font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html[data-lang="ja"] body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+button, input, select, textarea, .btn { font-family: inherit; }
+code, kbd, pre, samp, tt, .mono { font-family: var(--nx-mono); }
+span.mono, p code, .small code, .nx-hint code { overflow-wrap: anywhere; }   /* lange Pfade (Quelle der OSC-Daten) brechen statt die Seite waagerecht scrollen zu lassen */
+p, li, dd { line-height: 1.55; }
+/* Mindestgröße 12px auch für relative Größen (small/code in kleinen Elternelementen) */
+small { font-size: max(12px, .85em); }
+code, kbd, samp { font-size: max(12px, .9em); }
+/* Eingabefelder: keine Sperrschrift, gut lesbare Größe */
+input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select { letter-spacing: normal; font-size: max(.875rem, 14px); }
+input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 1; }
+/* Diagramm-Beschriftung: bei 24 Stunden nur jede dritte zeigen, damit 12px Platz haben */
+.hm-bars.h span:not(:nth-child(3n+1)) small { visibility: hidden; }
+.hm-bars small { white-space: nowrap; }
+
+/* ---------- Formularfelder: sichtbare Beschriftung über dem Feld ---------- */
+label.field { font-size: .75rem; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; }
+
+/* ---------- Links im Fließtext nicht nur über die Farbe erkennbar ---------- */
+:is(p, li, dd, td, .vx-small, .nx-hint, .muted, small, .fmt, .md, .nw-muted) > a:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:is(p, li, dd, td, .vx-small, .nx-hint, .muted, small, .fmt, .md, .nw-muted) > a:not([class]):hover { text-decoration-thickness: 2px; }
+:where(a:not([class])), :where(a:not([class])):visited { color: var(--accent-cyan); }
+
+/* ---------- Knöpfe: eine klare Rangfolge ----------
+ * .btn-gold = hervorgehoben (Hauptaktion der Karte: Speichern, Senden, Starten) – gefüllt
+ * .btn      = normal (gerahmt, Akzentfarbe)   ·   .btn-danger = zerstörerisch (gerahmt rot, nie die hervorgehobene Aktion) */
+.btn { min-height: var(--nx-hit); display: inline-flex; align-items: center; justify-content: center; gap: 6px; line-height: 1.2; border-radius: var(--ui-radius, var(--nx-r-s)); }
+.btn-sm { font-size: .75rem; letter-spacing: 1px; padding: 4px 10px; }
+.btn.btn-gold { background-color: var(--accent-gold); border-color: var(--accent-gold); color: var(--on-gold); }
+.btn.btn-gold:hover { filter: brightness(1.08); color: var(--on-gold); }
+html[data-scheme="light"] { --btn-tint: .07; }
+html[data-theme="beach"] { --btn-tint: .1; }
+html[data-scheme="light"] .vx-pill { background: transparent; }   /* normale Knöpfe auf hellen Themes: zartere Fläche, Schrift bleibt ≥ 4,5:1 */
+.btn:active:not(:disabled), .chip:active:not(:disabled) { transform: translateY(1px); filter: brightness(.92); }   /* Druck-Zustand */
+.btn-danger:not(:hover) { background-color: rgba(var(--shade-rgb), 0); }
+/* Panik / Stopp bleiben immer kräftig rot und gut erkennbar – auf hellen Themes mit dunklerem Rot (mehr Kontrast) */
+.ns-panic, .pc-panic { min-height: 44px; }
+html[data-scheme="light"] .vx-hbtn.vx-hpanic, html[data-scheme="light"] .vx-hbtn.vx-hpanic em { color: var(--accent-red); border-color: var(--accent-red); }
+
+/* ---------- Klickflächen ---------- */
+:where(button, select, summary, [role=button], input[type=button], input[type=submit]) { min-height: var(--nx-hit-min); }
+:where(button) { min-width: var(--nx-hit-min); }
+.chip, .vx-tabbtn, .vx-mtop, .vx-direct, .vx-hbtn, select { min-height: var(--nx-hit); }
+.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--ui-radius, var(--nx-r-s)); }
+/* reine Symbol-Knöpfe (Schließen, Entfernen …) */
+.pm-x, .modal-close, .nc-x { min-width: var(--nx-hit); min-height: var(--nx-hit); display: inline-flex; align-items: center; justify-content: center; border-radius: var(--nx-r-s); }
+.nc-x:hover, .pm-x:hover, .modal-close:hover { background: rgba(var(--ink-rgb), .08); }
+input[type=checkbox], input[type=radio] { width: 16px; height: 16px; min-width: 16px; accent-color: var(--accent-cyan); }
+/* Touch (Steam Deck, Tablet): 44px wie empfohlen */
+@media (pointer: coarse) {
+    :root { --nx-hit: 44px; --nx-hit-min: 44px; }
+    input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px; }
+    input[type=checkbox], input[type=radio] { width: 22px; height: 22px; }
+}
+
+/* ---------- Schalter & Häkchen: Zustand eindeutig, Tastatur-Fokus sichtbar ---------- */
+.switch i { background: rgba(var(--ink-rgb), .14); box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), .38); }
+.switch input:checked + i { box-shadow: none; }
+.switch input:focus-visible + i { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.switch input:disabled + i { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Namensfarben nach Vertrauensstufe (VRChat-Farben / eigene Farben, inline gesetzt): auf jedem Theme lesbar ---------- */
+:is(.fc-name b, .vx-me b, .loc-p b, .pl-name, .fs-txt span, .vx-f-name b, .vx-u-head h2, .vx-member b, .vx-bl span)[style*="color"] { filter: brightness(1.25); }
+html[data-scheme="light"] :is(.fc-name b, .vx-me b, .loc-p b, .pl-name, .fs-txt span, .vx-f-name b, .vx-u-head h2, .vx-member b, .vx-bl span)[style*="color"], html[data-scheme="light"] .vx-pill[style*="--pc"] { filter: brightness(.5) saturate(1.4); }
+
+/* ---------- Seitenleiste: Abschnitts-Überschriften ohne zusätzliche Transparenz (Kontrast) ---------- */
+body.nav-side .vx-msec { opacity: 1; }
+.vx-join { min-width: var(--nx-hit-min); min-height: var(--nx-hit-min); }
+
+/* ---------- deaktivierte Elemente klar erkennbar (Panik/Stopp ausgenommen) ---------- */
+:is(button, .btn, input, select, textarea):disabled:not(.vx-hpanic):not(.ns-panic):not(.pc-panic), .btn.disabled, [aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.btn:disabled:hover { box-shadow: none; filter: none; }
+.btn:not(.btn-gold):not(.btn-danger):disabled:hover { background-color: rgba(var(--accent-rgb), var(--btn-tint, 0.15)); color: var(--accent-cyan); }
+.btn-gold:disabled:hover { background-color: var(--accent-gold); color: var(--on-gold); }
+
+/* ---------- Ebenen: Glas/Unschärfe nur auf schwebenden Ebenen (Kopfzeile, Menü, Unterleiste, Popups), nicht auf Inhalts-Karten ---------- */
+:is(.panel, .nc-card, .hm-w, .nx-panel, .vx-sec, .nw-card, .set-sec, .nx-tile) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ---------- Ecken: eine Skala ---------- */
+.vx-mdrop, .i18n-menu, .vx-toast { border-radius: var(--ui-radius, var(--nx-r-m)); }
+
+/* ---------- Rückmeldung: Hinweis-Einblendung zwischen den Seitenleisten, nicht über ihnen ---------- */
+.vx-toast { left: calc(var(--side-l, 0px) + (100vw - var(--side-l, 0px) - var(--side-r, 0px)) / 2); max-width: min(560px, calc(100vw - var(--side-l, 0px) - var(--side-r, 0px) - 32px)); line-height: 1.4; }
+
+/* ---------- Leere Ansichten: ruhig, lesbar, mit dem nächsten Schritt ---------- */
+.vx-empty, .vx-loading, .nc-empty, .empty-msg { letter-spacing: normal; text-transform: none; font-size: .85rem; line-height: 1.5; border-radius: var(--ui-radius, var(--nx-r-s)); }
+
+/* ---------- Auswahl & Fokus ---------- */
+::selection { background: rgba(var(--accent-rgb), .35); color: var(--text-strong); }
+:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+/* abgeschrägte Ecken (clip-path) würden den Fokus-Rahmen abschneiden */
+:is(.nav-tab, .nav-back, .panel, .modal-box):focus-visible { clip-path: none; }
+
+/* ---------- Systemeinstellungen respektieren ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .btn:active, .chip:active { transform: none; }
+    .i18n-fab:hover { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    :root, html[data-theme] { --panel-bg: rgb(var(--panel-rgb)); --panel-hover: rgb(var(--panel2-rgb)); }
+    .vx-head, .vx-menu, .vx-subnav, .vx-mdrop, .vx-toast, .i18n-menu { background: var(--surface) !important; }
+    .pm, .modal-overlay, .u-gpop { background: rgba(var(--bg-rgb), .96) !important; }
+}
+/* mehr Kontrast: wie die App-Einstellung „Hoher Kontrast“ */
+@media (prefers-contrast: more) {
+    :root, html[data-theme] { --text-muted: #c3cfdc; }
+    html[data-scheme="light"] { --text-muted: #2f3b48; }
+    :is(.panel, .nc-card, .hm-w, .nx-panel, input, select, textarea, .btn, .chip) { border-color: rgba(var(--accent-rgb), .75) !important; }
+    :is(p, li, dd, td, small, .vx-small, .nx-hint) a:not(.btn):not(.vx-tabbtn) { text-decoration: underline; }
+}
+@media (forced-colors: active) {
+    .btn, button, .chip { border: 1px solid ButtonText; }
+    .btn.btn-gold { background: Highlight; color: HighlightText; border-color: Highlight; forced-color-adjust: none; }
+    .switch i { border: 1px solid ButtonText; forced-color-adjust: none; background: Canvas; }
+    .switch i::after { background: ButtonText; }
+    .switch input:checked + i { background: Highlight; }
+    .switch input:checked + i::after { background: HighlightText; }
+    :focus-visible { outline-color: Highlight !important; }
+}
+
+/* ---------- abgeschaltete / gesperrte Zustände: erkennbar gedämpft, Text bleibt lesbar ---------- */
+:is(.nc-mrow, .sh-card, .st-card, .vx-fcard, .n2-dev, .ng-f, .tl-dev, .pl-card).off { opacity: 1; filter: grayscale(.75); border-style: dashed; }
+.sp-card.off > :not(header) { opacity: 1; filter: grayscale(.75); }
+/* Status-Farben (gut/schlecht) auf hellen Themes aus dem Theme statt Neon-Grün/-Rot */
+html[data-scheme="light"] .bad { color: var(--accent-red); }
+html[data-scheme="light"] #nsfwBox .ok { color: var(--accent-green); }
+/* Chatbox-Vorschau ist immer dunkel (wie in VR) – gedämpfte Schrift dort hell halten */
+.cbx-bubble .muted, .cbx-bubble-wrap small { color: #b9c3cf; }
+.tg-badge:not(.got) { opacity: 1; filter: none; border-style: dashed; }
+.tg-badge:not(.got) span { filter: grayscale(.9); opacity: .6; }
+.fc-sd i { opacity: 1; }
+html[data-scheme="light"] .ns-title { color: #b3205a; }
+/* Text-Knöpfe und Namens-Links: größere Klickfläche ohne Layout-Verschiebung */
+.nc-link { min-height: var(--nx-hit-min); display: inline-flex; align-items: center; }
+.fc-loc a, .vx-bl a, a.vx-tl-name, b > a[data-world], b > a[data-user], b[data-world][role=button] { padding-block: 4px; }
+html[data-scheme="light"] .vx-friend.fc.fc-ban .fc-name b[style*="color"] { filter: brightness(1.25); }   /* Banner-Karte: Name steht auf dunkel abgedecktem Bild */
+
+/* Marken-Knöpfe: Schrift nach Hintergrund – Patreon-Rot etwas dunkler, damit Weiß ≥ 4,5:1 hat */
+.ab-pt { background: #c42a32; border-color: #c42a32; } .ab-pt:hover { background: #a8222a; }
+/* feste Neon-Farben auf hellen Themes durch Theme-Farben ersetzen */
+html[data-scheme="light"] .ab-tier { color: var(--accent-red); }
+html[data-scheme="light"] .n2-amp .n2-green.on { color: var(--accent-green); }
+html[data-scheme="light"] :is(.n2-lust b, .x8-lnow b) { color: #b3205a; }

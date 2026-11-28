@@ -80,8 +80,9 @@
         t.className = 'vx-toast' + (bad ? ' bad' : '');
         t.textContent = msg;
         document.body.append(t);
-        setTimeout(() => t.classList.add('out'), 2600);
-        setTimeout(() => t.remove(), 3200);
+        const ms = bad ? 6000 : 2600;   // 9.0: Fehlermeldungen länger lesbar (weniger zeitgesteuerte Elemente)
+        setTimeout(() => t.classList.add('out'), ms);
+        setTimeout(() => t.remove(), ms + 600);
     }
     // Bilder, die nicht laden (z. B. gelöschte Avatare), durch einen Platzhalter ersetzen
     document.addEventListener('error', e => {
@@ -853,7 +854,7 @@
         avDbBrowser(avProviders[f.provider.value], f.q.value).catch(be => api('avatar_db', { q: f.q.value, provider: f.provider.value })
             .catch(se => { throw new Error('Direkt aus dem Browser: ' + (be.message === 'Failed to fetch' ? 'blockiert oder nicht erreichbar' : be.message) + ' · Über den Server: ' + se.message + ' – die Datenbank lässt deinen Webserver offenbar nicht zu; probier es später noch einmal oder trage über ⚙ einen anderen Provider ein.'); })).then(d => {
             avatarList = d.avatars.map((a, i) => Object.assign(a, { _i: i }));
-            if (!avatarList.length) { box.innerHTML = '<div class="vx-empty">Nichts gefunden.</div>'; $('#avatarCount').textContent = '0 Treffer'; return; }
+            if (!avatarList.length) { box.innerHTML = '<div class="vx-empty">Nichts gefunden – anderen Suchbegriff versuchen.</div>'; $('#avatarCount').textContent = '0 Treffer'; return; }
             renderAvatars();
             if (/aviseek\.vrchatlegends\.com/i.test(avProviders[f.provider.value] || '')) $('#avatarCount').insertAdjacentHTML('beforeend', ' · Daten von <a href="https://aviseek.vrchatlegends.com" target="_blank" rel="noopener">AviSeek</a>');
         }).catch(fail(box));
@@ -1161,7 +1162,7 @@
             + '<input type="search" id="favQ" placeholder="Filtern …" value="' + esc(fv.q) + '"><select id="favCols" title="Spalten">' + ['auto', '1', '2', '3', '4', '5'].map(c => '<option value="' + c + '"' + (fv.cols === c ? ' selected' : '') + '>' + (c === 'auto' ? 'Spalten: auto' : c + ' Spalten') + '</option>').join('') + '</select>'
             + (l.history ? '' : '<label class="vx-auto vx-editsw"><input type="checkbox" id="favEditSw"' + (favEdit ? ' checked' : '') + '> Bearbeiten</label>') + '</div>'
             + (favEdit && !l.history ? '<div class="vx-fbulk"><span>' + favChecked.size + ' ausgewählt</span><select id="favBulkTo"><option value="">Verschieben nach …</option>' + moveOptions(l.key) + '</select><button type="button" class="btn btn-sm btn-danger" id="favBulkDel">Entfernen</button><button type="button" class="btn btn-sm" id="favBulkAll">Alle wählen</button></div>' : '')
-            + (list.length ? '<div class="vx-fgrid ' + fv.kind + '"' + cols + '>' + list.map((x, i) => favCard(x, i)).join('') + '</div>' : '<div class="vx-empty">' + (q ? 'Keine Treffer.' : 'Diese Liste ist leer.' + (fv.kind !== 'friend' && l.local ? ' Im ' + (fv.kind === 'world' ? 'Welt' : 'Avatar') + '-Dialog unter „⭐ Merken in“ hinzufügen.' : '')) + '</div>');
+            + (list.length ? '<div class="vx-fgrid ' + fv.kind + '"' + cols + '>' + list.map((x, i) => favCard(x, i)).join('') + '</div>' : '<div class="vx-empty">' + (q ? 'Nichts gefunden – anderen Suchbegriff versuchen.' : 'Diese Liste ist leer.' + (fv.kind !== 'friend' && l.local ? ' Im ' + (fv.kind === 'world' ? 'Welt' : 'Avatar') + '-Dialog unter „⭐ Merken in“ hinzufügen.' : '')) + '</div>');
         main._list = list;
         const fq = $('#favQ');
         fq.addEventListener('input', () => { fv.q = fq.value; const p = fq.selectionStart; renderFavMain(); const n = $('#favQ'); n.focus(); n.setSelectionRange(p, p); });
@@ -1665,7 +1666,7 @@
             + (total ? '<input type="search" id="stQ" placeholder="Im Store suchen …"><select id="stSort">' + Object.entries(ST_SORT).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select>' : '')
             + '<a class="nc-link" href="' + STORE_WEB + '" target="_blank" rel="noopener noreferrer">Store auf vrchat.com ↗</a></div><div id="stBody"></div>';
         $('#stBody').innerHTML = shelves.length ? shelves.map(storeShelf).join('')
-            : '<div class="vx-empty">' + (q ? 'Nichts gefunden.' : d.found ? 'Im Store ist gerade nichts.' : 'Der offizielle Store wurde nicht gefunden. Trage die Store-ID (esto_…) unter Einstellungen → Soziales → Shop ein oder gib sie unten bei „Shop ansehen“ ein.') + '</div>';
+            : '<div class="vx-empty">' + (q ? 'Nichts gefunden – anderen Suchbegriff versuchen.' : d.found ? 'Im Store ist gerade nichts.' : 'Der offizielle Store wurde nicht gefunden. Trage die Store-ID (esto_…) unter Einstellungen → Soziales → Shop ein oder gib sie unten bei „Shop ansehen“ ein.') + '</div>';
     }
     let stTimer = null;
     document.addEventListener('input', e => { if (e.target.id === 'stQ') { clearTimeout(stTimer); stTimer = setTimeout(renderStore, 200); } });
@@ -2292,7 +2293,7 @@
         if (!q) ACTIONS.slice(0, 8).forEach(a => palItems.push({ ic: a[0], label: a[1], run: a[2] }));
         palSel = 0;
         $('#palList').innerHTML = palItems.map((it, i) => '<button type="button" class="vx-pal-item' + (i ? '' : ' on') + '" data-i="' + i + '" role="option"><span>' + it.ic + '</span><b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</button>').join('')
-            || '<div class="vx-empty">Nichts gefunden.</div>';
+            || '<div class="vx-empty">Nichts gefunden – anderen Suchbegriff versuchen.</div>';
     }
     function openSetting(f) { tab('settings'); setTimeout(() => { if (window.NexusSettings && NexusSettings.open) NexusSettings.open(f.tab, f.key); }, 60); }
     function runPal(i) { const it = palItems[i]; if (!it) return; closePalette(); it.run(); }

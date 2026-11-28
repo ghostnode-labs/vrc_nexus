@@ -19,10 +19,11 @@
     const THEMES = {
         neon: ['🌃 Neon', 'dark', ['#040609', '#0a1018', '#38d5e6', '#f3c262']],
         midnight: ['🌌 Mitternacht', 'dark', ['#08050f', '#140d22', '#b794ff', '#ff8fc7']],
-        snow: ['❄️ Schnee', 'light', ['#edf1f7', '#ffffff', '#0b7fa3', '#b26a00']],
-        sakura: ['🌸 Sakura', 'light', ['#fbf0f3', '#fffcfd', '#c2255c', '#b45309']],
+        snow: ['❄️ Schnee', 'light', ['#edf1f7', '#ffffff', '#07688a', '#8a5200']],
+        sakura: ['🌸 Sakura', 'light', ['#fbf0f3', '#fffcfd', '#a31c4e', '#8f420a']],
         beach: ['🌴 Neon Beach', 'dark', ['#140a24', '#ff4fa3', '#ffae5c', '#3fe0c5']],
-        auto: ['🌗 Automatisch', 'auto', ['#040609', '#38d5e6', '#edf1f7', '#0b7fa3']],
+        warm: ['🍂 Warm', 'light', ['#faf9f5', '#e8e6dc', '#d97757', '#6a9bcc']],
+        auto: ['🌗 Automatisch', 'auto', ['#040609', '#38d5e6', '#edf1f7', '#07688a']],
     };
     // „Automatisch“: hell/dunkel wie Windows bzw. Android – wechselt mit, wenn das System umschaltet
     const LIGHT = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
