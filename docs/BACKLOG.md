@@ -4,6 +4,16 @@ Sammelliste, bis genug für ein Update zusammen ist. Neue Einträge oben in der 
 
 Format: `- [ ] **Bereich** – Beschreibung` (Quelle/Datei, falls bekannt)
 
+## 🚀 9.2 – geplant (Besitzerin: ab 29.11.2026, 02:10 Uhr; erst nach 9.1)
+
+Aus der Roadmap (Screenshots der Besitzerin):
+- **Voice 2.0** – Gruppen-Sprachräume (SFU auf dem eigenen Server, eigener TURN) · Sprachräume für VRChat-Gruppen mit Rollen · Push-to-Talk, Geräuschunterdrückung, Lautstärke je Person · Verschlüsselte Übertragung auch in Gruppen · Sprach-Nachrichten im Messenger
+- **Öffnung & Föderation** – Fediverse/ActivityPub: föderierte Profile und Beiträge · Geräteübergreifender, verschlüsselter Einstellungs-Abgleich · Mehrsprachigkeit ausbauen (weitere Sprachen über die Community)
+- **Android 2.0** – Push-Benachrichtigungen ohne Google-Zwang (eigener Dienst) · Sprachanrufe auf dem Handy · Offline-Modus mit Abgleich beim nächsten Start
+- **Webseite** – WoltLab: VRChat-Profilfeld, Online-Box und Kopplung mit dem Nexus-Konto · Öffentliche Profilseiten mit eigener Adresse (freiwillig)
+
+Server-Hinweis: Produktionsserver läuft PHP 8.5 – phpMyAdmin 5.2.3 (neueste stabile, Stand 29.11.2026) ist offiziell nur bis 8.3 freigegeben; bei neuer Version im Script nachziehen.
+
 ## 🛠 9.1 – Bugfix (wird gesammelt, Umsetzung erst nach „Go“ der Besitzerin)
 
 Von der Besitzerin gemeldet (29.11.2026, mit Screenshots):
