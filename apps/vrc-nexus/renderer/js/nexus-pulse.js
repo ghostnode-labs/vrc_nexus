@@ -13,10 +13,14 @@
     const when = ts => ts ? new Date(ts * 1000).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     const chips = (list, cur, key) => list.map(([k, l]) => '<button type="button" class="chip' + (cur === k ? ' on' : '') + '" data-pv="' + key + '" data-v="' + k + '">' + esc(T(l)) + '</button>').join('');
 
+    const SRCICON = { vrchat: '🟦', reddit: '👽', erp: '🔞' };
+    // Bild oben mit festem 16:9-Rahmen (Höhe ändert sich beim Laden nicht); ohne Bild oder bei Fehler: neutraler Platzhalter mit Quellen-Symbol
     function card(x) {
-        const blur = x.src === 'erp' ? ' pl-blur' : '';
+        const blur = x.src === 'erp' ? ' pl-blur' : '', ic = SRCICON[x.src] || '📰';
+        const ph = '<span class="pl-ph" aria-hidden="true">' + ic + '</span>';
         return '<article class="pl-item" data-id="' + esc(x.id) + '">'
-            + (x.img ? '<a class="pl-img' + blur + '" href="#" data-pz="' + esc(x.id) + '"><img src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></a>' : '')
+            + (x.img ? '<a class="pl-img' + blur + '" href="#" data-pz="' + esc(x.id) + '" aria-label="' + esc(T('Bild vergrößern') + ': ' + x.title) + '">' + ph + '<img src="' + esc(x.img) + '" alt="' + esc(x.title) + '" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>'
+                : '<div class="pl-img pl-noimg">' + ph + '</div>')
             + '<div class="pl-body"><div class="pl-meta"><span class="vx-pill">' + esc(T(KLABEL[x.kind] || KLABEL[x.src] || x.src)) + '</span> ' + esc(x.author) + ' · ' + esc(when(x.ts)) + '</div>'
             + '<h4><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a></h4>'
             + (x.text ? '<p class="pl-text">' + esc(x.text) + '</p>' : '')
@@ -36,7 +40,7 @@
         }
         const srcs = SRC.filter(([k]) => k !== 'erp' || st.erp);
         let list = view.src === 'fav' ? (favs || []) : items;
-        let h = '<div class="pl-bar">' + chips(srcs, view.src, 'src') + '<span class="pl-sp"></span><button type="button" class="btn btn-sm" data-pr="1" title="' + esc(T('Neu laden')) + '">↻</button><button type="button" class="btn btn-sm" data-pon="0">' + esc(T('Ausschalten')) + '</button></div>';
+        let h = '<div class="pl-bar">' + chips(srcs, view.src, 'src') + '<span class="pl-sp"></span><button type="button" class="btn btn-sm" data-pr="1" title="' + esc(T('Neu laden')) + '" aria-label="' + esc(T('Neu laden')) + '">↻</button><button type="button" class="btn btn-sm" data-pon="0">' + esc(T('Ausschalten')) + '</button></div>';
         if (view.src === 'vrchat') h += '<div class="pl-bar sub">' + chips(KIND, view.kind, 'kind') + '</div>';
         if (view.src === 'reddit' || view.src === 'erp') h += '<div class="pl-bar sub">' + chips(SORT, view.sort, 'sort') + '</div>';
         if (loading) h += '<div class="vx-loading">' + esc(T('Lade …')) + '</div>';
@@ -54,6 +58,8 @@
     }
     function find(id) { return items.find(x => x.id === id) || (favs || []).find(x => x.id === id); }
     function bind() {
+        // Bild nicht ladbar → Platzhalter bleibt sichtbar (error bubbelt nicht, daher Capture)
+        box.addEventListener('error', e => { const im = e.target; if (im && im.tagName === 'IMG' && im.closest('.pl-img')) { const a = im.closest('.pl-img'); im.remove(); a.classList.add('pl-noimg'); a.classList.remove('pl-blur'); a.removeAttribute('data-pz'); a.removeAttribute('href'); a.removeAttribute('aria-label'); } }, true);
         box.addEventListener('click', e => {
             const on = e.target.closest('[data-pon]');
             if (on) return api('pulse_enable', { on: on.dataset.pon }).then(r => { st.on = r.on; load(); }).catch(x => toast(x.message, true));

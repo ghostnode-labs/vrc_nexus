@@ -1252,16 +1252,19 @@ a.lc:hover { border-color: var(--accent, #38d5e6); background: rgba(255,255,255,
 .pl-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
 .pl-bar.sub { margin-top: -4px; }
 .pl-bar .pl-sp { flex: 1; }
-.pl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; }
-.pl-item { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 10px; background: rgba(255,255,255,.03); min-width: 0; }
-.pl-img { flex: 0 0 120px; height: 90px; border-radius: 8px; overflow: hidden; display: block; }
-.pl-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 12px; }
+.pl-item { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 10px; background: rgba(255,255,255,.03); min-width: 0; }
+.pl-img { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 300px; border-radius: 8px; overflow: hidden; background: linear-gradient(135deg, rgba(var(--accent-rgb), .16), rgba(var(--panel-rgb), .9)); border: 1px solid var(--border-color); contain: layout paint; }
+.pl-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pl-img .pl-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--text-muted); }
+.pl-img:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
 .pl-blur img { filter: blur(14px); }
+body.no-img .pl-img img { visibility: hidden; }
 .pl-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .pl-body h4 { margin: 0; font-size: 1em; line-height: 1.3; }
 .pl-body h4 a { color: inherit; text-decoration: none; } .pl-body h4 a:hover { text-decoration: underline; }
-.pl-meta { font-size: max(12px, .78em); opacity: .75; }
-.pl-text { margin: 0; font-size: max(12px, .86em); opacity: .85; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pl-meta { font-size: max(12px, .78em); color: var(--text-muted); }
+.pl-text { margin: 0; font-size: max(12px, .86em); color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .pl-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .pl-comments { margin-top: 6px; max-height: 320px; overflow-y: auto; border-top: 1px solid var(--line, rgba(255,255,255,.12)); padding-top: 6px; }
 .pl-c { padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,.08); font-size: max(12px, .86em); }
@@ -1374,8 +1377,8 @@ body.mobile .hm-tab em { display: none; }
 .nw-design-row { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
 .nw-opts { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 8px; }
 .nw-themes { display: flex; flex-wrap: wrap; gap: 6px; }
-.nw-theme { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--a); background: var(--b); color: #fff; cursor: pointer; font: inherit; font-size: .8rem; }
-.nw-theme i { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--h) 50%); }
+.nw-theme { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; min-height: 28px; border-radius: 999px; border: 1px solid var(--a); background: rgba(var(--panel-rgb), .6); color: var(--text-main); cursor: pointer; font: inherit; font-size: .8rem; }   /* 9.1: Farbe nur als Punkt, Schrift in Themenfarbe (Kontrast in jedem Theme) */
+.nw-theme i { width: 14px; height: 14px; flex: 0 0 auto; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--h) 50%); box-shadow: 0 0 0 2px var(--b), 0 0 0 3px rgba(128,128,128,.55); }
 .nw-theme.on { box-shadow: 0 0 0 2px var(--a); }
 .nw-prev { width: 180px; height: 180px; border-radius: 50%; padding: 6px; background: #222; box-shadow: 0 0 0 3px #333, 0 8px 24px rgba(0,0,0,.5); flex: 0 0 auto; }
 .nw-face { position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; font-family: var(--nx-font); }

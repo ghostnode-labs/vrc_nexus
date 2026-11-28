@@ -80,7 +80,8 @@ input[type=checkbox], input[type=radio] { width: 16px; height: 16px; min-width: 
 
 /* ---------- Namensfarben nach Vertrauensstufe (VRChat-Farben / eigene Farben, inline gesetzt): auf jedem Theme lesbar ---------- */
 :is(.fc-name b, .vx-me b, .loc-p b, .pl-name, .fs-txt span, .vx-f-name b, .vx-u-head h2, .vx-member b, .vx-bl span)[style*="color"] { filter: brightness(1.25); }
-html[data-scheme="light"] :is(.fc-name b, .vx-me b, .loc-p b, .pl-name, .fs-txt span, .vx-f-name b, .vx-u-head h2, .vx-member b, .vx-bl span)[style*="color"], html[data-scheme="light"] .vx-pill[style*="--pc"] { filter: brightness(.5) saturate(1.4); }
+html[data-scheme="light"] :is(.fc-name b, .vx-me b, .loc-p b, .pl-name, .fs-txt span, .vx-f-name b, .vx-u-head h2, .vx-member b, .vx-bl span)[style*="color"] { filter: brightness(.5) saturate(1.4); }
+html[data-scheme="light"] .vx-pill[style*="--pc"] { color: color-mix(in srgb, var(--pc) 42%, #000); }   /* 9.1: Rollen-/Tag-Etiketten – echte Farbe statt Filter, ≥ 4,5:1 auf hellen Themes */
 
 /* ---------- Seitenleiste: Abschnitts-Überschriften ohne zusätzliche Transparenz (Kontrast) ---------- */
 body.nav-side .vx-msec { opacity: 1; }

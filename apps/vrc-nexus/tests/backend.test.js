@@ -3583,6 +3583,15 @@ test('3.9: Nexus Pulse – Opt-in, Steam-News, Reddit-RSS, Kommentare, Favoriten
         assert.strictEqual(hits.length, n, 'Zwischenspeicher');
         await P.action('pulse_fav', { id: r.items[1].id, on: '' });
         assert.strictEqual((await P.action('pulse_favs', {})).items.length, 0);
+        // 9.1: Vorschaubilder – nur https, keine Platzhalter; 18+-Bilder nur freigeschaltet, nicht bei Panik/Privat
+        const { imgOnly, parseAtom } = require('../backend/pulse');
+        assert.strictEqual(imgOnly('http://x/a.png'), ''); assert.strictEqual(imgOnly('javascript:x'), ''); assert.strictEqual(imgOnly('https://a/b c.png'), '');
+        assert.strictEqual(imgOnly('https://preview.redd.it/a.jpg?width=640&amp;s=1'), 'https://preview.redd.it/a.jpg?width=640&s=1');
+        assert.strictEqual(parseAtom('<feed><entry><id>t3_x</id><link href="https://www.reddit.com/r/VRChat/comments/x/"/><title>T</title><media:thumbnail url="https://b.thumbs.redditmedia.com/t.jpg"/><content type="html">&lt;p&gt;a&lt;/p&gt;</content></entry></feed>', 'reddit')[0].img, 'https://b.thumbs.redditmedia.com/t.jpg');
+        assert.strictEqual(P.gate([{ src: 'erp', img: 'https://i.redd.it/e.jpg' }, { src: 'reddit', img: 'https://i.redd.it/r.jpg' }]).map(x => x.img).join(), ',https://i.redd.it/r.jpg', 'gesperrt → kein Bild-Link');
+        app.vrc.account = () => ({ vrc_id: 'usr_00000000-0000-4000-8000-000000000042', me: {}, display_name: 'X' }); grant18(app); app.nsfw.accessMemo = null; app.settings.save({ 'pulse.erp': true });
+        assert.strictEqual(P.gate([{ src: 'erp', img: 'https://i.redd.it/e.jpg' }])[0].img, 'https://i.redd.it/e.jpg', 'freigeschaltet');
+        app.nsfw.private = true; assert.strictEqual(P.gate([{ src: 'erp', img: 'https://i.redd.it/e.jpg' }])[0].img, '', 'Privat-Modus'); assert.strictEqual((await P.action('pulse_state', {})).erp_img, false); app.nsfw.private = false;
     } finally { delete process.env.NEXUS_STEAMNEWS_BASE; delete process.env.NEXUS_REDDIT_BASE; srv.close(); }
 });
 
@@ -4377,7 +4386,7 @@ test('9.0: Avatar je Welt – Regel, Entprellen, Panik/Privat blockt, 18+-Avatar
         if (p.startsWith('/avatars/')) return { id: p.slice(9), tags: p.includes(AX) ? ['content_sex'] : [] };
         const w = worlds[p.slice(8)]; if (!w) throw new U.UserError('404'); return w;
     };
-    const wa = new WorldAuto(app, { now: () => t, call: api, sleep: async ms => { slept.push(ms); } });
+    const timers = []; const wa = new WorldAuto(app, { now: () => t, call: api, sleep: async ms => { slept.push(ms); }, later: (fn, ms) => { const h = { fn, ms }; timers.push(h); return h; }, unlater: h => { h.dead = true; } });
     const join = id => wa.onGameEvent({ kind: 'world_join', world_id: id });
     const puts = () => calls.filter(c => c.startsWith('PUT')).length;
     wa.setRule({ world: W1, avatar: A1, back: '1' }); wa.setRule({ world: W2, avatar: AX });
@@ -4387,6 +4396,12 @@ test('9.0: Avatar je Welt – Regel, Entprellen, Panik/Privat blockt, 18+-Avatar
     assert.strictEqual(await wa.onGameEvent({ kind: 'player_join', world_id: W1 }), ''); assert.strictEqual(puts(), 0, 'nur world_join');
     assert.strictEqual(await join(W1), 'gewechselt'); assert.strictEqual(acc.me.currentAvatar, A1);
     t += 5000; assert.strictEqual(await join(W3), 'zu schnell', 'Entprellen: unter 20 s'); assert.strictEqual(acc.me.currentAvatar, A1);
+    assert.strictEqual(wa.pending, W3, 'Wunsch gemerkt'); const tm = timers[timers.length - 1]; assert.ok(tm.ms >= 15000 && tm.ms <= 16000);
+    t += 16000; await tm.fn(); await new Promise(r => setImmediate(r)); assert.strictEqual(acc.me.currentAvatar, HOME, 'nach der Sperre nachgeholt (zurück zum vorherigen Avatar)'); assert.strictEqual(wa.pending, '');
+    t += 25000; await join(W1); assert.strictEqual(acc.me.currentAvatar, A1);
+    t += 5000; await join(W3); assert.strictEqual(wa.pending, W3); const tm2 = timers[timers.length - 1]; t += 1000; await join(W1); assert.strictEqual(wa.pending, '', 'neuer Weltbeitritt ersetzt den Wunsch'); assert.ok(tm2.dead, 'alter Timer gestoppt');
+    t += 5000; await join(W3); const tm3 = timers[timers.length - 1]; app.game.state.worldId = W1; t += 16000; await tm3.fn(); await new Promise(r => setImmediate(r)); assert.strictEqual(acc.me.currentAvatar, A1, 'nicht mehr in der Welt → kein Nachholen'); app.game.state.worldId = '';
+    t += 25000;
     t += 25000; assert.strictEqual(await join(W3), 'zurück', 'Welt ohne Regel → vorheriger Avatar'); assert.strictEqual(acc.me.currentAvatar, HOME);
     t += 25000; assert.strictEqual(await join(W3), 'keine Regel');
     t += 25000; assert.strictEqual(await join(W1), 'gewechselt'); t += 25000; assert.strictEqual(await join(W1), 'schon getragen', 'kein doppelter Wechsel');
