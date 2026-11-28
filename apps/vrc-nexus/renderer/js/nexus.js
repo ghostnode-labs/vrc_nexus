@@ -769,6 +769,7 @@
         favPicker('world', w.id, { name: w.name, image: w.image, sub: w.author }, true);
         if (window.NexusApp && window.NexusApp.entityTabs) window.NexusApp.entityTabs('world', w.id, w.name);
         if (window.NexusColl) window.NexusColl.decorate(w.id);
+        if (window.NexusWorldAuto) window.NexusWorldAuto.decorate(w.id);
         const f = $('#newInst');
         f.type.addEventListener('change', () => { $('.vx-ni-group', f).hidden = f.type.value !== 'group'; });
         f.addEventListener('submit', e => {

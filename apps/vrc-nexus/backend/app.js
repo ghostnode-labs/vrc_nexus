@@ -47,7 +47,7 @@ class NexusApp {
         this.settings = new Settings(opts.db);
         this.vrc = new Vrc(opts.db, opts.crypt);
         this.x = new Extra(this.vrc); this.x.settings = this.settings;
-        this.game = new GameLog(opts.db, { onEvent: e => { if (this.tools) this.tools.onGameEvent(e); if (this.auto) this.auto.onGameEvent(e); if (this.plugins) this.plugins.onGameEvent(e); if (this.warn) this.warn.onGameEvent(e); if (this.safety) this.safety.onGameEvent(e); if (this.obs) this.obs.onGameEvent(e); if (this.nsfwcol) this.nsfwcol.onGameEvent(e).catch(() => {}); if (this.toys && e.kind === 'nexus_toy') this.toys.onWorldEvent(e); if (opts.onGameEvent) opts.onGameEvent(e); } });
+        this.game = new GameLog(opts.db, { onEvent: e => { if (this.tools) this.tools.onGameEvent(e); if (this.auto) this.auto.onGameEvent(e); if (this.plugins) this.plugins.onGameEvent(e); if (this.warn) this.warn.onGameEvent(e); if (this.safety) this.safety.onGameEvent(e); if (this.obs) this.obs.onGameEvent(e); if (this.worldauto) this.worldauto.onGameEvent(e); if (this.nsfwcol) this.nsfwcol.onGameEvent(e).catch(() => {}); if (this.toys && e.kind === 'nexus_toy') this.toys.onWorldEvent(e); if (opts.onGameEvent) opts.onGameEvent(e); } });
         this.tr = new Translator(opts.db, opts.crypt, this.settings);
         this.link = new DashLink(this);
         this.updater = new Updater(this);
@@ -72,6 +72,8 @@ class NexusApp {
         this.insights = new Insights(this);
         this.mod = new ModTools(this);
         this.coll = new Collections(this);
+        this.worldauto = new (require('./worldauto').WorldAuto)(this);   // 9.0: Avatar je Welt + Merkliste mit Update-Hinweis
+        if (!opts.noTimers && !opts.mobile) this.worldauto.start();
         this.osclog = new OscLog(this);
         this.stream = opts.mobile ? null : new StreamBot(this, opts.crypt);
         this.backup = new CloudBackup(this, opts.crypt);
@@ -348,6 +350,12 @@ class NexusApp {
             if (act === 'portable_move') { const h = this.tools && this.tools.host; if (!h || !h.portableMove) throw new UserError('Nur in der portablen Windows-Version.'); return await h.portableMove(); }
             if (act.startsWith('mod_')) return await this.mod.action(act, input);
             if (act.startsWith('coll_')) return await this.coll.action(act, input);
+            if (act.startsWith('wauto_')) {   // 9.0: Kennungen prüfen, dann an die Welt-Automatik
+                if (input.world !== undefined && input.world !== '') valid(input.world, 'wrld');
+                if (input.avatar !== undefined && input.avatar !== '') valid(input.avatar, 'avtr');
+                if (act === 'wauto_watch' || act === 'wauto_seen') valid(id, 'wrld');
+                return await this.worldauto.action(act, input);
+            }
             if (act === 'about') return this.about(input);
             if (act === 'about_supporters') return await this.liveSupporters();
             if (act.startsWith('tts_')) { if (!this.tts) throw new UserError('Die Sprachausgabe gibt es nur in der Windows-App.'); return await this.tts.action(act, input); }

@@ -4043,6 +4043,73 @@ test('9.0: ⏳ Instanz-Warteschlange – voll → voll → frei → Einladung; 4
     app.tools.stop();
 });
 
+test('9.0: Avatar je Welt – Regel, Entprellen, Panik/Privat blockt, 18+-Avatar gesperrt, zurück; Merkliste erkennt Updates (gemockt)', async () => {
+    const { NexusApp } = require('../backend/app');
+    const { WorldAuto } = require('../backend/worldauto');
+    const W1 = 'wrld_' + 'a'.repeat(8) + '-1111-2222-3333-444444444444', W2 = 'wrld_' + 'b'.repeat(8) + '-1111-2222-3333-444444444444', W3 = 'wrld_' + 'c'.repeat(8) + '-1111-2222-3333-444444444444';
+    const A1 = 'avtr_' + '1'.repeat(8) + '-1111-2222-3333-444444444444', AX = 'avtr_' + '9'.repeat(8) + '-1111-2222-3333-444444444444', HOME = 'avtr_' + '0'.repeat(8) + '-1111-2222-3333-444444444444';
+    const db = await openDatabase(null);
+    const app = new NexusApp({ db, crypt: { encrypt: s => s, decrypt: s => s }, noTimers: true, host: { userData: fs.mkdtempSync(path.join(os.tmpdir(), 'nx-wa-')) } });
+    app.game.osc.stopListen();
+    const acc = { vrc_id: 'usr_x', me: { currentAvatar: HOME }, display_name: 'X' };
+    app.vrc.account = () => acc;
+    const alerts = []; app.tools.alert = (t, b) => alerts.push(t + '|' + b);
+    let t = 1e6; const calls = [], worlds = {}, slept = [];
+    const api = async (m, p) => {
+        calls.push(m + ' ' + p);
+        if (m === 'PUT') { acc.me.currentAvatar = /avtr_[0-9a-f-]+/.exec(p)[0]; return {}; }
+        if (p.startsWith('/avatars/')) return { id: p.slice(9), tags: p.includes(AX) ? ['content_sex'] : [] };
+        const w = worlds[p.slice(8)]; if (!w) throw new U.UserError('404'); return w;
+    };
+    const wa = new WorldAuto(app, { now: () => t, call: api, sleep: async ms => { slept.push(ms); } });
+    const join = id => wa.onGameEvent({ kind: 'world_join', world_id: id });
+    const puts = () => calls.filter(c => c.startsWith('PUT')).length;
+    wa.setRule({ world: W1, avatar: A1, back: '1' }); wa.setRule({ world: W2, avatar: AX });
+    assert.throws(() => wa.setRule({ world: 'evil', avatar: A1 }), /Ungültig/); assert.throws(() => wa.setRule({ world: W1, avatar: 'x' }), /Ungültig/);
+    assert.strictEqual(await join(W1), 'aus', 'global aus'); assert.strictEqual(puts(), 0);
+    wa.setOn('1');
+    assert.strictEqual(await wa.onGameEvent({ kind: 'player_join', world_id: W1 }), ''); assert.strictEqual(puts(), 0, 'nur world_join');
+    assert.strictEqual(await join(W1), 'gewechselt'); assert.strictEqual(acc.me.currentAvatar, A1);
+    t += 5000; assert.strictEqual(await join(W3), 'zu schnell', 'Entprellen: unter 20 s'); assert.strictEqual(acc.me.currentAvatar, A1);
+    t += 25000; assert.strictEqual(await join(W3), 'zurück', 'Welt ohne Regel → vorheriger Avatar'); assert.strictEqual(acc.me.currentAvatar, HOME);
+    t += 25000; assert.strictEqual(await join(W3), 'keine Regel');
+    t += 25000; assert.strictEqual(await join(W1), 'gewechselt'); t += 25000; assert.strictEqual(await join(W1), 'schon getragen', 'kein doppelter Wechsel');
+    t += 25000; await join(W3); assert.strictEqual(acc.me.currentAvatar, HOME);
+    // 18+-Avatar: NSFW gesperrt → kein Wechsel
+    t += 25000; assert.strictEqual(await join(W2), '18+ gesperrt'); assert.strictEqual(acc.me.currentAvatar, HOME);
+    // Panik / Privat-Modus gewinnt
+    t += 25000; app.nsfw.private = true; assert.strictEqual(await join(W1), 'blockiert'); assert.strictEqual(acc.me.currentAvatar, HOME); app.nsfw.private = false;
+    app.nsfw.panicAt = Date.now(); assert.ok(app.nsfw.panicActive()); assert.strictEqual(await join(W1), 'blockiert'); assert.strictEqual(acc.me.currentAvatar, HOME);
+    await app.nsfw.allClear(); assert.ok(!app.nsfw.panicActive());
+    assert.strictEqual(await join(W1), 'gewechselt', 'nach Entwarnung wieder erlaubt');
+    // 18+ freigeschaltet → erlaubt (nicht im Privat-Modus)
+    grant18(app); t += 25000; assert.strictEqual(await join(W2), 'gewechselt'); assert.strictEqual(acc.me.currentAvatar, AX);
+    // Prüfung scheitert → konservativ nichts tun
+    wa.adultMemo.clear(); const okApi = wa.callApi; wa.callApi = async () => { throw new U.UserError('Netz'); }; t += 25000; assert.strictEqual(await join(W1), 'Prüfung fehlgeschlagen'); wa.callApi = okApi;
+    // Aktionen & Validierung über die App
+    const post = (act, o) => app.post(Object.assign({ act }, o));
+    app.worldauto = wa;
+    await assert.rejects(() => post('wauto_rule', { world: 'evil', avatar: A1 }), /Ungültig/);
+    await assert.rejects(() => post('wauto_watch', { id: 'evil', on: '1' }), /Ungültig/);
+    const st = await post('wauto_rule_del', { world: W2 }); assert.strictEqual(st.cfg.rules.length, 1);
+    // Merkliste: Basis, keine Änderung, Update erkannt, Hinweis bis „gesehen“
+    worlds[W1] = { id: W1, name: 'Testwelt', authorName: 'Fox', updated_at: '2026-01-01T00:00:00Z', version: 3, tags: [] };
+    worlds[W3] = { id: W3, name: 'Zweite', authorName: 'Fox', updated_at: '2026-02-01T00:00:00Z', version: 1, tags: [] };
+    await post('wauto_watch', { id: W1, on: '1' }); await post('wauto_watch', { id: W3, on: '1' });
+    assert.strictEqual(wa.watched().length, 2); assert.ok(app.coll.all().every(x => x.watch && !x.wnew));
+    let r = await wa.checkAll(); assert.deepStrictEqual(r, { n: 2, changed: 0 }); assert.strictEqual(alerts.length, 0);
+    assert.deepStrictEqual(slept, [2500], 'eine Pause zwischen zwei Anfragen (≥ 2 s)');
+    worlds[W1] = Object.assign({}, worlds[W1], { updated_at: '2026-03-01T00:00:00Z', version: 4 });
+    r = await wa.checkAll(); assert.deepStrictEqual(r, { n: 2, changed: 1 }); assert.strictEqual(alerts.length, 1); assert.match(alerts[0], /Testwelt/);
+    assert.ok(wa.state().new_count === 1 && wa.state().watch.find(x => x.id === W1).wnew);
+    r = await wa.checkAll(); assert.strictEqual(r.changed, 0, 'dieselbe Änderung meldet nicht erneut'); assert.strictEqual(alerts.length, 1);
+    await post('wauto_seen', { id: W1 }); assert.strictEqual(wa.state().new_count, 0);
+    worlds[W3] = Object.assign({}, worlds[W3], { version: 2 }); r = await wa.checkAll(); assert.strictEqual(r.changed, 1, 'nur Version erhöht');
+    await app.coll.add(W1, 'chill', undefined, worlds[W1]); assert.ok(app.coll.all().find(x => x.id === W1).watch, 'Markierung bleibt in der Sammlung');
+    await post('wauto_watch', { id: W1, on: '0' }); assert.strictEqual(wa.watched().length, 1); assert.ok(app.coll.all().find(x => x.id === W1), 'bleibt in der Sammlung');
+    app.tools.stop(); wa.stop();
+});
+
 (async () => {
     let ok = 0;
     for (const [name, fn] of tests) {
