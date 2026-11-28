@@ -9,6 +9,7 @@ Format: `- [ ] **Bereich** – Beschreibung` (Quelle/Datei, falls bekannt)
 Von der Besitzerin gemeldet (29.11.2026, mit Screenshots):
 - [ ] **Überlappungen** – Karten/Bereiche überlagern sich bzw. werden abgeschnitten auf: Werkzeuge → Alle Werkzeuge (Abschnitte „VR & Extras“, „Gruppe“, „Alltag“ – z. B. „Instanz-Warteschlange“, „Screenshot-Manager“ abgeschnitten), Stream-Bot → Alerts (Abo/Geschenk-Abos/Bits/Raid/Super Chat/Mitglied …), 🔞 Spielzeug-Seite (Wearables/Höhepunkt ↔ Szenen-Begleiter/Lust-Meter), Nexus Pulse → News (Karten unten überdeckt). Ursache im Masonry/Auto-Raster suchen (Höhe nach dem Laden von Bildern/Inhalt, Abschnitte als Karten), Prüfung muss echte Datenmengen abdecken.
 - [ ] **Layout-Modus** – der S/M/L/XL-Wähler soll nur für die gesamte Box (Bereichskarte) gelten, nicht für einzelne Einträge darin (z. B. nicht für jede Instanz in Freunde-Orte).
+- [ ] **Abstand zwischen Boxen** – zwischen allen Karten/Bereichen immer ein kleiner, gleichmäßiger Abstand; nie berühren oder überlappen. Beispiel Freunde-Orte: „Private Welt / unterwegs“ (75 Freunde) läuft unten in „Online auf der Website / App“ hinein (letzte Zeile abgeschnitten), und der S/M/L/XL-Wähler ragt rechts über den Rand („XL“ abgeschnitten).
 - [ ] **Freunde-Orte** – Welten/Instanzen generell untereinander (1 Spalte, volle Breite); der Bereich „Privat“ als große Box (L–XL, 3–4 Spalten).
 
 
