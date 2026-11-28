@@ -4,6 +4,21 @@ Sammelliste, bis genug für ein Update zusammen ist. Neue Einträge oben in der 
 
 Format: `- [ ] **Bereich** – Beschreibung` (Quelle/Datei, falls bekannt)
 
+## 🛠 9.1 – Bugfix (wird gesammelt, Umsetzung erst nach „Go“ der Besitzerin)
+
+Von der Besitzerin gemeldet:
+- (noch leer)
+
+Aus den 9.0-Prüfungen bekannt (Vorschlag zum Mitnehmen):
+- [ ] **Layout** – 7 Seiten haben eine einzelne breite Karte, die bei kleiner Kachelgröße in sich seitlich scrollt statt umzubrechen (Aktivität, Spiel & OSC → Kamera/Live/Sprache, Einstellungen → Integrationen, Statistik, Werkzeuge → Stream Deck).
+- [ ] **Layout** – Kachelgrößen der Community-Seiten hängen davon ab, ob das Menü links oder oben ist (Seiten-Schlüssel vereinheitlichen).
+- [ ] **Layout** – „Anpassen“ auf der Startseite und der Layout-Modus lassen sich getrennt umschalten (zusammenführen).
+- [ ] **Design** – in manchen Karten mehr als ein gefüllter Hauptknopf (Knopf-Rollen je Karte prüfen: ein Hauptknopf).
+- [ ] **Design** – 38 Symbol-Knöpfe ohne Beschriftung für Screenreader (27 davon Emoji-/Kaomoji-Auswahl, dazu ↻ ■ ◀ ▶ ↺).
+- [ ] **Design** – Kontrast: Uhr-Ziffernblatt-Vorschau-Chips und ein Lizenz-Rollen-Etikett in hellen Themes.
+- [ ] **Sprache** – Größenwähler-Beschriftungen wechseln die Sprache erst nach Neuzeichnen der Karte.
+- [ ] **Avatar je Welt** – bei schnellem Weltwechsel wird ein Wechsel übersprungen statt nachgeholt.
+
 ## 🐞 Fehler
 
 - [x] **Gruppen-Moderation** (9.0.0) (Profil/Moderation → „Gruppen-Moderation“) – Jede Gruppe ist eine große Karte mit allen Knöpfen, die Liste wird sehr lang. Ziel: **aufklappbar (Dropdown/Akkordeon)** – zugeklappt nur Bild, Name, Mitglied seit/Rollen-Kurzinfo; Rollen, + Rolle, Entfernen, Bannen, Bann aufheben, Gruppe öffnen erst nach dem Aufklappen.
