@@ -19,10 +19,21 @@
 
     /** Beschriftungen nachziehen: Symbol-Knöpfe bekommen ihren Tooltip als Namen, klickbare Kacheln werden per Tastatur erreichbar */
     const GLYPH = { '⧉': 'Kopieren', '📋': 'Kopieren', '💾': 'Speichern', '＋': 'Hinzufügen', '+': 'Hinzufügen', '✕': 'Entfernen', '×': 'Schließen', '✖': 'Entfernen', '🗑': 'Entfernen', '🗑️': 'Entfernen' };
+    // 9.1: Namen für Emoji-/Kaomoji-Knöpfe (sonst „Emoji einfügen: <Zeichen>“)
+    const EMO_NAME = { '🦊': 'Fuchs', '🐺': 'Wolf', '🐾': 'Pfoten', '❤️': 'Herz', '✨': 'Funkeln', '😂': 'Lachen', '🥺': 'Flehender Blick', '👋': 'Winken', '🎉': 'Feier', '💤': 'Schlafen', '🎮': 'Spielen', '🎧': 'Kopfhörer', '☕': 'Kaffee', '🍕': 'Pizza', '🔥': 'Feuer', '👍': 'Daumen hoch', '😊': 'Lächeln', '😴': 'Müde', '🙏': 'Bitte', '😭': 'Weinen' };
+    const KAO_NAME = { '(｡•ᴗ•｡)': 'Glückliches Gesicht', '(╯°□°)╯': 'Wütender Tischwurf', 'ʕ•ᴥ•ʔ': 'Bär', '¯\\_(ツ)_/¯': 'Schulterzucken', 'OwO': 'OwO-Gesicht', 'UwU': 'UwU-Gesicht' };
+    const emojiLabel = ch => { ch = String(ch || '').trim(); return EMO_NAME[ch] ? T(EMO_NAME[ch]) : KAO_NAME[ch] ? T(KAO_NAME[ch]) : T('Emoji einfügen') + ': ' + ch; };
+    // reine Symbol-Knöpfe nach Kontext (Tooltip fehlt oder ist unspezifisch): Selektor → Beschriftung
+    const CTX = [['[data-n2a=bplay], [data-ot=play]', 'Abspielen'], ['[data-m=run]', 'Makro ausführen'], ['[data-ct]', 'Jetzt senden'], ['[data-cfa=breakreset]', 'Pause zurücksetzen'],
+        ['[data-bmv="-1"], [data-mon="-1"]', 'Zurück'], ['[data-bmv="1"], [data-mon="1"]', 'Weiter'], ['[data-n2a=stopdev], [data-t2=stopdev], #ncCStop', 'Stoppen'], ['[data-plmkre], #ncPReload, #ncOscRefresh, [data-j=reload]', 'Neu laden']];
+    const SYM = { '↻': 'Neu laden', '⟳': 'Neu laden', '■': 'Stoppen', '⏹': 'Stoppen', '◀': 'Zurück', '▶': 'Abspielen', '↺': 'Zurücksetzen' };
     const CLICKABLE ='[data-user], [data-world], [data-avatar], [data-group], [data-open], .fc-card, .vx-card[data-id]';
     function label(root) {
         const r = root && root.querySelectorAll ? root : document;
+        for (const b of r.querySelectorAll('.tr-emoji button:not([aria-label])')) b.setAttribute('aria-label', emojiLabel(b.dataset.emo || b.textContent));
         for (const b of r.querySelectorAll('button:not([aria-label]), a[href]:not([aria-label])')) {
+            const sym = (b.textContent || '').trim();
+            if (SYM[sym]) { const c = CTX.find(x => b.matches(x[0])); b.setAttribute('aria-label', T(c ? c[1] : (b.title || SYM[sym]))); continue; }   // 9.1: ↻ ■ ◀ ▶ ↺ nach Aktion
             const txt = (b.textContent || '').replace(/[\p{Extended_Pictographic}️‍\s·•…×✕✖⚙]+/gu, '');
             if (txt.length < 2 && b.title) b.setAttribute('aria-label', b.title);
             else if (txt.length < 2 && GLYPH[(b.textContent || '').trim()]) b.setAttribute('aria-label', T(GLYPH[(b.textContent || '').trim()]));   // 9.0: reine Symbol-Knöpfe ohne Tooltip
@@ -109,6 +120,6 @@
             body.classList.toggle('reduce-motion', reduce);
             html.lang = (s['ui.lang'] && s['ui.lang'] !== 'auto' ? s['ui.lang'] : (window.nxLoc ? nxLoc() : 'de')).slice(0, 2);
         },
-        say, label,
+        say, label, emojiLabel,
     };
 })();

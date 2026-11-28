@@ -7,7 +7,7 @@
  *       - nie bei aktiver Panik / im Privat-Modus,
  *       - nie auf einen 18+-Avatar, wenn NSFW gesperrt oder der Privat-Modus an ist (oder die Prüfung scheitert),
  *       - nichts, wenn der Avatar schon getragen wird,
- *       - höchstens ein automatischer Wechsel alle 20 Sekunden (zu schnelles Welten-Hüpfen überspringt Wechsel).
+ *       - höchstens ein automatischer Wechsel alle 20 Sekunden (zu schnelles Welten-Hüpfen: der letzte Wunsch wird gemerkt und nach der Sperre nachgeholt, wenn man noch in der Welt ist).
  *  2) „Merkliste“ für Welten mit Hinweis bei Updates: baut auf den Sammlungen (collections.js) auf – eine gemerkte Welt ist ein
  *     Sammlungs-Eintrag mit Markierung „watch“. Alle 6 Stunden (und 2 Minuten nach dem Start) wird jede gemerkte Welt
  *     nacheinander (mit Pause) abgefragt; ändert sich updated_at/version, gibt es eine Meldung und ein Kennzeichen „aktualisiert“,
@@ -33,6 +33,10 @@ class WorldAuto {
         this.app = app;
         this.clock = opts.now || (() => Date.now());
         this.sleep = opts.sleep || U.sleep;
+        this.later = opts.later || ((fn, ms) => { const h = setTimeout(fn, ms); if (h.unref) h.unref(); return h; });
+        this.unlater = opts.unlater || (h => clearTimeout(h));
+        this.pending = '';            // Welt, deren Wechsel wegen der Sperre noch aussteht
+        this.pendingTimer = null;
         this.callApi = opts.call || ((m, p, q, b) => { const acc = this.app.vrc.account(); if (!acc) throw new VrcAuthError('Kein VRChat-Konto verbunden.'); return this.app.vrc.call(acc, m, p, q, b); });
         this.lastSwitch = 0;          // ms der letzten automatischen Umschaltung
         this.restore = '';            // Avatar vor dem ersten automatischen Wechsel (für „zurück“)
@@ -89,7 +93,23 @@ class WorldAuto {
         if (!e || e.kind !== 'world_join') return Promise.resolve('');
         return this.onWorld(str(e.world_id)).catch(err => { this.last = { at: this.clock(), msg: '⚠ ' + (err && err.message) }; return 'fehler'; });
     }
+    clearPending() { this.pending = ''; if (this.pendingTimer) { this.unlater(this.pendingTimer); this.pendingTimer = null; } }
+    inWorld(id) {
+        try { const w = this.app.game && this.app.game.state; const cur = str(w && w.worldId).toLowerCase(); return !cur || cur === id; } catch (e) { return true; }
+    }
+    /** Wechsel merken und nach Ablauf der Sperre nachholen (nur der neueste Wunsch; Panik/18+-Prüfungen laufen dann erneut) */
+    defer(worldId, wait) {
+        this.clearPending();
+        this.pending = worldId;
+        this.pendingTimer = this.later(() => {
+            this.pendingTimer = null;
+            const w = this.pending; this.pending = '';
+            if (!w || !this.inWorld(w)) return;
+            this.onWorld(w).catch(err => { this.last = { at: this.clock(), msg: '⚠ ' + (err && err.message) }; });
+        }, Math.max(1000, wait) + 200);
+    }
     async onWorld(worldId) {
+        this.clearPending();   // jeder neue Weltbeitritt ersetzt einen noch ausstehenden Wunsch
         const c = this.cfg();
         if (!c.on) return 'aus';
         worldId = worldId.toLowerCase();
@@ -102,7 +122,7 @@ class WorldAuto {
         if (why) return this.note('blockiert', why);
         if (this.wearing() === target) { if (isBack) this.restore = ''; return this.note('schon getragen'); }
         const t = this.clock();
-        if (this.lastSwitch && t - this.lastSwitch < MIN_GAP_MS) return this.note('zu schnell');
+        if (this.lastSwitch && t - this.lastSwitch < MIN_GAP_MS) { this.defer(worldId, MIN_GAP_MS - (t - this.lastSwitch)); return this.note('zu schnell'); }
         // 18+-Schutz: auch beim Zurückschalten prüfen (der gemerkte Avatar kann 18+ sein); scheitert die Prüfung, wird nicht gewechselt
         let adult;
         try { adult = await this.isAdultAvatar(target); } catch (err) { if (err instanceof VrcAuthError) throw err; return this.note('Prüfung fehlgeschlagen', err.message); }
@@ -184,7 +204,7 @@ class WorldAuto {
         this.first = setTimeout(run, FIRST_CHECK_MS); if (this.first.unref) this.first.unref();
         this.timer = setInterval(run, CHECK_EVERY_MS); if (this.timer.unref) this.timer.unref();
     }
-    stop() { clearTimeout(this.first); clearInterval(this.timer); this.first = this.timer = null; }
+    stop() { this.clearPending(); clearTimeout(this.first); clearInterval(this.timer); this.first = this.timer = null; }
 
     // ---------- Oberfläche ----------
     state() {

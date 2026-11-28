@@ -25,6 +25,7 @@
     let pos = null;     // 3.8.4 Lage
     let tab = 'friends', data = null, cfg = { phrases: [] }, text = '';
     const EMOJI = ['👋', '😊', '😂', '❤️', '👍', '🎉', '😴', '🦊', '✨', '🙏', '😭', '🔥'];
+    const EMO_NAME = { '👋': 'Winken', '😊': 'Lächeln', '😂': 'Lachen', '❤️': 'Herz', '👍': 'Daumen hoch', '🎉': 'Feier', '😴': 'Müde', '🦊': 'Fuchs', '✨': 'Funkeln', '🙏': 'Bitte', '😭': 'Weinen', '🔥': 'Feuer' };
 
     let armed = 0;   // 8.0.5: Panik im Handmenü = zweimal tippen (Laser rutscht leicht ab)
     const V = {
@@ -50,7 +51,7 @@
         players: () => { const g = data.game; if (!g || !g.world || !Array.isArray(g.players)) return '<div class="ov-empty">Du bist in keiner Instanz.</div>'; return '<h3>🌐 ' + esc(g.world) + ' · ' + g.players.length + ' Spieler</h3><div class="ov-list">' + g.players.map(p => '<div class="ov-item"><div><b>' + esc(p.name) + '</b><small>seit ' + Math.max(0, Math.round((Date.now() / 1000 - p.since) / 60)) + ' min</small></div></div>').join('') + '</div>'; },
         notifs: () => data.notifs && (data.notifs.items || []).length ? data.notifs.items.map(n => '<div class="ov-item"><div><b>' + esc(n.title) + '</b><small>' + esc(n.message) + '</small></div></div>').join('') + '<p class="ov-note">Annehmen/Ablehnen bitte in VRC Nexus am PC oder im VRChat-Menü.</p>' : '<div class="ov-empty">Keine offenen Benachrichtigungen.</div>',
         chat: () => '<div class="ov-chatbox"><div class="ov-text">' + (text ? esc(text) : '<span style="color:var(--o-muted)">Sätze und Emojis antippen …</span>') + '</div><button class="btn gold" data-a="send">Senden</button><button class="btn" data-a="del">⌫</button></div>'
-            + '<div class="ov-emojis">' + EMOJI.map(e => '<button data-add="' + e + '">' + e + '</button>').join('') + '</div>'
+            + '<div class="ov-emojis">' + EMOJI.map(e => '<button data-add="' + e + '" aria-label="' + (EMO_NAME[e] || 'Emoji einfügen: ' + e) + '">' + e + '</button>').join('') + '</div>'
             + '<h3>Sätze</h3><div class="ov-grid">' + (cfg.phrases || []).map(p => '<button class="btn sm" data-add="' + esc(p) + ' ">' + esc(p) + '</button>').join('') + '</div>'
             + '<h3>Mehr</h3><div class="ov-grid">' + (data.speech ? '<button class="btn gold' + (data.speech.recording ? ' on' : '') + '" data-a="speech">🎙 ' + (data.speech.recording ? 'Stopp' : 'Sprechen') + '</button>' : '')
             + '<button class="btn" data-a="clear">🧹 Chatbox leeren</button><button class="btn" data-a="typing">⌨️ tippt …</button><button class="btn' + (data.rotator && data.rotator.on ? ' on' : '') + '" data-a="rotator">🔁 Rotator</button></div>',
@@ -79,7 +80,7 @@
         pos: () => {   // 3.8.4: Lage von Fenster und HUD direkt in VR verstellen
             if (!pos) return '<div class="ov-empty">Lade …</div>';
             const sel = (k, opts) => opts.map(([v, l]) => '<button class="btn sm' + (pos[k] === v ? ' on' : '') + '" data-a="pos_set" data-k="' + k + '" data-v="' + v + '">' + l + '</button>').join('');
-            const row = (k, l, st, u) => '<div class="ov-pv"><span>' + l + '</span><button class="btn" data-a="pos_step" data-k="' + k + '" data-v="' + (-st) + '">−</button><b>' + esc(pos[k]) + ' ' + u + '</b><button class="btn" data-a="pos_step" data-k="' + k + '" data-v="' + st + '">+</button><button class="btn sm" data-a="pos_reset" data-k="' + k + '" title="Standard">↺</button></div>';
+            const row = (k, l, st, u) => '<div class="ov-pv"><span>' + l + '</span><button class="btn" data-a="pos_step" data-k="' + k + '" data-v="' + (-st) + '">−</button><b>' + esc(pos[k]) + ' ' + u + '</b><button class="btn" data-a="pos_step" data-k="' + k + '" data-v="' + st + '">+</button><button class="btn sm" data-a="pos_reset" data-k="' + k + '" title="Standard" aria-label="Auf Standard zurücksetzen">↺</button></div>';
             const head = pos['vr.overlay_hud_place'] === 'head';
             return '<h3>Fenster</h3><div class="ov-grid">' + sel('vr.overlay_mode', [['wrist', '⌚ Handgelenk'], ['front', '🪟 Vor mir'], ['off', '🧩 Dashboard']]) + '</div>'
                 + '<div class="ov-pos" style="margin-top:10px">' + row('vr.overlay_width', 'Breite', 2, 'cm') + row('vr.overlay_alpha', 'Deckkraft', 5, '%')

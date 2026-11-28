@@ -17,6 +17,8 @@ const unent = s => str(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z0-9]+);/gi, (m, e) => 
 const plain = s => unent(str(s).replace(/<[^>]*>/g, ' ').replace(/\[\/?[a-z0-9*]+(=[^\]]*)?\]/gi, ' ')).replace(/\s+/g, ' ').trim();
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
 const httpsOnly = u => (/^https:\/\//i.test(str(u)) ? str(u) : '');
+// Vorschaubild: nur https, keine Platzhalter-/Emoji-Symbole der Quellen, begrenzte Länge, keine Leerzeichen/Anführungszeichen
+const imgOnly = u => { const v = httpsOnly(unent(u)).trim(); return v && v.length <= 1000 && !/[\s"'<>]/.test(v) && !/(emoji|award|icon_|\/static\/|styles\.redditmedia|redditstatic\.com\/(?:desktop|avatars))/i.test(v) ? v : ''; };
 
 // Kategorie aus dem Titel (Steam-News): Patchnotes, Developer-Update, Sicherheit, Creator-Economy, sonst News
 function kindOf(title) {
@@ -33,9 +35,9 @@ function parseSteam(j) {
     return items.map(n => {
         const raw = str(n.contents);
         let img = (/\[img\](.*?)\[\/img\]/i.exec(raw) || /<img[^>]+src="([^"]+)"/i.exec(raw) || [])[1] || '';
-        img = img.replace('{STEAM_CLAN_IMAGE}', 'https://clan.akamai.steamstatic.com/images');
+        img = img.replace(/\{STEAM_CLAN_(?:LOC_)?IMAGE\}/, 'https://clan.akamai.steamstatic.com/images');
         return { id: 'steam:' + str(n.gid), src: 'vrchat', kind: kindOf(n.title), title: cut(plain(n.title), 200), url: httpsOnly(n.url), author: cut(plain(n.author) || 'VRChat', 60),
-            ts: Number(n.date) || 0, text: cut(plain(raw.replace(/\[img\][\s\S]*?\[\/img\]/gi, ' ')), 400), img: httpsOnly(img), comments: 0 };
+            ts: Number(n.date) || 0, text: cut(plain(raw.replace(/\[img\][\s\S]*?\[\/img\]/gi, ' ')), 400), img: imgOnly(img), comments: 0 };
     }).filter(x => x.url && x.title);
 }
 
@@ -46,11 +48,11 @@ function parseAtom(xml, src) {
         const e = m[1], tag = t => (new RegExp('<' + t + '[^>]*>([\\s\\S]*?)</' + t + '>').exec(e) || [])[1] || '';
         const id = plain(tag('id')), link = (/<link[^>]*href="([^"]+)"/.exec(e) || [])[1] || '';
         const html = unent(tag('content'));
-        const img = (/<img[^>]+src="([^"]+)"/i.exec(html) || [])[1] || '';
+        const img = (/<media:thumbnail[^>]+url="([^"]+)"/i.exec(e) || [])[1] || (/<img[^>]+src="([^"]+)"/i.exec(html) || [])[1] || '';
         const author = plain(tag('name')).replace(/^\/?u\//, '');
         const ts = Math.floor(Date.parse(plain(tag('updated')) || plain(tag('published'))) / 1000) || 0;
         const body = plain(html.replace(/submitted by[\s\S]*$/i, '').replace(/<table[\s\S]*?<\/table>/i, ''));
-        out.push({ id: 'reddit:' + id, src, kind: src, title: cut(plain(tag('title')), 300), url: httpsOnly(unent(link)), author: cut(author, 60), ts, text: cut(body, 400), img: httpsOnly(unent(img)), comments: 1 });
+        out.push({ id: 'reddit:' + id, src, kind: src, title: cut(plain(tag('title')), 300), url: httpsOnly(unent(link)), author: cut(author, 60), ts, text: cut(body, 400), img: imgOnly(img), comments: 1 });
     }
     return out.filter(x => x.url && x.title);
 }
@@ -63,6 +65,9 @@ class Pulse {
     }
     get db() { return this.app.db; }
     erpAllowed() { const s = this.app.settings.all(); return !!s['pulse.erp'] && !!(this.app.nsfw && this.app.nsfw.access().unlocked); }
+    /** 18+-Bilder (r/VRchatERP) nur bei Freischaltung + Schalter, nicht im Privat-Modus und nicht bei Panik – sonst kommt gar keine Bild-URL zur Oberfläche */
+    erpImagesOk() { const n = this.app.nsfw; try { return this.erpAllowed() && !(n && n.panicActive && n.panicActive()); } catch (e) { return false; } }
+    gate(list) { const ok = this.erpImagesOk(); return list.map(x => (x.src === 'erp' && !ok && x.img ? Object.assign({}, x, { img: '' }) : x)); }
     async get(url, kind) {
         const c = this.cache.get(url);
         if (c && Date.now() - c.t < TTL) return c.v;
@@ -84,7 +89,7 @@ class Pulse {
         catch (e) { throw new UserError('Reddit gerade nicht erreichbar (direkt gesperrt, GhostNode-Webseite nicht erreichbar).'); }
         let j = {}; try { j = await r.json(); } catch (e) { }
         if (!r.ok) throw new UserError(r.status === 401 ? 'r/VRchatERP über GhostNode braucht ein angemeldetes Nexus-Konto (Konto & Sicherheit).' : 'Reddit: ' + str(j.error || ('HTTP ' + r.status)));
-        const v = (Array.isArray(j.items) ? j.items : []).map(x => ({ id: str(x.id).slice(0, 80), src: str(x.src), kind: str(x.kind), title: cut(plain(x.title), 300), url: httpsOnly(x.url), author: cut(str(x.author), 60), ts: Number(x.ts) || 0, text: cut(str(x.text), a === 'comments' ? 1500 : 400), img: httpsOnly(x.img), comments: x.comments ? 1 : 0 }));
+        const v = (Array.isArray(j.items) ? j.items : []).map(x => ({ id: str(x.id).slice(0, 80), src: str(x.src), kind: str(x.kind), title: cut(plain(x.title), 300), url: httpsOnly(x.url), author: cut(str(x.author), 60), ts: Number(x.ts) || 0, text: cut(str(x.text), a === 'comments' ? 1500 : 400), img: imgOnly(x.img), comments: x.comments ? 1 : 0 }));
         this.cache.set(key, { t: Date.now(), v });
         return v;
     }
@@ -108,15 +113,15 @@ class Pulse {
     favIds() { return new Set(this.db.prepare('SELECT id FROM pulse_favs WHERE user_id = ?').column(UID)); }
     async action(act, input) {
         const s = this.app.settings.all();
-        if (act === 'pulse_state') return { on: !!s['pulse.on'], erp: this.erpAllowed(), erp_possible: !!(this.app.nsfw && this.app.nsfw.access().unlocked) };
+        if (act === 'pulse_state') return { on: !!s['pulse.on'], erp: this.erpAllowed(), erp_img: this.erpImagesOk(), erp_possible: !!(this.app.nsfw && this.app.nsfw.access().unlocked) };
         if (act === 'pulse_enable') { this.app.settings.save({ 'pulse.on': input.on === '1' }); return { on: input.on === '1' }; }
-        if (act === 'pulse_favs') return { items: this.db.prepare('SELECT data FROM pulse_favs WHERE user_id = ? ORDER BY ts DESC LIMIT 300').column(UID).map(d => Object.assign(JSON.parse(d), { fav: true })) };
+        if (act === 'pulse_favs') return { items: this.gate(this.db.prepare('SELECT data FROM pulse_favs WHERE user_id = ? ORDER BY ts DESC LIMIT 300').column(UID).map(d => Object.assign(JSON.parse(d), { fav: true }))) };
         if (act === 'pulse_fav') {
             const id = str(input.id).slice(0, 200);
             if (!id) throw new UserError('Fehlende ID.');
             if (input.on !== '1') { this.db.prepare('DELETE FROM pulse_favs WHERE user_id = ? AND id = ?').run(UID, id); return { fav: false }; }
             let it; try { it = JSON.parse(str(input.item)); } catch (e) { throw new UserError('Ungültiger Eintrag.'); }
-            const clean = { id, src: str(it.src).slice(0, 20), kind: str(it.kind).slice(0, 20), title: cut(str(it.title), 300), url: httpsOnly(it.url), author: cut(str(it.author), 60), ts: Number(it.ts) || 0, text: cut(str(it.text), 400), img: httpsOnly(it.img), comments: it.comments ? 1 : 0 };
+            const clean = { id, src: str(it.src).slice(0, 20), kind: str(it.kind).slice(0, 20), title: cut(str(it.title), 300), url: httpsOnly(it.url), author: cut(str(it.author), 60), ts: Number(it.ts) || 0, text: cut(str(it.text), 400), img: imgOnly(it.img), comments: it.comments ? 1 : 0 };
             if (!clean.url) throw new UserError('Ungültiger Link.');
             if (clean.src === 'erp' && !this.erpAllowed()) throw new UserError('Nicht freigeschaltet.');
             this.db.prepare('INSERT OR REPLACE INTO pulse_favs (user_id, id, data, ts) VALUES (?, ?, ?, ?)').run(UID, id, JSON.stringify(clean), Math.floor(Date.now() / 1000));
@@ -129,7 +134,7 @@ class Pulse {
             let items = await this.source(src, str(input.sort));
             if (src === 'vrchat' && input.kind && input.kind !== 'all') items = items.filter(x => x.kind === input.kind);
             const fav = this.favIds();
-            return { items: items.map(x => Object.assign(x, { fav: fav.has(x.id) })), fetched: Date.now() };
+            return { items: this.gate(items.map(x => Object.assign(x, { fav: fav.has(x.id) }))), fetched: Date.now() };
         }
         if (act === 'pulse_comments') {   // Kommentare eines Reddit-Beitrags (öffentlicher RSS des Beitrags)
             const url = str(input.url);
@@ -149,4 +154,4 @@ class Pulse {
     }
 }
 
-module.exports = { Pulse, parseSteam, parseAtom, kindOf };
+module.exports = { Pulse, parseSteam, parseAtom, kindOf, imgOnly };
