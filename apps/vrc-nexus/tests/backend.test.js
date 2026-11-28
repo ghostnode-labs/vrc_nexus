@@ -6446,3 +6446,39 @@ test('9.0: 🥽 SteamVR-Werkzeuge – Geräte, Akku-Warnung (einmal je Schwelle,
     assert.throws(() => vo.vrTools('ss', { value: 'x' }), /Ungültig/);
     vo.proc = null;
 });
+
+test('9.0: Uhr – Akkus der SteamVR-Geräte (Aufbau, Drosselung mit eingespeister Zeit, Aus-Zustände)', () => {
+    const { buildList, makeBat } = require('../backend/watchbat');
+    const dv = (i, cls, role, bat, o) => Object.assign({ i, cls, role, model: 'M' + i, serial: 'S' + i, on: true, bat, chg: false }, o);
+    const devs = [dv(3, 'tracker', '', 55), dv(2, 'controller', 'right', 40), dv(0, 'hmd', '', 80), dv(1, 'controller', 'left', 12, { chg: true }),
+        dv(4, 'base', '', -1), dv(5, 'controller', 'left', 70, { on: false }), dv(6, 'tracker', '', -1), dv(7, 'other', '', 50)];
+    const l = buildList(devs);
+    assert.deepStrictEqual(l.map(x => x.kind), ['hmd', 'left', 'right', 'tracker'], 'Reihenfolge, ohne Basis/aus/ohne Akku/sonstige');
+    assert.strictEqual(l[1].pct, 12); assert.strictEqual(l[1].chg, true); assert.strictEqual(l[1].id, 'S1');
+    assert.strictEqual(buildList(null).length, 0);
+    let now = 1000000; const bat = makeBat(() => now);
+    const src = (list, warn) => ({ enabled: true, devices: { list, at: now }, warn });
+    const a = bat(src(devs, 20));
+    assert.strictEqual(a.warn, 20); assert.strictEqual(a.list.length, 4);
+    now += 5000; assert.strictEqual(bat(src(devs, 20)), a, 'unverändert → dieselbe Nutzlast');
+    const d39 = devs.map(d => d.i === 2 ? Object.assign({}, d, { bat: 39 }) : d);
+    now += 5000; const b = bat(src(d39, 20));
+    assert.notStrictEqual(b, a, 'Änderung um 1 % → neu'); assert.strictEqual(b.list[2].pct, 39);
+    now += 5000; assert.strictEqual(bat(src(d39, 20)), b);
+    now += 60000; const c = bat(src(d39, 20));
+    assert.notStrictEqual(c, b, 'spätestens nach 60 s neu'); assert.strictEqual(c.t, now);
+    assert.strictEqual(bat(src(devs, 99)).warn, 60, 'Schwelle begrenzt (5–60)');
+    assert.strictEqual(bat(src(devs, 'x')).warn, 20, 'Standard 20 %');
+    assert.strictEqual(bat({ enabled: false, devices: { list: devs, at: now } }), null, 'Werkzeuge aus → nichts');
+    assert.strictEqual(bat(null), null); assert.strictEqual(bat({ enabled: true, devices: null }), null);
+    assert.strictEqual(bat({ enabled: true, devices: { list: devs, at: now - 6 * 60000 } }), null, 'veraltete Daten → nichts');
+    assert.strictEqual(bat(src([dv(4, 'base', '', -1)], 20)), null, 'keine Geräte mit Akku → nichts');
+    // Anbindung in Watch.batInfo: Host liefert vrTools('state'); ohne Host oder mit vr.tools=false kein „bat“
+    const { Watch } = require('../backend/watch');
+    const w = Object.create(Watch.prototype); w.batOut = makeBat(() => Date.now());
+    const mk = (tools, host) => { w.app = { tools: { host }, settings: { get: k => ({ 'vr.tools': tools, 'vr.bat_warn': 25 })[k] } }; return w.batInfo(); };
+    const host = { vrTools: op => { assert.strictEqual(op, 'state'); return { devices: { list: devs, at: Date.now() } }; } };
+    const r = mk(true, host); assert.strictEqual(r.warn, 25); assert.strictEqual(r.list.length, 4);
+    assert.strictEqual(mk(false, host), null, 'SteamVR-Werkzeuge aus'); assert.strictEqual(mk(true, {}), null, 'kein Host');
+    assert.strictEqual(mk(true, { vrTools: () => { throw new Error('x'); } }), null, 'Fehler → nichts');
+});

@@ -51,11 +51,13 @@ function cleanQuick(v) {
 }
 const newPin = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 
+const { makeBat } = require('./watchbat');
+
 class Watch {
     constructor(app) {
         this.app = app;
         this.server = null; this.udp = null; this.port = 0; this.error = '';
-        this.pin = newPin(); this.fails = []; this.seen = {}; this.ver = {}; this.buzz = {}; this.batt = {};
+        this.pin = newPin(); this.fails = []; this.seen = {}; this.ver = {}; this.buzz = {}; this.batt = {}; this.batOut = makeBat(Date.now);
         setTimeout(() => this.apply(), 0);
     }
     cfg() { try { return Object.assign({}, DEF, JSON.parse(this.app.db.setting('watch_cfg', '{}')) || {}); } catch (e) { return Object.assign({}, DEF); } }
@@ -276,7 +278,17 @@ class Watch {
             coach_next: a.coach && a.coach.next ? Math.max(0, Math.round((a.coach.next.brk - Date.now()) / 60000)) : null,
             // 6.5: Zifferblatt-Daten und Benachrichtigungen (im Privat-Modus keine)
             friends: (() => { try { return a.vrc.friendList().filter(f => f.state === 'online').length; } catch (e) { return 0; } })(),
+            bat: this.batInfo(),   // 9.0: Akkus der SteamVR-Geräte
             notes: this.notesSafe() };
+    }
+    /** 9.0: Akkus (Headset, Controller, Tracker) für die „Akkus“-Seite der Uhr – nur mit eingeschalteten SteamVR-Werkzeugen, gedrosselt */
+    batInfo() {
+        let src = null;
+        try {
+            const h = this.app.tools && this.app.tools.host, s = this.app.settings;
+            if (h && h.vrTools && s && s.get('vr.tools') !== false) { const v = h.vrTools('state', {}); src = { enabled: true, devices: v && v.devices, warn: s.get('vr.bat_warn') }; }
+        } catch (e) { src = null; }
+        return this.batOut(src);
     }
     /** 6.5: Benachrichtigung für die Uhr merken (höchstens 8, 10 Minuten lang abrufbar) */
     note(title, body, meta) {

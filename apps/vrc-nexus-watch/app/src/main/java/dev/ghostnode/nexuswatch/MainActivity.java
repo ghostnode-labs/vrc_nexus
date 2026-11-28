@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
     private JSONObject shortcuts;
     private boolean shortcutsBusy;
     private final Runnable levelSend = this::sendLevel;
-    private static final java.util.Set<String> SCREENS = new java.util.HashSet<>(java.util.Arrays.asList("main", "heart", "safe", "comfort", "toys", "chat", "shortcuts"));
+    private static final java.util.Set<String> SCREENS = new java.util.HashSet<>(java.util.Arrays.asList("main", "heart", "safe", "comfort", "toys", "chat", "shortcuts", "bat"));
     private final Runnable poll = new Runnable() { @Override public void run() { if (resumed && Nexus.paired(MainActivity.this) && !"settings".equals(screen)) refresh(); ui.postDelayed(this, 5000); } };
 
     private SharedPreferences p() { return Nexus.prefs(this); }
@@ -285,6 +285,7 @@ public class MainActivity extends Activity {
             case "toys": renderToys(); return;          // 8.2
             case "chat": renderChat(); return;          // 8.2
             case "shortcuts": renderShortcuts(); return;   // 8.2
+            case "bat": renderBat(); return;               // 9.0
             default: renderHome();
         }
     }
@@ -345,6 +346,12 @@ public class MainActivity extends Activity {
         if (ty != null) ts.add(new Object[]{ "〰", "Spielzeug", Math.max(ty.optInt("level"), ty.optInt("out")) + " % " + Live.consentIcon(ty.optString("consent")), CYAN, (View.OnClickListener) v -> go("toys") });
         ts.add(new Object[]{ "💤", "Komfort", s != null && s.optBoolean("sleeping") ? "schläft" : "", CYAN, (View.OnClickListener) v -> go("comfort") });
         ts.add(new Object[]{ "💬", "Chatbox", "", CYAN, (View.OnClickListener) v -> go("chat") });
+        org.json.JSONArray bl = Bat.list(s);   // 9.0: Akkus – nur, wenn der PC welche meldet (SteamVR-Werkzeuge)
+        if (bl != null) {
+            int low = 0, wn = Bat.warn(s);
+            for (int i = 0; i < bl.length(); i++) { JSONObject d = bl.optJSONObject(i); if (d != null && !d.optBoolean("chg") && d.optInt("pct", 100) <= wn) low++; }
+            ts.add(new Object[]{ "🔋", "Akkus", low > 0 ? low + " schwach" : "", low > 0 ? RED : CYAN, (View.OnClickListener) v -> go("bat") });
+        }
         ts.add(new Object[]{ "⚡", "Aktionen", "", GOLD, (View.OnClickListener) v -> { shortcuts = null; go("shortcuts"); } });
         ts.add(new Object[]{ "⚙", "Einstellungen", "", MUTED, (View.OnClickListener) v -> go("settings") });
         LinearLayout tr = null;
@@ -376,6 +383,43 @@ public class MainActivity extends Activity {
             int i = 0; while (i < INTERVALS.length && INTERVALS[i] != cur) i++;
             p().edit().putInt("interval", INTERVALS[(i + 1) % INTERVALS.length]).apply(); render();
         });
+        button("← Menü", MUTED, v -> go("main"));
+    }
+
+    /** 9.0: Akkus von Headset, Controllern und Trackern – Balken, Farbe nach Schwelle (Einstellung am PC: „Akku-Warnung ab“) */
+    private void renderBat() {
+        text("🔋 Akkus", 14, CYAN, true);
+        org.json.JSONArray a = Bat.list(state);
+        if (a == null) {
+            text("Keine Akkus gemeldet. Am PC müssen die SteamVR-Werkzeuge an sein und SteamVR laufen.", 10, MUTED, false);
+            button("← Menü", MUTED, v -> go("main"));
+            return;
+        }
+        int warn = Bat.warn(state);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject d = a.optJSONObject(i);
+            if (d == null) continue;
+            int pct = Math.max(0, Math.min(100, d.optInt("pct")));
+            boolean chg = d.optBoolean("chg");
+            int c = chg ? CYAN : pct <= 10 ? RED : pct <= warn ? GOLD : GREEN;
+            TextView t = text(Bat.icon(d.optString("kind")) + " " + d.optString("name") + " · " + pct + " %" + (chg ? " ⚡" : ""), 11, pct <= warn && !chg ? c : Color.WHITE, false);
+            t.setGravity(Gravity.START);
+            LinearLayout bar = new LinearLayout(this);
+            bar.setOrientation(LinearLayout.HORIZONTAL);
+            GradientDrawable track = new GradientDrawable(); track.setCornerRadius(dp(4)); track.setColor(0xD016202B); track.setStroke(dp(1), MUTED);
+            bar.setBackground(track);
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(8));
+            bp.bottomMargin = dp(4);
+            bar.setLayoutParams(bp);
+            View fill = new View(this);
+            GradientDrawable fg = new GradientDrawable(); fg.setCornerRadius(dp(4)); fg.setColor(c);
+            fill.setBackground(fg);
+            bar.addView(fill, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, Math.max(2, pct)));
+            bar.addView(new View(this), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 100 - Math.max(2, pct)));
+            root.addView(bar);
+        }
+        text("Warnung ab " + warn + " %", 9, MUTED, false);
+        toggle("🔋 Vibrieren bei schwachem Akku", "bat_buzz", true, null);
         button("← Menü", MUTED, v -> go("main"));
     }
 
@@ -431,6 +475,7 @@ public class MainActivity extends Activity {
         toggle("Bildschirm anlassen", "screen_on", false, this::applyScreenOn);
         toggle("Vibration", "vibrate", true, null);
         toggle("Meldungen vom PC", "notes", true, null);   // 6.5
+        toggle("🔋 Vibrieren bei schwachem Akku", "bat_buzz", true, null);   // 9.0
         toggle("Panik doppelt tippen", "panic_confirm", true, null);
         toggle("🕶 Diskret (Kacheln & Zifferblatt neutral)", "discreet", true, () -> { applyDiscreet(); Live.push(this, true); });   // 8.2
         int al = p().getInt("hr_alarm", 0);   // 8.2: Puls-Alarm (nur mit Senden vom Uhr-Sensor)
@@ -529,7 +574,7 @@ public class MainActivity extends Activity {
             }));
         }
         net.execute(() -> {
-            try { state = Nexus.call(this, "/watch/state", null); err = ""; Live.save(this, state); Notes.handle(this, state); ui.post(this::syncShake); }
+            try { state = Nexus.call(this, "/watch/state", null); err = ""; Live.save(this, state); Notes.handle(this, state); Bat.handle(this, state); ui.post(this::syncShake); }
             catch (Exception e) { err = String.valueOf(e.getMessage()); }
             ui.post(() -> {
                 if (state != null) {
