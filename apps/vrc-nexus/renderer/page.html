@@ -17,7 +17,7 @@
             <div class="hud-tag">VRChat // Freunde · Welten · Avatare · Gruppen · Desktop</div>
             <h1>VRC Nexus</h1>
         </div>
-        {{IF_CONNECTED}}<div class="vx-head-r"><button type="button" class="vx-hbtn vx-hdirect" id="directBtn" title="ID oder Link aus der Zwischenablage öffnen (Strg+D)" aria-label="Direkt-Zugriff"><span>🧭</span><em>Direkt-Zugriff <kbd>Strg</kbd><kbd>D</kbd></em></button><button type="button" class="vx-hbtn" id="hdSettings" title="Einstellungen" aria-label="Einstellungen"><span>⚙</span><em>Einstellungen</em></button><div class="vx-me" id="me"></div></div>{{END_CONNECTED}}
+        {{IF_CONNECTED}}<div class="vx-head-r"><button type="button" class="vx-hbtn vx-hdirect" id="directBtn" title="ID oder Link aus der Zwischenablage öffnen (Strg+D)" aria-label="Direkt-Zugriff"><span>🧭</span><em>Direkt-Zugriff <kbd>Strg</kbd><kbd>D</kbd></em></button><button type="button" class="vx-hbtn" id="hdLayout" title="Layout bearbeiten: Kachel-Größe selbst festlegen" aria-label="Layout bearbeiten" aria-pressed="false"><span>🧩</span><em>Layout</em></button><button type="button" class="vx-hbtn" id="hdSettings" title="Einstellungen" aria-label="Einstellungen"><span>⚙</span><em>Einstellungen</em></button><div class="vx-me" id="me"></div></div>{{END_CONNECTED}}
     </header>
 
 {{IF_LOGIN}}
@@ -436,6 +436,7 @@
 <script src="js/nexus-tags.js"></script>
 <script src="js/nexus.js"></script>
 <script src="js/nexus-masonry.js"></script>
+<script src="js/nexus-layout.js"></script>
 <script src="js/nexus-details.js"></script>
 <script src="js/nexus-scrollguard.js"></script>
 <script src="js/nexus-a11y.js"></script>

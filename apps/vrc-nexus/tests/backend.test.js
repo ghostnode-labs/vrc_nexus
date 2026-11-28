@@ -6446,3 +6446,26 @@ test('9.0: 🥽 SteamVR-Werkzeuge – Geräte, Akku-Warnung (einmal je Schwelle,
     assert.throws(() => vo.vrTools('ss', { value: 'x' }), /Ungültig/);
     vo.proc = null;
 });
+
+test('9.0: Kachel-Größen (ui.card_sizes) – nur s|m|l|xl, begrenzt, bleibt gespeichert, nicht im Einstellungs-Formular', async () => {
+    const { Settings, TABS } = require('../backend/settings');
+    const db = await openDatabase(null);
+    const s = new Settings(db);
+    assert.deepStrictEqual(s.get('ui.card_sizes'), {});
+    s.save({ 'ui.card_sizes': { friends: { 'meine-liste': 'xl', zwei: 'S', drei: 'riesig', 'böse key': 'm', vier: 7 }, 'seite mit leerzeichen': { a: 'm' }, leer: { x: 'q' }, tools: ['m'] } });
+    assert.deepStrictEqual(s.get('ui.card_sizes'), { friends: { 'meine-liste': 'xl' } }, 'ungültige Größen/Schlüssel/Seiten verworfen');
+    s.save({ 'ui.card_sizes': 'quatsch' });
+    assert.deepStrictEqual(s.get('ui.card_sizes'), {}, 'kein Objekt → leer');
+    const big = {};
+    for (let p = 0; p < 300; p++) { big['p' + p] = {}; for (let c = 0; c < 300; c++) big['p' + p]['c' + c] = 'l'; }
+    s.save({ 'ui.card_sizes': big });
+    const kept = s.get('ui.card_sizes');
+    assert.ok(Object.keys(kept).length <= 120 && Object.values(kept).every(o => Object.keys(o).length <= 120), 'Größe begrenzt');
+    s.save({ 'ui.card_sizes': { notifs: { a: 'l', b: 's' } } });
+    const s2 = new Settings(db);                                     // „Neustart“: aus der Datenbank neu lesen
+    assert.deepStrictEqual(s2.get('ui.card_sizes'), { notifs: { a: 'l', b: 's' } });
+    assert.deepStrictEqual(s2.ui()['ui.card_sizes'], { notifs: { a: 'l', b: 's' } }, 'kommt mit window.VRCX.ui in die Oberfläche');
+    assert.ok(!TABS.layout && s2.schema().fields.find(f => f.key === 'ui.card_sizes').tab === 'layout', 'eigener, nicht angezeigter Reiter');
+    s2.save({ 'ui.card_sizes': {} });
+    assert.deepStrictEqual(s2.get('ui.card_sizes'), {}, 'Zurücksetzen');
+});

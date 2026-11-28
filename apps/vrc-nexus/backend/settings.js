@@ -82,6 +82,8 @@ const FIELDS = [
     ['vrc.cache_gb', 'system', 'VRChat', 'number', 20, 'Cache-Grenze (GB)', '', [1, 500]],
     ['vrc.self_invite', 'system', 'VRChat', 'bool', false, 'Selbst-Einladung statt Instanz öffnen', 'Beim Beitreten schickt die App dir eine Einladung ins Spiel, statt VRChat über den Link zu öffnen.'],
     ['ui.show_images', 'ui', 'Aussehen', 'bool', true, 'Bilder (Avatare, Welten) anzeigen', 'Aus spart Datenvolumen.'],
+    // 9.0: eigene Kachel-Größen je Seite (Layout bearbeiten) – { seite: { kachel: 's|m|l|xl' } }; Reiter „layout“ erscheint nicht im Formular
+    ['ui.card_sizes', 'layout', 'Layout', 'cardsizes', {}, 'Kachel-Größen', ''],
     ['ui.compact', 'ui', 'Aussehen', 'bool', false, 'Kompakte Freundesliste', ''],
     ['ui.nav', 'ui', 'Menü', 'select', 'side', 'Hauptmenü', 'Links: Menü als Seitenleiste, oben stehen die Unterpunkte der aktuellen Seite.', [['side', 'links (Seitenleiste)'], ['top', 'oben']]],
     ['ui.friend_banner', 'ui', 'Freunde', 'select', 'strong', 'Profilbanner auf den Freundes-Karten', 'Das große Profilbild aus VRChat (VRC+) als Hintergrund der Karte.', [['strong', 'kräftig'], ['soft', 'dezent'], ['off', 'aus']]],
@@ -250,6 +252,25 @@ const FIELDS = [
     ['adv.devtools', 'adv', 'Fehlersuche', 'bool', false, 'Entwicklerwerkzeuge mit F12', ''],
 ];
 
+/** 9.0: Kachel-Größen prüfen – nur s|m|l|xl, einfache Schlüssel, begrenzte Anzahl; alles andere wird verworfen */
+const CARD_SIZE_PAGES = 120, CARD_SIZE_CARDS = 120;
+function cleanCardSizes(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    let pages = 0;
+    for (const [p, cards] of Object.entries(raw)) {
+        if (pages >= CARD_SIZE_PAGES) break;
+        if (!/^[a-z0-9_:.-]{1,60}$/.test(p) || !cards || typeof cards !== 'object' || Array.isArray(cards)) continue;
+        const o = {}; let n = 0;
+        for (const [c, v] of Object.entries(cards)) {
+            if (n >= CARD_SIZE_CARDS) break;
+            if (/^[a-z0-9_-]{1,60}$/.test(c) && typeof v === 'string' && ['s', 'm', 'l', 'xl'].includes(v)) { o[c] = v; n++; }
+        }
+        if (n) { out[p] = o; pages++; }
+    }
+    return out;
+}
+
 const KEYS = Object.fromEntries(FIELDS.map(f => [f[0], f]));
 
 class Settings {
@@ -282,6 +303,7 @@ class Settings {
                 case 'number': { v = int(raw); const [lo, hi] = f[7] || [-1e9, 1e9]; if (str(raw).trim() === '' || isNaN(Number(raw))) v = f[4]; v = Math.max(lo, Math.min(hi, v)); break; }
                 case 'select': v = (f[7] || []).some(o => o[0] === str(raw)) ? str(raw) : f[4]; break;
                 case 'color': v = /^#[0-9a-f]{6}$/i.test(str(raw)) ? str(raw).toLowerCase() : f[4]; break;
+                case 'cardsizes': v = cleanCardSizes(raw); break;
                 case 'time': v = /^([01]\d|2[0-3]):[0-5]\d$/.test(str(raw)) ? str(raw) : ''; break;
                 case 'textarea': v = cut(str(raw).replace(/\r/g, '').trim(), 4000); break;
                 default: v = cut(str(raw).trim(), 400);
@@ -292,7 +314,7 @@ class Settings {
             if (k === 'int.webhook' && v && !/^https:\/\/(discord(app)?\.com|ptb\.discord\.com|canary\.discord\.com)\/api\/webhooks\/\d+\/[\w-]+$/.test(v)) throw new UserError('Das ist keine Discord-Webhook-URL.');
             if (k.startsWith('keys.') && v && !require('./clienttools').ACCEL.test(v)) throw new UserError('Tastenkürzel „' + v + '“ ungültig – Beispiel: Ctrl+Alt+P (mind. eine Taste Ctrl/Alt/Shift + Buchstabe, Ziffer oder F1–F24).');
             if (k === 'int.rpc_client' && v && !/^\d{15,22}$/.test(v)) throw new UserError('Die Discord Client-ID besteht nur aus Ziffern.');
-            if (cur[k] !== v) { cur[k] = v; changed.push(k); }
+            if (f[3] === 'cardsizes' ? JSON.stringify(cur[k]) !== JSON.stringify(v) : cur[k] !== v) { cur[k] = v; changed.push(k); }
         }
         this.write(cur);
         if (changed.includes('adv.api_base')) this.db.setSetting('vrc_api_base', cur['adv.api_base']);
@@ -310,4 +332,4 @@ class Settings {
     ui() { const s = this.all(); return Object.fromEntries(Object.entries(s).filter(([k]) => k.startsWith('ui.') || k === 'vrc.self_invite' || k.startsWith('social.show') || k === 'social.sort')); }
 }
 
-module.exports = { Settings, FIELDS, STATUS, TABS };
+module.exports = { Settings, FIELDS, STATUS, TABS, cleanCardSizes };
