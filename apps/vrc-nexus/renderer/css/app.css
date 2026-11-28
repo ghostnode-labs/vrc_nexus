@@ -1790,3 +1790,15 @@ select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: va
 .t9-steps { margin: 6px 0 0 18px; display: flex; flex-direction: column; gap: 4px; }
 .t9-undo { padding: 6px 10px; border: 1px dashed var(--accent-gold, #f3c262); border-radius: 8px; }
 .t9-devs .nc-mrow select { max-width: 190px; }
+
+/* ===== 9.0: Kopfzeile fest oben, keine Lücke darüber ===== */
+:root { --tb0: 0px; }
+body.own-frame { --tb0: var(--tb, 34px); padding-top: calc(10px + var(--tb, 34px)); }   /* vorher 40px + Titelleiste → Lücke über der Kopfzeile */
+.vx-head { position: sticky; top: var(--tb0); z-index: 950; margin-top: -10px; padding-top: 10px;
+    background: rgba(var(--panel-rgb), .9); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 8px 18px -12px rgba(0, 0, 0, .6); }
+/* feste Menüleiste (oben) und Unter-Reiter kleben jetzt unter der Kopfzeile statt am Fensterrand */
+body.sticky-menu .vx-menu:not(body.nav-side .vx-menu), body.own-frame.sticky-menu .vx-menu:not(body.nav-side .vx-menu) { top: calc(var(--tb0) + var(--hd-h, 0px)); }
+body.sticky-menu .vx-subnav, body.own-frame.sticky-menu .vx-subnav { top: calc(var(--tb0) + var(--hd-h, 0px)); }
+html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
+@media (prefers-reduced-transparency: reduce) { .vx-head { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-color); } }

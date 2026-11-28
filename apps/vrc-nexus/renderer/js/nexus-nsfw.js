@@ -85,6 +85,8 @@
             return;
         }
         clearTimeout(later);
+        // 9.0: beim Neuzeichnen (alle 3 s) Höhe kurz halten – sonst schrumpft die Seite einen Moment und die Ansicht springt nach oben
+        if (box.offsetHeight) { box.style.minHeight = box.offsetHeight + 'px'; clearTimeout(render.mh); render.mh = setTimeout(() => { box.style.minHeight = ''; }, 1500); }
         const a = st.access;
         if (!a.unlocked) { box.innerHTML = '<div class="nc-grid"><div class="nc-card"><h4>🔞 NSFW ist gesperrt</h4><p class="small">' + esc(a.reason || '') + '</p><p class="small muted">NSFW gibt es nur mit „Verified 18+“: VRChat-Altersverifizierung (18+) abgeschlossen – Nexus fragt das direkt bei VRChat ab. Danach NSFW bewusst einschalten – jederzeit wieder ausschaltbar.</p><div id="nsAcct"></div></div></div>'; if (window.NexusAccount) window.NexusAccount.render(box.querySelector('#nsAcct')); return; }
         const c = st.cfg || {}, t = st.toys, r = st.remote, has = f => a.features.includes(f);
