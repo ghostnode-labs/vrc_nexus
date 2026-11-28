@@ -8,6 +8,7 @@ Format: `- [ ] **Bereich** – Beschreibung` (Quelle/Datei, falls bekannt)
 
 Aus der Roadmap (Screenshots der Besitzerin):
 - **Voice 2.0** – Gruppen-Sprachräume (SFU auf dem eigenen Server, eigener TURN) · Sprachräume für VRChat-Gruppen mit Rollen · Push-to-Talk, Geräuschunterdrückung, Lautstärke je Person · Verschlüsselte Übertragung auch in Gruppen · Sprach-Nachrichten im Messenger
+  - Besitzerin: **Voice 2.0 über Mumble** (der Mumble-Server läuft schon über `ghostnode`, voice.<domain>) statt eigener SFU. Plan: Sprachräume = Mumble-Kanäle (je VRChat-Gruppe/Club, Rechte über die Webseiten-Rollen/Gruppenrollen per Mumble-ACL bzw. Zertifikat-/Token-Anmeldung), Beitreten aus App/Webseite (`mumble://`-Link bzw. eingebetteter Web-Client), Push-to-Talk/Rauschunterdrückung/Lautstärke je Person kommen vom Mumble-Client. Hinweis: Mumble verschlüsselt den Transport (TLS + OCB-AES), aber nicht Ende-zu-Ende – der eigene Server könnte mithören; das in der Oberfläche ehrlich so benennen.
 - **Öffnung & Föderation** – Fediverse/ActivityPub: föderierte Profile und Beiträge · Geräteübergreifender, verschlüsselter Einstellungs-Abgleich · Mehrsprachigkeit ausbauen (weitere Sprachen über die Community)
 - **Android 2.0** – Push-Benachrichtigungen ohne Google-Zwang (eigener Dienst) · Sprachanrufe auf dem Handy · Offline-Modus mit Abgleich beim nächsten Start
 - **Webseite** – WoltLab: VRChat-Profilfeld, Online-Box und Kopplung mit dem Nexus-Konto · Öffentliche Profilseiten mit eigener Adresse (freiwillig)
