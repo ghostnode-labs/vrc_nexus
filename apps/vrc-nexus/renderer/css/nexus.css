@@ -866,3 +866,13 @@ body.nx-eco *, body.nx-eco *::before, body.nx-eco *::after { animation: none !im
 .nxm-on.nxm-c4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 .nxm-on.nxm-c2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 .nxm-on.nxm-c1 { grid-template-columns: minmax(0, 1fr) !important; }
+/* 9.0: Layout bearbeiten – Größenwahl S/M/L/XL oben rechts an jeder Kachel (Knöpfe mind. 24×24 px) */
+.nxm-card { position: relative; }
+.nxm-sz { position: absolute; top: 4px; right: 4px; z-index: 5; display: inline-flex; gap: 2px; padding: 2px; background: var(--panel-bg); border: 1px solid var(--accent-cyan); box-shadow: 0 0 8px rgba(0, 0, 0, 0.45); }
+.nxm-sz button { min-width: 28px; min-height: 28px; padding: 0 4px; font: inherit; font-size: 0.68rem; font-weight: 700; letter-spacing: 0; color: var(--text-main); background: transparent; border: 1px solid var(--border-color); cursor: pointer; }
+.nxm-sz button:hover { border-color: var(--accent-cyan); }
+.nxm-sz button[aria-pressed="true"] { background: var(--accent-cyan); color: #000; border-color: var(--accent-cyan); }
+.nxm-sz button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+body.nxm-editing .nxm-card { outline: 1px dashed var(--accent-cyan); outline-offset: -1px; }
+.nxm-editbar { position: fixed; bottom: 0; left: var(--side-l, 0px); right: var(--side-r, 0px); z-index: 1500; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; background: var(--panel-bg); border-top: 1px solid var(--accent-cyan); font-size: 0.82rem; }
+body.nxm-editing { padding-bottom: 56px; }

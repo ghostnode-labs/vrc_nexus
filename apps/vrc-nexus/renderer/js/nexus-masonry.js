@@ -26,7 +26,9 @@
      */
     var SIZES = { s: 1, m: 2, l: 3, xl: 4 }, sizeOf = new WeakMap();
     function sizeFor(k) {
-        var z = 0, m = /(?:^|\s)sz-(s|m|l|xl)(?:\s|$)/.exec(typeof k.className === 'string' ? k.className : '');
+        var z = 0, u = k.dataset && SIZES[k.dataset.usz];
+        if (u) return u;                                              // 9.0: eigene Wahl des Nutzers (Layout bearbeiten) schlägt die Standardgröße
+        var m = /(?:^|\s)sz-(s|m|l|xl)(?:\s|$)/.exec(typeof k.className === 'string' ? k.className : '');
         if (m) return SIZES[m[1]];                                    // Klasse/Attribut immer frisch lesen (kann später gesetzt werden)
         if (k.dataset && SIZES[k.dataset.sz]) return SIZES[k.dataset.sz];
         if (sizeOf.has(k)) return sizeOf.get(k);
@@ -52,6 +54,7 @@
         var cs = getComputedStyle(c);
         if (!/grid/.test(cs.display) || /column/.test(cs.gridAutoFlow)) { off(c); return; }
         if ((!c.classList.contains(ON) && tracks(cs) < 2) || c.children.length < 2) { off(c); return; }
+        if (window.nxMasonry && window.nxMasonry.decorate) window.nxMasonry.decorate(c);   // 9.0: gemerkte Größen + Größenwahl im Bearbeiten-Modus
         for (i = 0; i < c.children.length; i++) sizeFor(c.children[i]);   // Größe merken, bevor eigene Spalten gesetzt werden
         if (!c.classList.contains(ON)) { gaps.set(c, parseFloat(cs.rowGap) || 0); c.classList.add(ON); }
         var cols = colsFor(c);
@@ -127,6 +130,6 @@
     document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') queue(); }, true);
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { queue(); });
     /** von außen: Raster sofort neu berechnen (z. B. nach eigenem Umsortieren) */
-    window.nxMasonry = { refresh: function () { queue(); }, ROW: ROW };
+    window.nxMasonry = { refresh: function () { queue(); }, ROW: ROW, size: sizeFor, decorate: null };   // decorate: setzt nexus-layout.js
     queue();
 })();

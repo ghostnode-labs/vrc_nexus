@@ -197,6 +197,8 @@
         setTimeout(corner, 0);
     }
     window.NexusI18n = {
+        /** deutscher Originaltext eines Elements (für sprachunabhängige Schlüssel) */
+        orig(el) { let o = ''; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) o += ORIG.get(n) || n.nodeValue; return o.replace(/\s+/g, ' ').trim(); },
         get lang() { return lang; }, get choice() { return choice; }, sysLang, LANGS, set: setLang, t: window.t, locale: () => LANGS[lang][1], refresh: () => walk(document.body), corner: () => { if (box) corner(); },
         /** Hilfe beim Übersetzen: alle sichtbaren deutschen Texte ohne Übersetzung */
         missing() {
