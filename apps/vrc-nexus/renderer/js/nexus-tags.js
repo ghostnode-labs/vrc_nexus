@@ -15,9 +15,14 @@
         partner: ['🤝', 'Partner', '#60a5fa', 'look'],
         event: ['🎉', 'Event-Team', '#fb923c', 'look'],
         artist: ['🖌', 'Künstler:in', '#f472b6', 'look'],
+        // 9.0: weitere optische Tags (gleiche Liste wie NL_TAGS der Webseite; Farben mit Kontrast ≥ 4,5:1)
+        translator: ['🌐', 'Übersetzer:in', '#2dd4bf', 'look'],
+        dev: ['💻', 'Entwickler:in', '#a3e635', 'look'],
+        streamer: ['📺', 'Streamer:in', '#e879f9', 'look'],
+        og: ['🏅', 'Early Supporter', '#fda4af', 'look'],
     };
     /** vergebbar im Admin – „owner“ bewusst NICHT */
-    const ISSUABLE = ['supporter', 'mod', 'creator', 'beta', 'vip', 'partner', 'event', 'artist'];
+    const ISSUABLE = ['supporter', 'mod', 'creator', 'beta', 'vip', 'partner', 'event', 'artist', 'translator', 'dev', 'streamer', 'og'];
     const name = k => (META[k] ? T(META[k][1]) : k);
     function chip(k, extra) {
         const m = META[k];

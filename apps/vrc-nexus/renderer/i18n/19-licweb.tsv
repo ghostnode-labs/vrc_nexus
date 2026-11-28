@@ -1,0 +1,25 @@
+Übersetzer:in	Translator	Traducteur·rice	翻訳者
+Entwickler:in	Developer	Développeur·se	開発者
+Streamer:in	Streamer	Streameur·se	ストリーマー
+Early Supporter	Early supporter	Soutien de la première heure	初期サポーター
+Webseite	Website	Site web	ウェブサイト
+Webseite öffnen	Open website	Ouvrir le site web	ウェブサイトを開く
+Schlüssel der Webseite	Website key	Clé du site web	ウェブサイトの鍵
+in der App hinterlegt	stored in the app	enregistrée dans l'app	アプリに登録済み
+Auf der Webseite ausgestellt oder verwaltet – Änderungen dort (Admin → Lizenzen & Tags).	Issued or managed on the website – change it there (Admin → Licences & tags).	Émise ou gérée sur le site web – à modifier là-bas (Admin → Licences & tags).	ウェブサイトで発行・管理されています – 変更はそちらで（管理 → ライセンスとタグ）。
+Lizenzen und Tags lassen sich auch im Admin-Bereich der Webseite verwalten (Lizenzen & Tags) – dort ausgestellte Schlüssel erscheinen hier nach dem Abgleich.	Licences and tags can also be managed in the website admin area (Licences & tags) – keys issued there appear here after syncing.	Les licences et tags peuvent aussi être gérés dans l'espace admin du site (Licences & tags) – les clés émises là-bas apparaissent ici après la synchronisation.	ライセンスとタグはウェブサイトの管理画面（ライセンスとタグ）でも管理できます – そこで発行された鍵は同期後にここに表示されます。
+Fingerabdruck	Fingerprint	Empreinte	フィンガープリント
+von dir bestätigt bis	confirmed by you until	confirmée par toi jusqu'au	確認済み（期限）
+Server-Schlüssel bestätigen	Confirm server key	Confirmer la clé du serveur	サーバー鍵を確認
+Bestätigung zurückziehen	Withdraw confirmation	Retirer la confirmation	確認を取り消す
+Mit der Bestätigung nehmen alle Apps Schlüssel an, die im Admin-Bereich der Webseite ausgestellt werden (nie Moderator, nie 18+). Wechsel: neuen Schlüssel auf dem Server erzeugen und hier erneut bestätigen.	Once confirmed, all apps accept keys issued in the website admin area (never moderator, never 18+). Rotation: create a new key on the server and confirm it here again.	Une fois confirmée, toutes les apps acceptent les clés émises dans l'admin du site (jamais modérateur, jamais 18+). Rotation : créer une nouvelle clé sur le serveur et la confirmer à nouveau ici.	確認すると、すべてのアプリがウェブサイトの管理画面で発行された鍵を受け付けます（モデレーターや18+は不可）。切り替え：サーバーで新しい鍵を作成し、ここで再度確認します。
+Schlüssel der Webseite bestätigen?	Confirm the website key?	Confirmer la clé du site web ?	ウェブサイトの鍵を確認しますか？
+Nur bestätigen, wenn er mit dem Fingerabdruck im Admin-Bereich der Webseite (Lizenzen & Tags) bzw. der Ausgabe von „ghostnode update“ übereinstimmt.	Only confirm if it matches the fingerprint in the website admin area (Licences & tags) or the output of “ghostnode update”.	Ne confirmer que si elle correspond à l'empreinte dans l'admin du site (Licences & tags) ou à la sortie de « ghostnode update ».	ウェブサイト管理画面（ライセンスとタグ）または「ghostnode update」の出力と一致する場合のみ確認してください。
+Bestätigung zurückziehen? Apps nehmen Schlüssel der Webseite danach nicht mehr an.	Withdraw confirmation? Apps will no longer accept website keys afterwards.	Retirer la confirmation ? Les apps n'accepteront plus les clés du site ensuite.	確認を取り消しますか？以後、アプリはウェブサイトの鍵を受け付けません。
+Der Schlüssel der Webseite ist (noch) nicht von der Besitzerin bestätigt.	The website key has not been confirmed by the owner (yet).	La clé du site n'est pas (encore) confirmée par la propriétaire.	ウェブサイトの鍵はまだオーナーに確認されていません。
+Die Besitzerin hat den Schlüssel der Webseite zurückgezogen.	The owner has withdrawn the website key.	La propriétaire a retiré la clé du site.	オーナーがウェブサイトの鍵を取り消しました。
+Das Zertifikat für den Schlüssel der Webseite ist abgelaufen – die Besitzerin muss ihn neu bestätigen.	The certificate for the website key has expired – the owner must confirm it again.	Le certificat de la clé du site a expiré – la propriétaire doit la confirmer à nouveau.	ウェブサイト鍵の証明書の期限が切れました – オーナーが再確認する必要があります。
+Zertifikat gilt für einen anderen Schlüssel.	The certificate is for a different key.	Le certificat concerne une autre clé.	証明書は別の鍵用です。
+Das Zertifikat der Webseite ist nicht von der Besitzerin unterschrieben.	The website certificate is not signed by the owner.	Le certificat du site n'est pas signé par la propriétaire.	ウェブサイトの証明書はオーナーの署名がありません。
+Das Zertifikat der Webseite ist ungültig.	The website certificate is invalid.	Le certificat du site est invalide.	ウェブサイトの証明書は無効です。
+Zertifikat der Webseite beschädigt.	Website certificate is damaged.	Certificat du site endommagé.	ウェブサイトの証明書が破損しています。

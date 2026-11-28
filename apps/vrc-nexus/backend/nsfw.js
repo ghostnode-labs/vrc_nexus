@@ -19,13 +19,27 @@ const OWNER_HASH = '23e799d90cf62600203499e3f4d2712bb1a016e71dac64718b2c7d8267b2
 const TRUSTED = [
     'MCowBQYDK2VwAyEAg3Ejm0ec/StudDQryGwNGNr55UKQT3EQYvdPhL3dvo4=',   // Besitzer, erzeugt am 15.11.2026
 ];
+/** 9.0: öffentliche Schlüssel der GhostNode-Webseite (Ed25519, SPKI/DER base64) – Schlüssel, die im Admin-Bereich der Webseite ausgestellt werden.
+ *  Gleiche Liste wie NW_SERVER_TRUSTED auf der Webseite (inc/modules/nexuswarn.php). Server-Schlüssel gelten nie für das Besitzer-Konto
+ *  und nie mit „mod“ (Moderator-Rechte stellt nur die Besitzerin hier in der App aus) – das prüft check().
+ *  Normalfall ist das Zertifikat der Besitzerin (NXS1, siehe certState): die Besitzer-App bestätigt den Schlüssel der Webseite (Fingerabdruck),
+ *  unterschreibt ein Zertifikat (2 Jahre) mit dem Besitzer-Schlüssel, die Webseite verteilt es, jede App prüft es selbst mit TRUSTED.
+ *  Diese feste Liste ist nur eine zusätzliche Möglichkeit (gilt unabhängig vom Zertifikat).
+ *  Wechsel: neuen Server-Schlüssel erzeugen („ghostnode update“ nach Löschen/Ersetzen der Schlüsseldatei) → Besitzerin bestätigt ihn in der App
+ *  (ersetzt das alte Zertifikat) → alte Web-Schlüssel auf der Webseite neu ausstellen; Zurückziehen in der App wirkt nach dem nächsten Abgleich (≤ 6 h). */
+const SERVER_TRUSTED = [];
+/** 9.0: Zertifikat für den Server-Schlüssel */
+const CERT_PURPOSE = 'nexus-lic', CERT_DAYS = 730, SPKI_ED25519 = '302a300506032b6570032100';
+/** Fingerabdruck eines öffentlichen Schlüssels (SHA-256 über SPKI/DER, erste 16 Bytes) – gleich wie auf der Webseite (nl_fingerprint) */
+const fingerprint = spki => { const d = Buffer.from(str(spki), 'base64'); return d.length ? crypto.createHash('sha256').update(d).digest('hex').slice(0, 32).toUpperCase().match(/.{4}/g).join(' ') : ''; };
+const spkiOk = spki => { const d = Buffer.from(str(spki), 'base64'); return d.length === 44 && d.subarray(0, 12).toString('hex') === SPKI_ED25519 && Buffer.from(d).toString('base64') === str(spki); };
 /** Bereiche, die mit der NSFW-Freigabe (Verified 18+ + Schalter) gemeinsam frei werden */
 const FEATURES = { nsfw: 'NSFW-Werkzeuge', toys: 'Spielzeug-Steuerung (Intiface)', remote: 'Handy-Fernbedienung' };
 /** Rollen, die ein NXK1-Schlüssel vergeben kann (keine Altersfreigabe!) */
 const ROLES = { supporter: 'Supporter', mod: 'Moderator', creator: 'Creator', beta: 'Beta-Tester' };   // 5.6: Creator und Beta dazu
 /** 8.4: rein optische Tags (Abzeichen) – geben KEINE Rechte und keine Altersfreigabe; Rechte gibt es nur über ROLES (z. B. „mod“).
  *  „Besitzer/Besitzerin“ ist bewusst KEIN Tag: das bleibt allein der Owner-Lock (OWNER_HASH). */
-const TAGS = { vip: 'VIP', partner: 'Partner', event: 'Event-Team', artist: 'Künstler:in' };
+const TAGS = { vip: 'VIP', partner: 'Partner', event: 'Event-Team', artist: 'Künstler:in', translator: 'Übersetzer:in', dev: 'Entwickler:in', streamer: 'Streamer:in', og: 'Early Supporter' };   // 9.0: vier neue
 const ALL_TAGS = Object.assign({}, ROLES, TAGS);
 const NOT_ISSUABLE = /^(owner|besitzer|besitzerin|admin|root)$/i;
 /** Tags (Rollen + optische Tags) aus einem Schlüssel-Inhalt, nur bekannte */
@@ -36,7 +50,7 @@ const hashId = id => crypto.createHash('sha256').update(str(id)).digest('hex');
 const DEF = { safe_avatar: '', pairs: [], yes: '', maybe: '', no: '', panic_avatar: true, panic_chat: true, panic_private: true, panic_toys: true, group: '', panic_we: 'off', panic_we_profile: '', panic_we_back: '', panic_we_path: '' };
 
 class Nsfw {
-    constructor(app, crypt) { this.app = app; this.crypt = crypt; this.private = false; this.trusted = TRUSTED.slice(); }
+    constructor(app, crypt) { this.app = app; this.crypt = crypt; this.private = false; this.trusted = TRUSTED.slice(); this.serverTrusted = SERVER_TRUSTED.slice(); }
     acc() { return this.app.vrc.account(); }
     myId() { const a = this.acc(); return a ? str(a.vrc_id) : ''; }
     isOwner(id) { const u = id || this.myId(); return !!u && (process.env.NEXUS_OWNER_HASH || OWNER_HASH) === hashId(u); }
@@ -57,29 +71,75 @@ class Nsfw {
     keys() { const k = this.ownerKey(), l = this.trusted.slice(); if (k && this.isOwner() && !l.includes(k.pub)) l.push(k.pub); return l; }
 
     // ---------- Freischalt-Schlüssel ----------
-    sign(payload) {
+    sign(payload, prefix = 'NXK1') {
         const k = this.ownerKey();
         if (!k) throw new UserError('Erst ein Schlüsselpaar erzeugen.');
         const body = b64u(JSON.stringify(payload));
         const priv = crypto.createPrivateKey({ key: Buffer.from(k.priv, 'base64'), format: 'der', type: 'pkcs8' });
-        return 'NXK1.' + body + '.' + b64u(crypto.sign(null, Buffer.from(body), priv));
+        return prefix + '.' + body + '.' + b64u(crypto.sign(null, Buffer.from(body), priv));
+    }
+    // ---------- 9.0: Zertifikat der Besitzerin für den Schlüssel der Webseite ----------
+    /** nur Besitzerin: Zertifikat für einen öffentlichen Server-Schlüssel unterschreiben */
+    signCert(pub) {
+        if (!this.isOwner()) throw new UserError('Nur für den Besitzer.');
+        if (!spkiOk(pub)) throw new UserError('Ungültiger öffentlicher Schlüssel der Webseite.');
+        if (this.keys().includes(str(pub))) throw new UserError('Das ist ein Besitzer-Schlüssel, kein Schlüssel der Webseite.');
+        const t = now();
+        return this.sign({ v: 1, pub: str(pub), iat: t, exp: t + CERT_DAYS * 86400, purpose: CERT_PURPOSE }, 'NXS1');
+    }
+    /** Zertifikat prüfen: Unterschrift mit einem Besitzer-Schlüssel (TRUSTED), Zweck, Ablauf, Ed25519-SPKI */
+    verifyCert(cert) {
+        const m = /^NXS1\.([\w-]+)\.([\w-]+)$/.exec(str(cert).trim());
+        if (!m || str(cert).length > 2000) return { ok: false, pub: '', reason: 'Zertifikat der Webseite beschädigt.' };
+        let p; try { p = JSON.parse(unb64u(m[1]).toString('utf8')) || {}; } catch (e) { return { ok: false, pub: '', reason: 'Zertifikat der Webseite beschädigt.' }; }
+        const pub = str(p.pub);
+        const signed = this.keys().some(k => { try { return crypto.verify(null, Buffer.from(m[1]), crypto.createPublicKey({ key: Buffer.from(k, 'base64'), format: 'der', type: 'spki' }), unb64u(m[2])); } catch (e) { return false; } });
+        if (!signed) return { ok: false, pub, reason: 'Das Zertifikat der Webseite ist nicht von der Besitzerin unterschrieben.' };
+        if (int(p.v) !== 1 || p.purpose !== CERT_PURPOSE || !spkiOk(pub)) return { ok: false, pub, reason: 'Das Zertifikat der Webseite ist ungültig.' };
+        if (!int(p.exp) || int(p.exp) <= now()) return { ok: false, pub, reason: 'Das Zertifikat für den Schlüssel der Webseite ist abgelaufen – die Besitzerin muss ihn neu bestätigen.' };
+        return { ok: true, pub, iat: int(p.iat), exp: int(p.exp), reason: '' };
+    }
+    /** zwischengespeichertes Zertifikat (kommt alle 6 h mit der Sperrliste) */
+    certState() {
+        let c; try { c = JSON.parse(this.app.db.setting('lic_server_cert', '{}')) || {}; } catch (e) { c = {}; }
+        const hint = spkiOk(c.hint) ? str(c.hint) : '';   // nur für verständliche Fehlermeldungen – gibt nie Vertrauen
+        if (c.revoked) return { ok: false, pub: str(c.pub), hint, reason: 'Die Besitzerin hat den Schlüssel der Webseite zurückgezogen.', revoked: true };
+        if (!str(c.cert)) return { ok: false, pub: '', hint, reason: 'Der Schlüssel der Webseite ist (noch) nicht von der Besitzerin bestätigt.' };
+        return Object.assign(this.verifyCert(c.cert), { hint });
+    }
+    /** Antwort der Webseite (a=revoked / a=sync) übernehmen: Zertifikat, zurückgezogen oder keins */
+    storeCert(d) {
+        if (!d || (!('server_cert' in d) && !('server_cert_revoked' in d))) return;   // ältere Webseite: Stand behalten
+        const prev = this.certState();
+        let v = {};
+        if (d.server_cert_revoked) v = { revoked: true, pub: prev.pub || prev.hint };
+        else if (typeof d.server_cert === 'string' && d.server_cert && d.server_cert.length <= 2000) v = { cert: d.server_cert };
+        if (spkiOk(d.server_pub)) v.hint = str(d.server_pub);
+        this.app.db.setSetting('lic_server_cert', JSON.stringify(v));
+        this.accessMemo = null;
     }
     /** Schlüssel prüfen → Inhalt oder Fehlertext */
     check(token, uid) {
         const m = /^NXK1\.([\w-]+)\.([\w-]+)$/.exec(str(token).trim());
         if (!m) return { error: 'Das ist kein VRC-Nexus-Freischalt-Schlüssel.' };
-        let ok = false;
-        for (const pub of this.keys()) {
-            try { ok = crypto.verify(null, Buffer.from(m[1]), crypto.createPublicKey({ key: Buffer.from(pub, 'base64'), format: 'der', type: 'spki' }), unb64u(m[2])); } catch (e) { ok = false; }
-            if (ok) break;
+        const ver = pub => { try { return crypto.verify(null, Buffer.from(m[1]), crypto.createPublicKey({ key: Buffer.from(pub, 'base64'), format: 'der', type: 'spki' }), unb64u(m[2])); } catch (e) { return false; } };
+        let by = this.keys().some(ver) ? 'owner' : '';
+        if (!by && this.serverTrusted.some(ver)) by = 'server';   // 9.0: auf der Webseite ausgestellt (fest angeheftet)
+        if (!by) {   // 9.0: Schlüssel der Webseite, von der Besitzerin per Zertifikat bestätigt
+            const cs = this.certState();
+            if (cs.ok && ver(cs.pub)) by = 'server';
+            else if ([cs.pub, cs.hint].some(k => k && spkiOk(k) && ver(k))) return { error: 'Schlüssel der Webseite nicht gültig: ' + (cs.ok ? 'Der Schlüssel der Webseite ist (noch) nicht von der Besitzerin bestätigt.' : cs.reason) };
         }
+        const ok = !!by;
         if (!ok) return { error: 'Unterschrift ungültig – der Schlüssel stammt nicht vom Besitzer (oder diese App-Version kennt seinen Schlüssel noch nicht).' };
         let p;
         try { p = JSON.parse(unb64u(m[1]).toString('utf8')); } catch (e) { return { error: 'Schlüssel beschädigt.' }; }
-        if (!p.uid || str(p.uid).toLowerCase() !== str(uid).toLowerCase()) return { error: 'Dieser Schlüssel gehört zu einem anderen VRChat-Konto.' };   // 3.4.2: je Schlüssel genau ein Konto (Supporter/Moderator)
+        if (!p.uid || str(p.uid).toLowerCase() !== str(uid).toLowerCase()) return { error: 'Dieser Schlüssel gehört zu einem anderen VRChat-Konto.' };
+        // 9.0: Server-Schlüssel der Webseite: nie Moderator-Rechte, nie für das Besitzer-Konto (Owner-Lock bleibt allein beim OWNER_HASH)
+        if (by === 'server' && (arr(p.f).includes('mod') || this.isOwner(str(p.uid)))) return { error: 'Unterschrift ungültig – die Webseite darf diesen Schlüssel nicht ausstellen.' };   // 3.4.2: je Schlüssel genau ein Konto (Supporter/Moderator)
         if (p.exp && p.exp < now()) return { error: 'Der Schlüssel ist abgelaufen.' };
         if (this.revoked().includes(p.id)) return { error: 'Der Schlüssel wurde gesperrt.' };
-        return { payload: p };
+        return { payload: p, by };
     }
     revokedLocal() { try { return JSON.parse(this.app.db.setting('nsfw_revoked', '[]')) || []; } catch (e) { return []; } }
     /** 5.6: eigene Sperren + Sperrliste der Webseite (gilt in jeder App, nicht nur beim Besitzer) */
@@ -148,11 +208,39 @@ class Nsfw {
     logPerm(what, detail) { const l = this.permLog(); l.unshift({ at: now(), what: cut(str(what), 60), detail: cut(str(detail), 200) }); this.app.db.setSetting('nsfw_permlog', JSON.stringify(l.slice(0, 300))); }
     issued() { try { return JSON.parse(this.app.db.setting('nsfw_issued', '[]')) || []; } catch (e) { return []; } }
     /** 8.4: Liste für die Oberfläche – ohne die (verschlüsselt gemerkten) Schlüssel selbst */
-    issuedPublic() { return this.issued().map(e => { const o = Object.assign({}, e); delete o.tok; o.has_tok = !!e.tok; o.deliver = this.deliverable(e); return o; }); }
+    issuedPublic() {
+        const web = this.webKeys(), byId = new Map(web.map(w => [w.id, w]));
+        const out = this.issued().map(e => {
+            const o = Object.assign({}, e); delete o.tok; o.has_tok = !!e.tok; o.deliver = this.deliverable(e);
+            const w = byId.get(e.id);
+            if (w) { Object.assign(o, { f: w.f, exp: w.exp, name: w.name || o.name, note: w.note, revoked: w.revoked || !!e.revoked, web: true, has_tok: true, deliver: !w.revoked }); if (w.replaced_by) o.replaced_by = w.replaced_by; byId.delete(e.id); }
+            return o;
+        });
+        // 9.0: auf der Webseite ausgestellte Schlüssel (nur Inhalt, kommt beim Abgleich) – Verwaltung dort, hier nur Ansicht + Sperren
+        for (const w of byId.values()) out.push(Object.assign({}, w, { web: true, has_tok: true, deliver: !w.revoked && !arr(w.f).includes('mod') }));
+        return out.sort((a, b) => int(b.iat) - int(a.iat));
+    }
+    /** 9.0: Schlüssel, die auf der Webseite verwaltet werden (vom letzten Abgleich, ohne die Schlüssel selbst) */
+    webKeys() {
+        let l; try { l = JSON.parse(this.app.db.setting('lic_web_keys', '[]')); } catch (e) { l = []; }
+        const loc = new Set(this.revokedLocal());
+        return arr(l).filter(w => w && /^[0-9a-z]{4,40}$/.test(str(w.id))).map(w => ({ id: str(w.id), uid: str(w.uid), name: cut(str(w.name), 60), f: arr(w.f).map(str).filter(f => ALL_TAGS[f]),
+            iat: int(w.iat), exp: int(w.exp), note: cut(str(w.note), 80), revoked: !!w.revoked || loc.has(str(w.id)), replaced_by: str(w.replaced_by), ext: int(w.ext), by: cut(str(w.by), 80) }));
+    }
+    setWebKeys(list) { this.app.db.setSetting('lic_web_keys', JSON.stringify(arr(list).slice(0, 1000))); }
+    isWebKey(id) { return this.webKeys().some(w => w.id === str(id)); }
     /** 8.4: automatisch zustellbar? Moderator-Schlüssel NIE (Nexus-Konten sind ohne VRChat-Nachweis – die Rechte-Rolle bleibt Handarbeit) */
     deliverable(e) { return !!e && !e.revoked && !arr(e.f).includes('mod'); }
     /** 8.4: gespeicherten Schlüssel eines Eintrags (nur Besitzerin, für den Abgleich) */
     issuedToken(e) { try { return e && e.tok ? str(this.crypt.decrypt(e.tok)) : ''; } catch (x) { return ''; } }
+    /** 9.0: öffentlicher Schlüssel der Webseite (vom letzten Abgleich) und ob diese App ihn kennt */
+    serverKeyInfo() {
+        const pub = str(this.app.db.setting('lic_server_pub', ''));
+        let base = ''; try { base = (process.env.NEXUS_LIC_BASE || process.env.NEXUS_ACCT_BASE || require('./servers').nexus()).replace(/\/+$/, ''); } catch (e) { base = ''; }
+        const cs = this.certState(), certOk = cs.ok && !!pub && cs.pub === pub;
+        return { pub, fp: fingerprint(pub), known: !!pub && (this.serverTrusted.includes(pub) || certOk), pinned: this.serverTrusted.length, cert_ok: certOk, cert_exp: cs.ok ? cs.exp : 0, cert_pub_fp: fingerprint(cs.pub), cert_reason: cs.ok ? (certOk ? '' : 'Zertifikat gilt für einen anderen Schlüssel.') : cs.reason, cert_revoked: !!cs.revoked,
+            admin_url: /^https:\/\//.test(base) ? base + '/admin.php?tab=nx_lic' : '' };
+    }
     async issue(input) {
         if (!this.isOwner()) throw new UserError('Nur für den Besitzer.');
         const uid = str(input.uid).trim().replace(/^.*\/(usr_[0-9a-f-]{36}).*$/i, '$1');
@@ -164,6 +252,7 @@ class Nsfw {
         if (!f.length) throw new UserError('Mindestens eine Rolle wählen (Supporter, Moderator, Creator oder Beta-Tester) oder ein Tag.');
         const l = this.issued();
         const old = input.replace ? l.find(x => x.id === str(input.replace)) : null;
+        if (input.replace && this.isWebKey(input.replace)) throw new UserError('Dieser Schlüssel wird auf der Webseite verwaltet – Tags dort ändern (Admin → 🔑 Lizenzen & Tags).');
         if (input.replace && !old) throw new UserError('Alter Eintrag nicht gefunden.');
         if (old && old.uid.toLowerCase() !== uid.toLowerCase()) throw new UserError('Beim Bearbeiten bleibt die Person gleich.');
         let name = cut(str(input.name).trim(), 60) || (old ? old.name : '');
@@ -187,7 +276,18 @@ class Nsfw {
     revoke(id, on) {
         if (!this.isOwner()) throw new UserError('Nur für den Besitzer.');
         const l = this.issued(), e = l.find(x => x.id === str(id));
-        if (!e) throw new UserError('Nicht gefunden.');
+        if (!e || this.isWebKey(id)) {   // 9.0: Webseiten-Schlüssel: sperren geht auch hier (gilt nach dem Abgleich überall), entsperren nur auf der Webseite
+            const w = this.webKeys().find(x => x.id === str(id));
+            if (!w && !e) throw new UserError('Nicht gefunden.');
+            if (on === false) throw new UserError('Auf der Webseite gesperrte Schlüssel bitte dort entsperren (Admin → 🔑 Lizenzen & Tags).');
+            if (e) { e.revoked = true; this.app.db.setSetting('nsfw_issued', JSON.stringify(l)); }
+            const r = new Set(this.revokedLocal()); r.add(str(id));
+            this.app.db.setSetting('nsfw_revoked', JSON.stringify([...r]));
+            this.logPerm('Schlüssel gesperrt', ((w || e).name || (w || e).uid) + ' · ' + str(id) + ' (Webseite)');
+            this.accessMemo = null;
+            if (this.app.license) this.app.license.autoSync();
+            return { items: this.issuedPublic() };
+        }
         e.revoked = on !== false;
         this.app.db.setSetting('nsfw_issued', JSON.stringify(l));
         const r = new Set(this.revokedLocal()); if (e.revoked) r.add(e.id); else r.delete(e.id);
@@ -200,6 +300,7 @@ class Nsfw {
     /** 5.6: Schlüssel verlängern – gleiche ID (Sperren gelten weiter), neues Ablaufdatum, neuer Schlüssel zum Weitergeben */
     extend(id, days) {
         if (!this.isOwner()) throw new UserError('Nur für den Besitzer.');
+        if (this.isWebKey(id)) throw new UserError('Dieser Schlüssel wird auf der Webseite verwaltet – dort verlängern (Admin → 🔑 Lizenzen & Tags).');
         const l = this.issued(), e = l.find(x => x.id === str(id));
         if (!e) throw new UserError('Nicht gefunden.');
         if (e.revoked) throw new UserError('Gesperrte Schlüssel erst entsperren.');
@@ -303,7 +404,7 @@ class Nsfw {
     state() {
         const a = this.access(), c = this.cfg();
         const out = { access: a, private: this.private, features: FEATURES, roles: ROLES, tags: TAGS, priv_hide: this.app.nsfwsafe ? !!this.app.nsfwsafe.cfg().private2.hide_ui : false };
-        if (a.owner) { const k = this.ownerKey(); Object.assign(out, { owner_key: k ? k.pub : '', key_known: !!(k && TRUSTED.includes(k.pub)), issued: this.issuedPublic(), permlog: this.permLog().slice(0, 50), lic_synced: int(this.app.db.setting('lic_synced', '0')) }); }
+        if (a.owner) { const k = this.ownerKey(); Object.assign(out, { owner_key: k ? k.pub : '', key_known: !!(k && TRUSTED.includes(k.pub)), issued: this.issuedPublic(), permlog: this.permLog().slice(0, 50), lic_synced: int(this.app.db.setting('lic_synced', '0')), server_key: this.serverKeyInfo() }); }
         if (!a.unlocked) return out;
         Object.assign(out, { cfg: c, current_avatar: str(this.acc() && this.acc().me && this.acc().me.currentAvatar), toys: this.app.toys ? this.app.toys.status() : null, tremote: this.app.toyremote ? this.app.toyremote.status() : null, remote: this.app.remote ? this.app.remote.status() : null });
         return out;
@@ -364,4 +465,4 @@ class Nsfw {
     }
 }
 
-module.exports = { Nsfw, OWNER_HASH, TRUSTED, FEATURES, ROLES, TAGS, ALL_TAGS, tagsOf, hashId };
+module.exports = { Nsfw, OWNER_HASH, TRUSTED, SERVER_TRUSTED, CERT_PURPOSE, CERT_DAYS, fingerprint, FEATURES, ROLES, TAGS, ALL_TAGS, tagsOf, hashId };
