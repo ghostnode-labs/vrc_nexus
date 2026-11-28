@@ -1,0 +1,31 @@
+Instanz-Warteschlange	Instance queue	File d'attente d'instance	インスタンス待機列
+Tritt per Selbst-Einladung bei, sobald in einer vollen Instanz ein Platz frei wird	Joins via self-invite as soon as a spot opens in a full instance	Rejoint par auto-invitation dès qu'une place se libère dans une instance pleine	満員のインスタンスに空きが出たらセルフ招待で参加します
+Warteschlange	Queue	File d'attente	待機列
+nächste Prüfung	next check	prochaine vérification	次の確認
+Wartezeit	Waiting time	Temps d'attente	待ち時間
+Zeitlimit in	Time limit in	Limite de temps dans	制限時間まで
+Probleme bei VRChat – ich warte länger zwischen den Prüfungen.	Problems at VRChat – waiting longer between checks.	Problèmes chez VRChat – j'attends plus longtemps entre les vérifications.	VRChat側の問題 – 確認の間隔を長くします。
+Sobald ein Platz frei ist, schicke ich dir die Selbst-Einladung und melde mich.	As soon as a spot is free I send you the self-invite and notify you.	Dès qu'une place est libre, je t'envoie l'auto-invitation et je te préviens.	空きが出たらセルフ招待を送って通知します。
+Prüfungen	Checks	Vérifications	確認回数
+Warteschlange abbrechen	Cancel queue	Annuler la file d'attente	待機列をキャンセル
+Platz frei!	Spot free!	Place libre !	空きができました!
+Die Einladung an dich ist unterwegs – im Spiel annehmen.	The invite to you is on its way – accept it in the game.	L'invitation est en route – accepte-la dans le jeu.	招待を送信しました – ゲーム内で承認してください。
+Warteschlange beendet	Queue ended	File d'attente terminée	待機列が終了しました
+In Warteschlange	Join queue	Mettre en file d'attente	待機列に入る
+Für volle Instanzen: Nexus prüft nur alle paar Sekunden (nie schneller als alle 30 s) und schickt dir die Selbst-Einladung, sobald ein Platz frei ist. Es läuft immer nur eine Warteschlange.	For full instances: Nexus checks only every so often (never faster than every 30 s) and sends you the self-invite as soon as a spot is free. Only one queue runs at a time.	Pour les instances pleines : Nexus vérifie à intervalles espacés (jamais plus vite que toutes les 30 s) et t'envoie l'auto-invitation dès qu'une place se libère. Une seule file à la fois.	満員のインスタンス用: Nexusは間隔をあけて確認し(30秒より短くはしません)、空きが出たらセルフ招待を送ります。同時に動く待機列は1つだけです。
+Instanz einfügen (wrld_…:… oder Beitritts-Link)	Paste instance (wrld_…:… or join link)	Coller l'instance (wrld_…:… ou lien)	インスタンスを貼り付け(wrld_…:… または参加リンク)
+Prüfen alle	Check every	Vérifier toutes les	確認間隔
+Höchstdauer	Maximum duration	Durée maximale	最大時間
+Bitte eine gültige Instanz einfügen (wrld_…:…).	Please paste a valid instance (wrld_…:…).	Colle une instance valide (wrld_…:…).	有効なインスタンスを貼り付けてください(wrld_…:…)。
+⏳ In Warteschlange	⏳ Join queue	⏳ Mettre en file d'attente	⏳ 待機列に入る
+Platz frei – Einladung an dich gesendet.	Spot free – invite sent to you.	Place libre – invitation envoyée.	空きあり – 招待を送信しました。
+Zeitlimit erreicht – Warteschlange beendet.	Time limit reached – queue ended.	Limite atteinte – file d'attente terminée.	制限時間に達しました – 待機列を終了しました。
+Warteschlange abgebrochen.	Queue cancelled.	File d'attente annulée.	待機列をキャンセルしました。
+Du bist schon in dieser Instanz.	You are already in this instance.	Tu es déjà dans cette instance.	すでにこのインスタンスにいます。
+Die Instanz gibt es nicht mehr.	The instance no longer exists.	L'instance n'existe plus.	インスタンスはもう存在しません。
+Nicht bei VRChat angemeldet.	Not signed in to VRChat.	Non connecté à VRChat.	VRChatにログインしていません。
+Zu viele Fehler – Warteschlange beendet.	Too many errors – queue ended.	Trop d'erreurs – file d'attente terminée.	エラーが多すぎるため待機列を終了しました。
+In der Warteschlange – ich prüfe regelmäßig und lade dich ein, sobald ein Platz frei ist.	In the queue – I check regularly and invite you as soon as a spot is free.	Dans la file d'attente – je vérifie régulièrement et t'invite dès qu'une place se libère.	待機列に入りました – 定期的に確認し、空きが出たら招待します。
+Es läuft schon eine Warteschlange – bitte erst abbrechen.	A queue is already running – please cancel it first.	Une file d'attente est déjà en cours – annule-la d'abord.	すでに待機列が動いています – 先にキャンセルしてください。
+Ungültige Instanz – erwartet wird wrld_…:Instanz.	Invalid instance – expected wrld_…:instance.	Instance invalide – attendu : wrld_…:instance.	無効なインスタンスです – wrld_…:インスタンス の形式が必要です。
+Es läuft keine Warteschlange.	No queue is running.	Aucune file d'attente en cours.	動いている待機列はありません。

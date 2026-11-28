@@ -3966,6 +3966,83 @@ test('5.0: OBS – obs-websocket 5 (Passwort-Challenge), Szenen-Liste, Szene je 
     app.obs.stop(); app.tools.stop(); wss.close();
 });
 
+test('9.0: ⏳ Instanz-Warteschlange – voll → voll → frei → Einladung; 429-Backoff; Zeitlimit; Abbruch; ungültiger Ort (gemockt)', async () => {
+    const { InstQueue } = require('../backend/instqueue');
+    const LOC = 'wrld_12345678-1234-1234-1234-123456789abc:4711~hidden(usr_x)~region(eu)';
+    const mk = (replies, extra = {}) => {
+        let t = 1000000, id = 0; const timers = new Map(), calls = [], notes = [];
+        const q = new InstQueue(Object.assign({
+            now: () => t, setTimer: (fn, ms) => { timers.set(++id, { fn, at: t + ms }); return id; }, clearTimer: h => timers.delete(h),
+            api: async (m, p) => { calls.push(m + ' ' + p); const r = replies.length > 1 ? replies.shift() : replies[0]; if (r instanceof Error) throw r; return r; },
+            myLocation: () => '', worldInfo: async () => ({ name: 'Testwelt', thumb: '' }), notify: (a, b, s) => notes.push([a, b, s]),
+        }, extra));
+        const advance = async sec => { t += sec * 1000; for (const [h, x] of [...timers]) if (x.at <= t) { timers.delete(h); x.fn(); } for (let i = 0; i < 20; i++) await Promise.resolve(); await U.sleep(2); };
+        return { q, calls, notes, advance, timers };
+    };
+    const full = { n_users: 40, capacity: 40 }, free = { userCount: 39, capacity: 40 };
+    // voll → voll → frei → Einladung, danach Schluss
+    let c = mk([full, full, free, {}]);
+    const s0 = await c.q.start({ location: LOC, interval: 10, max_min: 999, sound: '1' });
+    assert.ok(s0.active); assert.strictEqual(s0.interval, 30, 'mindestens 30 s'); assert.strictEqual(s0.max_min, 240);
+    await c.advance(0); assert.strictEqual(c.q.state().users, 40); assert.strictEqual(c.calls.length, 1);
+    await assert.rejects(() => c.q.start({ location: LOC }), /schon eine Warteschlange/);
+    await c.advance(29); assert.strictEqual(c.calls.length, 1, 'nicht vor 30 s');
+    await c.advance(1); assert.strictEqual(c.calls.length, 2);
+    await c.advance(30); assert.strictEqual(c.calls.length, 4, 'frei → Einladung');
+    assert.ok(/^GET \/instances\/wrld_/.test(c.calls[2]) && c.calls[3] === 'POST /invite/myself/to/' + LOC);
+    assert.ok(!c.q.active() && c.q.state().status === 'done'); assert.strictEqual(c.timers.size, 0);
+    assert.strictEqual(c.notes.length, 1); assert.strictEqual(c.notes[0][2], true); assert.ok(/Testwelt/.test(c.notes[0][1]));
+    // unbekannte Zahlen → nicht frei
+    c = mk([{ capacity: 40 }]); await c.q.start({ location: LOC }); await c.advance(0); assert.ok(c.q.active()); assert.strictEqual(c.calls.length, 1);
+    c.q.stop();
+    c = mk([{ n_users: 3 }]); await c.q.start({ location: LOC }); await c.advance(0); assert.ok(c.q.active() && c.calls.length === 1, 'ohne Kapazität nie frei');
+    c.q.stop();
+    // 429 → exponentielles Zurückfahren, danach Erholung
+    const e429 = Object.assign(new Error('Zu viele Anfragen – VRChat bremst gerade.'), { status: 429 });
+    c = mk([e429, e429, full]);
+    await c.q.start({ location: LOC, interval: 45 }); await c.advance(0);
+    assert.strictEqual(c.q.state().errors, 1); assert.strictEqual(c.q.state().next_in, 90);
+    await c.advance(89); assert.strictEqual(c.calls.length, 1); await c.advance(1); assert.strictEqual(c.calls.length, 2);
+    assert.strictEqual(c.q.state().next_in, 180, 'verdoppelt');
+    await c.advance(180); assert.strictEqual(c.q.state().errors, 0); assert.strictEqual(c.q.state().next_in, 45, 'zurück zum Takt');
+    c.q.stop();
+    // anderer Fehler (ohne status) und Obergrenze
+    c = mk([new Error('Fehler bei VRChat.')]); await c.q.start({ location: LOC, interval: 300 }); await c.advance(0);
+    assert.strictEqual(c.q.state().next_in, 300); await c.advance(300); assert.strictEqual(c.q.state().next_in, 600, 'höchstens 10 min');
+    c.q.stop();
+    // Zeitlimit
+    c = mk([full]); await c.q.start({ location: LOC, max_min: 5 }); await c.advance(0);
+    await c.advance(299); assert.ok(c.q.active()); await c.advance(60);
+    assert.ok(!c.q.active()); assert.strictEqual(c.q.state().reason, 'timeout'); assert.strictEqual(c.notes.length, 0);
+    // Abbruch (Timer weg, nichts mehr abgefragt) und danach neue Warteschlange möglich
+    c = mk([full]); await c.q.start({ location: LOC }); await c.advance(0); const n = c.calls.length;
+    assert.ok(c.q.stop()); assert.strictEqual(c.timers.size, 0); await c.advance(500); assert.strictEqual(c.calls.length, n);
+    assert.strictEqual((await c.q.action('iq_state')).status, 'stopped'); assert.ok((await c.q.action('iq_stop')).msg);
+    assert.ok((await c.q.action('iq_start', { location: LOC })).active);
+    c.q.stop();
+    // Instanz weg (404 / geschlossen) und schon dort
+    c = mk([new Error('Nicht gefunden.')]); await c.q.start({ location: LOC }); await c.advance(0); assert.strictEqual(c.q.state().reason, 'gone');
+    c = mk([{ n_users: 1, capacity: 40, closedAt: '2026-01-01' }]); await c.q.start({ location: LOC }); await c.advance(0);
+    assert.strictEqual(c.q.state().reason, 'gone'); assert.ok(!c.calls.some(x => x.startsWith('POST')));
+    c = mk([full], { myLocation: () => LOC }); await assert.rejects(() => c.q.start({ location: LOC }), /schon in dieser Instanz/);
+    let here = ''; c = mk([full], { myLocation: () => here }); await c.q.start({ location: LOC }); await c.advance(0); here = LOC; await c.advance(45);
+    assert.strictEqual(c.q.state().reason, 'inside');
+    // ungültige Orte
+    c = mk([full]);
+    for (const bad of ['', 'offline', 'traveling:wrld_x', 'wrld_x:1', LOC + ' x', '../../auth/user', 'wrld_12345678-1234-1234-1234-123456789abc:1/../x', 'wrld_12345678-1234-1234-1234-123456789abc:'])
+        await assert.rejects(() => c.q.start({ location: bad }), /Ungültige Instanz/, 'abgelehnt: ' + bad);
+    assert.strictEqual(c.calls.length, 0);
+    await assert.rejects(() => c.q.action('iq_nope', {}), /Unbekannte Aktion/);
+    // in der App eingebunden: Route und Prüfung
+    const { NexusApp } = require('../backend/app');
+    const app = new NexusApp({ db: await openDatabase(null), crypt: { encrypt: s => s, decrypt: s => s }, host: { userData: fs.mkdtempSync(path.join(os.tmpdir(), 'nx-iq-')) }, noTimers: true });
+    app.game.osc.stopListen();
+    const post = (act, d) => app.post(Object.assign({ act }, d || {}), {});
+    assert.strictEqual((await post('iq_state')).status, 'idle');
+    await assert.rejects(post('iq_start', { location: 'evil' }), /Ungültige Instanz/);
+    app.tools.stop();
+});
+
 (async () => {
     let ok = 0;
     for (const [name, fn] of tests) {

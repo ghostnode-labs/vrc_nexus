@@ -97,6 +97,12 @@ class NexusApp {
         this.settingsync = new (require('./settingsync').SettingSync)(this, opts.crypt);   // 8.0.2 Einstellungs-Abgleich
         if (!opts.noTimers) { this.settingsync.start(); if (this.lansync) this.lansync.start(); if (this.wear && this.wear.cfg().on) this.wear.start(); if (this.companion && this.companion.cfg().on) this.companion.start(); }
         if (!opts.noTimers) { this.diary.start(); this.coach.start(); }
+        this.iq = new (require('./instqueue').InstQueue)({   // 9.0 Instanz-Warteschlange
+            api: (m, p, q, b) => { const acc = this.vrc.account(); if (!acc) throw new VrcAuthError('Kein VRChat-Konto verbunden.'); return this.vrc.call(acc, m, p, q || {}, b || null); },
+            myLocation: () => { const acc = this.vrc.account(); return acc && acc.me ? str(acc.me.location) : ''; },
+            worldInfo: async wid => { const acc = this.vrc.account(); if (!acc) throw new VrcAuthError('Kein VRChat-Konto verbunden.'); await this.vrc.fetchWorlds(acc, [wid], 1); return this.vrc.worlds([wid])[wid] || null; },
+            notify: (title, body) => { if (this.tools) this.tools.alert(title, body); },
+        });
         this.kit = new (require('./kit').Kit)(this);   // 8.2: 🧰 Alltag (Status-Timer, Erinnerungen, Ortszeit, Notizblock, Kalender, Budget, Serverstatus, Kontakt-Pflege)
         if (!opts.noTimers) this.kit.start();
         this.buttons = new (require('./buttons').Buttons)(this);
@@ -324,6 +330,7 @@ class NexusApp {
             if (act.startsWith('diary_')) return await this.diary.action(act, input);   // 8.0
             if (act.startsWith('health_')) return await this.health.action(act, input);   // 8.0.5
             if (act.startsWith('theme_')) return await this.themes.action(act, input);   // 8.0.5
+            if (act.startsWith('iq_')) return await this.iq.action(act, input);   // 9.0 Instanz-Warteschlange
             if (act.startsWith('coach_')) return await this.coach.action(act, input);   // 8.0
             if (act.startsWith('diag_')) return await this.diag.action(act, input);   // 8.0
             if (act.startsWith('energy_')) return await this.energy.action(act, input);   // 8.0.1
