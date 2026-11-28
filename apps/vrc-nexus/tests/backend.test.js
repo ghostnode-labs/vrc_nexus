@@ -6881,8 +6881,11 @@ test('🔞 Stream Deck (zweites Plugin, nur Webseite): gleicher Schlüssel, Rech
     }
 });
 
+/** vroverlay.js ohne echtes Electron laden (CI installiert Electron ohne Programmdatei) */
+function loadVrOverlay() { const M = require('module'), real = M._load; M._load = function (r, ...a) { if (r === 'electron') return { BrowserWindow: function () {} }; return real.call(this, r, ...a); }; try { delete require.cache[require.resolve('../vroverlay')]; return require('../vroverlay'); } finally { M._load = real; } }
+
 test('9.0: 🥽 SteamVR-Werkzeuge – Geräte, Akku-Warnung (einmal je Schwelle, nach dem Laden erneut), Befehle an den Helfer (gemockt)', async () => {
-    const { VrOverlay } = require('../vroverlay');
+    const { VrOverlay } = loadVrOverlay();
     const notes = [], sent = [];
     const vo = new VrOverlay({ exe: '/gibt/es/nicht.exe', notify: (t, b) => notes.push(t + ' ' + b) });
     vo.cfg = { 'vr.bat_warn': 20 };
@@ -7080,7 +7083,7 @@ test('9.0: 📐 Spielbereich-Profile, 🖥 Render-Auflösung je Welt, 📍 Track
 });
 
 test('9.0: SteamVR-Helfer – Anfrage/Antwort mit id (Spielbereich), Prüfung vor dem Senden, Finden', async () => {
-    const { VrOverlay } = require('../vroverlay');
+    const { VrOverlay } = loadVrOverlay();
     const sent = [];
     const vo = new VrOverlay({ exe: '/gibt/es/nicht.exe' });
     assert.throws(() => vo.vrTools('area_get', {}), /läuft nicht/);
