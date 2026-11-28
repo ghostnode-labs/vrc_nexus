@@ -6,8 +6,11 @@ Format: `- [ ] **Bereich** – Beschreibung` (Quelle/Datei, falls bekannt)
 
 ## 🛠 9.1 – Bugfix (wird gesammelt, Umsetzung erst nach „Go“ der Besitzerin)
 
-Von der Besitzerin gemeldet:
-- (noch leer)
+Von der Besitzerin gemeldet (29.11.2026, mit Screenshots):
+- [ ] **Überlappungen** – Karten/Bereiche überlagern sich bzw. werden abgeschnitten auf: Werkzeuge → Alle Werkzeuge (Abschnitte „VR & Extras“, „Gruppe“, „Alltag“ – z. B. „Instanz-Warteschlange“, „Screenshot-Manager“ abgeschnitten), Stream-Bot → Alerts (Abo/Geschenk-Abos/Bits/Raid/Super Chat/Mitglied …), 🔞 Spielzeug-Seite (Wearables/Höhepunkt ↔ Szenen-Begleiter/Lust-Meter), Nexus Pulse → News (Karten unten überdeckt). Ursache im Masonry/Auto-Raster suchen (Höhe nach dem Laden von Bildern/Inhalt, Abschnitte als Karten), Prüfung muss echte Datenmengen abdecken.
+- [ ] **Layout-Modus** – der S/M/L/XL-Wähler soll nur für die gesamte Box (Bereichskarte) gelten, nicht für einzelne Einträge darin (z. B. nicht für jede Instanz in Freunde-Orte).
+- [ ] **Freunde-Orte** – Welten/Instanzen generell untereinander (1 Spalte, volle Breite); der Bereich „Privat“ als große Box (L–XL, 3–4 Spalten).
+
 
 Aus den 9.0-Prüfungen bekannt (Vorschlag zum Mitnehmen):
 - [ ] **Layout** – 7 Seiten haben eine einzelne breite Karte, die bei kleiner Kachelgröße in sich seitlich scrollt statt umzubrechen (Aktivität, Spiel & OSC → Kamera/Live/Sprache, Einstellungen → Integrationen, Statistik, Werkzeuge → Stream Deck).
