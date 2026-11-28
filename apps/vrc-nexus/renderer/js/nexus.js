@@ -802,6 +802,7 @@
                 + (i.friends.length ? '<h4>Deine Freunde hier</h4><div class="vx-members">' + i.friends.map(f => '<div class="vx-member">' + img(f.image, 'vx-av sm', f.name) + '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a></div>').join('') + '</div>' : '')
                 + seenList(i.seen)
                 + '<div class="vx-u-actions">' + (joinable(l) ? '<a class="btn btn-sm btn-gold" href="' + esc(launch(i.location)) + '">▶ Beitreten (Spiel)</a><button type="button" class="btn btn-sm" data-self="' + esc(i.location) + '">📨 Selbst-Einladung</button>' : '')
+                + ((i.full || (i.capacity && i.users >= i.capacity)) && !i.closed && joinable(l) && state.me.location !== i.location ? '<button type="button" class="btn btn-sm" data-iq="' + esc(i.location) + '">⏳ In Warteschlange</button>' : '')
                 + '<button type="button" class="btn btn-sm" data-copy="' + esc(i.location) + '">⧉ Instanz-ID</button><button type="button" class="btn btn-sm" data-link="' + esc(i.location) + '">🔗 Einladungslink</button>'
                 + '<button type="button" class="btn btn-sm" data-bm="' + esc(i.location) + '" data-name="' + esc((i.name || l.access) + ' #' + (l.name || '')) + '">🔖 Merken</button>'
                 + (state.me.location === i.location ? '<button type="button" class="btn btn-sm" data-party="' + esc(i.location) + '">👥 Freunde einladen</button>' : '')

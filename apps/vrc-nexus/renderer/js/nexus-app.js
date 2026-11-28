@@ -405,7 +405,8 @@
         ['Alltag', [['kit:status', '⏰', 'Status-Timer', 'Status für eine Weile setzen, danach automatisch zurück'], ['kit:remind', '🔔', 'Online-Erinnerung', 'Erinnert dich an etwas, sobald ein Freund online kommt'],
             ['kit:tz', '🕐', 'Ortszeit von Freunden', 'Wie spät ist es gerade bei deinen Freunden?'], ['kit:notes', '📝', 'Notizblock', 'Notizen und Checklisten, nur auf diesem Gerät'],
             ['kit:calendar', '📆', 'Geburtstags-Kalender', 'Geburtstage und Freundschaftstage als Kalender (ICS)'], ['kit:budget', '⏳', 'Spielzeit-Budget', 'Tages- und Wochenbudget mit freundlichem Hinweis'],
-            ['kit:vrcstatus', '🚦', 'VRChat-Serverstatus', 'Störungen bei VRChat auf einen Blick'], ['kit:care', '💬', 'Kontakt-Pflege', 'Erinnert dich, dich bei wichtigen Menschen zu melden']]],
+            ['kit:vrcstatus', '🚦', 'VRChat-Serverstatus', 'Störungen bei VRChat auf einen Blick'], ['kit:care', '💬', 'Kontakt-Pflege', 'Erinnert dich, dich bei wichtigen Menschen zu melden'],
+            ['iq:queue', '⏳', 'Instanz-Warteschlange', 'Tritt per Selbst-Einladung bei, sobald in einer vollen Instanz ein Platz frei wird']]],
         ['VR & Extras', [['t9:steamvr', '🥽', 'SteamVR', 'Geräte & Akkus, Controller wiederfinden, Render-Auflösung, Spielbereich'], ['t9:timer', '⏱', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
             ['t9:fonts', '🔤', 'Schrift-Generator', 'Besondere Unicode-Schriften für Chatbox, Status und Bio']]],
         ['Verknüpfungen', [['f:photos', '🖼', 'VRChat-Fotos', 'Öffnet deinen VRChat-Fotoordner'], ['f:steam', '🎞', 'Steam-Screenshots', 'Öffnet deinen Steam-Screenshot-Ordner für VRChat'],
@@ -450,6 +451,7 @@
         if (id === 'back') return renderTools();
         if (id.startsWith('f:')) return run('tools_folder', { which: id.slice(2) }).catch(() => {});
         if (id.startsWith('t9:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusTools9) window.NexusTools9.render(id.slice(3), b); return; }   // 9.0
+        if (id.startsWith('iq:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusQueue) window.NexusQueue.render(id.slice(3), b); return; }   // 9.0 Instanz-Warteschlange
         if (id.startsWith('kit:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusKit) window.NexusKit.render(id.slice(4), b); return; }   // 8.2 Alltag
         if (id === 'x:friends') { dl('nexus.php?export=friends'); return; }
         if (id === 'x:avatars') { toast('Avatare werden abgefragt …'); dl('nexus.php?tools_export=avatars'); return; }
