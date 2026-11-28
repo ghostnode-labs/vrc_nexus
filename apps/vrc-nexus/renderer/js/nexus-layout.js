@@ -11,18 +11,31 @@
     var sizes = clean((window.VRCX && window.VRCX.ui || {})['ui.card_sizes']), edit = false, saveT = 0, bar = null;
     function clean(o) { var r = {}; if (!o || typeof o !== 'object') return r; Object.keys(o).forEach(function (p) { if (o[p] && typeof o[p] === 'object') r[p] = Object.assign({}, o[p]); }); return r; }
     function slug(s) { return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
-    /** Seiten-Schlüssel: Reiter (+ Unterseite, + Einstellungs-Reiter) – leer = kein fester Reiter (z. B. Pop-up) */
+    /** Navigationsleisten mit Unterseiten innerhalb eines Reiters (aktiver Eintrag = Teil des Seiten-Schlüssels) */
+    var NAVS = ['#ncSub', '#nfView', '#galKinds', '#hmTabs', '.pl-tabs', '#worldKinds', '#avatarKinds', '#searchKinds', '#favKinds', '.tg-sub', '#cmtSub', '.ns-sub', '.rc-bar > .chips:first-child'];
+    function viewOf(pane) {
+        var r = [], i, n, on, k;
+        for (i = 0; i < NAVS.length; i++) {
+            n = pane.querySelector(NAVS[i]); if (!n) continue;
+            on = n.querySelector('.on, .active, [aria-pressed="true"]'); if (!on) continue;
+            var d = on.dataset; k = d.sub || d.view || d.gk || d.htab || d.pltab || d.kind || d.csub || d.fk || d.nsub || d.k || slug(on.textContent);
+            if (k) r.push(slug(k));
+        }
+        var tb = pane.querySelector('#toolsBox'); if (tb && tb.dataset.view) r.push(slug(tb.dataset.view));
+        return r.join('~');
+    }
+    /** Seiten-Schlüssel: Reiter (+ Unterseite, + Einstellungs-Reiter, + gewählte Ansicht) – leer = kein fester Reiter (z. B. Pop-up) */
     function pageOf(c) {
         var pane = c.closest && c.closest('.vx-tab');
         if (!pane || !pane.dataset.pane) return '';
-        var sub = UI.store.get('tabSub', '');
-        return slug(pane.dataset.pane) + (sub ? ':' + slug(sub) : '') + (pane.dataset.pane === 'settings' ? ':' + slug(UI.store.get('setTab', '')) : '');
+        var sub = UI.store.get('tabSub', ''), v = viewOf(pane);
+        return slug(pane.dataset.pane) + (sub ? ':' + slug(sub) : '') + (pane.dataset.pane === 'settings' ? ':' + slug(UI.store.get('setTab', '')) : '') + (v ? '#' + v : '');
     }
     function orig(el) { return window.NexusI18n && window.NexusI18n.orig ? window.NexusI18n.orig(el) : el.textContent; }
     /** stabiler Kachel-Schlüssel: data-card, id, Überschrift (deutscher Originaltext, sprachunabhängig), sonst Position */
     function keyOf(card, i, used) {
         var k = slug(card.dataset.card) || slug(card.id);
-        if (!k) { var h = card.querySelector('h1,h2,h3,h4,h5,legend,summary'); k = h ? slug(orig(h)) : ''; }
+        if (!k) { var h = card.querySelector('h1,h2,h3,h4,h5,legend,summary'); k = h ? slug(String(orig(h)).replace(/\([^)]*\)/g, '').replace(/\d+/g, '')) : ''; }   // Zahlen/Klammern (Zähler) weglassen → Schlüssel bleibt stabil
         if (!k) k = 'n' + i;
         var base = k, n = 2; while (used[k]) k = base + '-' + n++;
         used[k] = 1;
@@ -45,6 +58,7 @@
         var page = pageOf(c), mine = (page && sizes[page]) || {}, l = cards(c);
         for (var i = 0; i < l.length; i++) {
             var card = l[i][0], v = mine[l[i][1]];
+            if (M.isCard && !M.isCard(card)) { var ps = card.querySelector(':scope > .nxm-sz'); if (ps) { ps.remove(); card.classList.remove('nxm-card'); } continue; }   // 9.1: Kopfzeilen/Werkzeugleisten in automatischen Stapeln sind keine Kacheln
             if (v && LET.indexOf(v) >= 0) { if (card.dataset.usz !== v) card.dataset.usz = v; } else if (card.dataset.usz) delete card.dataset.usz;
             if (card.dataset.nxk !== l[i][1]) card.dataset.nxk = l[i][1];
             var sw = card.querySelector(':scope > .nxm-sz');
@@ -88,6 +102,7 @@
         document.body.classList.toggle('nxm-editing', edit);
         var b = document.getElementById('hdLayout'); if (b) { b.classList.toggle('active', edit); b.setAttribute('aria-pressed', edit ? 'true' : 'false'); }
         showBar(edit);
+        if (window.NexusHome && window.NexusHome.edit) window.NexusHome.edit(edit);   // Startseite: eigene Widget-Größen (S/M/L/XL) im selben Modus
         M.refresh();
     }
     document.addEventListener('click', function (e) {
@@ -98,6 +113,12 @@
         if (b) { if (b.dataset.nxl === 'reset') reset(); else toggle(false); }
     }, true);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && edit && !e.target.closest('input, textarea, select')) toggle(false); });
+    // 9.1: Sprache gewechselt → Schalter und Leiste neu aufbauen (Beschriftungen kommen aus t())
+    new MutationObserver(function () {
+        document.querySelectorAll('.nxm-sz').forEach(function (n) { n.remove(); });
+        if (edit) { showBar(false); showBar(true); }
+        M.refresh();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     window.nxLayout = { toggle: toggle, get editing() { return edit; }, sizes: function () { return sizes; } };
     M.refresh();
 })();

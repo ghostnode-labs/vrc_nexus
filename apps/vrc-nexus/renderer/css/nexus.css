@@ -171,7 +171,7 @@
 .vx-friend.compact .vx-av { width: 30px; height: 30px; }
 .vx-day { font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-gold); margin: 14px 0 4px; padding-bottom: 3px; border-bottom: 1px solid rgba(var(--gold-rgb), 0.25); }
 .vx-day:first-child { margin-top: 0; }
-.vx-inline { display: flex; gap: 6px; flex: 1; min-width: 220px; max-width: 420px; }
+.vx-inline { display: flex; gap: 6px; flex: 1; min-width: min(220px, 100%); max-width: 420px; flex-wrap: wrap; }   /* 9.1: bricht um statt über den Rand zu ragen */
 .vx-inline input { flex: 1; }
 .vx-copy { background: none; border: none; color: var(--accent-cyan); cursor: pointer; font-size: 0.85rem; }
 .vx-id { font-size: 0.72rem; color: var(--text-muted); word-break: break-all; }
@@ -325,7 +325,7 @@ span.vx-card-img { display: flex; align-items: center; justify-content: center; 
     .vx-barrow { grid-template-columns: minmax(0, 110px) minmax(0, 1fr) auto; }
     .vx-heat { font-size: 0.5rem; }
 }
-.vx-note-form .vx-auto, .vx-prefs .vx-auto, #calSync .vx-auto, #calCreate .vx-auto { white-space: normal; align-items: flex-start; }
+.vx-note-form .vx-auto, .vx-prefs .vx-auto, #calSync .vx-auto, #calCreate .vx-auto, .tr-prefs .vx-auto, .nx-masonry .vx-auto { white-space: normal; align-items: flex-start; }
 .vx-cal .vx-m-acts { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; max-width: 230px; }
 @media (max-width: 860px) { .vx-cal .vx-m-acts { max-width: none; } #calCreate .vx-tools > div { min-width: 0; } }
 
@@ -627,7 +627,8 @@ span.vx-card-img { display: flex; align-items: center; justify-content: center; 
 .tr-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .tr-by { color: var(--text-muted); font-size: 0.74rem; margin-right: auto; }
 .tr-key { border: 1px solid rgba(var(--accent-rgb), 0.15); padding: 10px; margin-bottom: 8px; }
-.tr-prefs { display: grid; gap: 4px; max-width: 520px; }
+.tr-prefs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-width: 520px; }
+.tr-prefs select { max-width: 100%; min-width: 0; }
 .tr-chat { margin: 6px 0; }
 .tr-chat .tr-out { margin: 4px 0; color: var(--accent-cyan); white-space: pre-wrap; }
 .tr-emoji { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
@@ -866,6 +867,13 @@ body.nx-eco *, body.nx-eco *::before, body.nx-eco *::after { animation: none !im
 .nxm-on.nxm-c4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 .nxm-on.nxm-c2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 .nxm-on.nxm-c1 { grid-template-columns: minmax(0, 1fr) !important; }
+/* 9.1: automatisch erkannte Karten-Stapel (nexus-masonry.js, Klasse nx-masonry + nxm-auto): 4 Spalten, Karten ohne eigenen Rahmen bekommen einen */
+.nx-masonry { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.nx-masonry.nxm-auto > * { margin: 0; min-width: 0; }
+.nx-masonry.nxm-auto > .vx-sec, .nx-masonry.nxm-auto > .set-sec, .nx-masonry.nxm-auto > .nx-sec, .nx-masonry.nxm-auto > .loc-inst { background: var(--panel-bg); border: 1px solid var(--border-color); padding: 14px; box-sizing: border-box; }
+.nx-masonry.nxm-auto > .nx-panel, .nx-masonry.nxm-auto > .panel { box-sizing: border-box; }
+.nxm-on > * { overflow-wrap: anywhere; }
+.nxm-on > .nxm-xs { overflow-x: auto; }   /* Sicherheitsnetz: Inhalt breiter als die Kachel → nur diese Kachel scrollt */
 /* 9.0: Layout bearbeiten – Größenwahl S/M/L/XL oben rechts an jeder Kachel (Knöpfe mind. 24×24 px) */
 .nxm-card { position: relative; }
 .nxm-sz { position: absolute; top: 4px; right: 4px; z-index: 5; display: inline-flex; gap: 2px; padding: 2px; background: var(--panel-bg); border: 1px solid var(--accent-cyan); box-shadow: 0 0 8px rgba(0, 0, 0, 0.45); }
@@ -873,6 +881,7 @@ body.nx-eco *, body.nx-eco *::before, body.nx-eco *::after { animation: none !im
 .nxm-sz button:hover { border-color: var(--accent-cyan); }
 .nxm-sz button[aria-pressed="true"] { background: var(--accent-cyan); color: #000; border-color: var(--accent-cyan); }
 .nxm-sz button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
-body.nxm-editing .nxm-card { outline: 1px dashed var(--accent-cyan); outline-offset: -1px; }
+body.nxm-editing .nxm-card { outline: 1px dashed var(--accent-cyan); outline-offset: -1px; padding-top: 38px !important; }   /* Platz für den Schalter, damit er nichts verdeckt */
 .nxm-editbar { position: fixed; bottom: 0; left: var(--side-l, 0px); right: var(--side-r, 0px); z-index: 1500; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; background: var(--panel-bg); border-top: 1px solid var(--accent-cyan); font-size: 0.82rem; }
 body.nxm-editing { padding-bottom: 56px; }
+.nc-card .mono { overflow-wrap: anywhere; white-space: normal; }   /* 9.1: lange Pfade brechen um */

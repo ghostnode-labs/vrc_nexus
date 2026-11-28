@@ -431,14 +431,17 @@
     else TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => t[0] !== 'pc'); });   // „Mit PC verbinden“ nur in der Handy-App
     for (let i = TOOLS.length - 1; i >= 0; i--) if (!TOOLS[i][1].length) TOOLS.splice(i, 1);
     const closedSecs = new Set(UI.store.get('toolsClosed', []));
+    let curTool = '';
     function renderTools() {
         const box = $('#toolsBox');
+        box.dataset.view = '';
         box.innerHTML = TOOLS.map(([title, items]) => '<div class="nx-sec' + (closedSecs.has(title) ? ' closed' : '') + '" data-sec="' + esc(title) + '"><h3>' + esc(title) + '</h3><div class="nx-tiles">'
             + items.map(([id, ic, t, s]) => '<button type="button" class="nx-tile" data-tool="' + id + '"><span>' + ic + '</span><div><b>' + esc(t) + '</b><small>' + esc(s) + '</small></div>' + (id === 'ginvites' ? '<i class="nx-badge" id="ginvBadge" hidden></i>' : '') + '</button>').join('')
             + '</div></div>').join('');
         api('tools_group_invites').then(d => { const b = $('#ginvBadge'); if (b && d.groups.length) { b.hidden = false; b.textContent = d.groups.length; } }).catch(() => {});
     }
     function toolView(title, html) {
+        $('#toolsBox').dataset.view = curTool;   // 9.1: Seiten-Schlüssel für „Layout bearbeiten“ (Kachel-Größen je Werkzeug)
         $('#toolsBox').innerHTML = '<div class="nx-panel"><h2><button type="button" class="btn btn-sm nx-back" data-tool="back">← Werkzeuge</button>' + title + '</h2><div id="toolBody">' + (html || '<div class="vx-loading">Lade …</div>') + '</div></div>';
         return $('#toolBody');
     }
@@ -451,6 +454,7 @@
     window.NexusOpenTool = id => { UI.tab('tools'); setTimeout(() => tool(id), 120); };   // 5.2.3: Werkzeug direkt öffnen (z. B. von der Puls-Seite)
     function tool(id) {
         if (id === 'back') return renderTools();
+        curTool = id;
         if (id.startsWith('f:')) return run('tools_folder', { which: id.slice(2) }).catch(() => {});
         if (id.startsWith('t9:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusTools9) window.NexusTools9.render(id.slice(3), b); return; }   // 9.0
         if (id.startsWith('iq:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusQueue) window.NexusQueue.render(id.slice(3), b); return; }   // 9.0 Instanz-Warteschlange
@@ -647,17 +651,18 @@
         const body = toolView('🎛 Stream Deck');
         api('tools_settings').then(d => {
             const s = d.settings;
-            body.innerHTML = '<div class="nx-row"><button type="button" class="btn btn-gold" id="sdInstall">⬇ Plugin in Stream Deck installieren</button><span class="vx-small">(öffnet VRC-Nexus.streamDeckPlugin mit der Stream-Deck-App)</span></div>'
+            body.innerHTML = '<div class="nc-grid"><div class="nc-card sz-m" data-card="plugin-einrichten"><h4>🎛 Plugin einrichten</h4><div class="nx-row"><button type="button" class="btn btn-gold" id="sdInstall">⬇ Plugin in Stream Deck installieren</button><span class="vx-small">(öffnet VRC-Nexus.streamDeckPlugin mit der Stream-Deck-App)</span></div>'
                 + '<ol class="vx-small" style="line-height:1.8"><li>Oben auf „Plugin installieren“ klicken (oder die Datei <b>VRC-Nexus.streamDeckPlugin</b> aus dem Download doppelklicken) und in der Stream-Deck-App bestätigen.</li>'
                 + '<li>Hier die lokale Schnittstelle einschalten.</li><li>In der Stream-Deck-App eine VRC-Nexus-Aktion auf eine Taste ziehen und Port + Zugangsschlüssel eintragen (einmal reicht, gilt für alle Tasten).</li></ol>'
+                + '</div><div class="nc-card sz-m" data-card="schnittstelle"><h4>🔌 Lokale Schnittstelle</h4>'
                 + '<div class="set-row"><div><b>Lokale Schnittstelle</b><div class="nx-hint">Status: ' + esc(d.status.api) + '</div></div><label class="switch"><input type="checkbox" id="sdOn"' + (s['int.api'] ? ' checked' : '') + '><i></i></label></div>'
                 + '<div class="set-row"><div><b>Port</b></div><input type="number" id="sdPort" value="' + s['int.api_port'] + '"></div>'
                 + '<div class="set-row"><div><b>Zugangsschlüssel</b><div class="nx-hint">Nicht weitergeben – damit kann man deinen Status ändern und Chatbox-Nachrichten senden.</div></div><div class="nx-row" style="margin:0"><input type="text" readonly value="' + esc(s['int.api_token']) + '" id="sdTok" style="flex:1">'
                 + '<button type="button" class="btn btn-sm" id="sdCopy">📋</button><button type="button" class="btn btn-sm" id="sdNew" title="Neuen Schlüssel erzeugen">♻</button></div></div>'
                 + '<div class="set-row"><div><b>' + esc(T('Client-API (WebSocket)')) + '</b><div class="nx-hint">' + esc(T('Für eigene Skripte, Bots und Overlays: Befehle senden und Live-Ereignisse (Welt, Puls, Freunde …) empfangen. Nur vom eigenen PC erreichbar.')) + '</div></div><div class="nx-row" style="margin:0"><code style="flex:1">ws://127.0.0.1:' + esc(s['int.api_port']) + '/ws</code><button type="button" class="btn btn-sm" id="sdDocs">' + esc(T('Doku')) + ' ↗</button></div></div>'
                 + (d.status.sd_adult && d.status.sd_adult.visible ? '<div class="set-row"><div><b>🔞 ' + esc(T('Stream Deck (zweites Plugin)')) + '</b><div class="nx-hint">' + esc(T('Erlaubt dem Plugin „VRC Nexus 🔞“ von der Webseite die 18+-Tasten (gleicher Zugangsschlüssel). Panik, Stopp, Safeword und Ampel-Rot gehen immer. Wirkt nur, solange 18+ freigeschaltet ist.')) + '</div></div><label class="switch"><input type="checkbox" id="sdAdult"' + (d.status.sd_adult.on ? ' checked' : '') + '><i></i></label></div>' : '')
-                + '<h3 style="margin-top:16px">🔑 ' + esc(T('App-Schlüssel mit Rechten')) + '</h3><p class="nx-hint">' + esc(T('Für Skripte, Bots und Overlays: jede App bekommt einen eigenen Schlüssel mit genau den Rechten, die sie braucht – jederzeit einzeln sperrbar. Der Hauptschlüssel oben darf alles.')) + '</p><div id="sdApps"></div>'
-                + '<h3 style="margin-top:16px">Aktionen im Plugin</h3><ul class="vx-small sd-list" style="line-height:1.7">'
+                + '</div><div class="nc-card sz-m" data-card="app-schluessel"><h4>🔑 ' + esc(T('App-Schlüssel mit Rechten')) + '</h4><p class="nx-hint">' + esc(T('Für Skripte, Bots und Overlays: jede App bekommt einen eigenen Schlüssel mit genau den Rechten, die sie braucht – jederzeit einzeln sperrbar. Der Hauptschlüssel oben darf alles.')) + '</p><div id="sdApps"></div>'
+                + '</div><div class="nc-card sz-l" data-card="aktionen"><h4>Aktionen im Plugin</h4><ul class="vx-small sd-list" style="line-height:1.7">'
                 + [['🟢', 'Status setzen', 'Join Me / Online / Ask Me / Beschäftigt, mit Text – leuchtet, wenn aktiv'], ['💬', 'Chatbox-Nachricht', 'eigener Text oder gespeicherte OSC-Vorlage'],
                     ['⚡', 'Schnelltext', 'gespeicherten Schnelltext senden – oder die letzte Nachricht erneut'], ['🎚', 'Avatar-Parameter', 'umschalten, halten oder setzen (zeigt den Zustand)'],
                     ['🎬', 'Parameter-Szene', 'gespeicherte Szene mit einem Druck setzen'], ['⏺', 'Aufnahme', 'Parameter aufnehmen oder eine Aufnahme abspielen'],
@@ -669,7 +674,7 @@
                     ['👥', 'Freunde online / Spieler in der Instanz', 'Live-Anzeige'], ['🧑', 'Freund', 'Profilbild mit Statusring – kurz: beitreten, halten: einladen'],
                     ['🔔', 'Benachrichtigungen', 'Zähler'], ['📷', 'Kamera', 'Foto, Timer, Serie, Vorlage, Zoom'], ['⚡', 'Makro', 'OSC-Makro ausführen'], ['🎭', 'Avatar wechseln', 'zeigt das Avatarbild auf der Taste'], ['➕', 'Instanz erstellen + einladen', 'neue Instanz (aktuelle oder feste Welt) und Einladung an dich'],
                     ['🥽', 'SteamVR-Overlay', 'ein/aus'], ['▶', 'VRChat starten / Instanz neu betreten', ''], ['🧭', 'VRC Nexus öffnen', 'beliebige Seite'], ['🎛', 'Drehregler (Stream Deck +)', 'Parameter, Kamera-Zoom/Belichtung'], ['📟', 'Infoleiste (Stream Deck Neo)', 'Welt, Spieler, Puls, Freunde online – oder eigene Platzhalter (ab Stream-Deck-App 7.6)']]
-                    .map(([i, n, d]) => '<li>' + i + ' <b>' + n + '</b>' + (d ? ' – ' + d : '') + '</li>').join('') + '</ul>';
+                    .map(([i, n, d]) => '<li>' + i + ' <b>' + n + '</b>' + (d ? ' – ' + d : '') + '</li>').join('') + '</ul></div></div>';
             const save = () => run('tools_settings_save', { data: JSON.stringify({ 'int.api': $('#sdOn').checked, 'int.api_port': $('#sdPort').value }) }, () => setTimeout(toolStreamDeck, 400)).catch(() => {});
             if ($('#sdDocs')) $('#sdDocs').onclick = () => window.open('https://ghostnode-labs.dev/api.php#client', '_blank', 'noopener');
             $('#sdInstall').onclick = () => run('tools_streamdeck_install', {}).catch(() => {});

@@ -248,7 +248,7 @@
         const bar = '<div class="u-tabs cm-ptabs">' + tabs.map(([k, l]) => '<button type="button" data-cptab="' + k + '" class="' + (k === profTab ? 'on' : '') + '">' + esc(l) + '</button>').join('') + '</div>';
         if (profTab === 'acct') return bar + '<div id="cmAcctSlot"></div>';
         if (profTab === 'p18') return bar + p18Html(p);
-        return bar + '<div class="cm-pgrid' + (p.own ? ' two' : '') + '"><div class="cm-prof">' + (p.banner ? '<div class="cm-banner" style="background-image:url(nexus.php?cimg=' + esc(p.banner) + ')"></div>' : '')
+        return bar + '<div class="cm-pgrid' + (p.own ? ' two nx-masonry' : '') + '"><div class="cm-prof" data-card="profil">' + (p.banner ? '<div class="cm-banner" style="background-image:url(nexus.php?cimg=' + esc(p.banner) + ')"></div>' : '')
             + window.NexusPride.stripe(p.theme) + card('', '<div class="cm-phead">' + (p.avatar ? '<img class="cm-pav" src="nexus.php?cimg=' + esc(p.avatar) + '" alt="">' : '<span class="cm-pav">👤</span>') + '<div><h3>' + esc(p.name) + '</h3>'
                 + '<div class="small muted">' + [p.pronouns, p.languages].filter(Boolean).map(esc).join(' · ') + '</div>'
                 + (window.NexusTags && (p.tags || []).length ? '<div class="nx-tags" title="' + esc(T('Von der Besitzerin vergebene Tags (Abzeichen)')) + '">' + window.NexusTags.chips(p.tags) + '</div>' : '')   // 8.4
@@ -264,10 +264,10 @@
     function discoverHtml() {
         if (!disc) return '<div class="vx-loading">' + esc(T('Lade …')) + '</div>';
         const t = disc.trends || { tags: [], top: [], people: [] }, ib = disc.inbox || { items: [], seen: 0 };
-        return '<div class="cm-pgrid two"><div>' + card('💬 ' + esc(T('Antworten an mich')), ib.items.length ? ib.items.slice(0, 20).map(r => '<div class="cm-inbox' + (r.id > ib.seen ? ' new' : '') + '">' + post(r, true) + '<button type="button" class="nc-link" data-copen="' + r.parent + '">→ ' + esc(T('zum Beitrag')) + '</button></div>').join('') : '<p class="small muted">' + esc(T('Noch keine Antworten.')) + '</p>')
-            + '</div><div>' + card('🔥 ' + esc(T('Trends (7 Tage)')), (t.tags.length ? '<div class="nc-row" style="flex-wrap:wrap">' + t.tags.map(x => '<button type="button" class="chip" data-ctag="' + esc(x.tag) + '">#' + esc(x.tag) + ' <small>' + x.n + '</small></button>').join('') + '</div>' : '<p class="small muted">' + esc(T('Noch keine Hashtags diese Woche.')) + '</p>')
+        return '<div class="nc-grid">' + card('💬 ' + esc(T('Antworten an mich')), ib.items.length ? ib.items.slice(0, 20).map(r => '<div class="cm-inbox' + (r.id > ib.seen ? ' new' : '') + '">' + post(r, true) + '<button type="button" class="nc-link" data-copen="' + r.parent + '">→ ' + esc(T('zum Beitrag')) + '</button></div>').join('') : '<p class="small muted">' + esc(T('Noch keine Antworten.')) + '</p>')
+            + card('🔥 ' + esc(T('Trends (7 Tage)')), (t.tags.length ? '<div class="nc-row" style="flex-wrap:wrap">' + t.tags.map(x => '<button type="button" class="chip" data-ctag="' + esc(x.tag) + '">#' + esc(x.tag) + ' <small>' + x.n + '</small></button>').join('') + '</div>' : '<p class="small muted">' + esc(T('Noch keine Hashtags diese Woche.')) + '</p>')
                 + (t.people.length ? '<h4>' + esc(T('Aktiv')) + '</h4>' + t.people.map(x => '<a href="#" class="chip" data-cprof="' + esc(x.vrc_id) + '">👤 ' + esc(x.name || x.vrc_id.slice(0, 12)) + ' · ' + x.n + '</a>').join(' ') : ''))
-            + (t.top.length ? card('⭐ ' + esc(T('Meistbeachtet')), t.top.map(p => post(p)).join('')) : '') + '</div></div>';
+            + (t.top.length ? card('⭐ ' + esc(T('Meistbeachtet')), t.top.map(p => post(p)).join('')) : '') + '</div>';
     }
     function loadDiscover() {
         return Promise.all([api('comm_trends', { rating: 'sfw' }), api('comm_inbox', { seen: '1' })]).then(([trends, inbox]) => { disc = { trends, inbox, unread: 0 }; render(); }).catch(e => toast('⚠ ' + e.message, true));
