@@ -18,12 +18,14 @@
     addEventListener('mousedown', () => body.classList.remove('kbd-nav'), true);
 
     /** Beschriftungen nachziehen: Symbol-Knöpfe bekommen ihren Tooltip als Namen, klickbare Kacheln werden per Tastatur erreichbar */
-    const CLICKABLE = '[data-user], [data-world], [data-avatar], [data-group], [data-open], .fc-card, .vx-card[data-id]';
+    const GLYPH = { '⧉': 'Kopieren', '📋': 'Kopieren', '💾': 'Speichern', '＋': 'Hinzufügen', '+': 'Hinzufügen', '✕': 'Entfernen', '×': 'Schließen', '✖': 'Entfernen', '🗑': 'Entfernen', '🗑️': 'Entfernen' };
+    const CLICKABLE ='[data-user], [data-world], [data-avatar], [data-group], [data-open], .fc-card, .vx-card[data-id]';
     function label(root) {
         const r = root && root.querySelectorAll ? root : document;
         for (const b of r.querySelectorAll('button:not([aria-label]), a[href]:not([aria-label])')) {
             const txt = (b.textContent || '').replace(/[\p{Extended_Pictographic}️‍\s·•…×✕✖⚙]+/gu, '');
             if (txt.length < 2 && b.title) b.setAttribute('aria-label', b.title);
+            else if (txt.length < 2 && GLYPH[(b.textContent || '').trim()]) b.setAttribute('aria-label', T(GLYPH[(b.textContent || '').trim()]));   // 9.0: reine Symbol-Knöpfe ohne Tooltip
         }
         for (const el of r.querySelectorAll(CLICKABLE)) {
             if (el.matches('button, a, input, select, textarea') || el.hasAttribute('tabindex')) continue;

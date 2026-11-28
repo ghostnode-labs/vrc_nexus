@@ -30,8 +30,9 @@
         t.className = 'vx-toast' + (bad ? ' bad' : '');
         t.textContent = msg;
         document.body.append(t);
-        setTimeout(() => t.classList.add('out'), 2600);
-        setTimeout(() => t.remove(), 3200);
+        const ms = bad ? 6000 : 2600;   // 9.0: Fehlermeldungen länger lesbar (weniger zeitgesteuerte Elemente)
+        setTimeout(() => t.classList.add('out'), ms);
+        setTimeout(() => t.remove(), ms + 600);
     }
     const fail = e => toast('⚠ ' + e.message, true);
 

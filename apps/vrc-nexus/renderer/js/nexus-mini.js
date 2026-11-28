@@ -9,7 +9,7 @@
     let msgT = null;
     const msg = t => { const m = $('#mMsg'); m.textContent = t; m.hidden = false; clearTimeout(msgT); msgT = setTimeout(() => { m.hidden = true; }, 2200); };
     function theme(d) {
-        const h = document.documentElement; h.dataset.theme = ['neon', 'midnight', 'snow', 'sakura', 'beach'].includes(d.theme) ? d.theme : 'neon';
+        const h = document.documentElement; h.dataset.theme = ['neon', 'midnight', 'snow', 'sakura', 'beach', 'warm'].includes(d.theme) ? d.theme : 'neon';
         const a = /^#[0-9a-f]{6}$/i.test(d.accent || '') ? d.accent : '';
         if (a && a !== '#38d5e6') { h.style.setProperty('--accent-cyan', a); h.style.setProperty('--accent-rgb', [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)).join(', ')); }
     }
