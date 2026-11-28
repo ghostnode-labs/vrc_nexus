@@ -18,12 +18,17 @@
     .sub small { font-size: 18px; color: var(--text-muted, #94a3b8); }
     .sub .orig { display: block; font-size: 19px; color: var(--text-muted, #94a3b8); }
     .sub.old { opacity: 0.55; }
+    .bat { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 5px 14px; background: var(--h-bg); border-radius: 12px; font-size: 20px; }
+    .bat span { white-space: nowrap; }
+    .bat .low { color: #ff6b6b; font-weight: 700; }
+    .bat .chg { color: #7ee787; }
     [hidden] { display: none !important; }
 </style>
 </head>
 <body data-i18n-nocorner>
 <div class="subs" id="subs"></div>
 <div class="row" id="info" hidden></div>
+<div class="bat" id="bat" hidden></div>
 <script src="js/i18n-dict.js"></script>
 <script src="js/nexus-i18n.js"></script>
 <script src="js/nexus-hud.js"></script>

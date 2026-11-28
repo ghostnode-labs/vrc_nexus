@@ -1777,3 +1777,10 @@ select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: va
 .t9-big { font: 700 3.4rem/1.1 ui-monospace, Consolas, monospace; text-align: center; margin: 14px 0; color: var(--accent-gold); font-variant-numeric: tabular-nums; }
 .t9-laps { columns: 2; margin: 8px 0 0 18px; font-family: ui-monospace, Consolas, monospace; }
 .t9-fonts .nc-mrow { gap: 10px; } .t9-fn { width: 170px; flex: 0 0 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .t9-fo { flex: 1; font-size: 1.1rem; word-break: break-all; }
+/* 9.0: Spielbereich-Profile, Tracker & Kalibrier-Hilfe */
+.t9-blink { animation: t9blink .5s step-end infinite; border-radius: 8px; }
+@keyframes t9blink { 50% { background: rgba(var(--accent-rgb, 56, 213, 230), .28); } }
+.t9-live { font-size: 1.15rem; font-weight: 700; margin: 6px 0; } .t9-live.ok { color: var(--accent-green, #50fa7b); } .t9-live.warn { color: var(--accent-gold, #f3c262); }
+.t9-steps { margin: 6px 0 0 18px; display: flex; flex-direction: column; gap: 4px; }
+.t9-undo { padding: 6px 10px; border: 1px dashed var(--accent-gold, #f3c262); border-radius: 8px; }
+.t9-devs .nc-mrow select { max-width: 190px; }

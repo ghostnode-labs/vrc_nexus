@@ -161,6 +161,7 @@ const FIELDS = [
     ['vr.overlay_front_y', 'vr', 'SteamVR-Overlay', 'number', -10, '„Frei vor mir“: Höhe zur Blickmitte (cm)', 'Negativ = unterhalb der Augen.', [-100, 100]],
     ['vr.overlay_gaze', 'vr', 'SteamVR-Overlay', 'bool', true, 'Nur bedienbar, wenn ich draufschaue', 'Sonst ist das Fenster halb durchsichtig und der Laser geht an VRChat – so bleibt VRChat bedienbar, während das Overlay offen ist.'],
     ['vr.overlay_hud', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'bool', false, 'Zweites Fenster mit Infos & Untertiteln', 'Nur zum Ablesen (nicht bedienbar). Läuft mit dem SteamVR-Overlay oben.'],
+    ['vr.hud_bat', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'bool', false, 'Akkus von Controllern und Trackern im HUD zeigen', 'Kurze Zeile, schwache Akkus hervorgehoben (Schwelle wie die Akku-Warnung). Braucht die SteamVR-Werkzeuge.'],
     ['vr.overlay_hud_place', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'select', 'wrist', 'Platz', '', [['wrist', 'neben dem Arm-Fenster'], ['head', 'im Blickfeld (fest am Headset, Position frei einstellbar)']]],
     // 3.8.4: HUD im Headset frei positionieren (Abstand + X/Y + Neigung) und am Arm verschiebbar
     ['vr.overlay_hud_dist', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'number', 110, 'Im Blickfeld: Abstand vor den Augen (cm)', '', [20, 400]],

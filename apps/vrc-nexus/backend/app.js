@@ -47,7 +47,7 @@ class NexusApp {
         this.settings = new Settings(opts.db);
         this.vrc = new Vrc(opts.db, opts.crypt);
         this.x = new Extra(this.vrc); this.x.settings = this.settings;
-        this.game = new GameLog(opts.db, { onEvent: e => { if (this.tools) this.tools.onGameEvent(e); if (this.auto) this.auto.onGameEvent(e); if (this.plugins) this.plugins.onGameEvent(e); if (this.warn) this.warn.onGameEvent(e); if (this.safety) this.safety.onGameEvent(e); if (this.obs) this.obs.onGameEvent(e); if (this.nsfwcol) this.nsfwcol.onGameEvent(e).catch(() => {}); if (this.toys && e.kind === 'nexus_toy') this.toys.onWorldEvent(e); if (opts.onGameEvent) opts.onGameEvent(e); } });
+        this.game = new GameLog(opts.db, { onEvent: e => { if (this.tools) this.tools.onGameEvent(e); if (this.auto) this.auto.onGameEvent(e); if (this.plugins) this.plugins.onGameEvent(e); if (this.warn) this.warn.onGameEvent(e); if (this.safety) this.safety.onGameEvent(e); if (this.obs) this.obs.onGameEvent(e); if (this.vrtools) this.vrtools.onGameEvent(e); if (this.nsfwcol) this.nsfwcol.onGameEvent(e).catch(() => {}); if (this.toys && e.kind === 'nexus_toy') this.toys.onWorldEvent(e); if (opts.onGameEvent) opts.onGameEvent(e); } });
         this.tr = new Translator(opts.db, opts.crypt, this.settings);
         this.link = new DashLink(this);
         this.updater = new Updater(this);
@@ -64,6 +64,7 @@ class NexusApp {
         this.presets = new (require('./presets').Presets)(this);   // 5.0
         this.comfort = new (require('./comfort').Comfort)(this);   // 5.0: Schlafmodus, Pausen, Puls-Warnungen
         this.obs = opts.mobile ? null : new (require('./obs').Obs)(this, opts.crypt);   // 5.0: OBS-Anbindung
+        this.vrtools = new (require('./vrtools').VrTools)(this);   // 9.0: Spielbereich-Profile, Render-Auflösung je Welt, Tracker
         this.auto = new Automation(this);
         this.ctools = new (require('./clienttools').ClientTools)(this);   // 6.3: App-Schlüssel, Tastenkürzel, Sicherung, Leistung
         this.sdadult = new (require('./sdadult').SdAdult)(this);   // 🔞 Stream Deck (zweites Plugin, nur über die Webseite)
@@ -300,11 +301,7 @@ class NexusApp {
             if (act.startsWith('subs_')) { if (!this.subs) throw new UserError('Übersetzer gibt es nur in der Windows-App.'); return await this.subs.action(act, input); }
             if (act.startsWith('speech_')) { if (!this.speech) throw new UserError('Spracheingabe gibt es nur in der Windows-App.'); return await this.speech.action(act, input); }
             if (act.startsWith('space_')) return await this.vrspace.action(act, input);   // 3.3 VR-Bewegung
-            if (act.startsWith('svr_')) {   // 9.0 SteamVR-Werkzeuge (Windows-App mit Helfer)
-                const host = this.tools && this.tools.host;
-                if (!host || !host.vrTools) { if (act === 'svr_state') return { running: false, status: 'nur in der Windows-App', devices: null }; throw new UserError('SteamVR-Werkzeuge gibt es nur in der Windows-App.'); }
-                try { return host.vrTools(act.slice(4), input); } catch (e) { throw new UserError(e.message); }
-            }
+            if (act.startsWith('svr_')) return await this.vrtools.action(act, input);   // 9.0 SteamVR-Werkzeuge (Windows-App mit Helfer; Profile, Regeln, Tracker in backend/vrtools.js)
             if (act.startsWith('prof_')) return await this.profiles.action(act, input);   // 3.4 Multiaccount (Konten wechseln)
             if (act === 'overlay_act') return await this.tools.apiAction(str(input.action), input);
             if (act === 'overlay_cfg') { const s = this.settings.all(); return { phrases: str(s['vr.overlay_phrases']).split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40), translate: !!s['vr.overlay_translate'], target: str(s['tr.chat_target'] || ''),
@@ -471,7 +468,9 @@ class NexusApp {
         const subs = this.subs, now = Date.now();
         const lines = s['vr.overlay_hud_subs'] !== false && subs ? subs.recent().filter(l => now - l.t < 30000).slice(-3) : [];
         const c = subs ? subs.cfg() : {};
-        return { items, lines, target: subs ? subs.target(c) : 'DE', show_orig: !!c.show_orig, theme: str(s['ui.theme'] || 'neon'), accent: str(s['ui.accent'] || '') };
+        // 9.0: 🔋 Akkus von Controllern und Trackern (schwache hervorgehoben)
+        const bat = s['vr.hud_bat'] && this.vrtools ? require('./vrtools').hudBatteries(this.vrtools.devices(), this.vrtools.labels(), s['vr.bat_warn']) : [];
+        return { items, lines, bat, target: subs ? subs.target(c) : 'DE', show_orig: !!c.show_orig, theme: str(s['ui.theme'] || 'neon'), accent: str(s['ui.accent'] || '') };
     }
 
     async toolsExport(kind) {
