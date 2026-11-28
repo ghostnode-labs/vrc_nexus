@@ -829,6 +829,124 @@ test('8.4: Tags vergeben – signierte Schlüssel, Zustellung per Abgleich + a=m
     } finally { delete process.env.NEXUS_LIC_BASE; delete process.env.NEXUS_OWNER_HASH; srv.close(); }
 });
 
+test('9.0: Lizenzen über die Webseite – Server-Schlüssel (Kreuztest mit PHP), nie Moderator/Besitzer, Spiegel in der Besitzer-App, neue Tags = Liste der Webseite (nur Mocks)', async () => {
+    const http = require('http');
+    const crypto = require('crypto');
+    const vm = require('vm');
+    const { NexusApp } = require('../backend/app');
+    const { hashId, ALL_TAGS, ROLES, TAGS, SERVER_TRUSTED, TRUSTED } = require('../backend/nsfw');
+    // fester TEST-Server-Schlüssel – derselbe Seed/Schlüssel steht im Test der Webseite (tools/tests/nexuslic_admin_test.php); nie der echte
+    const T_SEED = crypto.createHash('sha256').update('vrc-nexus-test-server-key-do-not-use').digest();
+    const T_PUB = 'MCowBQYDK2VwAyEA1vBTrGia5cJ3cr3kdXs5E6NZsTWyl4hyj24hZy71Vk4=';
+    // von PHP (nl_sign, sodium) unterschrieben – muss hier ohne Änderung gültig sein
+    const T_FIXTURE = 'NXK1.eyJ2IjoxLCJpZCI6IndlYjAwMDAwMDAwMSIsInVpZCI6InVzcl9iYmJiYmJiYi0xMTExLTIyMjItMzMzMy00NDQ0NDQ0NDQ0NDQiLCJmIjpbImNyZWF0b3IiLCJ2aXAiLCJ0cmFuc2xhdG9yIl0sImlhdCI6MTc2NDI4ODAwMCwiZXhwIjowLCJuIjoiVGVzdCJ9.547Q9SdnUxYz-GZdROhhotGDDMMr2vCMNJYXPBmtNTqMjVh9CUVqLbtJC6dtShKIogzhjt0G3ehosxU9AOwuAg';
+    /** kanonische Tag-Liste – identisch im Test der Webseite (NL_TAGS) */
+    const T_TAGS = 'supporter,mod,creator,beta,vip,partner,event,artist,translator,dev,streamer,og';
+    const priv = crypto.createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), T_SEED]), format: 'der', type: 'pkcs8' });
+    assert.strictEqual(crypto.createPublicKey(priv).export({ type: 'spki', format: 'der' }).toString('base64'), T_PUB, 'Test-Seed passt zum öffentlichen Test-Schlüssel');
+    const b64u = b => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const srvSign = p => { const body = b64u(JSON.stringify(p)); return 'NXK1.' + body + '.' + b64u(crypto.sign(null, Buffer.from(body), priv)); };
+    assert.strictEqual(srvSign({ v: 1, id: 'web000000001', uid: 'usr_bbbbbbbb-1111-2222-3333-444444444444', f: ['creator', 'vip', 'translator'], iat: 1764288000, exp: 0, n: 'Test' }), T_FIXTURE, 'Node und PHP unterschreiben gleich (Ed25519 deterministisch)');
+    // Tags: gleiche Liste wie die Webseite, Rollen unverändert, Oberfläche = Backend, Kontrast
+    assert.strictEqual(Object.keys(ALL_TAGS).join(','), T_TAGS, 'ALL_TAGS = NL_TAGS der Webseite');
+    assert.deepStrictEqual(Object.keys(ROLES), ['supporter', 'mod', 'creator', 'beta'], 'Rechte-Rollen unverändert');
+    for (const t of ['translator', 'dev', 'streamer', 'og']) assert.ok(TAGS[t] && !ROLES[t], t + ' ist nur optisch');
+    const box = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'renderer', 'js', 'nexus-tags.js'), 'utf8'), box);
+    const META = box.window.NexusTags.META;
+    assert.deepStrictEqual(Object.keys(META).filter(k => k !== 'owner'), Object.keys(ALL_TAGS), 'Oberfläche kennt dieselben Tags');
+    for (const [k, name] of Object.entries(ALL_TAGS)) { assert.strictEqual(META[k][1], name, 'Name ' + k); assert.strictEqual(META[k][3], ROLES[k] ? 'role' : 'look', 'Art ' + k); }
+    assert.ok(!box.window.NexusTags.ISSUABLE.includes('owner') && box.window.NexusTags.ISSUABLE.join(',') === T_TAGS, 'alles außer „owner“ vergebbar');
+    const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const cr = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    for (const [k, m] of Object.entries(META)) for (const bg of ['#0b1118', '#131d2b']) assert.ok(cr(m[2], bg) >= 4.5, 'Kontrast ' + k + ' auf ' + bg);
+    const web = process.env.NEXUS_WEB_DIR && path.join(process.env.NEXUS_WEB_DIR, 'inc', 'modules', 'nexuslic.php');
+    if (web && fs.existsSync(web)) {   // optional: direkt gegen den Quelltext der Webseite
+        const src = fs.readFileSync(web, 'utf8'), block = src.slice(src.indexOf('const NL_TAGS'), src.indexOf('];', src.indexOf('const NL_TAGS')));
+        assert.deepStrictEqual([...block.matchAll(/'(\w+)' => \['[^']+', '([^']+)', '(#[0-9a-f]{6})'\]/g)].map(m => [m[1], m[2], m[3]]), Object.keys(ALL_TAGS).map(k => [k, META[k][1], META[k][2]]), 'Webseite: gleiche Tags, Namen, Farben');
+    }
+    // angeheftete Schlüssel: nur gültige SPKI, nie der Test-Schlüssel
+    for (const k of SERVER_TRUSTED.concat(TRUSTED)) assert.ok(crypto.createPublicKey({ key: Buffer.from(k, 'base64'), format: 'der', type: 'spki' }).asymmetricKeyType === 'ed25519');
+    assert.ok(!SERVER_TRUSTED.includes(T_PUB) && !TRUSTED.includes(T_PUB), 'Test-Schlüssel ist nie angeheftet');
+
+    const id = c => 'usr_' + c.repeat(8) + '-1111-2222-3333-444444444444';
+    const OWNER = id('a'), FRIEND = id('b'), MODP = id('d');
+    process.env.NEXUS_OWNER_HASH = hashId(OWNER);
+    const now = Math.floor(Date.now() / 1000);
+    const webKey = srvSign({ v: 1, id: 'web000000002', uid: FRIEND, f: ['supporter', 'dev', 'og'], iat: now, exp: now + 30 * 86400, n: '' });
+    const site = { revoked: [], synced: [], web: [{ id: 'web000000002', uid: FRIEND, name: 'Foxy', f: ['supporter', 'dev', 'og'], iat: now, exp: now + 30 * 86400, note: 'Web', revoked: false, replaced_by: '', ext: 0, by: 'web:Ghost' }], keys: { tokF: [{ id: 'web000000002', token: webKey }] } };
+    const srv = http.createServer((req, res) => {
+        let b = ''; req.on('data', d => b += d); req.on('end', () => {
+            const j = b ? JSON.parse(b) : {}, a = new URL(req.url, 'http://x').searchParams.get('a');
+            res.setHeader('Content-Type', 'application/json');
+            if (a === 'revoked') return res.end(JSON.stringify({ ids: site.revoked }));
+            if (a === 'sync') { site.synced.push(j); return res.end(JSON.stringify({ count: j.entries.length, revoked: site.revoked, web: site.web, server_pub: T_PUB })); }
+            if (a === 'mine') return res.end(JSON.stringify({ keys: site.keys[j.token] || [] }));
+            res.statusCode = 400; res.end('{}');
+        });
+    });
+    await new Promise(r => srv.listen(0, '127.0.0.1', r));
+    process.env.NEXUS_LIC_BASE = 'http://127.0.0.1:' + srv.address().port;
+    const mk = async (uid, tok, pin = true) => {
+        const db = await openDatabase(null);
+        const app = new NexusApp({ db, crypt: { encrypt: s => 'E:' + s, decrypt: s => String(s).replace(/^E:/, '') }, host: { userData: fs.mkdtempSync(path.join(os.tmpdir(), 'nx-900-')) } });
+        app.game.osc.stopListen();
+        app.vrc.account = () => ({ vrc_id: uid, me: {} });
+        app.tools.alert = () => {};
+        if (tok) app.account.current = () => ({ token: tok, account: { vrc_id: uid } });
+        if (pin) app.nsfw.serverTrusted.push(T_PUB);   // wie ein in SERVER_TRUSTED angehefteter Schlüssel
+        return app;
+    };
+    try {
+        const fr = await mk(FRIEND, 'tokF'), unpinned = await mk(FRIEND, 'tokF', false), own = await mk(OWNER), modp = await mk(MODP);
+        // Kreuztest: PHP-Schlüssel gilt, Herkunft „server“
+        const c = fr.nsfw.check(T_FIXTURE, FRIEND);
+        assert.ok(!c.error && c.by === 'server' && c.payload.id === 'web000000001', 'PHP-signierter Schlüssel gültig');
+        assert.match(unpinned.nsfw.check(T_FIXTURE, FRIEND).error, /Unterschrift ungültig/, 'ohne angehefteten Server-Schlüssel ungültig');
+        assert.match(fr.nsfw.check(T_FIXTURE, MODP).error, /anderen VRChat-Konto/);
+        // nie Moderator, nie das Besitzer-Konto über den Server-Schlüssel
+        assert.match(modp.nsfw.check(srvSign({ v: 1, id: 'webmod000001', uid: MODP, f: ['mod'], iat: now, exp: 0 }), MODP).error, /darf diesen Schlüssel nicht/, 'Server-Schlüssel gibt nie Moderator-Rechte');
+        assert.match(own.nsfw.check(srvSign({ v: 1, id: 'webown000001', uid: OWNER, f: ['vip'], iat: now, exp: 0 }), OWNER).error, /darf diesen Schlüssel nicht/, 'Server-Schlüssel nie für das Besitzer-Konto');
+        await assert.rejects(modp.post({ act: 'nsfw_unlock', token: srvSign({ v: 1, id: 'webmod000002', uid: MODP, f: ['mod', 'vip'], iat: now, exp: 0 }) }, {}), /darf diesen Schlüssel nicht/);
+        assert.strictEqual((await modp.post({ act: 'nsfw_state' }, {})).access.mod, false);
+        // Empfänger: Web-Schlüssel kommt automatisch über a=mine; Rechte nur aus Rollen, kein 18+
+        const r = await fr.post({ act: 'lic_fetch' }, {});
+        assert.match(r.msg, /Neue Tags erhalten: Supporter, Entwickler:in, Early Supporter/);
+        const acc = (await fr.post({ act: 'nsfw_state' }, {})).access;
+        assert.deepStrictEqual(acc.roles, ['supporter']); assert.deepStrictEqual(acc.tags, ['supporter', 'dev', 'og']);
+        assert.strictEqual(acc.mod, false); assert.strictEqual(acc.unlocked, false, 'Lizenz ersetzt nie Verified 18+');
+        await unpinned.post({ act: 'lic_fetch' }, {});
+        assert.strictEqual((await unpinned.post({ act: 'nsfw_state' }, {})).access.key, false, 'nicht angehefteter Server-Schlüssel wird nicht übernommen');
+        // Besitzer-App: Abgleich spiegelt die Web-Verwaltung
+        await own.post({ act: 'nsfw_admin_keypair' }, {});
+        const iss = await own.post({ act: 'nsfw_admin_issue', uid: FRIEND, name: 'Foxy', days: '30', features: 'creator,streamer' }, {});
+        const sy = await own.post({ act: 'lic_sync' }, {});
+        const wk = sy.items.find(k => k.id === 'web000000002');
+        assert.ok(wk && wk.web && wk.f.includes('og') && wk.name === 'Foxy' && !('tok' in wk), 'Web-Schlüssel erscheint in der Besitzer-App (ohne Schlüssel selbst)');
+        assert.ok(sy.items.find(k => k.id === iss.entry.id && !k.web), 'eigene App-Schlüssel bleiben');
+        assert.strictEqual(sy.server_key.pub, T_PUB); assert.strictEqual(sy.server_key.known, true);
+        assert.ok(!site.synced[0].entries.some(e => e.id === 'web000000002'), 'Web-Schlüssel werden nicht zurückgeschickt');
+        await assert.rejects(own.post({ act: 'nsfw_admin_extend', id: 'web000000002', days: 30 }, {}), /auf der Webseite verwaltet/);
+        await assert.rejects(own.post({ act: 'nsfw_admin_issue', uid: FRIEND, features: 'vip', replace: 'web000000002' }, {}), /auf der Webseite verwaltet/);
+        // Sperren aus der App gilt auch für Web-Schlüssel (nur die Sperre geht an die Webseite), Entsperren nur dort
+        await own.post({ act: 'nsfw_admin_revoke', id: 'web000000002', on: '1' }, {});
+        await own.post({ act: 'lic_sync' }, {});
+        const last = site.synced[site.synced.length - 1].entries.find(e => e.id === 'web000000002');
+        assert.deepStrictEqual(last, { id: 'web000000002', uid: FRIEND, f: ['supporter', 'dev', 'og'], revoked: true }, 'nur Sperre, kein Inhalt/Schlüssel');
+        assert.ok((await own.post({ act: 'nsfw_state' }, {})).issued.find(k => k.id === 'web000000002').revoked);
+        await assert.rejects(own.post({ act: 'nsfw_admin_revoke', id: 'web000000002', on: '0' }, {}), /dort entsperren/);
+        // Webseite übernimmt einen App-Schlüssel (z. B. dort verlängert) → Besitzer-App zeigt den Web-Stand und schickt ihn nicht mehr voll
+        site.web.push({ id: iss.entry.id, uid: FRIEND, name: 'Foxy', f: ['creator', 'streamer'], iat: iss.entry.iat, exp: now + 400 * 86400, note: '', revoked: false, replaced_by: '', ext: 1, by: 'web:Ghost' });
+        const sy3 = await own.post({ act: 'lic_sync' }, {});
+        const taken = sy3.items.filter(k => k.id === iss.entry.id);
+        assert.strictEqual(taken.length, 1); assert.ok(taken[0].web && taken[0].exp === now + 400 * 86400, 'Web-Stand gewinnt');
+        await own.post({ act: 'lic_sync' }, {});
+        const e3 = site.synced[site.synced.length - 1].entries.find(e => e.id === iss.entry.id);
+        assert.ok(e3 && !('token' in e3) && !('exp' in e3), 'von der Webseite übernommener Schlüssel: nur Sperr-Status');
+        // Besitzer-Lock bleibt
+        const ol = (await own.post({ act: 'lic_get' }, {})).license;
+        assert.ok(ol.owner); assert.deepStrictEqual(ol.tags, ['owner']);
+    } finally { delete process.env.NEXUS_LIC_BASE; delete process.env.NEXUS_OWNER_HASH; srv.close(); }
+});
 test('1.8: Chatbox-Module (Status, Zeit, Wetter, Rechner, Netzwerk, Twitch, Puls, VR/Desktop)', async () => {
     const http = require('http');
     // Nachbildungen: Open-Meteo (Wetter + Orte), decapi.me (Twitch), Pulsoid

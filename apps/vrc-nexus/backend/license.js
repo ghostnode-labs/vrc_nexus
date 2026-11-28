@@ -157,7 +157,12 @@ class License {
         if (!key) throw new UserError('Erst ein Schlüsselpaar erzeugen.');
         // 8.4: Schlüssel zur Zustellung mitschicken – nur gültige, nicht gesperrte, ohne Moderator-Rolle (die gibt die Besitzerin weiterhin selbst weiter)
         const live = e => !e.revoked && (!e.exp || e.exp > this.now());
-        const entries = ns.issued().map(e => ({ id: e.id, uid: e.uid, name: e.name, f: e.f, iat: e.iat, exp: e.exp, note: e.note, revoked: !!e.revoked, token: live(e) && ns.deliverable(e) ? ns.issuedToken(e) : '' }));
+        const web = new Set(ns.webKeys().map(w => w.id)), loc = new Set(ns.revokedLocal());
+        const entries = ns.issued().map(e => web.has(e.id) ? { id: e.id, uid: e.uid, f: e.f, revoked: !!e.revoked || loc.has(e.id) }   // 9.0: von der Webseite verwaltet – nur eine Sperre zählt
+            : { id: e.id, uid: e.uid, name: e.name, f: e.f, iat: e.iat, exp: e.exp, note: e.note, revoked: !!e.revoked, token: live(e) && ns.deliverable(e) ? ns.issuedToken(e) : '' });
+        // 9.0: hier gesperrte Webseiten-Schlüssel mitschicken (die Webseite übernimmt nur die Sperre)
+        const have = new Set(entries.map(e => e.id));
+        for (const w of ns.webKeys()) if (!have.has(w.id) && loc.has(w.id)) entries.push({ id: w.id, uid: w.uid, f: w.f, revoked: true });
         const d = await this.call('sync', { key, entries });
         // Sperren aus der Webseite übernehmen (dort gesperrt → hier auch)
         if (Array.isArray(d.revoked)) {
@@ -166,6 +171,9 @@ class License {
             for (const e of l) if (set.has(e.id) && !e.revoked) { e.revoked = true; changed = true; }
             if (changed) { this.app.db.setSetting('nsfw_issued', JSON.stringify(l)); this.app.db.setSetting('nsfw_revoked', JSON.stringify([...new Set(ns.revokedLocal().concat([...set]))])); }
         }
+        // 9.0: Schlüssel, die auf der Webseite ausgestellt/verwaltet werden (nur Inhalt), + öffentlicher Server-Schlüssel zum Vergleichen
+        if (Array.isArray(d.web)) ns.setWebKeys(d.web);
+        if (typeof d.server_pub === 'string' && /^[A-Za-z0-9+/=]{0,200}$/.test(d.server_pub)) this.app.db.setSetting('lic_server_pub', d.server_pub);
         this.app.db.setSetting('lic_synced', String(Date.now()));
         await this.refresh().catch(() => {});
         return { synced: entries.length, at: Date.now() };
@@ -176,7 +184,7 @@ class License {
             case 'lic_check': { const r = await this.verifyOnline(); return { license: this.mine(), online: r, msg: r.valid ? '✔ Online geprüft: gültig.' : '⚠ ' + (r.reason || 'Nicht gültig.') }; }
             case 'lic_refresh': await this.refresh(); return { license: this.mine(), remote: this.remote(), msg: 'Sperrliste aktualisiert.' };
             case 'lic_fetch': { const r = await this.fetchMine(); return { license: this.mine(), msg: r.msg || (r.skipped ? '⚠ ' + r.skipped : '🏷 Keine neuen Tags.'), added: r.added }; }
-            case 'lic_sync': { const r = await this.sync(); return Object.assign({ msg: '☁ ' + r.synced + ' Schlüssel mit der Webseite abgeglichen.' }, r); }
+            case 'lic_sync': { const r = await this.sync(); return Object.assign({ msg: '☁ ' + r.synced + ' Schlüssel mit der Webseite abgeglichen.', items: this.nsfw.issuedPublic(), server_key: this.nsfw.serverKeyInfo() }, r); }
         }
         throw new UserError('Unbekannte Aktion.');
     }

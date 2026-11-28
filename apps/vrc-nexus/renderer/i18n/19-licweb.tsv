@@ -1,0 +1,11 @@
+Übersetzer:in	Translator	Traducteur·rice	翻訳者
+Entwickler:in	Developer	Développeur·se	開発者
+Streamer:in	Streamer	Streameur·se	ストリーマー
+Early Supporter	Early supporter	Soutien de la première heure	初期サポーター
+Webseite	Website	Site web	ウェブサイト
+Webseite öffnen	Open website	Ouvrir le site web	ウェブサイトを開く
+Schlüssel der Webseite	Website key	Clé du site web	ウェブサイトの鍵
+in der App hinterlegt	stored in the app	enregistrée dans l'app	アプリに登録済み
+noch nicht in der App hinterlegt – Apps nehmen Webseiten-Schlüssel erst danach an.	not yet stored in the app – apps only accept website keys after that.	pas encore enregistrée dans l'app – les apps n'acceptent les clés du site qu'ensuite.	まだアプリに登録されていません – 登録後にのみアプリはウェブサイトの鍵を受け付けます。
+Auf der Webseite ausgestellt oder verwaltet – Änderungen dort (Admin → Lizenzen & Tags).	Issued or managed on the website – change it there (Admin → Licences & tags).	Émise ou gérée sur le site web – à modifier là-bas (Admin → Licences & tags).	ウェブサイトで発行・管理されています – 変更はそちらで（管理 → ライセンスとタグ）。
+Lizenzen und Tags lassen sich auch im Admin-Bereich der Webseite verwalten (Lizenzen & Tags) – dort ausgestellte Schlüssel erscheinen hier nach dem Abgleich.	Licences and tags can also be managed in the website admin area (Licences & tags) – keys issued there appear here after syncing.	Les licences et tags peuvent aussi être gérés dans l'espace admin du site (Licences & tags) – les clés émises là-bas apparaissent ici après la synchronisation.	ライセンスとタグはウェブサイトの管理画面（ライセンスとタグ）でも管理できます – そこで発行された鍵は同期後にここに表示されます。
