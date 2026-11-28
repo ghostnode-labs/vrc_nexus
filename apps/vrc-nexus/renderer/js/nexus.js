@@ -213,13 +213,13 @@
         if (name === 'stream' && window.NexusStream) window.NexusStream.open();
         if (name === 'plugins' && window.NexusPlugins) window.NexusPlugins.open();   // 3.6
         if (name === 'nsfw' && window.NexusNsfw) window.NexusNsfw.open();
-        if (name === 'admin' && window.NexusAdmin) window.NexusAdmin.open();
+        if (name === 'admin' && window.NexusAdmin) window.NexusAdmin.open(sub);
         if (name === 'coll' && window.NexusColl) window.NexusColl.open();
         if (window.NexusHome) { if (name === 'home') window.NexusHome.open(); else window.NexusHome.close(); }
         syncSubNav(name);
     }
     // ---------- Unterpunkte oben (bei Menü links): Gruppen-Einträge oder die eigenen Reiter der Seite ----------
-    const SUBNAV = { client: '#ncSub', notifs: '#nfView', settings: '#setTabs' };   // Seiten mit eigenen Unterreitern
+    const SUBNAV = { client: '#ncSub', notifs: '#nfView', settings: '#setTabs', admin: '#adSub' };   // Seiten mit eigenen Unterreitern
     const subHomes = new Map();                                // verschobenes Element → ursprünglicher Platz
     function syncSubNav(name) {
         const bar = $('#subNav');

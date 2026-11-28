@@ -8,6 +8,10 @@
     const card = (t, html, cls) => '<div class="nc-card ' + (cls || '') + '"><h4>' + t + '</h4>' + html + '</div>';
     const T = s => (window.t ? window.t(s) : s);
     const TG = window.NexusTags;
+    // 9.0: Funktionen, die es im Admin-Bereich der Webseite schon gibt, verlinken statt doppelt bauen (öffnet 🌐 Webseite)
+    const WEB_LINKS = [['nx_accounts', '🪪', 'Nexus-Konten'], ['nx_warn', '⚠', 'Nexus-Warnliste'], ['nx_comm', '🫂', 'Community-Moderation'], ['nx_chat', '💬', 'Nexus-Chat'], ['nx_lic', '🔑', 'Lizenzen'], ['audit', '📜', 'Protokoll']];
+    const webLink = (tab, ic, label) => '<button type="button" class="btn btn-sm" data-ad="web" data-wt="' + tab + '">' + ic + ' ' + esc(T(label)) + '</button>';
+    let sub = 'app';
 
     // ---------- 🏷 Tags vergeben (8.4) – intern weiter signierte NXK1-Schlüssel (issue/revoke/extend) ----------
     const tg = { sel: null, chips: new Set(['supporter']), days: '0', note: '', q: '', edit: '' };
@@ -75,7 +79,7 @@
                 + (lastToken ? '<div class="ns-newtok"><b>Neuer Schlüssel</b> – nur für diese Person, an ihre User-ID gebunden (schon kopiert):<div class="nc-row"><code class="ns-url">' + esc(lastToken) + '</code><button type="button" class="vx-copy" data-copy="' + esc(lastToken) + '">⧉</button></div></div>' : '')
                 + '<table class="nx-list ns-keys"><thead><tr><th>Name</th><th>User-ID</th><th>Rechte</th><th>Bis</th><th></th></tr></thead><tbody>' + (items.length ? items.map(k => '<tr class="' + (k.revoked ? 'ns-rev' : '') + '"><td>' + esc(k.name || '–') + (k.note ? '<br><small class="muted">' + esc(k.note) + '</small>' : '') + '</td><td><code class="small">' + esc(k.uid) + '</code></td><td class="small">' + esc(k.f.join(', ')) + '</td>'
                     + '<td class="small">' + (k.exp ? esc(new Date(k.exp * 1000).toLocaleDateString(loc())) + (k.exp < Date.now() / 1000 ? ' ⌛' : k.exp - Date.now() / 1000 < 14 * 86400 ? ' ⏳' : '') : '∞') + '</td><td class="nc-row" style="margin:0;flex-wrap:nowrap">' + (k.revoked ? '' : '<button type="button" class="btn btn-sm" data-ad="extend" data-id="' + esc(k.id) + '" title="Um 90 Tage verlängern (neuer Schlüssel zum Weitergeben)">⏩ +90 T</button>') + '<button type="button" class="btn btn-sm ' + (k.revoked ? '' : 'btn-danger') + '" data-ad="revoke" data-id="' + esc(k.id) + '" data-on="' + (k.revoked ? '0' : '1') + '">' + (k.revoked ? 'entsperren' : 'sperren') + '</button></td></tr>').join('') : '<tr><td colspan="5" class="muted small">Noch keine Schlüssel.</td></tr>') + '</tbody></table>'
-                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ad="licsync">☁ Mit der Webseite abgleichen</button><span class="muted small">' + (st.lic_synced ? 'zuletzt ' + esc(new Date(st.lic_synced).toLocaleString(loc())) : 'noch nie abgeglichen') + '</span></div>'
+                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ad="licsync">☁ Mit der Webseite abgleichen</button>' + webLink('nx_lic', '🌐', 'Sperrliste auf der Webseite') + '<span class="muted small">' + (st.lic_synced ? 'zuletzt ' + esc(new Date(st.lic_synced).toLocaleString(loc())) : 'noch nie abgeglichen') + '</span></div>'
                 + '<p class="muted small">5.6: Neue und gesperrte Schlüssel gehen automatisch an die GhostNode-Webseite – Sperren gelten dann in <b>jeder</b> App (Abgleich alle 6 h) und lassen sich auch im Admin-Bereich der Webseite setzen.</p>'
                 + ((st.permlog || []).length ? '<details class="ad-permlog"><summary class="small">📜 Rechte-Protokoll (' + st.permlog.length + ')</summary>' + st.permlog.map(x => '<div class="small"><span class="muted">' + esc(new Date(x.at * 1000).toLocaleString(loc())) + '</span> · <b>' + esc(x.what) + '</b> · ' + esc(x.detail) + '</div>').join('') + '</details>' : '') : ''), 'ad-wide');
     }
@@ -84,7 +88,9 @@
         if (box.contains(document.activeElement) && document.activeElement.matches('input, textarea')) return;
         const s = sys;
         box.innerHTML = '<div class="nc-grid">' + tagsCard() + keysCard()
-            + (window.NexusWarn ? card('⚠ Warnliste (GhostNode)', '<div id="adWarn"></div>', 'ad-wide') : '')
+            + card('🌐 ' + esc(T('Webseiten-Admin')), '<p class="muted small">' + esc(T('Konten, Warnliste, Community-Moderation, Chat und Lizenzen verwaltest du direkt im Admin-Bereich der Webseite – hier eingebettet.')) + '</p>'
+                + '<div class="nc-row ad-links">' + WEB_LINKS.map(l => webLink(l[0], l[1], l[2])).join('') + '</div>'
+                + '<p class="muted small">' + esc(T('Meldungen und Einsprüche der Warnliste bearbeitest du auch in der App unter Warnliste.')) + '</p>', 'sz-m')
             + card('🧪 Ereignis simulieren', '<p class="muted small">Testet Benachrichtigungen, Automatik und Warnungen, ohne dass jemand wirklich kommt.</p><div class="nc-row"><input type="text" id="adSimName" placeholder="Name" value="Testspieler" style="flex:1"></div>'
                 + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ad="sim" data-k="player_join">👋 Spieler kommt</button><button type="button" class="btn btn-sm" data-ad="sim" data-k="player_leave">🚪 Spieler geht</button><button type="button" class="btn btn-sm" data-ad="sim" data-k="video">📺 Video startet</button></div>')
             + card('✨ Spielereien', '<p class="muted small">In die Chatbox:</p><div class="nc-row ad-fun"><button type="button" class="btn btn-sm" data-ad="fun" data-k="crown">👑 Admin da</button><button type="button" class="btn btn-sm" data-ad="fun" data-k="hearts">💖 Herz-Animation</button><button type="button" class="btn btn-sm" data-ad="fun" data-k="countdown">3️⃣2️⃣1️⃣ Countdown</button>'
@@ -97,7 +103,6 @@
             + card('🔍 API-Konsole (nur lesen)', '<form class="nc-row" id="adApi"><input type="text" name="path" placeholder="/auth/user  ·  /worlds/wrld_…  ·  /users/usr_…" style="flex:1" value="/auth/user"><button class="btn btn-sm btn-gold">GET</button></form>'
                 + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ad="apicopy"' + (apiOut ? '' : ' disabled') + '>⧉ Antwort kopieren</button></div><pre class="ad-log" id="adApiOut">' + esc(apiOut || 'Antwort erscheint hier.') + '</pre>', 'ad-wide')
             + '</div>';
-        if (window.NexusWarn) window.NexusWarn.admin(box.querySelector('#adWarn'));
     }
     function load() {
         return Promise.all([api('nsfw_state').then(d => { st = d; }), api('admin_sys').then(d => { sys = d; })]).then(render).catch(x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
@@ -162,6 +167,7 @@
         if (a === 'revoke') return api('nsfw_admin_revoke', { id: b.dataset.id, on: b.dataset.on }).then(d => { st.issued = d.items; render(); }).catch(x => toast(x.message, true));
         if (a === 'sim') { const n = box.querySelector('#adSimName'); return api('admin_sim', { kind: b.dataset.k, name: n ? n.value : '' }).then(d => toast(d.msg)).catch(x => toast(x.message, true)); }
         if (a === 'fun') return api('admin_fun', { kind: b.dataset.k }).then(d => toast(d.msg)).catch(x => toast(x.message, true));
+        if (a === 'web') return show('web', b.dataset.wt);
         if (a === 'confetti') return confetti();
         if (a === 'disco') return disco();
         if (a === 'matrix') return matrix();
@@ -208,11 +214,25 @@
         if (e.target.form && e.target.form.id === 'adTags' && e.target.name === 'days') tg.days = e.target.value;
         if (e.target.dataset && e.target.dataset.adext && e.target.value) { const id = e.target.dataset.adext, days = e.target.value; return api('nsfw_admin_extend', { id, days }).then(d => { st.issued = d.items; toast(d.msg); if (d.entry && !d.entry.deliver) { lastToken = d.token; UI.copy(d.token); } render(); }).catch(x => toast(x.message, true)); }
         if (e.target.id === 'adDebug') api('admin_debug', { on: e.target.checked ? '1' : '0' }).then(d => { sys = d; toast(d.debug ? 'Fehler-Log an' : 'Fehler-Log aus'); }); }
-    function open() {
+    /** 9.0: Unterbereiche 📱 App / 🌐 Webseite */
+    function show(which, tab) {
+        sub = which === 'web' && window.NexusAdminWeb ? 'web' : 'app';
+        const nav = document.getElementById('adSub'), web = document.getElementById('adminWeb');
+        if (nav) nav.querySelectorAll('[data-adsub]').forEach(x => { const on = x.dataset.adsub === sub; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+        if (box) box.hidden = sub !== 'app';
+        if (web) web.hidden = sub !== 'web';
+        if (sub === 'web') window.NexusAdminWeb.mount(web, tab);
+        else load();
+    }
+    function open(which) {
         box = document.getElementById('adminBox');
         if (!box) return;
-        if (!box.dataset.bound) { box.dataset.bound = '1'; box.addEventListener('click', onClick); box.addEventListener('submit', onSubmit); box.addEventListener('change', onChange); box.addEventListener('input', onInput); }
-        load();
+        if (!box.dataset.bound) {
+            box.dataset.bound = '1'; box.addEventListener('click', onClick); box.addEventListener('submit', onSubmit); box.addEventListener('change', onChange); box.addEventListener('input', onInput);
+            const nav = document.getElementById('adSub');
+            if (nav) nav.addEventListener('click', e => { const b = e.target.closest('[data-adsub]'); if (b) show(b.dataset.adsub); });
+        }
+        show(which === 'web' || which === 'app' ? which : sub);
     }
     window.NexusAdmin = { open };
 })();

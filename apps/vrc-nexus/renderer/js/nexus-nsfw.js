@@ -63,7 +63,7 @@
                 pv.addEventListener('click', () => api('nsfwx_private', { on: '0' }).then(() => refreshAccess()).catch(x => toast(x.message, true))); document.body.appendChild(pv); }
             if (!hide && pv) pv.remove();
             const ad = document.querySelector('#tabs [data-tab="admin"]'); if (ad) ad.hidden = !d.access.owner;
-            if (!d.access.owner) { document.querySelectorAll('#tabs [data-tab="admin"], [data-pane="admin"], [data-tab-go="admin"]').forEach(x => x.remove()); delete window.NexusAdmin; }
+            if (!d.access.owner) { document.querySelectorAll('#tabs [data-tab="admin"], [data-pane="admin"], [data-tab-go="admin"], #adSub, #adminWeb').forEach(x => x.remove()); delete window.NexusAdmin; delete window.NexusAdminWeb; }
             const roleKey = (d.access.owner ? 'o' : '') + (d.access.mod ? 'm' : '');
             document.body.classList.toggle('is-owner', !!d.access.owner);
             document.body.classList.toggle('is-mod', !!d.access.mod && !d.access.owner);

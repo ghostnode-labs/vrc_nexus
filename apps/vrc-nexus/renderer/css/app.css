@@ -1804,3 +1804,22 @@ body.sticky-menu .vx-menu:not(body.nav-side .vx-menu), body.own-frame.sticky-men
 body.sticky-menu .vx-subnav, body.own-frame.sticky-menu .vx-subnav { top: calc(var(--tb0) + var(--hd-h, 0px)); }
 html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
 @media (prefers-reduced-transparency: reduce) { .vx-head { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-color); } }
+/* 9.0: 👑 Admin → 🌐 Webseite (eingebetteter Admin-Bereich der GhostNode-Webseite) */
+#subNav > #adSub { display: contents; }
+.ad-sub .chip { min-height: 32px; }
+.ad-sub .chip:focus-visible, .adw-bar .btn:focus-visible, .adw-empty .btn:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.ad-links { flex-wrap: wrap; gap: 6px; }
+.adw { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.adw[hidden] { display: none !important; }
+.adw-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 8px; border: 1px solid var(--border-color); background: rgba(var(--panel-rgb), 0.92); }
+.adw-bar .btn { min-width: 32px; min-height: 32px; }
+.adw-bar .btn:disabled { opacity: .45; cursor: default; }
+.adw-title { flex: 1 1 160px; min-width: 0; font-weight: 600; font-size: 0.85rem; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adw-frame { width: 100%; min-height: 360px; border: 1px solid var(--border-color); background: var(--bg-color); }
+.adw-frame webview { display: flex; width: 100%; height: 100%; border: 0; }
+.adw-empty { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 48px 16px; border: 1px dashed var(--border-color); }
+.adw-empty-ic { font-size: 2.4rem; }
+.adw-empty h3 { margin: 0; font-size: 1.05rem; }
+.adw-empty p { max-width: 56ch; margin: 0; }
+.adw-empty-act { justify-content: center; flex-wrap: wrap; gap: 8px; }
+.adw-empty-act .btn { min-height: 36px; }

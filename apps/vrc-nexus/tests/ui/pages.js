@@ -19,6 +19,7 @@ const SUBNAVS = {
     stream: '.rc-bar > .chips:first-child button',
     recap: '.rc-bar > .chips:first-child button',
     nsfw: '#nsfwBox .ns-sub [data-nsub]',
+    admin: '#adSub [data-adsub]',
 };
 /** Werkzeuge, die nur zu einem anderen Reiter springen oder etwas herunterladen (keine eigene Ansicht in „Werkzeuge“) */
 const JUMPERS = /^(f:|x:|inventory$|calendar$|shop$|purchases$|news$|reports$)/;
@@ -50,12 +51,12 @@ async function listPages(p, only) {
         }
         let sel = SUBNAVS[name];
         if (!sel || sub) continue;
-        if (!/^#(setTabs|ncSub|nfView)/.test(sel)) sel = sel.split(',').map(x => '.vx-tab:not([hidden]) ' + x.trim()).join(', ');   // nur die Knöpfe der sichtbaren Seite (Unterreiter von Spiel, Benachrichtigungen, Einstellungen liegen im Menü oben)
+        if (!/^#(setTabs|ncSub|nfView|adSub)/.test(sel)) sel = sel.split(',').map(x => '.vx-tab:not([hidden]) ' + x.trim()).join(', ');   // nur die Knöpfe der sichtbaren Seite (Unterreiter von Spiel, Benachrichtigungen, Einstellungen liegen im Menü oben)
         await p.waitForSelector(sel.split(',')[0], { state: 'attached', timeout: 6000 }).catch(() => {});   // Unterreiter werden teils erst nach dem Laden aufgebaut
         await p.waitForTimeout(300);
         const n = await p.evaluate(s => document.querySelectorAll(s).length, sel);
         for (let i = 0; i < n; i++) {
-            const label = await p.evaluate(([s, k]) => { const b = document.querySelectorAll(s)[k]; return b ? (b.dataset.sub || b.dataset.view || b.dataset.gk || b.dataset.kind || b.dataset.st || b.dataset.nsub || b.dataset.htab || b.dataset.pltab || b.textContent.trim().slice(0, 18)) : ''; }, [sel, i]);
+            const label = await p.evaluate(([s, k]) => { const b = document.querySelectorAll(s)[k]; return b ? (b.dataset.sub || b.dataset.view || b.dataset.gk || b.dataset.kind || b.dataset.st || b.dataset.nsub || b.dataset.adsub || b.dataset.htab || b.dataset.pltab || b.textContent.trim().slice(0, 18)) : ''; }, [sel, i]);
             if (!label) continue;
             pages.push({ id: t + '>' + label, open: async (pg) => {
                 await open(pg);

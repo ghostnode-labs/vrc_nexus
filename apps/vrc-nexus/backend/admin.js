@@ -61,6 +61,30 @@ class Admin {
         (async () => { for (const f of t) { await osc.chatbox(f, false).catch(() => {}); await new Promise(r => setTimeout(r, int(input.ms) || 1600)); } })();
         return { msg: '✨ ' + kind + ' läuft in der Chatbox' };
     }
+    /** 9.0: 🌐 Webseite – Adresse des Admin-Bereichs der GhostNode-Webseite (eingebettet nur in der Desktop-App) */
+    siteInfo() {
+        const S = require('./servers'), AW = require('./adminweb');
+        const base = S.nexus(), allow = AW.origins(S.LISTS.nexus, base);
+        return { url: AW.adminUrl(base), origin: AW.originOf(base), origins: allow, partition: AW.PARTITION, embed: !!(this.app.tools && this.app.tools.host && this.app.tools.host.adminWeb) };
+    }
+    async site(check) {
+        const out = this.siteInfo();
+        out.reachable = null;
+        // nur in der Desktop-App prüfen (Test-Server/Android: keine eingebettete Ansicht, keine Netzanfrage)
+        if (check && out.embed && out.url && !process.env.NEXUS_NO_SERVER_CHECK) {
+            try { const r = await globalThis.fetch(out.url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(6000) }); out.reachable = !!r && r.status > 0 && r.status < 500; }
+            catch (e) { out.reachable = false; }
+        }
+        return out;
+    }
+    /** Adresse im externen Browser öffnen – nur Adressen der GhostNode-Webseite */
+    siteOpen(u) {
+        const AW = require('./adminweb'), info = this.siteInfo();
+        const url = str(u) || info.url;
+        if (!AW.allowed(url, info.origins)) throw new UserError('Adresse gehört nicht zur GhostNode-Webseite.');
+        const h = this.app.tools && this.app.tools.host; if (h && h.openExternal) h.openExternal(url);
+        return { ok: true };
+    }
     async action(act, input) {
         this.need();
         switch (act) {
@@ -68,6 +92,8 @@ class Admin {
             case 'admin_api': return await this.api(input.path);
             case 'admin_sim': return this.sim(str(input.kind), input);
             case 'admin_fun': return await this.fun(str(input.kind), input);
+            case 'admin_site': return await this.site(input.check === '1');
+            case 'admin_site_open': return this.siteOpen(input.url);
             case 'admin_debug': this.app.settings.save({ 'adv.debug': input.on === '1' }); return this.sys();
             case 'admin_log_clear': { try { fs.writeFileSync(path.join(this.app.tools.userData, 'nexus.log'), ''); } catch (e) { /* egal */ } return this.sys(); }
         }

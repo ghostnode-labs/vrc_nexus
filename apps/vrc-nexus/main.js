@@ -11,6 +11,8 @@ const path = require('path');
 const { spawn, execFile } = require('child_process');
 const { openDatabase } = require('./backend/db');
 const { NexusApp, handleWebRequest } = require('./backend/app');
+const AW = require('./backend/adminweb');   // 9.0: 👑 Admin → 🌐 Webseite (eingebettet, nur Besitzer)
+const SERVERS = require('./backend/servers');
 
 // 5.1.1: Fehler im Hauptprozess nicht als Absturz-Dialog zeigen, sondern protokollieren (userData/crash.log) und einmal kurz melden
 let crashNoticeAt = 0;
@@ -68,6 +70,7 @@ const host = {
     pluginFile: app.isPackaged ? path.join(process.resourcesPath, 'VRC-Nexus.streamDeckPlugin') : path.join(__dirname, 'streamdeck', 'VRC-Nexus.streamDeckPlugin'),
     openPath: p => shell.openPath(p),
     openExternal: url => shell.openExternal(url),
+    adminWeb: true,   // 9.0: eingebettete Webseiten-Admin-Ansicht möglich (<webview>, gehärtet in hardenAdminWeb)
     copy: text => clipboard.writeText(String(text || '')),
     vrFps: () => (vr && vr.fps && Date.now() - vr.fps.at < 5000 ? vr.fps : null),
     // 7.3.4: Leistungsmessung – alle Prozesse von VRC Nexus; VRChat zum Vergleich (tasklist, ohne Konsolenfenster)
@@ -223,8 +226,10 @@ function createWindow() {
         autoHideMenuBar: true, show: !(process.argv.includes('--minimized') && prefs['sys.start_minimized'] !== false),
         // 3.1.3: Titelleiste im App-Design – Windows zeichnet nur noch die Fensterknöpfe (in den Theme-Farben), den Rest macht die Oberfläche
         ...(process.platform === 'win32' ? { titleBarStyle: 'hidden', titleBarOverlay: { color: '#040609', symbolColor: '#cbd5e1', height: TITLEBAR_H } } : {}),
-        webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false },
+        // webviewTag: nur für 👑 Admin → 🌐 Webseite; jede <webview> wird in hardenAdminWeb geprüft und gehärtet (sonst abgelehnt)
+        webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false, webviewTag: true },
     });
+    hardenAdminWeb(win);
     win.loadURL('app://nexus/');
     if (wb && wb.max) win.maximize();
     let bt = null; const keepB = () => { clearTimeout(bt); bt = setTimeout(rememberBounds, 800); };
@@ -237,6 +242,55 @@ function createWindow() {
     win.webContents.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && input.key === 'F12' && prefs['adv.devtools']) win.webContents.toggleDevTools(); });
     win.webContents.session.on('will-download', (e, item) => {
         item.setSaveDialogOptions({ title: 'Speichern unter', defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
+    });
+}
+
+/**
+ * 9.0: 👑 Admin → 🌐 Webseite – Admin-Bereich der GhostNode-Webseite in einer <webview>.
+ * Nur der Besitzer, nur die eigene Partition, nur die GhostNode-Adressen (backend/servers.js); kein Node, kein Preload,
+ * keine Berechtigungen; fremde Adressen und neue Fenster → externer Browser; Downloads nur für Admin-Exporte (mit Speichern-Dialog).
+ * Passwörter speichert oder füllt die App nie aus – angemeldet wird auf der Webseite selbst (mit deren 2FA).
+ */
+const adminAllow = () => AW.origins(SERVERS.LISTS.nexus, SERVERS.nexus());
+const isOwner = () => { try { return !!(nexus && nexus.nsfw && nexus.nsfw.isOwner()); } catch (e) { return false; } };
+let adminSesReady = false;
+function adminSession() {
+    const ses = session.fromPartition(AW.PARTITION);
+    if (adminSesReady) return ses;
+    adminSesReady = true;
+    ses.setPermissionRequestHandler((wc, perm, cb) => cb(false));
+    ses.setPermissionCheckHandler(() => false);
+    try { ses.setDevicePermissionHandler(() => false); } catch (e) { /* ältere Electron-Version */ }
+    try { ses.setDisplayMediaRequestHandler((req, cb) => cb({})); } catch (e) { /* ältere Electron-Version */ }
+    try { ses.setSpellCheckerEnabled(false); } catch (e) { /* egal */ }
+    ses.on('will-download', (e, item) => {
+        if (!isOwner() || !AW.downloadAllowed(item.getURL(), adminAllow())) { e.preventDefault(); return; }
+        // kein savePath → Electron fragt immer, wohin gespeichert wird
+        item.setSaveDialogOptions({ title: 'Export speichern unter', defaultPath: path.join(app.getPath('downloads'), path.basename(item.getFilename() || 'export')) });
+    });
+    return ses;
+}
+function openOutside(url) { if (AW.decide(url, adminAllow()) !== 'block') shell.openExternal(url).catch(() => {}); }
+function hardenAdminWeb(w) {
+    w.webContents.on('will-attach-webview', (e, wp, params) => {
+        if (!AW.attachOk({ owner: isOwner(), partition: params.partition, src: params.src }, adminAllow())) { e.preventDefault(); return; }
+        adminSession();
+        AW.hardenPrefs(wp);
+        delete params.preload;   // allowpopups bleibt: neue Fenster landen im setWindowOpenHandler (immer „deny“)
+    });
+    w.webContents.on('did-attach-webview', (e, wc) => {
+        const guard = (ev, url) => { if (AW.decide(url, adminAllow()) !== 'allow') { ev.preventDefault(); openOutside(url); } };
+        wc.on('will-navigate', guard);
+        wc.on('will-redirect', guard);
+        // auch Navigationen, die nicht über will-navigate laufen (z. B. loadURL aus der Oberfläche): fremde Hauptseite sofort abbrechen
+        wc.on('did-start-navigation', ev => { if (ev.isMainFrame && !/^about:blank$/.test(ev.url) && AW.decide(ev.url, adminAllow()) !== 'allow') { try { wc.stop(); } catch (x) { /* egal */ } } });
+        wc.on('will-frame-navigate', ev => { if (!ev.isMainFrame && AW.decide(ev.url, adminAllow()) === 'block') ev.preventDefault(); });
+        wc.setWindowOpenHandler(({ url }) => {
+            if (AW.decide(url, adminAllow()) === 'allow') wc.loadURL(url).catch(() => {});   // gleiche Webseite: in der Ansicht bleiben
+            else openOutside(url);
+            return { action: 'deny' };
+        });
+        wc.on('will-attach-webview', ev => ev.preventDefault());   // keine verschachtelten <webview>
     });
 }
 

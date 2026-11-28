@@ -1723,6 +1723,88 @@ test('2.9.1: Admin (nur Besitzer) – Systeminfo, API-Konsole nur lesen, Ereigni
     app.tools.stop();
 });
 
+test('9.0: Admin → Webseite – Ursprungs-Liste, Adressprüfung, Downloads, gehärtete Gast-Einstellungen', () => {
+    const AW = require('../backend/adminweb');
+    const allow = AW.origins(['https://ghostnode-labs.dev/', 'https://privat.sylvanclub.eu', 'http://unsicher.example', 'https://u:p@x.example', 'kaputt'], 'https://GhostNode-Labs.dev');
+    assert.deepStrictEqual(allow, ['https://ghostnode-labs.dev', 'https://privat.sylvanclub.eu'], 'nur https, ohne Zugangsdaten, ohne Doppelte');
+    assert.deepStrictEqual(AW.origins([], ''), []);
+    assert.deepStrictEqual(AW.origins(null, null), []);
+    // erlaubt
+    for (const ok of ['https://ghostnode-labs.dev/admin.php', 'https://ghostnode-labs.dev/admin.php?tab=nx_warn#x', 'https://ghostnode-labs.dev/dashboard.php', 'https://privat.sylvanclub.eu/admin.php', 'https://GHOSTNODE-LABS.DEV/admin.php'])
+        assert.ok(AW.allowed(ok, allow), ok);
+    // nicht erlaubt: anderes Protokoll, Subdomain, ähnliche Domain, Port, Zugangsdaten, Steuerzeichen, kein String
+    for (const bad of ['http://ghostnode-labs.dev/admin.php', 'https://evil.ghostnode-labs.dev/admin.php', 'https://ghostnode-labs.dev.evil.com/admin.php', 'https://ghostnode-labs.devx/',
+        'https://ghostnode-labs.dev:8443/admin.php', 'https://user:pw@ghostnode-labs.dev/admin.php', 'https://ghostnode-labs.dev@evil.com/', 'javascript:alert(1)', 'file:///etc/passwd',
+        'data:text/html,hi', 'https://ghostnode-labs.dev/\nadmin.php', 'https://ghostnode-labs.dev\\@evil.com', ' https://ghostnode-labs.dev/', '', null, undefined, 42, {}])
+        assert.ok(!AW.allowed(bad, allow), String(bad));
+    assert.ok(!AW.allowed('https://ghostnode-labs.dev/admin.php', []), 'leere Liste: nichts erlaubt');
+    // Entscheidung bei Navigation
+    assert.strictEqual(AW.decide('https://ghostnode-labs.dev/admin.php?tab=users', allow), 'allow');
+    assert.strictEqual(AW.decide('https://discord.com/oauth2/authorize', allow), 'external');
+    assert.strictEqual(AW.decide('http://example.org/', allow), 'external');
+    for (const b of ['javascript:alert(1)', 'file:///C:/x', 'vrchat://launch', 'https://u:p@evil.com/', 'chrome://settings']) assert.strictEqual(AW.decide(b, allow), 'block', b);
+    // Downloads nur Admin-Exporte
+    assert.ok(AW.downloadAllowed('https://ghostnode-labs.dev/admin.php?tab=audit&export=1', allow));
+    assert.ok(AW.downloadAllowed('https://ghostnode-labs.dev/backup.php?auto=x.zip', allow));
+    for (const b of ['https://ghostnode-labs.dev/downloads.php', 'https://ghostnode-labs.dev/admin.php.exe', 'https://evil.com/admin.php', 'http://ghostnode-labs.dev/backup.php']) assert.ok(!AW.downloadAllowed(b, allow), b);
+    // Startadresse und Bereich
+    assert.strictEqual(AW.adminUrl('https://ghostnode-labs.dev/'), 'https://ghostnode-labs.dev/admin.php');
+    assert.strictEqual(AW.adminUrl('https://ghostnode-labs.dev', 'nx_warn'), 'https://ghostnode-labs.dev/admin.php?tab=nx_warn');
+    assert.strictEqual(AW.adminUrl('https://ghostnode-labs.dev', 'x&next=https://evil'), 'https://ghostnode-labs.dev/admin.php', 'ungültiger Bereich fällt weg');
+    assert.strictEqual(AW.adminUrl('http://ghostnode-labs.dev'), '');
+    // Anhängen nur Besitzer + Partition + erlaubte Adresse
+    const src = 'https://ghostnode-labs.dev/admin.php';
+    assert.ok(AW.attachOk({ owner: true, partition: AW.PARTITION, src }, allow));
+    assert.ok(!AW.attachOk({ owner: false, partition: AW.PARTITION, src }, allow), 'kein Besitzer');
+    assert.ok(!AW.attachOk({ owner: true, partition: 'persist:anders', src }, allow), 'fremde Partition');
+    assert.ok(!AW.attachOk({ owner: true, partition: '', src }, allow), 'Standard-Sitzung');
+    assert.ok(!AW.attachOk({ owner: true, partition: AW.PARTITION, src: 'https://evil.com/' }, allow), 'fremde Adresse');
+    // gehärtete Einstellungen: Preload weg, Node aus, Isolation/Sandbox an
+    const wp = AW.hardenPrefs({ preload: 'file:///x.js', preloadURL: 'file:///y.js', nodeIntegration: true, contextIsolation: false, sandbox: false, webSecurity: false, webviewTag: true, allowRunningInsecureContent: true });
+    assert.ok(!('preload' in wp) && !('preloadURL' in wp));
+    assert.strictEqual(wp.nodeIntegration, false); assert.strictEqual(wp.nodeIntegrationInSubFrames, false); assert.strictEqual(wp.contextIsolation, true); assert.strictEqual(wp.sandbox, true);
+    assert.strictEqual(wp.webSecurity, true); assert.strictEqual(wp.webviewTag, false); assert.strictEqual(wp.allowRunningInsecureContent, false);
+    assert.ok(Object.isFrozen(AW.GUEST_PREFS));
+    assert.strictEqual(AW.PARTITION, 'persist:gnadmin');
+});
+
+test('9.0: Admin → Webseite – nur Besitzer, eingebettet nur mit Desktop-Host, Öffnen nur GhostNode-Adressen', async () => {
+    const { NexusApp } = require('../backend/app');
+    const { hashId } = require('../backend/nsfw');
+    const S = require('../backend/servers');
+    const OWNER = 'usr_' + 'a'.repeat(8) + '-1111-2222-3333-444444444444';
+    process.env.NEXUS_OWNER_HASH = hashId(OWNER);
+    const opened = [];
+    const mk = async host => { const db = await openDatabase(null); const a = new NexusApp({ db, crypt: { encrypt: s => s, decrypt: s => s }, host: Object.assign({ userData: fs.mkdtempSync(path.join(os.tmpdir(), 'nx-aw-')), openExternal: u => opened.push(u) }, host) }); a.game.osc.stopListen(); return a; };
+    const app = await mk({});
+    let uid = 'usr_' + 'b'.repeat(8) + '-1111-2222-3333-444444444444';
+    app.vrc.account = () => ({ vrc_id: uid, me: {}, display_name: 'X' });
+    try {
+        await assert.rejects(app.post({ act: 'admin_site' }, {}), /Besitzer/);
+        await assert.rejects(app.post({ act: 'admin_site_open' }, {}), /Besitzer/);
+        uid = OWNER;
+        const d = await app.post({ act: 'admin_site', check: '1' }, {});
+        assert.strictEqual(d.embed, false, 'Test-Server/Android: nicht einbetten');
+        assert.strictEqual(d.reachable, null, 'ohne Einbetten keine Netzanfrage');
+        assert.strictEqual(d.url, S.nexus() + '/admin.php');
+        assert.strictEqual(d.partition, 'persist:gnadmin');
+        assert.ok(d.origins.includes(new URL(S.nexus()).origin));
+        await app.post({ act: 'admin_site_open' }, {});
+        await app.post({ act: 'admin_site_open', url: S.nexus() + '/admin.php?tab=nx_lic' }, {});
+        assert.deepStrictEqual(opened, [S.nexus() + '/admin.php', S.nexus() + '/admin.php?tab=nx_lic']);
+        for (const bad of ['https://evil.com/', 'javascript:alert(1)', 'file:///etc/passwd']) await assert.rejects(app.post({ act: 'admin_site_open', url: bad }, {}), /GhostNode/);
+        assert.strictEqual(opened.length, 2);
+        assert.ok(/nexus-admin-web\.js/.test(app.page()), 'Besitzer bekommt die Webseiten-Ansicht');
+        uid = 'usr_' + 'c'.repeat(8) + '-1111-2222-3333-444444444444';
+        const pg = app.page();
+        assert.ok(!/nexus-admin-web\.js/.test(pg) && !/id="adminWeb"/.test(pg) && !/id="adSub"/.test(pg), 'fremdes Konto: Webseiten-Ansicht gar nicht in der Seite');
+        const desk = await mk({ adminWeb: true });
+        desk.vrc.account = () => ({ vrc_id: OWNER, me: {} });
+        assert.strictEqual((await desk.post({ act: 'admin_site' }, {})).embed, true, 'Desktop-App: einbetten');
+        desk.tools.stop();
+    } finally { delete process.env.NEXUS_OWNER_HASH; app.tools.stop(); }
+});
+
 test('2.9.2: Spielzeug-Verknüpfungen (SPS-Plugs/Sockets/Touch, Ein-/Ausschließen, berührt von, Mutatoren) + Admin nur für Besitzer ausgeliefert', async () => {
     const { NexusApp } = require('../backend/app');
     const { hashId } = require('../backend/nsfw');
