@@ -67,6 +67,17 @@
             + '<p class="muted small">🌐 ' + esc(T('Lizenzen und Tags lassen sich auch im Admin-Bereich der Webseite verwalten (Lizenzen & Tags) – dort ausgestellte Schlüssel erscheinen hier nach dem Abgleich.')) + (st.server_key && st.server_key.admin_url ? ' <a href="' + esc(st.server_key.admin_url) + '" target="_blank" rel="noopener">' + esc(T('Webseite öffnen')) + ' ↗</a>' : '') + '</p>', 'ad-wide');
     }
 
+    /** 9.0: Schlüssel der Webseite – Besitzerin bestätigt ihn per Zertifikat (Fingerabdruck vergleichen) oder zieht die Bestätigung zurück */
+    function srvKeyBlock() {
+        const k = st.server_key || {};
+        const state = k.cert_ok ? '✔ ' + esc(T('von dir bestätigt bis')) + ' ' + esc(new Date(k.cert_exp * 1000).toLocaleDateString(loc()))
+            : k.known ? '✔ ' + esc(T('in der App hinterlegt')) : '⚠ ' + esc(T(k.cert_reason || 'Der Schlüssel der Webseite ist (noch) nicht von der Besitzerin bestätigt.'));
+        return '<div class="ad-srvkey"><p class="small">🌐 <b>' + esc(T('Schlüssel der Webseite')) + '</b> · ' + state + '</p>'
+            + (k.pub ? '<p class="small muted">' + esc(T('Fingerabdruck')) + ': <code>' + esc(k.fp || '') + '</code></p>' : '')
+            + '<div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-ad="srvconfirm">🌐 ' + esc(T('Server-Schlüssel bestätigen')) + '</button>'
+            + (k.cert_ok || (k.cert_pub_fp && !k.cert_revoked) ? '<button type="button" class="btn btn-sm btn-danger" data-ad="srvwithdraw">' + esc(T('Bestätigung zurückziehen')) + '</button>' : '') + '</div>'
+            + '<p class="muted small">' + esc(T('Mit der Bestätigung nehmen alle Apps Schlüssel an, die im Admin-Bereich der Webseite ausgestellt werden (nie Moderator, nie 18+). Wechsel: neuen Schlüssel auf dem Server erzeugen und hier erneut bestätigen.')) + '</p></div>';
+    }
     function keysCard() {
         if (!st) return card('🔑 Freischalt-Schlüssel', '<div class="vx-loading">…</div>', 'ad-wide');
         const items = st.issued || [];
@@ -77,7 +88,7 @@
                 + (lastToken ? '<div class="ns-newtok"><b>Neuer Schlüssel</b> – nur für diese Person, an ihre User-ID gebunden (schon kopiert):<div class="nc-row"><code class="ns-url">' + esc(lastToken) + '</code><button type="button" class="vx-copy" data-copy="' + esc(lastToken) + '">⧉</button></div></div>' : '')
                 + '<table class="nx-list ns-keys"><thead><tr><th>Name</th><th>User-ID</th><th>Rechte</th><th>Bis</th><th></th></tr></thead><tbody>' + (items.length ? items.map(k => '<tr class="' + (k.revoked ? 'ns-rev' : '') + '"><td>' + esc(k.name || '–') + (k.web ? ' <span title="' + esc(T('Webseite')) + '">🌐</span>' : '') + (k.note ? '<br><small class="muted">' + esc(k.note) + '</small>' : '') + '</td><td><code class="small">' + esc(k.uid) + '</code></td><td class="small">' + esc(k.f.join(', ')) + '</td>'
                     + '<td class="small">' + (k.exp ? esc(new Date(k.exp * 1000).toLocaleDateString(loc())) + (k.exp < Date.now() / 1000 ? ' ⌛' : k.exp - Date.now() / 1000 < 14 * 86400 ? ' ⏳' : '') : '∞') + '</td><td class="nc-row" style="margin:0;flex-wrap:nowrap">' + (k.revoked || k.web ? '' : '<button type="button" class="btn btn-sm" data-ad="extend" data-id="' + esc(k.id) + '" title="Um 90 Tage verlängern (neuer Schlüssel zum Weitergeben)">⏩ +90 T</button>') + (k.web && k.revoked ? '' : '<button type="button" class="btn btn-sm ' + (k.revoked ? '' : 'btn-danger') + '" data-ad="revoke" data-id="' + esc(k.id) + '" data-on="' + (k.revoked ? '0' : '1') + '">' + (k.revoked ? 'entsperren' : 'sperren') + '</button>') + '</td></tr>').join('') : '<tr><td colspan="5" class="muted small">Noch keine Schlüssel.</td></tr>') + '</tbody></table>'
-                + (st.server_key && st.server_key.pub ? '<p class="small">🌐 ' + esc(T('Schlüssel der Webseite')) + ' ' + (st.server_key.known ? '✔ ' + esc(T('in der App hinterlegt')) : '⚠ ' + esc(T('noch nicht in der App hinterlegt – Apps nehmen Webseiten-Schlüssel erst danach an.'))) + '</p><div class="nc-row"><code class="ns-url">' + esc(st.server_key.pub) + '</code><button type="button" class="vx-copy" data-copy="' + esc(st.server_key.pub) + '">⧉</button></div>' : '')
+                + srvKeyBlock()
                 + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ad="licsync">☁ Mit der Webseite abgleichen</button><span class="muted small">' + (st.lic_synced ? 'zuletzt ' + esc(new Date(st.lic_synced).toLocaleString(loc())) : 'noch nie abgeglichen') + '</span></div>'
                 + '<p class="muted small">5.6: Neue und gesperrte Schlüssel gehen automatisch an die GhostNode-Webseite – Sperren gelten dann in <b>jeder</b> App (Abgleich alle 6 h) und lassen sich auch im Admin-Bereich der Webseite setzen.</p>'
                 + ((st.permlog || []).length ? '<details class="ad-permlog"><summary class="small">📜 Rechte-Protokoll (' + st.permlog.length + ')</summary>' + st.permlog.map(x => '<div class="small"><span class="muted">' + esc(new Date(x.at * 1000).toLocaleString(loc())) + '</span> · <b>' + esc(x.what) + '</b> · ' + esc(x.detail) + '</div>').join('') + '</details>' : '') : ''), 'ad-wide');
@@ -161,6 +172,11 @@
         if (a === 'tagrevoke') { if (!confirm(T('Tags entziehen? Der Schlüssel wird gesperrt – das gilt nach dem Abgleich in jeder App.'))) return; return api('nsfw_admin_revoke', { id: b.dataset.id, on: '1' }).then(d => { st.issued = d.items; toast(T('Tags entzogen.')); render(); }).catch(x => toast(x.message, true)); }
         if (a === 'keypair') { if (!confirm('Schlüsselpaar erzeugen? Den öffentlichen Schlüssel danach an Claude geben.')) return; return api('nsfw_admin_keypair').then(d => { st = d; toast(d.msg); render(); }).catch(x => toast(x.message, true)); }
         if (a === 'extend') return api('nsfw_admin_extend', { id: b.dataset.id, days: 90 }).then(d => { lastToken = d.token; st.issued = d.items; toast(d.msg); render(); UI.copy(d.token); }).catch(x => toast(x.message, true));
+        if (a === 'srvconfirm') return api('lic_srv_fetch').then(d => {
+            if (!confirm(T('Schlüssel der Webseite bestätigen?') + '\n\n' + T('Fingerabdruck') + ': ' + d.fp + '\n\n' + T('Nur bestätigen, wenn er mit dem Fingerabdruck im Admin-Bereich der Webseite (Lizenzen & Tags) bzw. der Ausgabe von „ghostnode update“ übereinstimmt.'))) return;
+            return api('lic_srv_confirm', { pub: d.pub, fp: d.fp }).then(r => { toast(r.msg); st.server_key = r.server_key; render(); });
+        }).catch(x => toast(x.message, true));
+        if (a === 'srvwithdraw') { if (!confirm(T('Bestätigung zurückziehen? Apps nehmen Schlüssel der Webseite danach nicht mehr an.'))) return; return api('lic_srv_withdraw').then(r => { toast(r.msg); st.server_key = r.server_key; render(); }).catch(x => toast(x.message, true)); }
         if (a === 'licsync') return api('lic_sync').then(d => { toast(d.msg); st.lic_synced = d.at; if (d.items) st.issued = d.items; if (d.server_key) st.server_key = d.server_key; render(); }).catch(x => toast(x.message, true));
         if (a === 'revoke') return api('nsfw_admin_revoke', { id: b.dataset.id, on: b.dataset.on }).then(d => { st.issued = d.items; render(); }).catch(x => toast(x.message, true));
         if (a === 'sim') { const n = box.querySelector('#adSimName'); return api('admin_sim', { kind: b.dataset.k, name: n ? n.value : '' }).then(d => toast(d.msg)).catch(x => toast(x.message, true)); }

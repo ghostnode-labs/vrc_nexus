@@ -41,6 +41,7 @@ class License {
         this.busy = (async () => {
             try {
                 const d = await this.call('revoked', {});
+                if (this.nsfw) this.nsfw.storeCert(d);   // 9.0: Zertifikat der Besitzerin für den Schlüssel der Webseite
                 this.app.db.setSetting('lic_remote', JSON.stringify({ ids: (Array.isArray(d.ids) ? d.ids : []).map(str).filter(x => /^[\w-]{1,40}$/.test(x)).slice(0, 5000), at: Date.now() }));
             } catch (e) {
                 const r = this.remote(); this.app.db.setSetting('lic_remote', JSON.stringify(Object.assign(r, { err: e.message })));
@@ -163,7 +164,16 @@ class License {
         // 9.0: hier gesperrte Webseiten-Schlüssel mitschicken (die Webseite übernimmt nur die Sperre)
         const have = new Set(entries.map(e => e.id));
         for (const w of ns.webKeys()) if (!have.has(w.id) && loc.has(w.id)) entries.push({ id: w.id, uid: w.uid, f: w.f, revoked: true });
-        const d = await this.call('sync', { key, entries });
+        // 9.0: offene Bestätigung/Rücknahme des Server-Schlüssels mitschicken (bis die Webseite sie bestätigt)
+        const own = this.certOwn(), body = { key, entries };
+        if (own.revoked) body.server_cert_revoked = true; else if (own.cert) body.server_cert = own.cert;
+        const d = await this.call('sync', body);
+        let certMsg = '';
+        if (own.cert || own.revoked) {
+            if (d.cert === 'stored' || d.cert === 'withdrawn') this.app.db.setSetting('lic_server_cert_own', '{}');
+            else if (/^rejected/.test(str(d.cert))) { certMsg = str(d.cert).replace(/^rejected:\s*/, ''); this.app.db.setSetting('lic_server_cert_own', '{}'); }
+        }
+        ns.storeCert(d);
         // Sperren aus der Webseite übernehmen (dort gesperrt → hier auch)
         if (Array.isArray(d.revoked)) {
             const set = new Set(d.revoked.map(str)), l = ns.issued();
@@ -176,7 +186,40 @@ class License {
         if (typeof d.server_pub === 'string' && /^[A-Za-z0-9+/=]{0,200}$/.test(d.server_pub)) this.app.db.setSetting('lic_server_pub', d.server_pub);
         this.app.db.setSetting('lic_synced', String(Date.now()));
         await this.refresh().catch(() => {});
-        return { synced: entries.length, at: Date.now() };
+        return { synced: entries.length, at: Date.now(), cert: str(d.cert), cert_error: certMsg };
+    }
+    certOwn() { try { return JSON.parse(this.app.db.setting('lic_server_cert_own', '{}')) || {}; } catch (e) { return {}; } }
+    /** 9.0 Besitzerin: öffentlichen Schlüssel der Webseite holen (zum Vergleichen des Fingerabdrucks) */
+    async serverKey() {
+        const ns = this.nsfw;
+        if (!ns || !ns.isOwner()) throw new UserError('Nur für den Besitzer.');
+        const d = await this.call('serverkey', {});
+        const pub = str(d.pub);
+        if (!pub) throw new UserError('Auf der Webseite ist noch kein Server-Schlüssel eingerichtet („ghostnode update“).');
+        const { fingerprint } = require('./nsfw');
+        return { pub, fp: fingerprint(pub) };
+    }
+    /** 9.0 Besitzerin: Schlüssel der Webseite bestätigen – nur, wenn die Webseite noch genau diesen Schlüssel meldet und der Fingerabdruck stimmt */
+    async confirmServerKey(pub, fp) {
+        const cur = await this.serverKey();
+        if (cur.pub !== str(pub) || cur.fp !== str(fp)) throw new UserError('Der Schlüssel der Webseite hat sich geändert – bitte erneut prüfen.');
+        const cert = this.nsfw.signCert(cur.pub);
+        this.app.db.setSetting('lic_server_cert_own', JSON.stringify({ cert, at: Date.now() }));
+        this.nsfw.storeCert({ server_cert: cert });   // gilt in der eigenen App sofort
+        this.nsfw.logPerm('Server-Schlüssel bestätigt', cur.fp);
+        const r = await this.sync();
+        if (r.cert_error) throw new UserError('Webseite hat das Zertifikat abgelehnt: ' + r.cert_error);
+        return { msg: '✔ Schlüssel der Webseite bestätigt (' + cur.fp + ') – Apps übernehmen das beim nächsten Abgleich (≤ 6 h).' };
+    }
+    /** 9.0 Besitzerin: Bestätigung zurückziehen – Apps vertrauen Webseiten-Schlüsseln dann nicht mehr */
+    async withdrawServerKey() {
+        const ns = this.nsfw;
+        if (!ns || !ns.isOwner()) throw new UserError('Nur für den Besitzer.');
+        this.app.db.setSetting('lic_server_cert_own', JSON.stringify({ revoked: true, at: Date.now() }));
+        ns.storeCert({ server_cert_revoked: true });
+        ns.logPerm('Server-Schlüssel zurückgezogen', '');
+        await this.sync();
+        return { msg: 'Bestätigung zurückgezogen – Apps nehmen Schlüssel der Webseite nach dem nächsten Abgleich (≤ 6 h) nicht mehr an.' };
     }
     async action(act, input) {
         switch (act) {
@@ -184,6 +227,9 @@ class License {
             case 'lic_check': { const r = await this.verifyOnline(); return { license: this.mine(), online: r, msg: r.valid ? '✔ Online geprüft: gültig.' : '⚠ ' + (r.reason || 'Nicht gültig.') }; }
             case 'lic_refresh': await this.refresh(); return { license: this.mine(), remote: this.remote(), msg: 'Sperrliste aktualisiert.' };
             case 'lic_fetch': { const r = await this.fetchMine(); return { license: this.mine(), msg: r.msg || (r.skipped ? '⚠ ' + r.skipped : '🏷 Keine neuen Tags.'), added: r.added }; }
+            case 'lic_srv_fetch': return await this.serverKey();
+            case 'lic_srv_confirm': return Object.assign(await this.confirmServerKey(input.pub, input.fp), { server_key: this.nsfw.serverKeyInfo() });
+            case 'lic_srv_withdraw': return Object.assign(await this.withdrawServerKey(), { server_key: this.nsfw.serverKeyInfo() });
             case 'lic_sync': { const r = await this.sync(); return Object.assign({ msg: '☁ ' + r.synced + ' Schlüssel mit der Webseite abgeglichen.', items: this.nsfw.issuedPublic(), server_key: this.nsfw.serverKeyInfo() }, r); }
         }
         throw new UserError('Unbekannte Aktion.');

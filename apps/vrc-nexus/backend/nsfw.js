@@ -22,9 +22,17 @@ const TRUSTED = [
 /** 9.0: öffentliche Schlüssel der GhostNode-Webseite (Ed25519, SPKI/DER base64) – Schlüssel, die im Admin-Bereich der Webseite ausgestellt werden.
  *  Gleiche Liste wie NW_SERVER_TRUSTED auf der Webseite (inc/modules/nexuswarn.php). Server-Schlüssel gelten nie für das Besitzer-Konto
  *  und nie mit „mod“ (Moderator-Rechte stellt nur die Besitzerin hier in der App aus) – das prüft check().
- *  Eintragen/Wechseln: „ghostnode update“ zeigt den öffentlichen Teil (auch Admin → 🔑 Lizenzen & Tags); hier und auf der Webseite ergänzen,
- *  neue Version veröffentlichen; einen alten Schlüssel erst entfernen, wenn seine Schlüssel abgelaufen oder neu ausgestellt sind. */
+ *  Normalfall ist das Zertifikat der Besitzerin (NXS1, siehe certState): die Besitzer-App bestätigt den Schlüssel der Webseite (Fingerabdruck),
+ *  unterschreibt ein Zertifikat (2 Jahre) mit dem Besitzer-Schlüssel, die Webseite verteilt es, jede App prüft es selbst mit TRUSTED.
+ *  Diese feste Liste ist nur eine zusätzliche Möglichkeit (gilt unabhängig vom Zertifikat).
+ *  Wechsel: neuen Server-Schlüssel erzeugen („ghostnode update“ nach Löschen/Ersetzen der Schlüsseldatei) → Besitzerin bestätigt ihn in der App
+ *  (ersetzt das alte Zertifikat) → alte Web-Schlüssel auf der Webseite neu ausstellen; Zurückziehen in der App wirkt nach dem nächsten Abgleich (≤ 6 h). */
 const SERVER_TRUSTED = [];
+/** 9.0: Zertifikat für den Server-Schlüssel */
+const CERT_PURPOSE = 'nexus-lic', CERT_DAYS = 730, SPKI_ED25519 = '302a300506032b6570032100';
+/** Fingerabdruck eines öffentlichen Schlüssels (SHA-256 über SPKI/DER, erste 16 Bytes) – gleich wie auf der Webseite (nl_fingerprint) */
+const fingerprint = spki => { const d = Buffer.from(str(spki), 'base64'); return d.length ? crypto.createHash('sha256').update(d).digest('hex').slice(0, 32).toUpperCase().match(/.{4}/g).join(' ') : ''; };
+const spkiOk = spki => { const d = Buffer.from(str(spki), 'base64'); return d.length === 44 && d.subarray(0, 12).toString('hex') === SPKI_ED25519 && Buffer.from(d).toString('base64') === str(spki); };
 /** Bereiche, die mit der NSFW-Freigabe (Verified 18+ + Schalter) gemeinsam frei werden */
 const FEATURES = { nsfw: 'NSFW-Werkzeuge', toys: 'Spielzeug-Steuerung (Intiface)', remote: 'Handy-Fernbedienung' };
 /** Rollen, die ein NXK1-Schlüssel vergeben kann (keine Altersfreigabe!) */
@@ -63,12 +71,52 @@ class Nsfw {
     keys() { const k = this.ownerKey(), l = this.trusted.slice(); if (k && this.isOwner() && !l.includes(k.pub)) l.push(k.pub); return l; }
 
     // ---------- Freischalt-Schlüssel ----------
-    sign(payload) {
+    sign(payload, prefix = 'NXK1') {
         const k = this.ownerKey();
         if (!k) throw new UserError('Erst ein Schlüsselpaar erzeugen.');
         const body = b64u(JSON.stringify(payload));
         const priv = crypto.createPrivateKey({ key: Buffer.from(k.priv, 'base64'), format: 'der', type: 'pkcs8' });
-        return 'NXK1.' + body + '.' + b64u(crypto.sign(null, Buffer.from(body), priv));
+        return prefix + '.' + body + '.' + b64u(crypto.sign(null, Buffer.from(body), priv));
+    }
+    // ---------- 9.0: Zertifikat der Besitzerin für den Schlüssel der Webseite ----------
+    /** nur Besitzerin: Zertifikat für einen öffentlichen Server-Schlüssel unterschreiben */
+    signCert(pub) {
+        if (!this.isOwner()) throw new UserError('Nur für den Besitzer.');
+        if (!spkiOk(pub)) throw new UserError('Ungültiger öffentlicher Schlüssel der Webseite.');
+        if (this.keys().includes(str(pub))) throw new UserError('Das ist ein Besitzer-Schlüssel, kein Schlüssel der Webseite.');
+        const t = now();
+        return this.sign({ v: 1, pub: str(pub), iat: t, exp: t + CERT_DAYS * 86400, purpose: CERT_PURPOSE }, 'NXS1');
+    }
+    /** Zertifikat prüfen: Unterschrift mit einem Besitzer-Schlüssel (TRUSTED), Zweck, Ablauf, Ed25519-SPKI */
+    verifyCert(cert) {
+        const m = /^NXS1\.([\w-]+)\.([\w-]+)$/.exec(str(cert).trim());
+        if (!m || str(cert).length > 2000) return { ok: false, pub: '', reason: 'Zertifikat der Webseite beschädigt.' };
+        let p; try { p = JSON.parse(unb64u(m[1]).toString('utf8')) || {}; } catch (e) { return { ok: false, pub: '', reason: 'Zertifikat der Webseite beschädigt.' }; }
+        const pub = str(p.pub);
+        const signed = this.keys().some(k => { try { return crypto.verify(null, Buffer.from(m[1]), crypto.createPublicKey({ key: Buffer.from(k, 'base64'), format: 'der', type: 'spki' }), unb64u(m[2])); } catch (e) { return false; } });
+        if (!signed) return { ok: false, pub, reason: 'Das Zertifikat der Webseite ist nicht von der Besitzerin unterschrieben.' };
+        if (int(p.v) !== 1 || p.purpose !== CERT_PURPOSE || !spkiOk(pub)) return { ok: false, pub, reason: 'Das Zertifikat der Webseite ist ungültig.' };
+        if (!int(p.exp) || int(p.exp) <= now()) return { ok: false, pub, reason: 'Das Zertifikat für den Schlüssel der Webseite ist abgelaufen – die Besitzerin muss ihn neu bestätigen.' };
+        return { ok: true, pub, iat: int(p.iat), exp: int(p.exp), reason: '' };
+    }
+    /** zwischengespeichertes Zertifikat (kommt alle 6 h mit der Sperrliste) */
+    certState() {
+        let c; try { c = JSON.parse(this.app.db.setting('lic_server_cert', '{}')) || {}; } catch (e) { c = {}; }
+        const hint = spkiOk(c.hint) ? str(c.hint) : '';   // nur für verständliche Fehlermeldungen – gibt nie Vertrauen
+        if (c.revoked) return { ok: false, pub: str(c.pub), hint, reason: 'Die Besitzerin hat den Schlüssel der Webseite zurückgezogen.', revoked: true };
+        if (!str(c.cert)) return { ok: false, pub: '', hint, reason: 'Der Schlüssel der Webseite ist (noch) nicht von der Besitzerin bestätigt.' };
+        return Object.assign(this.verifyCert(c.cert), { hint });
+    }
+    /** Antwort der Webseite (a=revoked / a=sync) übernehmen: Zertifikat, zurückgezogen oder keins */
+    storeCert(d) {
+        if (!d || (!('server_cert' in d) && !('server_cert_revoked' in d))) return;   // ältere Webseite: Stand behalten
+        const prev = this.certState();
+        let v = {};
+        if (d.server_cert_revoked) v = { revoked: true, pub: prev.pub || prev.hint };
+        else if (typeof d.server_cert === 'string' && d.server_cert && d.server_cert.length <= 2000) v = { cert: d.server_cert };
+        if (spkiOk(d.server_pub)) v.hint = str(d.server_pub);
+        this.app.db.setSetting('lic_server_cert', JSON.stringify(v));
+        this.accessMemo = null;
     }
     /** Schlüssel prüfen → Inhalt oder Fehlertext */
     check(token, uid) {
@@ -76,7 +124,12 @@ class Nsfw {
         if (!m) return { error: 'Das ist kein VRC-Nexus-Freischalt-Schlüssel.' };
         const ver = pub => { try { return crypto.verify(null, Buffer.from(m[1]), crypto.createPublicKey({ key: Buffer.from(pub, 'base64'), format: 'der', type: 'spki' }), unb64u(m[2])); } catch (e) { return false; } };
         let by = this.keys().some(ver) ? 'owner' : '';
-        if (!by && this.serverTrusted.some(ver)) by = 'server';   // 9.0: auf der Webseite ausgestellt
+        if (!by && this.serverTrusted.some(ver)) by = 'server';   // 9.0: auf der Webseite ausgestellt (fest angeheftet)
+        if (!by) {   // 9.0: Schlüssel der Webseite, von der Besitzerin per Zertifikat bestätigt
+            const cs = this.certState();
+            if (cs.ok && ver(cs.pub)) by = 'server';
+            else if ([cs.pub, cs.hint].some(k => k && spkiOk(k) && ver(k))) return { error: 'Schlüssel der Webseite nicht gültig: ' + (cs.ok ? 'Der Schlüssel der Webseite ist (noch) nicht von der Besitzerin bestätigt.' : cs.reason) };
+        }
         const ok = !!by;
         if (!ok) return { error: 'Unterschrift ungültig – der Schlüssel stammt nicht vom Besitzer (oder diese App-Version kennt seinen Schlüssel noch nicht).' };
         let p;
@@ -184,7 +237,9 @@ class Nsfw {
     serverKeyInfo() {
         const pub = str(this.app.db.setting('lic_server_pub', ''));
         let base = ''; try { base = (process.env.NEXUS_LIC_BASE || process.env.NEXUS_ACCT_BASE || require('./servers').nexus()).replace(/\/+$/, ''); } catch (e) { base = ''; }
-        return { pub, known: !!pub && this.serverTrusted.includes(pub), pinned: this.serverTrusted.length, admin_url: /^https:\/\//.test(base) ? base + '/admin.php?tab=nx_lic' : '' };
+        const cs = this.certState(), certOk = cs.ok && !!pub && cs.pub === pub;
+        return { pub, fp: fingerprint(pub), known: !!pub && (this.serverTrusted.includes(pub) || certOk), pinned: this.serverTrusted.length, cert_ok: certOk, cert_exp: cs.ok ? cs.exp : 0, cert_pub_fp: fingerprint(cs.pub), cert_reason: cs.ok ? (certOk ? '' : 'Zertifikat gilt für einen anderen Schlüssel.') : cs.reason, cert_revoked: !!cs.revoked,
+            admin_url: /^https:\/\//.test(base) ? base + '/admin.php?tab=nx_lic' : '' };
     }
     async issue(input) {
         if (!this.isOwner()) throw new UserError('Nur für den Besitzer.');
@@ -410,4 +465,4 @@ class Nsfw {
     }
 }
 
-module.exports = { Nsfw, OWNER_HASH, TRUSTED, SERVER_TRUSTED, FEATURES, ROLES, TAGS, ALL_TAGS, tagsOf, hashId };
+module.exports = { Nsfw, OWNER_HASH, TRUSTED, SERVER_TRUSTED, CERT_PURPOSE, CERT_DAYS, fingerprint, FEATURES, ROLES, TAGS, ALL_TAGS, tagsOf, hashId };
