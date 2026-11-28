@@ -6649,3 +6649,138 @@ test('9.0: Kachel-Größen (ui.card_sizes) – nur s|m|l|xl, begrenzt, bleibt ge
     s2.save({ 'ui.card_sizes': {} });
     assert.deepStrictEqual(s2.get('ui.card_sizes'), {}, 'Zurücksetzen');
 });
+
+test('9.0: 📐 Spielbereich-Profile, 🖥 Render-Auflösung je Welt, 📍 Tracker, 🔋 HUD-Akkus (Helfer gemockt)', async () => {
+    const V = require('../backend/vrtools');
+    const I = [1, 0, 0, 0.5, 0, 1, 0, 0, 0, 0, 1, -1.25];
+    const quad = [0, 0, 0, 0, 2.43, 0, 1, 2.43, 0, 1, 0, 0];
+    const area = { std: I, sit: I, size: [3, 2.5], bounds: quad.concat(quad) };
+    // Prüfung: gültig / ungültig
+    assert.deepStrictEqual(V.validateArea(area).size, [3, 2.5]);
+    assert.ok(V.validPose(I));
+    assert.ok(!V.validPose([2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]), 'skaliert');
+    assert.ok(!V.validPose([-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]), 'gespiegelt');
+    assert.ok(!V.validPose([1, 0, 0, 999, 0, 1, 0, 0, 0, 0, 1, 0]), 'zu weit weg');
+    assert.ok(!V.validPose(I.slice(0, 11)) && !V.validPose(I.map((v, i) => (i === 3 ? NaN : v))));
+    assert.throws(() => V.validateArea(Object.assign({}, area, { bounds: [1, 2, 3] })), /Begrenzung/);
+    assert.throws(() => V.validateArea(Object.assign({}, area, { size: [-1, 2] })), /Größe/);
+    assert.throws(() => V.validateArea(Object.assign({}, area, { std: 'x' })), /stehend/);
+    assert.throws(() => V.validateArea(Object.assign({}, area, { sit: [0] })), /sitzend/);
+    assert.throws(() => V.areaCommand({}), /stehend/);
+    const c = V.areaCommand(area, 'q1');
+    assert.strictEqual(c.cmd, 'area_set'); assert.strictEqual(c.id, 'q1'); assert.strictEqual(c.bounds.length, 24); assert.deepStrictEqual(c.sit, I);
+    assert.ok(!('sit' in V.areaCommand(Object.assign({}, area, { sit: null }))));
+    assert.throws(() => V.parseArea({ ok: false, msg: 'Kein Spielbereich eingerichtet' }), /Kein Spielbereich/);
+    // Regeln je Welt
+    const W1 = 'wrld_11111111-2222-3333-4444-555555555555', W2 = 'wrld_aaaaaaaa-2222-3333-4444-555555555555';
+    const rc = V.cleanRules({ on: true, def: 'keep', rules: [{ world: 'wrld_11111111-2222-3333-4444-555555555555'.toUpperCase().replace('WRLD', 'wrld'), value: 9 }, { world: W1, value: 1 }, { world: 'quatsch', value: 1 }, { world: W2, value: 'x' }] });
+    assert.deepStrictEqual(rc.rules, [{ world: W1, name: '', value: 5 }], 'klein geschrieben, begrenzt, doppelt/ungültig raus');
+    assert.deepStrictEqual(V.ssForWorld(rc, W1), { value: 5, rule: true });
+    assert.strictEqual(V.ssForWorld(rc, W2), null, 'unverändert');
+    assert.deepStrictEqual(V.ssForWorld(Object.assign({}, rc, { def: 'auto' }), W2), { value: 0, rule: false });
+    assert.deepStrictEqual(V.ssForWorld(V.cleanRules({ def: '1.25' }), W2), { value: 1.25, rule: false });
+    assert.strictEqual(V.ssValue('auto'), 0); assert.strictEqual(V.ssValue('0.1'), 0.2); assert.throws(() => V.ssValue('abc'), /Ungültiger Wert/);
+
+    // App mit gemocktem Helfer
+    const { NexusApp } = require('../backend/app');
+    const db = await openDatabase(null);
+    const calls = [];
+    let live = JSON.parse(JSON.stringify(area)), failSet = false;
+    const devices = { list: [{ i: 0, cls: 'hmd', on: true, bat: -1 }, { i: 1, cls: 'controller', role: 'left', on: true, bat: 15, serial: 'CL' }, { i: 2, cls: 'controller', role: 'right', on: true, bat: 80, chg: true, serial: 'CR' },
+        { i: 3, cls: 'tracker', on: true, bat: 60, serial: 'LHR-1', trk: 'ok', trole: 'TrackerRole_Waist' }, { i: 4, cls: 'tracker', on: true, bat: 9, serial: 'LHR-2', trk: 'range', trole: 'TrackerRole_None' }] };
+    const host = { userData: os.tmpdir(), notify: () => {}, vrTools: (op, input) => {
+        calls.push([op, input]);
+        if (op === 'state') return { running: true, devices };
+        if (op === 'area_get') return Promise.resolve(Object.assign({ ev: 'area', ok: true }, JSON.parse(JSON.stringify(live))));
+        if (op === 'area_set') { V.areaCommand(input.data); if (failSet) return Promise.resolve({ ok: false, msg: 'abgelehnt' }); live = JSON.parse(JSON.stringify(input.data)); return Promise.resolve({ ok: true }); }
+        if (op === 'ss') return { msg: 'ok' };
+        if (op === 'find') return { msg: 'Markierung' };
+        throw new Error('?');
+    } };
+    const app = new NexusApp({ db, crypt: { encrypt: s => s, decrypt: s => s }, host, noTimers: true });
+    app.game.osc.stopListen();
+    try {
+        const P = (act, x) => app.post(Object.assign({ act }, x || {}), {});
+        await assert.rejects(P('svr_area_save', { name: '  ' }), /Namen/);
+        let s = await P('svr_area_save', { name: 'Wohnzimmer' });
+        assert.strictEqual(s.profiles.length, 1); assert.strictEqual(s.profiles[0].quads, 2);
+        const id1 = s.profiles[0].id;
+        live.std = [1, 0, 0, 2, 0, 1, 0, 0, 0, 0, 1, 2]; live.size = [2, 2];
+        s = await P('svr_area_save', { name: 'Büro' });
+        const id2 = s.profiles[1].id;
+        s = await P('svr_area_rename', { id: id2, name: 'Arbeitszimmer' }); assert.strictEqual(s.profiles[1].name, 'Arbeitszimmer');
+        // anwenden: erst Sicherung, dann schreiben
+        s = await P('svr_area_apply', { id: id1 });
+        assert.deepStrictEqual(live.size, [3, 2.5]); assert.ok(s.backup && s.backup.name === 'Wohnzimmer');
+        const ops = calls.map(x => x[0]).filter(o => o.startsWith('area'));
+        assert.deepStrictEqual(ops.slice(-2), ['area_get', 'area_set'], 'Sicherung vor dem Schreiben');
+        s = await P('svr_area_undo'); assert.deepStrictEqual(live.size, [2, 2], 'Rückgängig'); assert.strictEqual(s.backup, null);
+        await assert.rejects(P('svr_area_undo'), /Keine Sicherung/);
+        // kaputtes Profil wird nie geschrieben
+        const bad = app.vrtools.profiles(); bad[0].data.std = [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]; db.setSetting('svr_areas', JSON.stringify(bad));
+        const n = calls.length;
+        await assert.rejects(P('svr_area_apply', { id: id1 }), /stehend/);
+        assert.strictEqual(calls.length, n, 'nichts an den Helfer');
+        failSet = true; await assert.rejects(P('svr_area_apply', { id: id2 }), /abgelehnt/); failSet = false;
+        s = await P('svr_area_delete', { id: id1 }); assert.strictEqual(s.profiles.length, 1);
+        await assert.rejects(P('svr_area_delete', { id: 'nix' }), /nicht gefunden/);
+
+        // Render-Auflösung je Welt
+        app.game.state.worldId = '';
+        await assert.rejects(P('svr_ss_rule', { current: '1', value: '1.5' }), /keiner Welt/);
+        app.game.state.worldId = W1; app.game.state.worldName = 'Pug';
+        s = await P('svr_ss_rule', { current: '1', value: '1.5' }); assert.deepStrictEqual(s.ss.rules, [{ world: W1, name: 'Pug', value: 1.5 }]);
+        s = await P('svr_ss_rule', { world: 'https://vrchat.com/home/world/' + W2, value: 'auto' }); assert.strictEqual(s.ss.rules[1].value, 0);
+        await assert.rejects(P('svr_ss_rule', { world: 'wrld_kaputt' }), /Welt-ID/);
+        const ss = () => calls.filter(x => x[0] === 'ss').map(x => x[1].value);
+        app.vrtools.onGameEvent({ kind: 'world_join', world_id: W1, world_name: 'Pug' });
+        assert.deepStrictEqual(ss(), [], 'aus = nichts');
+        await P('svr_ss_cfg', { on: '1', def: 'keep' });
+        app.vrtools.onGameEvent({ kind: 'world_join', world_id: W1, world_name: 'Pug' });
+        app.vrtools.onGameEvent({ kind: 'world_join', world_id: W2, world_name: 'B' });
+        app.vrtools.onGameEvent({ kind: 'world_join', world_id: 'wrld_00000000-0000-0000-0000-000000000000', world_name: 'C' });
+        assert.deepStrictEqual(ss(), [1.5, 'auto'], 'Regel, Regel automatisch, ohne Regel unverändert');
+        await P('svr_ss_cfg', { def: '1' });
+        app.game.onEvent({ kind: 'world_join', world_id: 'wrld_00000000-0000-0000-0000-000000000000', world_name: 'C' });
+        assert.deepStrictEqual(ss().pop(), 1, 'Standardwert (über GameLog)');
+        s = await P('svr_ss_rule_del', { world: W2 }); assert.strictEqual(s.ss.rules.length, 1);
+
+        // Tracker
+        s = await P('svr_x_state');
+        assert.strictEqual(s.trackers.list.length, 2); assert.strictEqual(s.trackers.list[0].svr_label, 'Hüfte'); assert.ok(!s.trackers.all_ok); assert.strictEqual(s.trackers.lost, 1);
+        s = await P('svr_trk_label', { key: 'LHR-2', role: 'left_foot' }); assert.strictEqual(s.trackers.list[1].label, 'left_foot');
+        await assert.rejects(P('svr_trk_label', { key: 'LHR-2', role: 'quatsch' }), /Rolle/);
+        devices.list[4].trk = 'ok'; assert.ok((await P('svr_x_state')).trackers.all_ok);
+        assert.ok(/Markierung/.test((await P('svr_find', { index: '4' })).msg));
+        // HUD-Akkus nur mit vr.hud_bat; schwache zuerst
+        assert.deepStrictEqual(app.hudState().bat, []);
+        app.settings.save({ 'vr.hud_bat': true });
+        const b = app.hudState().bat;
+        assert.deepStrictEqual(b.map(x => x.label), ['Linker Fuß', 'L', 'Hüfte', 'R']);
+        assert.ok(b[0].low && b[1].low && !b[3].low && b[3].chg);
+        // bisherige Befehle laufen weiter
+        assert.strictEqual((await P('svr_state')).running, true);
+    } finally { app.tools.stop(); }
+});
+
+test('9.0: SteamVR-Helfer – Anfrage/Antwort mit id (Spielbereich), Prüfung vor dem Senden, Finden', async () => {
+    const { VrOverlay } = require('../vroverlay');
+    const sent = [];
+    const vo = new VrOverlay({ exe: '/gibt/es/nicht.exe' });
+    assert.throws(() => vo.vrTools('area_get', {}), /läuft nicht/);
+    vo.proc = { stdin: { write: b => sent.push(JSON.parse(Buffer.from(b).subarray(5).toString('utf8'))) } };
+    const p = vo.vrTools('area_get', {});
+    const q = sent.pop(); assert.strictEqual(q.cmd, 'area_get'); assert.ok(q.id);
+    vo.onEvent(JSON.stringify({ ev: 'area', id: 'fremd', ok: true }));
+    vo.onEvent(JSON.stringify({ ev: 'area', id: q.id, ok: true, size: [1, 1] }));
+    assert.deepStrictEqual((await p).size, [1, 1]);
+    assert.throws(() => vo.vrTools('area_set', { data: { std: [1] } }), /stehend/);
+    assert.strictEqual(sent.length, 0, 'ungültig → nichts gesendet');
+    const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+    const p2 = vo.vrTools('area_set', { data: { std: I, size: [2, 2], bounds: [] } });
+    const s2 = sent.pop(); assert.strictEqual(s2.cmd, 'area_set'); assert.deepStrictEqual(s2.std, I); assert.ok(!('sit' in s2));
+    vo.onEvent(JSON.stringify({ ev: 'area_set', id: s2.id, ok: true }));
+    assert.ok((await p2).ok);
+    vo.vrTools('find', { index: '99', ms: '1' }); assert.deepStrictEqual(sent.pop(), { cmd: 'find', index: 63, ms: 1000 });
+    vo.proc = null;
+});

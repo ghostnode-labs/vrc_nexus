@@ -94,6 +94,7 @@ namespace NexusOverlay
                 if (hudVisible && gaze && Environment.TickCount - lastGaze > 100) { lastGaze = Environment.TickCount; GazeCheck(); }
                 if (Environment.TickCount - lastFps > 1000) { lastFps = Environment.TickCount; ReportFps(); }
                 if (Environment.TickCount - lastDev > 5000) { lastDev = Environment.TickCount; ReportDevices(); }   // 9.0: Geräte & Akkus
+                if (findOn) { try { FindTick(); } catch (Exception) { findOn = false; } }
                 Thread.Sleep(11);
             }
             if (spMoved) { try { SpaceReset(); } catch (Exception) { } }   // beim Beenden den ursprünglichen Spielbereich wiederherstellen
@@ -121,6 +122,7 @@ namespace NexusOverlay
                 var ci = System.Globalization.CultureInfo.InvariantCulture;
                 var sb = new StringBuilder("{\"ev\":\"devices\",\"list\":[");
                 bool first = true;
+                sys.GetDeviceToAbsoluteTrackingPose(ETrackingUniverseOrigin.TrackingUniverseStanding, 0, devPoses);
                 for (uint i = 0; i < OpenVR.k_unMaxTrackedDeviceCount; i++)
                 {
                     var cls = sys.GetTrackedDeviceClass(i);
@@ -137,8 +139,9 @@ namespace NexusOverlay
                     sb.Append("{\"i\":").Append(i).Append(",\"cls\":").Append(Q(c)).Append(",\"role\":").Append(Q(r))
                       .Append(",\"model\":").Append(Q(Prop(i, ETrackedDeviceProperty.Prop_ModelNumber_String))).Append(",\"maker\":").Append(Q(Prop(i, ETrackedDeviceProperty.Prop_ManufacturerName_String)))
                       .Append(",\"serial\":").Append(Q(Prop(i, ETrackedDeviceProperty.Prop_SerialNumber_String))).Append(",\"type\":").Append(Q(tr))
-                      .Append(",\"on\":").Append(sys.IsTrackedDeviceConnected(i) ? "true" : "false")
-                      .Append(",\"bat\":").Append(hasBat ? Math.Round(bat * 100).ToString(ci) : "-1").Append(",\"chg\":").Append(chg ? "true" : "false").Append('}');
+                      .Append(",\"on\":").Append(sys.IsTrackedDeviceConnected(i) ? "true" : "false").Append(",\"trk\":").Append(Q(TrackState(devPoses[i])));
+                    if (cls == ETrackedDeviceClass.GenericTracker) sb.Append(",\"trole\":").Append(Q(TrackerRole(Prop(i, ETrackedDeviceProperty.Prop_RegisteredDeviceType_String))));
+                    sb.Append(",\"bat\":").Append(hasBat ? Math.Round(bat * 100).ToString(ci) : "-1").Append(",\"chg\":").Append(chg ? "true" : "false").Append('}');
                 }
                 sb.Append(']');
                 float w = 0, d = 0;
@@ -156,6 +159,171 @@ namespace NexusOverlay
             }
             catch (Exception e) { Out("{\"ev\":\"devices_error\",\"msg\":" + Q(e.Message) + "}"); }
         }
+        static readonly TrackedDevicePose_t[] devPoses = new TrackedDevicePose_t[OpenVR.k_unMaxTrackedDeviceCount];
+        static string TrackState(TrackedDevicePose_t p)
+        {
+            if (!p.bDeviceIsConnected) return "none";
+            switch (p.eTrackingResult)
+            {
+                case ETrackingResult.Running_OK: return p.bPoseIsValid ? "ok" : "lost";
+                case ETrackingResult.Running_OutOfRange: return "range";
+                case ETrackingResult.Calibrating_InProgress: case ETrackingResult.Calibrating_OutOfRange: return "calib";
+                case ETrackingResult.Fallback_RotationOnly: return "rot";
+                default: return "init";
+            }
+        }
+        /** Tracker-Rolle aus den SteamVR-Einstellungen (Abschnitt „trackers“, Schlüssel /devices/<Treiber>/<Gerät>) – nur lesen, nie schreiben */
+        static string TrackerRole(string reg)
+        {
+            if (string.IsNullOrEmpty(reg) || OpenVR.Settings == null) return "";
+            var se = EVRSettingsError.None;
+            var sb = new StringBuilder(128);
+            OpenVR.Settings.GetString("trackers", "/devices/" + reg, sb, 128, ref se);
+            return se == EVRSettingsError.None ? sb.ToString() : "";
+        }
+
+        // ---------- 9.0 📐 Spielbereich-Profile: lesen / prüfen / schreiben ----------
+        static string F(float v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        static float[] MatArr(HmdMatrix34_t m) => new[] { m.m0, m.m1, m.m2, m.m3, m.m4, m.m5, m.m6, m.m7, m.m8, m.m9, m.m10, m.m11 };
+        static string Arr(float[] a) => "[" + string.Join(",", a.Select(F)) + "]";
+        /** Zahlen-Liste "key":[…] aus dem Befehl; null, wenn sie fehlt oder etwas keine endliche Zahl ist */
+        static float[] NumArr(string json, string key)
+        {
+            var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*\\[([^\\]]*)\\]");
+            if (!m.Success) return null;
+            string body = m.Groups[1].Value.Trim();
+            if (body == "") return new float[0];
+            var parts = body.Split(',');
+            var o = new float[parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+                if (!float.TryParse(parts[i].Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out o[i]) || float.IsNaN(o[i]) || float.IsInfinity(o[i])) return null;
+            return o;
+        }
+        /** Pose prüfen: Drehteil orthonormal, keine Spiegelung, Verschiebung ≤ 200 m (wie backend/vrtools.js) */
+        static bool PoseOk(float[] m)
+        {
+            if (m == null || m.Length != 12) return false;
+            float[] r = { m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10] };
+            for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
+            {
+                float d = r[i * 3] * r[j * 3] + r[i * 3 + 1] * r[j * 3 + 1] + r[i * 3 + 2] * r[j * 3 + 2];
+                if (Math.Abs(d - (i == j ? 1 : 0)) > 0.02f) return false;
+            }
+            float det = r[0] * (r[4] * r[8] - r[5] * r[7]) - r[1] * (r[3] * r[8] - r[5] * r[6]) + r[2] * (r[3] * r[7] - r[4] * r[6]);
+            return Math.Abs(det - 1) <= 0.05f && Math.Abs(m[3]) <= 200 && Math.Abs(m[7]) <= 200 && Math.Abs(m[11]) <= 200;
+        }
+        static HmdMatrix34_t ToMat(float[] f) => M(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10], f[11]);
+        static void AreaFail(string ev, string id, string msg) => Out("{\"ev\":\"" + ev + "\",\"id\":" + Q(id) + ",\"ok\":false,\"msg\":" + Q(msg) + "}");
+        static void AreaGet(string id)
+        {
+            var cs = OpenVR.ChaperoneSetup;
+            if (cs == null) { AreaFail("area", id, "Raumeinrichtung nicht verfügbar"); return; }
+            if (spMoved) { AreaFail("area", id, "VR-Bewegung ist verschoben – erst zurücksetzen"); return; }
+            cs.RevertWorkingCopy();   // Arbeitskopie = aktueller (Live-)Stand
+            var std = new HmdMatrix34_t(); var sit = new HmdMatrix34_t();
+            float w = 0, d = 0;
+            if (!cs.GetWorkingStandingZeroPoseToRawTrackingPose(ref std)) { AreaFail("area", id, "Kein Spielbereich eingerichtet"); return; }
+            bool hasSit = cs.GetWorkingSeatedZeroPoseToRawTrackingPose(ref sit);
+            cs.GetWorkingPlayAreaSize(ref w, ref d);
+            HmdQuad_t[] q; if (!cs.GetWorkingCollisionBoundsInfo(out q) || q == null) q = new HmdQuad_t[0];
+            var b = new float[q.Length * 12];
+            for (int i = 0; i < q.Length; i++)
+            {
+                var c = new[] { q[i].vCorners0, q[i].vCorners1, q[i].vCorners2, q[i].vCorners3 };
+                for (int k = 0; k < 4; k++) { b[i * 12 + k * 3] = c[k].v0; b[i * 12 + k * 3 + 1] = c[k].v1; b[i * 12 + k * 3 + 2] = c[k].v2; }
+            }
+            Out("{\"ev\":\"area\",\"id\":" + Q(id) + ",\"ok\":true,\"std\":" + Arr(MatArr(std)) + (hasSit ? ",\"sit\":" + Arr(MatArr(sit)) : "")
+                + ",\"size\":[" + F(w) + "," + F(d) + "],\"bounds\":" + Arr(b) + "}");
+        }
+        /** erst alles prüfen, dann in die Arbeitskopie schreiben, zurücklesen – erst danach übernehmen (CommitWorkingCopy) */
+        static void AreaSet(string json)
+        {
+            string id = Str(json, "id") ?? "";
+            var cs = OpenVR.ChaperoneSetup;
+            if (cs == null) { AreaFail("area_set", id, "Raumeinrichtung nicht verfügbar"); return; }
+            if (spMoved) { AreaFail("area_set", id, "VR-Bewegung ist verschoben – erst zurücksetzen"); return; }
+            float[] std = NumArr(json, "std"), sit = NumArr(json, "sit"), size = NumArr(json, "size"), b = NumArr(json, "bounds");
+            if (!PoseOk(std)) { AreaFail("area_set", id, "Nullpunkt (stehend) ungültig"); return; }
+            if (sit != null && !PoseOk(sit)) { AreaFail("area_set", id, "Nullpunkt (sitzend) ungültig"); return; }
+            if (size == null || size.Length != 2 || size[0] < 0 || size[1] < 0 || size[0] > 100 || size[1] > 100) { AreaFail("area_set", id, "Größe ungültig"); return; }
+            if (b == null || b.Length % 12 != 0 || b.Length > 2000 * 12 || b.Any(v => Math.Abs(v) > 200)) { AreaFail("area_set", id, "Begrenzung ungültig"); return; }
+            var q = new HmdQuad_t[b.Length / 12];
+            for (int i = 0; i < q.Length; i++)
+            {
+                int o = i * 12;
+                q[i] = new HmdQuad_t
+                {
+                    vCorners0 = new HmdVector3_t { v0 = b[o], v1 = b[o + 1], v2 = b[o + 2] },
+                    vCorners1 = new HmdVector3_t { v0 = b[o + 3], v1 = b[o + 4], v2 = b[o + 5] },
+                    vCorners2 = new HmdVector3_t { v0 = b[o + 6], v1 = b[o + 7], v2 = b[o + 8] },
+                    vCorners3 = new HmdVector3_t { v0 = b[o + 9], v1 = b[o + 10], v2 = b[o + 11] },
+                };
+            }
+            try
+            {
+                cs.RevertWorkingCopy();
+                var ms = ToMat(std);
+                cs.SetWorkingStandingZeroPoseToRawTrackingPose(ref ms);
+                if (sit != null) { var mt = ToMat(sit); cs.SetWorkingSeatedZeroPoseToRawTrackingPose(ref mt); }
+                cs.SetWorkingPlayAreaSize(size[0], size[1]);
+                cs.SetWorkingCollisionBoundsInfo(q);
+                // zurücklesen: ist die Arbeitskopie wirklich so angekommen?
+                var chk = new HmdMatrix34_t();
+                if (!cs.GetWorkingStandingZeroPoseToRawTrackingPose(ref chk) || Math.Abs(chk.m3 - std[3]) > 0.001f || Math.Abs(chk.m7 - std[7]) > 0.001f || Math.Abs(chk.m11 - std[11]) > 0.001f)
+                { cs.RevertWorkingCopy(); AreaFail("area_set", id, "Arbeitskopie nicht übernommen"); return; }
+                if (!cs.CommitWorkingCopy(EChaperoneConfigFile.Live)) { cs.RevertWorkingCopy(); AreaFail("area_set", id, "SteamVR hat den Spielbereich nicht übernommen"); return; }
+            }
+            catch (Exception e) { try { cs.RevertWorkingCopy(); } catch (Exception) { } AreaFail("area_set", id, e.Message); return; }
+            haveOrig = false;   // VR-Bewegung: neuen Ursprung beim nächsten Greifen lesen
+            Out("{\"ev\":\"area_set\",\"id\":" + Q(id) + ",\"ok\":true}");
+            ReportDevices();
+        }
+
+        // ---------- 9.0 📍 Tracker finden: blinkender Ring über dem Tracker (Tracker vibrieren meist nicht) ----------
+        static ulong findOv; static uint findDev; static long findUntil; static bool findOn;
+        static readonly TrackedDevicePose_t[] findPoses = new TrackedDevicePose_t[OpenVR.k_unMaxTrackedDeviceCount];
+        static void FindStart(uint index, int ms)
+        {
+            var ov = OpenVR.Overlay;
+            if (index >= OpenVR.k_unMaxTrackedDeviceCount) { Out("{\"ev\":\"find\",\"ok\":false}"); return; }
+            if (findOv == 0)
+            {
+                if (ov.CreateOverlay("de.ghostnode.vrcnexus.find", "VRC Nexus (Tracker finden)", ref findOv) != EVROverlayError.None) { findOv = 0; Out("{\"ev\":\"find\",\"ok\":false}"); return; }
+                const int N = 64; var px = new byte[N * N * 4];   // RGBA: goldener Ring mit hellem Punkt in der Mitte
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    double fx = x - N / 2 + 0.5, fy = y - N / 2 + 0.5, r = Math.Sqrt(fx * fx + fy * fy) / (N / 2);
+                    int o = (y * N + x) * 4;
+                    bool ring = r > 0.62 && r < 0.98, dot = r < 0.22;
+                    px[o] = ring ? (byte)245 : (byte)56; px[o + 1] = ring ? (byte)194 : (byte)213; px[o + 2] = ring ? (byte)66 : (byte)230; px[o + 3] = ring || dot ? (byte)255 : (byte)0;
+                }
+                var h = GCHandle.Alloc(px, GCHandleType.Pinned);
+                try { ov.SetOverlayRaw(findOv, h.AddrOfPinnedObject(), N, N, 4); } finally { h.Free(); }
+                ov.SetOverlayWidthInMeters(findOv, 0.16f);
+                ov.SetOverlaySortOrder(findOv, 20);
+            }
+            findDev = index; findUntil = Environment.TickCount + Math.Max(1000, Math.Min(15000, ms)); findOn = true;
+            Out("{\"ev\":\"find\",\"ok\":true,\"i\":" + index + "}");
+        }
+        /** Ring über den Tracker setzen, zum Kopf drehen und blinken lassen */
+        static void FindTick()
+        {
+            var ov = OpenVR.Overlay;
+            long now = Environment.TickCount;
+            if (now > findUntil) { findOn = false; ov.HideOverlay(findOv); return; }
+            OpenVR.System.GetDeviceToAbsoluteTrackingPose(ETrackingUniverseOrigin.TrackingUniverseStanding, 0, findPoses);
+            var t = findPoses[findDev]; var hm = findPoses[0].mDeviceToAbsoluteTracking;
+            if (!t.bPoseIsValid) { ov.HideOverlay(findOv); return; }
+            var p = t.mDeviceToAbsoluteTracking;
+            float dx = hm.m3 - p.m3, dz = hm.m11 - p.m11, len = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (len < 0.001f) { dx = 0; dz = 1; len = 1; }
+            float sn = dx / len, cs = dz / len;   // Vorderseite (+Z) zum Kopf
+            var m = M(cs, 0, sn, p.m3, 0, 1, 0, p.m7 + 0.12f, -sn, 0, cs, p.m11);
+            ov.SetOverlayTransformAbsolute(findOv, ETrackingUniverseOrigin.TrackingUniverseStanding, ref m);
+            ov.SetOverlayAlpha(findOv, (now / 250) % 2 == 0 ? 1f : 0.25f);
+            ov.ShowOverlay(findOv);
+        }
+
         /** Controller/Tracker kurz vibrieren lassen (zum Wiederfinden) – in eigenem Faden, damit die Schleife weiterläuft */
         static void Haptic(uint index, int ms)
         {
@@ -384,6 +552,9 @@ namespace NexusOverlay
             else if (cmd == "devices") { ReportDevices(); return; }   // 9.0 SteamVR-Werkzeuge
             else if (cmd == "haptic") { Haptic((uint)(Num(json, "index") ?? 0), (int)(Num(json, "ms") ?? 600)); return; }
             else if (cmd == "ss") { SetSupersample(Num(json, "value") ?? 0); return; }
+            else if (cmd == "area_get") { AreaGet(Str(json, "id") ?? ""); return; }   // 9.0 Spielbereich-Profile
+            else if (cmd == "area_set") { AreaSet(json); return; }
+            else if (cmd == "find") { FindStart((uint)Math.Max(0f, Num(json, "index") ?? 0f), (int)(Num(json, "ms") ?? 6000)); return; }
             else if (cmd == "info")
             {
                 var on = Num(json, "show"); if (on.HasValue) infoOn = on.Value > 0;

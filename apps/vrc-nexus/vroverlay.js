@@ -8,6 +8,7 @@
  * 3.3: derselbe Helfer macht die VR-Bewegung (Space Flight / Turn / Walk) – auch ohne Overlay („nodash“: kein Dashboard-Reiter, kein Fenster).
  */
 const { VrSpace } = require('./backend/vrspace');
+const { areaCommand } = require('./backend/vrtools');
 const { BrowserWindow } = require('electron');
 const { spawn, execFile } = require('child_process');
 const fs = require('fs');
@@ -107,6 +108,7 @@ class VrOverlay {
         p.stdin.on('error', () => {});
         p.on('exit', code => {
             if (this.proc === p) this.proc = null;
+            if (this.reqs) { for (const [, r] of this.reqs) { clearTimeout(r.t); r.ok({ ok: false, msg: 'Der SteamVR-Helfer wurde beendet.' }); } this.reqs.clear(); }
             this.visible = false;
             if (code && code !== 0) { this.failures++; this.status = this.status.startsWith('⚠') ? this.status : '⚠ beendet (Code ' + code + ')'; }
             else this.status = 'SteamVR beendet';
@@ -214,6 +216,7 @@ class VrOverlay {
             case 'gravity': this.saveSetting('vr.fly_gravity', m.v ? '1' : '0'); break;
             case 'space_error': this.spaceErr = String(m.msg || 'Fehler'); break;
             case 'devices': this.onDevices(m); break;   // 9.0 SteamVR-Werkzeuge
+            case 'area': case 'area_set': case 'find': this.answer(m); break;   // 9.0: Antworten auf Anfragen (mit id)
             case 'ss_set': this.ssMsg = m.ok ? '' : String(m.msg || ''); break;
             case 'fps': this.fps = { app: Number(m.app) || 0, min: Number(m.min) || 0, at: Date.now() }; break;
             case 'visible': this.visible = !!m.v; break;
@@ -254,6 +257,24 @@ class VrOverlay {
         const cls = { hmd: 'Headset', controller: 'Controller', tracker: 'Tracker', base: 'Basisstation' }[d.cls] || 'Gerät';
         return (d.role === 'left' ? 'Linker ' : d.role === 'right' ? 'Rechter ' : '') + cls + (d.model ? ' (' + d.model + ')' : '');
     }
+    /** 9.0: Anfrage mit Antwort (Spielbereich lesen/schreiben) – id zuordnen, nach 8 s aufgeben */
+    request(obj, ms) {
+        if (!this.proc) return Promise.reject(new Error('Der SteamVR-Helfer läuft nicht.'));
+        this.reqs = this.reqs || new Map();
+        this.reqN = (this.reqN || 0) + 1;
+        const id = 'q' + this.reqN + '_' + Date.now().toString(36);
+        return new Promise((ok, bad) => {
+            const t = setTimeout(() => { if (this.reqs.delete(id)) bad(new Error('Der SteamVR-Helfer antwortet nicht.')); }, ms || 8000);
+            if (t.unref) t.unref();
+            this.reqs.set(id, { ok, t });
+            this.cmd(Object.assign({}, obj, { id }));
+        });
+    }
+    answer(m) {
+        const r = this.reqs && this.reqs.get(String(m.id || ''));
+        if (!r) return;
+        this.reqs.delete(String(m.id)); clearTimeout(r.t); r.ok(m);
+    }
     /** 9.0: SteamVR-Werkzeuge – Status und Befehle (vibrieren, Render-Auflösung, neu einlesen) */
     vrTools(op, input) {
         if (op === 'state') return { running: !!this.proc, status: this.status, devices: this.devices || null, ss_msg: this.ssMsg || '', bat_warn: Number(this.cfg['vr.bat_warn']) || 20 };
@@ -267,6 +288,9 @@ class VrOverlay {
             this.cmd({ cmd: 'ss', value: v });
             return { msg: v ? 'Render-Auflösung: ' + Math.round(v * 100) + ' %' : 'Render-Auflösung: automatisch (SteamVR)' };
         }
+        if (op === 'area_get') return this.request({ cmd: 'area_get' });
+        if (op === 'area_set') { const c = areaCommand(input.data); delete c.id; return this.request(c, 10000); }   // prüft die Daten (wirft bei Fehlern)
+        if (op === 'find') { const i = Math.max(0, Math.min(63, parseInt(input.index, 10) || 0)); this.cmd({ cmd: 'find', index: i, ms: Math.max(1000, Math.min(15000, parseInt(input.ms, 10) || 6000)) }); return { msg: 'Markierung im Headset eingeblendet.' }; }
         throw new Error('Unbekannter Befehl.');
     }
     /** an/aus (on undefined = umschalten) – für Stream Deck, Startseite, Overlay selbst */

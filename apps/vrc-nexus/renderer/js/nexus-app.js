@@ -407,7 +407,9 @@
             ['kit:calendar', '📆', 'Geburtstags-Kalender', 'Geburtstage und Freundschaftstage als Kalender (ICS)'], ['kit:budget', '⏳', 'Spielzeit-Budget', 'Tages- und Wochenbudget mit freundlichem Hinweis'],
             ['kit:vrcstatus', '🚦', 'VRChat-Serverstatus', 'Störungen bei VRChat auf einen Blick'], ['kit:care', '💬', 'Kontakt-Pflege', 'Erinnert dich, dich bei wichtigen Menschen zu melden'],
             ['iq:queue', '⏳', 'Instanz-Warteschlange', 'Tritt per Selbst-Einladung bei, sobald in einer vollen Instanz ein Platz frei wird']]],
-        ['VR & Extras', [['t9:steamvr', '🥽', 'SteamVR', 'Geräte & Akkus, Controller wiederfinden, Render-Auflösung, Spielbereich'], ['t9:timer', '⏱', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
+        ['VR & Extras', [['t9:steamvr', '🥽', 'SteamVR', 'Geräte & Akkus, Controller wiederfinden, Render-Auflösung, Spielbereich'],
+            ['t9:vrprofiles', '📐', 'Spielbereich & Auflösung je Welt', 'Spielbereich-Profile speichern und anwenden, Render-Auflösung automatisch je Welt'],
+            ['t9:trackers', '📍', 'Tracker & Kalibrierung', 'Tracker-Übersicht mit Zuordnung, Finden und Kalibrier-Hilfe'], ['t9:timer', '⏱', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
             ['t9:fonts', '🔤', 'Schrift-Generator', 'Besondere Unicode-Schriften für Chatbox, Status und Bio']]],
         ['Verknüpfungen', [['f:photos', '🖼', 'VRChat-Fotos', 'Öffnet deinen VRChat-Fotoordner'], ['f:steam', '🎞', 'Steam-Screenshots', 'Öffnet deinen Steam-Screenshot-Ordner für VRChat'],
             ['f:nexus', '📁', 'VRC-Nexus-Daten', 'Öffnet den Datenordner dieser App'], ['f:vrchat', '📂', 'VRChat-Daten', 'Öffnet den VRChat-Datenordner (LocalLow)'],
@@ -424,7 +426,7 @@
             ['x:friends', '📋', 'Freundesliste exportieren', 'Freundesliste als CSV'], ['x:avatars', '🎭', 'Eigene Avatare exportieren', 'Deine Avatare als CSV']]],
     ];
     // Auf Android: nur, was ohne PC funktioniert
-    const PC_ONLY = new Set(['t9:steamvr', 'watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
+    const PC_ONLY = new Set(['t9:steamvr', 't9:vrprofiles', 't9:trackers', 'watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
     if (MOBILE) TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => !PC_ONLY.has(t[0])); });
     else TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => t[0] !== 'pc'); });   // „Mit PC verbinden“ nur in der Handy-App
     for (let i = TOOLS.length - 1; i >= 0; i--) if (!TOOLS[i][1].length) TOOLS.splice(i, 1);

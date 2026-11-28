@@ -18,6 +18,10 @@
         const info = document.getElementById('info'), subs = document.getElementById('subs');
         info.hidden = !d.items.length;
         info.innerHTML = d.items.map(i => '<span>' + esc(i.icon) + ' <b>' + esc(i.value) + '</b>' + (i.label ? ' ' + esc(t(i.label)) : '') + '</span>').join('');
+        // 9.0: Akku-Zeile (Controller & Tracker)
+        const bat = document.getElementById('bat'), bl = Array.isArray(d.bat) ? d.bat : [];
+        bat.hidden = !bl.length;
+        bat.innerHTML = bl.map(b => '<span class="' + (b.low ? 'low' : b.chg ? 'chg' : '') + '">' + esc(b.icon) + ' ' + esc(t(b.label)) + ' ' + (b.chg ? '⚡' : b.low ? '🪫' : '') + esc(b.bat) + '%</span>').join('');
         const now = Date.now();
         subs.innerHTML = d.lines.map(l => '<div class="sub' + (l.who === 'me' ? ' me' : '') + (l.unsure ? ' unsure' : '') + (now - l.t > 12000 ? ' old' : '') + '">'
             + '<small>' + esc(l.flag || '') + ' ' + esc((l.lang || '?').toUpperCase()) + (l.tr ? ' → ' + esc(d.target.slice(0, 2)) : '') + (l.unsure ? ' ?' : '') + (l.who === 'me' ? ' · ' + esc(t('ich')) : '') + '</small> '

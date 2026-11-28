@@ -1,0 +1,79 @@
+Aktuelle Welt	Current world	Monde actuel	現在のワールド
+Aktuelle Welt hinzufügen	Add current world	Ajouter le monde actuel	現在のワールドを追加
+Aktuellen Spielbereich speichern	Save current play area	Enregistrer la zone de jeu actuelle	現在のプレイエリアを保存
+Alle Tracker werden erfasst	All trackers are tracking	Tous les trackers sont suivis	すべてのトラッカーがトラッキング中
+Anwenden	Apply	Appliquer	適用
+Beim Betreten einer Welt wird ihre Regel gesetzt, sonst der Wert für „Welten ohne Regel“.	When you enter a world, its rule is applied, otherwise the value for “worlds without a rule”.	En entrant dans un monde, sa règle est appliquée, sinon la valeur pour « mondes sans règle ».	ワールドに入るとそのルールが適用され、なければ「ルールのないワールド」の値になります。
+Beim Weltwechsel automatisch umstellen	Switch automatically on world change	Changer automatiquement au changement de monde	ワールド移動時に自動で切り替える
+Bitte einen Namen eingeben.	Please enter a name.	Veuillez saisir un nom.	名前を入力してください。
+Blinkenden Ring im Headset über dem Tracker zeigen	Show a blinking ring above the tracker in the headset	Afficher un anneau clignotant au-dessus du tracker dans le casque	ヘッドセット内でトラッカーの上に点滅するリングを表示
+Der aktuelle Spielbereich wird vorher gesichert („Rückgängig“).	The current play area is backed up first (“Undo”).	La zone de jeu actuelle est d’abord sauvegardée (« Annuler »).	現在のプレイエリアは先にバックアップされます（「元に戻す」）。
+Die Daten werden vor dem Schreiben geprüft; erst danach übernimmt SteamVR sie.	The data is checked before writing; only then does SteamVR take it over.	Les données sont vérifiées avant l’écriture ; SteamVR ne les reprend qu’ensuite.	書き込み前にデータを確認し、その後で SteamVR に反映します。
+Die Zuordnung ist eine Bezeichnung in VRC Nexus – an den SteamVR-Rollen wird nichts geändert.	The assignment is a label in VRC Nexus – the SteamVR roles are not changed.	L’attribution est une étiquette dans VRC Nexus – les rôles SteamVR ne sont pas modifiés.	割り当ては VRC Nexus 内のラベルです – SteamVR の役割は変更されません。
+Eigene Zuordnung (nur in VRC Nexus)	Own assignment (only in VRC Nexus)	Attribution personnelle (uniquement dans VRC Nexus)	独自の割り当て（VRC Nexus 内のみ）
+Gerade in keiner Welt – Regel per Welt-ID anlegen:	Not in a world right now – create a rule by world ID:	Dans aucun monde pour l’instant – créer une règle par ID de monde :	現在ワールドにいません – ワールドIDでルールを作成：
+Höhere Werte = schärfer, aber mehr Last für die Grafikkarte.	Higher values = sharper, but more load on the graphics card.	Valeurs plus élevées = plus net, mais plus de charge pour la carte graphique.	値が高いほど鮮明ですが、GPU の負荷が増えます。
+Kalibrier-Hilfe	Calibration helper	Aide à la calibration	キャリブレーション補助
+Keine Tracker gemeldet	No trackers reported	Aucun tracker signalé	トラッカーが報告されていません
+Keine Tracker gemeldet (SteamVR läuft? Tracker eingeschaltet?).	No trackers reported (is SteamVR running? trackers switched on?).	Aucun tracker signalé (SteamVR lancé ? trackers allumés ?).	トラッカーが報告されていません（SteamVR は起動中？トラッカーの電源は？）。
+Liste zurücksetzen	Reset list	Réinitialiser la liste	リストをリセット
+Name, z. B. Wohnzimmer	Name, e.g. living room	Nom, p. ex. salon	名前（例：リビング）
+Noch keine Profile gespeichert.	No profiles saved yet.	Aucun profil enregistré pour l’instant.	まだプロファイルが保存されていません。
+Noch keine Regeln.	No rules yet.	Pas encore de règles.	まだルールがありません。
+Profil löschen?	Delete profile?	Supprimer le profil ?	プロファイルを削除しますか？
+Profile passen nur zu denselben Basisstationen bzw. demselben Headset-Tracking.	Profiles only fit the same base stations or the same headset tracking.	Les profils ne conviennent qu’aux mêmes stations de base ou au même suivi du casque.	プロファイルは同じベースステーション（または同じヘッドセットのトラッキング）でのみ有効です。
+Render-Auflösung je Welt	Render resolution per world	Résolution de rendu par monde	ワールドごとのレンダー解像度
+Sicher anwenden	Apply safely	Appliquer en toute sécurité	安全に適用
+So funktioniert es	How it works	Comment ça marche	仕組み
+Speichert die aktuelle Raumeinrichtung von SteamVR (Nullpunkt, Größe, Begrenzung) – z. B. für verschiedene Zimmer oder Sitz- und Steh-Platz.	Saves SteamVR’s current room setup (origin, size, boundary) – e.g. for different rooms or a seated and standing spot.	Enregistre la configuration de la pièce actuelle de SteamVR (origine, taille, limites) – p. ex. pour différentes pièces ou une place assise et debout.	SteamVR の現在のルーム設定（原点、サイズ、境界）を保存します – 例：部屋ごと、座り・立ちの場所ごと。
+Spielbereich anwenden?	Apply play area?	Appliquer la zone de jeu ?	プレイエリアを適用しますか？
+Spielbereich-Profile	Play area profiles	Profils de zone de jeu	プレイエリアのプロファイル
+Tracker erfasst	trackers tracking	trackers suivis	台のトラッカーを検出
+Tracker ohne Tracking	trackers without tracking	trackers sans suivi	台のトラッカーがトラッキングなし
+Tracker-Übersicht	Tracker overview	Aperçu des trackers	トラッカー一覧
+Vor dem Anwenden gesichert	Backed up before applying	Sauvegardé avant l’application	適用前にバックアップ済み
+Vor jedem Anwenden wird der aktuelle Spielbereich gesichert – „Rückgängig“ stellt ihn wieder her.	Before each apply the current play area is backed up – “Undo” restores it.	Avant chaque application, la zone de jeu actuelle est sauvegardée – « Annuler » la restaure.	適用のたびに現在のプレイエリアをバックアップします –「元に戻す」で復元できます。
+Welt-Link	world link	lien du monde	ワールドリンク
+Welten ohne Regel	Worlds without a rule	Mondes sans règle	ルールのないワールド
+Während die VR-Bewegung verschoben ist, geht weder Speichern noch Anwenden – erst zurücksetzen.	While VR movement is shifted, neither saving nor applying works – reset it first.	Tant que le déplacement VR est décalé, ni l’enregistrement ni l’application ne fonctionnent – réinitialisez d’abord.	VR 移動でずれている間は保存も適用もできません – 先にリセットしてください。
+aktualisiert alle paar Sekunden	updated every few seconds	mis à jour toutes les quelques secondes	数秒ごとに更新
+automatisch (SteamVR)	automatic (SteamVR)	automatique (SteamVR)	自動（SteamVR）
+danach	then	ensuite	その後
+keine Rolle	no role	aucun rôle	役割なし
+unverändert	unchanged	inchangé	変更なし
+unverändert lassen	leave unchanged	laisser inchangé	変更しない
+„Unverändert lassen“ behält die gerade eingestellte Auflösung.	“Leave unchanged” keeps the resolution currently set.	« Laisser inchangé » conserve la résolution actuellement réglée.	「変更しない」は現在の解像度をそのまま保ちます。
+erfasst	tracking	suivi	トラッキング中
+außer Reichweite	out of range	hors de portée	範囲外
+kalibriert …	calibrating …	calibration …	キャリブレーション中 …
+nur Drehung	rotation only	rotation seulement	回転のみ
+kein Tracking	no tracking	pas de suivi	トラッキングなし
+Alle Tracker einschalten und anlegen (Hüfte, Füße …)	Switch on and strap on all trackers (hip, feet …)	Allumer et attacher tous les trackers (hanche, pieds …)	すべてのトラッカーの電源を入れて装着（腰、足 …）
+In SteamVR prüfen: jeder Tracker hat die richtige Rolle (Einstellungen → Controller → Tracker verwalten)	Check in SteamVR: every tracker has the right role (Settings → Controllers → Manage trackers)	Vérifier dans SteamVR : chaque tracker a le bon rôle (Paramètres → Manettes → Gérer les trackers)	SteamVR で確認：各トラッカーの役割が正しいこと（設定 → コントローラー → トラッカーを管理）
+Hier warten, bis alle Tracker grün sind	Wait here until all trackers are green	Attendre ici que tous les trackers soient verts	すべてのトラッカーが緑になるまでここで待つ
+In VRChat: aufrecht hinstellen, geradeaus schauen, Arme seitlich (T-Pose)	In VRChat: stand upright, look straight ahead, arms out to the sides (T-pose)	Dans VRChat : se tenir droit, regarder devant soi, bras sur les côtés (T-pose)	VRChat で：まっすぐ立ち、正面を見て、腕を横に広げる（Tポーズ）
+Im VRChat-Menü „Kalibrieren“ drücken und die Avatar-Hüfte/Füße an die Tracker bringen	Press “Calibrate” in the VRChat menu and line up the avatar’s hip/feet with the trackers	Appuyer sur « Calibrer » dans le menu VRChat et aligner hanche/pieds de l’avatar sur les trackers	VRChat メニューで「キャリブレーション」を押し、アバターの腰・足をトラッカーに合わせる
+Beide Trigger drücken – fertig. Bei Versatz einfach neu kalibrieren.	Press both triggers – done. If something is off, simply calibrate again.	Appuyer sur les deux gâchettes – terminé. En cas de décalage, recalibrer simplement.	両方のトリガーを押して完了。ずれたら再キャリブレーションするだけ。
+Hüfte	Hip	Hanche	腰
+Brust	Chest	Poitrine	胸
+Linker Fuß	Left foot	Pied gauche	左足
+Rechter Fuß	Right foot	Pied droit	右足
+Linkes Knie	Left knee	Genou gauche	左膝
+Rechtes Knie	Right knee	Genou droit	右膝
+Linker Ellbogen	Left elbow	Coude gauche	左肘
+Rechter Ellbogen	Right elbow	Coude droit	右肘
+Linke Schulter	Left shoulder	Épaule gauche	左肩
+Rechte Schulter	Right shoulder	Épaule droite	右肩
+Kopf	Head	Tête	頭
+Tastatur	Keyboard	Clavier	キーボード
+Hand	Hand	Main	手
+Linkes Handgelenk	Left wrist	Poignet gauche	左手首
+Rechtes Handgelenk	Right wrist	Poignet droit	右手首
+Linker Knöchel	Left ankle	Cheville gauche	左足首
+Rechter Knöchel	Right ankle	Cheville droite	右足首
+Spielbereich & Auflösung je Welt	Play area & resolution per world	Zone de jeu et résolution par monde	プレイエリアとワールドごとの解像度
+Spielbereich-Profile speichern und anwenden, Render-Auflösung automatisch je Welt	Save and apply play area profiles, render resolution automatically per world	Enregistrer et appliquer des profils de zone de jeu, résolution de rendu automatique par monde	プレイエリアのプロファイルを保存・適用、ワールドごとにレンダー解像度を自動設定
+Tracker & Kalibrierung	Trackers & calibration	Trackers et calibration	トラッカーとキャリブレーション
+Tracker-Übersicht mit Zuordnung, Finden und Kalibrier-Hilfe	Tracker overview with assignment, finding and calibration helper	Aperçu des trackers avec attribution, recherche et aide à la calibration	割り当て・検索・キャリブレーション補助付きのトラッカー一覧
+Akkus von Controllern und Trackern im HUD zeigen	Show controller and tracker batteries in the HUD	Afficher les batteries des manettes et trackers dans le HUD	HUD にコントローラーとトラッカーのバッテリーを表示
+Kurze Zeile, schwache Akkus hervorgehoben (Schwelle wie die Akku-Warnung). Braucht die SteamVR-Werkzeuge.	Short line, weak batteries highlighted (same threshold as the battery warning). Needs the SteamVR tools.	Ligne courte, batteries faibles mises en évidence (même seuil que l’alerte batterie). Nécessite les outils SteamVR.	短い1行で、弱いバッテリーを強調（しきい値はバッテリー警告と同じ）。SteamVR ツールが必要です。
