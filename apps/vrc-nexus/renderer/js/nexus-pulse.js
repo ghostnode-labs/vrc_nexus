@@ -57,6 +57,14 @@
         return api('pulse_feed', { src: view.src, kind: view.kind, sort: view.sort, force: force ? '1' : '' }).then(r => { items = r.items || []; }).catch(x => { err = x.message; items = []; }).finally(() => { loading = false; render(); });
     }
     function find(id) { return items.find(x => x.id === id) || (favs || []).find(x => x.id === id); }
+    // 9.1: Panik/NSFW aus während Pulse offen ist → 18+-Bilder und -Einträge sofort weg, Ansicht zurück auf VRChat
+    document.addEventListener('nexus-nsfw-off', () => {
+        const strip = l => (l || []).filter(x => x.src !== 'erp');
+        items = strip(items); if (favs) favs = strip(favs);
+        if (st) { st.erp = false; st.erp_img = false; }
+        if (view.src === 'erp') view.src = 'vrchat';
+        if (box && box.isConnected) render();
+    });
     function bind() {
         // Bild nicht ladbar → Platzhalter bleibt sichtbar (error bubbelt nicht, daher Capture)
         box.addEventListener('error', e => { const im = e.target; if (im && im.tagName === 'IMG' && im.closest('.pl-img')) { const a = im.closest('.pl-img'); im.remove(); a.classList.add('pl-noimg'); a.classList.remove('pl-blur'); a.removeAttribute('data-pz'); a.removeAttribute('href'); a.removeAttribute('aria-label'); } }, true);

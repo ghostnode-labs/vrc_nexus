@@ -43,6 +43,7 @@
 
     /** 5.3: nach einer Panik (auch von Uhr/Handy) – Freischaltung neu lesen, NSFW-Seite verlassen */
     function offUi() {
+        try { document.dispatchEvent(new CustomEvent('nexus-nsfw-off')); } catch (e) { /* alt */ }   // 9.1: offene Ansichten (Pulse) entfernen 18+-Inhalte sofort
         refreshAccess(); if (window.NexusAccount) window.NexusAccount.refresh();
         const a = document.querySelector('#tabs .vx-tabbtn.active'); if (a && a.dataset.tab === 'nsfw') UI.tab('home');
     }
