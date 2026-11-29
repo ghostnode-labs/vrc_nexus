@@ -82,6 +82,29 @@ const CHECK = (GAP) => {
         if (cs.webkitLineClamp && cs.webkitLineClamp !== 'none') { window.__nxClamp = (window.__nxClamp || 0) + 1; continue; }   // gewollte Vorschau mit „…“ (z. B. News-Text) – wird nur gezählt
         out.push('Text abgeschnitten: ' + name(e) + ' (' + e.scrollHeight + '>' + e.clientHeight + ') „' + (e.innerText || '').trim().slice(0, 30).replace(/\s+/g, ' ') + '“');
     }
+    // Lesbarkeit: Schrift ≥ 12 px und Kontrast ≥ 4,5:1 (Text auf dem tatsächlich darunter liegenden, einfarbigen Hintergrund)
+    const rgb = c => { const m = (c || '').match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
+    const lum = c => { const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const bgOf = el => { const st = []; for (let a = el; a; a = a.parentElement) { const s = getComputedStyle(a); if (s.backgroundImage && s.backgroundImage !== 'none') return null; if (s.filter !== 'none' || parseFloat(s.opacity) < 1) return null; const c = rgb(s.backgroundColor); if (c && c[3] > 0) { st.push(c); if (c[3] >= 0.99) break; } }
+        let base = [0, 0, 0]; const root = rgb(getComputedStyle(document.body).backgroundColor); if (root && root[3] > 0.99) base = root.slice(0, 3);
+        for (let i = st.length - 1; i >= 0; i--) { const c = st[i]; if (c[3] >= 0.99) { base = c.slice(0, 3); continue; } base = base.map((b, k) => b * (1 - c[3]) + c[k] * c[3]); }
+        return base; };
+    const seenTx = new Set(); let nTx = 0;
+    const tw2 = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
+    for (let n = tw2.nextNode(); n && nTx < 4000; n = tw2.nextNode()) {
+        const t = n.textContent.trim(); if (t.length < 2 || !/[\p{L}\p{N}]/u.test(t)) continue;
+        const el = n.parentElement; if (!el || seenTx.has(el)) continue; seenTx.add(el); nTx++;
+        if (!vis(el) || el.closest('details:not([open]) > :not(summary), [aria-hidden="true"], option, .nxm-editbar, svg')) continue;
+        const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+        const cs = getComputedStyle(el); const fs = parseFloat(cs.fontSize);
+        if (fs < 11.95) out.push('Schrift<12px (' + fs.toFixed(1) + ') ' + name(el) + ' „' + t.slice(0, 24) + '“');
+        if (el.closest('button:disabled, input:disabled, [disabled], .disabled')) continue;
+        const fg = rgb(cs.color); if (!fg || fg[3] < 0.99 && parseFloat(cs.opacity) < 1) continue;
+        const bg = bgOf(el); if (!bg) continue;
+        const f = fg[3] < 1 ? bg.map((b, k) => b * (1 - fg[3]) + fg[k] * fg[3]) : fg;
+        const L1 = lum(f), L2 = lum(bg), cr = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+        if (cr < 4.45) out.push('Kontrast ' + cr.toFixed(2) + ' ' + name(el) + ' „' + t.slice(0, 24) + '“');
+    }
     return [...new Set(out)];
 };
 /** Layout-Modus: Leiste zwischen den Seitenleisten und am Seitenende nichts verdeckt */
@@ -156,7 +179,7 @@ async function mixed(p) {
                     if (edit) await p.evaluate(() => window.nxLayout && window.nxLayout.toggle(false));
                     if (r.length) {
                         bad++; console.log('✖', pg.id, th, w + 'px', edit ? 'Layout-Modus' : '', r.slice(0, 4).join(' | '));
-                        r.forEach(x => { const k = (x.match(/Überlappung|Abstand<8|Inhalt über Rand|Text abgeschnitten|Seite scrollt|Leiste/) || ['?'])[0]; kinds[k] = (kinds[k] || 0) + 1; });
+                        r.forEach(x => { const k = (x.match(/Überlappung|Abstand<8|Inhalt über Rand|Text abgeschnitten|Seite scrollt|Leiste|Schrift<12px|Kontrast/) || ['?'])[0]; kinds[k] = (kinds[k] || 0) + 1; });
                         if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, (pg.id + '-' + th + '-' + w + (edit ? '-edit' : '')).replace(/[^\w.-]+/g, '_') + '.png'), fullPage: false });
                     }
                 }
