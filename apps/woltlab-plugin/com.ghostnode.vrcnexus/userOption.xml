@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/userOption.xsd">
+	<import>
+		<options>
+			<!-- VRChat profile field: VRChat user ID or vrchat.com profile link, entered by the member (optional, empty by default) -->
+			<option name="vrcnexusVrchat">
+				<categoryname>profile.contact</categoryname>
+				<optiontype>text</optiontype>
+				<validationpattern><![CDATA[^$|^(https://vrchat\.com/home/user/)?usr_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/?$]]></validationpattern>
+				<outputclass>wcf\system\option\user\VrcNexusVrchatUserOptionOutput</outputclass>
+				<searchable>1</searchable>
+				<visible>15</visible>
+				<editable>3</editable>
+			</option>
+		</options>
+	</import>
+</data>

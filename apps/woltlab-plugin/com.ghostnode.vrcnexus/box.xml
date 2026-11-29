@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/box.xsd">
+	<import>
+		<box identifier="com.ghostnode.vrcnexus.OnlineBox">
+			<name language="de">VRChat – gerade online (VRC Nexus)</name>
+			<name language="en">VRChat – online now (VRC Nexus)</name>
+			<boxType>system</boxType>
+			<objectType>com.ghostnode.vrcnexus.onlineBox</objectType>
+			<position>sidebarRight</position>
+			<showHeader>1</showHeader>
+			<visibleEverywhere>0</visibleEverywhere>
+			<content language="de">
+				<title>Gerade in VRChat</title>
+			</content>
+			<content language="en">
+				<title>In VRChat right now</title>
+			</content>
+		</box>
+	</import>
+</data>
