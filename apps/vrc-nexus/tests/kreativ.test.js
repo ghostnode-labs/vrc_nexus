@@ -62,6 +62,35 @@ module.exports = test => {
         } finally { done(); }
     });
 
+    test('9.3: 🔞 Kreativ – Vorschau ohne Inhalte: gesperrt zeigt nur die Sperr-Karte, Creator-Studio, Toy-Grenzen und Halt verraten nichts', async () => {
+        const { app, K, t, osc, done } = await setup();
+        try {
+            // Oberfläche: im gesperrten Zweig wird keine 18+-Karte gebaut, nur ein neutraler Satz ohne Inhalte
+            const ns = fs.readFileSync(path.join(__dirname, '../renderer/js/nexus-nsfw.js'), 'utf8');
+            const i = ns.indexOf('if (!a.unlocked) { box.innerHTML'), lockBranch = ns.slice(i, ns.indexOf('return; }', i));
+            assert.ok(i > 0 && !/window\.Nexus\w+\.html\(|nsfwk_|api\(/.test(lockBranch), 'gesperrt: keine Untermodule, keine 18+-Abfragen');
+            assert.ok(/Vorschau ohne Inhalte/.test(lockBranch) && /sz-m/.test(lockBranch), 'neutrale Vorschau, Karte im Raster');
+            const kx = fs.readFileSync(path.join(__dirname, '../renderer/js/nexus-kreativ.js'), 'utf8');
+            assert.ok(/api\('nsfwk_state'/.test(kx) && !/localStorage\.setItem\([^)]*(pack|partner|compat)/i.test(kx), 'Kreativ-Seite holt alles vom Backend, legt keine 18+-Daten im Browser ab');
+            // gesperrt: Avatar mit 18+-Parametern – Creator-Studio zeigt sie nicht, Kreativ-Aktionen verraten nichts
+            const A = 'avtr_' + '1'.repeat(8) + '-2222-3333-4444-555555555555';
+            app.params.list = () => ({ current: A, avatar: { id: A, name: 'Fuchs' }, live: true, file: true, params: [{ name: 'OGB/Plug/a/TouchOthers', type: 'float', input: true }, { name: 'NX/Lust', type: 'float', input: true }, { name: 'Tail_Wag', type: 'float', input: true }] });
+            app.params.current = () => ({ id: A, name: 'Fuchs', src: 'osc' });
+            if (app.creator) {
+                const r = await app.post({ act: 'cs_from_avatar' }, {});
+                const names = JSON.stringify(r);
+                assert.ok(!/OGB\/|NX\/Lust/.test(names) && /Tail_Wag/.test(names), 'Creator-Studio ohne Freigabe: 18+-Parameter weggelassen');
+            }
+            await assert.rejects(app.post({ act: 'nsfwk_check' }, {}), e => /Nicht freigeschaltet/.test(e.message) && !/OGB|Plug|NX\//.test(e.message), 'Fehler ohne Parameter-Namen');
+            // ein früher aktives Partner-Profil wirkt gesperrt nicht (und verrät nichts) – aber Halt geht immer
+            K.load().partners[PARTNER] = { max: 20 }; K.cache.active = PARTNER;
+            assert.strictEqual(K.partnerFactor(), 1); assert.strictEqual(K.userCap(), t.cfg().max);
+            const h = await app.post({ act: 'nsfwk_halt' }, {});
+            assert.ok(h.ok && !h.virt && !h.test && !h.rec, 'Halt ohne Zustand');
+            assert.ok(!osc.params || !Object.keys(osc.params).some(k => /^NX\//.test(k)), 'nichts nach OSC gesendet');
+        } finally { done(); }
+    });
+
     test('9.3: 🔞 Kreativ – Avatar-Check (eigene Namens-Heuristik), Kompatibilitäts-Liste mit Notizen, Menü-Vorlage', async () => {
         const { classify } = require('../backend/nsfwkreativ');
         assert.strictEqual(classify('OGB/Plug/a/TouchOthers', 'float').cat, 'contact');
