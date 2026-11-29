@@ -8,14 +8,20 @@
  *        stattdessen EINE Wahl „Spalten: 1 · 2 · 3 · 4“ für die ganze Liste.
  *      – Bereichskarten per Ziehen umsortieren (Maus/Stift sofort, Touch: lange drücken), Platzhalter zeigt den Zielplatz, das Raster
  *        packt sofort neu. Tastatur: Griff fokussieren → Pfeiltasten (vor/zurück), Ansage für Screenreader. Reihenfolge je Seite gemerkt.
- *      – Kopfzeile bekommt erst beim Scrollen eine dezente Unschärfe (Klasse vx-head-stuck). */
+ *      – Kopfzeile bekommt erst beim Scrollen eine dezente Unschärfe (Klasse vx-head-stuck).
+ * 9.4: – Bereichskarten ausblenden (👁, '@hide:<raster>': [kacheln …]); im Bearbeiten-Modus bleiben sie gestrichelt sichtbar, sonst fehlen sie
+ *        ganz (das Raster packt ohne Lücke). Nie auf 🔞-Seiten und nie Karten mit Panik/Stopp – Sicherheits-Schalter bleiben immer erreichbar.
+ *      – Benannte Layouts, Teilen als Datei und Vorschau (nexus-workspace.js) über nxLayout.replaceAll / preview. */
 (function () {
     var M = window.nxMasonry, UI = window.NexusUI;
     if (!M || !UI) return;
     var LET = ['s', 'm', 'l', 'xl'], NAMES = { s: 'klein', m: 'mittel', l: 'groß', xl: 'ganze Breite' };
     var t = function (s) { return window.t ? window.t(s) : s; };
     var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-    var sizes = clean((window.VRCX && window.VRCX.ui || {})['ui.card_sizes']), edit = false, saveT = 0, bar = null, live = null, drag = null;
+    var sizes = clean((window.VRCX && window.VRCX.ui || {})['ui.card_sizes']), edit = false, saveT = 0, bar = null, live = null, drag = null, previewing = null;
+    /** 9.4: 🔞-Seiten (Schlüssel) und Sicherheits-Schalter – dort lässt sich nichts ausblenden */
+    var ADULT = /nsfw|links18|adult|lust|toy/, SAFETY = '[class*="panic"], [id*="anic"], [class*="ns-stop"], [data-safe], [data-stop]';
+    function canHide(card, page) { return !!page && !ADULT.test(page) && !card.closest('[data-pane="nsfw"]') && !(card.matches(SAFETY) || card.querySelector(SAFETY)); }
     function clean(o) { var r = {}; if (!o || typeof o !== 'object') return r; Object.keys(o).forEach(function (p) { if (o[p] && typeof o[p] === 'object' && !Array.isArray(o[p])) r[p] = Object.assign({}, o[p]); }); return r; }
     function slug(s) { return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
     /** Navigationsleisten mit Unterseiten innerhalb eines Reiters (aktiver Eintrag = Teil des Seiten-Schlüssels) */
@@ -84,13 +90,16 @@
         var s = document.createElement('span'), h = heading(card), name = h ? h.textContent.trim().slice(0, 60) : '';
         s.className = 'nxm-sz'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', t('Kachel-Größe'));
         s.innerHTML = '<button type="button" class="nxm-drag" aria-label="' + esc(t('Verschieben') + (name ? ': ' + name : '')) + '" title="' + esc(t('Ziehen zum Verschieben – oder Pfeiltasten')) + '" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">⠿</button>'
-            + LET.map(function (l) { return '<button type="button" data-nxsz="' + l + '" aria-label="' + t('Größe') + ' ' + l.toUpperCase() + ' (' + t(NAMES[l]) + ')" title="' + t(NAMES[l]) + '">' + l.toUpperCase() + '</button>'; }).join('');
+            + LET.map(function (l) { return '<button type="button" data-nxsz="' + l + '" aria-label="' + t('Größe') + ' ' + l.toUpperCase() + ' (' + t(NAMES[l]) + ')" title="' + t(NAMES[l]) + '">' + l.toUpperCase() + '</button>'; }).join('')
+            + (canHide(card, pageOf(card.parentElement)) ? '<button type="button" class="nxm-hide" data-nxhide="1" aria-pressed="false" aria-label="' + esc(t('Ausblenden') + (name ? ': ' + name : '')) + '" title="' + esc(t('Ausblenden / einblenden')) + '">👁</button>' : '');
         return s;
     }
     function mark(card) {
         var cur = card.dataset.usz || LET[Math.min(4, Math.max(1, M.size(card))) - 1];
         var bs = card.querySelectorAll(':scope > .nxm-sz [data-nxsz]');
         for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].dataset.nxsz === cur ? 'true' : 'false');
+        var hb = card.querySelector(':scope > .nxm-sz [data-nxhide]');
+        if (hb) { var on = card.classList.contains('nxm-hid'); hb.setAttribute('aria-pressed', on ? 'true' : 'false'); hb.textContent = on ? '🙈' : '👁'; }
     }
     /** gemerkte Reihenfolge anwenden (nur Bereichskarten; Kopfzeilen/Werkzeugleisten bleiben an ihrem Platz) */
     function applyOrder(c, l, order) {
@@ -137,8 +146,11 @@
         }
         var cb2 = c.querySelector(':scope > .nxm-cols'); if (cb2) cb2.remove();
         if (applyOrder(c, l, mine['@order:' + contKey(c)])) l = cards(c);
+        var hid = mine['@hide:' + contKey(c)] || [];
         for (i = 0; i < l.length; i++) {
             var card = l[i][0], sv = mine[l[i][1]];
+            var h0 = isCardEl(card) && hid.indexOf(l[i][1]) >= 0 && canHide(card, page);
+            if (h0 !== card.classList.contains('nxm-hid')) card.classList.toggle('nxm-hid', h0);
             if (!isCardEl(card)) { var ps = card.querySelector(':scope > .nxm-sz'); if (ps) { ps.remove(); card.classList.remove('nxm-card', 'nxm-swabs'); } continue; }   // Kopfzeilen/Werkzeugleisten in automatischen Stapeln sind keine Kacheln
             if (sv && LET.indexOf(sv) >= 0) { if (card.dataset.usz !== sv) card.dataset.usz = sv; } else if (card.dataset.usz) delete card.dataset.usz;
             if (card.dataset.nxk !== l[i][1]) card.dataset.nxk = l[i][1];
@@ -154,6 +166,7 @@
         }
     };
     function persist() {
+        if (previewing) return;   // 9.4: Vorschau eines Layouts wird nie gespeichert
         clearTimeout(saveT);
         saveT = setTimeout(function () {
             UI.api('tools_settings_save', { data: JSON.stringify({ 'ui.card_sizes': sizes }) }).then(function (r) {
@@ -175,6 +188,16 @@
         c.dataset.ucols = String(n); M.refresh(true); persist();
         say(t('Spalten:') + ' ' + M.listCols(c));
     }
+    /** 9.4: Bereichskarte aus-/einblenden (gemerkt je Seite und Raster) */
+    function toggleHide(card) {
+        var c = card.parentElement, page = c && pageOf(c); if (!page || !card.dataset.nxk || !canHide(card, page)) return;
+        var m = sizes[page] = sizes[page] || {}, k = '@hide:' + contKey(c), l = (m[k] || []).filter(function (x) { return x !== card.dataset.nxk; });
+        var on = !card.classList.contains('nxm-hid');
+        if (on) l.push(card.dataset.nxk);
+        if (l.length) m[k] = l; else delete m[k];
+        card.classList.toggle('nxm-hid', on); mark(card); M.refresh(true); persist();
+        say((on ? t('Ausgeblendet:') : t('Eingeblendet:')) + ' „' + nameOf(card) + '“');
+    }
     function saveOrder(c) {
         var page = pageOf(c); if (!page) return;
         (sizes[page] = sizes[page] || {})['@order:' + contKey(c)] = cards(c).filter(function (x) { return isCardEl(x[0]) && x[0].classList.contains('nxm-card'); }).map(function (x) { return x[1]; });
@@ -185,6 +208,7 @@
         delete sizes[p];
         pane.querySelectorAll('[data-usz]').forEach(function (k) { delete k.dataset.usz; });
         pane.querySelectorAll('[data-ucols]').forEach(function (k) { delete k.dataset.ucols; });
+        pane.querySelectorAll('.nxm-hid').forEach(function (k) { k.classList.remove('nxm-hid'); });
         pane.querySelectorAll('.nxm-on').forEach(function (c) {   // ursprüngliche Reihenfolge wiederherstellen
             var l = cards(c).filter(function (x) { return isCardEl(x[0]); }).map(function (x) { return x[0]; });
             var want = l.slice().sort(function (a, b) { return a.dataset.nxo - b.dataset.nxo; });
@@ -280,6 +304,7 @@
         bar = document.createElement('div');
         bar.className = 'nxm-editbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', t('Layout bearbeiten'));
         bar.innerHTML = '<span>' + esc(t('Layout bearbeiten: Bereichskarten mit S · M · L · XL in der Größe ändern und am Griff ⠿ verschieben (Touch: lange drücken, Tastatur: Pfeiltasten); bei Listen die Spaltenzahl wählen. Wird je Seite gemerkt.')) + '</span>'
+            + (window.NexusWorkspace ? '<button type="button" class="btn btn-sm" data-nxl="layouts">' + esc(t('Layouts …')) + '</button>' : '')
             + '<button type="button" class="btn btn-sm" data-nxl="reset">' + esc(t('Zurücksetzen')) + '</button><button type="button" class="btn btn-sm" data-nxl="done">' + esc(t('Fertig')) + '</button>';
         document.body.appendChild(bar);
         barH(); if (barRO) barRO.observe(bar);
@@ -301,7 +326,9 @@
         b = e.target.closest && e.target.closest('.nxm-drag'); if (b) { e.preventDefault(); e.stopPropagation(); return; }
         b = e.target.closest && e.target.closest('#hdLayout'); if (b) return toggle();
         b = e.target.closest && e.target.closest('[data-nxl]');
-        if (b) { if (b.dataset.nxl === 'reset') reset(); else toggle(false); }
+        if (b) { if (b.dataset.nxl === 'reset') reset(); else if (b.dataset.nxl === 'layouts') { if (window.NexusWorkspace) window.NexusWorkspace.layouts(); } else toggle(false); return; }
+        b = e.target.closest && e.target.closest('.nxm-sz [data-nxhide]');
+        if (b) { e.preventDefault(); e.stopPropagation(); var hc = b.closest('.nxm-card'); if (hc) toggleHide(hc); }
     }, true);
     document.addEventListener('keydown', function (e) {
         if (drag && e.key === 'Escape') { e.preventDefault(); endDrag(false); return; }
@@ -322,6 +349,33 @@
     var head = document.querySelector('.vx-head');
     function stuck() { if (head) head.classList.toggle('vx-head-stuck', (window.scrollY || document.documentElement.scrollTop) > 2); }
     window.addEventListener('scroll', stuck, { passive: true }); stuck();
-    window.nxLayout = { toggle: toggle, get editing() { return edit; }, sizes: function () { return sizes; }, move: moveBy };
+    /** 9.4: ursprüngliche Reihenfolge überall dort wiederherstellen, wo keine eigene gemerkt ist (nach Vorschau/Übernehmen eines Layouts) */
+    function natural() {
+        document.querySelectorAll('.nxm-on').forEach(function (c) {
+            var page = pageOf(c); if (!page || (sizes[page] && sizes[page]['@order:' + contKey(c)])) return;
+            var l = cards(c).filter(function (x) { return isCardEl(x[0]); }).map(function (x) { return x[0]; });
+            var want = l.slice().sort(function (a, b) { return a.dataset.nxo - b.dataset.nxo; });
+            if (want.some(function (k, i) { return k !== l[i]; })) restack(c, l, want);
+        });
+    }
+    /** 9.4: alle Seiten-Layouts auf einmal ersetzen (benanntes Layout, Import, „alles zurücksetzen“) – save=false: schon im Backend gespeichert */
+    function replaceAll(next, save) {
+        sizes = clean(next);
+        document.querySelectorAll('[data-usz]').forEach(function (k) { delete k.dataset.usz; });
+        document.querySelectorAll('[data-ucols]').forEach(function (k) { delete k.dataset.ucols; });
+        natural(); M.refresh(true); natural(); M.refresh(true);
+        if (window.VRCX && window.VRCX.ui && !previewing) window.VRCX.ui['ui.card_sizes'] = JSON.parse(JSON.stringify(sizes));
+        if (save) persist();
+    }
+    /** 9.4: Vorschau – Layout nur anzeigen (nichts speichern); end(true) behält den Stand für das Übernehmen, end(false) stellt zurück */
+    function preview(pages, mode) {
+        if (!previewing) previewing = JSON.parse(JSON.stringify(sizes));
+        var base = {}, old = previewing;
+        Object.keys(old).forEach(function (p) { if (mode === 'merge' || ADULT.test(p)) base[p] = old[p]; });
+        Object.keys(pages || {}).forEach(function (p) { if (!ADULT.test(p)) base[p] = pages[p]; });
+        replaceAll(base, false);
+    }
+    function endPreview(keep, saved) { var old = previewing; if (!old) return; previewing = null; replaceAll(keep && saved ? saved : old, false); }
+    window.nxLayout = { toggle: toggle, get editing() { return edit; }, sizes: function () { return sizes; }, move: moveBy, replaceAll: replaceAll, preview: preview, endPreview: endPreview, get previewing() { return !!previewing; }, page: activePage };
     M.refresh();
 })();

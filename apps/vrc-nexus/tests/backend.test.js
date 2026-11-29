@@ -7440,3 +7440,5 @@ require('./security94.test')(test);
 require('./plugins2.test')(test);
 // 9.4 Familien-Profile (PIN, Kinder/Jugend, Rollen, Umstellung) + VR-Handmenü (feste Aktionsliste, Panik)
 require('./family94.test')(test);
+// 9.4 Arbeitsbereiche & Layouts teilen: Speichern, strenge Prüfung beim Import, Export ohne Kennungen/18+ (Mocks)
+require('./layouts.test')(test);

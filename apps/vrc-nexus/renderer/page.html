@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/year-help.css">
     <link rel="stylesheet" href="css/hand.css">
     <link rel="stylesheet" href="css/family.css">
+    <link rel="stylesheet" href="css/workspace.css">
 </head>
 <body>
 <div class="wrapper" style="max-width: 1320px;">
@@ -63,7 +64,7 @@
         <div class="vx-msec" role="separator">Leute</div>
         <button type="button" class="vx-tabbtn" data-tab="locations"><span>📍</span><em>Freunde-Orte</em></button>
         <button type="button" class="vx-tabbtn" data-tab="players"><span>👥</span><em>Spielerliste</em></button>
-        <div class="vx-mgroup"><button type="button" class="vx-mtop" aria-haspopup="true"><span>🫂</span><em>Community</em><i>▾</i></button>
+        <div class="vx-mgroup" data-ws="grp:community"><button type="button" class="vx-mtop" aria-haspopup="true"><span>🫂</span><em>Community</em><i>▾</i></button>
             <div class="vx-mdrop" role="menu">
                 <button type="button" class="vx-tabbtn" data-tab="community" data-msub="profile"><span>👤</span><em>Mein Profil</em></button>
                 <button type="button" class="vx-tabbtn" data-tab="friends"><span>👥</span><em>Freundesliste</em></button>
@@ -86,7 +87,7 @@
                 <button type="button" class="vx-tabbtn cm-mod-only" data-tab="community" data-msub="mod" hidden><span>🛡</span><em>Community-Moderation</em></button>
             </div></div>
         <button type="button" class="vx-tabbtn" data-tab="pulse"><span>📡</span><em>Nexus Pulse</em></button>
-        <div class="vx-mgroup"><button type="button" class="vx-mtop" aria-haspopup="true"><span>⭐</span><em>Favoriten</em><i>▾</i></button>
+        <div class="vx-mgroup" data-ws="grp:favs"><button type="button" class="vx-mtop" aria-haspopup="true"><span>⭐</span><em>Favoriten</em><i>▾</i></button>
             <div class="vx-mdrop" role="menu">
                 <button type="button" class="vx-tabbtn" data-tab="favs" data-msub="friend"><span>👤</span><em>Lieblings-Freunde</em></button>
                 <button type="button" class="vx-tabbtn" data-tab="favs" data-msub="world"><span>🌐</span><em>Lieblings-Welten</em></button>
@@ -120,7 +121,7 @@
         <div class="vx-msec" role="separator">Inhalte</div>
         <button type="button" class="vx-tabbtn" data-tab="avatars"><span>🎭</span><em>Meine Avatare</em></button>
         <button type="button" class="vx-tabbtn" data-tab="worlds"><span>🌐</span><em>Meine Welten</em></button>
-        <div class="vx-mgroup"><button type="button" class="vx-mtop" aria-haspopup="true"><span>📊</span><em>Diagramme</em><i>▾</i></button>
+        <div class="vx-mgroup" data-ws="grp:charts"><button type="button" class="vx-mtop" aria-haspopup="true"><span>📊</span><em>Diagramme</em><i>▾</i></button>
             <div class="vx-mdrop" role="menu">
                 <button type="button" class="vx-tabbtn" data-tab="activity"><span>📈</span><em>Instanz-Aktivität</em></button>
                 <button type="button" class="vx-tabbtn" data-tab="network"><span>🕸</span><em>Gemeinsame Freunde</em></button>
@@ -531,6 +532,7 @@
 <script src="js/nexus-translate.js"></script>
 <script src="js/nexus-app.js"></script>
 <script src="js/nexus-home.js"></script>
+<script src="js/nexus-workspace.js"></script>
 <script src="js/nexus-speech.js"></script>
 <script src="js/nexus-recap.js"></script>
 <script src="js/nexus-year.js"></script>

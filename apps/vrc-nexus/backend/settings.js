@@ -93,6 +93,9 @@ const FIELDS = [
     ['ui.show_images', 'ui', 'Aussehen', 'bool', true, 'Bilder (Avatare, Welten) anzeigen', 'Aus spart Datenvolumen.'],
     // 9.0: eigene Kachel-Größen je Seite (Layout bearbeiten) – { seite: { kachel: 's|m|l|xl' } }; Reiter „layout“ erscheint nicht im Formular
     ['ui.card_sizes', 'layout', 'Layout', 'cardsizes', {}, 'Kachel-Größen', ''],
+    // 9.4: benannte Layouts und Arbeitsbereiche (backend/layouts.js prüft beides) – ebenfalls nicht im Formular
+    ['ui.layouts', 'layout', 'Layout', 'layouts', [], 'Gespeicherte Layouts', ''],
+    ['ui.workspaces', 'layout', 'Layout', 'workspaces', { v: 1, list: [] }, 'Arbeitsbereiche', ''],
     ['ui.compact', 'ui', 'Aussehen', 'bool', false, 'Kompakte Freundesliste', ''],
     ['ui.nav', 'ui', 'Menü', 'select', 'side', 'Hauptmenü', 'Links: Menü als Seitenleiste, oben stehen die Unterpunkte der aktuellen Seite.', [['side', 'links (Seitenleiste)'], ['top', 'oben']]],
     ['ui.friend_banner', 'ui', 'Freunde', 'select', 'strong', 'Profilbanner auf den Freundes-Karten', 'Das große Profilbild aus VRChat (VRC+) als Hintergrund der Karte.', [['strong', 'kräftig'], ['soft', 'dezent'], ['off', 'aus']]],
@@ -282,7 +285,8 @@ function cleanCardSizes(raw) {
             if (/^[a-z0-9_-]{1,60}$/.test(c) && typeof v === 'string' && ['s', 'm', 'l', 'xl'].includes(v)) { o[c] = v; n++; }
             // 9.1: Spaltenzahl einer Liste ('@cols:<liste>': '1'…'4') und Reihenfolge der Bereichskarten ('@order:<raster>': [kachel …])
             else if (/^@cols:[a-z0-9_-]{1,60}$/.test(c) && typeof v === 'string' && /^[1-4]$/.test(v)) { o[c] = v; n++; }
-            else if (/^@order:[a-z0-9_-]{1,60}$/.test(c) && Array.isArray(v)) {
+            // 9.4: ausgeblendete Bereichskarten ('@hide:<raster>': [kachel …]) – gleiche Form wie die Reihenfolge
+            else if (/^@(order|hide):[a-z0-9_-]{1,60}$/.test(c) && Array.isArray(v)) {
                 const l = [...new Set(v.filter(x => typeof x === 'string' && /^[a-z0-9_-]{1,60}$/.test(x)))].slice(0, CARD_SIZE_CARDS);
                 if (l.length) { o[c] = l; n++; }
             }
@@ -325,6 +329,8 @@ class Settings {
                 case 'select': v = (f[7] || []).some(o => o[0] === str(raw)) ? str(raw) : k === 'ui.lang' && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(str(raw)) ? str(raw) : f[4]; break;   // 9.2: auch Community-Sprachen (eigene Übersetzungen)
                 case 'color': v = /^#[0-9a-f]{6}$/i.test(str(raw)) ? str(raw).toLowerCase() : f[4]; break;
                 case 'cardsizes': v = cleanCardSizes(raw); break;
+                case 'layouts': v = require('./layouts').cleanLayouts(raw); break;
+                case 'workspaces': v = require('./layouts').cleanWorkspaces(raw); break;
                 case 'time': v = /^([01]\d|2[0-3]):[0-5]\d$/.test(str(raw)) ? str(raw) : ''; break;
                 case 'textarea': v = cut(str(raw).replace(/\r/g, '').trim(), 4000); break;
                 default: v = cut(str(raw).trim(), 400);
@@ -335,7 +341,7 @@ class Settings {
             if (k === 'int.webhook' && v && !/^https:\/\/(discord(app)?\.com|ptb\.discord\.com|canary\.discord\.com)\/api\/webhooks\/\d+\/[\w-]+$/.test(v)) throw new UserError('Das ist keine Discord-Webhook-URL.');
             if (k.startsWith('keys.') && v && !require('./clienttools').ACCEL.test(v)) throw new UserError('Tastenkürzel „' + v + '“ ungültig – Beispiel: Ctrl+Alt+P (mind. eine Taste Ctrl/Alt/Shift + Buchstabe, Ziffer oder F1–F24).');
             if (k === 'int.rpc_client' && v && !/^\d{15,22}$/.test(v)) throw new UserError('Die Discord Client-ID besteht nur aus Ziffern.');
-            if (f[3] === 'cardsizes' ? JSON.stringify(cur[k]) !== JSON.stringify(v) : cur[k] !== v) { cur[k] = v; changed.push(k); }
+            if (['cardsizes', 'layouts', 'workspaces'].includes(f[3]) ? JSON.stringify(cur[k]) !== JSON.stringify(v) : cur[k] !== v) { cur[k] = v; changed.push(k); }
         }
         this.write(cur);
         if (changed.includes('adv.api_base')) this.db.setSetting('vrc_api_base', cur['adv.api_base']);
