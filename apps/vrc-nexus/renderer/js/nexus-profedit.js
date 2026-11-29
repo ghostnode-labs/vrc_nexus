@@ -62,12 +62,12 @@
         }
         // Pronomen
         cards.push(card('s', 'Pronomen', '<label class="field" for="pePron">' + esc(T('Pronomen')) + ' <small class="pe-cnt" id="pePronN"></small></label><input type="text" id="pePron" maxlength="' + L.pronouns + '" value="' + esc(S.pronouns) + '">'));
-        // Sprachen
-        cards.push(card('l', 'Sprachen', '<p class="small muted" id="peLangN"></p><div class="pe-chips" id="peLangs">' + D.langs.map(l => '<button type="button" class="chip" data-pe="lang" data-l="' + l + '" aria-pressed="' + (S.languages.includes(l) ? 'true' : 'false') + '">' + esc(LANG[l] || l) + '</button>').join('') + '</div>', 'peLang'));
-        // Bio
-        cards.push(card('l', 'Bio', '<label class="field" for="peBio">' + esc(T('Bio')) + ' <small class="pe-cnt" id="peBioN"></small></label><textarea id="peBio" rows="8" maxlength="' + (L.bio + 200) + '">' + esc(S.bio) + '</textarea>', 'peBioC'));
         // Bio-Links
         cards.push(card('s', 'Bio-Links', '<div id="peLinks"></div><div class="pe-row"><button type="button" class="btn btn-sm" data-pe="addlink" id="peAddLink">＋ ' + esc(T('Link hinzufügen')) + '</button></div>', 'peLinkC'));
+        // Sprachen
+        cards.push(card('m', 'Sprachen', '<p class="small muted" id="peLangN"></p><div class="pe-chips" id="peLangs">' + D.langs.map(l => '<button type="button" class="chip" data-pe="lang" data-l="' + l + '" aria-pressed="' + (S.languages.includes(l) ? 'true' : 'false') + '">' + esc(LANG[l] || l) + '</button>').join('') + '</div>', 'peLang'));
+        // Bio
+        cards.push(card('xl', 'Bio', '<label class="field" for="peBio">' + esc(T('Bio')) + ' <small class="pe-cnt" id="peBioN"></small></label><textarea id="peBio" rows="8" maxlength="' + (L.bio + 200) + '">' + esc(S.bio) + '</textarea>', 'peBioC'));
         // VRC+-Dekoration
         const dk = Object.keys(DECO).filter(k => c[k]);
         if (dk.length) cards.push(card('xl', 'Aussehen (VRC+)', '<div class="pe-deco">' + dk.map(k => {
