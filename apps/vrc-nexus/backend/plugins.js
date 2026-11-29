@@ -40,6 +40,15 @@ const PERMS = {
 const V2_ONLY = new Set(['adult']);
 const FORMATS = [1, 2];
 /** 9.4 Wächter: Herzschlag, Drosselung, Größen */
+// 9.4: alle laufenden Plugin-Prozesse – beim Beenden der App hart beenden. Ein Plugin in einer Endlosschleife bemerkt
+// „disconnect“ nie (seine Ereignisschleife ist blockiert) und liefe sonst verwaist weiter.
+const CHILDREN = new Set();
+let exitHook = false;
+function trackChild(child) {
+    CHILDREN.add(child);
+    child.once('exit', () => CHILDREN.delete(child));
+    if (!exitHook) { exitHook = true; process.once('exit', () => { for (const c of CHILDREN) { try { c.kill('SIGKILL'); } catch (e) { /* schon weg */ } } }); }
+}
 const LIMITS = { pingMs: 5000, hangMs: 20000, callsPerSec: 60, killPerSec: 400, msgBytes: 256 * 1024, logsPerSec: 30, panelPerSec: 20, panelBytes: 32 * 1024, panelQueue: 50, panelFile: 512 * 1024 };
 /** 8.1: Rechte, die nur D2 Nexus kennt – im Paket erlaubt (Plugins für beide Apps), hier aber nie erteilt */
 const FOREIGN = { destiny: 'D2 Nexus' };
@@ -277,7 +286,7 @@ class Plugins {
                     execArgv: [flag, '--allow-fs-read=' + code, '--allow-fs-read=' + host, '--allow-fs-write=' + data, '--max-old-space-size=128', '--disallow-code-generation-from-strings'],
                 });
             } catch (e) { r.error = e.message; return resolve(false); }
-            r.child = child; r.hung = false; r.pong = Date.now();
+            r.child = child; r.hung = false; r.pong = Date.now(); trackChild(child);
             this.watch(id, r, child);   // 9.4: Herzschlag – hängt das Plugin, wird es beendet
             let err = '', settled = false;
             const done = v => { if (!settled) { settled = true; resolve(v); } };
