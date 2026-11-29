@@ -248,3 +248,14 @@ Für unser Tanz-Studio heißt das: Export-Profil „MMD-Station“ liefert Clip 
 **MMD4Mecanim (Beta 2020-01-05)** – nur die Readme gelesen, Download danach wieder gelöscht:
 - **Ausdrücklich verboten:** umgewandelte Modelle/Bewegungen **für VRChat** zu verwenden; Veröffentlichen ohne Erlaubnis aller Autoren; Ändern/Zerlegen der exe/dll; Hochladen (GitHub usw.); erotische Inhalte.
 - **Folge für uns:** MMD4Mecanim wird **nicht** benutzt, nicht empfohlen und nicht als Zwischenschritt eingeplant – auch nicht „nur zum Umwandeln“. Unser Tanz-Studio wandelt selbst um (eigener VMD-Leser, eigene Humanoid-Zuordnung, eigenes IK-Einbacken). Im Programm ein Hinweis: Nutzungsbedingungen der Motion-/Kamera-/Musik-Autor:innen beachten (viele verbieten Weitergabe oder bestimmte Nutzungen).
+
+## Ergänzung 5: FAQ der Station (Google-Doc „VRC_MikuMikuDanceStation FAQ“, JP/EN/KR, vollständig gelesen, 29.11.2026)
+
+Erkenntnisse für unser Tanz-Studio:
+- **Sync hat Grenzen:** Jede Spieler:in spielt die Bewegung auf dem eigenen PC ab; die Welt verteilt nur den Startbefehl. Ping und PC-Last erzeugen Versatz, der sich nie ganz beheben lässt. → Bei uns: Startzeit über Serveruhr + Nachstarten auf die verstrichene Zeit; ehrlicher Hinweis in der Oberfläche statt „perfekter Sync“.
+- **Körpersteuerung kommt manchmal nicht zurück** (Ereignis-Reihenfolge VRChat/PC). → Bei uns: Rückgabe doppelt absichern (nach Tanzende und beim Verlassen) + manueller „Steuerung zurück“-Knopf; im Avatar-Export ein Reset im Aktionsmenü.
+- **Größe/Kamerahöhe** wird über die Kopfposition (View Position) geschätzt und ist nie ganz genau. → Größen-Feinregler + gespeicherter Wert je Avatar.
+- **SDK-/Unity-Umzug kann Controller beschädigen** (entfernte Skripte). → Unser Export nutzt nur Standard-Unity-Teile ohne eigene Komponenten im Controller; Anleitung: vor Umzug Projekt kopieren.
+- **Kamera aus Blender umgewandelt passt oft nicht** (Abstand geht verloren); die Station erwartet den Kamera-Aufbau wie MMD6UnityTool (Ziel → Abstand → Kamera) – bestätigt unseren Plan.
+- **Gesicht „3-fach“ (Blendshapes zu stark)** – Ursachen: (a) Rechenfehler beim Umwandeln, (b) Avatar hat dieselben MMD-Formen mehrfach in mehreren Sprachen (JP/EN alt/EN neu) und die Animation bedient alle, (c) Bugs mit Additive-Ebenen im Avatar-Animator, (d) Motion-Autor:innen tragen Werte über 1,0 ein (MMD begrenzt intern auf 1,0). → Bei uns: Morph-Werte immer auf 0–1 begrenzen, **genau eine** Zuordnung je Ausdruck (eine Sprache), Warnung bei doppelten Blendshapes im Ziel-Mesh, Hinweis auf Additive-Ebenen; Vorschau der Morph-Kurven.
+- Fremde Welt-Codes mit „besserem Sync“ sind nicht öffentlich – wir bauen unsere eigene Lösung.
