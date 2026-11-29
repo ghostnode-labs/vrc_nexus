@@ -29,6 +29,12 @@ Plan: docs/update-9.3.md
 ## 🗺 9.4 – geplant
 Plan: docs/update-9.4.md
 
+## 🗺 9.5 – geplant (Notizen)
+- [ ] **🕺 Tanz-Studio (MMD-Bewegungen, .vmd)** – eigener VMD-Leser (öffentliches Dateiformat, eigene Umsetzung; Shift-JIS-Knochennamen → Humanoid-Zuordnung). Getestet mit Beispieldateien der Besitzerin: Tanz (145 Knochen, 60 Morphs, 199 s), Kamera (271 Kamera-Keys), Requisit (Stuhl: „Alle Eltern“/„Zentrum“). Bewegungsdateien liefern wir nie mit (Nutzungsbedingungen der Motion-Creator).
+  - **Weg 1 – live über OSC-Tracker (VR):** Nexus rechnet aus der VMD pro Bild Hüfte, Brust, Füße, Knie, Ellbogen und schickt sie als OSC-Tracker an VRChat; Musik synchron, Tempo, Schleife, Spiegeln, Höhe/Größe anpassen. Kopf/Hände bleiben beim Spieler. Panik/Stopp beenden sofort.
+  - **Weg 2 – Konverter in VRC Nexus („VMD → Unity“):** Tanz → Humanoid-AnimationClip (.anim) inkl. Finger, Morphs → Blendshape-Kurven mit Zuordnungstabelle (MMD-Namen ↔ Avatar-Blendshapes, editierbar), Requisiten-VMD (z. B. Stuhl) → generische Animation für ein Objekt, **Kamera-VMD → Kamerafahrt** (a) für die VRChat-Kamera im Foto-Studio (Kamera-Fahrten, OSC `/usercamera/Pose`, Zoom/FOV) und (b) als Unity-Kamera-Animation. Ausgabe als Unity-Paket mit Ordner + Anleitung; dazu Unity-Helfer in `apps/unity-tools`, der Tanz-Schalter ins Avatar-Menü (FX/Action-Layer, Parameter) einbaut. Nexus startet Tanz + Musik + Kamera synchron per OSC.
+  - Vorschau im Konverter (Strichfigur + Kamera-Pfad), Länge/Bildrate (30 → 60 fps), Ausschnitt wählen, Fehlerbericht für unbekannte Knochen.
+
 ## 🗺 9.6 – geplant (Notizen)
 
 - [ ] **Webseite – Instagram-Anbindung** (Besitzerin, 29.11.2026) – über die offizielle Instagram Graph API (Business-/Creator-Konto mit Facebook-Seite, Meta-App): automatische Posts bei Releases (Bild + „New in …“), Poster/Events von der Webseite posten, Kommentare/DMs im Admin anzeigen. Zugriffs-Token nur als Server-Secret (`/etc/ghostnode`), nie in Git/Chat; Meta-Grenzen beachten (Tageslimit, Bilder per öffentlicher URL, Reels/Stories eingeschränkt). Nie 18+-Inhalte.
