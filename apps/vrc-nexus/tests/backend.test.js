@@ -7464,3 +7464,4 @@ require('./dance-avatar.test')(test);
 require('./unitydance.test')(test);
 // 9.5.2 Tanz-Studio Weg 2: Austausch-Datei *.nexusdance.json, Morph-Zuordnung, Kamera/Requisite, Kamerafahrt fürs Foto-Studio
 require('./dancebake.test')(test);
+// 9.5.x Tanz-Studio: Unity-Werkzeuge (Avatar-Tanz, Tanz-Import, Station) – Text-Prüfungen der C#-Dateien

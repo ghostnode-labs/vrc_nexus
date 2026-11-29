@@ -8,6 +8,7 @@ Own implementation; only Unity and the official VRChat SDK are required.
 | `Editor/` | Avatar project (VRChat SDK 3 – Avatars) | **Tools ▸ VRC Nexus ▸ Avatar-Setup** window, **Tools ▸ VRC Nexus ▸ Avatar-Tanz einrichten** (dance clips in the Action layer) |
 | `World/` | World project (VRChat SDK 3 – Worlds + UdonSharp) | `NexusToyBridge` behaviour for world triggers |
 | `World/` + `World/Editor/` | World project (Unity 2022.3.22f1, VRChat Worlds SDK via VCC, TextMeshPro) | **GhostNode VIP board** (`NexusVipBoard` + **Tools ▸ GhostNode ▸ VIP-Tafel erstellen**), shipped as `GhostNode-VIP-Board.unitypackage` |
+| `Dance/` + `Dance/Editor/` | Avatar or world project (Unity 2022.3; station: VRChat Worlds SDK + UdonSharp, TextMeshPro) | **Tools ▸ VRC Nexus ▸ Tanz-Import** (dance import from VRC Nexus) and the `NexusDanceStation` world station – in `GhostNode-VIP-Board.unitypackage` under `Assets/GhostNode/Dance/` |
 | `Tools/Editor/` | Avatar- **oder** Welt-Projekt (Unity 2022.3) | **Tools ▸ GhostNode ▸ Nexus-Werkzeuge** (2.0): Prüfliste, Avatar-Parameter mit Budget-Check, Welt-Bausteine per Klick – in `GhostNode-VIP-Board.unitypackage` enthalten |
 
 ## Installation
@@ -76,6 +77,49 @@ Nothing is uploaded or sent anywhere; the window only edits your local assets.
 - VRCFury licence (read 2026-11-29, VRCFury `LICENSE.md`, (c) Senky): own licence, not open source – free personal use;
   commercial use allowed if users download VRCFury themselves from the official channel (vcc.vrcfury.com), it is not
   redistributed with your product and not modified. We only reference its components and never ship it.
+
+## Dance import (`Dance/Editor/`)
+
+**Tools ▸ VRC Nexus ▸ Tanz-Import** reads a `*.nexusdance.json` written by the VRC Nexus dance studio (exchange format
+`nexusdance` version 1: 30 fps, per-frame local bone rotations relative to rest in Unity axes, hips position normalised to
+body height 1, morph tracks, optional camera and prop). Own JSON reader, no external libraries. **MMD4Mecanim is not used
+and not needed.** German creator guide: [`docs/unity-tanz-import.md`](../../docs/unity-tanz-import.md) (shipped as
+`Assets/GhostNode/Dance/ANLEITUNG.md`).
+
+- **Humanoid clip for any avatar:** the pose is rebuilt frame by frame on the chosen avatar (rest pose from the avatar's
+  own setup; limb directions are aligned to the file's rest pose, so A-pose vs. T-pose does not matter) and recorded with
+  `HumanPoseHandler.GetHumanPose` into muscle curves (`RootT`/`RootQ` + `HumanTrait.MuscleName`). The original pose is
+  restored afterwards. Hips movement is scaled by *avatar hips height ÷ file hips height* (fallback: head height).
+  Clip settings: Bake Into Pose (rotation, Y, XZ, based upon Original), loop off. Eye/jaw muscle curves can be dropped.
+- **Face:** morph tracks → `blendShape.*` curves on a chosen SkinnedMeshRenderer (0–1 → 0–100, clamped, one track per
+  blendshape, duplicates reported).
+- **Camera:** generic clip for a 3-level rig (`Target` → `Distance`, rotated 180° on Y with local z = −distance → `Camera`
+  with field of view) plus a *create camera rig* button (renders into a RenderTexture so it never takes over the screen).
+- **Prop:** generic transform clip for an object `Prop` below an Animator.
+- **Export profile "MMD-Station (Welt)":** per position `Motion_<n>.anim`, `Station_<n>.controller` (state `Motion`,
+  tracking → Animation on enter, then `Ende` → tracking back), `NPC_<n>.controller`; `Camera.anim` + `Camera.controller`
+  (state `Camera Motion`), `Prop.anim` + `Prop.controller`, `TrackingReset.controller`, `credits.txt`. Write Defaults
+  on/off, no Gesture-layer control. Re-exporting keeps asset GUIDs, so references stay intact.
+- **Export "Avatar-Tanz (Action-Ebene)":** the recorded clips (file 1 = dance 1, further files = dance 2..n) are handed to
+  *Avatar-Tanz einrichten* (see above, parameter `NexusDance`).
+
+## Dance station (`Dance/NexusDanceStation.cs`, `Dance/NexusDanceSeat.cs`)
+
+A slim UdonSharp station of our own. One `NexusDanceSeat` per position sits on the object with the `VRCStation`.
+Players sign up by clicking a seat; whoever presses **Start** (`DanceStart`) sets a synced start time
+(`Networking.GetServerTimeInMilliseconds()` + 3 s pre-roll). Every client starts the music and the world animators
+(camera, prop, NPC previews) at the same song time; late joiners and lagging clients jump to the elapsed time
+(catch-up tolerance 0.5 s). Signed-up players get their avatar eye height set to the dance's norm height
+(`SetAvatarEyeHeightByMeters`) and are seated at the start time; the remembered height is restored afterwards.
+Tracking is returned at the end of the clip (controller state `Ende`), on station exit (via a reset station) and with the
+**Steuerung zurück** button (`ReturnControl`). Also `DanceStop` and `ToggleNpc` (NPC preview on empty positions).
+
+**Honest limits:** every client plays the motion on its own PC; the world only distributes the start time, so ping and
+PC load cause offsets. An avatar's dance starts on each client when that client sees the player sit down – people who
+join the instance mid-dance see dancers offset (music, camera and NPCs do jump to the right time).
+
+**Credits/licences:** motions, cameras, music and stages belong to their authors – respect their terms (many forbid
+redistribution or certain uses) and credit them in the world (`credits.txt` is exported for that).
 
 ## World bridge (`World/NexusToyBridge.cs`)
 
