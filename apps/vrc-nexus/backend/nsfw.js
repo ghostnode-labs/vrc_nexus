@@ -350,6 +350,7 @@ class Nsfw {
     /** Panik: sicherer Avatar, Chatbox aus, Privat-Modus, Spielzeug stopp */
     async panic(opts = {}) {
         this.panicAt = Date.now();
+        try { if (this.app.dance) this.app.dance.stop('panic'); } catch (e) { /* 9.5.1: Tanz-Tracker sofort aus – darf die Panik nie aufhalten */ }
         try { if (this.app.avatartest) this.app.avatartest.stop('panic'); if (this.app.exprec) this.app.exprec.stopAll(); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.3: Test-Bank/Ausdrücke sofort aus
         try { if (this.app.nsfwkreativ) this.app.nsfwkreativ.halt('panic'); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.3: Test-Modus, Kompatibilitäts-Test, Aufnahme sofort aus
         try { if (this.app.plugins) this.app.plugins.onPanic(); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.4: Plugins verlieren das Recht 🔞 sofort

@@ -7455,3 +7455,5 @@ require('./dance-ui.test')(test);
 require('./danceaudio.test')(test);
 // 9.5.1 Tanz-Studio: VMD-Leser + Bézier-Sampler (erzeugte Dateien; echte Beispiel-Dateien nur wenn vorhanden)
 require('./vmd.test')(test);
+// 9.5.1 Tanz-Studio: Skelett, Bein-IK, OSC-Tracker, Taktgeber, Stopp/Panik (Attrappen; Tanz der Besitzerin nur wenn vorhanden)
+require('./dance.test')(test);

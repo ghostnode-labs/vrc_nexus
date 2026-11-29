@@ -83,6 +83,7 @@ class NexusApp {
         if (!opts.noTimers && !opts.mobile) this.worldauto.start();
         this.clips = opts.mobile ? null : new (require('./clips').Clips)(this);   // 9.3: Clip-Rückblick (nur PC; Aufnahme im Fenster, Panik/Privat verwirft den Puffer)
         this.musicviz = opts.mobile ? null : new (require('./musicviz').MusicViz)(this);   // 9.3: Musik-Visualisierung über OSC (nur PC)
+        this.dance = opts.mobile ? null : new (require('./dance').Dance)(this);   // 9.5.1: Tanz-Studio (MMD-Tanz als OSC-Tracker, nur PC/VR; Stopp hängt an Panik, Spielzeug-Stopp, Handmenü)
         this.photo = opts.mobile ? null : new (require('./photostudio').PhotoStudio)(this);   // 9.3: Foto-Studio (Kamera-Fahrten, Serien, Speichern bearbeiteter Bilder; nur PC)
         this.osclog = new OscLog(this);
         this.stream = opts.mobile ? null : new StreamBot(this, opts.crypt);

@@ -520,6 +520,7 @@ class Toys {
         return this.status();
     }
     async stopAll() {
+        if (this.app.dance) { try { this.app.dance.stop('toys'); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.5.1: Tanz endet mit jedem Stopp
         if (this.app.nsfwkreativ) { try { this.app.nsfwkreativ.halt('stop'); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.3: Test-Modus/Aufnahme enden mit jedem Stopp
         if (this.lab) this.lab.halt();   // 8.2: Ausklingen-Timer & Sanftanlauf enden mit jedem Stopp
         if (this.app.plugins) { try { this.app.plugins.onToysStop(); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.4: Plugin-Impulse enden, 🔞-Plugins angehalten

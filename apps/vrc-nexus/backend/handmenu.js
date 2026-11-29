@@ -59,6 +59,7 @@ class HandMenu {
     /** Panik aus dem Handmenü: erst Spielzeug + Fernsteuerung sofort, dann volle Panik (NSFW aus) – darf nie an einem Fehler hängen bleiben */
     async panic() {
         const a = this.app, done = [];
+        try { if (a.dance && a.dance.stop('panic')) done.push('Tanz gestoppt'); } catch (e) { /* weiter */ }   // 9.5.1: zuerst und synchron
         const stops = [];
         if (a.toys) stops.push(Promise.resolve().then(() => a.toys.stopAll()).then(() => done.push('Spielzeug gestoppt')).catch(() => {}));
         try { if (a.toyremote && a.toyremote.panic) a.toyremote.panic(); } catch (e) { /* weiter */ }
@@ -73,7 +74,8 @@ class HandMenu {
         const tools = (act, d) => a.tools.apiAction(act, d || {});
         switch (id) {
             case 'panic': return this.panic();
-            case 'stop': { if (!a.toys) return { ok: true, msg: 'Kein Spielzeug verbunden.' }; await a.toys.stopAll().catch(() => {}); return { ok: true, msg: '⏹ Spielzeug gestoppt.' }; }
+            case 'stop': { let danced = false; try { danced = !!(a.dance && a.dance.stop('handmenu')); } catch (e) { /* weiter */ }   // 9.5.1
+                if (!a.toys) return { ok: true, msg: danced ? '⏹ Tanz gestoppt.' : 'Kein Spielzeug verbunden.' }; await a.toys.stopAll().catch(() => {}); return { ok: true, msg: '⏹ Spielzeug gestoppt.' }; }
             case 'allclear': return a.nsfw.allClear();
             case 'private': return a.post({ act: 'nsfw_private', on: a.nsfw.private ? '0' : '1' }, {});
             case 'status': { const s = str(input.v); if (!STATUS.includes(s)) throw new UserError('Ungültiger Status.'); return tools('status', { status: s, desc: str(input.desc) }); }
