@@ -1,0 +1,83 @@
+/* 9.5 Chaträume – Leiste (Server/Kategorien/Kanäle) | Kanal (volle Breite dazwischen) | Mitglieder. Eigene Gestaltung im GhostNode-Look.
+ * Text ≥ 12 px, Trefferflächen ≥ 28 px (44 px bei Touch), Farben nur über Theme-Variablen (neon/snow/warm), sichtbarer Fokus, kein Blur. */
+.rm-wrap { display: grid; grid-template-columns: minmax(176px, 232px) minmax(0, 1fr); gap: 10px; min-height: 420px; }
+.rm-wrap.with-mem { grid-template-columns: minmax(176px, 232px) minmax(0, 1fr) minmax(160px, 220px); }
+.rm-side, .rm-members { min-width: 0; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 12px; background: rgba(var(--panel-rgb), 0.55); padding: 8px; }
+.rm-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.rm-main > .cm-feed.chatlike { flex: 1; min-height: 0; height: auto !important; display: flex; flex-direction: column; }
+.rm-main .cm-flow { flex: 1; height: auto; min-height: 160px; }
+.rm-main .cm-dock { flex: 0 0 auto; }
+.rm-servers { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); margin-bottom: 6px; }
+.rm-srv { position: relative; min-width: 40px; min-height: 40px; border-radius: 12px; border: 1px solid var(--border-color); background: rgba(var(--ink-rgb), 0.04); color: var(--text-main); font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+.rm-srv.on { border-color: var(--accent-cyan); box-shadow: inset 0 0 0 1px var(--accent-cyan); }
+.rm-srv.add { color: var(--text-muted); }
+.rm-srvname { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 4px 6px; font-size: 0.9rem; }
+.rm-srvname .nc-link { min-width: 28px; min-height: 28px; }
+.rm-chs { display: flex; flex-direction: column; gap: 2px; }
+.rm-cat { margin: 10px 4px 2px; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+.rm-ch { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); text-align: left; cursor: pointer; font-size: 0.88rem; }
+.rm-ch:hover { background: rgba(var(--ink-rgb), 0.06); color: var(--text-main); }
+.rm-ch.on { background: rgba(var(--accent-rgb), 0.14); color: var(--text-strong, var(--text-main)); }
+.rm-ch.unread { color: var(--text-main); font-weight: 700; }
+.rm-ch .rm-ic { width: 18px; text-align: center; flex: 0 0 auto; }
+.rm-ch .rm-cn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm-ch .rm-mute { font-size: 0.75rem; }
+.rm-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-red); color: #fff; font-style: normal; font-size: 0.75rem; font-weight: 700; line-height: 18px; text-align: center; }
+.rm-srv .rm-badge { position: absolute; right: -6px; bottom: -6px; }
+.rm-badge.at { background: var(--accent-gold); color: #111; }
+.rm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 2px; }
+.rm-head h3 { margin: 0; font-size: 1.05rem; }
+.rm-topic { flex: 1 1 200px; min-width: 0; }
+.rm-tools { display: flex; gap: 6px; align-items: center; margin-left: auto; flex-wrap: wrap; }
+.rm-tools .btn, .rm-tools select { min-height: 30px; }
+.rm-kind { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-color); font-weight: 600; }
+.rm-kind.enc { border-color: var(--accent-green); color: var(--text-main); background: rgba(var(--accent-rgb), 0.06); }
+.rm-kind.pub { color: var(--text-main); }
+.rm-note { margin: 0 2px; line-height: 1.35; }
+.rm-members h5 { margin: 10px 2px 4px; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--rc, var(--text-muted)); }
+.rm-members ul { list-style: none; margin: 0; padding: 0; }
+.rm-members li { display: flex; align-items: center; }
+.rm-mem { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 6px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer; text-align: left; font-size: 0.86rem; }
+.rm-mem span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm-mem:hover { background: rgba(var(--ink-rgb), 0.06); color: var(--text-main); }
+.rm-mem.on { color: var(--text-main); }
+.rm-dotst { width: 9px; height: 9px; border-radius: 50%; background: var(--text-muted); flex: 0 0 auto; opacity: 0.6; }
+.rm-mem.on .rm-dotst { background: var(--accent-green); opacity: 1; }
+.rm-mm { min-width: 28px; min-height: 28px; }
+.rm-who { font-weight: 700; color: var(--text-main); text-decoration: none; }
+.rm-who:hover { text-decoration: underline; }
+.rm-flow > .rm-msg { max-width: 82%; align-self: flex-start; border: 1px solid var(--border-color); border-radius: 4px 14px 14px 14px; padding: 8px 12px; background: rgba(var(--panel-rgb), 0.6); }
+.rm-flow > .rm-msg.mine { align-self: flex-end; border-radius: 14px 4px 14px 14px; background: rgba(var(--accent-rgb), 0.12); border-color: rgba(var(--accent-rgb), 0.45); }
+.rm-flow > .rm-msg.sys { align-self: center; background: transparent; border-style: dashed; font-size: 0.8rem; }
+.rm-msg header { font-size: 0.82rem; }
+.rm-msg footer { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.8rem; opacity: 0.9; }
+.rm-msg footer .nc-link, .cm-post footer .nc-link { min-width: 28px; min-height: 28px; }
+.cm-post.rm-mention, .rm-msg.rm-mention { box-shadow: inset 3px 0 0 var(--accent-gold); }
+.rm-view { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; flex: 1; }
+.rm-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 10px; }
+.rm-form input[type=text], .rm-form input:not([type]), .rm-form select { min-height: 30px; min-width: 0; flex: 1 1 140px; }
+.rm-form input[type=number] { width: 80px; min-height: 30px; }
+.rm-perms { display: flex; flex-wrap: wrap; gap: 4px 12px; width: 100%; }
+.rm-perm { font-size: 0.8rem; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; }
+.rm-role summary { cursor: pointer; min-height: 30px; display: flex; align-items: center; gap: 6px; }
+.rm-rc { width: 12px; height: 12px; border-radius: 50%; background: var(--rc); display: inline-block; }
+.rm-audit { list-style: none; margin: 0; padding: 0; font-size: 0.82rem; display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow-y: auto; }
+.rm-rep { border-top: 1px solid var(--border-color); padding: 6px 0; }
+#tabs .vx-tabbtn.rm-dot em::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--accent-red); vertical-align: middle; }
+.rm-srv:focus-visible, .rm-ch:focus-visible, .rm-mem:focus-visible, .rm-who:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+@media (max-width: 1180px) {
+    .rm-wrap.with-mem { grid-template-columns: minmax(176px, 220px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+    .rm-wrap.with-mem .rm-members { grid-column: 1 / -1; max-height: 180px; }
+}
+@media (max-width: 720px) {
+    .rm-wrap, .rm-wrap.with-mem { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: auto !important; }
+    .rm-side { max-height: none; }
+    .rm-chs { flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 4px; }
+    .rm-chs .rm-cat { display: none; }
+    .rm-ch { width: auto; flex: 0 0 auto; }
+    .rm-main > .cm-feed.chatlike { min-height: 60vh; }
+    .rm-flow > .rm-msg { max-width: 94%; }
+}
+@media (pointer: coarse) { .rm-ch, .rm-mem, .rm-srv { min-height: 44px; } .rm-msg footer .nc-link, .cm-post footer .nc-link { min-height: 44px; min-width: 44px; } }
+@media (prefers-reduced-motion: reduce) { .rm-wrap * { transition: none !important; } }
+@media (prefers-contrast: more) { .rm-side, .rm-members, .rm-flow > .rm-msg { border-width: 2px; } .rm-ch, .rm-mem { color: var(--text-main); } }

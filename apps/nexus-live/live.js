@@ -199,10 +199,10 @@ function createLive(opts = {}) {
         if (!c.authed) return c.send({ t: 'error', error: 'Erst anmelden (hello)' });
         if (c.push) return c.send({ t: 'error', id: m.id, error: 'Push-Verbindung: nur Empfang' });
         if (c.roomsScope) {   // 9.5: abonnieren / abbestellen
+            if (m.t !== 'sub' && m.t !== 'unsub') return c.send({ t: 'error', id: m.id, error: 'Raum-Verbindung: nur sub/unsub' });
             const room = Number(m.room);
             if (!Number.isInteger(room) || room <= 0) return c.send({ t: 'error', id: m.id, error: 'Raum ungültig' });
             if (m.t === 'unsub') { unsub(c, room); return c.send({ t: 'unsubbed', room }); }
-            if (m.t !== 'sub') return c.send({ t: 'error', id: m.id, error: 'Raum-Verbindung: nur sub/unsub' });
             if (c.subs.has(room)) return c.send({ t: 'subbed', room });
             if (c.subs.size >= ROOM_SUBS) return c.send({ t: 'error', id: m.id, room, error: 'Zu viele Räume' });
             if (!c.allowed.has(room) && Date.now() - c.allowedAt > ROOM_REFRESH) {   // vielleicht gerade beigetreten → Webseite neu fragen

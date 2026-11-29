@@ -12,7 +12,8 @@
     const card = (t, html, cls) => '<div class="nc-card ' + (cls || '') + '">' + (t ? '<h4>' + t + '</h4>' : '') + html + '</div>';
     const MOBILE = document.body.classList.contains('mobile');
     const FEEDS = ['feed', 'nsfw', 'following', 'saved'];
-    const subs = () => [['feed', '🫂 ' + T('Feed')], ['following', '⭐ ' + T('Folge ich')], ['saved', '🔖 ' + T('Gemerkt')], ['discover', '🔥 ' + T('Entdecken') + (disc && disc.unread ? ' •' : '')], ...(me && me.nsfw ? [['nsfw', '🔞 ' + T('NSFW-Feed')], ['links18', '💌 ' + T('18+-Anfragen') + (links18 && links18.incoming.length ? ' •' : '')]] : []), ['chat', '💬 ' + T('Chat') + (window.NexusChat && window.NexusChat.unread() ? ' •' : '')], ['profile', '👤 ' + T('Mein Profil')], ...(me && me.mod ? [['mod', '🛡 ' + T('Moderation')]] : [])];
+    const R = () => (sub === 'feed' && window.NexusRooms ? window.NexusRooms : null);   // 9.5 Chaträume: der Feed ist jetzt ein Kanal
+    const subs = () => [['feed', '💬 ' + T('Chaträume')], ['following', '⭐ ' + T('Folge ich')], ['saved', '🔖 ' + T('Gemerkt')], ['discover', '🔥 ' + T('Entdecken') + (disc && disc.unread ? ' •' : '')], ...(me && me.nsfw ? [['nsfw', '🔞 ' + T('NSFW-Feed')], ['links18', '💌 ' + T('18+-Anfragen') + (links18 && links18.incoming.length ? ' •' : '')]] : []), ['chat', '💬 ' + T('Chat') + (window.NexusChat && window.NexusChat.unread() ? ' •' : '')], ['profile', '👤 ' + T('Mein Profil')], ...(me && me.mod ? [['mod', '🛡 ' + T('Moderation')]] : [])];
 
     function nav() {
         const n = document.getElementById('cmtSub');
@@ -30,14 +31,15 @@
     const tags = h => h.replace(/(^|[\s>(])#([\p{L}\p{N}_]{2,32})/gu, (m, a, g) => a + '<a href="#" class="cm-tag" data-ctag="' + g.toLowerCase() + '">#' + g + '</a>');
     function post(p, reply) {
         const reacts = (me ? me.reactions : []).map(e => { const n = (p.reactions || {})[e] || 0, on = (p.mine || []).includes(e); return n || !reply ? '<button type="button" class="cm-re' + (on ? ' on' : '') + '" data-cre="' + esc(e) + '" data-id="' + p.id + '">' + e + (n ? ' <b>' + n + '</b>' : '') + '</button>' : ''; }).join('');
-        return '<article class="cm-post' + (reply ? ' reply' : '') + (p.own ? ' mine' : '') + (p.status !== 'visible' ? ' st-' + esc(p.status) : '') + '" data-pid="' + p.id + '">'
-            + '<header><a href="#" data-cprof="' + esc(p.author) + '"><b>' + esc(p.name || p.author) + '</b></a> <span class="muted small">' + esc(when(p.created)) + (p.edited ? ' · ' + esc(T('bearbeitet')) : '') + '</span>'
+        const rm = R();
+        return '<article class="cm-post' + (reply ? ' reply' : '') + (p.own ? ' mine' : '') + (rm && !p.own && rm.mentions(p.text) ? ' rm-mention' : '') + (p.status !== 'visible' ? ' st-' + esc(p.status) : '') + '" data-pid="' + p.id + '">'
+            + '<header><a href="#" ' + (rm ? 'data-rmuser' : 'data-cprof') + '="' + esc(p.author) + '"' + (rm ? ' title="' + esc(T('Privat-Chat öffnen')) + '"' : '') + '><b>' + esc(p.name || p.author) + '</b></a> <span class="muted small">' + esc(when(p.created)) + (p.edited ? ' · ' + esc(T('bearbeitet')) : '') + '</span>'
             + (p.rating === 'nsfw' ? ' <span class="vx-pill" style="--pc:#ff5c8a">🔞</span>' : '') + (p.status === 'pending' ? ' <span class="vx-pill rep">⏳ ' + esc(T('wartet auf Freigabe')) + '</span>' : p.status === 'hidden' ? ' <span class="vx-pill">' + esc(T('ausgeblendet')) + '</span>' : '') + '</header>'
             + (p.text ? '<div class="cm-text md">' + tags(md(p.text)) + '</div>' + (window.NexusCards ? window.NexusCards.html(p.text) : '') : '') + imgs(p.media)
             + '<footer><span class="cm-reacts">' + reacts + '</span>'
             + (!reply ? '<button type="button" class="nc-link" data-cthread="' + p.id + '">💬 ' + (p.replies || 0) + '</button><button type="button" class="nc-link' + (p.saved ? ' on' : '') + '" data-csave="' + p.id + '" title="' + esc(T('Merken')) + '">🔖' + (p.saved ? ' ' + esc(T('gemerkt')) : '') + '</button>' : '')
             + (p.own ? '<button type="button" class="nc-link" data-cedit="' + p.id + '">✎</button><button type="button" class="nc-link" data-cdel="' + p.id + '">🗑</button>' : '<button type="button" class="nc-link" data-crep="' + p.id + '" title="' + esc(T('Melden')) + '">⚑</button>')
-            + (me && me.mod && !p.own ? '<button type="button" class="nc-link" data-cmod="hide" data-id="' + p.id + '" title="' + esc(T('Ausblenden')) + '">🛡</button>' : '') + '</footer>'
+            + (rm ? rm.postTools(p) : me && me.mod && !p.own ? '<button type="button" class="nc-link" data-cmod="hide" data-id="' + p.id + '" title="' + esc(T('Ausblenden')) + '">🛡</button>' : '') + '</footer>'
             + (!reply && openThread[p.id] ? '<div class="cm-thread">' + (openThread[p.id].replies || []).map(r => post(r, true)).join('') + composer(p.id) + '</div>' : '')
             + '</article>';
     }
@@ -63,12 +65,14 @@
         if (FEEDS.includes(sub)) {
             // 3.2: Feed wie ein Chat – älteste oben, neueste unten, Eingabe unten, eigener Bereich mit Scrollen
             const old = box.querySelector('.cm-flow'), atEnd = !old || old.scrollHeight - old.scrollTop - old.clientHeight < 80, keep = old ? old.scrollHeight - old.scrollTop : 0;
-            box.innerHTML = '<div class="cm-feed chatlike">' + (sub === 'nsfw' ? '<div class="tts-help">🔞 ' + esc(T('Getrennter NSFW-Feed – nur für Verified 18+ mit eingeschaltetem NSFW. Nichts davon erscheint in der normalen Timeline.')) + '</div>' : '')
+            const feedHtml = '<div class="cm-feed chatlike">' + (sub === 'nsfw' ? '<div class="tts-help">🔞 ' + esc(T('Getrennter NSFW-Feed – nur für Verified 18+ mit eingeschaltetem NSFW. Nichts davon erscheint in der normalen Timeline.')) + '</div>' : '')
                 + '<div class="nc-row cm-filter"><input type="search" data-cq="1" placeholder="🔍 ' + esc(T('Beiträge durchsuchen …')) + '" value="' + esc(filt.q) + '" style="flex:1">' + (filt.tag ? '<button type="button" class="chip on" data-ctagx="1">#' + esc(filt.tag) + ' ✕</button>' : '') + '</div>'
                 + '<div class="cm-flow">' + (items.length >= 30 ? '<button type="button" class="btn btn-sm cm-older" data-cmore="1">↑ ' + esc(T('Ältere laden')) + '</button>' : '')
                 + (items.length ? items.slice().reverse().map(p => post(p)).join('') : '<p class="vx-empty">' + esc(T(sub === 'following' ? 'Du folgst noch niemandem – im Profil einer Person auf ⭐ Folgen tippen.' : sub === 'saved' ? 'Noch nichts gemerkt – bei einem Beitrag auf 🔖 tippen.' : 'Noch keine Beiträge.')) + '</p>') + '</div>'
-                + (sub === 'following' || sub === 'saved' ? '' : me.sanction && (me.sanction.banned || me.sanction.mute_until > Date.now() / 1000) ? '<p class="small bad">⚠ ' + esc(T(me.sanction.banned ? 'Du bist in der Community gesperrt.' : 'Du bist gerade stummgeschaltet.')) + '</p>' : card('', composer(0), 'cm-dock'))
+                + (sub === 'following' || sub === 'saved' ? '' : me.sanction && (me.sanction.banned || me.sanction.mute_until > Date.now() / 1000) ? '<p class="small bad">⚠ ' + esc(T(me.sanction.banned ? 'Du bist in der Community gesperrt.' : 'Du bist gerade stummgeschaltet.')) + '</p>' : R() && !R().canWrite() ? '<p class="small muted">' + esc(R().why()) + '</p>' : card('', composer(0), 'cm-dock'))
                 + '</div>';
+            box.innerHTML = R() ? R().wrap(feedHtml) : feedHtml;
+            if (R()) R().fit();
             const fq = box.querySelector('[data-cq]'); if (fq && filt.focus) { fq.focus(); fq.setSelectionRange(fq.value.length, fq.value.length); filt.focus = false; }
             const flow = box.querySelector('.cm-flow');
             fitFeed();
@@ -90,6 +94,7 @@
     window.addEventListener('resize', () => fitFeed());
     function feedTimer() {
         clearInterval(feedTimer.t);
+        if (R()) return;   // 9.5: Chaträume fragen über nexus-rooms.js (Live oder Abfrage)
         feedTimer.t = setInterval(() => {
             if (!box || !box.offsetParent || (sub !== 'feed' && sub !== 'nsfw')) { clearInterval(feedTimer.t); return; }
             if (document.hidden || busy || (box.contains(document.activeElement) && document.activeElement.matches('textarea, input'))) return;
@@ -297,7 +302,9 @@
     function loadMe() { return Promise.all([api('comm_me').then(d => { me = d; }).catch(e => { me = { error: e.message }; }), api('acct_get').then(d => { acct = d; }).catch(() => {})]); }
     function loadFeed(more) {
         const before = more && items.length ? items[items.length - 1].id : 0;
-        return api('comm_feed', { rating: sub === 'nsfw' ? 'nsfw' : 'sfw', before, q: filt.q, tag: filt.tag, mode: sub === 'following' || sub === 'saved' ? sub : '' }).then(d => { items = more ? items.concat(d.items) : d.items; render(); }).catch(e => toast('⚠ ' + e.message, true));
+        if (R() && (!R().room() || R().enc())) { render(); return Promise.resolve(); }   // 🔒-Kanal zeichnet nexus-rooms.js
+        return api('comm_feed', Object.assign({ rating: sub === 'nsfw' ? 'nsfw' : 'sfw', before, q: filt.q, tag: filt.tag, mode: sub === 'following' || sub === 'saved' ? sub : '' }, R() ? { room: R().room(), quiet: (R().state().list || {}).quiet ? '1' : '' } : {}))
+            .then(d => { items = more ? items.concat(d.items) : d.items; if (R()) R().seenFeed(d.items); render(); }).catch(e => toast('⚠ ' + e.message, true));
     }
     function loadProfile(id) { prof = null; render(); return api('comm_profile', id ? { id } : {}).then(d => { prof = d.profile; return api('comm_feed', { rating: 'sfw', author: prof.vrc_id }); }).then(d => { prof.feed = d.items; render(); }).catch(e => toast('⚠ ' + e.message, true)); }
     function loadMod() { return api('comm_mod_queue').then(d => { modData = d; render(); }).catch(e => toast('⚠ ' + e.message, true)); }
@@ -305,7 +312,7 @@
         sub = s; openThread = {};
         if (s === 'nsfw' && !(me && me.nsfw)) sub = 'feed';
         if (window.NexusUI.store) window.NexusUI.store.set('cmtSub', sub);   // 3.1: letzte Unterseite merken
-        if (FEEDS.includes(sub)) { items = []; render(); loadFeed(); }
+        if (FEEDS.includes(sub)) { items = []; if (R()) R().open(); render(); loadFeed(); }
         else if (sub === 'discover') { disc = null; render(); loadDiscover(); }
         else if (sub === 'links18') { if (!(me && me.nsfw)) { sub = 'feed'; return go('feed'); } compatOf = null; render(); loadLinks18(); }
         else if (sub === 'profile') { profEdit = false; p18Edit = false; loadProfile(arg); }
@@ -378,7 +385,7 @@
             if (f.matches('.cm-comp')) {
                 const parent = +f.dataset.parent;
                 busy = true;
-                return api('comm_post', { text: f.text.value, rating: sub === 'nsfw' ? 'nsfw' : 'sfw', parent, media: parent ? [] : attach.map(a => a.id) })
+                return api('comm_post', Object.assign({ text: f.text.value, rating: sub === 'nsfw' ? 'nsfw' : 'sfw', parent, media: parent ? [] : attach.map(a => a.id) }, R() && !parent ? { room: R().room() } : {}))
                     .then(d => { toast(T(d.msg)); f.reset(); if (!parent) { attach = []; items.unshift(d.post); } else if (openThread[parent]) { openThread[parent].replies.push(d.post); const p = items.find(x => x.id === parent); if (p) p.replies++; } })
                     .catch(x => toast(x.message, true)).finally(() => { busy = false; render(); });
             }
@@ -397,6 +404,9 @@
         window.NexusChat.onChange(() => { nav(); const a = document.activeElement; if (box && sub === 'chat' && box.offsetParent && !(a && box.contains(a) && a.matches('input, textarea'))) render(); });
         window.NexusChat.watch(() => !!(box && sub === 'chat' && box.offsetParent));
     }
+    // 9.5 Chaträume: Anbindung (Seite zeichnen, 🌐-Kanal laden/auffrischen)
+    if (window.NexusRooms) window.NexusRooms.attach({ sub: () => (box && box.offsetParent ? sub : ''), render, reload: () => { items = []; openThread = {}; render(); return loadFeed(); },
+        refresh: () => { if (busy || (box && box.contains(document.activeElement) && document.activeElement.matches('textarea, input'))) return; const n = items.length; loadFeed(); return n; } });
     window.NexusCommunity = {
         open(s) {
             const el = document.getElementById('cmtBox');

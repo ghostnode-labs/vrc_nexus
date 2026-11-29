@@ -1,0 +1,76 @@
+// 9.5: Chaträume – Server, Kanäle, Rollen, 🔒 verschlüsselte Kanäle (renderer/js/nexus-rooms.js)
+Chaträume	Chat rooms	Salons	チャットルーム
+Privat-Chat öffnen	Open private chat	Ouvrir le chat privé	プライベートチャットを開く
+Server	Servers	Serveurs	サーバー
+Mit Einladungslink beitreten	Join with an invite link	Rejoindre avec un lien d’invitation	招待リンクで参加
+Server-Einstellungen	Server settings	Paramètres du serveur	サーバー設定
+Nur die Mitglieder können mitlesen – die Webseite speichert nur verschlüsselte Daten.	Only members can read along – the website stores encrypted data only.	Seuls les membres peuvent lire – le site ne stocke que des données chiffrées.	読めるのはメンバーだけです。ウェブサイトは暗号化データのみを保存します。
+Verschlüsselt	Encrypted	Chiffré	暗号化
+Öffentlicher Community-Chat: über TLS übertragen und von der Moderation lesbar – nicht Ende-zu-Ende-verschlüsselt.	Public community chat: sent over TLS and readable by moderators – not end-to-end encrypted.	Chat communautaire public : transmis via TLS et lisible par la modération – pas chiffré de bout en bout.	公開コミュニティチャット：TLSで送信され、モデレーターが読めます。エンドツーエンド暗号化ではありません。
+Ankündigungen	Announcements	Annonces	お知らせ
+Langsam-Modus	Slow mode	Mode lent	スローモード
+Angeheftet	Pinned	Épinglés	ピン留め
+Benachrichtigung für diesen Kanal	Notifications for this channel	Notifications pour ce salon	このチャンネルの通知
+Öffentlicher Kanal – nicht Ende-zu-Ende-verschlüsselt. Private Chats mit einer Person bleiben verschlüsselt.	Public channel – not end-to-end encrypted. Private chats with one person stay encrypted.	Salon public – pas chiffré de bout en bout. Les chats privés avec une personne restent chiffrés.	公開チャンネル：エンドツーエンド暗号化ではありません。1対1のプライベートチャットは暗号化されたままです。
+Gerade hier	Here right now	Présents maintenant	今ここにいる人
+Schlüssel fehlt noch – kommt, sobald der Absender online ist.	Key still missing – arrives once the sender is online.	Clé encore manquante – elle arrive dès que l’expéditeur est en ligne.	鍵がまだありません。送信者がオンラインになると届きます。
+Nachricht konnte nicht geprüft werden – nicht angezeigt.	Message could not be verified – not shown.	Le message n’a pas pu être vérifié – non affiché.	メッセージを検証できなかったため表示しません。
+Die Signatur des Absender-Geräts passt nicht – Vorsicht.	The sender device’s signature does not match – be careful.	La signature de l’appareil de l’expéditeur ne correspond pas – prudence.	送信者デバイスの署名が一致しません。ご注意ください。
+unbestätigt	unverified	non vérifié	未確認
+Melden (mit Signatur nachprüfbar)	Report (verifiable by signature)	Signaler (vérifiable par signature)	通報（署名で検証可能）
+Entschlüssele …	Decrypting …	Déchiffrement …	復号中…
+Ende-zu-Ende-verschlüsselt: nur die aktuellen Mitglieder lesen mit, der Verlauf beginnt mit deinem Beitritt. Melden schickt nur die gemeldete Nachricht mit der Signatur des Absenders.	End-to-end encrypted: only current members can read, history starts when you joined. Reporting sends only the reported message with the sender’s signature.	Chiffré de bout en bout : seuls les membres actuels lisent, l’historique commence à ton arrivée. Un signalement n’envoie que le message signalé avec la signature de l’expéditeur.	エンドツーエンド暗号化：現在のメンバーだけが読めます。履歴は参加時から始まります。通報では対象のメッセージと送信者の署名だけが送られます。
+Im Kanal suchen …	Search this channel …	Rechercher dans le salon …	チャンネル内を検索…
+Noch keine Nachrichten.	No messages yet.	Pas encore de messages.	まだメッセージはありません。
+Bilder in 🔒-Kanälen folgen später.	Images in 🔒 channels will follow later.	Les images dans les salons 🔒 arriveront plus tard.	🔒チャンネルの画像は後日対応します。
+Du kannst hier gerade nicht schreiben.	You cannot write here right now.	Tu ne peux pas écrire ici pour le moment.	今はここに書き込めません。
+Zurück zum Kanal	Back to the channel	Retour au salon	チャンネルに戻る
+(verschlüsselt – im Verlauf lesbar)	(encrypted – readable in the history)	(chiffré – lisible dans l’historique)	（暗号化：履歴で読めます）
+Kanal anlegen	Create channel	Créer un salon	チャンネルを作成
+Thema (optional)	Topic (optional)	Sujet (facultatif)	トピック（任意）
+Ende-zu-Ende-verschlüsselt (später nicht änderbar)	End-to-end encrypted (cannot be changed later)	Chiffré de bout en bout (non modifiable ensuite)	エンドツーエンド暗号化（後から変更不可）
+Anlegen	Create	Créer	作成
+Kategorie anlegen	Create category	Créer une catégorie	カテゴリを作成
+Diesen Kanal schließen	Close this channel	Fermer ce salon	このチャンネルを閉じる
+Neue Rolle	New role	Nouveau rôle	新しいロール
+Rolle vergeben	Assign role	Attribuer un rôle	ロールを付与
+vergeben	assign	attribuer	付与
+entziehen	remove	retirer	解除
+Ausnahme für diesen Kanal	Exception for this channel	Exception pour ce salon	このチャンネルの例外
+Erlauben	Allow	Autoriser	許可
+Verbieten	Deny	Refuser	拒否
+Nutzungen	Uses	Utilisations	使用回数
+Tage gültig	Days valid	Jours de validité	有効日数
+Link erstellen	Create link	Créer le lien	リンクを作成
+Signatur bestätigt	Signature verified	Signature vérifiée	署名を確認済み
+Zurückgehalten / ausgeblendet	Held / hidden	Retenus / masqués	保留／非表示
+Auszeiten & Sperren	Timeouts & bans	Exclusions temporaires et bannissements	タイムアウトとBAN
+Auszeit 10 Minuten	Timeout 10 minutes	Exclusion 10 minutes	タイムアウト10分
+Auszeit 1 Stunde	Timeout 1 hour	Exclusion 1 heure	タイムアウト1時間
+Auszeit 1 Tag	Timeout 1 day	Exclusion 1 jour	タイムアウト1日
+Vom Server entfernen	Remove from server	Retirer du serveur	サーバーから外す
+Diese Person vom Server entfernen?	Remove this person from the server?	Retirer cette personne du serveur ?	この人をサーバーから外しますか？
+Diese Person auf diesem Server sperren?	Ban this person on this server?	Bannir cette personne de ce serveur ?	この人をこのサーバーでBANしますか？
+Löschen (Moderation)	Delete (moderation)	Supprimer (modération)	削除（モデレーション）
+Einladungscode oder -link:	Invite code or link:	Code ou lien d’invitation :	招待コードまたはリンク：
+Nachricht löschen?	Delete message?	Supprimer le message ?	メッセージを削除しますか？
+Warum meldest du diese Nachricht? (Nur diese eine Nachricht geht – mit der Signatur des Absenders – an das Team.)	Why are you reporting this message? (Only this one message is sent to the team – with the sender’s signature.)	Pourquoi signales-tu ce message ? (Seul ce message est envoyé à l’équipe – avec la signature de l’expéditeur.)	このメッセージを通報する理由は？（このメッセージだけが送信者の署名付きでチームに送られます）
+Diesen Kanal schließen? Die Nachrichten bleiben gespeichert.	Close this channel? The messages stay stored.	Fermer ce salon ? Les messages restent enregistrés.	このチャンネルを閉じますか？メッセージは保存されたままです。
+Rolle löschen?	Delete role?	Supprimer le rôle ?	ロールを削除しますか？
+🔔 Alle Nachrichten	🔔 All messages	🔔 Tous les messages	🔔 すべてのメッセージ
+@ Nur Erwähnungen	@ Mentions only	@ Mentions seulement	@ メンションのみ
+🔕 Stumm	🔕 Muted	🔕 Muet	🔕 ミュート
+Kanal sehen	View channel	Voir le salon	チャンネルを表示
+Nachrichten senden	Send messages	Envoyer des messages	メッセージを送信
+Links und Bilder	Links and images	Liens et images	リンクと画像
+@alle und Rollen erwähnen	Mention @everyone and roles	Mentionner @tous et les rôles	@全員とロールをメンション
+Nachrichten verwalten	Manage messages	Gérer les messages	メッセージを管理
+Auszeit geben	Time out members	Exclure temporairement	タイムアウトを与える
+Mitglieder entfernen	Remove members	Retirer des membres	メンバーを外す
+Mitglieder sperren	Ban members	Bannir des membres	メンバーをBAN
+Kanäle verwalten	Manage channels	Gérer les salons	チャンネルを管理
+Rollen verwalten (unter der eigenen)	Manage roles (below your own)	Gérer les rôles (sous le tien)	ロールを管理（自分より下）
+Server verwalten	Manage server	Gérer le serveur	サーバーを管理
+Protokoll sehen	View audit log	Voir le journal	監査ログを表示
+🔒 verschlüsselte Kanäle nutzen	Use 🔒 encrypted channels	Utiliser les salons 🔒 chiffrés	🔒暗号化チャンネルを使う
+Administrator (alle Rechte)	Administrator (all permissions)	Administrateur (tous les droits)	管理者（すべての権限）
