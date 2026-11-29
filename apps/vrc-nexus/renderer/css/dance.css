@@ -1,0 +1,32 @@
+/* VRC Nexus 9.5.1 – 💃 Tanz-Studio (renderer/js/nexus-dance.js). Eigene Gestaltung, nur Werte aus tokens.css/hig.css:
+ * Text ≥ 12 px, Klickflächen ≥ var(--nx-hit), sichtbarer Fokus kommt aus hig.css, Farben aus den Themes (neon/snow/warm). */
+.dn-root .dn-hide { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.dn-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; }
+.dn-bar:empty { display: none; }
+.dn-bar .btn-danger { min-height: 44px; padding: 0 22px; font-size: 1rem; font-weight: 600; }
+.dn-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 4px 0 8px; }
+.dn-big { min-height: 48px; min-width: 132px; padding: 0 24px; font-size: 1.1rem; font-weight: 600; }
+.dn-time { font-variant-numeric: tabular-nums; font-size: 1.25rem; color: var(--text-strong, var(--text-main)); }
+.dn-seek { margin: 6px 0 10px; }
+.dn-seek input[type=range], .dn-root input[type=range] { width: 100%; min-width: 0; min-height: var(--nx-hit, 28px); box-sizing: border-box; }
+.dn-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; margin: 8px 0; }
+.dn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin: 8px 0; }
+.dn-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 0.75rem; color: var(--text-muted); }
+.dn-f input[type=number], .dn-f select { width: 100%; min-width: 0; box-sizing: border-box; min-height: var(--nx-hit, 28px); }
+.dn-f output { color: var(--text-main); font-variant-numeric: tabular-nums; }
+.dn-row .dn-f { flex: 0 1 130px; }
+.dn-chk { display: inline-flex; align-items: center; gap: 8px; min-height: var(--nx-hit, 28px); color: var(--text-main); }
+.dn-trk { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 2px 12px; margin: 6px 0; }
+.dn-file { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; position: relative; }
+.dn-name { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; color: var(--text-muted); font-size: 0.8125rem; }
+.dn-view { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }
+.dn-stage { background: rgba(var(--ink-rgb), 0.04); border: 1px solid var(--border-color); }
+.dn-canvas { display: block; width: 100%; height: auto; }
+.dn-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 2px; }
+.dn-cal .small { flex: 1 1 160px; min-width: 0; }
+.dn-stl, .dn-hints { list-style: none; margin: 4px 0; padding: 0; }
+.dn-st { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 24px; }
+.dn-st.ok > span:first-child { color: var(--text-strong, var(--text-main)); font-weight: 700; }
+.dn-st.off > span:first-child { color: var(--text-muted); }
+.dn-hints li { margin: 4px 0; color: var(--text-main); }
+@media (max-width: 480px) { .dn-big { flex: 1 1 auto; } .dn-grid { grid-template-columns: minmax(0, 1fr); } }

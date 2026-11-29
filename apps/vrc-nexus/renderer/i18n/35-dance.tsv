@@ -1,0 +1,77 @@
+// 9.5.1: Tanz-Studio (renderer/js/nexus-dance.js)
+Tanz-Studio	Dance studio	Studio de danse	ダンススタジオ
+Tanzdatei (.vmd) und Musik abspielen: Hüfte, Beine und Ellbogen als OSC-Tracker an VRChat (nur VR), Musik auch auf ein virtuelles Mikrofon	Play a dance file (.vmd) and music: hips, legs and elbows go to VRChat as OSC trackers (VR only), music can also go to a virtual microphone	Joue un fichier de danse (.vmd) et de la musique : hanches, jambes et coudes partent vers VRChat comme trackers OSC (VR uniquement), la musique peut aussi aller vers un micro virtuel	ダンスファイル（.vmd）と音楽を再生：腰・脚・ひじをOSCトラッカーとしてVRChatへ送信（VRのみ）。音楽は仮想マイクにも出力できます
+Abschnitt löschen	Clear section	Effacer la section	区間を消去
+Abschnitt von (s)	Section from (s)	Section de (s)	区間の開始（秒）
+Ansicht	View	Vue	表示
+Aus (kein zweiter Ausgang)	Off (no second output)	Désactivé (pas de seconde sortie)	オフ（2つ目の出力なし）
+Bewegungen reduziert: die Vorschau aktualisiert seltener.	Reduced motion: the preview updates less often.	Animations réduites : l'aperçu se met à jour moins souvent.	動きを減らす設定：プレビューの更新頻度を下げています。
+Bleib stehen – Kalibrierung in	Stand still – calibrating in	Ne bouge pas – calibrage dans	そのまま動かないで――キャリブレーションまで
+Bodenhöhe (m)	Floor height (m)	Hauteur du sol (m)	床の高さ（m）
+Bodenhöhe in Metern	Floor height in metres	Hauteur du sol en mètres	床の高さ（メートル）
+Damit andere die Musik hören: ein virtuelles Audiokabel (z. B. VB-CABLE) wählen und in VRChat als Mikrofon einstellen. VRChat-Mikrofone sind auf Sprache getrimmt.	So others can hear the music: choose a virtual audio cable (e.g. VB-CABLE) and set it as the microphone in VRChat. VRChat microphones are tuned for speech.	Pour que les autres entendent la musique : choisis un câble audio virtuel (p. ex. VB-CABLE) et règle-le comme micro dans VRChat. Les micros de VRChat sont optimisés pour la voix.	他の人に音楽を聞かせるには、仮想オーディオケーブル（例：VB-CABLE）を選び、VRChatのマイクに設定します。VRChatのマイクは音声向けに調整されています。
+Das Tanz-Studio gibt es nur in der Windows-App.	The dance studio is only available in the Windows app.	Le studio de danse n'existe que dans l'application Windows.	ダンススタジオはWindowsアプリでのみ利用できます。
+Die Datei ist zu groß (höchstens 64 MB).	The file is too large (64 MB at most).	Le fichier est trop volumineux (64 Mo maximum).	ファイルが大きすぎます（最大64 MB）。
+Die Datei konnte nicht gelesen werden.	The file could not be read.	Le fichier n'a pas pu être lu.	ファイルを読み込めませんでした。
+Die Musik ist nicht verfügbar.	Music is not available.	La musique n'est pas disponible.	音楽は利用できません。
+Die Musik konnte nicht geladen werden.	The music could not be loaded.	La musique n'a pas pu être chargée.	音楽を読み込めませんでした。
+Die Musik konnte nicht starten.	The music could not start.	La musique n'a pas pu démarrer.	音楽を開始できませんでした。
+Die Musik-Ausgabe ist nicht verfügbar.	Music output is not available.	La sortie musique n'est pas disponible.	音楽の出力は利用できません。
+Drehung (°)	Rotation (°)	Rotation (°)	回転（°）
+Drehung in Grad	Rotation in degrees	Rotation en degrés	回転（度）
+Ellbogen links	Left elbow	Coude gauche	左ひじ
+Ellbogen rechts	Right elbow	Coude droit	右ひじ
+Fuß links	Left foot	Pied gauche	左足
+Fuß rechts	Right foot	Pied droit	右足
+In VRChat OSC einschalten (Aktionsmenü → Optionen → OSC).	Turn on OSC in VRChat (Action Menu → Options → OSC).	Active OSC dans VRChat (menu d'actions → Options → OSC).	VRChatでOSCをオンにしてください（アクションメニュー → オプション → OSC）。
+Kalibrieren	Calibrate	Calibrer	キャリブレーション
+Kalibriert.	Calibrated.	Calibré.	キャリブレーションしました。
+Kalibrierung abgebrochen.	Calibration cancelled.	Calibrage annulé.	キャリブレーションを中止しました。
+Kalibrierung …	Calibrating …	Calibrage …	キャリブレーション中 …
+Knie links	Left knee	Genou gauche	左ひざ
+Knie rechts	Right knee	Genou droit	右ひざ
+Kopf und Hände bleiben bei dir – nur diese Körperteile werden gesendet.	Your head and hands stay yours – only these body parts are sent.	Ta tête et tes mains restent à toi – seules ces parties du corps sont envoyées.	頭と手は自分のまま――送信されるのはこれらの部位だけです。
+Körper & Ausrichtung	Body & alignment	Corps & orientation	体型と向き
+Körpergröße (cm)	Body height (cm)	Taille (cm)	身長（cm）
+Körpergröße in Zentimetern	Body height in centimetres	Taille en centimètres	身長（センチメートル）
+Lautstärke der Stimme	Voice volume	Volume de la voix	声の音量
+Lautstärke des zweiten Ausgangs	Volume of the second output	Volume de la seconde sortie	2つ目の出力の音量
+Lautstärke zweiter Ausgang (%)	Second output volume (%)	Volume de la seconde sortie (%)	2つ目の出力の音量（%）
+Leertaste: Start/Pause · Esc: Stopp	Space: start/pause · Esc: stop	Espace : démarrer/pause · Échap : stop	スペース：開始／一時停止 ・ Esc：停止
+Meine Stimme dazumischen	Mix in my voice	Ajouter ma voix	自分の声をミックス
+Mithör-Lautstärke	Monitor volume	Volume d'écoute	モニター音量
+Mithören (%)	Monitor (%)	Écoute (%)	モニター（%）
+Musik & virtuelles Mikro	Music & virtual mic	Musique & micro virtuel	音楽と仮想マイク
+Musik laden	Load music	Charger la musique	音楽を読み込む
+Noch keine Datei geladen.	No file loaded yet.	Aucun fichier chargé.	まだファイルが読み込まれていません。
+Ohne Musik läuft die Bewegung mit eigener Uhr.	Without music the motion runs on its own clock.	Sans musique, le mouvement suit sa propre horloge.	音楽がない場合、動きは独自のクロックで進みます。
+Senderate (Hz)	Send rate (Hz)	Fréquence d'envoi (Hz)	送信レート（Hz）
+Senderate in Hertz	Send rate in hertz	Fréquence d'envoi en hertz	送信レート（ヘルツ）
+SteamVR läuft nicht – du siehst nur die Vorschau, es werden keine Tracker gesendet.	SteamVR is not running – you only see the preview, no trackers are sent.	SteamVR n'est pas lancé – tu ne vois que l'aperçu, aucun tracker n'est envoyé.	SteamVRが起動していません――プレビューのみで、トラッカーは送信されません。
+Stell dich aufrecht hin, Blick nach vorne, dann drück Kalibrieren.	Stand upright, look ahead, then press Calibrate.	Tiens-toi droit, regarde devant toi, puis appuie sur Calibrer.	まっすぐ立って前を向き、キャリブレーションを押してください。
+Stimme (%)	Voice (%)	Voix (%)	声（%）
+Tanz läuft	Dance running	Danse en cours	ダンス再生中
+Tanz-Bewegung (.vmd) und Musik bleiben auf diesem Gerät. Die Musikrechte liegen bei dir.	The dance motion (.vmd) and music stay on this device. The music rights are yours to check.	Le mouvement de danse (.vmd) et la musique restent sur cet appareil. Les droits de la musique sont de ta responsabilité.	ダンスの動き（.vmd）と音楽はこの端末内にとどまります。音楽の権利はご自身で確認してください。
+Tanzdatei laden	Load dance file	Charger un fichier de danse	ダンスファイルを読み込む
+Tempo (%)	Tempo (%)	Tempo (%)	テンポ（%）
+Tempo in Prozent	Tempo in percent	Tempo en pourcentage	テンポ（パーセント）
+Tracker werden gesendet.	trackers are being sent.	trackers sont envoyés.	個のトラッカーを送信中です。
+Versatz (ms)	Offset (ms)	Décalage (ms)	オフセット（ms）
+Versatz in Millisekunden	Offset in milliseconds	Décalage en millisecondes	オフセット（ミリ秒）
+Versatz nach rechts in Metern	Offset to the right in metres	Décalage vers la droite en mètres	右方向のオフセット（メートル）
+Versatz nach vorne in Metern	Offset forward in metres	Décalage vers l'avant en mètres	前方向のオフセット（メートル）
+Versatz rechts (m)	Offset right (m)	Décalage à droite (m)	右オフセット（m）
+Versatz vor (m)	Offset forward (m)	Décalage avant (m)	前オフセット（m）
+Vorschau der Strichfigur	Stick figure preview	Aperçu du bonhomme filaire	棒人間のプレビュー
+Zuerst eine Tanzdatei (.vmd) laden.	Load a dance file (.vmd) first.	Charge d'abord un fichier de danse (.vmd).	先にダンスファイル（.vmd）を読み込んでください。
+Zweiter Ausgang (Gerät)	Second output (device)	Seconde sortie (appareil)	2つ目の出力（デバイス）
+bis (s)	to (s)	à (s)	終了（秒）
+keine Körper-Bewegung	no body motion	pas de mouvement du corps	身体の動きなし
+Von vorne	From the front	De face	正面から
+Von der Seite	From the side	De côté	横から
+Tanzdatei laden, um die Vorschau zu sehen	Load a dance file to see the preview	Charge un fichier de danse pour voir l'aperçu	プレビューを見るにはダンスファイルを読み込んでください
+noch nicht	not yet	pas encore	まだ
+VR aktiv	VR active	VR actif	VR有効
+OSC an	OSC on	OSC activé	OSCオン
+Tracker senden	Sending trackers	Envoi des trackers	トラッカー送信中
+ja	yes	oui	はい

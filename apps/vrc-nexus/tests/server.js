@@ -40,6 +40,8 @@ const crypt = { encrypt: s => 'plain:' + Buffer.from(s).toString('base64'), decr
     }
     // Nur Test: Sprachräume ohne Mumble-Server (NEXUS_VOICE2_MOCK=1 | adult | guest) – siehe tests/voice2-ui-mock.js
     if (process.env.NEXUS_VOICE2_MOCK) nexus.voice2 = new (require('./voice2-ui-mock').Voice2UiMock)(process.env.NEXUS_VOICE2_MOCK);
+    // Nur Test: Tanz-Studio-Oberfläche ohne das echte Backend (NEXUS_DANCE_MOCK=1) – siehe tests/dance-ui-mock.js
+    if (process.env.NEXUS_DANCE_MOCK) nexus.dance = new (require('./dance-ui-mock').DanceUiMock)();
     nexus.game.start(1000);
     nexus.tools.start();
     nexus.link.start();
