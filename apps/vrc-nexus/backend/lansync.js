@@ -10,6 +10,7 @@
 const os = require('os');
 const { str, int, cut, UserError } = require('./util');
 const { SettingSync } = require('./settingsync');
+const LL = require('./lanlink');   // 9.4: Kopplung per ECDH, Anfragen signiert + verschlüsselt
 
 const DEF_PORT = 17874;
 const MAX = 700000;
@@ -21,7 +22,8 @@ class LanSync {
         this.sync = new SettingSync(app, crypt, { key: 'lansync_state', name: 'lansync', link: () => this.transport(), noLink: 'Erst mit einem PC koppeln – oder diesen PC als Zentrale nutzen (Uhr/Handy-Verbindung an).' });
     }
     cfg() { try { return JSON.parse(this.app.db.setting('lansync', '{}')) || {}; } catch (e) { return {}; } }
-    token() { const c = this.cfg(); try { return c.token ? this.crypt.decrypt(c.token) : ''; } catch (e) { return ''; } }
+    key() { const c = this.cfg(); try { const b = c.key ? Buffer.from(this.crypt.decrypt(c.key), 'base64') : null; return b && b.length === 32 ? b : null; } catch (e) { return null; } }
+    token() { return this.key() && this.cfg().id ? 'nxl1' : ''; }
     /** Rolle: 'peer' (mit einer Zentrale gekoppelt) oder 'hub' (dieser PC ist die Zentrale) */
     role() { return this.cfg().host && this.token() ? 'peer' : this.app.watch && this.app.watch.server ? 'hub' : 'off'; }
 
@@ -54,33 +56,42 @@ class LanSync {
             },
         };
     }
-    async http(path, body, c = this.cfg(), tok = this.token()) {
-        let r;
-        try {
-            r = await fetch('http://' + c.host + ':' + (c.port || DEF_PORT) + path, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { 'X-Nexus-Watch': tok } : {}), body: JSON.stringify(body || {}), signal: AbortSignal.timeout(10000) });
-        } catch (e) { throw new UserError('PC „' + (c.pc || c.host) + '“ nicht erreichbar – gleiches Netz? Läuft dort VRC Nexus mit eingeschalteter Geräte-Verbindung?'); }
-        let j = {}; try { j = await r.json(); } catch (e) { j = {}; }
-        if (r.status === 409) throw new Error('HTTP 409');
-        if (r.status === 401) throw new UserError('Nicht mehr gekoppelt – bitte neu koppeln.');
-        if (!r.ok) throw new UserError(str(j.error) || 'Fehler ' + r.status);
-        return j;
+    async http(path, body) {
+        const c = this.cfg(), key = this.key();
+        if (!c.host || !c.id || !key) throw new UserError(c.token ? 'Sicherheits-Update: bitte die PCs neu koppeln.' : 'Nicht gekoppelt.');
+        try { return await LL.request('http://' + c.host + ':' + (c.port || DEF_PORT), key, c.id, 'POST', path, body || {}, 10000); }
+        catch (e) {
+            if (e.net) throw new UserError('PC „' + (c.pc || c.host) + '“ nicht erreichbar – gleiches Netz? Läuft dort VRC Nexus mit eingeschalteter Geräte-Verbindung?');
+            if (e.status === 409) throw new Error('HTTP 409');
+            if (e.status === 401 || e.status === 426) throw new UserError('Nicht mehr gekoppelt – bitte neu koppeln.');
+            throw new UserError(e.message);
+        }
     }
     async pair(addr, pin) {
         const m = /^\s*(?:https?:\/\/)?([\w.-]{1,100})(?::(\d{2,5}))?\s*$/.exec(str(addr));
         if (!m) throw new UserError('Bitte die Adresse des anderen PCs eingeben (z. B. 192.168.2.10 – steht dort unter Werkzeuge → Geräte).');
         const c = { host: m[1], port: Math.max(1, Math.min(65535, int(m[2]) || DEF_PORT)) };
-        if (!/^\d{6}$/.test(str(pin).replace(/\s/g, ''))) throw new UserError('Bitte den 6-stelligen Code vom anderen PC eingeben.');
+        pin = str(pin).replace(/\s/g, '');
+        if (!/^\d{6}$/.test(pin)) throw new UserError('Bitte den 6-stelligen Code vom anderen PC eingeben.');
+        const base = 'http://' + c.host + ':' + c.port;
         let hello;
-        try { const r = await fetch('http://' + c.host + ':' + c.port + '/watch/hello', { signal: AbortSignal.timeout(8000) }); hello = await r.json(); } catch (e) { throw new UserError('Unter dieser Adresse antwortet kein VRC Nexus.'); }
+        try { const r = await fetch(base + '/watch/hello', { signal: AbortSignal.timeout(8000) }); hello = await r.json(); } catch (e) { throw new UserError('Unter dieser Adresse antwortet kein VRC Nexus.'); }
         if (!hello || hello.nexus !== 'watch') throw new UserError('Unter dieser Adresse läuft kein VRC Nexus.');
-        const r = await this.http('/watch/pair', { pin: str(pin).replace(/\s/g, ''), name: cut(os.hostname(), 40) || 'Laptop', kind: 'pc' }, c, '');
-        this.app.db.setSetting('lansync', JSON.stringify(Object.assign(c, { pc: cut(str(r.name || hello.name), 40), token: this.crypt.encrypt(str(r.token)) })));
+        if (int(hello.v) < 2) throw new UserError('Auf dem anderen PC erst VRC Nexus aktualisieren (sichere Kopplung ab 9.4).');
+        const p = LL.pairStart(pin, { name: cut(os.hostname(), 40) || 'Laptop', kind: 'pc' });
+        let r, j = {};
+        try { r = await fetch(base + '/watch/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p.body), signal: AbortSignal.timeout(10000) }); j = await r.json().catch(() => ({})); }
+        catch (e) { throw new UserError('PC nicht erreichbar.'); }
+        if (!r.ok) throw new UserError(str(j.error) || 'Fehler ' + r.status);
+        let done;
+        try { done = p.finish(j); } catch (e) { throw new UserError(e.message); }
+        this.app.db.setSetting('lansync', JSON.stringify(Object.assign(c, { id: done.id, pc: cut(str(done.info.name || hello.name), 40), key: this.crypt.encrypt(done.key.toString('base64')) })));
         this.app.db.setSetting('lansync_state', '{}');   // neuer Partner → frisch zusammenführen
-        return Object.assign(this.status(), { msg: '🏠 Mit „' + (r.name || c.host) + '“ gekoppelt.' });
+        return Object.assign(this.status(), { msg: '🏠 Mit „' + (done.info.name || c.host) + '“ gekoppelt.' });
     }
     status() {
         const c = this.cfg(), b = this.blob(), w = this.app.watch;
-        return Object.assign(this.sync.status(), { role: this.role(), pc: c.pc || '', host: c.host || '', hub: { on: !!(w && w.server), rev: b.rev, device: b.device, updated: b.updated, peers: w ? w.cfg().devices.filter(d => d.kind === 'pc').map(d => ({ id: d.id, name: d.name })) : [] } });
+        return Object.assign(this.sync.status(), { role: this.role(), legacy: !!(c.token && !c.key), pc: c.pc || '', host: c.host || '', hub: { on: !!(w && w.server), rev: b.rev, device: b.device, updated: b.updated, peers: w ? w.cfg().devices.filter(d => d.kind === 'pc').map(d => ({ id: d.id, name: d.name })) : [] } });
     }
     // ---------- 8.2: Notfall-Stopp auf allen gekoppelten PCs ----------
     /** Zentrale merkt sich den letzten Panik-Zeitpunkt; gekoppelte PCs fragen alle 10 s nach (nur im Heimnetz, winzige Anfrage). */

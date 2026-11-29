@@ -1,11 +1,11 @@
 'use strict';
 /*
  * Nexus-Konto (GhostNode, nexusacct.php): ein zentrales Konto an der VRChat-User-ID – ohne eigenes Passwort.
- *   Verbinden (seit 3.0.2): direkt mit der VRChat-ID des angemeldeten Kontos (ohne Code, ohne Prüfung – Entscheidung der Besitzerin)
- *   → Geräte-Token.
- *   Altersfreigabe „Verified 18+“ (seit 3.0.1, Entscheidung der Besitzerin): die App fragt mit der EIGENEN VRChat-Sitzung
- *   GET /ageVerification/status ab und meldet das Ergebnis an GhostNode (gültig 7 Tage; neu beim Start, alle 6 h, 1 Tag vor Ablauf).
- *   Ist VRChat nicht erreichbar, wird nichts gemeldet (keine falsche Sperre).
+ *   9.4 Verbinden nur mit Nachweis, dass das VRChat-Konto dir gehört: POST nexusacct.php?act=link_start → {code, expires},
+ *   der Code kommt kurz in die eigene VRChat-Bio (von Hand oder auf Klick „automatisch eintragen“ über die eigene VRChat-Sitzung,
+ *   danach wird die alte Bio wiederhergestellt), dann POST act=link_finish → Geräte-Token. Das VRChat-Passwort wird nie gespeichert.
+ *   9.4 „Verified 18+“ wird NUR auf dem eigenen GhostNode-Profil bestätigt (Webseite prüft serverseitig) – die App meldet kein Alter mehr,
+ *   sie liest den Stand nur vom Server und verweist zum Bestätigen auf <Webseite>/me.php#age.
  *   NSFW: standardmäßig aus, nur mit gültiger Freigabe einschaltbar, jederzeit ausschaltbar.
  * Online-Dienst = opt-in: ohne Verbinden passiert nichts.
  */
@@ -39,7 +39,7 @@ class Account {
 
     async call(a, body, token, retry = 1) {
         let r;
-        try { r = await fetch(BASE() + '/nexusacct.php?a=' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(token ? { token } : {}, body || {})), signal: AbortSignal.timeout(15000) }); }
+        try { r = await fetch(BASE() + '/nexusacct.php?' + (/^link_/.test(a) ? 'act=' + a + '&a=' : 'a=') + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(token ? { token } : {}, body || {})), signal: AbortSignal.timeout(15000) }); }
         catch (e) { throw new UserError('GhostNode-Webseite nicht erreichbar.'); }
         const d = await require('./servers').readJson(r, 'nexusacct.php');
         // 8.0.18: kurzer Aussetzer der Webseite (z. B. gerade aktualisiert) → einmal nach 1,5 s wiederholen
@@ -80,14 +80,7 @@ class Account {
         this.busy = (async () => {
             const before = this.age().verified;
             try {
-                let d = await this.call('me', {}, o.token);
-                // Vorwarnung: weniger als 1 Tag gültig → jetzt schon neu prüfen lassen (statt am Ablauftag plötzlich gesperrt)
-                // 18+ direkt bei VRChat prüfen: wenn noch nie, älter als 6 h oder weniger als 1 Tag gültig (Vorwarnung)
-                const a = d.account;
-                if (!a.verified18 || now() - int(a.age_checked) > 6 * 3600 || int(a.age_until) - now() < 86400) {
-                    const r = await this.checkAge(o).catch(() => null);
-                    if (r) d = Object.assign({}, d, { account: r });
-                }
+                const d = await this.call('me', {}, o.token);   // 9.4: 18+ nur vom Server (bestätigt auf dem GhostNode-Profil)
                 this.save(d.account); this.devices = d.devices || this.devices || []; this.error = '';
                 if (before && !d.account.verified18) this.warnLost(d.account);
             }
@@ -99,7 +92,7 @@ class Account {
     }
     /** nur bei Problemen melden: Freigabe ist weg */
     warnLost(a) {
-        const title = '🔞 „Verified 18+“ ist abgelaufen', body = 'VRChat meldet für dein Konto keine Altersverifizierung (18+) mehr (' + (str(a.age_status) || 'unbekannt') + '). NSFW ist gesperrt – in VRChat prüfen und „18+ neu prüfen“.';
+        const title = '🔞 „Verified 18+“ ist abgelaufen', body = 'GhostNode meldet für dein Konto keine bestätigte Altersprüfung (18+) mehr (' + (str(a.age_status) || 'unbekannt') + '). NSFW ist gesperrt – auf deinem GhostNode-Profil neu bestätigen.';
         this.lost = { at: Date.now(), title, body };
         const t = this.app.tools;
         if (t) { t.log.unshift({ ts: now(), title, body }); t.log = t.log.slice(0, 50); if (t.host && t.host.notify) t.host.notify(title, body, false); }
@@ -111,58 +104,52 @@ class Account {
     }
     stop() { clearInterval(this.timer); }
 
-    // ---------- Verbinden per Bio-Code ----------
-    /** Verbinden (seit 3.0.2): direkt mit der VRChat-ID des angemeldeten Kontos – ohne Code, ohne Bio (Entscheidung der Besitzerin) */
+    // ---------- 9.4: Verbinden mit Nachweis (Code in der VRChat-Bio) ----------
+    deviceName(device) { return str(device) || (process.platform === 'win32' ? 'Windows-PC' : this.app.mobile ? 'Handy' : 'Gerät'); }
+    /** Schritt 1: Code holen (gilt kurz), wird in der Oberfläche mit Kopier-Knopf gezeigt */
     async connect(auto, device) {
         const id = this.myId();
         if (!id) throw new UserError('Erst bei VRChat anmelden.');
         const acc = this.app.vrc.account() || {};
-        const d = await this.call('register', { vrc_id: id, name: str(acc.display_name), device: str(device) || (process.platform === 'win32' ? 'Windows-PC' : this.app.mobile ? 'Handy' : 'Gerät') });
+        const d = await this.call('link_start', { vrc_id: id, name: str(acc.display_name), device: this.deviceName(device) });
+        if (!/^[\w-]{4,40}$/.test(str(d.code))) throw new UserError('GhostNode hat keinen Code geliefert – Webseite aktualisiert?');
+        this.pending = { code: str(d.code), expires: int(d.expires), vrc_id: id, id: str(d.id || d.link || '') };
+        return { pending: this.pending, msg: '🪪 Trage diesen Code kurz in deine VRChat-Bio ein und klicke dann „Prüfen“.' };
+    }
+    /** Schritt 2: Webseite prüft die Bio → Geräte-Token */
+    async finish(device) {
+        const id = this.myId(), p = this.pending;
+        if (!id) throw new UserError('Erst bei VRChat anmelden.');
+        if (!p || p.vrc_id !== id) throw new UserError('Erst „Nexus-Konto verbinden“ klicken – dann bekommst du einen Code.');
+        const d = await this.call('link_finish', Object.assign({ vrc_id: id, code: p.code, device: this.deviceName(device) }, p.id ? { id: p.id } : {}));
+        if (!/^[0-9a-f]{64}$/.test(str(d.token))) throw new UserError('GhostNode hat kein gültiges Konto-Token geliefert.');
         this.store({ token: d.token, account: d.account, at: Date.now() });
         this.app.db.setSetting('nexus_logout_reason', '');
         this.pending = null; this.at = Date.now();
-        try { const a = await this.checkAge(); if (a) this.save(a); } catch (e) { /* später erneut */ }
         this.notifyAccess();
-        return { account: (this.current() || {}).account || d.account, msg: '🪪 Nexus-Konto verbunden.' };
+        return { account: d.account, msg: '🪪 Nexus-Konto verbunden. Den Code kannst du jetzt wieder aus der Bio löschen.' };
     }
-    /** Altersstatus des EIGENEN Kontos bei VRChat (seit 3.0.4 zuerst /auth/user):
-     *  ageVerified = true oder ageVerificationStatus „18+“/„verified“ → „18+“ (VRChat prüft das Alter nur ab 18; „verified“ = bestätigt, Abzeichen ausgeblendet).
-     *  Zusätzlich /ageVerification/status, falls /auth/user nichts sagt. null = VRChat nicht erreichbar */
-    async vrcAgeStatus() {
-        const t = this.app.tools, ok = s => ['18+', 'verified', 'plus18', '18plus'].includes(str(s).toLowerCase().trim());
-        let seen = null;
-        try {
-            const me = await t.call('GET', '/auth/user');
-            if (me && me.id) {
-                seen = str(me.ageVerificationStatus);
-                if (me.ageVerified === true || ok(me.ageVerificationStatus)) return '18+';
-            }
-        } catch (e) { /* weiter mit /ageVerification/status */ }
-        try {
-            const r = await t.call('GET', '/ageVerification/status');
-            const s = r && typeof r === 'object' ? (r.status !== undefined ? r.status : r.ageVerificationStatus !== undefined ? r.ageVerificationStatus : r.verified === true || r.ageVerified === true ? '18+' : undefined) : r;
-            if (s !== undefined && s !== null) return ok(s) || s === true ? '18+' : str(s) || (seen === null ? '' : seen);
-        } catch (e) { /* nicht erreichbar */ }
-        return seen;
+    /** Nur auf Klick: Code mit der EIGENEN VRChat-Sitzung in die Bio schreiben, prüfen lassen, alte Bio wiederherstellen */
+    async autoBio(device) {
+        const id = this.myId(), p = this.pending, t = this.app.tools;
+        if (!id || !p || p.vrc_id !== id) throw new UserError('Erst „Nexus-Konto verbinden“ klicken – dann bekommst du einen Code.');
+        if (!t || typeof t.call !== 'function') throw new UserError('Automatisch eintragen geht nur mit VRChat-Anmeldung in der App.');
+        const enc = encodeURIComponent(id);
+        let me;
+        try { me = await t.call('GET', '/users/' + enc); } catch (e) { throw new UserError('VRChat nicht erreichbar – Code bitte von Hand eintragen.'); }
+        const old = str(me && me.bio);
+        const withCode = (old ? old.replace(/\s+$/, '') + '\n' : '') + p.code;
+        if ([...withCode].length > 512) throw new UserError('Deine Bio ist zu lang für den Code – bitte kurz von Hand eintragen.');
+        try { await t.call('PUT', '/users/' + enc, {}, { bio: withCode }); } catch (e) { throw new UserError('Bio ließ sich nicht ändern – Code bitte von Hand eintragen.'); }
+        let r, err = null;
+        try { r = await this.finish(device); } catch (e) { err = e; }
+        let restored = true;
+        try { await t.call('PUT', '/users/' + enc, {}, { bio: old }); } catch (e) { restored = false; }
+        if (err) throw new UserError(err.message + (restored ? '' : ' (Bio bitte selbst zurücksetzen.)'));
+        return Object.assign(r, { msg: restored ? '🪪 Nexus-Konto verbunden – deine Bio ist wieder wie vorher.' : '🪪 Nexus-Konto verbunden – bitte den Code selbst wieder aus der Bio löschen.' });
     }
-    /** prüfen und an GhostNode melden → Konto (oder null, wenn VRChat nicht erreichbar war) */
-    async checkAge(o) {
-        o = o || this.current();
-        if (!o) return null;
-        const status = await this.vrcAgeStatus();
-        if (status === null) return null;
-        const d = await this.call('age', { status }, o.token);
-        return d.account;
-    }
-    async finish(device) {
-        const id = this.myId();
-        const d = await this.call('verify', { vrc_id: id, device: str(device) || (process.platform === 'win32' ? 'Windows-PC' : this.app.mobile ? 'Handy' : 'Gerät') });
-        this.store({ token: d.token, account: d.account, at: Date.now() });
-        try { const a = await this.checkAge(); if (a) this.save(a); } catch (e) { /* später erneut */ }
-        this.pending = null; this.at = Date.now();
-        this.notifyAccess();
-        return { account: d.account, msg: '🪪 Nexus-Konto verbunden.' };
-    }
+    /** 9.4: 18+ nur auf dem GhostNode-Profil bestätigen */
+    agePage() { return BASE() + '/me.php#age'; }
 
     /** Ist die andere Person Verified 18+ mit NSFW an? (Server-Abfrage, 5 min zwischengespeichert) */
     async peer(uid) {
@@ -178,7 +165,8 @@ class Account {
     }
     status() {
         const o = this.current();
-        return { connected: !!o, expired: !o && this.app.db.setting('nexus_logout_reason', '') === 'expired', account: o ? o.account : null, age: this.age(), devices: this.devices || [], error: this.error, pending: this.pending || null, lost: this.lost || null, server: BASE() };
+        const p = this.pending && this.pending.vrc_id === this.myId() ? { code: this.pending.code, expires: this.pending.expires } : null;
+        return { connected: !!o, expired: !o && this.app.db.setting('nexus_logout_reason', '') === 'expired', account: o ? o.account : null, age: this.age(), age_page: this.agePage(), devices: this.devices || [], error: this.error, pending: p, lost: this.lost || null, server: BASE() };
     }
     async action(act, input) {
         const o = () => { const c = this.current(); if (!c) throw new UserError('Erst das Nexus-Konto verbinden.'); return c; };
@@ -186,6 +174,7 @@ class Account {
             case 'acct_get': if (input.refresh === '1') await this.refresh(true); return this.status();
             case 'acct_connect': { const r = await this.connect(input.auto === '1', input.device); return Object.assign(this.status(), r); }
             case 'acct_verify': { const r = await this.finish(input.device); return Object.assign(this.status(), r); }
+            case 'acct_bio_auto': { const r = await this.autoBio(input.device); return Object.assign(this.status(), r); }
             case 'acct_nsfw': {
                 const on = input.on === '1' || input.on === true;
                 const d = await this.call('nsfw', { on }, o().token);
@@ -196,13 +185,12 @@ class Account {
                 if (on && n && n.private) { if (this.app.nsfwsafe) this.app.nsfwsafe.setPrivate(false); else n.private = false; if (!n.private) extra = ' Privat-Modus der Panik beendet.'; }
                 return Object.assign(this.status(), { msg: (on ? '🔞 NSFW eingeschaltet.' : 'NSFW ausgeschaltet.') + extra });
             }
-            case 'acct_recheck': {
+            case 'acct_recheck': {   // 9.4: nur den Stand vom Server neu holen – bestätigt wird auf dem GhostNode-Profil
                 const before = this.age().verified;
-                const a = await this.checkAge(o());
-                if (!a) throw new UserError('VRChat ist gerade nicht erreichbar – bitte später noch einmal.');
-                this.save(a);
-                if (before && !a.verified18) this.warnLost(a);
-                return Object.assign(this.status(), { msg: a.verified18 ? '✔ Verified 18+' : '✖ VRChat meldet keine Altersverifizierung (18+) für dein Konto.' });
+                await this.refresh(true);
+                const g = this.age();
+                if (before && !g.verified && this.current()) this.warnLost(this.current().account);
+                return Object.assign(this.status(), { msg: g.verified ? '✔ Verified 18+' : '18+ wird nur auf deinem GhostNode-Profil bestätigt.' });
             }
             case 'acct_logout': {
                 const c = this.current();

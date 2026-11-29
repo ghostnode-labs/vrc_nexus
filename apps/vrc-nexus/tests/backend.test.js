@@ -16,6 +16,26 @@ const tests = [];
 /** Test: Nexus-Konto mit „Verified 18+“ und NSFW-Schalter (wie vom Server bestätigt) */
 const grant18 = (app, on = true) => app.account.store({ token: 'a'.repeat(64), at: Date.now(), account: { vrc_id: app.account.myId(), name: 'Test', verified18: true, age_status: '18+', age_until: Math.floor(Date.now() / 1000) + 86400, nsfw_on: on } });
 const test = (name, fn) => tests.push([name, fn]);
+/** 9.4: Test-Gerät für watch.js (NXL1) – pair mit {pin} liefert j.token = {id, key}; sonst signiert + versiegelt wie Uhr/Handy */
+function nxlClient(B) {
+    const LLc = require('../backend/lanlink');
+    return async (p, body, tok, extra) => {
+        const method = body === undefined ? 'GET' : 'POST';
+        if (p === '/watch/pair' && body && body.pin !== undefined) {
+            const rest = Object.assign({}, body); delete rest.pin;
+            const st = LLc.pairStart(String(body.pin), rest);
+            const r = await fetch(B + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(st.body) });
+            const j = await r.json();
+            if (r.ok) { const d = st.finish(j); Object.assign(j, { token: { id: d.id, key: d.key }, adult: d.info.adult, name: d.info.name, id: d.id }); }
+            return { status: r.status, j };
+        }
+        if (!tok) { const r = await fetch(B + p, { method, headers: Object.assign({ 'Content-Type': 'application/json' }, extra || {}), body: body === undefined ? undefined : JSON.stringify(body) }); return { status: r.status, j: await r.json().catch(() => ({})) }; }
+        const s = LLc.signRequest(tok.key, tok.id, method, p, body === undefined ? null : body);
+        const r = await fetch(B + p, { method, headers: Object.assign({}, s.headers, extra || {}), body: s.raw || undefined });
+        const txt = await r.text();
+        return { status: r.status, j: r.headers.get('x-nexus-sealed') === '1' ? JSON.parse(s.open(txt).toString('utf8')) : JSON.parse(txt || '{}') };
+    };
+}
 
 test('Ort zerlegen', () => {
     const l = U.location('wrld_1:123~hidden(usr_x)~region(eu)');
@@ -1911,15 +1931,28 @@ test('2.9.0: Besitzer-Sperre, Freischalt-Schlüssel (an User-ID gebunden), NSFW-
     await U.sleep(100);
     assert.ok(rs.urls.length >= 0 && rs.token.length > 10);
     const base = 'http://127.0.0.1:' + port;
-    assert.strictEqual((await fetch(base + '/?t=falsch')).status, 401);
-    const page = await (await fetch(base + '/?t=' + rs.token)).text();
-    assert.ok(/PANIK/.test(page));
-    const rst = await (await fetch(base + '/state?t=' + rs.token)).json();
+    // 9.4: Seite ohne Geheimnis, Schlüssel nur im #Fragment; jede Anfrage signiert (Zeit + Nonce), alter ?t=-Link geht nicht mehr
+    assert.ok(rs.urls.every(u => /\/#k=[\w-]{43}$/.test(u) && !u.includes('?t=')), 'kein Schlüssel in der übertragenen Adresse');
+    const page = await (await fetch(base + '/')).text();
+    assert.ok(/PANIK/.test(page) && !page.includes(rs.token), 'Seite enthält keinen Schlüssel');
+    const { remoteSig } = require('../backend/remote');
+    const rq = (p, body, o = {}) => { const ts = String(o.ts || Date.now()), n = o.n || require('crypto').randomBytes(16).toString('hex'), b = body === undefined ? '' : JSON.stringify(body), m = body === undefined ? 'GET' : 'POST';
+        return fetch(base + p, { method: m, headers: { 'X-Nexus-Ts': ts, 'X-Nexus-Nonce': n, 'X-Nexus-Sig': remoteSig(o.key || rs.token, m, p, ts, n, b) }, body: m === 'POST' ? b : undefined }); };
+    let old = await (await fetch(base + '/state?t=' + rs.token)).json();
+    assert.match(old.error, /Link veraltet/, 'Schlüssel in der URL zählt nicht mehr');
+    assert.strictEqual((await rq('/state', undefined, { key: 'A'.repeat(43) })).status, 401, 'falscher Schlüssel');
+    assert.strictEqual((await rq('/state', undefined, { ts: Date.now() - 600000 })).status, 401, 'zu alt');
+    const once = { n: 'ab'.repeat(16) };
+    const rst = await (await rq('/state', undefined, once)).json();
     assert.ok(rst.private === true && rst.pairs.length === 1 && rst.toys.connected);
-    const bad = await fetch(base + '/act?t=' + rs.token, { method: 'POST', body: JSON.stringify({ act: 'nsfw_admin_issue' }) });
+    assert.strictEqual((await rq('/state', undefined, once)).status, 401, 'Wiederholen geht nicht');
+    const bad = await rq('/act', { act: 'nsfw_admin_issue' });
     assert.strictEqual(bad.status, 400, 'nur erlaubte Befehle');
-    const okr = await (await fetch(base + '/act?t=' + rs.token, { method: 'POST', body: JSON.stringify({ act: 'nsfw_private', on: '0' }) })).json();
+    const okr = await (await rq('/act', { act: 'nsfw_private', on: '0' })).json();
     assert.strictEqual(okr.private, false);
+    // die Seite rechnet SHA-256/HMAC selbst – gleich wie Node
+    { const js = page.slice(page.indexOf('<script>') + 8, page.indexOf('</script>')), f = new Function(js.slice(js.indexOf('const KH='), js.indexOf('const KB=')) + ';return {sha,hmac,HX};')(), c = require('crypto');
+      for (const n of [0, 55, 56, 64, 300]) { const b = c.randomBytes(n), k = c.randomBytes(32); assert.strictEqual(f.HX(f.hmac(k, b)), c.createHmac('sha256', k).update(b).digest('hex')); } }
     // Sperren beim Besitzer
     const rv = await own.post({ act: 'nsfw_admin_revoke', id: iss.items[0].id }, {});
     assert.ok(rv.items[0].revoked);
@@ -2137,17 +2170,17 @@ test('2.11.0: NSFW-Spielereien – Muster (alle 8), Dauer läuft ab, Überraschu
     app.toys.stop(); app.tools.stop();
 });
 
-test('2.12.0: Spielzeug-Fernsteuerung über User-ID – Heimnetz (Suche per UDP) und Internet-Briefkasten, Freigabeliste, Schlüssel, Doppelt, Höchststärke, Panik', async () => {
+test('2.12.0 / 9.4: Spielzeug-Fernsteuerung über User-ID – Schlüssel je Partner-Paar (E2E-Chat), Signatur, Server trägt Absender ein, Heimnetz-Kopplung, Doppelt, Höchststärke, Panik', async () => {
     const http = require('http');
     const { NexusApp } = require('../backend/app');
     const { hashId } = require('../backend/nsfw');
-    const OWN = 'usr_' + 'e'.repeat(8) + '-1111-2222-3333-444444444444', PART = 'usr_' + 'f'.repeat(8) + '-1111-2222-3333-444444444444';
+    const OWN = 'usr_' + 'e'.repeat(8) + '-1111-2222-3333-444444444444', PART = 'usr_' + 'f'.repeat(8) + '-1111-2222-3333-444444444444', EVIL = 'usr_' + 'd'.repeat(8) + '-1111-2222-3333-444444444444';
     process.env.NEXUS_OWNER_HASH = hashId(OWN); process.env.NEXUS_REMOTE_HOST = '127.0.0.1'; process.env.NEXUS_TOY_UDP = '17991';
-    // Briefkasten wie toyrelay.php
-    const boxes = {};
+    // Briefkasten wie toyrelay.php ab 9.4: der Server setzt „from“ aus dem Konto-Token (mitgeschicktes „from“ zählt nicht)
+    const boxes = {}, who = { ['b'.repeat(64)]: OWN, ['c'.repeat(64)]: PART, ['9'.repeat(64)]: EVIL };
     const relay = http.createServer(async (req, res) => {
         let raw = ''; for await (const c of req) raw += c; const d = JSON.parse(raw), a = new URL(req.url, 'http://x').searchParams.get('a'), out = o => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
-        if (a === 'send') { if (!boxes[d.to]) return out({ error: 'Empfänger hat die Fernsteuerung über diese Webseite nicht an.' }); boxes[d.to].m.push(d.msg); return out({ ok: true }); }
+        if (a === 'send') { if (!boxes[d.to]) return out({ error: 'Empfänger hat die Fernsteuerung über diese Webseite nicht an.' }); const m = JSON.parse(d.msg); delete m.from; m.from = who[d.token] || ''; boxes[d.to].m.push(JSON.stringify(m)); return out({ ok: true }); }
         const b = boxes[d.to] = boxes[d.to] || { k: d.key, m: [] }; if (b.k !== d.key) return out({ error: 'fremd' }); const m = b.m; b.m = []; out({ msgs: m });
     });
     await new Promise(r => relay.listen(0, '127.0.0.1', r));
@@ -2156,37 +2189,67 @@ test('2.12.0: Spielzeug-Fernsteuerung über User-ID – Heimnetz (Suche per UDP)
     const O = await mk(OWN), P = await mk(PART);
     const pub = O.nsfw.makeOwnerKey(); P.nsfw.trusted.push(pub);
     grant18(O); grant18(P);
+    O.account.store(Object.assign(O.account.load(), { token: 'b'.repeat(64) })); P.account.store(Object.assign(P.account.load(), { token: 'c'.repeat(64) }));
+    // E2E-Chat (Mock): Steuer-Nachricht kommt beim Gegenüber an, Absender = echte Kontoseite
+    const apps = { [OWN]: O, [PART]: P }, chatLog = [];
+    for (const [me, a] of Object.entries(apps)) a.chat.sendPayload = async (uid, msg) => { chatLog.push([me, uid, msg]); const to = apps[uid]; if (!to) throw new Error('Diese Person hat den Chat noch nicht eingerichtet'); to.chat.handle({ from: me, at: Math.floor(Date.now() / 1000) }, JSON.parse(JSON.stringify(msg)), uid); return msg; };
     const peers = new Set([PART, OWN]);   // GhostNode-Abfrage „ist Verified 18+ mit NSFW an?“ (Mock)
     O.account.peer = P.account.peer = async uid => peers.has(uid);
     const t = O.toys, sent = []; t.ws = { readyState: 1 }; t.req = async m => { sent.push(m); return {}; };
     t.devices.set(0, { index: 0, name: 'Testgerät', motors: [{ index: 0, type: 'Vibrate', steps: 100 }] });
     const last = () => { const l = sent.filter(m => m.ScalarCmd); return l.length ? l[l.length - 1].ScalarCmd.Scalars[0].Scalar : null; };
-    // nicht auf der Liste
+    // nicht auf der Liste → kein Schlüssel, nichts geht raus
     await O.post({ act: 'tremote_cfg', recv_on: '1', lan_port: '17990', max: '60', allow: '' }, {});
     await U.sleep(150);
     await P.post({ act: 'tremote_cfg', t_uid: 'https://vrchat.com/home/user/' + OWN }, {});
-    await assert.rejects(P.post({ act: 'tremote_send', c: 'ping' }, {}), /Freigabeliste/);
-    assert.strictEqual(P.toyremote.status().ctrl.via, 'lan', 'im Heimnetz per UDP gefunden');
+    await assert.rejects(P.post({ act: 'tremote_send', c: 'ping' }, {}), /Noch kein gemeinsamer Schlüssel/);
+    assert.strictEqual((await P.post({ act: 'tremote_state' }, {})).t_key, 'none');
+    // auf die Liste → Schlüssel geht automatisch über den E2E-Chat an genau diese Person
     await O.post({ act: 'tremote_cfg', allow: PART + ' | Partner' }, {});
+    await U.sleep(50);
+    const grant = chatLog.find(x => x[0] === OWN && x[1] === PART && x[2].t === 'toykey' && x[2].op === 'grant');
+    assert.ok(grant, 'chat: ' + JSON.stringify(chatLog) + ' keys ' + JSON.stringify(O.toyremote.keys()) + ' acc ' + !!O.account.current() + ' ' + O.toyremote.allowed());
+    assert.ok(grant && O.toyremote.hostKey(PART) && P.toyremote.ctlKey(OWN).equals(O.toyremote.hostKey(PART)), 'Schlüssel übergeben');
+    assert.strictEqual((await O.post({ act: 'tremote_state' }, {})).keys[0].state, 'sent');
+    assert.ok(!O.db.setting('toyremote_cfg', '').includes(grant[2].k), 'Schlüssel nicht in den Einstellungen');
     let st = await P.post({ act: 'tremote_send', c: 'ping' }, {});
+    assert.strictEqual(P.toyremote.status().ctrl.via, 'lan', 'im Heimnetz per UDP gefunden');
     assert.ok(st.ctrl.ack.ok && /verbunden mit Besitzer/.test(st.ctrl.ack.msg), st.ctrl.ack.msg);
     await P.post({ act: 'tremote_send', c: 'set', lv: '1' }, {});
     assert.strictEqual(last(), 0.6, 'Höchststärke 60 %');
     assert.strictEqual(O.toyremote.status().active.name, 'Partner');
-    // Doppelt, falsche ID, kaputter Schlüssel
-    const m = { v: 1, from: PART, to: OWN, tok: '', ts: Date.now(), n: 'ab'.repeat(10), c: 'stop', a: {} };
+    // 9.4: ohne Signatur (alte Version / gefälscht) → abgewiesen; „Stopp“ geht immer
+    const raw = { v: 1, from: PART, to: OWN, tok: '', ts: Date.now(), c: 'set', a: { lv: 1 } };
+    await assert.rejects(O.toyremote.receive(Object.assign({}, raw, { n: '01'.repeat(10) }), 'lan'), /Partner muss VRC Nexus aktualisieren/);
+    const evilKey = require('crypto').randomBytes(32);
+    await assert.rejects(O.toyremote.receive(P.toyremote.signCmd(Object.assign({}, raw, { n: '02'.repeat(10) }), evilKey), 'lan'), /nicht echt/, 'falscher Schlüssel');
+    const forged = P.toyremote.signCmd(Object.assign({}, raw, { n: '03'.repeat(10) }), P.toyremote.ctlKey(OWN)); forged.p = JSON.stringify({ c: 'set', a: { lv: 1, x: 1 } });
+    await assert.rejects(O.toyremote.receive(forged, 'lan'), /nicht echt/, 'veränderter Befehl');
+    await O.toyremote.receive(Object.assign({}, raw, { c: 'stop', n: '04'.repeat(10) }), 'lan');
+    assert.strictEqual(last(), 0, 'Stopp ohne Signatur wirkt');
+    // LAN-Endpunkt ohne Anmeldung: nichts
+    const lanPost = body => fetch('http://127.0.0.1:17990/toy', { method: 'POST', body: JSON.stringify(body) }).then(async x => ({ status: x.status, j: await x.json() }));
+    assert.strictEqual((await lanPost(Object.assign({}, raw, { n: '05'.repeat(10) }))).status, 403);
+    // Doppelt, Absender ohne Verified 18+, zu alt
+    const signed = o => P.toyremote.signCmd(Object.assign({ v: 1, from: PART, to: OWN, ts: Date.now(), c: 'stop', a: {} }, o), P.toyremote.ctlKey(OWN));
+    const m = signed({ n: 'ab'.repeat(10) });
     await O.toyremote.receive(m, 'lan');
     await assert.rejects(O.toyremote.receive(m, 'lan'), /doppelt/);
-    // Absender ohne Verified 18+ / NSFW (GhostNode sagt nein) → abgelehnt, egal welcher Schlüssel mitkommt
     peers.delete(PART);
-    await assert.rejects(O.toyremote.receive(Object.assign({}, m, { n: 'cd'.repeat(10), tok: 'NXK1.x.y' }), 'lan'), /keine NSFW-Freigabe/);
+    await assert.rejects(O.toyremote.receive(signed({ n: 'cd'.repeat(10) }), 'lan'), /keine NSFW-Freigabe/);
     peers.add(PART);
-    await assert.rejects(O.toyremote.receive(Object.assign({}, m, { n: 'ef'.repeat(10), ts: Date.now() - 120000 }), 'lan'), /zu alt/);
+    await assert.rejects(O.toyremote.receive(signed({ n: 'ef'.repeat(10), ts: Date.now() - 61000 }), 'lan'), /zu alt/);
     // ohne Lebenszeichen → aus
     await P.post({ act: 'tremote_send', c: 'set', lv: '0.5' }, {});
     assert.strictEqual(last(), 0.3);
     P.toyremote.ctrl.lv = 0; O.toyremote.remoteAt = Date.now() - 16000; O.toyremote.tick();
     await U.sleep(20); assert.strictEqual(last(), 0, 'nach 15 s ohne Signal aus');
+    // 9.4: falscher „PC“ im WLAN (antwortet auf die Suche) – Antwort ohne gültige Signatur wird verworfen
+    const fake = http.createServer((q, r) => { r.setHeader('Content-Type', 'application/json'); r.end(JSON.stringify({ ok: true, msg: '✔ verbunden mit Besitzer', lv: 0 })); });
+    await new Promise(r => fake.listen(0, '127.0.0.1', r));
+    await P.post({ act: 'tremote_cfg', t_addr: '127.0.0.1:' + fake.address().port }, {});
+    await assert.rejects(P.post({ act: 'tremote_send', c: 'ping' }, {}), /Antwort nicht echt/);
+    await P.post({ act: 'tremote_cfg', t_addr: '' }, {}); fake.close();
     // Internet: Heimnetz beim Besitzer aus → Weg über den Briefkasten
     await O.post({ act: 'tremote_cfg', lan: '0' }, {});
     await O.toyremote.pollWeb();
@@ -2197,11 +2260,37 @@ test('2.12.0: Spielzeug-Fernsteuerung über User-ID – Heimnetz (Suche per UDP)
     assert.ok(t.pat && t.pat.id === 'welle' && t.pat.strength <= 0.6 && t.pat.until - t.pat.start <= 600000, 'Muster gedeckelt');
     await P.toyremote.pollWeb();
     assert.ok(P.toyremote.status().ctrl.ack && P.toyremote.status().ctrl.ack.via === 'web' && P.toyremote.status().ctrl.ack.ok, 'Antwort über den Briefkasten');
-    // fremder Briefkasten-Schlüssel kann nicht mitlesen
+    // 9.4: fremdes Konto schickt über den Briefkasten mit „from“ = Partner → Server trägt den echten Absender ein → abgewiesen
     const { uidHash } = require('../backend/toyremote');
+    const logN = O.toyremote.log.length;
+    await fetch(process.env.NEXUS_RELAY_BASE + '/toyrelay.php?a=send', { method: 'POST', body: JSON.stringify({ token: '9'.repeat(64), to: uidHash(OWN), msg: JSON.stringify(signed({ n: '77'.repeat(10), c: 'set', a: { lv: 1 } })) }) });
+    t.pat = null; const before = last();
+    await O.toyremote.pollWeb(); await U.sleep(30);
+    assert.strictEqual(last(), before, 'nichts ausgeführt');
+    assert.ok(O.toyremote.log.slice(0, O.toyremote.log.length - logN + 1).some(l => /Freigabeliste/.test(l.txt) && l.who === EVIL), 'als fremdes Konto erkannt');
+    // fremder Briefkasten-Schlüssel kann nicht mitlesen
     const r = await fetch(process.env.NEXUS_RELAY_BASE + '/toyrelay.php?a=poll', { method: 'POST', body: JSON.stringify({ to: uidHash(OWN), key: 'x'.repeat(48) }) }).then(x => x.json());
     assert.ok(r.error, 'Briefkasten nur mit Schlüssel');
-    // Selbsttest mit der eigenen ID (ohne Freigabeliste, direkt auf diesem PC)
+    // 9.4: Heimnetz-Kopplung mit einmaligem Code (ohne Chat): Schlüssel neu aushandeln
+    await O.post({ act: 'tremote_cfg', lan: '1' }, {});
+    await U.sleep(150);
+    { const ko = O.toyremote.keys(); delete ko.host[PART.toLowerCase()]; O.toyremote.saveKeys(ko); const kp = P.toyremote.keys(); delete kp.ctl[OWN.toLowerCase()]; P.toyremote.saveKeys(kp); }
+    O.chat.sendPayload = async () => { throw new Error('Diese Person hat den Chat noch nicht eingerichtet'); };
+    let os1 = await O.post({ act: 'tremote_lan_code' }, {});
+    assert.ok(/^[a-z0-9]{4}-[a-z0-9]{4}$/.test(os1.lan_code.code));
+    await assert.rejects(P.post({ act: 'tremote_lan_pair', code: 'aaaa-aaaa' }, {}), /Falscher Code/);
+    const pr = await P.post({ act: 'tremote_lan_pair', code: os1.lan_code.code }, {});
+    assert.ok(/Gekoppelt/.test(pr.msg) && pr.t_key === 'lan', JSON.stringify(pr.t_key));
+    assert.ok(O.toyremote.hostKey(PART).equals(P.toyremote.ctlKey(OWN)), 'gleicher Schlüssel auf beiden Seiten');
+    assert.strictEqual(O.toyremote.status().lan_code, null, 'Code nur einmal');
+    P.toyremote.ctrl.via = ''; P.toyremote.ctrl.addr = '';
+    st = await P.post({ act: 'tremote_send', c: 'ping' }, {});
+    assert.ok(st.ctrl.ack.ok && st.ctrl.via === 'lan', 'nach Heimnetz-Kopplung: ' + JSON.stringify(st.ctrl));
+    // Partner von der Liste → Schlüssel weg (und Entzug geht an den Partner, wenn er per Chat kam)
+    await O.post({ act: 'tremote_cfg', allow: '' }, {}); await U.sleep(30);
+    assert.strictEqual(O.toyremote.hostKey(PART), null, 'Schlüssel entfernt');
+    await assert.rejects(O.toyremote.receive(signed({ n: '99'.repeat(10) }), 'lan'), /Freigabeliste/);
+    // Selbsttest mit der eigenen ID (ohne Freigabeliste, direkt auf diesem PC, eigener Schlüssel)
     await O.post({ act: 'tremote_cfg', lan: '1', allow: '', t_uid: OWN }, {});
     await U.sleep(150);
     st = await O.post({ act: 'tremote_send', c: 'ping' }, {});
@@ -2422,20 +2511,22 @@ test('3.0.0: Warnliste über GhostNode (Mock) – Schlüssel nötig, Kennzeichen
     delete process.env.NEXUS_WARN_BASE;
 });
 
-test('3.0.2: Nexus-Konto – direkt mit der VRChat-ID (ohne Code, Bio bleibt unberührt), 18+ direkt bei VRChat, NSFW-Schalter, Entzug sperrt NSFW', async () => {
+test('3.0.2 / 9.4: Nexus-Konto – Verbinden nur mit Bio-Code (link_start/link_finish, automatisch eintragen + Bio zurück), App meldet nie ein Alter, 18+ nur vom Server, NSFW-Schalter, Entzug sperrt NSFW', async () => {
     const http = require('http');
     const { NexusApp } = require('../backend/app');
     const ME = 'usr_00000000-0000-4000-8000-0000000000aa';
-    // Mock von nexusacct.php + VRChat-Bio
-    let bio = 'Meine Bio', code = '', age = '', vrcAge = '', nsfw = false, tokenOk = true, vrcDown = false;
-    const reported = [], registered = [];
+    // Mock von nexusacct.php (9.4-Vertrag) + VRChat-Bio
+    let bio = 'Meine Bio', age = '', nsfw = false, tokenOk = true, codeNow = '';
+    const calls = [];
     const acc = () => ({ vrc_id: ME, name: 'Tester', verified18: age === '18+', age_status: age || 'hidden', age_until: age === '18+' ? Math.floor(Date.now() / 1000) + 7 * 86400 : 0, nsfw_on: age === '18+' && nsfw });
     const srv = http.createServer((req, res) => { let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
-        const a = new URL(req.url, 'http://x').searchParams.get('a'), j = JSON.parse(b || '{}'), out = (o, c) => { res.writeHead(c || 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
-        if (a === 'register') { registered.push(j); return out({ token: 'f'.repeat(64), account: acc() }); }
+        const q = new URL(req.url, 'http://x').searchParams, a = q.get('act') || q.get('a'); if (/^link_/.test(a) && q.get('act') !== a) throw new Error('act fehlt'); const j = JSON.parse(b || '{}'), out = (o, c) => { res.writeHead(c || 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
+        calls.push([a, j]);
+        if (a === 'register' || a === 'age') return out({ error: 'gibt es nicht mehr' }, 410);
+        if (a === 'link_start') { codeNow = 'GN-' + Math.random().toString(36).slice(2, 8).toUpperCase(); return out({ code: codeNow, expires: Math.floor(Date.now() / 1000) + 600 }); }
+        if (a === 'link_finish') { if (j.code !== codeNow || !bio.includes(codeNow)) return out({ error: 'Code nicht in der Bio gefunden.' }, 400); return out({ token: 'f'.repeat(64), account: acc() }); }
         if (!tokenOk || j.token !== 'f'.repeat(64)) return out({ error: 'Nicht angemeldet.' }, 401);
-        if (a === 'age') { reported.push(j.status); age = j.status === '18+' ? '18+' : ''; return out({ account: acc() }); }
-        if (a === 'me' || a === 'recheck') return out({ account: acc(), devices: [] });
+        if (a === 'me') return out({ account: acc(), devices: [] });
         if (a === 'nsfw') { if (j.on && age !== '18+') return out({ error: 'NSFW lässt sich nur mit „Verified 18+“ einschalten.' }, 400); nsfw = !!j.on; return out({ account: acc() }); }
         out({ ok: true });
     }); });
@@ -2445,55 +2536,61 @@ test('3.0.2: Nexus-Konto – direkt mit der VRChat-ID (ohne Code, Bio bleibt unb
     const app = new NexusApp({ db, crypt: { encrypt: s => 'E:' + s, decrypt: s => String(s).replace(/^E:/, '') }, host: { userData: os.tmpdir() } });
     app.game.osc.stopListen();
     app.vrc.account = () => ({ vrc_id: ME, me: {}, display_name: 'Tester' });
-    const bios = [];   // darf leer bleiben: seit 3.0.2 wird die Bio nicht mehr angefasst
+    const bios = [], vrcAgeAsked = [];
     app.tools.call = async (m, p, q, b) => {
-        if (p === '/ageVerification/status') { if (vrcDown) throw new Error('offline'); return { status: vrcAge }; }
-        if (p === '/auth/user') { if (vrcDown) throw new Error('offline'); return { id: ME }; }
-        if (m === 'GET') return { bio }; if (m === 'PUT') { bio = b.bio; bios.push(bio); } return {};
+        if (/ageVerification|auth\/user/.test(p)) { vrcAgeAsked.push(p); return { status: '18+' }; }
+        if (m === 'GET' && p === '/users/' + ME) return { id: ME, bio };
+        if (m === 'PUT' && p === '/users/' + ME) { bio = b.bio; bios.push(bio); return {}; }
+        return {};
     };
     const post = (act, d) => app.post(Object.assign({ act }, d || {}), {});
     assert.strictEqual(app.nsfw.access().unlocked, false);
     assert.strictEqual(app.nsfw.access().reason, 'Nexus-Konto nicht verbunden.');
+    // Schritt 1: Code holen – noch nicht verbunden
     let r = await post('acct_connect', { auto: '1' });
-    assert.ok(r.connected && r.account.vrc_id === ME);
-    assert.deepStrictEqual(bios, [], 'Bio bleibt unberührt');
-    assert.strictEqual(registered[0].vrc_id, ME); assert.strictEqual(registered[0].name, 'Tester');
+    assert.ok(!r.connected && r.pending && r.pending.code === codeNow && /VRChat-Bio/.test(r.msg));
+    assert.strictEqual(calls[0][0], 'link_start'); assert.strictEqual(calls[0][1].vrc_id, ME);
+    // ohne Code in der Bio → abgelehnt
+    await assert.rejects(post('acct_verify'), /nicht in der Bio/);
+    // „automatisch eintragen“: Code rein, prüfen, alte Bio zurück
+    r = await post('acct_bio_auto');
+    assert.ok(r.connected && r.account.vrc_id === ME && /wieder wie vorher/.test(r.msg), r.msg);
+    assert.deepStrictEqual(bios, ['Meine Bio\n' + codeNow, 'Meine Bio'], 'Code eingetragen und Bio wiederhergestellt');
+    assert.strictEqual(bio, 'Meine Bio');
     assert.ok(db.setting('nexus_acct', '').startsWith('E:'), 'Token verschlüsselt gespeichert');
-    // ohne 18+: NSFW nicht einschaltbar
+    // 9.4: die App fragt VRChat nicht nach dem Alter und meldet nie ein Alter
+    assert.ok(!calls.some(c => ['age', 'register', 'recheck'].includes(c[0])) && !calls.some(c => 'status' in c[1] || 'age' in c[1]), JSON.stringify(calls.map(c => c[0])));
+    assert.deepStrictEqual(vrcAgeAsked, []);
+    // ohne 18+: NSFW nicht einschaltbar; Hinweis auf das GhostNode-Profil
     await assert.rejects(post('acct_nsfw', { on: '1' }), /Verified 18\+/);
     assert.strictEqual(app.nsfw.access().unlocked, false);
-    assert.deepStrictEqual(reported, [''], 'nach dem Verbinden direkt bei VRChat geprüft und gemeldet');
-    // VRChat meldet 18+ (eigene Sitzung, /ageVerification/status) → neu prüfen → einschalten
-    vrcAge = '18+';
+    r = await post('acct_get');
+    assert.strictEqual(r.age_page, process.env.NEXUS_ACCT_BASE + '/me.php#age');
+    assert.match(app.nsfw.access().reason, /GhostNode-Profil/);
+    // 18+ auf dem Profil bestätigt (Server) → „Stand neu laden“ übernimmt es → einschalten
+    age = '18+';
     r = await post('acct_recheck');
-    assert.strictEqual(reported[reported.length - 1], '18+');
     assert.ok(r.age.verified && !r.age.nsfw_on);
     assert.strictEqual(app.nsfw.access().unlocked, false, 'NSFW bleibt aus, bis man es bewusst einschaltet');
     await post('acct_nsfw', { on: '1' });
     assert.ok(app.nsfw.access().unlocked && app.nsfw.access().features.includes('toys'));
-    // 8.3.3: Panik → NSFW aus; sofort wieder einschalten → sofort freigeschaltet (kein veralteter Zwischenspeicher, 🔞-Reiter kommt zurück)
-    assert.ok(app.nsfw.access().unlocked);
+    // 8.3.3: Panik → NSFW aus; sofort wieder einschalten → sofort freigeschaltet
     await post('acct_nsfw', { on: '0' }); assert.strictEqual(app.nsfw.access().unlocked, false);
     await post('acct_nsfw', { on: '1' }); assert.strictEqual(app.nsfw.access().unlocked, true, 'direkt nach dem Wiedereinschalten freigeschaltet');
-    app.nsfw.private = true;   // Panik hatte den Privat-Modus an (versteckt den 🔞-Reiter)
+    app.nsfw.private = true;
     await post('acct_nsfw', { on: '0' }); assert.strictEqual(app.nsfw.private, true, 'Ausschalten lässt Privat-Modus wie er ist');
     r = await post('acct_nsfw', { on: '1' }); assert.strictEqual(app.nsfw.private, false, 'Wiedereinschalten beendet den Privat-Modus der Panik'); assert.match(r.msg, /Privat-Modus/);
     // lokal abgelaufene Freigabe sperrt ohne Server
     const o = app.account.load(); o.account.age_until = 1; app.account.store(o);
     assert.strictEqual(app.nsfw.access().unlocked, false);
-    // VRChat nicht erreichbar → nichts melden, keine falsche Sperre
-    vrcDown = true; const n = reported.length;
-    await assert.rejects(post('acct_recheck'), /nicht erreichbar/);
-    assert.strictEqual(reported.length, n); vrcDown = false;
-    // Status bei VRChat weg → beim Auffrischen gesperrt + einmalige Warnung
-    vrcAge = '18+'; await post('acct_recheck'); await post('acct_nsfw', { on: '1' });
-    vrcAge = '';
-    const ac = app.account.load(); ac.account.age_checked = 1; app.account.store(ac);   // letzte Prüfung > 6 h her
+    // Server entzieht 18+ → beim Auffrischen gesperrt + einmalige Warnung
+    await app.account.refresh(true); assert.ok(app.nsfw.access().unlocked);
+    age = '';
     await app.account.refresh(true);
     assert.strictEqual(app.nsfw.access().unlocked, false);
     assert.ok(app.account.lost && /abgelaufen/.test(app.account.lost.title));
     // anderes VRChat-Konto am selben PC: Konto gilt nicht
-    vrcAge = '18+'; await post('acct_recheck'); await post('acct_nsfw', { on: '1' });
+    age = '18+'; await app.account.refresh(true); await post('acct_nsfw', { on: '1' });
     app.vrc.account = () => ({ vrc_id: 'usr_00000000-0000-4000-8000-0000000000bb', me: {} });
     assert.strictEqual(app.nsfw.access().unlocked, false, 'Konto gehört zu einer anderen VRChat-ID');
     app.vrc.account = () => ({ vrc_id: ME, me: {} });
@@ -2502,6 +2599,13 @@ test('3.0.2: Nexus-Konto – direkt mit der VRChat-ID (ohne Code, Bio bleibt unb
     await app.account.refresh(true);
     assert.strictEqual(app.account.current(), null);
     assert.strictEqual(app.nsfw.access().unlocked, false);
+    // Bio-Fehler: Bio lässt sich nicht ändern → klare Meldung, kein Token
+    bio = 'x'; app.tools.call = async (m) => { if (m === 'PUT') throw new Error('403'); return { bio: 'x' }; };
+    await post('acct_connect');
+    await assert.rejects(post('acct_bio_auto'), /von Hand/);
+    // statisch: kein Alters-Melden mehr im Code der App
+    const src = fs.readFileSync(path.join(__dirname, '../backend/account.js'), 'utf8');
+    assert.ok(!/call\('age'|call\('register'|ageVerification/.test(src), 'account.js meldet kein Alter');
     app.tools.stop(); srv.close();
     delete process.env.NEXUS_ACCT_BASE;
 });
@@ -3408,27 +3512,14 @@ test('3.9: Info-Karten für Links/IDs (Konto, Gruppe, Gruppen-Code, Welt, Instan
     app.tools.stop();
 });
 
-test('3.0.4: 18+ über /auth/user (ageVerified, „verified“), kurze IDs älterer Konten', async () => {
+test('3.0.4 / 9.4: App fragt und meldet kein Alter mehr (nur das GhostNode-Profil bestätigt 18+), kurze IDs älterer Konten', async () => {
     const { NexusApp } = require('../backend/app');
     const app = new NexusApp({ db: await openDatabase(null), crypt: { encrypt: s => s, decrypt: s => s }, host: { userData: os.tmpdir() } });
-    let me = {}, statusApi = null;
-    app.tools.call = async (m, p) => {
-        if (p === '/auth/user') return me;
-        if (p === '/ageVerification/status') { if (statusApi === null) throw new Error('404'); return statusApi; }
-        return {};
-    };
-    me = { id: '8JoV9XEdpo', ageVerificationStatus: 'verified', ageVerified: true };
-    assert.strictEqual(await app.account.vrcAgeStatus(), '18+', 'verified + ageVerified');
-    me = { id: '8JoV9XEdpo', ageVerificationStatus: 'hidden', ageVerified: true };
-    assert.strictEqual(await app.account.vrcAgeStatus(), '18+', 'Abzeichen ausgeblendet, aber bestätigt');
-    me = { id: '8JoV9XEdpo', ageVerificationStatus: 'hidden', ageVerified: false };
-    assert.strictEqual(await app.account.vrcAgeStatus(), 'hidden', 'nicht bestätigt, Status-API fehlt');
-    statusApi = { status: '18+' };
-    assert.strictEqual(await app.account.vrcAgeStatus(), '18+', 'zweiter Weg');
-    me = null; statusApi = null;
-    assert.strictEqual(await app.account.vrcAgeStatus(), null, 'nicht erreichbar → nichts melden');
+    assert.strictEqual(app.account.vrcAgeStatus, undefined, 'kein Alters-Abfragen in der App');
+    assert.strictEqual(app.account.checkAge, undefined, 'kein Alters-Melden an GhostNode');
     // kurze IDs: Chat & Warnliste lehnen sie nicht mehr ab
     assert.ok(/^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/.test('8jov9xedpo'));
+    app.tools.stop();
 });
 
 test('3.1: Profil-Dekorationen – Felder lesen (auch presence), Katalog-ID / Name / URL auflösen, nur bei Änderung speichern', async () => {
@@ -4449,7 +4540,9 @@ test('9.0: Avatar je Welt – Regel, Entprellen, Panik/Privat blockt, 18+-Avatar
 
 (async () => {
     let ok = 0;
+    const only = process.env.NEXUS_TEST_ONLY;   // Entwicklung: nur Tests, deren Name den Text enthält
     for (const [name, fn] of tests) {
+        if (only && !name.includes(only)) { ok++; await null; continue; }
         try { await fn(); ok++; console.log('✔', name); }
         catch (e) { console.log('✖', name, '\n  ', e.message); process.exitCode = 1; }
     }
@@ -4641,14 +4734,25 @@ test('5.2: VRC Nexus Watch – Suche per UDP, Kopplung mit Code (Fehlversuche), 
     });
     if (found) { assert.strictEqual(found.port, PORT); assert.strictEqual(found.name, 'Luna'); }
     const B = 'http://127.0.0.1:' + PORT;
-    const call = (p, body, tok) => fetch(B + p, { method: body === undefined ? 'GET' : 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { 'X-Nexus-Watch': tok } : {}), body: body === undefined ? undefined : JSON.stringify(body) }).then(async x => ({ status: x.status, j: await x.json() }));
+    const call = nxlClient(B);
     assert.strictEqual((await call('/watch/state')).status, 401, 'ohne Kopplung nichts');
     assert.match((await call('/watch/pair', { pin: '000000' === r.pin ? '111111' : '000000' })).j.error, /Falscher Code/);
     const pin = app.watch.pin;
     let x = await call('/watch/pair', { pin, name: 'Galaxy Watch' });
-    assert.ok(x.j.ok && /^[a-f0-9]{64}$/.test(x.j.token)); const tok = x.j.token;
+    assert.ok(x.j.ok && x.j.token.key.length === 32 && !('key' in x.j) && x.j.v === 2, 'Schlüssel per ECDH, nie übertragen'); const tok = x.j.token;
     assert.notStrictEqual(app.watch.pin, pin, 'Code wechselt nach der Kopplung');
-    assert.ok(!JSON.stringify(db.setting('watch_cfg', '')).includes(tok), 'Schlüssel nur als Hash gespeichert');
+    assert.ok(!db.setting('watch_cfg', '').includes('"hash"') && !db.setting('watch_cfg', '').includes('"token"'), 'kein Klartext-Token mehr');
+    // 9.4: alte Geräte (Schlüssel im Klartext-Kopf) werden mit klarer Meldung abgewiesen, alte Kopplung ebenso
+    let old = await call('/watch/state', undefined, null, { 'X-Nexus-Watch': 'a'.repeat(64) });
+    assert.strictEqual(old.status, 426); assert.match(old.j.error, /aktualisieren und neu koppeln/);
+    old = await fetch(B + '/watch/pair', { method: 'POST', body: JSON.stringify({ pin: app.watch.pin, name: 'Alt' }) }).then(async q => ({ status: q.status, j: await q.json() }));
+    assert.ok(old.status === 400 && /neu koppeln/.test(old.j.error), 'alte Kopplung abgewiesen');
+    // 9.4: falscher Schlüssel → nichts; Antwort ist versiegelt (im WLAN nicht lesbar)
+    assert.strictEqual((await call('/watch/state', undefined, { id: tok.id, key: require('crypto').randomBytes(32) })).status, 401);
+    { const LLc = require('../backend/lanlink'), sg = LLc.signRequest(tok.key, tok.id, 'GET', '/watch/state', null);
+      const q = await fetch(B + '/watch/state', { headers: sg.headers }); const txt = await q.text();
+      assert.ok(q.headers.get('x-nexus-sealed') === '1' && !txt.includes('Luna') && !txt.includes('players'), 'Antwort verschlüsselt');
+      assert.strictEqual((await fetch(B + '/watch/state', { headers: sg.headers })).status, 401, 'Wiederholen geht nicht'); }
     assert.strictEqual(app.heart.cfg().source, 'watch', 'erste Uhr wird Puls-Quelle');
     // 5.2.1: eingestellte Quelle liefert nichts (z. B. HypeRate nicht erreichbar) → Uhr übernimmt automatisch
     app.heart.save({ source: 'hyperate' }); app.heart.error = 'HypeRate nicht erreichbar';
@@ -4703,7 +4807,7 @@ test('8.2: Uhr – 18+-Freigabe beim Koppeln (nur wenn der PC frei ist, weg bei 
     app.vrc.account = () => ({ vrc_id: OWNER, me: {}, display_name: 'Luna' });
     const chat = []; app.game.oscSend = async (kind, input) => { chat.push([kind, input.text]); return 1; };
     const PORT = 18900 + Math.floor(Math.random() * 90), B = 'http://127.0.0.1:' + PORT;
-    const call = (p, body, tok) => fetch(B + p, { method: body === undefined ? 'GET' : 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { 'X-Nexus-Watch': tok } : {}), body: body === undefined ? undefined : JSON.stringify(body) }).then(async x => ({ status: x.status, j: await x.json() }));
+    const call = nxlClient(B);
     try {
         await app.post({ act: 'watch_cfg', on: '1', port: String(PORT) }, {});
         for (let i = 0; i < 50 && !app.watch.server.listening; i++) await U.sleep(10);
@@ -4806,7 +4910,7 @@ test('5.2.3: Handy ↔ PC über die Uhr-Kopplung (feste Aktionsliste), Themen & 
     await assert.rejects(m('pclink_pair', { addr: '127.0.0.1:' + PORT, pin: pc.watch.pin === '999999' ? '111111' : '999999' }), /Falscher Code/);
     r = await m('pclink_pair', { addr: '127.0.0.1:' + PORT, pin: pc.watch.pin });
     assert.ok(r.paired && r.pc === 'Luna' && /verbunden/.test(r.msg));
-    assert.ok(db2.setting('pclink', '').includes('"token":"e:'), 'Schlüssel auf dem Handy verschlüsselt');
+    assert.ok(db2.setting('pclink', '').includes('"key":"e:') && !db2.setting('pclink', '').includes('"token"'), 'Schlüssel auf dem Handy verschlüsselt');
     assert.strictEqual(pc.watch.cfg().devices[0].kind, 'phone');
     assert.notStrictEqual(pc.heart.cfg().source, 'watch', 'Handy wird keine Puls-Quelle');
     // Chatbox vom Handy
@@ -4824,8 +4928,9 @@ test('5.2.3: Handy ↔ PC über die Uhr-Kopplung (feste Aktionsliste), Themen & 
     r = await m('pclink_get', { refresh: '1' }); assert.ok(r.state && r.state.look.theme === 'cyber');
     // Uhr-Endpunkte nur für Uhren, Handy-Endpunkt nur für Handys
     const pin = pc.watch.pin, B = 'http://127.0.0.1:' + PORT;
-    const w = await (await fetch(B + '/watch/pair', { method: 'POST', body: JSON.stringify({ pin, name: 'Uhr' }) })).json();
-    const wr = await fetch(B + '/watch/act', { method: 'POST', headers: { 'X-Nexus-Watch': w.token }, body: JSON.stringify({ act: 'toys_stop' }) });
+    const call = nxlClient(B);
+    const w = (await call('/watch/pair', { pin, name: 'Uhr' })).j;
+    const wr = await call('/watch/act', { act: 'toys_stop' }, w.token);
     assert.strictEqual(wr.status, 400);
     // Themen & Hintergrund
     await assert.rejects(pc.post({ act: 'watch_cfg', theme: 'gibtsnicht' }, {}), /Unbekanntes Thema/);
@@ -4836,24 +4941,24 @@ test('5.2.3: Handy ↔ PC über die Uhr-Kopplung (feste Aktionsliste), Themen & 
     const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(64)]);
     r = await pc.post({ act: 'watch_bg', data: 'data:image/png;base64,' + png.toString('base64') }, {});
     assert.ok(r.has_bg && r.look.bg === 'image' && /^[a-f0-9]{16}$/.test(r.look.bg_rev));
-    const st = await (await fetch(B + '/watch/state', { headers: { 'X-Nexus-Watch': w.token, 'X-Nexus-Watch-Version': '5.2.3' } })).json();
+    const st = (await call('/watch/state', undefined, w.token, { 'X-Nexus-Watch-Version': '5.2.3' })).j;
     assert.strictEqual(st.look.theme, 'neon'); assert.strictEqual(st.look.bg_rev, r.look.bg_rev);
-    const img = Buffer.from(await (await fetch(B + '/watch/bg', { headers: { 'X-Nexus-Watch': w.token } })).arrayBuffer());
+    const img = Buffer.from((await call('/watch/bg', undefined, w.token)).j.data, 'base64');
     assert.ok(img.equals(png), 'Uhr bekommt das Bild');
     assert.strictEqual((await fetch(B + '/watch/bg')).status, 401, 'Bild nur für gekoppelte Geräte');
     // 5.2.4: Bild aus der Galerie der Uhr hochladen
     const jpg = Buffer.concat([Buffer.from('ffd8ffe000104a464946', 'hex'), Buffer.alloc(200)]);
-    let up = await (await fetch(B + '/watch/bg', { method: 'POST', headers: { 'X-Nexus-Watch': w.token }, body: JSON.stringify({ data: 'data:image/jpeg;base64,' + jpg.toString('base64') }) })).json();
+    let up = (await call('/watch/bg', { data: 'data:image/jpeg;base64,' + jpg.toString('base64') }, w.token)).j;
     assert.ok(up.ok && up.state.look.bg === 'image' && up.state.look.bg_rev !== r.look.bg_rev, 'Uhr setzt eigenes Bild');
     assert.strictEqual((await fetch(B + '/watch/bg', { method: 'POST', body: '{}' })).status, 401);
     // Thema von der Uhr aus ändern
-    await fetch(B + '/watch/action', { method: 'POST', headers: { 'X-Nexus-Watch': w.token }, body: JSON.stringify({ a: 'theme', theme: 'amoled' }) });
+    await call('/watch/action', { a: 'theme', theme: 'amoled' }, w.token);
     assert.strictEqual(pc.watch.cfg().theme, 'amoled');
     // Uhr finden
     await pc.post({ act: 'watch_find', id: w.id }, {});
-    const s2 = await (await fetch(B + '/watch/state', { headers: { 'X-Nexus-Watch': w.token } })).json();
+    const s2 = (await call('/watch/state', undefined, w.token)).j;
     assert.ok(s2.buzz > 0, 'Uhr soll vibrieren');
-    const s3 = await (await fetch(B + '/watch/state', { headers: { 'X-Nexus-Watch': w.token } })).json();
+    const s3 = (await call('/watch/state', undefined, w.token)).j;
     assert.ok(!s3.buzz, 'nur einmal');
     r = await pc.post({ act: 'watch_get' }, {});
     assert.ok(r.devices.find(d => d.kind === 'watch').ver === '5.2.3', 'Version der Uhr sichtbar');
@@ -5852,8 +5957,9 @@ test('8.0.4: Heimnetz-Abgleich PC ↔ Laptop (Kopplung per Code als „PC“, nu
         assert.ok(r.role === 'peer' && r.pc === 'Luna', JSON.stringify(r));
         assert.ok(hub.watch.cfg().devices.some(d => d.kind === 'pc'));
         // gekoppelter PC darf nichts außer Abgleich
-        const tok = JSON.parse(lap.db.setting('lansync', '{}')).token;
-        const call = (p, body) => fetch('http://127.0.0.1:' + PORT + p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Nexus-Watch': tok }, body: JSON.stringify(body) }).then(x => x.status);
+        const ls = JSON.parse(lap.db.setting('lansync', '{}')), tok = { id: ls.id, key: Buffer.from(ls.key, 'base64') };
+        assert.ok(!ls.token && tok.key.length === 32, '9.4: ausgehandelter Schlüssel statt Klartext-Token');
+        const nx = nxlClient('http://127.0.0.1:' + PORT), call = (p, body) => nx(p, body, tok).then(x => x.status);
         assert.strictEqual(await call('/watch/act', { act: 'nsfw_panic' }), 403);
         assert.strictEqual(await call('/watch/action', { a: 'chat' }), 403);
         // Abgleich: Zentrale zuerst, dann Laptop übernimmt; dann je eine Änderung auf beiden Seiten
@@ -5925,14 +6031,15 @@ test('8.2: Geräte-Hub (dieser PC, Uhr mit Akkustand aus der Kopfzeile, Puls-Que
     try {
         await app.post({ act: 'watch_cfg', on: '1', port: String(PORT) }, {});
         for (let i = 0; i < 50 && !app.watch.server.listening; i++) await U.sleep(10);
-        const w = await (await fetch('http://127.0.0.1:' + PORT + '/watch/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: app.watch.pin, name: 'Galaxy Watch' }) })).json();
+        const nx = nxlClient('http://127.0.0.1:' + PORT);
+        const w = (await nx('/watch/pair', { pin: app.watch.pin, name: 'Galaxy Watch' })).j;
         assert.ok(w.token, JSON.stringify(w));
         let r = await app.post({ act: 'devhub_list' }, {});
         assert.strictEqual(r.devices[0].name, 'Dieser PC');
         let watch = r.devices.find(x => x.kind === 'watch');
         assert.ok(watch && watch.battery === null && !watch.low);
-        await fetch('http://127.0.0.1:' + PORT + '/watch/state', { headers: { 'X-Nexus-Watch': w.token, 'X-Nexus-Battery': '14' } });
-        await fetch('http://127.0.0.1:' + PORT + '/watch/state', { headers: { 'X-Nexus-Watch': w.token, 'X-Nexus-Battery': '999' } });   // Unsinn wird ignoriert
+        await nx('/watch/state', undefined, w.token, { 'X-Nexus-Battery': '14' });
+        await nx('/watch/state', undefined, w.token, { 'X-Nexus-Battery': '999' });   // Unsinn wird ignoriert
         r = await app.post({ act: 'devhub_list' }, {});
         watch = r.devices.find(x => x.kind === 'watch');
         assert.ok(watch.online && watch.battery === 14 && watch.low && r.low === 1, JSON.stringify(watch));
@@ -5946,9 +6053,9 @@ test('8.2: Geräte-Hub (dieser PC, Uhr mit Akkustand aus der Kopfzeile, Puls-Que
         await assert.rejects(app.post({ act: 'devhub_nope' }, {}), /Unbekannt/);
         // 8.2: 🔞 je Gerät ausblenden – Panik, Safeword und Stopp bleiben immer erlaubt
         grant18(app);
-        const ph = await (await fetch('http://127.0.0.1:' + PORT + '/watch/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: app.watch.pin, name: 'Handy', kind: 'phone' }) })).json();
+        const ph = (await nx('/watch/pair', { pin: app.watch.pin, name: 'Handy', kind: 'phone' })).j;
         const pid = app.watch.cfg().devices.find(d => d.kind === 'phone').id;
-        const req = (tok, p, body) => fetch('http://127.0.0.1:' + PORT + p, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Nexus-Watch': tok }, body: body ? JSON.stringify(body) : undefined }).then(async x => ({ status: x.status, j: await x.json() }));
+        const req = (tok, p, body) => nx(p, body, tok);
         let s1 = await req(ph.token, '/watch/state');
         assert.strictEqual(s1.j.nsfw, app.nsfw.access().unlocked, 'vorher wie am PC');
         r = await app.post({ act: 'watch_dev_nsfw', id: pid, on: '0' }, {});
@@ -6146,14 +6253,14 @@ test('8.0.19: Uhren-Installer per ADB – adb laden (nur adb entpackt), koppeln/
     } finally { process.env.PATH = savedPath; for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
 });
 
-test('8.0.20: Fernsteuerung über den Live-Dienst (WebSocket, Root-Server) – sofort statt Abfragen, nur mit Freigabe, Rückfall ohne Live', async () => {
+test('8.0.20 / 9.4: Fernsteuerung über den Live-Dienst (WebSocket, Root-Server) – sofort statt Abfragen, nur mit Freigabe, Absender vom Dienst, Grenzen, Rückfall ohne Live', async () => {
     const { NexusApp } = require('../backend/app');
     const { hashId } = require('../backend/nsfw');
     const { uidHash } = require('../backend/toyremote');
     const { createLive } = require('../../nexus-live/live.js');
     const OWN = 'usr_' + '7'.repeat(8) + '-1111-2222-3333-444444444444', PART = 'usr_' + '8'.repeat(8) + '-1111-2222-3333-444444444444';
     const tokens = {}, denied = new Set();
-    const L = createLive({ secret: 'x'.repeat(40), auth: async t => { if (!tokens[t] || denied.has(t)) throw new Error('Fernsteuerung nur mit Verified 18+ und NSFW an.'); return uidHash(tokens[t]); } });
+    const L = createLive({ secret: 'x'.repeat(40), auth: async t => { if (!tokens[t] || denied.has(t)) throw new Error('Fernsteuerung nur mit Verified 18+ und NSFW an.'); return { box: uidHash(tokens[t]), vrc_id: tokens[t] }; } });
     await new Promise(r => L.server.listen(0, '127.0.0.1', r));
     delete process.env.NEXUS_NO_LIVE;
     process.env.NEXUS_OWNER_HASH = hashId(OWN); process.env.NEXUS_TOY_UDP = '17981';
@@ -6165,11 +6272,13 @@ test('8.0.20: Fernsteuerung über den Live-Dienst (WebSocket, Root-Server) – s
     const tO = 'c'.repeat(64), tP = 'd'.repeat(64); tokens[tO] = OWN; tokens[tP] = PART;
     O.account.store(Object.assign(O.account.load(), { token: tO })); P.account.store(Object.assign(P.account.load(), { token: tP }));
     O.account.peer = P.account.peer = async () => true;
+    O.chat.sendPayload = async (uid, msg) => { P.chat.handle({ from: OWN, at: 0 }, JSON.parse(JSON.stringify(msg)), PART); return msg; };   // E2E-Chat (Mock)
     const t = O.toys, sent = []; t.ws = { readyState: 1 }; t.req = async m => { sent.push(m); return {}; };
     t.devices.set(0, { index: 0, name: 'Testgerät', motors: [{ index: 0, type: 'Vibrate', steps: 100 }] });
     const last = () => { const l = sent.filter(m => m.ScalarCmd); return l.length ? l[l.length - 1].ScalarCmd.Scalars[0].Scalar : null; };
     try {
         await O.post({ act: 'tremote_cfg', recv_on: '1', lan: '0', max: '60', allow: PART + ' | Partner' }, {});
+        await U.sleep(30); assert.ok(P.toyremote.ctlKey(OWN), 'Schlüssel über den Chat');
         await P.post({ act: 'tremote_cfg', t_uid: OWN, t_via: 'web' }, {});
         const until = async (f, ms = 3000) => { const t0 = Date.now(); while (!f()) { if (Date.now() - t0 > ms) return false; O.toyremote.liveTick(); P.toyremote.liveTick(); await U.sleep(30); } return true; };
         assert.ok(await until(() => O.toyremote.liveOk && P.toyremote.liveOk), 'beide live verbunden');
@@ -6178,6 +6287,19 @@ test('8.0.20: Fernsteuerung über den Live-Dienst (WebSocket, Root-Server) – s
         assert.ok(st.ctrl.via === 'web', 'über das Internet');
         assert.ok(await until(() => last() === 0.6, 1500), 'Befehl kam sofort an (ohne Abfragen) – gedeckelt auf 60 %');
         assert.ok(await until(() => P.toyremote.status().ctrl.ack && P.toyremote.status().ctrl.ack.ok, 1500), 'Antwort kam live zurück');
+        // 9.4: Dienst setzt den Absender – ein fremdes Konto mit gefälschtem „from“ kommt als es selbst an
+        const raw = await new Promise(ok => {
+            const tE = 'e'.repeat(64); tokens[tE] = 'usr_' + '6'.repeat(8) + '-1111-2222-3333-444444444444';
+            const ws = new WebSocket(process.env.NEXUS_RELAY_BASE.replace(/^http/, 'ws') + '/live/ws'), got = [];
+            ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', token: tE }));
+            ws.onmessage = ev => { const m = JSON.parse(ev.data); got.push(m); if (m.t === 'ready') { ws.send(JSON.stringify({ t: 'send', to: uidHash(OWN), msg: 'kein json' })); ws.send(JSON.stringify({ t: 'send', to: uidHash(OWN), msg: JSON.stringify({ v: 1, from: PART, to: OWN, ts: Date.now(), n: '55'.repeat(10), c: 'set', a: { lv: 1 } }) })); }
+                if (got.filter(x => x.t === 'sent' || x.t === 'error').length >= 2) { ws.close(); ok(got); } };
+        });
+        assert.ok(raw[0].t === 'ready' && raw[0].send === true && raw.some(x => x.t === 'error' && /JSON-Objekt/.test(x.error)), JSON.stringify(raw));
+        assert.ok(await until(() => O.toyremote.log.some(l => /Freigabeliste/.test(l.txt) && l.who.startsWith('usr_6666')), 1500), 'als fremdes Konto erkannt, nicht als Partner');
+        const { identity, boxOf } = require('../../nexus-live/live.js');
+        assert.strictEqual(identity({ box: boxOf(OWN), vrc_id: PART }).uid, '', 'ID passt nicht zum Briefkasten → nicht senden');
+        assert.strictEqual(identity(uidHash(OWN)).uid, '', 'alte Webseite (nur box) → nur empfangen');
         // Freigabe entzogen → Live lehnt ab, App fällt zurück (kein Absturz)
         O.toyremote.liveClose(); denied.add(tO); O.toyremote.liveRetryAt = 0;
         await until(() => false, 300);
@@ -7289,6 +7411,10 @@ require('./settingsync2.test')(test);
 require('./i18ncommunity.test')(test);
 // 9.3 Kreativ: Welt-Statistiken für eigene Welten + Welt-Planer (Mocks)
 require('./worldstats.test')(test);
+// 9.4: sichere Heimnetz-Verbindung (NXL1) – Vektoren, Kopplung, Uhr-Java
+require('./lanlink.test')(test);
+// 9.4: GhostNode Live – Absender vom Dienst, Grenzen
+require('./live94.test')(test);
 // 9.3 Clip-Rückblick + Musik-Visualisierung (Attrappen: Aufnahme, Ton, Uhr)
 require('./capture.test')(test);
 require('./avatartest.test')(test);

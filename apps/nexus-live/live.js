@@ -8,7 +8,11 @@
  *   2. Der Dienst fragt die Webseite (toyrelay.php?a=who, nur mit LIVE_SECRET), ob das Konto Verified 18+ mit NSFW an ist,
  *      und bekommt den eigenen Briefkasten (Hash der VRChat-ID). Die ID selbst sieht der Dienst nie.
  *   3. {"t":"send","to":<64 hex>,"msg":<Text>} wird sofort an alle Verbindungen dieses Briefkastens geschickt
- *      ({"t":"msg","msg":…}); ist niemand verbunden, wartet die Nachricht höchstens 90 s (wie beim Briefkasten).
+ *      ({"t":"msg","msg":…,"from":…}); ist niemand verbunden, wartet die Nachricht höchstens 90 s (wie beim Briefkasten).
+ *   9.4: Der Dienst ist maßgeblich für den Absender: die Webseite nennt zum Konto-Token die VRChat-ID (Antwort „vrc_id“),
+ *      der Dienst setzt „from“ in jeder Nachricht selbst (ein mitgeschicktes „from“ wird verworfen). Ohne bekannte ID
+ *      (Webseite noch nicht aktualisiert) darf die Verbindung nur empfangen („ready“ mit send:false).
+ *      Grenzen: je Verbindung 20 Nachrichten/s, je Konto 40/s und höchstens 8 Verbindungen, Anmelden höchstens 6×/min je Verbindung.
  * Alle 10 min wird die Freigabe neu geprüft (Freigabe entzogen → Verbindung zu).
  * Intern (nur 127.0.0.1 + LIVE_SECRET): POST /notify {"box","kind"} → {"t":"notify","kind"} an den Briefkasten
  * (z. B. „neue Chat-Nachricht“ – die App holt dann sofort ab statt beim nächsten Abfragen).
@@ -26,6 +30,15 @@ const crypto = require('crypto');
 const TTL = 90 * 1000, MAX_QUEUE = 50, MAX_LEN = 6000, MAX_FRAME = 64 * 1024, REAUTH = 10 * 60 * 1000, PING = 30 * 1000;
 const ADULT = /nsfw|toy|adult|lewd|18/;   // solche Arten gehen nie an Push-Verbindungen (Benachrichtigungen am Handy)
 const RATE = 20;   // Nachrichten pro Sekunde und Verbindung (Regler schickt höchstens ein paar pro Sekunde)
+const BOX_RATE = 40, BOX_CONNS = 8, HELLO_RATE = 6;   // 9.4: je Konto (Briefkasten) und Anmeldeversuche je Verbindung und Minute
+const UIDRE = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/i;
+const boxOf = uid => crypto.createHash('sha256').update('vrcnx-toy|' + String(uid).toLowerCase()).digest('hex');
+/** Antwort der Webseite → { box, uid } (uid nur, wenn sie zum Briefkasten passt) */
+function identity(d) {
+    if (typeof d === 'string') return { box: d, uid: '' };
+    const box = String((d && d.box) || ''), uid = String((d && (d.vrc_id || d.uid)) || '').toLowerCase();
+    return { box, uid: UIDRE.test(uid) && boxOf(uid) === box ? uid : '' };
+}
 
 function createLive(opts = {}) {
     const secret = String(opts.secret ?? process.env.LIVE_SECRET ?? '');
@@ -37,7 +50,7 @@ function createLive(opts = {}) {
             body: JSON.stringify({ token, to: '0'.repeat(64) }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok || !/^[0-9a-f]{64}$/.test(String(d.box || ''))) throw new Error(d.error || 'Anmeldung abgelehnt (' + r.status + ')');
-        return d.box;
+        return { box: d.box, vrc_id: d.vrc_id };
     });
     const pushWho = String(opts.pushWho ?? process.env.SITE_PUSH_WHO ?? '/nexusacct.php?a=live_who');
     const who = async (pathQ, token) => {
@@ -52,6 +65,7 @@ function createLive(opts = {}) {
     const boxes = new Map();     // box → Set(conn)
     const pushBoxes = new Map(); // 9.2: box → Set(conn) – reine Empfangs-Verbindungen (Push), getrennt von der Fernsteuerung
     const queue = new Map();     // box → [{msg, exp}]
+    const boxRate = new Map();   // 9.4: box → {s, n} Nachrichten je Sekunde und Konto
     const stats = { started: Date.now(), conns: 0, sent: 0, queued: 0, pushed: 0 };
 
     // ---------- WebSocket (RFC 6455, nur was wir brauchen) ----------
@@ -65,7 +79,7 @@ function createLive(opts = {}) {
         return Buffer.concat([h, p]);
     }
     function attach(sock) {
-        const c = { sock, box: '', buf: Buffer.alloc(0), frag: null, alive: true, authed: false, token: '', authAt: 0, rate: { s: 0, n: 0 } };
+        const c = { sock, box: '', uid: '', buf: Buffer.alloc(0), frag: null, alive: true, authed: false, token: '', authAt: 0, rate: { s: 0, n: 0 }, hello: { m: 0, n: 0 } };
         c.send = o => { if (!sock.destroyed) sock.write(frame(1, JSON.stringify(o))); };
         c.close = (code = 1000, why = '') => { if (sock.destroyed) return; const b = Buffer.alloc(2 + Buffer.byteLength(why)); b.writeUInt16BE(code, 0); b.write(why, 2); sock.write(frame(8, b)); sock.end(); };
         stats.conns++;
@@ -97,11 +111,11 @@ function createLive(opts = {}) {
         const hello = setTimeout(() => { if (!c.authed) c.close(4001, 'Anmeldung fehlt'); }, 15000); hello.unref?.();
         return c;
     }
-    function deliver(box, msg) {
+    function deliver(box, msg, from) {
         const set = boxes.get(box);
-        if (set && set.size) { for (const c of set) c.send({ t: 'msg', msg }); stats.sent++; return true; }
+        if (set && set.size) { for (const c of set) c.send(from ? { t: 'msg', msg, from } : { t: 'msg', msg }); stats.sent++; return true; }
         const q = (queue.get(box) || []).filter(x => x.exp > Date.now());
-        q.push({ msg, exp: Date.now() + TTL }); while (q.length > MAX_QUEUE) q.shift();
+        q.push({ msg, from, exp: Date.now() + TTL }); while (q.length > MAX_QUEUE) q.shift();
         queue.set(box, q); stats.queued++;
         return false;
     }
@@ -112,7 +126,9 @@ function createLive(opts = {}) {
         if (++c.rate.n > RATE) return c.send({ t: 'error', error: 'Zu viele Nachrichten' });
         if (m.t === 'ping') return c.send({ t: 'pong', id: m.id });
         if (m.t === 'hello') {
-            const token = String(m.token || ''), push = m.scope === 'push';
+            const token = String(m.token || ''), push = m.scope === 'push', min = Math.floor(Date.now() / 60000);
+            if (c.hello.m !== min) c.hello = { m: min, n: 0 };
+            if (++c.hello.n > HELLO_RATE) return c.close(4029, 'Zu viele Anmeldungen');
             if (!/^[0-9a-f]{64}$/.test(token)) return c.close(4003, 'Konto fehlt');
             if (c.authed && !!c.push !== push) return c.close(4003, 'Art der Verbindung fest');
             if (push) {
@@ -128,25 +144,38 @@ function createLive(opts = {}) {
                 return;
             }
             try {
-                const box = await authFn(token);
+                const { box, uid } = identity(await authFn(token));
                 if (c.gone) return;
+                if (!/^[0-9a-f]{64}$/.test(box)) throw new Error('Anmeldung abgelehnt');
                 if (c.box && c.box !== box) { boxes.get(c.box)?.delete(c); }
-                c.box = box; c.token = token; c.authed = true; c.authAt = Date.now();
                 if (!boxes.has(box)) boxes.set(box, new Set());
+                if (!boxes.get(box).has(c) && boxes.get(box).size >= BOX_CONNS) throw new Error('Zu viele Verbindungen für dieses Konto');
+                c.box = box; c.uid = uid; c.token = token; c.authed = true; c.authAt = Date.now();
                 boxes.get(box).add(c);
-                c.send({ t: 'ready', box });
+                c.send({ t: 'ready', box, send: !!uid });
                 const q = (queue.get(box) || []).filter(x => x.exp > Date.now()); queue.delete(box);
-                for (const x of q) c.send({ t: 'msg', msg: x.msg });
+                for (const x of q) c.send(x.from ? { t: 'msg', msg: x.msg, from: x.from } : { t: 'msg', msg: x.msg });
             } catch (e) { c.send({ t: 'error', error: String(e.message || e) }); c.close(4003, 'abgelehnt'); }
             return;
         }
         if (!c.authed) return c.send({ t: 'error', error: 'Erst anmelden (hello)' });
         if (c.push) return c.send({ t: 'error', id: m.id, error: 'Push-Verbindung: nur Empfang' });
         if (m.t === 'send') {
-            const to = String(m.to || '').toLowerCase(), msg = String(m.msg ?? '');
+            const to = String(m.to || '').toLowerCase(), raw = String(m.msg ?? '');
+            if (!c.uid) return c.send({ t: 'error', id: m.id, error: 'Absender nicht prüfbar – die Webseite muss aktualisiert werden.' });
             if (!/^[0-9a-f]{64}$/.test(to)) return c.send({ t: 'error', id: m.id, error: 'Empfänger ungültig' });
-            if (!msg || msg.length > MAX_LEN) return c.send({ t: 'error', id: m.id, error: 'Nachricht leer oder zu lang' });
-            const live = deliver(to, msg);
+            if (!raw || raw.length > MAX_LEN) return c.send({ t: 'error', id: m.id, error: 'Nachricht leer oder zu lang' });
+            const br = boxRate.get(c.box) || { s: 0, n: 0 };
+            if (br.s !== sec) { br.s = sec; br.n = 0; }
+            boxRate.set(c.box, br);
+            if (++br.n > BOX_RATE) return c.send({ t: 'error', id: m.id, error: 'Zu viele Nachrichten' });
+            // 9.4: Absender setzt der Dienst – ein mitgeschicktes „from“ zählt nicht
+            let o; try { o = JSON.parse(raw); } catch (e) { o = null; }
+            if (!o || typeof o !== 'object' || Array.isArray(o)) return c.send({ t: 'error', id: m.id, error: 'Nachricht muss ein JSON-Objekt sein' });
+            delete o.from; o.from = c.uid;
+            const msg = JSON.stringify(o);
+            if (msg.length > MAX_LEN + 200) return c.send({ t: 'error', id: m.id, error: 'Nachricht zu lang' });
+            const live = deliver(to, msg, c.uid);
             return c.send({ t: 'sent', id: m.id, live });
         }
         c.send({ t: 'error', error: 'Unbekannt' });
@@ -158,10 +187,11 @@ function createLive(opts = {}) {
             c.alive = false; if (!c.sock.destroyed) c.sock.write(frame(9, ''));
             if (Date.now() - c.authAt > REAUTH) {
                 c.authAt = Date.now();
-                (c.push ? pushAuthFn : authFn)(c.token).then(b => { if (b !== c.box) c.close(4003, 'Konto geändert'); }).catch(() => c.close(4003, 'Freigabe entzogen'));
+                (c.push ? pushAuthFn : authFn)(c.token).then(b => { const id = c.push ? { box: b } : identity(b); if (id.box !== c.box || (!c.push && id.uid !== c.uid)) c.close(4003, 'Konto geändert'); }).catch(() => c.close(4003, 'Freigabe entzogen'));
             }
         }
         for (const [b, q] of queue) { const k = q.filter(x => x.exp > Date.now()); if (k.length) queue.set(b, k); else queue.delete(b); }
+        boxRate.clear();
     }, PING);
     timer.unref?.();
 
@@ -199,7 +229,7 @@ function createLive(opts = {}) {
 }
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 
-module.exports = { createLive };
+module.exports = { createLive, identity, boxOf };
 
 if (require.main === module) {
     const port = Number(process.env.PORT) || 18093, host = process.env.HOST || '127.0.0.1';

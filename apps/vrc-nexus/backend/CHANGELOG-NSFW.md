@@ -2,6 +2,9 @@
 
 Shown in the app under “About” only when NSFW is unlocked. README, GitHub release and Discord show “🔞 ***” instead.
 
+### New in 9.4.0
+- 🔐 **Safer remote control:** partners are linked with their own key, every command is signed and checked before anything runs; home-network control needs a one-time pairing code. Both sides need VRC Nexus 9.4 or newer.
+
 ### New in 9.3.0 – Creative tools
 - 🧰 **Creative tools (18+ → 🧰 Creative):** avatar check for 18+ systems (OSCQuery / avatar debugger data, same zone model as the toys) – shows which parameters Nexus can read and drive; curated local compatibility list for avatar systems and devices with your own notes; 18+ avatar menu templates (JSON + readable list to rebuild in Unity); platform-rule hints for creators.
 - 🧪 **Test mode without devices:** a virtual toy in the UI that patterns, editors and scenes can drive, plus a compatibility test – real toys never get commands while test mode is on.

@@ -276,6 +276,7 @@ class Chat {
     handle(m, p, mine) {
         if (p.t === 'gctl') { this.groupCtl(m.from, p, mine); return false; }   // 3.5 Gruppen-Verwaltung und Sender-Schlüssel (nur über 1:1-E2E)
         if (p.t === 'call') { if (this.app.voice) this.app.voice.signal(m.from, p, mine); return false; }   // 3.7 Sprachanruf-Signalisierung
+        if (p.t === 'toykey') { if (this.app.toyremote) this.app.toyremote.onChatKey(m.from, p, mine); return false; }   // 9.4 Schlüssel je Partner-Paar für die Fernsteuerung (nur über 1:1-E2E)
         const conv = m.from === mine ? str(p.conv).toLowerCase() : m.from;   // Abgleich von eigenen Geräten
         if (!UID.test(conv)) return false;
         if (!p.at) p.at = m.at * 1000;

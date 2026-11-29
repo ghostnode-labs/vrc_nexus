@@ -15,6 +15,12 @@
  *
  * Sicherheit: Höchststärke für Fernsteuerung, Befehle nur 60 s gültig + nur einmal (Nonce), Regler-Stärke fällt nach 15 s ohne
  * Lebenszeichen auf 0, Panik schaltet den Empfang aus.
+ * 9.4: Jeder Befehl trägt eine Signatur mit einem Schlüssel je Partner-Paar: HMAC-SHA256(Schlüssel, ts|nonce|from|to|Befehl).
+ *   Den Schlüssel erzeugt, wer empfängt, sobald jemand auf der Freigabeliste steht, und schickt ihn über den Ende-zu-Ende-
+ *   verschlüsselten Nexus-Chat (chat.js, Steuer-Nachricht „toykey“) an genau diese Person. Im Heimnetz geht es alternativ mit
+ *   einem einmaligen Kopplungscode, der am empfangenden PC angezeigt wird (ECDH wie lanlink.js). Ohne gültige Signatur wird
+ *   nichts ausgeführt (nur „Stopp“ geht immer). Über GhostNode trägt der Server den Absender selbst ein (aus dem Konto-Token).
+ *   Antworten sind ebenfalls signiert; eine Antwort von einem falschen „PC“ im WLAN wird verworfen.
  */
 const crypto = require('crypto');
 const http = require('http');
@@ -29,6 +35,16 @@ const UDP_PORT = () => int(process.env.NEXUS_TOY_UDP) || 17873;
 const RELAY = () => (process.env.NEXUS_RELAY_BASE || require('./servers').nexus()).replace(/\/+$/, '');
 const PUB = () => (process.env.NEXUS_NTFY_BASE || 'https://ntfy.sh').replace(/\/+$/, '');
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const LL = require('./lanlink');
+const OLDCLIENT = 'Partner muss VRC Nexus aktualisieren (ab 9.4 sind Fernsteuer-Befehle signiert).';
+const NOKEY = 'Noch kein gemeinsamer Schlüssel – die empfangende Person muss dich auf ihre Freigabeliste setzen (der Schlüssel kommt dann automatisch über den Nexus-Chat, beide ab VRC Nexus 9.4) oder ihr koppelt im Heimnetz mit dem Code.';
+const MAXAGE = 60000, FUTURE = 30000;
+const lc = u => str(u).toLowerCase();
+const cmdBase = m => 'nxt1|' + str(m.ts) + '|' + str(m.n) + '|' + lc(m.from) + '|' + lc(m.to) + '|' + str(m.p);
+const ackBase = m => 'nxa1|' + str(m.ts) + '|' + str(m.n) + '|' + lc(m.from) + '|' + lc(m.to) + '|' + str(m.ap);
+const mac = (k, base) => crypto.createHmac('sha256', k).update(base).digest('hex');
+const macOk = (k, base, h) => /^[0-9a-f]{64}$/.test(str(h)) && crypto.timingSafeEqual(Buffer.from(mac(k, base), 'hex'), Buffer.from(str(h), 'hex'));
+const code8 = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789', b = crypto.randomBytes(8); let s = ''; for (let i = 0; i < 8; i++) s += a[b[i] % a.length] + (i === 3 ? '-' : ''); return s; };
 const uidHash = u => sha('vrcnx-toy|' + str(u).toLowerCase());
 /** 3.1.1: GhostNode prüft Verified 18+ serverseitig – das Konto-Token geht NUR an die GhostNode-Webseite, nie an eine fremde Relay-Adresse */
 function relayBody(app, url, body) {
@@ -60,7 +76,7 @@ class ToyRemote {
         this.st = { lan: { ok: false, err: '' }, web: { ok: false, err: '', at: 0 }, pub: { ok: false, err: '' } };
         this.remoteLv = 0; this.remoteAt = 0;
         this.ctrl = { lv: 0, sentAt: 0, at: 0, ack: null, err: '', addr: '' };
-        this.streams = new Map(); this.selfTok = null;
+        this.streams = new Map();
         this.live = null; this.liveOk = false; this.liveRetryAt = 0; this.liveBackoff = 5000; this.lastPollAt = 0;
         this.timer = setInterval(() => this.tick(), 1000); if (this.timer.unref) this.timer.unref();
         setTimeout(() => this.apply(), 1500).unref?.();
@@ -89,8 +105,10 @@ class ToyRemote {
             n.allow = arr(l).map(x => ({ uid: str(x.uid).trim().replace(/^.*\/(usr_[0-9a-f-]{36}).*$/i, '$1'), name: cut(str(x.name), 40) })).filter(x => UIDRE.test(x.uid)).slice(0, 30);
         }
         if (n.pub && n.recv_on && n.code.length < 8) n.code = newCode();
+        if (!n.recv_on || !n.lan) this.lanCode = null;
         this.app.db.setSetting('toyremote_cfg', JSON.stringify(n));
         this.apply();
+        if (c.allow !== undefined) setTimeout(() => this.syncKeys(true).catch(() => {}), 0);   // 9.4: Schlüssel für neue Partner gleich verschicken
         return n;
     }
     inboxKey() {
@@ -100,17 +118,83 @@ class ToyRemote {
         this.app.db.setSetting('toyremote_inbox', c ? c.encrypt(k) : k);
         return k;
     }
-    /** eigener Nachweis: gespeicherter Freischalt-Schlüssel – oder als Besitzer ein selbst signierter für 15 min */
-    token() {
-        const n = this.app.nsfw, uid = this.myId();
-        if (n.isOwner()) {
-            if (this.selfTok && this.selfTok.exp > now() + 60 && this.selfTok.uid === uid) return this.selfTok.t;
-            if (!n.ownerKey()) return '';
-            const p = { v: 1, id: 'self', uid, f: ['toys'], iat: now(), exp: now() + 900, n: 'Fernsteuerung' };
-            this.selfTok = { t: n.sign(p), exp: p.exp, uid };
-            return this.selfTok.t;
+    // ---------- 9.4: Schlüssel je Partner-Paar ----------
+    keys() {
+        const c = this.app.vrc && this.app.vrc.crypt;
+        let o = null;
+        try { const raw = this.app.db.setting('toyremote_keys', ''); if (raw) o = JSON.parse(c ? c.decrypt(raw) : raw); } catch (e) { o = null; }
+        o = o && typeof o === 'object' ? o : {};
+        o.host = o.host || {}; o.ctl = o.ctl || {};
+        return o;
+    }
+    saveKeys(o) { const c = this.app.vrc && this.app.vrc.crypt; const j = JSON.stringify(o); this.app.db.setSetting('toyremote_keys', c ? c.encrypt(j) : j); }
+    keyBuf(e) { try { const b = e && Buffer.from(str(e.k), 'base64'); return b && b.length === 32 ? b : null; } catch (x) { return null; } }
+    selfKey() { const o = this.keys(); if (!this.keyBuf({ k: o.self })) { o.self = crypto.randomBytes(32).toString('base64'); this.saveKeys(o); } return Buffer.from(o.self, 'base64'); }
+    hostKey(uid) { return this.keyBuf(this.keys().host[lc(uid)]); }
+    ctlKey(uid) { return lc(uid) === lc(this.myId()) ? this.selfKey() : this.keyBuf(this.keys().ctl[lc(uid)]); }
+    /** Freigabeliste ↔ Schlüssel: neue Partner bekommen einen Schlüssel (über den E2E-Chat), entfernte verlieren ihn */
+    async syncKeys(force) {
+        if (this.keyBusy) { if (force) this.keyAgain = true; return; }
+        if (!this.app.chat || !this.app.account || !this.app.account.current()) return;
+        if (!force && Date.now() - (this.keySyncAt || 0) < 60000) return;
+        this.keySyncAt = Date.now(); this.keyBusy = true;
+        try {
+            const o = this.keys(), allow = new Set(this.cfg().allow.map(a => lc(a.uid))), me = lc(this.myId());
+            for (const uid of Object.keys(o.host)) if (!allow.has(uid)) {
+                const e = o.host[uid]; delete o.host[uid]; this.saveKeys(o);
+                if (e && e.sent && e.src === 'chat') this.app.chat.sendPayload(uid, { t: 'toykey', op: 'revoke', id: crypto.randomBytes(8).toString('hex'), at: Date.now(), conv: uid, kid: str(e.kid) }).catch(() => {});
+            }
+            if (!this.allowed()) return;
+            for (const uid of allow) {
+                if (uid === me) continue;
+                let e = o.host[uid];
+                if (!this.keyBuf(e)) { e = o.host[uid] = { k: crypto.randomBytes(32).toString('base64'), kid: crypto.randomBytes(6).toString('hex'), at: Date.now(), src: 'chat', sent: 0 }; this.saveKeys(o); }
+                if (e.sent || (e.src === 'lan' && e.k)) continue;
+                if (!force && Date.now() - (e.tried || 0) < 5 * 60000) continue;
+                e.tried = Date.now();
+                try {
+                    await this.app.chat.sendPayload(uid, { t: 'toykey', op: 'grant', id: crypto.randomBytes(8).toString('hex'), at: Date.now(), conv: uid, k: e.k, kid: e.kid });
+                    e.sent = Date.now(); e.err = '';
+                } catch (x) { e.err = cut(str(x.message), 160); }
+                const cur = this.keys(); if (cur.host[uid] && cur.host[uid].k === e.k) { cur.host[uid] = e; this.saveKeys(cur); }
+            }
+        } finally {
+            this.keyBusy = false;
+            if (this.keyAgain) { this.keyAgain = false; setTimeout(() => this.syncKeys(true).catch(() => {}), 0); }
         }
-        return n.myToken();
+    }
+    /** chat.js: entschlüsselte Steuer-Nachricht „toykey“ (Absender vom Chat geprüft) */
+    onChatKey(from, p, mine) {
+        from = lc(from); mine = lc(mine);
+        const o = this.keys(), op = str(p.op);
+        if (from === mine) {   // Abgleich von meinem anderen Gerät: dort wurde einem Partner ein Schlüssel gegeben/entzogen
+            const peer = lc(p.conv);
+            if (!UIDRE.test(peer) || peer === mine) return false;
+            if (op === 'grant' && this.keyBuf({ k: p.k })) o.host[peer] = { k: str(p.k), kid: cut(str(p.kid), 20), at: Date.now(), src: 'chat', sent: Date.now() };
+            else if (op === 'revoke' && o.host[peer] && (!p.kid || o.host[peer].kid === str(p.kid))) delete o.host[peer];
+            else return false;
+        } else {
+            if (!UIDRE.test(from)) return false;
+            if (op === 'grant' && this.keyBuf({ k: p.k })) { o.ctl[from] = { k: str(p.k), kid: cut(str(p.kid), 20), at: Date.now(), src: 'chat' }; this.note(from, '🔑 Schlüssel erhalten – du darfst steuern'); }
+            else if (op === 'revoke' && o.ctl[from] && (!p.kid || o.ctl[from].kid === str(p.kid))) delete o.ctl[from];
+            else return false;
+        }
+        this.saveKeys(o);
+        return true;
+    }
+    signCmd(m, key) { m.p = JSON.stringify({ c: m.c, a: m.a || {} }); m.h = mac(key, cmdBase(m)); return m; }
+    signAck(to, n, r) {
+        const me = this.myId(), key = lc(to) === lc(me) ? this.selfKey() : this.hostKey(to);
+        const o = { from: me, to, n, ts: Date.now(), ap: JSON.stringify({ ok: !!r.ok, msg: str(r.msg), lv: int(r.lv) }) };
+        if (key) o.h = mac(key, ackBase(o));
+        return o;
+    }
+    /** Antwort des Empfängers echt? (alte Empfänger ohne Signatur nur, solange es keinen Schlüssel gibt) */
+    ackOk(o, host) {
+        const key = this.ctlKey(host);
+        if (!o.h) return !key;
+        if (!key || lc(o.from) !== lc(host)) return false;
+        return macOk(key, ackBase(o), o.h);
     }
     note(who, txt) { this.log.unshift({ t: now(), who: cut(who, 40), txt: cut(txt, 120) }); this.log.length = Math.min(this.log.length, 25); }
 
@@ -135,10 +219,13 @@ class ToyRemote {
         const host = process.env.NEXUS_REMOTE_HOST || '0.0.0.0';
         this.srv = http.createServer(async (req, res) => {
             const out = (code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
-            if (req.method !== 'POST' || req.url !== '/toy') return out(404, { error: 'nicht hier' });
+            if (req.method !== 'POST' || (req.url !== '/toy' && req.url !== '/toy/pair')) return out(404, { error: 'nicht hier' });
             let raw = '';
             for await (const ch of req) { raw += ch; if (raw.length > 8000) return out(413, { error: 'zu groß' }); }
-            try { out(200, await this.receive(JSON.parse(raw), 'lan')); } catch (e) { out(e instanceof UserError ? 403 : 400, { error: e.message }); }
+            let m;
+            try { m = JSON.parse(raw); } catch (e) { return out(400, { error: 'JSON erwartet' }); }
+            if (req.url === '/toy/pair') { try { return out(200, this.lanPairAccept(m)); } catch (e) { return out(e instanceof UserError ? 403 : 400, { error: e.message }); } }
+            try { const r = await this.receive(m, 'lan'); out(200, Object.assign(r, this.signAck(m.from, m.n, r))); } catch (e) { out(e instanceof UserError ? 403 : 400, { error: e.message }); }
         });
         this.srv.on('error', e => { this.st.lan = { ok: false, err: e.code === 'EADDRINUSE' ? 'Port ' + port + ' belegt' : e.message }; });
         this.srv.listen(port, host, () => { this.st.lan = { ok: true, err: '' }; });
@@ -170,8 +257,8 @@ class ToyRemote {
         ws.onopen = () => { try { ws.send(JSON.stringify({ t: 'hello', token: tok })); } catch (e) { /* zu */ } };
         ws.onmessage = ev => {
             let m; try { m = JSON.parse(String(ev.data)); } catch (e) { return; }
-            if (m.t === 'ready') { this.liveOk = true; this.liveBackoff = 5000; if (this.cfg().recv_on) this.st.web = { ok: true, err: '', at: Date.now(), live: true }; return; }
-            if (m.t === 'msg') { let o; try { o = JSON.parse(str(m.msg)); } catch (e) { return; } this.dispatch(o, 'web').catch(() => {}); return; }
+            if (m.t === 'ready') { this.liveOk = true; this.liveSendOk = m.send !== false; this.liveBackoff = 5000; if (this.cfg().recv_on) this.st.web = { ok: true, err: '', at: Date.now(), live: true }; return; }
+            if (m.t === 'msg') { let o; try { o = JSON.parse(str(m.msg)); } catch (e) { return; } if (o && typeof o === 'object' && UIDRE.test(str(m.from))) o.from = str(m.from); this.dispatch(o, 'web').catch(() => {}); return; }   // 9.4: Absender vom Live-Dienst
             if (m.t === 'error' && !this.liveOk) this.st.web = Object.assign({}, this.st.web, { live: false });
         };
         const gone = () => {
@@ -185,7 +272,7 @@ class ToyRemote {
     liveClose() { const L = this.live; this.live = null; this.liveOk = false; if (L) { try { L.ws.close(); } catch (e) { /* egal */ } } }
     /** über den Live-Dienst schicken (true) – sonst false, dann geht es über den Briefkasten */
     liveSend(url, to, msg) {
-        if (!this.liveOk || !this.live || str(url).replace(/\/+$/, '') !== RELAY()) return false;
+        if (!this.liveOk || !this.liveSendOk || !this.live || str(url).replace(/\/+$/, '') !== RELAY()) return false;
         try { this.live.ws.send(JSON.stringify({ t: 'send', to: uidHash(to), msg })); return true; } catch (e) { return false; }
     }
 
@@ -203,7 +290,8 @@ class ToyRemote {
             const d = await require('./servers').readJson(r, 'toyrelay.php');
             if (d.error) throw new Error(d.error);
             if (host) this.st.web = { ok: true, err: '', at: Date.now() };
-            for (const m of arr(d.msgs)) { try { await this.dispatch(JSON.parse(m), 'web'); } catch (e) { /* ungültig */ } }
+            // 9.4: der Server trägt den Absender ein (im Text oder als {from, msg})
+            for (const m of arr(d.msgs)) { try { const o = m && typeof m === 'object' ? Object.assign(JSON.parse(str(m.msg)), UIDRE.test(str(m.from)) ? { from: str(m.from) } : {}) : JSON.parse(m); await this.dispatch(o, 'web'); } catch (e) { /* ungültig */ } }
         } catch (e) { if (host) this.st.web = { ok: false, err: e.message === 'fetch failed' ? 'Webseite nicht erreichbar' : e.message, at: 0 }; } finally { this.webBusy = false; }
     }
     async listenPub(code) {
@@ -231,9 +319,15 @@ class ToyRemote {
         run();
     }
     async dispatch(o, via) {
-        if (o && o.ack) { if (o.to === this.myId()) this.ctrl.ack = { at: Date.now(), ok: !!o.ok, msg: cut(str(o.msg), 160), lv: int(o.lv), via }; return; }
+        if (o && o.ack) {
+            if (lc(o.to) !== lc(this.myId())) return;
+            if (!this.ackOk(o, this.cfg().t_uid)) return;   // 9.4: nur echte Antworten des Partners
+            let a = o; if (o.ap) { try { a = JSON.parse(str(o.ap)); } catch (e) { return; } }
+            this.ctrl.ack = { at: Date.now(), ok: !!a.ok, msg: cut(str(a.msg), 160), lv: int(a.lv), via };
+            return;
+        }
         const r = await this.receive(o, via).catch(e => ({ ok: false, msg: e.message }));
-        if (o && UIDRE.test(str(o.from)) && o.to === this.myId()) this.reply(o.from, via, Object.assign({ ack: 1, to: o.from, n: o.n }, r)).catch(() => {});
+        if (o && UIDRE.test(str(o.from)) && lc(o.to) === lc(this.myId())) this.reply(o.from, via, Object.assign({ ack: 1, ok: !!r.ok, msg: str(r.msg), lv: int(r.lv) }, this.signAck(o.from, o.n, r))).catch(() => {});
     }
     async reply(to, via, o) {
         const c = this.cfg();
@@ -251,8 +345,21 @@ class ToyRemote {
         if (!self && this.app.safety && this.app.safety.isBlocked(from)) { this.note(from, '⛔ auf deiner Sperrliste'); throw new UserError('Du stehst nicht auf der Freigabeliste.'); }   // 8.2: Sperrliste geht immer vor
         const who = self ? { uid: me, name: 'Du (Selbsttest)' } : c.allow.find(a => a.uid.toLowerCase() === from.toLowerCase());
         if (!who) { this.note(from, '⛔ nicht auf der Freigabeliste'); throw new UserError('Du stehst nicht auf der Freigabeliste.'); }
+        // 9.4: Signatur mit dem Schlüssel dieses Partner-Paares – ohne Signatur nur „Stopp“
+        let cmd = str(m.c), a = m.a || {};
+        if (!m.h) {
+            if (cmd !== 'stop') { this.note(who.name || from, '⛔ ohne Signatur (alte Version)'); throw new UserError(OLDCLIENT); }
+            a = {};
+        } else {
+            const key = self ? this.selfKey() : this.hostKey(from);
+            if (!key) { this.note(who.name || from, '⛔ noch kein Schlüssel'); this.syncKeys(true).catch(() => {}); throw new UserError(NOKEY); }
+            if (!macOk(key, cmdBase(m), m.h)) { this.note(who.name || from, '⛔ Signatur falsch'); throw new UserError('Befehl nicht echt (Signatur falsch).'); }
+            let pl; try { pl = JSON.parse(str(m.p)); } catch (e) { pl = null; }
+            if (!pl || typeof pl !== 'object') throw new UserError('Befehl unlesbar.');
+            cmd = str(pl.c); a = pl.a && typeof pl.a === 'object' ? pl.a : {};
+        }
         const age = Date.now() - Number(m.ts);
-        if (!(age > -30000 && age < 60000)) throw new UserError('Befehl zu alt (Uhrzeit prüfen).');
+        if (!(age > -FUTURE && age < MAXAGE)) throw new UserError('Befehl zu alt (Uhrzeit prüfen).');
         const nonce = str(m.n);
         if (!/^[0-9a-f]{16,40}$/.test(nonce) || this.seen.has(nonce)) throw new UserError('Befehl doppelt.');
         // seit 3.0: Absender muss „Verified 18+“ mit NSFW an sein – geprüft über GhostNode (nicht mehr per NXK1)
@@ -261,7 +368,7 @@ class ToyRemote {
         if (!peerOk) { this.note(who.name || from, '⛔ ohne Verified 18+ / NSFW'); throw new UserError('Absender hat keine NSFW-Freigabe (Verified 18+).'); }
         this.seen.set(nonce, Date.now());
         if (this.seen.size > 2000) for (const [k, t] of this.seen) if (Date.now() - t > 120000) this.seen.delete(k);
-        const name = who.name || from, cmd = str(m.c), a = m.a || {}, t = this.app.toys, cap = c.max / 100;
+        const name = who.name || from, t = this.app.toys, cap = c.max / 100;
         if (!CMDS.includes(cmd)) throw new UserError('Unbekannter Befehl.');
         if (!this.active || this.active.uid !== from || Date.now() - this.active.at > 120000) this.note(name, '🔗 verbunden über ' + via);
         this.active = { uid: from, name, at: Date.now(), via };
@@ -296,9 +403,56 @@ class ToyRemote {
         if (this.ctrl.lv > 0 && this.ctrlActive() && Date.now() - this.ctrl.sentAt > 5000) this.send('set', { lv: this.ctrl.lv }).catch(e => { this.ctrl.err = e.message; });
         this.liveTick();
         this.pollWeb();
+        if (this.cfg().recv_on || this.ctrlActive()) this.syncKeys().catch(() => {});   // 9.4
         if (this.pubCheckAt === undefined || Date.now() - this.pubCheckAt > 10000) { this.pubCheckAt = Date.now(); this.apply(); }
     }
-    panic() { const c = this.cfg(); this.ctrl.lv = 0; this.remoteLv = 0; if (c.recv_on) { this.saveCfg({ recv_on: false }); this.note('Panik', '🚨 Empfang ausgeschaltet'); } }
+    panic() { const c = this.cfg(); this.ctrl.lv = 0; this.remoteLv = 0; this.lanCode = null; if (c.recv_on) { this.saveCfg({ recv_on: false }); this.note('Panik', '🚨 Empfang ausgeschaltet'); } }
+
+    // ---------- 9.4: Heimnetz-Kopplung mit einmaligem Code (am empfangenden PC angezeigt) ----------
+    lanCodeNew() { this.lanCode = { code: code8(), exp: Date.now() + 10 * 60000, fails: [] }; return this.lanCode.code; }
+    /** Empfänger: Kopplungsanfrage prüfen (Code, Freigabeliste), Schlüssel aushandeln */
+    lanPairAccept(b) {
+        const me = this.myId(), from = lc(b && b.from), L = this.lanCode;
+        if (!b || b.v !== 2 || !UIDRE.test(from) || lc(b.to) !== lc(me)) throw new UserError('Falsche Empfänger-ID.');
+        if (!L || Date.now() > L.exp) throw new UserError('Kein Kopplungscode aktiv – am empfangenden PC „Heimnetz-Kopplung“ öffnen.');
+        L.fails = L.fails.filter(t => Date.now() - t < 600000);
+        if (L.fails.length >= 5) { this.lanCode = null; throw new UserError('Zu viele falsche Codes – neuen Code erzeugen.'); }
+        if (!this.cfg().allow.some(a => lc(a.uid) === from)) { this.note(from, '⛔ Kopplung: nicht auf der Freigabeliste'); throw new UserError('Du stehst nicht auf der Freigabeliste.'); }
+        const label = 'nxt1-pair|' + from + '|' + lc(me) + '|';
+        const want = LL.proofOf(L.code, label, str(b.epub));
+        if (!/^[0-9a-f]{64}$/.test(str(b.proof)) || !crypto.timingSafeEqual(Buffer.from(want, 'hex'), Buffer.from(str(b.proof), 'hex'))) { L.fails.push(Date.now()); throw new UserError('Falscher Code.'); }
+        const e = LL.ecdh();
+        let key;
+        try { key = LL.pairKey(e.secret(b.epub), L.code, 'nxt1', 'nxt1-key|' + from + '|' + lc(me) + '|' + str(b.epub) + '|' + e.pub); } catch (x) { throw new UserError('Kopplung fehlgeschlagen.'); }
+        const o = this.keys(); o.host[from] = { k: key.toString('base64'), kid: crypto.randomBytes(6).toString('hex'), at: Date.now(), src: 'lan', sent: Date.now() }; this.saveKeys(o);
+        this.lanCode = null;
+        const name = cut(str((this.app.vrc.account() || {}).display_name), 40);
+        this.note(from, '🔑 im Heimnetz gekoppelt');
+        return { v: 2, epub: e.pub, box: LL.seal(LL.subKeys(key).enc, 'tpair|' + from, JSON.stringify({ ok: true, name })) };
+    }
+    /** Steuernde Seite: mit dem Code vom Partner-PC koppeln */
+    async lanPair(code) {
+        const c = this.cfg(), me = this.myId();
+        code = str(code).trim().toLowerCase();
+        if (!me) throw new UserError('Erst bei VRChat anmelden.');
+        if (!UIDRE.test(c.t_uid)) throw new UserError('Erst die User-ID des Partners eintragen.');
+        if (!/^[a-z0-9]{4}-?[a-z0-9]{4}$/.test(code)) throw new UserError('Bitte den Code vom PC deines Partners eingeben (z. B. abcd-2345).');
+        if (code.length === 8) code = code.slice(0, 4) + '-' + code.slice(4);
+        let addr = c.t_addr || this.ctrl.addr || await this.discover(c.t_uid);
+        if (!addr) throw new UserError('Im Heimnetz nicht gefunden – Adresse eintragen oder dort „Fernsteuerung empfangen“ + Heimnetz einschalten.');
+        if (!/:\d+$/.test(addr)) addr += ':17872';
+        const e = LL.ecdh(), label = 'nxt1-pair|' + lc(me) + '|' + lc(c.t_uid) + '|';
+        let r, d;
+        try { r = await fetch('http://' + addr + '/toy/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: 2, from: me, to: c.t_uid, epub: e.pub, proof: LL.proofOf(code, label, e.pub) }), signal: AbortSignal.timeout(6000) }); d = await r.json().catch(() => ({})); }
+        catch (x) { throw new UserError('Nicht erreichbar (' + addr + ').'); }
+        if (!r.ok || d.error) throw new UserError(str(d.error) || 'Fehler ' + r.status);
+        let key, info;
+        try { key = LL.pairKey(e.secret(d.epub), code, 'nxt1', 'nxt1-key|' + lc(me) + '|' + lc(c.t_uid) + '|' + e.pub + '|' + str(d.epub)); info = JSON.parse(LL.open(LL.subKeys(key).enc, 'tpair|' + lc(me), d.box).toString('utf8')); }
+        catch (x) { throw new UserError('Kopplung nicht bestätigt – Code prüfen.'); }
+        const o = this.keys(); o.ctl[lc(c.t_uid)] = { k: key.toString('base64'), at: Date.now(), src: 'lan' }; this.saveKeys(o);
+        this.ctrl.addr = addr;
+        return { msg: '🔑 Gekoppelt' + (info.name ? ' mit ' + info.name : '') + ' – du kannst jetzt steuern.' };
+    }
 
     // ---------- Steuern ----------
     ctrlActive() { return Date.now() - this.ctrl.at < 180000; }
@@ -323,8 +477,13 @@ class ToyRemote {
         if (!me) throw new UserError('Erst bei VRChat anmelden.');
         if (!UIDRE.test(c.t_uid)) throw new UserError('Erst die User-ID des Partners eintragen.');
         const self = c.t_uid.toLowerCase() === me.toLowerCase();   // Selbsttest: immer direkt auf diesem PC
-        const tok = this.token() || '';   // nur noch zur Kompatibilität mit älteren Empfängern – geprüft wird über GhostNode (Verified 18+)
-        const m = { v: 1, from: me, to: c.t_uid, tok, ts: Date.now(), n: crypto.randomBytes(10).toString('hex'), c: cmd, a: a || {} };
+        // 9.4: signiert mit dem Schlüssel, den die Gegenseite (über den E2E-Chat oder die Heimnetz-Kopplung) gegeben hat
+        const key = this.ctlKey(c.t_uid);
+        if (!key) {
+            if (this.app.chat && this.app.account && this.app.account.current() && Date.now() - (this.chatKick || 0) > 30000) { this.chatKick = Date.now(); this.app.chat.poll().catch(() => {}); }
+            throw new UserError(NOKEY);
+        }
+        const m = this.signCmd({ v: 1, s: 2, from: me, to: c.t_uid, ts: Date.now(), n: crypto.randomBytes(10).toString('hex'), c: cmd, a: a || {} }, key);
         this.ctrl.at = Date.now(); this.ctrl.sentAt = Date.now(); this.ctrl.err = '';
         if (cmd === 'set') this.ctrl.lv = Math.max(0, Math.min(1, Number(a && a.lv) || 0));
         if (cmd === 'stop') this.ctrl.lv = 0;
@@ -346,6 +505,7 @@ class ToyRemote {
             try { r = await fetch('http://' + addr + '/toy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(m), signal: AbortSignal.timeout(5000) }); }
             catch (e) { this.ctrl.addr = ''; this.ctrl.via = ''; throw new UserError('Nicht erreichbar (' + addr + ') – nochmal versuchen, dann geht es über die Webseite.'); }
             const d = await r.json().catch(() => ({}));
+            if (!d.error && !this.ackOk(d, c.t_uid)) { this.ctrl.addr = ''; this.ctrl.via = ''; throw new UserError('Antwort nicht echt – das war nicht der PC deines Partners. Nochmal versuchen.'); }   // 9.4: UDP-Suche ist nur ein Hinweis
             this.ctrl.ack = { at: Date.now(), ok: !d.error, msg: d.error || d.msg || '', lv: int(d.lv), via: 'lan' };
             if (d.error) throw new UserError(d.error);
             return Object.assign({ sent: true }, d);
@@ -367,7 +527,10 @@ class ToyRemote {
 
     status() {
         const c = this.cfg();
-        return { cfg: c, my_uid: this.myId(), listen: this.st, active: this.active && Date.now() - this.active.at < 120000 ? this.active : null, log: this.log.slice(0, 15),
+        const k = this.keys(), now_ = Date.now();
+        const keys = c.allow.map(a => { const e = k.host[lc(a.uid)]; return { uid: a.uid, name: a.name, state: !e ? 'none' : e.src === 'lan' ? 'lan' : e.sent ? 'sent' : 'pending', err: e && !e.sent ? str(e.err) : '' }; });
+        return { cfg: c, my_uid: this.myId(), listen: this.st, keys, t_key: UIDRE.test(c.t_uid) ? (this.ctlKey(c.t_uid) ? (lc(c.t_uid) === lc(this.myId()) ? 'self' : (k.ctl[lc(c.t_uid)] || {}).src || 'chat') : 'none') : '',
+            lan_code: this.lanCode && this.lanCode.exp > now_ ? { code: this.lanCode.code, left: Math.round((this.lanCode.exp - now_) / 1000) } : null, active: this.active && Date.now() - this.active.at < 120000 ? this.active : null, log: this.log.slice(0, 15),
             relay: RELAY(), live: this.liveOk, remote_lv: Math.round(this.remoteLv * 100), ctrl: { via: this.ctrl.via || '', lv: Math.round(this.ctrl.lv * 100), active: this.ctrlActive(), ack: this.ctrl.ack, err: this.ctrl.err, addr: this.ctrl.addr } };
     }
     async action(act, input) {
@@ -375,6 +538,9 @@ class ToyRemote {
         switch (act) {
             case 'tremote_state': return this.status();
             case 'tremote_cfg': this.saveCfg(input); return Object.assign(this.status(), { msg: 'Gespeichert.' });
+            case 'tremote_lan_code': { const c = this.cfg(); if (!c.recv_on || !c.lan) throw new UserError('Erst „Fernsteuerung empfangen“ und „Heimnetz“ einschalten.'); this.lanCodeNew(); return Object.assign(this.status(), { msg: 'Code dem Partner geben – gilt 10 Minuten, nur einmal.' }); }
+            case 'tremote_lan_pair': { const r = await this.lanPair(input.code); return Object.assign(this.status(), r); }
+            case 'tremote_keys_sync': await this.syncKeys(true); return Object.assign(this.status(), { msg: 'Schlüssel abgeglichen.' });
             case 'tremote_new_code': { const c = this.cfg(); c.code = newCode(); this.app.db.setSetting('toyremote_cfg', JSON.stringify(c)); this.apply(); return Object.assign(this.status(), { msg: 'Neuer Kopplungscode – dem Partner geben.' }); }
             case 'tremote_find': { const c = this.cfg(); if (!UIDRE.test(c.t_uid)) throw new UserError('Erst die User-ID eintragen.'); const a = await this.discover(c.t_uid); this.ctrl.addr = a; return Object.assign(this.status(), { msg: a ? '✔ gefunden: ' + a : 'Nicht gefunden.' }); }
             case 'tremote_send': { const r = await this.send(str(input.c), { lv: input.lv, id: input.id, speed: input.speed, strength: input.strength, seconds: input.seconds }).catch(e => { this.ctrl.err = e.message; this.ctrl.ack = null; throw e; }); return Object.assign(this.status(), { msg: r.msg || 'gesendet' }); }

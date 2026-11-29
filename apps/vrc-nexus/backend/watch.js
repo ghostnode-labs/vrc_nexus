@@ -4,7 +4,8 @@
  *  - eigener kleiner HTTP-Server im Heimnetz (Standard-Port 17874), nur wenn eingeschaltet
  *  - Suche per UDP (Port 17873): Uhr fragt „NXW?1“, die App antwortet mit Name + Port
  *  - Kopplung mit 6-stelligem Code (wechselt nach jeder Kopplung, höchstens 5 Fehlversuche je 10 min),
- *    danach eigener Schlüssel je Uhr (nur als SHA-256 gespeichert, einzeln entfernbar)
+ *    danach eigener Schlüssel je Gerät (9.4: per ECDH ausgehandelt, nie übertragen; jede Anfrage signiert und verschlüsselt – lanlink.js „NXL1“).
+ *    Ältere Geräte (Schlüssel im Klartext-Kopf) werden abgewiesen und müssen nach dem Update neu gekoppelt werden.
  *  - Puls vom Uhr-Sensor (Quelle „watch“), Status für die Uhr, Aktionen: Panik/Entwarnung, Consent-Ampel,
  *    Spielzeug stoppen, Schlafmodus, Privat-Modus – 18+-Aktionen nur mit NSFW-Freigabe (prüft das jeweilige Modul)
  */
@@ -52,12 +53,15 @@ function cleanQuick(v) {
 const newPin = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 
 const { makeBat } = require('./watchbat');
+const LL = require('./lanlink');
+const OLD = 'Sicherheits-Update: bitte die Uhr-/Handy-App bzw. VRC Nexus aktualisieren und neu koppeln.';
 
 class Watch {
     constructor(app) {
         this.app = app;
         this.server = null; this.udp = null; this.port = 0; this.error = '';
         this.pin = newPin(); this.fails = []; this.seen = {}; this.ver = {}; this.buzz = {}; this.batt = {}; this.batOut = makeBat(Date.now);
+        this.verify = LL.verifier(); this.keys = new Map();
         setTimeout(() => this.apply(), 0);
     }
     cfg() { try { return Object.assign({}, DEF, JSON.parse(this.app.db.setting('watch_cfg', '{}')) || {}); } catch (e) { return Object.assign({}, DEF); } }
@@ -103,7 +107,7 @@ class Watch {
         const c = this.cfg();
         return { cfg: { on: c.on, port: c.port, shake: c.shake || 'off' }, look: this.look(), faces: FACES, themes: Object.fromEntries(Object.entries(THEMES).map(([k, v]) => [k, v])), has_bg: !!this.bgFile(),
             heart: this.app.heart ? { bpm: this.app.heart.active ? this.app.heart.bpm : 0, from: this.app.heart.from || '', source: this.app.heart.cfg().source } : null, running: !!this.server, error: this.error, pin: c.on ? this.pin : '', addresses: this.addresses(),
-            devices: c.devices.map(d => ({ id: d.id, name: d.name, kind: d.kind || 'watch', added: d.added, last: this.seen[d.id] || d.last || 0, online: this.online(d.id), ver: this.ver[d.id] || '', battery: this.batt[d.id] === undefined ? null : this.batt[d.id], nsfw: d.nsfw !== false,
+            devices: c.devices.map(d => ({ id: d.id, name: d.name, kind: d.kind || 'watch', added: d.added, legacy: !d.key, last: this.seen[d.id] || d.last || 0, online: this.online(d.id), ver: this.ver[d.id] || '', battery: this.batt[d.id] === undefined ? null : this.batt[d.id], nsfw: d.nsfw !== false,
                 adult: (d.kind || 'watch') === 'watch' ? !!d.adult : null, adult_off: (d.kind || 'watch') === 'watch' && !d.adult ? str(d.adult_off) : '' })), quick: this.quick(), quick_default: QUICK };
     }
 
@@ -144,70 +148,102 @@ class Watch {
             req.on('error', bad);
         });
     }
-    device(req) {
-        const tok = str(req.headers['x-nexus-watch']);
-        if (!/^[a-f0-9]{64}$/.test(tok)) return null;
-        const h = sha(tok);
-        const d = this.cfg().devices.find(x => x.hash.length === h.length && crypto.timingSafeEqual(Buffer.from(x.hash), Buffer.from(h)));
-        if (d) { this.seen[d.id] = Date.now(); const v = str(req.headers['x-nexus-watch-version']); if (/^\d+\.\d+\.\d+$/.test(v)) this.ver[d.id] = v; const b = str(req.headers['x-nexus-battery']); if (/^\d{1,3}$/.test(b) && +b <= 100) this.batt[d.id] = +b; }   // 8.2: Akkustand für den Geräte-Hub
-        return d || null;
+    /** 9.4: Geräte-Schlüssel (verschlüsselt gespeichert, entschlüsselt zwischengespeichert) */
+    crypt() { return this.app.vrc && this.app.vrc.crypt; }
+    keyOf(id) {
+        const d = this.cfg().devices.find(x => x.id === id);
+        if (!d || !d.key) return null;
+        if (this.keys.has(d.key)) return this.keys.get(d.key);
+        let k = null;
+        try { const c = this.crypt(); const raw = c ? c.decrypt(d.key) : d.key; const b = Buffer.from(str(raw), 'base64'); if (b.length === 32) k = b; } catch (e) { k = null; }
+        if (k) this.keys.set(d.key, k);
+        return k;
+    }
+    /** geprüfte Anfrage → { dev, v } (v: Prüfergebnis mit sealRes) oder null */
+    device(req, raw, path) {
+        let v;
+        try { v = this.verify(req.headers, req.method, path, raw, id => this.keyOf(id)); } catch (e) { return null; }
+        const d = this.cfg().devices.find(x => x.id === v.id);
+        if (!d) return null;
+        this.seen[d.id] = Date.now(); const ver = str(req.headers['x-nexus-watch-version']); if (/^\d+\.\d+\.\d+$/.test(ver)) this.ver[d.id] = ver; const b = str(req.headers['x-nexus-battery']); if (/^\d{1,3}$/.test(b) && +b <= 100) this.batt[d.id] = +b;   // 8.2: Akkustand für den Geräte-Hub
+        return { dev: d, v };
+    }
+    raw(req, max) {
+        return new Promise((ok, bad) => {
+            let n = 0; const chunks = [];
+            req.on('data', c => { n += c.length; if (n > max) { bad(new UserError('Anfrage zu groß.')); req.destroy(); } else chunks.push(c); });
+            req.on('end', () => ok(Buffer.concat(chunks).toString('utf8')));
+            req.on('error', bad);
+        });
     }
     async handle(req, res) {
         const url = new URL(req.url, 'http://localhost');
         if (req.method !== 'POST' && !(req.method === 'GET' && ['/watch/state', '/watch/bg', '/watch/hello'].includes(url.pathname))) return this.send(res, 405, { error: 'Nur POST.' });
-        if (url.pathname === '/watch/hello') return this.send(res, 200, { nexus: 'watch', v: 1, port: this.port, name: cut(str((this.app.vrc.account() || {}).display_name) || os.hostname(), 40) });
+        if (url.pathname === '/watch/hello') return this.send(res, 200, { nexus: 'watch', v: 2, port: this.port, name: cut(str((this.app.vrc.account() || {}).display_name) || os.hostname(), 40) });
         if (url.pathname === '/watch/pair') return this.send(res, 200, this.pair(await this.body(req), req.socket.remoteAddress));
-        const dev = this.device(req);
-        if (!dev) return this.send(res, 401, { error: 'Nicht gekoppelt.' });
-        if (url.pathname === '/watch/sync') {   // 8.0.4: Heimnetz-Abgleich – nur gekoppelte PCs
-            if (dev.kind !== 'pc' || !this.app.lansync) return this.send(res, 403, { error: 'Nur für gekoppelte PCs.' });
-            try { return this.send(res, 200, this.app.lansync.serve(await this.body(req, 800000))); } catch (e) { if (e.status === 409) return this.send(res, 409, { ok: false, conflict: true, rev: e.rev }); throw e; }
+        if (req.headers['x-nexus-watch']) return this.send(res, 426, { error: OLD });   // 9.4: altes Gerät (Schlüssel im Klartext)
+        const max = url.pathname === '/watch/sync' ? 1200000 : url.pathname === '/watch/bg' ? Math.ceil(BG_MAX * 1.9) + 400 : MAX_BODY * 2 + 200;
+        const raw = await this.raw(req, max);
+        const auth = this.device(req, raw, url.pathname);
+        if (!auth) return this.send(res, 401, { error: 'Nicht gekoppelt.' });
+        const { dev, v } = auth, b = v.body || {};
+        // 9.4: alles ab hier versiegelt zurück (auch Fehler)
+        const out = (code, data) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Nexus-Sealed': '1' }); res.end(v.sealRes(data)); };
+        try { return await this.route(url.pathname, req.method, dev, b, out); }
+        catch (e) { return out(e instanceof UserError ? 400 : 500, { error: e.message || 'Fehler' }); }
+    }
+    async route(path, method, dev, b, out) {
+        if (path === '/watch/sync') {   // 8.0.4: Heimnetz-Abgleich – nur gekoppelte PCs
+            if (dev.kind !== 'pc' || !this.app.lansync) return out(403, { error: 'Nur für gekoppelte PCs.' });
+            try { return out(200, this.app.lansync.serve(b)); } catch (e) { if (e.status === 409) return out(409, { ok: false, conflict: true, rev: e.rev }); throw e; }
         }
-        if (url.pathname === '/watch/panic' && req.method === 'POST') {   // 8.2: Notfall-Stopp über alle gekoppelten PCs (nur abschalten, nie einschalten)
-            if (dev.kind !== 'pc' || !this.app.lansync) return this.send(res, 403, { error: 'Nur für gekoppelte PCs.' });
-            return this.send(res, 200, this.app.lansync.panicServe(await this.body(req, 2000)));
+        if (path === '/watch/panic' && method === 'POST') {   // 8.2: Notfall-Stopp über alle gekoppelten PCs (nur abschalten, nie einschalten)
+            if (dev.kind !== 'pc' || !this.app.lansync) return out(403, { error: 'Nur für gekoppelte PCs.' });
+            return out(200, this.app.lansync.panicServe(b));
         }
-        if (dev.kind === 'pc') return this.send(res, 403, { error: 'Ein gekoppelter PC darf nur abgleichen.' });
-        if (url.pathname === '/watch/state') { const st = this.state(dev); const bz = this.buzz[dev.id]; if (bz && Date.now() < bz) { st.buzz = bz; delete this.buzz[dev.id]; } return this.send(res, 200, st); }
-        if (url.pathname === '/watch/bg' && req.method === 'POST') {   // 5.2.4: Bild aus der Galerie der Uhr
-            const b = await this.body(req, Math.ceil(BG_MAX * 1.4) + 200);
+        if (dev.kind === 'pc') return out(403, { error: 'Ein gekoppelter PC darf nur abgleichen.' });
+        if (path === '/watch/state') { const st = this.state(dev); const bz = this.buzz[dev.id]; if (bz && Date.now() < bz) { st.buzz = bz; delete this.buzz[dev.id]; } return out(200, st); }
+        if (path === '/watch/bg' && method === 'POST') {   // 5.2.4: Bild aus der Galerie der Uhr
             this.setBg(b.data);
-            return this.send(res, 200, { ok: true, msg: '🖼 Hintergrund gespeichert.', state: this.state() });
+            return out(200, { ok: true, msg: '🖼 Hintergrund gespeichert.', state: this.state() });
         }
-        if (url.pathname === '/watch/bg') {
-            const b = this.bgFile();
-            if (!b) return this.send(res, 404, { error: 'Kein Bild.' });
-            res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': b.length, 'Cache-Control': 'no-store' });
-            return res.end(b);
+        if (path === '/watch/bg') {
+            const f = this.bgFile();
+            if (!f) return out(404, { error: 'Kein Bild.' });
+            return out(200, { data: f.toString('base64') });
         }
-        const b = await this.body(req);
-        if (url.pathname === '/watch/heart') return this.send(res, 200, this.heart(b));
-        if (url.pathname === '/watch/action') return this.send(res, 200, await this.action(str(b.a), b, dev));
-        if (url.pathname === '/watch/act') return this.send(res, 200, await this.phoneAct(b, dev));
-        return this.send(res, 404, { error: 'Unbekannt.' });
+        if (path === '/watch/heart') return out(200, this.heart(b));
+        if (path === '/watch/action') return out(200, await this.action(str(b.a), b, dev));
+        if (path === '/watch/act') return out(200, await this.phoneAct(b, dev));
+        return out(404, { error: 'Unbekannt.' });
     }
 
     // ---------- Kopplung ----------
     pair(b, ip) {
         const t = Date.now();
+        if (b.v !== 2 || !b.epub) throw new UserError(OLD);   // 9.4: Kopplung nur noch mit Schlüssel-Aushandlung
         this.fails = this.fails.filter(x => t - x < 600000);
         if (this.fails.length >= 5) throw new UserError('Zu viele falsche Codes – in 10 Minuten wieder versuchen.');
-        if (!/^\d{6}$/.test(str(b.pin)) || !crypto.timingSafeEqual(Buffer.from(str(b.pin)), Buffer.from(this.pin))) { this.fails.push(t); throw new UserError('Falscher Code.'); }
+        if (!LL.pairProofOk(this.pin, b)) { this.fails.push(t); throw new UserError('Falscher Code.'); }
         const c = this.cfg();
-        if (c.devices.length >= MAX_DEV) throw new UserError('Schon ' + MAX_DEV + ' Uhren gekoppelt – erst eine in VRC Nexus entfernen.');
-        const token = crypto.randomBytes(32).toString('hex'), id = 'w' + crypto.randomBytes(4).toString('hex');
+        if (c.devices.filter(d => d.key).length >= MAX_DEV) throw new UserError('Schon ' + MAX_DEV + ' Geräte gekoppelt – erst eines in VRC Nexus entfernen.');
+        const id = 'w' + crypto.randomBytes(4).toString('hex');
         const kind = b.kind === 'phone' ? 'phone' : b.kind === 'pc' ? 'pc' : 'watch';   // 8.0.4: „pc“ = anderer PC/Laptop, darf nur den Heimnetz-Abgleich
         const name = cut(str(b.name).replace(/[\r\n]/g, ' ').trim(), 40) || (kind === 'phone' ? 'Handy' : kind === 'pc' ? 'Laptop' : 'Uhr');
         // 8.2: Uhren übernehmen beim Koppeln die 18+-Freigabe des PCs (nur wenn der PC selbst freigegeben ist) – an diese Kopplung gebunden
         let adult = 0;
         if (kind === 'watch') { try { adult = this.app.nsfw && this.app.nsfw.access().unlocked ? t : 0; } catch (e) { adult = 0; } }
-        c.devices.push(Object.assign({ id, name, kind, hash: sha(token), added: t, ip: cut(str(ip), 60) }, kind === 'watch' ? { adult, adult_off: adult ? '' : 'pair' } : {}));
+        const pcName = cut(str((this.app.vrc.account() || {}).display_name) || os.hostname(), 40);
+        let acc;
+        try { acc = LL.pairAccept(this.pin, b, id, { id, name: pcName, adult: !!adult }); } catch (e) { this.fails.push(t); throw new UserError('Kopplung fehlgeschlagen – Gerät neu starten und noch einmal versuchen.'); }
+        const cr = this.crypt(), key = acc.key.toString('base64');
+        c.devices.push(Object.assign({ id, name, kind, key: cr ? cr.encrypt(key) : key, v: 2, added: t, ip: cut(str(ip), 60) }, kind === 'watch' ? { adult, adult_off: adult ? '' : 'pair' } : {}));
         this.pin = newPin();
         this.saveCfg({ devices: c.devices });
         const h = this.app.heart;
         if (kind === 'watch' && h && h.cfg().source !== 'watch' && !h.active) h.save({ source: 'watch' });   // Uhr übernimmt, wenn die bisherige Quelle gerade nichts liefert
         if (this.app.tools && this.app.tools.alert) this.app.tools.alert(kind === 'phone' ? '📱 Handy gekoppelt' : kind === 'pc' ? '🏠 PC gekoppelt (Abgleich)' : '⌚ Uhr gekoppelt', name);
-        return { ok: true, token, id, name: cut(str((this.app.vrc.account() || {}).display_name) || os.hostname(), 40), adult: !!adult };
+        return Object.assign({ ok: true, name: pcName }, acc.resp);
     }
     remove(id) { const c = this.cfg(); this.saveCfg({ devices: c.devices.filter(d => d.id !== str(id)) }); return this.status(); }
 

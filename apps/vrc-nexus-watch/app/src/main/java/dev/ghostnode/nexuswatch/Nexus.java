@@ -21,7 +21,9 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Verbindung zur VRC-Nexus-Windows-App im Heimnetz (eigene Umsetzung, ohne Bibliotheken).
- * Suche per UDP-Broadcast „NXW?1“ (Port 17873), danach HTTP mit eigenem Schlüssel je Uhr (Kopf „X-Nexus-Watch“).
+ * Suche per UDP-Broadcast „NXW?1“ (Port 17873) – nur ein Hinweis auf die Adresse.
+ * 9.4: Kopplung per ECDH (LanCrypto), danach jede Anfrage signiert und verschlüsselt; nur Antworten, die mit dem
+ * Kopplungs-Schlüssel versiegelt sind, gelten – ein falscher „PC“ im WLAN liest und steuert nichts.
  */
 final class Nexus {
     static final int DISC_PORT = 17873, DEF_PORT = 17874;
@@ -29,7 +31,9 @@ final class Nexus {
     private static boolean wifiAsked = false;
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("nexus", Context.MODE_PRIVATE); }
-    static boolean paired(Context c) { return !prefs(c).getString("token", "").isEmpty(); }
+    static boolean paired(Context c) { return !prefs(c).getString("key", "").isEmpty() && !prefs(c).getString("dev", "").isEmpty(); }
+    /** 9.4: alte Kopplung (Schlüssel im Klartext) – muss neu gekoppelt werden */
+    static boolean legacy(Context c) { return !paired(c) && !prefs(c).getString("token", "").isEmpty(); }
     static String host(Context c) { return prefs(c).getString("host", ""); }
     static int port(Context c) { return prefs(c).getInt("port", DEF_PORT); }
 
@@ -65,30 +69,54 @@ final class Nexus {
         } catch (Exception e) { return null; }
     }
 
-    /** HTTP-Anfrage; body == null → GET. Wirft mit lesbarer Meldung. */
-    static JSONObject call(Context c, String host, int port, String path, JSONObject body) throws Exception {
+    /** rohe HTTP-Anfrage → {code, sealed, body} */
+    private static Object[] raw(Context c, String host, int port, String path, String method, String body, java.util.Map<String, String> headers, int max) throws Exception {
         URL u = new URL("http://" + host + ":" + port + path);
         HttpURLConnection h = (HttpURLConnection) (wifi != null ? wifi.openConnection(u) : u.openConnection());
-        h.setConnectTimeout(5000); h.setReadTimeout(15000);
-        h.setRequestProperty("Content-Type", "application/json");
-        String tok = prefs(c).getString("token", "");
-        if (!tok.isEmpty()) h.setRequestProperty("X-Nexus-Watch", tok);
+        h.setConnectTimeout(5000); h.setReadTimeout(20000);
+        h.setRequestProperty("Content-Type", headers != null ? "text/plain" : "application/json");
+        if (headers != null) for (java.util.Map.Entry<String, String> e : headers.entrySet()) h.setRequestProperty(e.getKey(), e.getValue());
         h.setRequestProperty("X-Nexus-Watch-Version", Updater.installedName(c));
         try {   // 8.2: Akkustand für den Geräte-Hub am PC (ohne Berechtigung, „sticky“ Broadcast)
             android.content.Intent bi = c.registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
             if (bi != null) { int lv = bi.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1), sc = bi.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1); if (lv >= 0 && sc > 0) h.setRequestProperty("X-Nexus-Battery", String.valueOf(Math.round(lv * 100f / sc))); }
         } catch (Exception e) { /* ohne Akkustand */ }
-        if (body != null) {
-            h.setRequestMethod("POST"); h.setDoOutput(true);
-            try (OutputStream o = h.getOutputStream()) { o.write(body.toString().getBytes(StandardCharsets.UTF_8)); }
+        h.setRequestMethod(method);
+        if (body != null && !body.isEmpty()) {
+            h.setDoOutput(true);
+            try (OutputStream o = h.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
         }
-        int code = h.getResponseCode();
-        InputStream in = code >= 400 ? h.getErrorStream() : h.getInputStream();
-        ByteArrayOutputStream bo = new ByteArrayOutputStream();
-        if (in != null) { byte[] b = new byte[2048]; int n; while ((n = in.read(b)) > 0 && bo.size() < 65536) bo.write(b, 0, n); in.close(); }
-        h.disconnect();
-        JSONObject j = bo.size() > 0 ? new JSONObject(bo.toString("UTF-8")) : new JSONObject();
-        if (code == 401) { prefs(c).edit().putBoolean("lost", true).apply(); throw new Exception("Nicht mehr gekoppelt – bitte neu koppeln."); }
+        try {
+            int code = h.getResponseCode();
+            InputStream in = code >= 400 ? h.getErrorStream() : h.getInputStream();
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            if (in != null) { byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > max) throw new Exception("Antwort zu groß."); } in.close(); }
+            return new Object[] { code, "1".equals(h.getHeaderField("X-Nexus-Sealed")), bo.toString("UTF-8") };
+        } finally { h.disconnect(); }
+    }
+
+    /** 9.4: signierte, verschlüsselte Anfrage; body == null → GET. Wirft mit lesbarer Meldung. */
+    static JSONObject call(Context c, String host, int port, String path, JSONObject body) throws Exception { return call(c, host, port, path, body, 65536 * 4); }
+    static JSONObject call(Context c, String host, int port, String path, JSONObject body, int max) throws Exception {
+        SharedPreferences p = prefs(c);
+        String keyB = p.getString("key", ""), dev = p.getString("dev", "");
+        if (keyB.isEmpty() || dev.isEmpty()) throw new Exception(legacy(c) ? "Sicherheits-Update: bitte neu koppeln." : "Noch nicht gekoppelt.");
+        String method = body == null ? "GET" : "POST";
+        LanCrypto.Signed s = LanCrypto.sign(LanCrypto.unb64(keyB), dev, method, path, body == null ? null : body.toString(), null, null, null);
+        java.util.Map<String, String> hd = new java.util.HashMap<>();
+        hd.put("X-Nexus-Dev", dev); hd.put("X-Nexus-Ts", s.ts); hd.put("X-Nexus-Nonce", s.nonce); hd.put("X-Nexus-Sig", s.sig);
+        Object[] r = raw(c, host, port, path, method, s.raw, hd, max);
+        int code = (Integer) r[0];
+        JSONObject j;
+        if ((Boolean) r[1]) {
+            try { j = new JSONObject(s.openResponse((String) r[2])); }
+            catch (Exception e) { throw new Exception("Antwort nicht echt – ist das wirklich dein PC?"); }
+        } else {
+            String t = (String) r[2];
+            try { j = t.isEmpty() ? new JSONObject() : new JSONObject(t); } catch (Exception e) { j = new JSONObject(); }
+            if (code < 400) throw new Exception("Antwort nicht echt – ist das wirklich dein PC?");
+        }
+        if (code == 401 || code == 426) { p.edit().putBoolean("lost", true).apply(); throw new Exception(code == 426 ? j.optString("error", "Bitte neu koppeln.") : "Nicht mehr gekoppelt – bitte neu koppeln."); }
         if (code >= 400) throw new Exception(j.optString("error", "Fehler " + code));
         return j;
     }
@@ -105,34 +133,39 @@ final class Nexus {
         }
     }
 
-    /** Hintergrundbild vom PC holen (nur gekoppelt), höchstens 4 MB */
+    /** Hintergrundbild vom PC holen (nur gekoppelt), höchstens 4 MB – 9.4: versiegelt als {data: base64} */
     static byte[] bytes(Context c, String path) throws Exception {
-        URL u = new URL("http://" + host(c) + ":" + port(c) + path);
-        HttpURLConnection h = (HttpURLConnection) (wifi != null ? wifi.openConnection(u) : u.openConnection());
-        h.setConnectTimeout(5000); h.setReadTimeout(20000);
-        h.setRequestProperty("X-Nexus-Watch", prefs(c).getString("token", ""));
-        try {
-            if (h.getResponseCode() != 200) throw new Exception("Bild nicht verfügbar (" + h.getResponseCode() + ")");
-            try (InputStream in = h.getInputStream()) {
-                ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] b = new byte[16384]; int n;
-                while ((n = in.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > 4 * 1024 * 1024) throw new Exception("Bild zu groß."); }
-                return bo.toByteArray();
-            }
-        } finally { h.disconnect(); }
+        JSONObject j = call(c, host(c), port(c), path, null, 8 * 1024 * 1024);
+        byte[] b = LanCrypto.unb64(j.optString("data", ""));
+        if (b.length == 0) throw new Exception("Bild nicht verfügbar.");
+        if (b.length > 4 * 1024 * 1024) throw new Exception("Bild zu groß.");
+        return b;
     }
 
+    /** 9.4: Kopplung per ECDH – Code bindet an den PC, Schlüssel wird nie übertragen */
     static JSONObject pair(Context c, String host, int port, String pin) throws Exception {
+        LanCrypto.Pairing pg = new LanCrypto.Pairing(pin);
         JSONObject b = new JSONObject();
-        b.put("pin", pin);
+        b.put("v", 2);
+        b.put("epub", pg.epub);
+        b.put("proof", pg.proof());
         b.put("name", android.os.Build.MODEL);
-        prefs(c).edit().remove("token").apply();
-        JSONObject r = call(c, host, port, "/watch/pair", b);
-        prefs(c).edit().putString("host", host).putInt("port", port).putString("token", r.getString("token"))
-            .putString("pc", r.optString("name", "PC")).putBoolean("lost", false).apply();
-        return r;
+        Object[] r = raw(c, host, port, "/watch/pair", "POST", b.toString(), null, 65536);
+        JSONObject j;
+        try { j = new JSONObject((String) r[2]); } catch (Exception e) { j = new JSONObject(); }
+        if ((Integer) r[0] >= 400) throw new Exception(j.optString("error", "Fehler " + r[0]));
+        if (j.optInt("v") != 2 || j.optString("epub").isEmpty() || j.optString("box").isEmpty()) throw new Exception("Am PC erst VRC Nexus aktualisieren.");
+        byte[] key = pg.key(j.getString("epub"));
+        String id = j.optString("id", "");
+        JSONObject info;
+        try { info = new JSONObject(new String(LanCrypto.open(LanCrypto.encKey(key), "pair|" + id, j.getString("box")), StandardCharsets.UTF_8)); }
+        catch (Exception e) { throw new Exception("Kopplung nicht bestätigt – Code prüfen und neu versuchen."); }
+        prefs(c).edit().remove("token").putString("host", host).putInt("port", port).putString("key", LanCrypto.b64(key)).putString("dev", id)
+            .putString("pc", info.optString("name", "PC")).putBoolean("lost", false).apply();
+        return info.put("ok", true);
     }
     static void unpair(Context c) {
         // 8.2: nur Kopplung & Zustand löschen – eigene Einstellungen (Intervall, Diskret, Alarm …) bleiben
-        prefs(c).edit().remove("token").remove("host").remove("port").remove("pc").remove("lost").remove("st_json").remove("st_at").apply();
+        prefs(c).edit().remove("token").remove("key").remove("dev").remove("host").remove("port").remove("pc").remove("lost").remove("st_json").remove("st_at").apply();
     }
 }
