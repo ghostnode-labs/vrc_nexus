@@ -1,0 +1,33 @@
+// 9.4: Design-System (renderer/js/nexus-design.js) und gemeinsames Widget-Layout (nexus-widgetlayout.js)
+Design-System	Design system	Système de design	デザインシステム
+App und GhostNode-Webseite teilen dieselben Design-Tokens (Farben je Thema, Schrift, Abstände, Ecken, Fokus, Bewegung) und dieselben Bausteine. Alles hier nutzt die echten Klassen – ein Thema-Wechsel in den Einstellungen ändert diese Seite mit.	The app and the GhostNode website share the same design tokens (colours per theme, type, spacing, corners, focus, motion) and the same building blocks. Everything here uses the real classes – changing the theme in the settings changes this page too.	L’appli et le site GhostNode partagent les mêmes jetons de design (couleurs par thème, typographie, espacements, coins, focus, mouvement) et les mêmes composants. Tout ici utilise les vraies classes – changer de thème dans les réglages modifie aussi cette page.	アプリと GhostNode サイトは同じデザイントークン（テーマごとの色、文字、余白、角丸、フォーカス、モーション）と同じ部品を共有しています。ここではすべて実際のクラスを使っています。設定でテーマを変えるとこのページも変わります。
+eigenes App-Thema (nutzt Standard-Tokens)	own app theme (uses default tokens)	thème propre à l’appli (jetons par défaut)	アプリ独自テーマ（標準トークン）
+Eine Hauptaktion je Ansicht (gefüllt). Sonst gerahmt; zerstörerische Aktionen rot und nie hervorgehoben.	One main action per view (filled). Otherwise outlined; destructive actions red and never highlighted.	Une action principale par vue (pleine). Sinon encadrée ; les actions destructrices en rouge et jamais mises en avant.	1 画面につき主要操作は 1 つ（塗りつぶし）。その他は枠線のみ。破壊的な操作は赤で、強調しません。
+Zweitrangig	Secondary	Secondaire	サブ
+Chips, Abzeichen, Schalter	Chips, badges, switches	Puces, badges, interrupteurs	チップ・バッジ・スイッチ
+Töne	Sounds	Sons	サウンド
+Eingabe & Reiter	Input & tabs	Saisie et onglets	入力とタブ
+Beispiel-Reiter	Example tabs	Onglets d’exemple	タブの例
+Leerer Zustand & Hinweis	Empty state & notice	État vide et notification	空の状態と通知
+Noch nichts hier	Nothing here yet	Rien ici pour l’instant	まだ何もありません
+Sobald du etwas speicherst, erscheint es an dieser Stelle.	As soon as you save something, it appears here.	Dès que tu enregistres quelque chose, cela apparaît ici.	何かを保存すると、ここに表示されます。
+Hinweis zeigen	Show notice	Afficher la notification	通知を表示
+Farben (aktuelles Thema)	Colours (current theme)	Couleurs (thème actuel)	色（現在のテーマ）
+Kontrast (mindestens 4,5:1)	Contrast (at least 4.5:1)	Contraste (au moins 4,5:1)	コントラスト（4.5:1 以上）
+Verhältnis	Ratio	Rapport	比率
+Schrift, Abstände, Ecken, Bewegung	Type, spacing, corners, motion	Typographie, espacements, coins, mouvement	文字・余白・角丸・モーション
+Ecken	Corners	Coins	角丸
+Klickfläche	Hit target	Zone cliquable	タップ領域
+Widget-Layout teilen (App ⇄ Webseite)	Share widget layout (app ⇄ website)	Partager la disposition des widgets (appli ⇄ site)	ウィジェット配置を共有（アプリ ⇄ サイト）
+Start → ✏️ Anpassen → „⇄ Layout exportieren / importieren“. Die Datei enthält nur Widget-Kennung, Größe und „ausgeblendet“ – nie Inhalte. Auf der Webseite: Dashboard → 🎛 Anpassen → Importieren.	Home → ✏️ Customise → “⇄ Export / import layout”. The file only contains the widget id, size and “hidden” – never content. On the website: Dashboard → 🎛 Customise → Import.	Accueil → ✏️ Personnaliser → « ⇄ Exporter / importer la disposition ». Le fichier ne contient que l’identifiant du widget, la taille et « masqué » – jamais de contenu. Sur le site : Tableau de bord → 🎛 Personnaliser → Importer.	ホーム → ✏️ カスタマイズ →「⇄ レイアウトを書き出し／読み込み」。ファイルにはウィジェット ID、サイズ、「非表示」だけが含まれ、内容は含まれません。サイトでは：ダッシュボード → 🎛 カスタマイズ → 読み込み。
+Gelöscht (nur Vorschau).	Deleted (preview only).	Supprimé (aperçu seulement).	削除しました（プレビューのみ）。
+Das ist ein Hinweis (Toast).	This is a notice (toast).	Ceci est une notification (toast).	これは通知（トースト）です。
+Layout exportieren	Export layout	Exporter la disposition	レイアウトを書き出し
+Layout importieren	Import layout	Importer la disposition	レイアウトを読み込み
+Nur die Anordnung (Widgets und Größen) als Datei – auch für das Dashboard der GhostNode-Webseite. Ohne Inhalte.	Only the arrangement (widgets and sizes) as a file – also for the GhostNode website dashboard. No content.	Seulement la disposition (widgets et tailles) en fichier – aussi pour le tableau de bord du site GhostNode. Sans contenu.	配置（ウィジェットとサイズ）だけをファイルに。GhostNode サイトのダッシュボードでも使えます。内容は含みません。
+Layout exportiert – nur Anordnung, keine Inhalte.	Layout exported – arrangement only, no content.	Disposition exportée – seulement l’agencement, sans contenu.	レイアウトを書き出しました（配置のみ、内容なし）。
+Layout-Datei zu groß (höchstens 16 KB).	Layout file too large (max. 16 KB).	Fichier de disposition trop volumineux (16 Ko max.).	レイアウトファイルが大きすぎます（最大 16 KB）。
+Kein Widget der Datei gibt es in der App.	None of the file’s widgets exist in the app.	Aucun widget du fichier n’existe dans l’appli.	ファイルのウィジェットはアプリにありません。
+Anordnung dieses Tabs durch die Datei ersetzen?	Replace this tab’s arrangement with the file?	Remplacer la disposition de cet onglet par le fichier ?	このタブの配置をファイルの内容で置き換えますか？
+Layout übernommen.	Layout applied.	Disposition appliquée.	レイアウトを適用しました。
+Widgets gibt es nur auf der Webseite oder sie waren ausgeblendet.	widgets exist only on the website or were hidden.	widgets n’existent que sur le site ou étaient masqués.	個のウィジェットはサイト専用か非表示でした。

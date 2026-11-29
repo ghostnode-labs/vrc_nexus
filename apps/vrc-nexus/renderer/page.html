@@ -5,11 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VRC Nexus</title>
     <link rel="icon" href="icon.png">
+    <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/hud.css">
     <link rel="stylesheet" href="css/nexus.css">
     <link rel="stylesheet" href="css/app.css">
     <link rel="stylesheet" href="css/themes.css">
     <link rel="stylesheet" href="css/hig.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/design-page.css">
     <link rel="stylesheet" href="css/year-help.css">
 </head>
 <body>
@@ -129,6 +132,7 @@
                 <button type="button" class="vx-tabbtn nc-pc-only" data-tab="worldstudio"><span>🌍</span><em>Welt-Statistik &amp; Planer</em></button>
             </div></div>
         <button type="button" class="vx-tabbtn ad-tab" data-tab="admin" hidden><span>👑</span><em>Admin</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="design" hidden><span>🎨</span><em>Design-System</em></button>
     </nav>
     <nav class="vx-subnav" id="subNav" hidden></nav>
     <div class="vx-bar" id="syncBar">
@@ -154,6 +158,7 @@
     <section class="vx-tab" data-pane="recap" hidden><div id="recapBox"></div></section>
     <section class="vx-tab" data-pane="year" hidden><div id="yearBox"></div></section>
     <section class="vx-tab" data-pane="help" hidden><div id="helpBox"></div></section>
+    <section class="vx-tab" data-pane="design" hidden><div id="designBox"></div></section>
     <section class="vx-tab" data-pane="worldstudio" hidden><div id="wsBox"></div></section>
     <section class="vx-tab" data-pane="home" hidden><div id="homeBox" class="hm"></div></section>
     <section class="vx-tab" data-pane="friends">
@@ -523,6 +528,8 @@
 <script src="js/nexus-admin.js"></script>
 <script src="js/nexus-admin-web.js"></script>
 <script src="js/nexus-tts.js"></script>
+<script src="js/nexus-widgetlayout.js"></script>
+<script src="js/nexus-design.js"></script>
 <script src="js/nexus-about.js"></script>
 <script src="js/nexus-translate.js"></script>
 <script src="js/nexus-app.js"></script>

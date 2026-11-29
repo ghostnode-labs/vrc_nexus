@@ -59,7 +59,8 @@
             + '<p class="small">Es gibt keinerlei Gewährleistung – Einzelheiten stehen im Lizenztext.</p>'
             + '<p class="small"><a class="nc-link" href="' + esc(d.source || 'https://github.com/ghostnode-labs/vrc_nexus') + '" target="_blank" rel="noopener">Quellcode auf GitHub ↗</a>'
             + (d.sourceTag ? ' · <a class="nc-link" href="' + esc(d.sourceTag) + '" target="_blank" rel="noopener">Quellcode dieser Version ↗</a>' : '')
-            + ' · <a class="nc-link" href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">Lizenztext (AGPL-3.0) ↗</a></p></div>'
+            + ' · <a class="nc-link" href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">Lizenztext (AGPL-3.0) ↗</a></p>'
+            + '<h4 style="margin-top:12px">🎨 Design-System</h4><p class="small">Gleiche Farben, Schrift und Bausteine wie die GhostNode-Webseite. <button type="button" class="btn btn-sm" data-ab="design">🎨 Design-System öffnen</button></p></div>'
             + '</div>';
         window.dispatchEvent(new Event('nexus-about'));   // Update-Knopf/-Hinweis rechts im Kopf füllen
         if (d.patreon) liveSup();
@@ -69,6 +70,7 @@
         const b = e.target.closest('[data-ab]');
         if (!b || !b.closest('#aboutBox')) return;
         if (b.dataset.ab === 'more') { n = 50; return load(); }
+        if (b.dataset.ab === 'design') return UI.tab('design');   // 9.4: Entwickler-Seite mit allen Bausteinen
         if (b.dataset.ab === 'check') return UI.api('update_check').then(d => { UI.toast(d.msg || 'Geprüft.'); load(); }).catch(er => UI.toast('⚠ ' + er.message, true));
         if (b.dataset.ab === 'update') { const u = document.getElementById('updSec'); if (u) u.scrollIntoView({ behavior: 'smooth' }); return; }
     });

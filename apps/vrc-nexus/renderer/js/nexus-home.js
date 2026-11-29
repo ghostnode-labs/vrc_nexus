@@ -403,7 +403,8 @@
         add.hidden = !editing;
         $('#hmTabs').innerHTML = TABS.map(([k, ic, l]) => '<button type="button" role="tab" class="hm-tab' + (k === tab ? ' on' : '') + '" aria-selected="' + (k === tab) + '" tabindex="' + (k === tab ? 0 : -1) + '" data-htab="' + k + '"><span>' + ic + '</span><em>' + esc(T(l)) + '</em><small>' + all[k].length + '</small></button>').join('');
         const free = W.filter(w => !layout.some(l => l.k === w[0]));
-        add.innerHTML = '<div class="hm-addh"><b>＋ Widget hinzufügen</b><span class="muted small">' + (free.length ? free.length + ' verfügbar' : 'alle sind schon auf der Startseite') + '</span><span class="hm-sp"></span><label class="small"><input type="checkbox" id="hmRemember"' + (remember() ? ' checked' : '') + '> ' + esc(T('Zuletzt geöffneten Tab merken')) + '</label><button type="button" class="nc-link" id="hmReset">↺ Standard</button></div>'
+        add.innerHTML = '<div class="hm-addh"><b>＋ Widget hinzufügen</b><span class="muted small">' + (free.length ? free.length + ' verfügbar' : 'alle sind schon auf der Startseite') + '</span><span class="hm-sp"></span><label class="small"><input type="checkbox" id="hmRemember"' + (remember() ? ' checked' : '') + '> ' + esc(T('Zuletzt geöffneten Tab merken')) + '</label><button type="button" class="nc-link" id="hmReset">↺ Standard</button>'
+            + (window.NexusWidgetLayout ? '<button type="button" class="btn btn-sm" data-wlx="export" title="' + esc(T('Nur die Anordnung (Widgets und Größen) als Datei – auch für das Dashboard der GhostNode-Webseite. Ohne Inhalte.')) + '">⇄ ' + esc(T('Layout exportieren')) + '</button><button type="button" class="btn btn-sm" data-wlx="import">⇄ ' + esc(T('Layout importieren')) + '</button><input type="file" id="wlxFile" accept="application/json,.json" hidden>' : '') + '</div>'
             + '<div class="hm-picks">' + free.map(w => '<button type="button" class="hm-pick" data-add="' + w[0] + '"><b>' + esc(w[1]) + '</b><small>' + esc(w[5]) + '</small><em>' + [...w[4]].map(z => SIZES[z][0]).join(' · ') + '</em></button>').join('') + '</div>';
         const g = $('#hmGrid');
         g.classList.toggle('editing', editing);
@@ -442,6 +443,10 @@
         close() { clearInterval(timer); clearInterval(clockTimer); },
         /** 9.1: von „Layout bearbeiten“ (nexus-layout.js): Startseiten-Widgets haben eigene Größen S/M/L/XL – dieselbe Bearbeiten-Ansicht ein-/ausschalten */
         edit(on) { on = !!on; if (editing === on) return; editing = on; render(); },
+        /** 9.4: gemeinsames Widget-Layout mit der Webseite (nexus-widgetlayout.js) – aktueller Tab lesen/ersetzen, erlaubte Größen je Widget */
+        layoutGet() { return { tab, layout: layout.map(l => ({ k: l.k, s: l.s, min: !!l.min })) }; },
+        layoutSet(items) { layout = clean(items); save(); render(); },
+        layoutMeta(k) { const w = meta(k); return w ? w[4] : null; },
     };
     // Startseite war schon beim Laden gewählt (nexus.js läuft vorher)
     const pane = document.querySelector('[data-pane=home]');
