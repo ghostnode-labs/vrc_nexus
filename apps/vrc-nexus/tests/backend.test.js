@@ -2170,17 +2170,17 @@ test('2.11.0: NSFW-Spielereien – Muster (alle 8), Dauer läuft ab, Überraschu
     app.toys.stop(); app.tools.stop();
 });
 
-test('2.12.0: Spielzeug-Fernsteuerung über User-ID – Heimnetz (Suche per UDP) und Internet-Briefkasten, Freigabeliste, Schlüssel, Doppelt, Höchststärke, Panik', async () => {
+test('2.12.0 / 9.4: Spielzeug-Fernsteuerung über User-ID – Schlüssel je Partner-Paar (E2E-Chat), Signatur, Server trägt Absender ein, Heimnetz-Kopplung, Doppelt, Höchststärke, Panik', async () => {
     const http = require('http');
     const { NexusApp } = require('../backend/app');
     const { hashId } = require('../backend/nsfw');
-    const OWN = 'usr_' + 'e'.repeat(8) + '-1111-2222-3333-444444444444', PART = 'usr_' + 'f'.repeat(8) + '-1111-2222-3333-444444444444';
+    const OWN = 'usr_' + 'e'.repeat(8) + '-1111-2222-3333-444444444444', PART = 'usr_' + 'f'.repeat(8) + '-1111-2222-3333-444444444444', EVIL = 'usr_' + 'd'.repeat(8) + '-1111-2222-3333-444444444444';
     process.env.NEXUS_OWNER_HASH = hashId(OWN); process.env.NEXUS_REMOTE_HOST = '127.0.0.1'; process.env.NEXUS_TOY_UDP = '17991';
-    // Briefkasten wie toyrelay.php
-    const boxes = {};
+    // Briefkasten wie toyrelay.php ab 9.4: der Server setzt „from“ aus dem Konto-Token (mitgeschicktes „from“ zählt nicht)
+    const boxes = {}, who = { ['b'.repeat(64)]: OWN, ['c'.repeat(64)]: PART, ['9'.repeat(64)]: EVIL };
     const relay = http.createServer(async (req, res) => {
         let raw = ''; for await (const c of req) raw += c; const d = JSON.parse(raw), a = new URL(req.url, 'http://x').searchParams.get('a'), out = o => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
-        if (a === 'send') { if (!boxes[d.to]) return out({ error: 'Empfänger hat die Fernsteuerung über diese Webseite nicht an.' }); boxes[d.to].m.push(d.msg); return out({ ok: true }); }
+        if (a === 'send') { if (!boxes[d.to]) return out({ error: 'Empfänger hat die Fernsteuerung über diese Webseite nicht an.' }); const m = JSON.parse(d.msg); delete m.from; m.from = who[d.token] || ''; boxes[d.to].m.push(JSON.stringify(m)); return out({ ok: true }); }
         const b = boxes[d.to] = boxes[d.to] || { k: d.key, m: [] }; if (b.k !== d.key) return out({ error: 'fremd' }); const m = b.m; b.m = []; out({ msgs: m });
     });
     await new Promise(r => relay.listen(0, '127.0.0.1', r));
@@ -2189,37 +2189,67 @@ test('2.12.0: Spielzeug-Fernsteuerung über User-ID – Heimnetz (Suche per UDP)
     const O = await mk(OWN), P = await mk(PART);
     const pub = O.nsfw.makeOwnerKey(); P.nsfw.trusted.push(pub);
     grant18(O); grant18(P);
+    O.account.store(Object.assign(O.account.load(), { token: 'b'.repeat(64) })); P.account.store(Object.assign(P.account.load(), { token: 'c'.repeat(64) }));
+    // E2E-Chat (Mock): Steuer-Nachricht kommt beim Gegenüber an, Absender = echte Kontoseite
+    const apps = { [OWN]: O, [PART]: P }, chatLog = [];
+    for (const [me, a] of Object.entries(apps)) a.chat.sendPayload = async (uid, msg) => { chatLog.push([me, uid, msg]); const to = apps[uid]; if (!to) throw new Error('Diese Person hat den Chat noch nicht eingerichtet'); to.chat.handle({ from: me, at: Math.floor(Date.now() / 1000) }, JSON.parse(JSON.stringify(msg)), uid); return msg; };
     const peers = new Set([PART, OWN]);   // GhostNode-Abfrage „ist Verified 18+ mit NSFW an?“ (Mock)
     O.account.peer = P.account.peer = async uid => peers.has(uid);
     const t = O.toys, sent = []; t.ws = { readyState: 1 }; t.req = async m => { sent.push(m); return {}; };
     t.devices.set(0, { index: 0, name: 'Testgerät', motors: [{ index: 0, type: 'Vibrate', steps: 100 }] });
     const last = () => { const l = sent.filter(m => m.ScalarCmd); return l.length ? l[l.length - 1].ScalarCmd.Scalars[0].Scalar : null; };
-    // nicht auf der Liste
+    // nicht auf der Liste → kein Schlüssel, nichts geht raus
     await O.post({ act: 'tremote_cfg', recv_on: '1', lan_port: '17990', max: '60', allow: '' }, {});
     await U.sleep(150);
     await P.post({ act: 'tremote_cfg', t_uid: 'https://vrchat.com/home/user/' + OWN }, {});
-    await assert.rejects(P.post({ act: 'tremote_send', c: 'ping' }, {}), /Freigabeliste/);
-    assert.strictEqual(P.toyremote.status().ctrl.via, 'lan', 'im Heimnetz per UDP gefunden');
+    await assert.rejects(P.post({ act: 'tremote_send', c: 'ping' }, {}), /Noch kein gemeinsamer Schlüssel/);
+    assert.strictEqual((await P.post({ act: 'tremote_state' }, {})).t_key, 'none');
+    // auf die Liste → Schlüssel geht automatisch über den E2E-Chat an genau diese Person
     await O.post({ act: 'tremote_cfg', allow: PART + ' | Partner' }, {});
+    await U.sleep(50);
+    const grant = chatLog.find(x => x[0] === OWN && x[1] === PART && x[2].t === 'toykey' && x[2].op === 'grant');
+    assert.ok(grant, 'chat: ' + JSON.stringify(chatLog) + ' keys ' + JSON.stringify(O.toyremote.keys()) + ' acc ' + !!O.account.current() + ' ' + O.toyremote.allowed());
+    assert.ok(grant && O.toyremote.hostKey(PART) && P.toyremote.ctlKey(OWN).equals(O.toyremote.hostKey(PART)), 'Schlüssel übergeben');
+    assert.strictEqual((await O.post({ act: 'tremote_state' }, {})).keys[0].state, 'sent');
+    assert.ok(!O.db.setting('toyremote_cfg', '').includes(grant[2].k), 'Schlüssel nicht in den Einstellungen');
     let st = await P.post({ act: 'tremote_send', c: 'ping' }, {});
+    assert.strictEqual(P.toyremote.status().ctrl.via, 'lan', 'im Heimnetz per UDP gefunden');
     assert.ok(st.ctrl.ack.ok && /verbunden mit Besitzer/.test(st.ctrl.ack.msg), st.ctrl.ack.msg);
     await P.post({ act: 'tremote_send', c: 'set', lv: '1' }, {});
     assert.strictEqual(last(), 0.6, 'Höchststärke 60 %');
     assert.strictEqual(O.toyremote.status().active.name, 'Partner');
-    // Doppelt, falsche ID, kaputter Schlüssel
-    const m = { v: 1, from: PART, to: OWN, tok: '', ts: Date.now(), n: 'ab'.repeat(10), c: 'stop', a: {} };
+    // 9.4: ohne Signatur (alte Version / gefälscht) → abgewiesen; „Stopp“ geht immer
+    const raw = { v: 1, from: PART, to: OWN, tok: '', ts: Date.now(), c: 'set', a: { lv: 1 } };
+    await assert.rejects(O.toyremote.receive(Object.assign({}, raw, { n: '01'.repeat(10) }), 'lan'), /Partner muss VRC Nexus aktualisieren/);
+    const evilKey = require('crypto').randomBytes(32);
+    await assert.rejects(O.toyremote.receive(P.toyremote.signCmd(Object.assign({}, raw, { n: '02'.repeat(10) }), evilKey), 'lan'), /nicht echt/, 'falscher Schlüssel');
+    const forged = P.toyremote.signCmd(Object.assign({}, raw, { n: '03'.repeat(10) }), P.toyremote.ctlKey(OWN)); forged.p = JSON.stringify({ c: 'set', a: { lv: 1, x: 1 } });
+    await assert.rejects(O.toyremote.receive(forged, 'lan'), /nicht echt/, 'veränderter Befehl');
+    await O.toyremote.receive(Object.assign({}, raw, { c: 'stop', n: '04'.repeat(10) }), 'lan');
+    assert.strictEqual(last(), 0, 'Stopp ohne Signatur wirkt');
+    // LAN-Endpunkt ohne Anmeldung: nichts
+    const lanPost = body => fetch('http://127.0.0.1:17990/toy', { method: 'POST', body: JSON.stringify(body) }).then(async x => ({ status: x.status, j: await x.json() }));
+    assert.strictEqual((await lanPost(Object.assign({}, raw, { n: '05'.repeat(10) }))).status, 403);
+    // Doppelt, Absender ohne Verified 18+, zu alt
+    const signed = o => P.toyremote.signCmd(Object.assign({ v: 1, from: PART, to: OWN, ts: Date.now(), c: 'stop', a: {} }, o), P.toyremote.ctlKey(OWN));
+    const m = signed({ n: 'ab'.repeat(10) });
     await O.toyremote.receive(m, 'lan');
     await assert.rejects(O.toyremote.receive(m, 'lan'), /doppelt/);
-    // Absender ohne Verified 18+ / NSFW (GhostNode sagt nein) → abgelehnt, egal welcher Schlüssel mitkommt
     peers.delete(PART);
-    await assert.rejects(O.toyremote.receive(Object.assign({}, m, { n: 'cd'.repeat(10), tok: 'NXK1.x.y' }), 'lan'), /keine NSFW-Freigabe/);
+    await assert.rejects(O.toyremote.receive(signed({ n: 'cd'.repeat(10) }), 'lan'), /keine NSFW-Freigabe/);
     peers.add(PART);
-    await assert.rejects(O.toyremote.receive(Object.assign({}, m, { n: 'ef'.repeat(10), ts: Date.now() - 120000 }), 'lan'), /zu alt/);
+    await assert.rejects(O.toyremote.receive(signed({ n: 'ef'.repeat(10), ts: Date.now() - 61000 }), 'lan'), /zu alt/);
     // ohne Lebenszeichen → aus
     await P.post({ act: 'tremote_send', c: 'set', lv: '0.5' }, {});
     assert.strictEqual(last(), 0.3);
     P.toyremote.ctrl.lv = 0; O.toyremote.remoteAt = Date.now() - 16000; O.toyremote.tick();
     await U.sleep(20); assert.strictEqual(last(), 0, 'nach 15 s ohne Signal aus');
+    // 9.4: falscher „PC“ im WLAN (antwortet auf die Suche) – Antwort ohne gültige Signatur wird verworfen
+    const fake = http.createServer((q, r) => { r.setHeader('Content-Type', 'application/json'); r.end(JSON.stringify({ ok: true, msg: '✔ verbunden mit Besitzer', lv: 0 })); });
+    await new Promise(r => fake.listen(0, '127.0.0.1', r));
+    await P.post({ act: 'tremote_cfg', t_addr: '127.0.0.1:' + fake.address().port }, {});
+    await assert.rejects(P.post({ act: 'tremote_send', c: 'ping' }, {}), /Antwort nicht echt/);
+    await P.post({ act: 'tremote_cfg', t_addr: '' }, {}); fake.close();
     // Internet: Heimnetz beim Besitzer aus → Weg über den Briefkasten
     await O.post({ act: 'tremote_cfg', lan: '0' }, {});
     await O.toyremote.pollWeb();
@@ -2230,11 +2260,37 @@ test('2.12.0: Spielzeug-Fernsteuerung über User-ID – Heimnetz (Suche per UDP)
     assert.ok(t.pat && t.pat.id === 'welle' && t.pat.strength <= 0.6 && t.pat.until - t.pat.start <= 600000, 'Muster gedeckelt');
     await P.toyremote.pollWeb();
     assert.ok(P.toyremote.status().ctrl.ack && P.toyremote.status().ctrl.ack.via === 'web' && P.toyremote.status().ctrl.ack.ok, 'Antwort über den Briefkasten');
-    // fremder Briefkasten-Schlüssel kann nicht mitlesen
+    // 9.4: fremdes Konto schickt über den Briefkasten mit „from“ = Partner → Server trägt den echten Absender ein → abgewiesen
     const { uidHash } = require('../backend/toyremote');
+    const logN = O.toyremote.log.length;
+    await fetch(process.env.NEXUS_RELAY_BASE + '/toyrelay.php?a=send', { method: 'POST', body: JSON.stringify({ token: '9'.repeat(64), to: uidHash(OWN), msg: JSON.stringify(signed({ n: '77'.repeat(10), c: 'set', a: { lv: 1 } })) }) });
+    t.pat = null; const before = last();
+    await O.toyremote.pollWeb(); await U.sleep(30);
+    assert.strictEqual(last(), before, 'nichts ausgeführt');
+    assert.ok(O.toyremote.log.slice(0, O.toyremote.log.length - logN + 1).some(l => /Freigabeliste/.test(l.txt) && l.who === EVIL), 'als fremdes Konto erkannt');
+    // fremder Briefkasten-Schlüssel kann nicht mitlesen
     const r = await fetch(process.env.NEXUS_RELAY_BASE + '/toyrelay.php?a=poll', { method: 'POST', body: JSON.stringify({ to: uidHash(OWN), key: 'x'.repeat(48) }) }).then(x => x.json());
     assert.ok(r.error, 'Briefkasten nur mit Schlüssel');
-    // Selbsttest mit der eigenen ID (ohne Freigabeliste, direkt auf diesem PC)
+    // 9.4: Heimnetz-Kopplung mit einmaligem Code (ohne Chat): Schlüssel neu aushandeln
+    await O.post({ act: 'tremote_cfg', lan: '1' }, {});
+    await U.sleep(150);
+    { const ko = O.toyremote.keys(); delete ko.host[PART.toLowerCase()]; O.toyremote.saveKeys(ko); const kp = P.toyremote.keys(); delete kp.ctl[OWN.toLowerCase()]; P.toyremote.saveKeys(kp); }
+    O.chat.sendPayload = async () => { throw new Error('Diese Person hat den Chat noch nicht eingerichtet'); };
+    let os1 = await O.post({ act: 'tremote_lan_code' }, {});
+    assert.ok(/^[a-z0-9]{4}-[a-z0-9]{4}$/.test(os1.lan_code.code));
+    await assert.rejects(P.post({ act: 'tremote_lan_pair', code: 'aaaa-aaaa' }, {}), /Falscher Code/);
+    const pr = await P.post({ act: 'tremote_lan_pair', code: os1.lan_code.code }, {});
+    assert.ok(/Gekoppelt/.test(pr.msg) && pr.t_key === 'lan', JSON.stringify(pr.t_key));
+    assert.ok(O.toyremote.hostKey(PART).equals(P.toyremote.ctlKey(OWN)), 'gleicher Schlüssel auf beiden Seiten');
+    assert.strictEqual(O.toyremote.status().lan_code, null, 'Code nur einmal');
+    P.toyremote.ctrl.via = ''; P.toyremote.ctrl.addr = '';
+    st = await P.post({ act: 'tremote_send', c: 'ping' }, {});
+    assert.ok(st.ctrl.ack.ok && st.ctrl.via === 'lan', 'nach Heimnetz-Kopplung: ' + JSON.stringify(st.ctrl));
+    // Partner von der Liste → Schlüssel weg (und Entzug geht an den Partner, wenn er per Chat kam)
+    await O.post({ act: 'tremote_cfg', allow: '' }, {}); await U.sleep(30);
+    assert.strictEqual(O.toyremote.hostKey(PART), null, 'Schlüssel entfernt');
+    await assert.rejects(O.toyremote.receive(signed({ n: '99'.repeat(10) }), 'lan'), /Freigabeliste/);
+    // Selbsttest mit der eigenen ID (ohne Freigabeliste, direkt auf diesem PC, eigener Schlüssel)
     await O.post({ act: 'tremote_cfg', lan: '1', allow: '', t_uid: OWN }, {});
     await U.sleep(150);
     st = await O.post({ act: 'tremote_send', c: 'ping' }, {});
@@ -2455,20 +2511,22 @@ test('3.0.0: Warnliste über GhostNode (Mock) – Schlüssel nötig, Kennzeichen
     delete process.env.NEXUS_WARN_BASE;
 });
 
-test('3.0.2: Nexus-Konto – direkt mit der VRChat-ID (ohne Code, Bio bleibt unberührt), 18+ direkt bei VRChat, NSFW-Schalter, Entzug sperrt NSFW', async () => {
+test('3.0.2 / 9.4: Nexus-Konto – Verbinden nur mit Bio-Code (link_start/link_finish, automatisch eintragen + Bio zurück), App meldet nie ein Alter, 18+ nur vom Server, NSFW-Schalter, Entzug sperrt NSFW', async () => {
     const http = require('http');
     const { NexusApp } = require('../backend/app');
     const ME = 'usr_00000000-0000-4000-8000-0000000000aa';
-    // Mock von nexusacct.php + VRChat-Bio
-    let bio = 'Meine Bio', code = '', age = '', vrcAge = '', nsfw = false, tokenOk = true, vrcDown = false;
-    const reported = [], registered = [];
+    // Mock von nexusacct.php (9.4-Vertrag) + VRChat-Bio
+    let bio = 'Meine Bio', age = '', nsfw = false, tokenOk = true, codeNow = '';
+    const calls = [];
     const acc = () => ({ vrc_id: ME, name: 'Tester', verified18: age === '18+', age_status: age || 'hidden', age_until: age === '18+' ? Math.floor(Date.now() / 1000) + 7 * 86400 : 0, nsfw_on: age === '18+' && nsfw });
     const srv = http.createServer((req, res) => { let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
-        const a = new URL(req.url, 'http://x').searchParams.get('a'), j = JSON.parse(b || '{}'), out = (o, c) => { res.writeHead(c || 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
-        if (a === 'register') { registered.push(j); return out({ token: 'f'.repeat(64), account: acc() }); }
+        const q = new URL(req.url, 'http://x').searchParams, a = q.get('act') || q.get('a'); if (/^link_/.test(a) && q.get('act') !== a) throw new Error('act fehlt'); const j = JSON.parse(b || '{}'), out = (o, c) => { res.writeHead(c || 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
+        calls.push([a, j]);
+        if (a === 'register' || a === 'age') return out({ error: 'gibt es nicht mehr' }, 410);
+        if (a === 'link_start') { codeNow = 'GN-' + Math.random().toString(36).slice(2, 8).toUpperCase(); return out({ code: codeNow, expires: Math.floor(Date.now() / 1000) + 600 }); }
+        if (a === 'link_finish') { if (j.code !== codeNow || !bio.includes(codeNow)) return out({ error: 'Code nicht in der Bio gefunden.' }, 400); return out({ token: 'f'.repeat(64), account: acc() }); }
         if (!tokenOk || j.token !== 'f'.repeat(64)) return out({ error: 'Nicht angemeldet.' }, 401);
-        if (a === 'age') { reported.push(j.status); age = j.status === '18+' ? '18+' : ''; return out({ account: acc() }); }
-        if (a === 'me' || a === 'recheck') return out({ account: acc(), devices: [] });
+        if (a === 'me') return out({ account: acc(), devices: [] });
         if (a === 'nsfw') { if (j.on && age !== '18+') return out({ error: 'NSFW lässt sich nur mit „Verified 18+“ einschalten.' }, 400); nsfw = !!j.on; return out({ account: acc() }); }
         out({ ok: true });
     }); });
@@ -2478,55 +2536,61 @@ test('3.0.2: Nexus-Konto – direkt mit der VRChat-ID (ohne Code, Bio bleibt unb
     const app = new NexusApp({ db, crypt: { encrypt: s => 'E:' + s, decrypt: s => String(s).replace(/^E:/, '') }, host: { userData: os.tmpdir() } });
     app.game.osc.stopListen();
     app.vrc.account = () => ({ vrc_id: ME, me: {}, display_name: 'Tester' });
-    const bios = [];   // darf leer bleiben: seit 3.0.2 wird die Bio nicht mehr angefasst
+    const bios = [], vrcAgeAsked = [];
     app.tools.call = async (m, p, q, b) => {
-        if (p === '/ageVerification/status') { if (vrcDown) throw new Error('offline'); return { status: vrcAge }; }
-        if (p === '/auth/user') { if (vrcDown) throw new Error('offline'); return { id: ME }; }
-        if (m === 'GET') return { bio }; if (m === 'PUT') { bio = b.bio; bios.push(bio); } return {};
+        if (/ageVerification|auth\/user/.test(p)) { vrcAgeAsked.push(p); return { status: '18+' }; }
+        if (m === 'GET' && p === '/users/' + ME) return { id: ME, bio };
+        if (m === 'PUT' && p === '/users/' + ME) { bio = b.bio; bios.push(bio); return {}; }
+        return {};
     };
     const post = (act, d) => app.post(Object.assign({ act }, d || {}), {});
     assert.strictEqual(app.nsfw.access().unlocked, false);
     assert.strictEqual(app.nsfw.access().reason, 'Nexus-Konto nicht verbunden.');
+    // Schritt 1: Code holen – noch nicht verbunden
     let r = await post('acct_connect', { auto: '1' });
-    assert.ok(r.connected && r.account.vrc_id === ME);
-    assert.deepStrictEqual(bios, [], 'Bio bleibt unberührt');
-    assert.strictEqual(registered[0].vrc_id, ME); assert.strictEqual(registered[0].name, 'Tester');
+    assert.ok(!r.connected && r.pending && r.pending.code === codeNow && /VRChat-Bio/.test(r.msg));
+    assert.strictEqual(calls[0][0], 'link_start'); assert.strictEqual(calls[0][1].vrc_id, ME);
+    // ohne Code in der Bio → abgelehnt
+    await assert.rejects(post('acct_verify'), /nicht in der Bio/);
+    // „automatisch eintragen“: Code rein, prüfen, alte Bio zurück
+    r = await post('acct_bio_auto');
+    assert.ok(r.connected && r.account.vrc_id === ME && /wieder wie vorher/.test(r.msg), r.msg);
+    assert.deepStrictEqual(bios, ['Meine Bio\n' + codeNow, 'Meine Bio'], 'Code eingetragen und Bio wiederhergestellt');
+    assert.strictEqual(bio, 'Meine Bio');
     assert.ok(db.setting('nexus_acct', '').startsWith('E:'), 'Token verschlüsselt gespeichert');
-    // ohne 18+: NSFW nicht einschaltbar
+    // 9.4: die App fragt VRChat nicht nach dem Alter und meldet nie ein Alter
+    assert.ok(!calls.some(c => ['age', 'register', 'recheck'].includes(c[0])) && !calls.some(c => 'status' in c[1] || 'age' in c[1]), JSON.stringify(calls.map(c => c[0])));
+    assert.deepStrictEqual(vrcAgeAsked, []);
+    // ohne 18+: NSFW nicht einschaltbar; Hinweis auf das GhostNode-Profil
     await assert.rejects(post('acct_nsfw', { on: '1' }), /Verified 18\+/);
     assert.strictEqual(app.nsfw.access().unlocked, false);
-    assert.deepStrictEqual(reported, [''], 'nach dem Verbinden direkt bei VRChat geprüft und gemeldet');
-    // VRChat meldet 18+ (eigene Sitzung, /ageVerification/status) → neu prüfen → einschalten
-    vrcAge = '18+';
+    r = await post('acct_get');
+    assert.strictEqual(r.age_page, process.env.NEXUS_ACCT_BASE + '/me.php#age');
+    assert.match(app.nsfw.access().reason, /GhostNode-Profil/);
+    // 18+ auf dem Profil bestätigt (Server) → „Stand neu laden“ übernimmt es → einschalten
+    age = '18+';
     r = await post('acct_recheck');
-    assert.strictEqual(reported[reported.length - 1], '18+');
     assert.ok(r.age.verified && !r.age.nsfw_on);
     assert.strictEqual(app.nsfw.access().unlocked, false, 'NSFW bleibt aus, bis man es bewusst einschaltet');
     await post('acct_nsfw', { on: '1' });
     assert.ok(app.nsfw.access().unlocked && app.nsfw.access().features.includes('toys'));
-    // 8.3.3: Panik → NSFW aus; sofort wieder einschalten → sofort freigeschaltet (kein veralteter Zwischenspeicher, 🔞-Reiter kommt zurück)
-    assert.ok(app.nsfw.access().unlocked);
+    // 8.3.3: Panik → NSFW aus; sofort wieder einschalten → sofort freigeschaltet
     await post('acct_nsfw', { on: '0' }); assert.strictEqual(app.nsfw.access().unlocked, false);
     await post('acct_nsfw', { on: '1' }); assert.strictEqual(app.nsfw.access().unlocked, true, 'direkt nach dem Wiedereinschalten freigeschaltet');
-    app.nsfw.private = true;   // Panik hatte den Privat-Modus an (versteckt den 🔞-Reiter)
+    app.nsfw.private = true;
     await post('acct_nsfw', { on: '0' }); assert.strictEqual(app.nsfw.private, true, 'Ausschalten lässt Privat-Modus wie er ist');
     r = await post('acct_nsfw', { on: '1' }); assert.strictEqual(app.nsfw.private, false, 'Wiedereinschalten beendet den Privat-Modus der Panik'); assert.match(r.msg, /Privat-Modus/);
     // lokal abgelaufene Freigabe sperrt ohne Server
     const o = app.account.load(); o.account.age_until = 1; app.account.store(o);
     assert.strictEqual(app.nsfw.access().unlocked, false);
-    // VRChat nicht erreichbar → nichts melden, keine falsche Sperre
-    vrcDown = true; const n = reported.length;
-    await assert.rejects(post('acct_recheck'), /nicht erreichbar/);
-    assert.strictEqual(reported.length, n); vrcDown = false;
-    // Status bei VRChat weg → beim Auffrischen gesperrt + einmalige Warnung
-    vrcAge = '18+'; await post('acct_recheck'); await post('acct_nsfw', { on: '1' });
-    vrcAge = '';
-    const ac = app.account.load(); ac.account.age_checked = 1; app.account.store(ac);   // letzte Prüfung > 6 h her
+    // Server entzieht 18+ → beim Auffrischen gesperrt + einmalige Warnung
+    await app.account.refresh(true); assert.ok(app.nsfw.access().unlocked);
+    age = '';
     await app.account.refresh(true);
     assert.strictEqual(app.nsfw.access().unlocked, false);
     assert.ok(app.account.lost && /abgelaufen/.test(app.account.lost.title));
     // anderes VRChat-Konto am selben PC: Konto gilt nicht
-    vrcAge = '18+'; await post('acct_recheck'); await post('acct_nsfw', { on: '1' });
+    age = '18+'; await app.account.refresh(true); await post('acct_nsfw', { on: '1' });
     app.vrc.account = () => ({ vrc_id: 'usr_00000000-0000-4000-8000-0000000000bb', me: {} });
     assert.strictEqual(app.nsfw.access().unlocked, false, 'Konto gehört zu einer anderen VRChat-ID');
     app.vrc.account = () => ({ vrc_id: ME, me: {} });
@@ -2535,6 +2599,13 @@ test('3.0.2: Nexus-Konto – direkt mit der VRChat-ID (ohne Code, Bio bleibt unb
     await app.account.refresh(true);
     assert.strictEqual(app.account.current(), null);
     assert.strictEqual(app.nsfw.access().unlocked, false);
+    // Bio-Fehler: Bio lässt sich nicht ändern → klare Meldung, kein Token
+    bio = 'x'; app.tools.call = async (m) => { if (m === 'PUT') throw new Error('403'); return { bio: 'x' }; };
+    await post('acct_connect');
+    await assert.rejects(post('acct_bio_auto'), /von Hand/);
+    // statisch: kein Alters-Melden mehr im Code der App
+    const src = fs.readFileSync(path.join(__dirname, '../backend/account.js'), 'utf8');
+    assert.ok(!/call\('age'|call\('register'|ageVerification/.test(src), 'account.js meldet kein Alter');
     app.tools.stop(); srv.close();
     delete process.env.NEXUS_ACCT_BASE;
 });
@@ -3441,27 +3512,14 @@ test('3.9: Info-Karten für Links/IDs (Konto, Gruppe, Gruppen-Code, Welt, Instan
     app.tools.stop();
 });
 
-test('3.0.4: 18+ über /auth/user (ageVerified, „verified“), kurze IDs älterer Konten', async () => {
+test('3.0.4 / 9.4: App fragt und meldet kein Alter mehr (nur das GhostNode-Profil bestätigt 18+), kurze IDs älterer Konten', async () => {
     const { NexusApp } = require('../backend/app');
     const app = new NexusApp({ db: await openDatabase(null), crypt: { encrypt: s => s, decrypt: s => s }, host: { userData: os.tmpdir() } });
-    let me = {}, statusApi = null;
-    app.tools.call = async (m, p) => {
-        if (p === '/auth/user') return me;
-        if (p === '/ageVerification/status') { if (statusApi === null) throw new Error('404'); return statusApi; }
-        return {};
-    };
-    me = { id: '8JoV9XEdpo', ageVerificationStatus: 'verified', ageVerified: true };
-    assert.strictEqual(await app.account.vrcAgeStatus(), '18+', 'verified + ageVerified');
-    me = { id: '8JoV9XEdpo', ageVerificationStatus: 'hidden', ageVerified: true };
-    assert.strictEqual(await app.account.vrcAgeStatus(), '18+', 'Abzeichen ausgeblendet, aber bestätigt');
-    me = { id: '8JoV9XEdpo', ageVerificationStatus: 'hidden', ageVerified: false };
-    assert.strictEqual(await app.account.vrcAgeStatus(), 'hidden', 'nicht bestätigt, Status-API fehlt');
-    statusApi = { status: '18+' };
-    assert.strictEqual(await app.account.vrcAgeStatus(), '18+', 'zweiter Weg');
-    me = null; statusApi = null;
-    assert.strictEqual(await app.account.vrcAgeStatus(), null, 'nicht erreichbar → nichts melden');
+    assert.strictEqual(app.account.vrcAgeStatus, undefined, 'kein Alters-Abfragen in der App');
+    assert.strictEqual(app.account.checkAge, undefined, 'kein Alters-Melden an GhostNode');
     // kurze IDs: Chat & Warnliste lehnen sie nicht mehr ab
     assert.ok(/^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/.test('8jov9xedpo'));
+    app.tools.stop();
 });
 
 test('3.1: Profil-Dekorationen – Felder lesen (auch presence), Katalog-ID / Name / URL auflösen, nur bei Änderung speichern', async () => {
@@ -4484,7 +4542,7 @@ test('9.0: Avatar je Welt – Regel, Entprellen, Panik/Privat blockt, 18+-Avatar
     let ok = 0;
     const only = process.env.NEXUS_TEST_ONLY;   // Entwicklung: nur Tests, deren Name den Text enthält
     for (const [name, fn] of tests) {
-        if (only && !name.includes(only)) { ok++; continue; }
+        if (only && !name.includes(only)) { ok++; await null; continue; }
         try { await fn(); ok++; console.log('✔', name); }
         catch (e) { console.log('✖', name, '\n  ', e.message); process.exitCode = 1; }
     }
@@ -6195,14 +6253,14 @@ test('8.0.19: Uhren-Installer per ADB – adb laden (nur adb entpackt), koppeln/
     } finally { process.env.PATH = savedPath; for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
 });
 
-test('8.0.20: Fernsteuerung über den Live-Dienst (WebSocket, Root-Server) – sofort statt Abfragen, nur mit Freigabe, Rückfall ohne Live', async () => {
+test('8.0.20 / 9.4: Fernsteuerung über den Live-Dienst (WebSocket, Root-Server) – sofort statt Abfragen, nur mit Freigabe, Absender vom Dienst, Grenzen, Rückfall ohne Live', async () => {
     const { NexusApp } = require('../backend/app');
     const { hashId } = require('../backend/nsfw');
     const { uidHash } = require('../backend/toyremote');
     const { createLive } = require('../../nexus-live/live.js');
     const OWN = 'usr_' + '7'.repeat(8) + '-1111-2222-3333-444444444444', PART = 'usr_' + '8'.repeat(8) + '-1111-2222-3333-444444444444';
     const tokens = {}, denied = new Set();
-    const L = createLive({ secret: 'x'.repeat(40), auth: async t => { if (!tokens[t] || denied.has(t)) throw new Error('Fernsteuerung nur mit Verified 18+ und NSFW an.'); return uidHash(tokens[t]); } });
+    const L = createLive({ secret: 'x'.repeat(40), auth: async t => { if (!tokens[t] || denied.has(t)) throw new Error('Fernsteuerung nur mit Verified 18+ und NSFW an.'); return { box: uidHash(tokens[t]), vrc_id: tokens[t] }; } });
     await new Promise(r => L.server.listen(0, '127.0.0.1', r));
     delete process.env.NEXUS_NO_LIVE;
     process.env.NEXUS_OWNER_HASH = hashId(OWN); process.env.NEXUS_TOY_UDP = '17981';
@@ -6214,11 +6272,13 @@ test('8.0.20: Fernsteuerung über den Live-Dienst (WebSocket, Root-Server) – s
     const tO = 'c'.repeat(64), tP = 'd'.repeat(64); tokens[tO] = OWN; tokens[tP] = PART;
     O.account.store(Object.assign(O.account.load(), { token: tO })); P.account.store(Object.assign(P.account.load(), { token: tP }));
     O.account.peer = P.account.peer = async () => true;
+    O.chat.sendPayload = async (uid, msg) => { P.chat.handle({ from: OWN, at: 0 }, JSON.parse(JSON.stringify(msg)), PART); return msg; };   // E2E-Chat (Mock)
     const t = O.toys, sent = []; t.ws = { readyState: 1 }; t.req = async m => { sent.push(m); return {}; };
     t.devices.set(0, { index: 0, name: 'Testgerät', motors: [{ index: 0, type: 'Vibrate', steps: 100 }] });
     const last = () => { const l = sent.filter(m => m.ScalarCmd); return l.length ? l[l.length - 1].ScalarCmd.Scalars[0].Scalar : null; };
     try {
         await O.post({ act: 'tremote_cfg', recv_on: '1', lan: '0', max: '60', allow: PART + ' | Partner' }, {});
+        await U.sleep(30); assert.ok(P.toyremote.ctlKey(OWN), 'Schlüssel über den Chat');
         await P.post({ act: 'tremote_cfg', t_uid: OWN, t_via: 'web' }, {});
         const until = async (f, ms = 3000) => { const t0 = Date.now(); while (!f()) { if (Date.now() - t0 > ms) return false; O.toyremote.liveTick(); P.toyremote.liveTick(); await U.sleep(30); } return true; };
         assert.ok(await until(() => O.toyremote.liveOk && P.toyremote.liveOk), 'beide live verbunden');
@@ -6227,6 +6287,19 @@ test('8.0.20: Fernsteuerung über den Live-Dienst (WebSocket, Root-Server) – s
         assert.ok(st.ctrl.via === 'web', 'über das Internet');
         assert.ok(await until(() => last() === 0.6, 1500), 'Befehl kam sofort an (ohne Abfragen) – gedeckelt auf 60 %');
         assert.ok(await until(() => P.toyremote.status().ctrl.ack && P.toyremote.status().ctrl.ack.ok, 1500), 'Antwort kam live zurück');
+        // 9.4: Dienst setzt den Absender – ein fremdes Konto mit gefälschtem „from“ kommt als es selbst an
+        const raw = await new Promise(ok => {
+            const tE = 'e'.repeat(64); tokens[tE] = 'usr_' + '6'.repeat(8) + '-1111-2222-3333-444444444444';
+            const ws = new WebSocket(process.env.NEXUS_RELAY_BASE.replace(/^http/, 'ws') + '/live/ws'), got = [];
+            ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', token: tE }));
+            ws.onmessage = ev => { const m = JSON.parse(ev.data); got.push(m); if (m.t === 'ready') { ws.send(JSON.stringify({ t: 'send', to: uidHash(OWN), msg: 'kein json' })); ws.send(JSON.stringify({ t: 'send', to: uidHash(OWN), msg: JSON.stringify({ v: 1, from: PART, to: OWN, ts: Date.now(), n: '55'.repeat(10), c: 'set', a: { lv: 1 } }) })); }
+                if (got.filter(x => x.t === 'sent' || x.t === 'error').length >= 2) { ws.close(); ok(got); } };
+        });
+        assert.ok(raw[0].t === 'ready' && raw[0].send === true && raw.some(x => x.t === 'error' && /JSON-Objekt/.test(x.error)), JSON.stringify(raw));
+        assert.ok(await until(() => O.toyremote.log.some(l => /Freigabeliste/.test(l.txt) && l.who.startsWith('usr_6666')), 1500), 'als fremdes Konto erkannt, nicht als Partner');
+        const { identity, boxOf } = require('../../nexus-live/live.js');
+        assert.strictEqual(identity({ box: boxOf(OWN), vrc_id: PART }).uid, '', 'ID passt nicht zum Briefkasten → nicht senden');
+        assert.strictEqual(identity(uidHash(OWN)).uid, '', 'alte Webseite (nur box) → nur empfangen');
         // Freigabe entzogen → Live lehnt ab, App fällt zurück (kein Absturz)
         O.toyremote.liveClose(); denied.add(tO); O.toyremote.liveRetryAt = 0;
         await until(() => false, 300);
@@ -7340,6 +7413,8 @@ require('./i18ncommunity.test')(test);
 require('./worldstats.test')(test);
 // 9.4: sichere Heimnetz-Verbindung (NXL1) – Vektoren, Kopplung, Uhr-Java
 require('./lanlink.test')(test);
+// 9.4: GhostNode Live – Absender vom Dienst, Grenzen
+require('./live94.test')(test);
 // 9.3 Clip-Rückblick + Musik-Visualisierung (Attrappen: Aufnahme, Ton, Uhr)
 require('./capture.test')(test);
 require('./avatartest.test')(test);

@@ -1,5 +1,6 @@
 /* VRC Nexus – 🪪 Nexus-Konto & 🔞 NSFW-Freigabe (Einstellungen → Erweitert und im gesperrten NSFW-Bereich).
- * Verbinden per Bio-Code, Status „Verified 18+“ (vom Server geprüft), NSFW-Schalter, Geräte. */
+ * Verbinden per Bio-Code (9.4: Pflicht – Nachweis, dass das VRChat-Konto dir gehört), Status „Verified 18+“ (nur vom Server,
+ * bestätigt auf dem eigenen GhostNode-Profil), NSFW-Schalter, Geräte. */
 (function () {
     const UI = window.NexusUI;
     if (!UI) return;
@@ -14,17 +15,20 @@
         if (!st.connected) {
             return (st.expired ? '<p class="vx-expired">⏱ ' + esc(T('Deine Nexus-Anmeldung ist abgelaufen oder wurde beendet – du wurdest automatisch abgemeldet. Bitte neu verbinden.')) + '</p>' : '') + '<p class="nx-hint">' + esc(T('Ein Konto für Community, Warnliste und NSFW – an deiner VRChat-ID, ohne eigenes Passwort. Online-Dienste sind freiwillig; ohne Konto funktioniert die App wie bisher.')) + '</p>'
                 + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-acct="auto">🪪 ' + esc(T('Nexus-Konto verbinden')) + '</button></div>'
-                + (st.pending ? '<div class="nx-row"><code class="ns-url">' + esc(st.pending.code) + '</code><button type="button" class="vx-copy" data-copy="' + esc(st.pending.code) + '">⧉</button><span class="nx-hint">' + esc(T('in deine VRChat-Bio schreiben, dann:')) + '</span><button type="button" class="btn btn-sm btn-gold" data-acct="verify">✔ ' + esc(T('Prüfen')) + '</button></div>' : '')
+                + (st.pending ? '<p class="nx-hint">' + esc(T('Trage diesen Code kurz in deine VRChat-Bio ein')) + '</p><div class="nx-row"><code class="ns-url">' + esc(st.pending.code) + '</code><button type="button" class="vx-copy" data-copy="' + esc(st.pending.code) + '" aria-label="' + esc(T('Code kopieren')) + '">⧉</button>'
+                    + '<button type="button" class="btn btn-sm btn-gold" data-acct="verify">✔ ' + esc(T('Prüfen')) + '</button><button type="button" class="btn btn-sm" data-acct="bio">✍ ' + esc(T('automatisch eintragen')) + '</button></div>'
+                    + '<p class="nx-hint small">' + esc(T('„Automatisch eintragen“ schreibt den Code mit deiner VRChat-Anmeldung in die Bio und stellt sie danach wieder her. Dein Passwort wird nie gespeichert.')) + '</p>' : '')
                 + (st.error ? '<p class="nx-hint bad">⚠ ' + esc(T(st.error)) + '</p>' : '');
         }
         const a = st.account, g = st.age;
-        return (st.lost && !g.verified ? '<div class="tts-help">⚠ ' + esc(T(st.lost.title)) + '<br>' + esc(T('VRChat meldet für dein Konto keine Altersverifizierung (18+) mehr. NSFW ist gesperrt – in VRChat prüfen und „18+ neu prüfen“.')) + '</div>' : '')
+        const agePage = '<a class="btn btn-sm" href="' + esc(st.age_page || '#') + '" target="_blank" rel="noopener">🪪 ' + esc(T('18+ auf GhostNode bestätigen')) + ' ↗</a>';
+        return (st.lost && !g.verified ? '<div class="tts-help">⚠ ' + esc(T(st.lost.title)) + '<br>' + esc(T('GhostNode meldet für dein Konto keine bestätigte Altersprüfung (18+) mehr. NSFW ist gesperrt – auf deinem GhostNode-Profil neu bestätigen.')) + '</div>' : '')
             + '<div class="vx-kpis sm"><div><b>' + esc(a.name || '–') + '</b><span>' + esc(T('Nexus-Konto')) + '</span></div>'
             + '<div><b class="' + (g.verified ? 'acct-ok' : 'bad') + '">' + (g.verified ? '✔ Verified 18+' : '✖ ' + esc(T('nicht verifiziert'))) + '</b><span>' + (g.verified ? esc(T('gültig bis')) + ' ' + day(g.age_until) : esc(T('VRChat-Altersstatus'))) + '</span></div>'
             + '<div><b>' + (g.nsfw_on ? '🔞 ' + esc(T('an')) : esc(T('aus'))) + '</b><span>NSFW</span></div></div>'
-            + (!g.verified ? '<p class="nx-hint">' + esc(T('Für NSFW: In VRChat die Altersverifizierung (18+) abschließen, dann „18+ neu prüfen“. Nexus fragt den Status direkt bei VRChat ab (nur für dein eigenes Konto) und prüft regelmäßig neu.')) + '</p>' : '')
+            + (!g.verified ? '<p class="nx-hint">' + esc(T('18+ wird nur auf deinem GhostNode-Profil bestätigt')) + '</p><div class="nx-row">' + agePage + '</div>' : '')
             + '<label class="check"><input type="checkbox" data-acct="nsfw"' + (g.nsfw_on ? ' checked' : '') + (g.verified ? '' : ' disabled') + '> 🔞 ' + esc(T('NSFW-Inhalte und -Werkzeuge anzeigen (freiwillig, jederzeit abschaltbar)')) + '</label>'
-            + '<div class="nx-row"><button type="button" class="btn btn-sm" data-acct="recheck">⟳ ' + esc(T('18+ neu prüfen')) + '</button><button type="button" class="btn btn-sm" data-acct="logout">' + esc(T('Auf diesem Gerät abmelden')) + '</button></div>'
+            + '<div class="nx-row"><button type="button" class="btn btn-sm" data-acct="recheck">⟳ ' + esc(T('Stand neu laden')) + '</button><button type="button" class="btn btn-sm" data-acct="logout">' + esc(T('Auf diesem Gerät abmelden')) + '</button></div>'
             + (st.devices && st.devices.length > 1 ? '<details><summary class="small">' + esc(T('Angemeldete Geräte')) + ' (' + st.devices.length + ')</summary>' + st.devices.map(d => '<div class="nx-row"><span class="small">' + esc(d.name) + ' · ' + day(d.last_seen) + '</span><button type="button" class="nc-x" data-acct="dev" data-id="' + esc(d.id) + '" title="' + esc(T('abmelden')) + '">✕</button></div>').join('') + '</details>' : '')
             + (st.error ? '<p class="nx-hint bad">⚠ ' + esc(T(st.error)) + '</p>' : '');
     }
@@ -39,6 +43,7 @@
         if (k === 'auto') { b.textContent = '⏳ ' + T('Prüfe …'); return run('acct_connect', { auto: '1' }, b); }
         if (k === 'manual') return run('acct_connect', {}, b);
         if (k === 'verify') return run('acct_verify', {}, b);
+        if (k === 'bio') { if (!confirm(T('Code jetzt mit deiner VRChat-Anmeldung in die Bio schreiben? Danach wird die alte Bio wiederhergestellt.'))) return; b.textContent = '⏳ ' + T('Prüfe …'); return run('acct_bio_auto', {}, b); }
         if (k === 'recheck') return run('acct_recheck', {}, b);
         if (k === 'logout' && confirm(T('Nexus-Konto auf diesem Gerät abmelden? NSFW wird dabei gesperrt.'))) return run('acct_logout', {}, b);
         if (k === 'dev') return run('acct_logout', { device: b.dataset.id }, b);
