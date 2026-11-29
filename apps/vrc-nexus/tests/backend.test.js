@@ -2257,10 +2257,11 @@ test('2.12.0 / 9.4: Spielzeug-Fernsteuerung über User-ID – Schlüssel je Part
     P.toyremote.ctrl.via = ''; P.toyremote.ctrl.addr = '';
     st = await P.post({ act: 'tremote_send', c: 'pattern', id: 'welle', strength: '100' }, {});
     assert.strictEqual(st.ctrl.via, 'web', 'nicht im Heimnetz → Internet');
-    await U.sleep(50); await O.toyremote.pollWeb(); await U.sleep(50);
+    for (let i = 0; i < 40 && !(t.pat && t.pat.id === 'welle'); i++) { await U.sleep(50); await O.toyremote.pollWeb(); }   // unter Last (Windows-CI) langsamer
     assert.ok(t.pat && t.pat.id === 'welle' && t.pat.strength <= 0.6 && t.pat.until - t.pat.start <= 600000, 'Muster gedeckelt');
-    await P.toyremote.pollWeb();
-    assert.ok(P.toyremote.status().ctrl.ack && P.toyremote.status().ctrl.ack.via === 'web' && P.toyremote.status().ctrl.ack.ok, 'Antwort über den Briefkasten');
+    const ackOk = () => { const a = P.toyremote.status().ctrl.ack; return !!(a && a.via === 'web' && a.ok); };
+    for (let i = 0; i < 40 && !ackOk(); i++) { await P.toyremote.pollWeb(); if (!ackOk()) await U.sleep(50); }
+    assert.ok(ackOk(), 'Antwort über den Briefkasten');
     // 9.4: fremdes Konto schickt über den Briefkasten mit „from“ = Partner → Server trägt den echten Absender ein → abgewiesen
     const { uidHash } = require('../backend/toyremote');
     const logN = O.toyremote.log.length;
