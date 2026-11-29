@@ -1,0 +1,65 @@
+// 9.4: Arbeitsbereiche und geteilte Layouts (renderer/js/nexus-workspace.js, nexus-layout.js, nexus-home.js)
+Arbeitsbereich:	Workspace:	Espace de travail :	ワークスペース：
+Arbeitsbereich	Workspace	Espace de travail	ワークスペース
+Arbeitsbereich wechseln (Strg+Umschalt+W)	Switch workspace (Ctrl+Shift+W)	Changer d'espace de travail (Ctrl+Maj+W)	ワークスペースを切り替え（Ctrl+Shift+W）
+Arbeitsbereiche bearbeiten	Edit workspaces	Modifier les espaces de travail	ワークスペースを編集
+eingebaut, angepasst	built-in, customised	intégré, personnalisé	標準（カスタマイズ済み）
+eingebaut	built-in	intégré	標準
+eigener	custom	personnel	カスタム
+Duplizieren	Duplicate	Dupliquer	複製
+Arbeitsbereiche	Workspaces	Espaces de travail	ワークスペース
+Ein Arbeitsbereich zeigt nur die Menü-Einträge, die du dafür brauchst, öffnet seine Startseite und heftet passende Widgets an. „Alle“ zeigt alles. Welcher Bereich aktiv ist, merkt sich jedes Gerät. Wechseln: Strg+Umschalt+W.	A workspace shows only the menu entries you need for it, opens its start page and pins matching widgets. “All” shows everything. Each device remembers which workspace is active. Switch: Ctrl+Shift+W.	Un espace de travail n'affiche que les entrées de menu utiles, ouvre sa page de départ et épingle les widgets adaptés. « Tout » affiche tout. Chaque appareil retient l'espace actif. Changer : Ctrl+Maj+W.	ワークスペースは必要なメニュー項目だけを表示し、開始ページを開き、合うウィジェットを固定します。「すべて」は全部を表示します。どのワークスペースが有効かは端末ごとに記憶されます。切り替え：Ctrl+Shift+W。
+Arbeitsbereich bearbeiten	Edit workspace	Modifier l'espace de travail	ワークスペースを編集
+Symbol	Icon	Icône	アイコン
+Startseite beim Wechsel	Start page when switching	Page de départ au changement	切り替え時の開始ページ
+– Seite nicht wechseln –	– keep current page –	– ne pas changer de page –	– ページを変えない –
+Menü-Einträge (Reihenfolge mit ↑ ↓)	Menu entries (order with ↑ ↓)	Entrées de menu (ordre avec ↑ ↓)	メニュー項目（↑ ↓ で並べ替え）
+🔞- und Admin-Einträge gehören zu keinem Arbeitsbereich – sie erscheinen nur nach ihrer eigenen Freigabe.	🔞 and admin entries belong to no workspace – they only appear after their own unlock.	Les entrées 🔞 et admin n'appartiennent à aucun espace – elles n'apparaissent qu'après leur propre déblocage.	🔞と管理の項目はどのワークスペースにも含まれません。それぞれの許可があるときだけ表示されます。
+Auf der Startseite angeheftet	Pinned on the start page	Épinglé sur la page d'accueil	スタートページに固定
+Mindestens einen Menü-Eintrag wählen.	Choose at least one menu entry.	Choisis au moins une entrée de menu.	メニュー項目を1つ以上選んでください。
+(Kopie)	(copy)	(copie)	（コピー）
+Dupliziert.	Duplicated.	Dupliqué.	複製しました。
+Arbeitsbereich löschen?	Delete workspace?	Supprimer l'espace de travail ?	ワークスペースを削除しますか？
+Standard wiederhergestellt.	Default restored.	Valeurs par défaut restaurées.	標準に戻しました。
+Größen	sizes	tailles	サイズ
+Reihenfolgen	orders	ordres	並び順
+Teilen …	Share …	Partager …	共有…
+Layouts	Layouts	Dispositions	レイアウト
+Ein Layout umfasst Größe, Reihenfolge, Spalten und ausgeblendete Karten aller Seiten. Geteilte Dateien enthalten keine persönlichen Daten, keine Kennungen und nichts aus dem 🔞-Bereich.	A layout covers size, order, columns and hidden cards of all pages. Shared files contain no personal data, no IDs and nothing from the 🔞 area.	Une disposition comprend la taille, l'ordre, les colonnes et les cartes masquées de toutes les pages. Les fichiers partagés ne contiennent aucune donnée personnelle, aucun identifiant et rien de l'espace 🔞.	レイアウトには全ページのサイズ、並び順、列数、非表示カードが含まれます。共有ファイルには個人データ、ID、🔞エリアの内容は含まれません。
+Noch keine gespeicherten Layouts.	No saved layouts yet.	Aucune disposition enregistrée pour l'instant.	保存したレイアウトはまだありません。
+Aktuelles Layout speichern als	Save current layout as	Enregistrer la disposition actuelle sous	現在のレイアウトを名前を付けて保存
+z. B. Stream-Abend	e.g. stream night	p. ex. soirée stream	例：配信の夜
+Aktuelles teilen …	Share current …	Partager l'actuelle …	現在のものを共有…
+Datei importieren …	Import file …	Importer un fichier …	ファイルを読み込む…
+Alle Seiten zurücksetzen	Reset all pages	Réinitialiser toutes les pages	全ページをリセット
+Layout prüfen	Check layout	Vérifier la disposition	レイアウトを確認
+Datei geprüft – gültiges Layout ohne Kennungen und ohne 🔞-Inhalte.	File checked – valid layout without IDs and without 🔞 content.	Fichier vérifié – disposition valide sans identifiants ni contenu 🔞.	ファイルを確認しました。IDや🔞の内容を含まない有効なレイアウトです。
+Reihenfolge	order	ordre	並び順
+Beim Übernehmen	When applying	Lors de l'application	適用するとき
+nur diese Seiten ändern	only change these pages	ne modifier que ces pages	これらのページだけ変更
+alle Seiten ersetzen (übrige auf Standard)	replace all pages (others back to default)	remplacer toutes les pages (les autres par défaut)	全ページを置き換え（他は標準に戻す）
+Nur speichern	Save only	Enregistrer seulement	保存のみ
+Vorschau ansehen	Preview	Aperçu	プレビュー
+Layout teilen	Share layout	Partager la disposition	レイアウトを共有
+So sieht die Datei aus – nur Seiten und Kachel-Einstellungen, nichts Persönliches.	This is what the file looks like – only pages and card settings, nothing personal.	Voici le fichier – uniquement les pages et réglages des cartes, rien de personnel.	ファイルの中身です。ページとカードの設定だけで、個人的な内容はありません。
+Inhalt der Layout-Datei	Content of the layout file	Contenu du fichier de disposition	レイアウトファイルの内容
+Datei speichern	Save file	Enregistrer le fichier	ファイルを保存
+Layout-Vorschau	Layout preview	Aperçu de la disposition	レイアウトのプレビュー
+auf allen Seiten ansehen, dann übernehmen oder verwerfen. Noch nichts gespeichert.	look at it on all pages, then apply or discard. Nothing saved yet.	regarde-la sur toutes les pages, puis applique ou annule. Rien n'est encore enregistré.	全ページで確認してから、適用か破棄を選んでください。まだ何も保存されていません。
+Die Layout-Datei ist zu groß (höchstens 64 KB).	The layout file is too large (max. 64 KB).	Le fichier de disposition est trop volumineux (64 Ko max.).	レイアウトファイルが大きすぎます（最大64 KB）。
+Layout löschen?	Delete layout?	Supprimer la disposition ?	レイアウトを削除しますか？
+Layout übernehmen? Alle Seiten bekommen dieses Layout (🔞-Seiten bleiben, wie sie sind).	Apply layout? All pages get this layout (🔞 pages stay as they are).	Appliquer la disposition ? Toutes les pages la reçoivent (les pages 🔞 restent inchangées).	レイアウトを適用しますか？全ページにこのレイアウトが適用されます（🔞のページはそのままです）。
+Mein Layout	My layout	Ma disposition	マイレイアウト
+Datei erstellt.	File created.	Fichier créé.	ファイルを作成しました。
+Alle Seiten auf das Standard-Layout zurücksetzen? Gespeicherte Layouts bleiben erhalten.	Reset all pages to the default layout? Saved layouts are kept.	Réinitialiser toutes les pages ? Les dispositions enregistrées sont conservées.	全ページを標準レイアウトに戻しますか？保存したレイアウトは残ります。
+Vorschau verworfen.	Preview discarded.	Aperçu annulé.	プレビューを破棄しました。
+Ausblenden / einblenden	Hide / show	Masquer / afficher	非表示／表示
+Ausgeblendet:	Hidden:	Masqué :	非表示：
+Eingeblendet:	Shown:	Affiché :	表示：
+Layouts …	Layouts …	Dispositions …	レイアウト…
+Bauen	Build	Créer	制作
+Moderieren	Moderate	Modérer	モデレート
+Angeheftet vom Arbeitsbereich	Pinned by the workspace	Épinglé par l'espace de travail	ワークスペースで固定
+Arbeitsbereiche gespeichert.	Workspaces saved.	Espaces de travail enregistrés.	ワークスペースを保存しました。
+Alle Seiten zurückgesetzt.	All pages reset.	Toutes les pages réinitialisées.	全ページをリセットしました。
+Seiten	pages	pages	ページ

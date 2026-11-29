@@ -53,7 +53,7 @@
     sheet.setAttribute('role', 'dialog');
     sheet.innerHTML = '<div class="m-shead"><b>VRC <i>Nexus</i></b><input type="search" class="m-sq" placeholder="' + UI.esc(T('Suchen …')) + '" aria-label="' + UI.esc(T('Menü durchsuchen')) + '"><button type="button" class="m-close" aria-label="' + UI.esc(T('Schließen')) + '">✕</button></div><div class="m-sbody"></div><div class="m-sfoot"></div>';
     document.body.appendChild(sheet);
-    const visible = b => !b.hidden && !b.closest('[hidden]') && !b.classList.contains('nc-pc-only');
+    const visible = b => !b.hidden && !b.closest('[hidden]') && !b.classList.contains('nc-pc-only') && !b.closest('.nxw-off');   // 9.4: nicht im aktiven Arbeitsbereich
     function entries() {
         const seen = new Set(), out = [];
         menu.querySelectorAll('.vx-tabbtn').forEach(b => {
@@ -85,6 +85,8 @@
         const rest = all.filter(e => !used.has(e.key));
         if (rest.length) h += '<section class="m-sec"><h4>➕ ' + UI.esc(T('Mehr')) + '</h4><div class="m-grid">' + rest.map(tile).join('') + '</div></section>';
         body2.innerHTML = h;
+        // 9.4: Arbeitsbereich-Wahl oben im Menü (nexus-workspace.js)
+        if (window.NexusWorkspace) { const ws = document.createElement('div'); ws.className = 'nxw-bar m-ws'; body2.prepend(ws); window.NexusWorkspace.mount(ws); }
     }
     const sfoot = sheet.querySelector('.m-sfoot');
     const parkS = () => { const c = document.querySelector('.i18n-corner'); if (c && c.parentNode !== sfoot) sfoot.appendChild(c); };
