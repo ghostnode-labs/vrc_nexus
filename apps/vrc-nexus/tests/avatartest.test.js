@@ -89,6 +89,7 @@ module.exports = test => {
             await app.nsfw.panic().catch(() => {});
             await until(() => app.avatartest.run.status === 'stopped');
             assert.strictEqual(app.avatartest.run.stopped_by, 'panic');
+            await until(() => o.params.Outfit === 1 && o.params.Mood === false && o.params.Dead === false);   // Rückmeldungen der Wiederherstellung abwarten
             // 18+: ohne Freigabe auch mit adult=1 nicht
             assert.ok(!app.avatartest.candidates(true).params.some(p => p.name === 'OGB/Enabled'));
             app.nsfwVisible = () => true;
@@ -105,7 +106,7 @@ module.exports = test => {
             const rs = app.avatartest.run.results;
             assert.strictEqual(rs.length, 1); assert.strictEqual(rs[0].kind, 'preset'); assert.strictEqual(rs[0].state, 'ok');
             assert.ok(!got.some(x => x[0] === 'OGB/Enabled'));
-            assert.strictEqual(o.params.Outfit, 1, 'Ausgangswerte nach dem Preset zurück');
+            await until(() => o.params.Outfit === 1);   // Ausgangswert nach dem Preset wieder da
             // ohne OSC: Fehlermeldung
             o.lastPacket = 0;
             await assert.rejects(app.post({ act: 'atest_start' }, {}), /kein OSC/);

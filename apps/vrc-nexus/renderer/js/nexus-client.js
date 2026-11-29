@@ -112,6 +112,10 @@
                 </div>
                 <div class="muted small" id="ncPInfo"></div>
                 <div class="nc-card nc-presets5" id="ncPresetBar"></div>
+                <div class="nc-grid" id="ncAtbGrid">
+                    <div class="nc-card sz-m atb" id="ncTestBank"></div>
+                    <div class="nc-card sz-m atb" id="ncExprRec"></div>
+                </div>
                 <div class="nc-pgrid" id="ncPList"></div>
             </div>
             <div class="nc-pane" data-p="space" hidden><div id="spBox"></div></div>
@@ -437,7 +441,7 @@
     }
 
     function renderPresets() {
-        $('#ncPresets').innerHTML = data.presets.length ? data.presets.map(p => '<span class="nc-preset"><button type="button" class="btn btn-sm" data-preset="' + p.id + '" title="' + esc(p.kind === 'chatbox' ? p.payload.text : (p.payload.name || '') + ' = ' + p.payload.value) + '">' + (p.kind === 'chatbox' ? '💬 ' : p.kind === 'param' ? '🎛️ ' : '🎮 ') + esc(p.label) + '</button><button type="button" class="nc-x" data-pdel="' + p.id + '" title="Entfernen">×</button></span>').join('')
+        $('#ncPresets').innerHTML = data.presets.length ? data.presets.map(p => '<span class="nc-preset"><button type="button" class="btn btn-sm" data-preset="' + p.id + '" title="' + esc(p.kind === 'chatbox' ? p.payload.text : p.kind === 'expr' ? p.payload.name : (p.payload.name || '') + ' = ' + p.payload.value) + '">' + (p.kind === 'chatbox' ? '💬 ' : p.kind === 'param' ? '🎛️ ' : p.kind === 'expr' ? '😊 ' : '🎮 ') + esc(p.label) + '</button><button type="button" class="nc-x" data-pdel="' + p.id + '" title="Entfernen">×</button></span>').join('')
             : '<div class="muted small">Unter Chatbox oder Parameter „☆ als Schnellknopf speichern“.</div>';
     }
 
@@ -552,10 +556,99 @@
         if (t.closest('[data-pexp]')) return api('preset_export').then(d => { (window.NexusUI && window.NexusUI.copy ? window.NexusUI.copy(JSON.stringify(d)) : navigator.clipboard.writeText(JSON.stringify(d))); toast(PT('In die Zwischenablage kopiert.')); }).catch(fail);
         if (t.closest('[data-pimp]')) { const j = prompt(PT('Preset-JSON einfügen:')); if (!j) return; return api('preset_import', { json: j }).then(d => { pPresets = d; renderAvPresets(); toast(d.msg); }).catch(fail); }
     });
+
+    // ---------- 🧪 Test-Bank & 😊 Ausdrucks-Rekorder (9.3) ----------
+    let atD = null, atTm = 0, exD = null, exSel = null, exSpeed = '1', exGap = '0';
+    const fmtS = x => (Math.round(Number(x) * 10) / 10).toString().replace('.', ',');
+    function loadAtest() { return api('atest_status').then(d => { atD = d; renderAtest(); clearTimeout(atTm); if (d.run && d.run.status === 'running') atTm = setTimeout(loadAtest, 600); }).catch(() => {}); }
+    function renderAtest() {
+        const el = $('#ncTestBank'), d = atD;
+        if (!el || !d) return;
+        const r = d.run, c = d.cfg, running = !!(r && r.status === 'running'), keep = id => { const x = $(id); return x && document.activeElement === x; };
+        if (keep('#atDelay') || keep('#atSteps')) return;
+        const pct = r && r.total ? Math.round(r.done / r.total * 100) : 0;
+        const LBL = { ok: PT('reagiert'), silent: PT('keine Reaktion'), unknown: PT('nicht prüfbar') };
+        let h = '<h4>🧪 ' + esc(PT('Test-Bank')) + '</h4><p class="muted small">' + esc(PT('Geht die Parameter dieses Avatars und seine Presets nacheinander durch (An/Aus, Stufen, 0 bis 1), meldet Parameter ohne Reaktion und stellt am Ende alles zurück. VRChat-eigene Parameter bleiben unberührt; Stopp und Panik beenden sofort.')) + '</p>';
+        h += '<div class="nc-row atb-opts"><label class="small">' + esc(PT('Pause je Schritt')) + ' <input type="number" id="atDelay" min="100" max="5000" step="100" value="' + c.delay + '"' + (running ? ' disabled' : '') + '> ms</label>'
+            + '<label class="check small"><input type="checkbox" id="atParams"' + (c.params ? ' checked' : '') + (running ? ' disabled' : '') + '> ' + esc(PT('Parameter')) + '</label>'
+            + '<label class="check small"><input type="checkbox" id="atPresets"' + (c.presets ? ' checked' : '') + (running ? ' disabled' : '') + '> ' + esc(PT('Presets')) + '</label>'
+            + (d.adult_ok ? '<label class="check small"><input type="checkbox" id="atAdult"' + (running ? ' disabled' : '') + '> 18+</label>' : '') + '</div>';
+        h += '<div class="nc-row">' + (running ? '<button type="button" class="btn btn-danger" data-at="stop">■ ' + esc(PT('Stopp')) + '</button>' : '<button type="button" class="btn btn-gold" data-at="start">▶ ' + esc(PT('Test starten')) + '</button>') + '</div>';
+        if (r) {
+            h += '<div class="atb-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>'
+                + '<div class="small">' + (running ? esc(PT('läuft')) + ': ' : r.status === 'stopped' ? esc(PT('angehalten')) + (r.stopped_by === 'panic' ? ' (' + esc(PT('Panik')) + ')' : '') + ': ' : esc(PT('fertig')) + ': ') + r.done + ' / ' + r.total + (r.current ? ' · <b>' + esc(r.current) + '</b>' : '')
+                + (r.readback ? '' : ' · <span class="muted">' + esc(PT('ohne Rücklesen')) + '</span>') + '</div>';
+            if (!running) h += '<div class="small">' + r.restored + ' ' + esc(PT('Werte zurückgesetzt')) + ' · ' + r.silent + ' ' + esc(PT('ohne Reaktion')) + (r.unknown ? ' · ' + r.unknown + ' ' + esc(PT('nicht prüfbar')) : '') + '</div>';
+            const bad = r.results.filter(x => x.state !== 'ok').concat(running ? [] : r.results.filter(x => x.state === 'ok'));
+            if (bad.length) h += '<ul class="atb-res">' + bad.map(x => '<li class="' + x.state + '"><span>' + (x.state === 'ok' ? '✓' : x.state === 'silent' ? '⚠' : '?') + '</span> ' + esc(x.name) + (x.kind === 'preset' ? ' <small class="muted">' + esc(PT('Preset')) + '</small>' : '') + ' <small class="muted">' + esc(LBL[x.state]) + (x.bad && x.bad.length ? ': ' + esc(x.bad.join(', ')) : '') + '</small></li>').join('') + '</ul>';
+        }
+        el.innerHTML = h;
+    }
+    function loadExpr() {
+        return api('expr_list').then(d => {
+            exD = d;
+            if (!exSel) exSel = new Set(d.candidates.filter(x => x.suggest).map(x => x.name));
+            renderExpr();
+            clearTimeout(exTm); if (d.recording) exTm = setTimeout(loadExpr, 700);
+        }).catch(() => {});
+    }
+    let exTm = 0;
+    function renderExpr() {
+        const el = $('#ncExprRec'), d = exD;
+        if (!el || !d) return;
+        if (el.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox') return;
+        if (!d.avatar) { el.innerHTML = '<h4>😊 ' + esc(PT('Ausdrucks-Rekorder')) + '</h4><div class="muted small">' + esc(PT('Kein getragener Avatar erkannt.')) + '</div>'; return; }
+        const rec = d.recording, name = (el.querySelector('#exName') || {}).value || '', secs = (el.querySelector('#exSecs') || {}).value || '5';
+        let h = '<h4>😊 ' + esc(PT('Ausdrucks-Rekorder')) + '</h4><p class="muted small">' + esc(PT('Gesichtsausdrücke als Preset: Parameter wählen, live aufnehmen oder als Momentaufnahme speichern, dann einmal oder in Schleife abspielen – auch als Schnellknopf und im Makro: preset Name')) + '</p>';
+        h += '<div class="atb-chips" role="group" aria-label="' + esc(PT('Parameter wählen')) + '">' + (d.candidates.length ? d.candidates.map(p => '<label class="chip atb-chip"><input type="checkbox" data-exp="' + esc(p.name) + '"' + (exSel.has(p.name) ? ' checked' : '') + (rec ? ' disabled' : '') + '> ' + esc(p.name) + '</label>').join('') : '<span class="muted small">' + esc(PT('Keine steuerbaren Parameter bekannt.')) + '</span>') + '</div>';
+        h += '<div class="nc-row"><input type="text" id="exName" maxlength="40" placeholder="' + esc(PT('Name, z. B. Zwinkern')) + '" value="' + esc(name) + '"> <label class="small">' + esc(PT('Dauer')) + ' <input type="number" id="exSecs" min="1" max="60" value="' + esc(secs) + '"' + (rec ? ' disabled' : '') + '> s</label></div>';
+        h += '<div class="nc-row">' + (rec ? '<button type="button" class="btn btn-gold" data-ex="recstop">⏹ ' + esc(PT('Aufnahme beenden und speichern')) + ' (' + rec.sec + ' s)</button>' : '<button type="button" class="btn btn-gold" data-ex="rec">⏺ ' + esc(PT('Aufnahme starten')) + '</button><button type="button" class="btn" data-ex="snap">📸 ' + esc(PT('Momentaufnahme')) + '</button>') + '</div>';
+        if (d.presets.length) {
+            h += '<div class="nc-row atb-play"><label class="small">' + esc(PT('Tempo')) + ' <select id="exSpeed">' + ['0.5', '1', '2'].map(v => '<option value="' + v + '"' + (exSpeed === v ? ' selected' : '') + '>' + v.replace('.', ',') + '×</option>').join('') + '</select></label>'
+                + '<label class="small">' + esc(PT('Pause in der Schleife')) + ' <input type="number" id="exGap" min="0" max="60" value="' + esc(exGap) + '"> s</label>'
+                + (d.playing ? '<button type="button" class="btn btn-danger" data-ex="stop">■ ' + esc(PT('Wiedergabe stoppen')) + '</button>' : '') + '</div>';
+            h += '<ul class="atb-list">' + d.presets.map(p => '<li><button type="button" class="btn btn-sm" data-ex="play" data-id="' + esc(p.id) + '" title="' + esc(PT('Abspielen')) + '">▶ ' + esc(p.name) + '</button>'
+                + '<span class="muted small">' + p.n + ' ' + esc(PT('Parameter')) + (p.dur ? ' · ' + fmtS(p.dur) + ' s' : ' · ' + esc(PT('Momentaufnahme'))) + '</span>'
+                + '<label class="check small"><input type="checkbox" data-ex="loop" data-id="' + esc(p.id) + '"' + (p.loop ? ' checked' : '') + '> ' + esc(PT('Schleife')) + '</label>'
+                + '<button type="button" class="btn btn-sm" data-ex="quick" data-id="' + esc(p.id) + '" title="' + esc(PT('Als Schnellknopf speichern')) + '">⭐</button>'
+                + '<button type="button" class="btn btn-sm" data-ex="del" data-id="' + esc(p.id) + '" title="' + esc(PT('Löschen')) + '">✕</button></li>').join('') + '</ul>';
+        }
+        el.innerHTML = h;
+    }
+    document.addEventListener('change', e => {
+        const t = e.target;
+        if (t.matches && t.matches('[data-exp]')) { if (t.checked) exSel.add(t.dataset.exp); else exSel.delete(t.dataset.exp); }
+        else if (t.id === 'exSpeed') exSpeed = t.value;
+        else if (t.id === 'exGap') exGap = t.value;
+        else if (t.matches && t.matches('[data-ex="loop"]')) api('expr_loop', { id: t.dataset.id, on: t.checked ? '1' : '' }).then(d => { exD = Object.assign(exD, d); renderExpr(); }).catch(fail);
+    });
+    document.addEventListener('click', e => {
+        const t = e.target;
+        if (!t.closest) return;
+        const at = t.closest('#ncTestBank [data-at]');
+        if (at) {
+            if (at.dataset.at === 'stop') return api('atest_stop').then(d => { atD = d; renderAtest(); toast(d.msg); }).catch(fail);
+            const o = { delay: $('#atDelay').value, params: $('#atParams').checked ? '1' : '', presets: $('#atPresets').checked ? '1' : '' };
+            if ($('#atAdult') && $('#atAdult').checked) o.adult = '1';
+            return api('atest_start', o).then(d => { atD = d; renderAtest(); toast(d.msg); clearTimeout(atTm); atTm = setTimeout(loadAtest, 600); }).catch(fail);
+        }
+        const ex = t.closest('#ncExprRec [data-ex]');
+        if (!ex || ex.matches('input')) return;
+        const act = ex.dataset.ex, name = ($('#exName') || {}).value || '', params = JSON.stringify([...exSel]);
+        const done = d => { exD = Object.assign(exD || {}, d); renderExpr(); if (d.msg) toast(d.msg); };
+        if (act === 'rec') return api('expr_rec_start', { name, params, seconds: $('#exSecs').value }).then(d => { done(d); clearTimeout(exTm); exTm = setTimeout(loadExpr, 700); }).catch(fail);
+        if (act === 'recstop') return api('expr_rec_stop', { name }).then(d => { if ($('#exName')) $('#exName').value = ''; done(d); }).catch(fail);
+        if (act === 'snap') return api('expr_snapshot', { name, params }).then(d => { if ($('#exName')) $('#exName').value = ''; done(d); }).catch(fail);
+        if (act === 'play') return api('expr_play', { id: ex.dataset.id, speed: exSpeed, gap: exGap }).then(done).catch(fail);
+        if (act === 'stop') return api('expr_stop').then(done).catch(fail);
+        if (act === 'del') { if (!confirm(PT('Ausdruck löschen?'))) return; return api('expr_delete', { id: ex.dataset.id }).then(done).catch(fail); }
+        if (act === 'quick') return api('expr_quick', { id: ex.dataset.id }).then(d => { data.presets = d.presets; if (typeof renderPresets === 'function') renderPresets(); toast(d.msg); }).catch(fail);
+    });
     const pVal = p => p.value === null ? '' : p.type === 'float' ? Number(p.value).toFixed(2) : String(p.value);
     function loadParams() {
         bindParams();
         if (!pPresetAt || Date.now() - pPresetAt > 15000) loadAvPresets();
+        loadAtest(); loadExpr();
         return api('client_params').then(d => { pData = d; renderParams(); }).catch(fail);
     }
     function bindParams() {
