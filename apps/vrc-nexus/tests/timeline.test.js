@@ -91,6 +91,13 @@ module.exports = test => {
         app.nsfw.private = true;
         const b = await app.post({ act: 'tl_list', days: '0' });
         assert.ok(b.priv && b.items.every(x => x.k !== 'chat') && b.items.filter(x => x.k === 'photo').every(x => !x.rel));
+        // Handy-App: gleiche Aktionen, ohne PC-Teile
+        const mob = new NexusApp({ db: await openDatabase(null), crypt: { encrypt: s => s, decrypt: s => s }, mobile: true, noTimers: true, host: { userData: os.tmpdir() } });
+        seed(mob.db);
+        const m = await mob.post({ act: 'tl_list', days: '0', files: '0' });
+        assert.ok(m.items.some(x => x.k === 'meet'));
+        assert.ok((await mob.post({ act: 'smart_list' })).on);
+        assert.ok(/Stopp|Gestoppt/.test((await mob.post({ act: 'asst_stop' })).msg), 'Stopp auch ohne Spielzeug-Modul');
     });
 
     test('9.4 Vorschläge: Status nach Tageszeit/Welt, Welten mit Freunden, lange nicht gesehen – mit Warum', () => {

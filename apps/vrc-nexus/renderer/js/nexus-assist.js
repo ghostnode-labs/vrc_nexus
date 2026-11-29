@@ -70,7 +70,7 @@
         switch (i.type) {
             case 'panic': return [{ ic: '🚨', label: T('Panik auslösen (sofort)'), sub: T('sicherer Avatar, Chatbox leer, Spielzeug stopp – und NSFW wieder aus'), run: panic }];
             case 'stop': return [{ ic: '⏹', label: T('Alles stoppen (sofort)'), sub: T('alle Spielzeuge sofort aus'), run: stop }];
-            case 'blocked': return [{ ic: '🔒', label: T('Das macht der Assistent nicht'), sub: T('18+, Freischaltungen und Besitzer-Rechte nur im jeweiligen Bereich selbst'), run: () => openPage(q) }];
+            case 'blocked': return [{ ic: '🔒', label: T('Das macht der Assistent nicht'), sub: T('🔞, Freischaltungen und Besitzer-Rechte nur im jeweiligen Bereich selbst'), run: () => openPage(q) }];
             case 'set': case 'theme': case 'status': case 'rule': return [{ ic: '💡', label: describe(i), sub: T('mit Bestätigung'), run: () => openPage(q) }];
             case 'rule_help': return [{ ic: '🤖', label: T('Automatik-Regel'), sub: T('Beispiele ansehen'), run: () => openPage(q) }];
             case 'open': return [{ ic: '➡', label: T('Öffnen') + ': ' + i.label, run: () => go(i.tab) }];
@@ -92,13 +92,13 @@
             + '<section class="panel sz-xl" data-card="assistent-frage"><h2>💡 ' + esc(T('Assistent')) + '</h2>'
             + '<p class="muted small">' + esc(T('Läuft nur auf diesem Gerät – ohne Internet und ohne KI aus der Cloud. Strg+K öffnet ihn überall.')) + '</p>'
             + '<form class="nx-row as-form" id="asForm"><input type="search" id="asQ" class="as-q" value="' + esc(lastQ) + '" placeholder="' + esc(T('Frage oder Befehl, z. B. „Animationen aus“')) + '" aria-label="' + esc(T('Frage oder Befehl')) + '" autocomplete="off" spellcheck="false">'
-            + '<button type="submit" class="btn btn-gold">' + esc(T('Fragen')) + '</button></form>'
+            + '<button type="submit" class="btn">' + esc(T('Fragen')) + '</button></form>'
             + '<div class="chips as-ex" role="group" aria-label="' + esc(T('Beispiele')) + '">' + EXAMPLES.map(x => '<button type="button" class="chip" data-asx="' + esc(x) + '">' + esc(T(x)) + '</button>').join('') + '</div></section>'
             + '<section class="panel sz-xl" data-card="assistent-antwort"><h3>' + esc(T('Antwort')) + '</h3><div id="asOut" role="status" aria-live="polite"><p class="muted">' + esc(T('Stell eine Frage oder gib einen Befehl ein.')) + '</p></div></section>'
             + '<section class="panel sz-m" id="asSmart" data-card="vorschlaege"></section>'
             + '<section class="panel sz-m" data-card="assistent-regeln"><h3>🛡 ' + esc(T('Was der Assistent darf')) + '</h3><ul class="as-rules">'
             + ['Panik und Stopp sofort auslösen – ohne Rückfrage.', 'Seiten, Einstellungen und Hilfe-Artikel öffnen.', 'Harmlose Einstellungen (Darstellung, Hinweise) umschalten – erst nach „Ja“.',
-                'Einfache Automatik-Regeln mit Chatbox, Status oder Hinweis anlegen – erst nach „Ja“.', 'Nie: 18+-Funktionen, Freischaltungen, Besitzer- oder Admin-Rechte, Konten und Schlüssel.']
+                'Einfache Automatik-Regeln mit Chatbox, Status oder Hinweis anlegen – erst nach „Ja“.', 'Nie: 🔞-Funktionen, Freischaltungen, Besitzer- oder Admin-Rechte, Konten und Schlüssel.']
                 .map(x => '<li>' + esc(T(x)) + '</li>').join('') + '</ul></section></div>';
         if (window.NexusSmart) window.NexusSmart.mount(box.querySelector('#asSmart'));
         if (lastQ) ask(lastQ);
@@ -116,7 +116,7 @@
             case 'empty': return say('<p class="muted">' + esc(T('Stell eine Frage oder gib einen Befehl ein.')) + '</p>');
             case 'panic': say('<p>🚨 ' + esc(T('Panik wird ausgelöst …')) + '</p>'); return panic().then(d => say('<p>' + esc((d && d.msg) || '🚨') + '</p>'));
             case 'stop': say('<p>⏹ ' + esc(T('Wird gestoppt …')) + '</p>'); return stop().then(d => say('<p>' + esc((d && d.msg) || '⏹') + '</p>'));
-            case 'blocked': return say('<p>🔒 ' + esc(T('Das macht der Assistent nicht: 18+-Funktionen, Freischaltungen, Besitzer- und Admin-Rechte gehen nur im jeweiligen Bereich selbst – mit den dortigen Sicherungen.')) + '</p>');
+            case 'blocked': return say('<p>🔒 ' + esc(T('Das macht der Assistent nicht: 🔞-Funktionen, Freischaltungen, Besitzer- und Admin-Rechte gehen nur im jeweiligen Bereich selbst – mit den dortigen Sicherungen.')) + '</p>');
             case 'set': pending = i; return say(confirmBox(T(i.on ? 'Soll ich das einschalten?' : 'Soll ich das ausschalten?') + ' ' + T(i.label), 'set'));
             case 'theme': pending = i; return say(confirmBox(T('Theme umstellen auf') + ' „' + T(THEME[i.value] || i.value) + '“?', 'theme'));
             case 'status': pending = i; return say(confirmBox(T('VRChat-Status setzen auf') + ' „' + T(STATUS[i.status]) + '“?', 'status'));

@@ -1,7 +1,7 @@
 /* VRC Nexus 9.4 – Zeitleiste (virtuelle Liste), lokaler Assistent und smarte Vorschläge. Nur Theme-Variablen, Text ≥ 12 px, Ziele ≥ 28 px,
  * keine Animation (passt zu „weniger Bewegung“), kein Weichzeichner. */
 .tl-bar { align-items: center; gap: 8px 12px; flex-wrap: wrap; }
-.tl-jump { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font-size: 0.85rem; }
+.tl-jump { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font-size: 0.85rem; white-space: nowrap; }
 .tl-jump input { min-height: 32px; }
 .tl-kinds { margin: 8px 0; }
 .tl-kinds small { font-size: 0.75rem; opacity: 0.85; margin-left: 2px; }
@@ -35,6 +35,7 @@
 /* Assistent */
 .as-form { gap: 8px; flex-wrap: nowrap; }
 .as-form .as-q { flex: 1 1 auto; min-width: 0; }
+.as-form .btn { flex: 0 0 auto; white-space: nowrap; }
 .as-ex { margin-top: 8px; }
 .as-rule code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .as-hit { padding: 8px 0; border-top: 1px solid var(--border-color); }
