@@ -7,12 +7,49 @@
 		<item name="wcf.vrcnexus.kind.group"><![CDATA[Group]]></item>
 		<item name="wcf.vrcnexus.by"><![CDATA[by]]></item>
 		<item name="wcf.vrcnexus.open"><![CDATA[Open on VRChat]]></item>
+		<item name="wcf.vrcnexus.profile.open"><![CDATA[Open VRChat profile]]></item>
+		<item name="wcf.vrcnexus.online.now"><![CDATA[in VRChat right now]]></item>
+		<item name="wcf.vrcnexus.link.title"><![CDATA[GhostNode account (VRC Nexus)]]></item>
+		<item name="wcf.vrcnexus.link.description"><![CDATA[Link your forum account with your GhostNode account. The forum only gets what you release on the GhostNode website (online status, VRChat name or profile, profile page) – never your password, never your e-mail address, never 🔞 data. Only a revocable access token is stored.]]></item>
+		<item name="wcf.vrcnexus.link.notConfigured"><![CDATA[Linking has not been set up in this forum yet.]]></item>
+		<item name="wcf.vrcnexus.link.none"><![CDATA[No GhostNode account linked yet.]]></item>
+		<item name="wcf.vrcnexus.link.start"><![CDATA[Link with GhostNode]]></item>
+		<item name="wcf.vrcnexus.link.again"><![CDATA[Link again]]></item>
+		<item name="wcf.vrcnexus.link.expired"><![CDATA[The link was removed on the GhostNode website or has expired. Link your account again or remove the link.]]></item>
+		<item name="wcf.vrcnexus.link.account"><![CDATA[GhostNode account]]></item>
+		<item name="wcf.vrcnexus.link.profile"><![CDATA[Profile page]]></item>
+		<item name="wcf.vrcnexus.link.shared"><![CDATA[Released]]></item>
+		<item name="wcf.vrcnexus.link.shared.online"><![CDATA[Online status]]></item>
+		<item name="wcf.vrcnexus.link.shared.noOnline"><![CDATA[no online status]]></item>
+		<item name="wcf.vrcnexus.link.shared.vrchatName"><![CDATA[VRChat name]]></item>
+		<item name="wcf.vrcnexus.link.shared.description"><![CDATA[You choose what the forum may see on the GhostNode website under “My area → Public profile”; the forum picks up changes within a few minutes.]]></item>
+		<item name="wcf.vrcnexus.link.since"><![CDATA[Linked since]]></item>
+		<item name="wcf.vrcnexus.link.settings"><![CDATA[Change releases on GhostNode]]></item>
+		<item name="wcf.vrcnexus.link.remove"><![CDATA[Remove link]]></item>
+		<item name="wcf.vrcnexus.link.success"><![CDATA[Your GhostNode account is now linked.]]></item>
+		<item name="wcf.vrcnexus.link.removed"><![CDATA[The link was removed and the access token revoked on the GhostNode website.]]></item>
+		<item name="wcf.vrcnexus.link.error.scope"><![CDATA[The GhostNode website did not grant the required permission (“Forum link”). Please try again.]]></item>
+		<item name="wcf.vrcnexus.link.error.taken"><![CDATA[This GhostNode account is already linked with another forum account. Remove the link there first.]]></item>
 	</category>
 	<category name="wcf.acp.option">
 		<item name="wcf.acp.option.category.message.vrcnexus"><![CDATA[VRC Nexus]]></item>
 		<item name="wcf.acp.option.vrcnexus_info_url"><![CDATA[Info source (URL)]]></item>
 		<item name="wcf.acp.option.vrcnexus_info_url.description"><![CDATA[Optional: HTTPS address that returns name, author, image etc. for a VRChat ID as JSON (?kind=world|avatar|group&id=…). Empty = cards with ID and link only.]]></item>
 		<item name="wcf.acp.option.vrcnexus_cache_minutes"><![CDATA[Cache (minutes)]]></item>
+		<item name="wcf.acp.option.category.user.vrcnexus"><![CDATA[GhostNode link (VRC Nexus)]]></item>
+		<item name="wcf.acp.option.category.user.vrcnexus.description"><![CDATA[Members can link their forum account with their GhostNode account (online box, VRChat status). On the GhostNode website, create a confidential app under Developer → OAuth apps and enter the address of this forum’s “vrc-nexus-link” action as redirect address (e.g. https://forum.example/index.php?vrc-nexus-link/).]]></item>
+		<item name="wcf.acp.option.vrcnexus_site_url"><![CDATA[Address of the GhostNode website]]></item>
+		<item name="wcf.acp.option.vrcnexus_site_url.description"><![CDATA[https only, no trailing /. Empty = linking off.]]></item>
+		<item name="wcf.acp.option.vrcnexus_client_id"><![CDATA[Client ID (gnc_…)]]></item>
+		<item name="wcf.acp.option.vrcnexus_client_secret"><![CDATA[Client secret (gns_…)]]></item>
+		<item name="wcf.acp.option.vrcnexus_client_secret.description"><![CDATA[Shown only once when the app is created. Stays in the forum and is never shown to members.]]></item>
+	</category>
+	<category name="wcf.user.menu">
+		<item name="wcf.user.menu.profile.vrcnexus"><![CDATA[GhostNode account]]></item>
+	</category>
+	<category name="wcf.user.option">
+		<item name="wcf.user.option.vrcnexusVrchat"><![CDATA[VRChat]]></item>
+		<item name="wcf.user.option.vrcnexusVrchat.description"><![CDATA[Your VRChat user ID (usr_…) or the link to your profile on vrchat.com – optional.]]></item>
 	</category>
 </import>
 </language>

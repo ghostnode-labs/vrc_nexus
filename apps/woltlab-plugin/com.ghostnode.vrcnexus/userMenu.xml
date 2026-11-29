@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/userMenu.xsd">
+	<import>
+		<usermenuitem name="wcf.user.menu.profile.vrcnexus">
+			<controller>wcf\page\VrcNexusAccountPage</controller>
+			<parent>wcf.user.menu.profile</parent>
+			<showorder>10</showorder>
+		</usermenuitem>
+	</import>
+</data>
