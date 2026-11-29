@@ -11,6 +11,7 @@ const { hmac } = require('@noble/hashes/hmac.js');
 const { sha256: nsha256, sha512: nsha512 } = require('@noble/hashes/sha2.js');
 const { gcm } = require('@noble/ciphers/aes.js');
 const { scryptAsync } = require('@noble/hashes/scrypt.js');
+const { pbkdf2: npbkdf2 } = require('@noble/hashes/pbkdf2.js');   // 9.4: 18+-Export-Datei (backend/nsfwhub.js, gleiches Format wie die Webseite)
 function sha1(bytes) {
     const ml = bytes.length, words = [];
     const withPad = new Uint8Array(((ml + 9 + 63) >> 6) << 6);
@@ -167,6 +168,11 @@ module.exports = {
         const o = opts || {};
         scryptAsync(bytes(pass), bytes(salt), { N: o.N || o.cost || 16384, r: o.r || o.blockSize || 8, p: o.p || o.parallelization || 1, dkLen: len, maxmem: o.maxmem || 2 ** 30, asyncTick: 20 })
             .then(k => cb(null, Buffer.from(k)), e => cb(e));
+    },
+    pbkdf2Sync(pass, salt, iter, len, digest) {
+        if (String(digest).toLowerCase() !== 'sha256') throw new Error('Nur PBKDF2-SHA256.');
+        const b = x => (typeof x === 'string' ? Buffer.from(x, 'utf8') : Buffer.from(x));
+        return Buffer.from(npbkdf2(nsha256, b(pass), b(salt), { c: iter, dkLen: len }));
     },
     createCipheriv(alg, key, iv) { if (String(alg).toLowerCase() !== 'aes-256-gcm') throw new Error('Nur AES-256-GCM.'); return gcmStream(key, iv, false); },
     createDecipheriv(alg, key, iv) { if (String(alg).toLowerCase() !== 'aes-256-gcm') throw new Error('Nur AES-256-GCM.'); return gcmStream(key, iv, true); },

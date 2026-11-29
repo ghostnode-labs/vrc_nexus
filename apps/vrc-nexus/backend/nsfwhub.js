@@ -352,6 +352,7 @@ class NsfwHub {
         try { n.private = true; const leak = [...PRIVATE_BLOCK].filter(f => this.gate(f).ok); add('private', !leak.length, leak.length ? 'Im Privat-Modus offen: ' + leak.join(', ') : 'Privat-Modus sperrt Sammlung, Chatbox, Sprache, Kreativ und Plugins.'); }
         finally { n.private = priv; }
         // 3) Panik erreicht alle Empfänger (nur vorhanden + aufrufbar, nichts wird ausgelöst)
+        try { if (a.watch && a.watch.hookPanic) a.watch.hookPanic(); } catch (e) { /* egal */ }
         const recv = [['Spielzeug', a.toys && a.toys.stopAll], ['Fernsteuerung', a.toyremote && a.toyremote.panic], ['Uhr (Freigabe weg)', a.watch ? n.panic.nxWatch : true], ['Heimnetz-PCs', a.lansync ? a.lansync.panicOut : true],
             ['Sprache', a.voice2 ? a.voice2.onPanic : true], ['Kreativ', a.nsfwkreativ && a.nsfwkreativ.halt], ['Stream-Overlays', a.studio ? a.studio.onPanic : true], ['OBS', a.obs ? a.obs.onPanic : true], ['Konto (NSFW aus)', a.account && a.account.action]];
         const miss = recv.filter(([, f]) => !f).map(([x]) => x);
@@ -433,7 +434,6 @@ class NsfwHub {
         if (a.nsfwsafe) a.nsfwsafe.cache = null;
         this.memo = null;
         try { a.db.setSetting('nsfw_wiped_at', String(Date.now())); } catch (e) { /* egal */ }
-        this.changed();
         return keys.length;
     }
 

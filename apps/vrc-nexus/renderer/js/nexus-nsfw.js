@@ -95,10 +95,14 @@
         let h = '<div class="ns-top"><span class="muted small">🚨 ' + esc(T('Panik-Knopf: oben in der Kopfzeile')) + '</span>'
             + '<button type="button" class="btn ' + (st.private ? 'btn-gold' : '') + '" data-ns="private">🕶 Privat-Modus ' + (st.private ? 'AN' : 'aus') + '</button>'
             + '<span class="muted small">' + (a.owner ? '👑 Besitzer' : '🔓 freigeschaltet' + (a.exp ? ' bis ' + esc(new Date(a.exp * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE')) : '')) + '</span></div>';
-        const tabs = [['main', '🏠 Übersicht'], ['toys', '🎮 Spielzeug', has('toys') && t], ['lust', '🔥 Lust & PCS', has('toys') && t && window.NexusNsfw2], ['col', '🗂 Sammlung', has('nsfw') && window.NexusNsfwCol], ['fun', '🎲 Spielereien'], ['x3', '✨ Extras', has('toys') && t && window.NexusNsfw3], ['lab', '🧪 ' + T('Labor'), has('toys') && t && window.NexusNsfw7], ['edit', '🎛 ' + T('Editoren'), has('toys') && t && window.NexusNsfw8], ['crea', '🧰 ' + T('Kreativ'), has('toys') && t && window.NexusKreativ], ['net', '🌐 Fernsteuerung', has('toys') && st.tremote], ['safe2', '🛡 ' + T('Grenzen & Sicherheit'), window.NexusNsfw4], ['fantasy', '🎭 ' + T('Fantasien'), window.NexusNsfw4], ['care', '💗 ' + T('Vertrauen & Fürsorge'), window.NexusNsfw5], ['safety', '🛡 ' + T('Sicherheit'), window.NexusNsfw6], ['couple', '💞 ' + T('Paar-Profil'), window.NexusAdult], ['lib', '📚 ' + T('Vorlagen'), window.NexusAdult], ['help', '❓ ' + T('Hilfe'), window.NexusNsfw4], ['phone', '📱 Handy', has('remote') && r]].filter(x => x.length < 3 || x[2]);
+        const tabs = [['main', '🏠 Übersicht'], ['toys', '🎮 Spielzeug', has('toys') && t], ['lust', '🔥 Lust & PCS', has('toys') && t && window.NexusNsfw2], ['col', '🗂 Sammlung', has('nsfw') && window.NexusNsfwCol], ['fun', '🎲 Spielereien'], ['x3', '✨ Extras', has('toys') && t && window.NexusNsfw3], ['lab', '🧪 ' + T('Labor'), has('toys') && t && window.NexusNsfw7], ['edit', '🎛 ' + T('Editoren'), has('toys') && t && window.NexusNsfw8], ['crea', '🧰 ' + T('Kreativ'), has('toys') && t && window.NexusKreativ], ['net', '🌐 Fernsteuerung', has('toys') && st.tremote], ['safe2', '🛡 ' + T('Grenzen & Sicherheit'), window.NexusNsfw4], ['fantasy', '🎭 ' + T('Fantasien'), window.NexusNsfw4], ['care', '💗 ' + T('Vertrauen & Fürsorge'), window.NexusNsfw5], ['safety', '🛡 ' + T('Sicherheit'), window.NexusNsfw6], ['couple', '💞 ' + T('Paar-Profil'), window.NexusAdult], ['lib', '📚 ' + T('Vorlagen'), window.NexusAdult], ['help', '❓ ' + T('Hilfe'), window.NexusNsfw4], ['phone', '📱 Handy', has('remote') && r], ['hub', '🧭 ' + T('18+-Zentrale'), window.NexusNsfw94]].filter(x => x.length < 3 || x[2]);
         if (!tabs.some(x => x[0] === sub)) sub = 'main';
         h += '<div class="chips ns-sub">' + tabs.map(([k, n]) => '<button type="button" class="chip' + (sub === k ? ' on' : '') + '" data-nsub="' + k + '">' + n + '</button>').join('') + '</div>';
         h += '<div class="nc-grid">';
+        // 9.4: vor der ersten Nutzung einer 18+-Funktion erst Erklärung + Einverständnis (18+-Zentrale), statt der Unterseite
+        const need = window.NexusNsfw94 ? window.NexusNsfw94.needConsent(sub, st) : '';
+        if (sub === 'hub' && window.NexusNsfw94) h += window.NexusNsfw94.html(render);
+        if (need || sub === 'hub') { box.innerHTML = h + (need ? window.NexusNsfw94.consentHtml(need, render) : '') + '</div>'; syncRanges(box); if (UI.subnavRefresh) UI.subnavRefresh(); return; }
         if (sub === 'fun') h += funHtml(t, has('toys')) + (has('toys') && t && window.NexusNsfw2 ? window.NexusNsfw2.funHtml(t) : '');
         if (sub === 'lust' && has('toys') && t && window.NexusNsfw2) h += window.NexusNsfw2.lustHtml(t);
         if (sub === 'col' && window.NexusNsfwCol) h += window.NexusNsfwCol.html();
@@ -252,6 +256,7 @@
         if (window.NexusNsfw7 && window.NexusNsfw7.onClick(e, render)) return;   // 8.2 Spielzeug-Labor
         if (window.NexusNsfw8 && window.NexusNsfw8.onClick(e, render)) return;   // 8.6
         if (window.NexusKreativ && window.NexusKreativ.onClick(e, render)) return;   // 9.3
+        if (window.NexusNsfw94 && window.NexusNsfw94.onClick(e, render)) return;   // 9.4 18+-Zentrale
         const g = e.target.closest('[data-tab-go]'); if (g) return UI.tab(g.dataset.tabGo);
         if (e.target.closest('[data-od]')) { UI.tab('client'); setTimeout(() => { const c = document.querySelector('#ncSub [data-sub="debug"]'); if (c) c.click(); }, 400); return; }
         const sb = e.target.closest('[data-nsub]'); if (sb) { e.preventDefault(); sub = sb.dataset.nsub; lsSet('sub', sub); return render(); }
@@ -314,6 +319,7 @@
         if (window.NexusNsfw7 && window.NexusNsfw7.onChange(e, render)) return;   // 8.2 Spielzeug-Labor
         if (window.NexusNsfw8 && window.NexusNsfw8.onChange(e, render)) return;   // 8.6
         if (window.NexusKreativ && window.NexusKreativ.onChange(e, render)) return;   // 9.3
+        if (window.NexusNsfw94 && window.NexusNsfw94.onChange(e, render)) return;   // 9.4
         const tm = e.target.closest('[data-tr]'); if (tm) return trCfg({ [tm.dataset.tr]: tm.value });
         const pe = e.target.closest('[data-pc]');
         if (pe) {
@@ -338,6 +344,7 @@
         if (window.NexusNsfw4 && window.NexusNsfw4.onInput(e)) return;   // 6.7
         if (window.NexusNsfw5 && window.NexusNsfw5.onInput(e)) return;   // 7.3
         if (window.NexusKreativ && window.NexusKreativ.onInput(e)) return;   // 9.3
+        if (window.NexusNsfw94 && window.NexusNsfw94.onInput(e)) return;   // 9.4
         if (window.NexusNsfw8 && window.NexusNsfw8.onInput && window.NexusNsfw8.onInput(e)) return;   // 9.3 Takt
         const tl = e.target.closest('input[type=range][data-trlv]');
         if (tl) { const s = tl.parentNode.querySelector('span'); if (s) s.textContent = tl.value + ' %'; clearTimeout(trT); trT = setTimeout(() => trSend('set', { lv: tl.value / 100 }), 350); return; }
