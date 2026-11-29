@@ -492,7 +492,7 @@
             html += '<div class="vx-sec" data-card="zusammen-unterwegs"><h3>👯 Zusammen unterwegs <small>' + together.length + '</small></h3><div class="vx-inst">'
                 + together.map(a => '<div class="vx-inst-card">' + img(a[0].loc.world_thumb, 'vx-inst-img', '') + '<div><b><a href="#" data-world="' + esc(a[0].loc.world) + '">' + esc(a[0].loc.world_name || 'Welt') + '</a></b><small>' + esc(a[0].loc.access) + ' · ' + esc(a[0].loc.region) + ' · ' + a.length + ' Freunde</small><span>'
                     + a.map(f => '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a>').join(', ') + '</span><span class="vx-u-btns">'
-                    + (joinable(a[0].loc) ? '<a class="btn btn-sm btn-gold" href="' + esc(launch(a[0].loc.location)) + '">▶ Beitreten</a>' : '') + '<button type="button" class="btn btn-sm" data-inst="' + esc(a[0].loc.location) + '">Info</button></span></div></div>').join('') + '</div></div>';
+                    + (joinable(a[0].loc) ? '<a class="btn btn-sm" href="' + esc(launch(a[0].loc.location)) + '">▶ Beitreten</a>' : '') + '<button type="button" class="btn btn-sm" data-inst="' + esc(a[0].loc.location) + '">Info</button></span></div></div>').join('') + '</div></div>';
         }
         groups.forEach(([title, items, key]) => {
             if (!items.length && title.startsWith('⭐')) return;
