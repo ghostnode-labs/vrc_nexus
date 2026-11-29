@@ -65,6 +65,17 @@ Nothing is uploaded or sent anywhere; the window only edits your local assets.
 - VRC Nexus starts a dance in time with the music by sending `/avatar/parameters/NexusDance` over OSC and sets it back to 0
   at the end or on stop.
 - Write Defaults on/off and blend times are selectable; everything uses Undo. No Gesture-layer control is added.
+- **Output "Als VRCFury-Prefab" (recommended, does not change the avatar):** when VRCFury is installed, the tool creates
+  a child object `NexusDance (VRCFury)` (also saved as a prefab under `Assets/GhostNode/Dance/Generated/`) with a VRCFury
+  *Full Controller* that merges our own Action controller, a parameters asset containing only `NexusDance` (kept global,
+  so the name stays the same for OSC) and the *Tanz* menu at build time. VRCFury is **not bundled and not a dependency**:
+  it is detected at editor time by reflection through its public API (`com.vrcfury.api.FuryComponents.CreateFullController`);
+  no VRCFury code is copied. Without VRCFury the window shows "VRCFury über die VCC installieren" and offers the direct mode.
+- **Direct mode (fallback):** edits the avatar's Action controller, Expression Parameters and menu; before that it copies
+  each of them to `<name>.backup-<date-time>` next to the original.
+- VRCFury licence (read 2026-11-29, VRCFury `LICENSE.md`, (c) Senky): own licence, not open source – free personal use;
+  commercial use allowed if users download VRCFury themselves from the official channel (vcc.vrcfury.com), it is not
+  redistributed with your product and not modified. We only reference its components and never ship it.
 
 ## World bridge (`World/NexusToyBridge.cs`)
 

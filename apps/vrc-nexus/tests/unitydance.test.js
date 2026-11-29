@@ -43,4 +43,16 @@ module.exports = (test) => {
         assert.ok(src.includes('ControlType.Toggle') && src.includes('value = i + 1') && src.includes('MenuMaxControls = 8'));
         assert.ok(!/NX\/(Lust|Toy|Consent)/.test(src), 'keine 18+-Bausteine');
     });
+
+    test('Unity: Avatar-Tanz über VRCFury (optional per Reflexion) + Sicherung im direkten Modus', () => {
+        const src = read('Editor/NexusAvatarDance.cs');
+        assert.ok(src.includes('GetType("com.vrcfury.api.FuryComponents", false)') && src.includes('"CreateFullController"'), 'öffentliche VRCFury-API per Name');
+        assert.ok(!/using\s+(VF|com\.vrcfury)/.test(src), 'keine feste Abhängigkeit auf VRCFury');
+        for (const m of ['AddController', 'AddParams', 'AddMenu', 'AddGlobalParam']) assert.ok(src.includes('Call(fc, "' + m + '"'), m);
+        assert.ok(src.includes('VRCAvatarDescriptor.AnimLayerType.Action') && src.includes('Call(fc, "AddGlobalParam", ParamName)'));
+        assert.ok(src.includes('Als VRCFury-Prefab (empfohlen, ändert den Avatar nicht)') && src.includes('VRCFury über die VCC installieren'));
+        assert.ok(src.includes('PrefabUtility.SaveAsPrefabAssetAndConnect'));
+        assert.ok(/Backup\(d\.expressionParameters, log\);/.test(src) && /Backup\(d\.expressionsMenu, log\);/.test(src) && src.includes('AssetDatabase.CopyAsset'), 'Sicherung vor direkter Änderung');
+        assert.ok(src.indexOf('Backup(d.expressionParameters') < src.indexOf('Undo.RecordObject(ps, "Avatar-Tanz einrichten")'), 'Sicherung vor der Änderung');
+    });
 };
