@@ -7460,3 +7460,5 @@ require('./vmd.test')(test);
 require('./dance.test')(test);
 // 9.5.1 Tanz-Studio: Modus Avatar-Tanz (NexusDance-Parameter, Stopp/Panik senden 0; Attrappen)
 require('./dance-avatar.test')(test);
+// 9.5.2 Tanz-Studio Weg 2: Austausch-Datei *.nexusdance.json, Morph-Zuordnung, Kamera/Requisite, Kamerafahrt fürs Foto-Studio
+require('./dancebake.test')(test);

@@ -4,3 +4,5 @@ node_modules/
 __pycache__/
 data/
 clients/
+# 9.5.2: mitgelieferte Tabellen der App (keine Nutzerdaten)
+!apps/vrc-nexus/backend/data/
