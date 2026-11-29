@@ -45,6 +45,20 @@ Format: `- [ ] **Bereich** – Beschreibung`, Tag in Klammern = empfohlenes Helf
 
 - [ ] **🔞 NSFW-Major** – 🔞 *** (12 offene Punkte) (Opus)
 
+## 🛡 Sicherheit (aus der Sicherheitsprüfung vom 29.11.2026 – 1:1 umsetzen)
+
+Bericht mit Details nur intern (nicht im Repo). Alle Punkte kommen in 9.4, mit einer Vorgabe der Besitzerin:
+**Die eigene 18+-Vergabe passiert nur auf dem eigenen Profil auf der Webseite – nirgendwo sonst** (keine Selbstauskunft der App).
+
+- [ ] **Client + nexus-live + Webseite** – Fernsteuerung: Absender serverseitig festlegen und Nachrichten je Partnerpaar absichern; LAN-Weg nur mit Kopplung (Opus)
+- [ ] **Webseite + Client** – Nexus-Konto nur mit Nachweis, dass das VRChat-Konto einem gehört; 18+ nur über das eigene Webseiten-Profil, App meldet kein Alter mehr (Opus)
+- [ ] **Webseite + Server** – Server-Aktionen aus dem Admin (z. B. SSH-Schlüssel) nur mit erneuter Anmeldung + 2FA, Agent-Aufträge enger fassen (Opus)
+- [ ] **Server** – automatisches Update nur aus signierten Ständen; Dienste unter getrennten Benutzern; Docker-Ports nicht an der Firewall vorbei; FTP nur verschlüsselt; Backups verschlüsselt (Opus)
+- [ ] **Client + D2 Nexus** – Updates mit eigener Signaturprüfung; Release-Workflow nur von festgelegten Zweigen; Content-Security-Policy im App-Fenster; Electron auf eine unterstützte Version (Opus)
+- [ ] **Webseite** – Sicherheits-Header zentral (CSP, frame-ancestors, HSTS, Permissions-Policy), CSRF-Token statt nur Herkunftsprüfung, SSRF-Schutz für alle Abrufe, 18+-Seiten nur mit Verified 18+, keine 18+-Auskunft über fremde IDs (Opus)
+- [ ] **Discord-Bot** – Rollen im Dashboard nur unterhalb der eigenen höchsten Rolle vergeben; Rechte-Zwischenspeicher kürzer (Opus)
+- [ ] **Uhr/Handy** – LAN-Verbindungen verschlüsselt, Schlüssel nicht in der Adresse, Kopplung absichern (Opus)
+
 ## Geklärt (29.11.2026)
 
 - Umzug auf ein neues Gerät mit einem Klick: schon fertig – entfällt.
