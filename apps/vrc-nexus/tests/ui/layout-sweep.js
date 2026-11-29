@@ -30,7 +30,7 @@ const CHECK = (opt) => {
     const name = el => (el.dataset && (el.dataset.nxk || el.dataset.tool)) || el.id || (typeof el.className === 'string' ? el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') || el.tagName;
     const de = document.documentElement;
     // abgefangene Programmfehler, die als Meldung im Fenster landen (zählen wie JS-Fehler)
-    { const m = (document.body.innerText || '').match(/[^\n]*(Cannot (read|set) propert|is not a function|is not defined|is not iterable)[^\n]*/); if (m) out.push('Fehlermeldung im Fenster: ' + m[0].trim().slice(0, 80)); }
+    document.querySelectorAll('#globalErr, .vx-error, .vx-err, .vx-toast.bad').forEach(e => { const m = vis(e) && (e.textContent || '').match(/Cannot (read|set) propert|is not a function|is not defined|is not iterable/); if (m) out.push('Fehlermeldung im Fenster: ' + e.textContent.trim().slice(0, 80)); });   // nur echte Fehler-Anzeigen (nicht z. B. Changelog-Text)
     if (de.scrollWidth > innerWidth + 1) out.push('Seite scrollt waagerecht ' + de.scrollWidth + '>' + innerWidth);
     // Raster: Mauerwerk (nxm-on) und Listen mit Spaltenwahl (nxm-list)
     pane.querySelectorAll('.nxm-on, .nxm-list').forEach(c => {
