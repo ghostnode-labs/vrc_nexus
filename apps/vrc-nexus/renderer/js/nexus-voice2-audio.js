@@ -108,7 +108,8 @@
         has(id) { return this.m.has(id); }
     }
 
-    const WORKLET_SRC = "class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('nexus-v2-capture',P);";
+    // 9.4: Aufnahme-Prozessor liegt als eigene Datei vor (strenge CSP: keine blob:-Skripte) – renderer/js/nexus-voice2-worklet.js
+    const WORKLET_URL = 'js/nexus-voice2-worklet.js';
 
     const MESSAGES = {
         unsupportedEnc: 'Dieses Gerät kann Opus nicht aufnehmen (WebCodecs-AudioEncoder fehlt). Zuhören ist möglich, Sprechen nicht.',
@@ -201,8 +202,7 @@
             this._enc.configure((sup && sup.config) || this._encConfig());
             this._asm = new FrameAssembler(SAMPLE_RATE / 1000 * this.frameMs);
             this._src = this._ctx.createMediaStreamSource(this._stream);
-            const url = URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'text/javascript' }));
-            try { await this._ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+            await this._ctx.audioWorklet.addModule(WORKLET_URL);
             this._node = new d.AudioWorkletNode(this._ctx, 'nexus-v2-capture', { numberOfInputs: 1, numberOfOutputs: 0 });
             this._node.port.onmessage = e => this.feedMic(e.data);
             this._src.connect(this._node);

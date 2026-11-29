@@ -368,7 +368,7 @@ test('Auto-Update: neueste Version finden, Windows installieren, Android öffnen
         { tag_name: 'vrc-nexus-v10.2.0', draft: false, prerelease: false, assets: [asset('Nexus-Pet-1.0.0.apk', 16), asset('VRC-Nexus-10.2.0-android.apk', 13), asset('VRC-Nexus-Watch-10.2.0-wearos.apk', 15)] },     // Windows-Setup noch nicht hochgeladen; Uhr-APK nach der Handy-APK
         { tag_name: 'anderes-v100.0.0', draft: false, prerelease: false, assets: [] },                         // anderes Projekt → ignorieren
         { tag_name: 'vrc-nexus-v10.1.0', draft: false, prerelease: false, body: '## Neu\n**Mehr**', html_url: 'https://github.com/x/releases/tag/vrc-nexus-v10.1.0',
-          published_at: '2026-11-13T10:00:00Z', assets: [asset('VRC-Nexus-10.1.0-Setup.exe', 10), asset('VRC-Nexus-10.1.0-portable.exe', 11), asset('VRC-Nexus-10.1.0-android.apk', 12)] },
+          published_at: '2026-11-13T10:00:00Z', assets: [asset('VRC-Nexus-10.1.0-Setup.exe', 10), asset('VRC-Nexus-10.1.0-Setup.exe.sig', 1), asset('VRC-Nexus-10.1.0-portable.exe', 11), asset('VRC-Nexus-10.1.0-portable.exe.sig', 1), asset('VRC-Nexus-10.1.0-android.apk', 12)] },   // 9.4: mit Signaturen
         { tag_name: 'vrc-nexus-v10.0.9', draft: false, prerelease: false, assets: [] },
     ];
     const srv = http.createServer((req, res) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(req.url.startsWith('/repos/ghostnode-labs/vrc_nexus/releases') ? releases : [])); });
@@ -1438,7 +1438,7 @@ test('2.0.0: Updater findet 1.10.x, obwohl GitHub die Releases als Text sortiert
     // wie GitHub: Textsortierung absteigend → 1.9.x, 1.8.x … zuerst, 1.10.x hinten
     const vers = []; for (let mi = 4; mi <= 9; mi++) for (let pa = 0; pa <= 4; pa++) vers.push('1.' + mi + '.' + pa); for (let pa = 0; pa <= 8; pa++) vers.push('1.10.' + pa);
     const all = vers.sort().reverse().map(v => ({ tag_name: 'vrc-nexus-v' + v, draft: false, prerelease: false, body: v, html_url: 'https://github.com/x/' + v,
-        assets: [{ name: 'VRC-Nexus-' + v + '-Setup.exe', size: 1, browser_download_url: 'https://github.com/x/' + v + '/s.exe', state: 'uploaded' }, { name: 'VRC-Nexus-' + v + '-android.apk', size: 1, browser_download_url: 'https://github.com/x/' + v + '/a.apk', state: 'uploaded' }] }));
+        assets: [{ name: 'VRC-Nexus-' + v + '-Setup.exe', size: 1, browser_download_url: 'https://github.com/x/' + v + '/s.exe', state: 'uploaded' }, { name: 'VRC-Nexus-' + v + '-Setup.exe.sig', size: 1, browser_download_url: 'https://github.com/x/' + v + '/s.exe.sig', state: 'uploaded' }, { name: 'VRC-Nexus-' + v + '-android.apk', size: 1, browser_download_url: 'https://github.com/x/' + v + '/a.apk', state: 'uploaded' }] }));
     assert.ok(all.findIndex(r => r.tag_name.endsWith('1.10.8')) >= 20, 'Testaufbau: 1.10.x liegt hinter den ersten 20');
     const pages = [];
     const srv = http.createServer((req, res) => {
@@ -7434,3 +7434,5 @@ require('./audio.test')(test);
 require('./year.test')(test);
 // 9.4 Offline-Hilfe: Volltextsuche und Hilfe-Artikel
 require('./help.test')(test);
+// 9.4 Sicherheit: Update-Signaturen, Adressen nach draußen, CSP + Schlüssel für nexus.php (Wegwerf-Schlüssel, Mocks)
+require('./security94.test')(test);

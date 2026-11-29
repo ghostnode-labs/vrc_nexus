@@ -882,8 +882,8 @@
     });
     function obsHtml(s) {
         const base = 'http://127.0.0.1:' + (s['int.api_port'] || 17865) + '/', tok = encodeURIComponent(s['int.api_token'] || '');
-        const row = (label, url, hint) => '<div class="set-row"><div><b>' + label + '</b><div class="nx-hint">' + hint + '</div></div><div class="nx-row" style="margin:0;flex-wrap:nowrap"><input type="text" readonly value="' + esc(url) + '" style="width:340px" onclick="this.select()">'
-            + '<button type="button" class="btn btn-sm" data-copy="' + esc(url) + '" onclick="navigator.clipboard.writeText(this.dataset.copy).then(()=>NexusUI.toast(\'Kopiert.\'))">⧉</button><a class="btn btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener">Test ↗</a></div></div>';
+        const row = (label, url, hint) => '<div class="set-row"><div><b>' + label + '</b><div class="nx-hint">' + hint + '</div></div><div class="nx-row" style="margin:0;flex-wrap:nowrap"><input type="text" readonly value="' + esc(url) + '" style="width:340px" data-selectall>'
+            + '<button type="button" class="btn btn-sm" data-copy="' + esc(url) + '">⧉</button><a class="btn btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener">Test ↗</a></div></div>';
         return '<div class="set-sec"><h3>📺 OBS / Streamlabs – Adressen für „Browser“-Quellen</h3>'
             + (s['int.obs'] ? '' : '<p class="nx-hint">⚠ Erst oben „Browser-Quelle für OBS/Streamlabs“ einschalten.</p>')
             + row('Info-Leiste', base + 'obs?token=' + tok, 'Welt, Spieler, Zeit, Musik, Chatbox. Größe z. B. 900 × 220, Hintergrund transparent.')
@@ -1619,6 +1619,7 @@
         const b = e.target.closest('[data-upd]');
         if (!b) return;
         if (b.dataset.upd === 'later') { UI.store.set('updLater', b.dataset.v); updBanner(null); return; }
+        if (b.dataset.upd === 'news') { UI.tab('settings'); return; }   // 9.4: früher onclick (strenge CSP)
         updAction(b.dataset.upd, $('#updBox'));
     });
     function updBanner(d) {
@@ -1629,7 +1630,7 @@
         bar.classList.toggle('running', !!d.busy);
         bar.innerHTML = '<div class="upd-bar-row">⬆ <b>VRC Nexus ' + esc(d.version) + '</b>' + (d.busy ? ' wird aktualisiert' : ' ist verfügbar (du hast ' + esc(UI.ver(d.current)) + ').')
             + (d.busy ? '' : '<button type="button" class="btn btn-sm btn-gold" data-upd="install">' + (MOBILE ? '⬇ Laden & installieren' : 'Jetzt aktualisieren') + '</button>'
-                + '<button type="button" class="btn btn-sm" onclick="NexusUI.tab(\'settings\')">Was ist neu?</button><button type="button" class="btn btn-sm" data-upd="later" data-v="' + esc(d.version) + '">Später</button>') + '</div>'
+                + '<button type="button" class="btn btn-sm" data-upd="news">Was ist neu?</button><button type="button" class="btn btn-sm" data-upd="later" data-v="' + esc(d.version) + '">Später</button>') + '</div>'
             + progHtml(d);
         if (d.busy && !updPoll) updWatch();
     }

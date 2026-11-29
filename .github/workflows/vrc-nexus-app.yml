@@ -1,9 +1,13 @@
 name: VRC Nexus App (Windows, Linux, macOS)
 
+# 9.4: Releases NUR vom Arbeitszweig und von Tags „vrc-nexus-v*“ – andere Zweige (Helfer, backup/**) bauen nie ein Release.
+# Auch „Run workflow“ von Hand läuft nur auf diesen Refs (Bedingung am Job „test“, alle anderen Jobs hängen daran).
 on:
   push:
-    branches-ignore:
-      - 'backup/**'   # Sicherungs-Zweige bauen kein Release (siehe CLAUDE.md → Backup policy)
+    branches:
+      - 'claude/friendly-gates-kzgsll'   # Arbeitszweig (CLAUDE.md); backup/** ist damit automatisch ausgeschlossen
+    tags:
+      - 'vrc-nexus-v*'
     paths:
       - 'apps/vrc-nexus/**'
       - 'apps/unity-tools/**'
@@ -15,17 +19,16 @@ permissions:
 
 jobs:
   test:
+    if: github.ref == 'refs/heads/claude/friendly-gates-kzgsll' || startsWith(github.ref, 'refs/tags/vrc-nexus-v')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
         with:
           node-version: '22'
       - name: Abhängigkeiten
         working-directory: apps/vrc-nexus
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-        run: npm ci
+        run: npm ci   # Electron ≥ 42 lädt sein Programm erst beim ersten Start (kein postinstall mehr)
       # 3.5: die Tests prüfen auch den Handy-crypto-Ersatz (@noble) gegen den PC
       - name: Abhängigkeiten (Android-Shims)
         working-directory: apps/vrc-nexus-android
@@ -33,10 +36,14 @@ jobs:
       - name: Tests
         working-directory: apps/vrc-nexus
         run: npm test
+      # 9.4: ohne eingetragenen öffentlichen Update-Schlüssel kein Release (die Apps würden die Updates sonst ablehnen)
+      - name: Update-Schlüssel eingetragen?
+        working-directory: apps/vrc-nexus
+        run: node scripts/update-sign.js --check
       # Windows kann dieses Repository nicht auschecken (Dateinamen wie „con.php“ sind dort reserviert) –
       # darum reicht dieser Job nur den App-Ordner weiter.
       - name: App-Quelltext weitergeben
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: app-src
           path: |
@@ -45,7 +52,7 @@ jobs:
           retention-days: 1
       # 8.1.1: der Live-Dienst wird vom Fernsteuerungs-Test (8.0.20) gebraucht – ohne ihn scheiterte „Tests (Windows)“ und es gab keine Windows-Version
       - name: Live-Dienst für die Tests weitergeben
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: live-src
           path: apps/nexus-live/
@@ -56,16 +63,16 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: App-Quelltext holen
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
         with:
           name: app-src
           path: app
       - name: Live-Dienst für die Tests holen
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
         with:
           name: live-src
           path: nexus-live
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
         with:
           node-version: '22'
       - name: Abhängigkeiten
@@ -141,7 +148,7 @@ jobs:
           }
       - name: Artefakt hochladen
         id: winart
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: VRC-Nexus-Windows
           path: |
@@ -183,6 +190,13 @@ jobs:
           }
           "SIGNED=1" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           "SIGNED_BY=signpath" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      # 9.4: Ed25519-Signatur je Datei (<Datei>.sig) – über die endgültigen (ggf. Authenticode-signierten) EXE-Dateien
+      - name: Update-Signaturen erstellen
+        working-directory: app
+        shell: bash
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: node scripts/update-sign.js --version "$(node -p "require('./package.json').version")" dist/*.exe
       - name: GitHub-Release aktualisieren
         shell: bash
         env:
@@ -215,7 +229,7 @@ jobs:
             gh release create "$TAG" -R "$REPO" --target "$GITHUB_SHA" --title "VRC Nexus $VER" --notes "$NOTES" || sleep 15
           fi
           FIRST=1; if gh release view "$TAG" -R "$REPO" --json assets -q '.assets[].name' | grep -q 'Setup.exe$'; then FIRST=0; fi
-          gh release upload "$TAG" -R "$REPO" --clobber app/dist/*.exe app/streamdeck/VRC-Nexus.streamDeckPlugin
+          gh release upload "$TAG" -R "$REPO" --clobber app/dist/*.exe app/dist/*.exe.sig app/streamdeck/VRC-Nexus.streamDeckPlugin
           gh release edit "$TAG" -R "$REPO" --notes "$NOTES"
           # 📣 Discord: einmal pro Version (nur beim ersten Hochladen), nur wenn das Secret DISCORD_WEBHOOK gesetzt ist
           if [ -n "$DISCORD_WEBHOOK" ] && [ "$FIRST" = "1" ]; then
@@ -238,8 +252,8 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
         with:
           node-version: '22'
       - name: Unity-Paket bauen
@@ -247,7 +261,7 @@ jobs:
       - name: Unity-Paket prüfen
         run: node apps/unity-tools/tools/test-unitypackage.js apps/unity-tools/dist/GhostNode-VIP-Board.unitypackage
       - name: Artefakt hochladen
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: GhostNode-VIP-Board
           path: apps/unity-tools/dist/GhostNode-VIP-Board.unitypackage
@@ -269,11 +283,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: App-Quelltext holen
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
         with:
           name: app-src
           path: app
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
         with:
           node-version: '22'
       - name: Abhängigkeiten
@@ -292,12 +306,17 @@ jobs:
         working-directory: app
         run: npx electron-builder --linux AppImage tar.gz --x64 --publish never
       - name: Artefakt hochladen
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: VRC-Nexus-Linux
           path: |
             app/dist/*.AppImage
             app/dist/*.tar.gz
+      - name: Update-Signaturen erstellen
+        working-directory: app
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: node scripts/update-sign.js --version "$(node -p "require('./package.json').version")" dist/*.AppImage dist/*.tar.gz
       - name: An das GitHub-Release hängen
         shell: bash
         env:
@@ -308,18 +327,18 @@ jobs:
           TAG="vrc-nexus-v$VER"
           for i in 1 2 3 4 5 6 7 8 9 10; do gh release view "$TAG" -R "$REPO" > /dev/null 2>&1 && break; sleep 60; done
           gh release view "$TAG" -R "$REPO" > /dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --target "$GITHUB_SHA" --title "VRC Nexus $VER" --notes "VRC Nexus $VER" || true
-          for i in 1 2 3; do gh release upload "$TAG" -R "$REPO" --clobber app/dist/*.AppImage app/dist/*.tar.gz && break; [ $i = 3 ] && exit 1; sleep 30; done
+          for i in 1 2 3; do gh release upload "$TAG" -R "$REPO" --clobber app/dist/*.AppImage app/dist/*.tar.gz app/dist/*.sig && break; [ $i = 3 ] && exit 1; sleep 30; done
 
   build-mac:
     needs: test
     runs-on: macos-latest
     steps:
       - name: App-Quelltext holen
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
         with:
           name: app-src
           path: app
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
         with:
           node-version: '22'
       - name: Abhängigkeiten
@@ -340,12 +359,17 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --mac dmg zip --arm64 --x64 --publish never
       - name: Artefakt hochladen
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: VRC-Nexus-macOS
           path: |
             app/dist/*.dmg
             app/dist/*-mac-*.zip
+      - name: Update-Signaturen erstellen
+        working-directory: app
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: node scripts/update-sign.js --version "$(node -p "require('./package.json').version")" dist/*.dmg dist/*-mac-*.zip
       - name: An das GitHub-Release hängen
         shell: bash
         env:
@@ -356,4 +380,4 @@ jobs:
           TAG="vrc-nexus-v$VER"
           for i in 1 2 3 4 5 6 7 8 9 10; do gh release view "$TAG" -R "$REPO" > /dev/null 2>&1 && break; sleep 60; done
           gh release view "$TAG" -R "$REPO" > /dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --target "$GITHUB_SHA" --title "VRC Nexus $VER" --notes "VRC Nexus $VER" || true
-          for i in 1 2 3; do gh release upload "$TAG" -R "$REPO" --clobber app/dist/*.dmg app/dist/*-mac-*.zip && break; [ $i = 3 ] && exit 1; sleep 30; done
+          for i in 1 2 3; do gh release upload "$TAG" -R "$REPO" --clobber app/dist/*.dmg app/dist/*-mac-*.zip app/dist/*.sig && break; [ $i = 3 ] && exit 1; sleep 30; done

@@ -13,6 +13,9 @@ const { openDatabase } = require('./backend/db');
 const { NexusApp, handleWebRequest } = require('./backend/app');
 const AW = require('./backend/adminweb');   // 9.0: 👑 Admin → 🌐 Webseite (eingebettet, nur Besitzer)
 const SERVERS = require('./backend/servers');
+const UPDSIG = require('./backend/updsig');   // 9.4: Update-Signaturen
+const EXT = require('./backend/extlink');     // 9.4: welche Adressen dürfen nach draußen (Browser/VRChat/Steam)
+const CSP = require('./backend/appcsp');      // 9.4: Content-Security-Policy + Herkunftsschlüssel für app://nexus
 
 // 5.1.1: Fehler im Hauptprozess nicht als Absturz-Dialog zeigen, sondern protokollieren (userData/crash.log) und einmal kurz melden
 let crashNoticeAt = 0;
@@ -29,7 +32,7 @@ process.on('uncaughtException', e => logCrash('uncaughtException', e));
 process.on('unhandledRejection', e => logCrash('unhandledRejection', e));
 
 const RENDERER = path.join(__dirname, 'renderer');
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
@@ -70,9 +73,12 @@ const host = {
     userData: app.getPath('userData'),
     pluginFile: app.isPackaged ? path.join(process.resourcesPath, 'VRC-Nexus.streamDeckPlugin') : path.join(__dirname, 'streamdeck', 'VRC-Nexus.streamDeckPlugin'),
     openPath: p => shell.openPath(p),
-    openExternal: url => shell.openExternal(url),
-    adminWeb: true,   // 9.0: eingebettete Webseiten-Admin-Ansicht möglich (<webview>, gehärtet in hardenAdminWeb)
-    copy: text => clipboard.writeText(String(text || '')),
+    // 9.4: nur https, lokales http, vrchat://launch, Steam-VRChat; abgelehnt → Fehler für wartende Aufrufer, nie „unhandled rejection“
+    openExternal: url => { const p = EXT.external(String(url || '')) ? shell.openExternal(String(url)) : Promise.reject(new Error('Diese Adresse öffnet VRC Nexus nicht.')); p.catch(() => {}); return p; },
+    // 9.0: eingebettete Webseiten-Admin-Ansicht (<webview>, gehärtet in hardenAdminWeb); 9.4: nur wenn das Hauptfenster
+    // für den Besitzer mit <webview> erstellt wurde (sonst „Im Browser öffnen“; nach dem ersten Besitzer-Login einmal neu starten)
+    get adminWeb() { return webviewOn; },
+    copy: text => { try { return Promise.resolve(clipboard.writeText(String(text || ''))).catch(() => {}); } catch (e) { return Promise.resolve(); } },   // Electron ≥ 44: writeText gibt ein Promise zurück
     vrFps: () => (vr && vr.fps && Date.now() - vr.fps.at < 5000 ? vr.fps : null),
     // 7.3.4: Leistungsmessung – alle Prozesse von VRC Nexus; VRChat zum Vergleich (tasklist, ohne Konsolenfenster)
     appMetrics: () => app.getAppMetrics(),
@@ -119,28 +125,20 @@ const host = {
         return im.crop({ x: left, y: top, width: right - left + 1, height: bot - top + 1 }).toPNG();
     },
     thumbnail: async file => (await nativeImage.createThumbnailFromPath(file, { width: 360, height: 220 })).toJPEG(80),
-    /** Update installieren: Installer still ausführen bzw. portable EXE ersetzen, dann neu starten */
-    installUpdate: async (assets, progress) => {
+    /** Update installieren: Installer still ausführen bzw. portable EXE ersetzen, dann neu starten.
+     *  9.4: erst nach geprüfter Ed25519-Signatur (backend/updsig.js) – sonst wird die Datei gelöscht und nichts gestartet. */
+    installUpdate: async (assets, progress, version) => {
         const portable = process.env.PORTABLE_EXECUTABLE_FILE;
         const a = portable ? assets.portable : assets.setup;
         if (!a) throw new Error('Im Release fehlt die passende Datei (' + (portable ? 'portable' : 'Setup') + ').');
-        const res = await fetch(a.url, { redirect: 'follow' });
-        if (!res.ok || !res.body) throw new Error('Download fehlgeschlagen (HTTP ' + res.status + ').');
-        const file = path.join(app.getPath('temp'), a.name);
-        const out = fs.createWriteStream(file);
-        let got = 0;
+        let file;
         try {
-            for await (const chunk of res.body) {
-                got += chunk.length;
-                if (!out.write(chunk)) await new Promise(r => out.once('drain', r));
-                const total = a.size || Number(res.headers.get('content-length')) || 0;
+            file = await UPDSIG.download({ asset: a, version, dir: app.getPath('temp'), progress: (got, total) => {
                 progress(got, total);
                 if (win && total) win.setProgressBar(Math.min(1, got / total));   // Fortschritt auch am Taskleisten-Symbol
-            }
-        } catch (e) { if (win) win.setProgressBar(-1); out.destroy(); throw e; }
-        await new Promise(r => out.end(r));
+            } });
+        } catch (e) { if (win) win.setProgressBar(-1); throw e; }
         if (win) win.setProgressBar(2);   // unbestimmt: wird installiert
-        if (a.size && got !== a.size) { if (win) win.setProgressBar(-1); throw new Error('Download unvollständig – bitte erneut versuchen.'); }
         if (portable) {
             // die laufende EXE kann sich nicht selbst ersetzen → kleines Skript wartet, kopiert und startet neu
             const cmd = path.join(app.getPath('temp'), 'vrc-nexus-update.cmd');
@@ -232,7 +230,9 @@ function rememberBounds() {
     const keys = Object.keys(l); if (keys.length > 8) delete l[keys[0]];
     try { fs.writeFileSync(PREFS_FILE, JSON.stringify(prefs)); } catch (e) { /* egal */ }
 }
+let webviewOn = false;
 function createWindow() {
+    webviewOn = isOwner();
     const wb = savedBounds();
     let wa = { width: 1380, height: 900 }; try { wa = screen.getPrimaryDisplay().workAreaSize; } catch (e) { /* vor app.ready nicht möglich */ }
     win = new BrowserWindow({
@@ -240,8 +240,8 @@ function createWindow() {
         autoHideMenuBar: true, show: !(process.argv.includes('--minimized') && prefs['sys.start_minimized'] !== false),
         // 3.1.3: Titelleiste im App-Design – Windows zeichnet nur noch die Fensterknöpfe (in den Theme-Farben), den Rest macht die Oberfläche
         ...(process.platform === 'win32' ? { titleBarStyle: 'hidden', titleBarOverlay: { color: '#040609', symbolColor: '#cbd5e1', height: TITLEBAR_H } } : {}),
-        // webviewTag: nur für 👑 Admin → 🌐 Webseite; jede <webview> wird in hardenAdminWeb geprüft und gehärtet (sonst abgelehnt)
-        webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false, webviewTag: true, preload: path.join(__dirname, 'preload.js') },   // Preload: nur der Voice-2.0-Audio-Port
+        // webviewTag: nur für 👑 Admin → 🌐 Webseite und (9.4) nur, wenn der Besitzer angemeldet ist; jede <webview> wird in hardenAdminWeb geprüft und gehärtet (sonst abgelehnt)
+        webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false, webviewTag: webviewOn, preload: path.join(__dirname, 'preload.js') },   // Preload: nur der Voice-2.0-Audio-Port
     });
     hardenAdminWeb(win);
     win.loadURL('app://nexus/');
@@ -250,8 +250,8 @@ function createWindow() {
     win.on('move', keepB); win.on('resize', keepB); win.on('maximize', keepB); win.on('unmaximize', keepB);
     try { screen.on('display-removed', () => { const b = savedBounds(); if (!b && win && !win.isDestroyed()) win.center(); }); } catch (e) { /* egal */ }
     // Fremde Links im Browser bzw. VRChat öffnen, nie in der App
-    win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?|vrchat):/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-    win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://nexus/')) { e.preventDefault(); if (/^(https?|vrchat):/i.test(url)) shell.openExternal(url); } });
+    win.webContents.setWindowOpenHandler(({ url }) => { if (EXT.external(url)) shell.openExternal(url).catch(() => {}); return { action: 'deny' }; });
+    win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://nexus/')) { e.preventDefault(); if (EXT.external(url)) shell.openExternal(url).catch(() => {}); } });
     win.on('close', e => { if (!quitting && prefs['sys.close_to_tray'] !== false) { e.preventDefault(); win.hide(); } else { quitting = true; app.quit(); } });
     win.webContents.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && input.key === 'F12' && prefs['adv.devtools']) win.webContents.toggleDevTools(); });
     win.webContents.session.on('will-download', (e, item) => {
@@ -284,7 +284,7 @@ function adminSession() {
     });
     return ses;
 }
-function openOutside(url) { if (AW.decide(url, adminAllow()) !== 'block') shell.openExternal(url).catch(() => {}); }
+function openOutside(url) { if (AW.decide(url, adminAllow()) !== 'block' && EXT.external(url)) shell.openExternal(url).catch(() => {}); }
 function hardenAdminWeb(w) {
     w.webContents.on('will-attach-webview', (e, wp, params) => {
         if (!AW.attachOk({ owner: isOwner(), partition: params.partition, src: params.src }, adminAllow())) { e.preventDefault(); return; }
@@ -346,6 +346,15 @@ function trayMenu() {
     ]);
 }
 
+// 9.4: Grundschutz für JEDES Fenster der App (auch Mini-Modus und SteamVR-Overlays): keine fremden Seiten, keine neuen Fenster,
+// keine <webview> – das Hauptfenster setzt danach seine eigenen (gleich strengen) Regeln, die Admin-<webview> hat hardenAdminWeb.
+app.on('web-contents-created', (e, wc) => {
+    if (wc.getType() === 'webview') return;
+    wc.setWindowOpenHandler(({ url }) => { if (EXT.external(url)) shell.openExternal(url).catch(() => {}); return { action: 'deny' }; });
+    wc.on('will-navigate', (ev, url) => { if (!String(url).startsWith('app://nexus/')) ev.preventDefault(); });
+    wc.on('will-attach-webview', ev => { if (!win || wc !== win.webContents) ev.preventDefault(); });
+});
+
 app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
 
 app.whenReady().then(async () => {
@@ -394,15 +403,24 @@ app.whenReady().then(async () => {
         icon: ovIcon, url: 'app://nexus/overlay.html', hudUrl: 'app://nexus/hud.html', notify,
         saveSetting: (k, v) => { try { nexus.settings.save({ [k]: v }); } catch (e) { /* egal */ } } });
     vr.apply(nexus.settings.all());
+    // 9.4: jede HTML-Seite bekommt eine strenge CSP (backend/appcsp.js); POST an nexus.php nur mit dem Schlüssel der App-Seiten
+    const PAGE_KEY = CSP.newKey();   // Schlüssel pro Programmstart – steckt in jeder ausgelieferten Seite (nexus-boot.js schickt ihn mit)
+    const isHtml = type => /^text\/html/i.test(String(type || ''));
+    const withCsp = (headers, type) => (isHtml(type) ? Object.assign({}, headers, CSP.htmlHeaders()) : headers);
     protocol.handle('app', async request => {
         const url = new URL(request.url);
+        if (url.host !== 'nexus') return new Response('Nicht gefunden', { status: 404 });
         if (url.pathname === '/' || url.pathname === '/nexus.php' || url.pathname === '/index.html') {
+            if (request.method === 'POST' && !CSP.postAllowed(n => request.headers.get(n), PAGE_KEY)) return new Response(JSON.stringify({ error: 'Nicht erlaubt.' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
             const r = await handleWebRequest(nexus, request);
-            return new Response(r.body, { status: r.status, headers: r.headers });
+            const h = r.headers || {}, type = h['Content-Type'] || h['content-type'];
+            return new Response(isHtml(type) && typeof r.body === 'string' ? CSP.injectKey(r.body, PAGE_KEY) : r.body, { status: r.status, headers: withCsp(h, type) });
         }
         const file = path.normalize(path.join(RENDERER, decodeURIComponent(url.pathname)));
         if (!file.startsWith(RENDERER + path.sep) || !fs.existsSync(file) || path.basename(file) === 'page.html') return new Response('Nicht gefunden', { status: 404 });
-        return new Response(fs.readFileSync(file), { headers: { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' } });
+        const type = MIME[path.extname(file)] || 'application/octet-stream';
+        const body = isHtml(type) ? CSP.injectKey(fs.readFileSync(file, 'utf8'), PAGE_KEY) : fs.readFileSync(file);
+        return new Response(body, { headers: withCsp({ 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' }, type) });
     });
     createWindow();
     createTray();
