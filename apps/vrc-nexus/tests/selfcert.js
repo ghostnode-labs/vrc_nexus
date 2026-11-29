@@ -26,7 +26,7 @@ function selfSigned(cn = 'localhost', days = 1) {
         seq(oid('2.5.29.19'), tlv(0x01, Buffer.from([0xff])), tlv(0x04, seq(tlv(0x01, Buffer.from([0xff]))))),   // basicConstraints CA:TRUE (kritisch)
         seq(oid('2.5.29.17'), tlv(0x04, san)),
     ));
-    const serial = crypto.randomBytes(12); serial[0] &= 0x7f;
+    const serial = crypto.randomBytes(12); serial[0] = (serial[0] & 0x7f) | 0x40;   // positiv und ohne führende 0x00 (sonst ungültiges DER, ~1 von 512 Läufen)
     const tbs = seq(
         tlv(0xa0, int(Buffer.from([2]))),
         int(serial), sigAlg, name(cn),
