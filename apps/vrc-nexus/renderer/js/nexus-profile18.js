@@ -92,8 +92,8 @@
             + '<fieldset class="p18-box"><legend>After Dark</legend>' + sel('nf_visibility', VIS, 'visibility', nf.visibility) + Object.keys(NSETS).map(k => sel('nf_' + k, NSETS, k, nf[k])).join('')
             + '<label class="check"><input type="checkbox" name="nf_can_host"' + (nf.can_host ? ' checked' : '') + '> 🏡 ' + esc(T('Kann Gastgeber sein')) + '</label></fieldset>'
             + '<p class="small muted">' + esc(T('Antippen wechselt: ♥ liebe ich → 👍 mag ich → 〜 vielleicht → 👎 nein → leer.')) + '</p>'
-            + KINKS.map(([cat, list]) => '<details class="p18-cat"><summary>' + esc(T(cat)) + '</summary><div class="p18-k p18-kh"><span></span><b>' + esc(T('Erhalten')) + '</b><b>' + esc(T('Geben')) + '</b></div>'
-                + list.map(([k, l]) => '<div class="p18-k"><span>' + esc(l) + '</span>' + cell(k, 0) + cell(k, 1) + '</div>').join('') + '</details>').join('')
+            + '<div class="p18-cats">' + KINKS.map(([cat, list]) => '<details class="p18-cat"><summary>' + esc(T(cat)) + '</summary><div class="p18-k p18-kh"><span></span><b>' + esc(T('Erhalten')) + '</b><b>' + esc(T('Geben')) + '</b></div>'
+                + list.map(([k, l]) => '<div class="p18-k"><span>' + esc(l) + '</span>' + cell(k, 0) + cell(k, 1) + '</div>').join('') + '</details>').join('') + '</div>'
             + '<div class="nc-row"><button class="btn btn-sm btn-gold" style="margin-left:auto">' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-p18cancel="1">' + esc(T('Abbrechen')) + '</button></div></form>';
     }
     function readNsfw(form) {

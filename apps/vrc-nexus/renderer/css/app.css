@@ -879,6 +879,8 @@ body.no-anim .dc-ring { box-shadow: none; }
 .p18-bio { white-space: normal; }
 .p18-legend { margin: 10px 0 4px; }
 .p18-cat { border-top: 1px solid var(--line); padding: 4px 0; }
+/* Bearbeiten: Kategorien zweispaltig (schmal: eine Spalte); offene Kategorie wächst nur in ihrer Spalte */
+.p18-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(260px, calc(50% - 12px)), 1fr)); column-gap: 24px; align-items: start; }
 .p18-cat > summary { cursor: pointer; font-weight: 700; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; color: var(--accent-gold); padding: 6px 2px; }
 .p18-cat > summary small { color: var(--text-muted); font-weight: 400; }
 .p18-k { display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; align-items: center; gap: 4px; padding: 3px 4px; font-size: 0.86rem; }
