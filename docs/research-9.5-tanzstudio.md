@@ -195,3 +195,23 @@ Grundsatz: alles eigene Implementierung, keine Übernahme von UnityMMDConverter-
 - Sync-Methode für Musik in VRChat (keine konkrete Quelle gefunden).
 - `/usercamera/Pose` (OSC) nicht verifiziert.
 - Bilibili-Video: nur Beschreibung gelesen, kein Video-Inhalt.
+
+## Ergänzung: Aufbau einer MMD-Station in einer Welt (gelesen aus den Unterlagen der Besitzerin, 29.11.2026)
+
+Quelle: Readme/Anleitungen eines kommerziellen Booth-Assets („VRC_MikuMikuDanceStation“, Aparches MMD World) und dessen Anleitung zur Kopplung mit einem Vollbild-System. Nur gelesen, **kein Code und kein Unitypackage geöffnet/übernommen** – das Asset ist ein Fremdprodukt mit eigenen Bedingungen.
+
+Was eine Station pro Lied braucht (→ das soll unser Konverter erzeugen):
+- **Je Tanzposition ein Animator Controller** (Kopie eines Basis-Controllers) mit der Humanoid-Tanzanimation im State „Motion“ – bei mehreren Tänzer:innen eine Animation je Position.
+- **Musik** als AudioClip.
+- **Kamera:** eigener Animator Controller mit der MMD-Kamerafahrt (State „Camera Motion“); die Kamera rendert in eine RenderTexture (Leinwand / optional Vollbild für Zuschauer).
+- **Credits** (Motion, Kamera, Musik, Stage) – Pflicht, weil Motions eigene Nutzungsbedingungen haben.
+- Stationen je Spieler:in, Positions-Erkennung, Höhen-Anpassung an die Avatar-Größe (Augenhöhe/Skalierung), Verzögerungs-Toleranz beim Sync.
+
+Bekannte Stolperfallen (aus der Anleitung):
+- **Write Defaults** der States muss zum Rest passen (an/aus umschalten können).
+- **Gesture-Layer-Steuerung** in den States kann Gesichts-Blendshapes dreifach anwenden → beim Export weglassen bzw. abschaltbar.
+- **Augen- und Kiefer-Kurven** (Eye Down-Up/In-Out, Jaw) im Clip stören oft → beim Export optional entfernen.
+- Physik-Optionen beim Umwandeln vergrößern den Clip (~10 %) → bei uns weglassen (keine Physik-Bake).
+- Objekte, die die MMD-Kamera nicht sehen soll, liegen auf einer eigenen Ebene (dort: „Water“); der Boden muss auf der Standard-Ebene bleiben.
+
+Folgerung für unser Tanz-Studio (Weg 2): Export-Profil „MMD-Station (Welt)“ = Ordner mit je Position `Motion_<n>.anim` + Controller-Vorlage, `Camera.anim` + Kamera-Controller, Musik-Platzhalter, `credits.txt`, Optionen: Write Defaults an/aus, Augen/Kiefer weglassen, ohne Gesture-Layer-Steuerung. Eigene Udon-Seite (Station, Sync, Höhe) bauen wir in `apps/unity-tools` selbst, falls gewünscht – nicht das Fremd-Asset nachbauen.
