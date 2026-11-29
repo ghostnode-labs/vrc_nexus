@@ -9,6 +9,34 @@ Anmeldung mit dem GhostNode-Konto, Rechte aus den Webseiten-Rollen. Transport ve
 
 Markierung **„unsicher“** = nicht geprüft / muss auf dem echten Server oder in der offiziellen Spezifikation nachgesehen werden.
 
+## 0. Entscheidungen der Besitzerin (29.11.2026)
+
+Diese Punkte sind fest und gehen allen anderen Abschnitten vor:
+
+1. **Server:** direkter Dienst (kein Pterodactyl) mit der **neuesten mumble-server-Version → Planung für 1.5.x**
+   (Ice-Modul `MumbleServer`, Protobuf-UDP). Hinweis bleibt: genaue Version bei der Installation prüfen
+   (`murmurd -version` / `apt-cache policy mumble-server`); 1.4-Server (Altformat UDP) unterstützt der Client trotzdem.
+2. **Kontoverknüpfung gibt es:** GhostNode-Konto ↔ VRChat-ID sind verknüpft. Clubs und 18+ laufen über die VRChat-ID,
+   Webseiten-Rollen über das GhostNode-Konto. Der Token-Aussteller kann beides auflösen.
+3. **Gäste ohne GhostNode-Konto: gar kein Zugang** (auch keine Lobby). Gäste-Modus fällt weg; der Authenticator lehnt
+   alles ohne gültiges Token ab (siehe 3 und 5).
+4. **Panik je Person einstellbar:** Option A „Mikro stumm + 18+-Kanäle verlassen“ (**Standard**) oder Option B „Voice ganz
+   trennen“. Panik tut **nie weniger** als A. Siehe 6.1.
+5. **Kanäle automatisch:** je **Club** ein Kanal **und** je **Gruppe** (VRChat-Gruppe bzw. Webseiten-Gruppe/Rolle) ein Kanal,
+   plus von Admins angelegte Kanäle.
+
+Zusätzliche Wünsche:
+
+* **Gruppen/Clubs sehen nur ihre eigenen Kanäle** (nicht nur „nicht betreten“) – über ACL (Traverse/Enter verweigert) und
+  Ausblenden in Nexus. Was das Protokoll dabei kann und was nicht, steht in 5.1 (teils **unsicher**).
+* **NSFW-Kanäle nur im NSFW-Modus** sichtbar/benutzbar (Verified 18+ **und** Freischaltung) und bei Panik **sofort weg**.
+* **Admin-Bereich der Webseite:** Admins stellen alles selbst ein – Kanäle, welche Gruppen was sehen, Standardwerte
+  (z. B. Panik-Standard für neue Nutzer), Server-Einstellungen (Willkommenstext, Bandbreite, max. Nutzer …). Siehe 2.2.
+* „Verschiedene Sogar und alle Channels sichtbar“ – **Auslegung (zu bestätigen):** In der Admin-Ansicht gibt es
+  verschiedene Sichten („Ansicht als Rolle X / als Club-Mitglied Y / als normales Mitglied“) bis hin zu „alle Kanäle
+  sichtbar“ für Admins. Admins mit Recht `voice.admin` sehen in Nexus immer alle Kanäle (inkl. 18+, aber 18+ nur, wenn
+  sie selbst im NSFW-Modus sind – die 18+-Regeln gelten auch für Admins).
+
 ---
 
 ## 1. Überblick
@@ -74,11 +102,19 @@ Neues Modul `inc/modules/voice.php` (Migration `voice_migrate`, Eintrag in `DB_M
 ```sql
 CREATE TABLE IF NOT EXISTS voice_channels (      -- Zuordnung Mumble-Kanal ↔ Webseite
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  mumble_path TEXT NOT NULL UNIQUE,              -- z. B. "Clubs/Fuchsbau"
-  kind TEXT NOT NULL DEFAULT 'public',           -- public | club | role | adult | lobby
-  ref TEXT NOT NULL DEFAULT '',                  -- club slug bzw. Rollen-Name
-  speak_min TEXT NOT NULL DEFAULT 'member',      -- ab welcher Club-Rolle sprechen
+  mumble_id INTEGER NOT NULL DEFAULT -1,         -- Kanal-ID am Server (-1 = noch nicht angelegt)
+  name TEXT NOT NULL,                            -- Anzeigename (18+-Kanäle am Server neutral benannt, s. 5.1)
+  kind TEXT NOT NULL DEFAULT 'public',           -- public | club | vrcgroup | role | adult | manual
+  ref TEXT NOT NULL DEFAULT '',                  -- club slug, grp_… bzw. Rollen-Name
+  auto INTEGER NOT NULL DEFAULT 0,               -- 1 = automatisch je Club/Gruppe angelegt
+  see TEXT NOT NULL DEFAULT '',                  -- JSON: Gruppen (gn_…), die den Kanal sehen/betreten
+  speak TEXT NOT NULL DEFAULT '',                -- JSON: Gruppen, die sprechen dürfen (leer = wie see)
+  moderate TEXT NOT NULL DEFAULT '',             -- JSON: Gruppen mit Mute/Move/Kick
+  adult INTEGER NOT NULL DEFAULT 0,              -- 1 = nur gn_v18 (zusätzlich zu see)
+  position INTEGER NOT NULL DEFAULT 0,
   created INTEGER NOT NULL, updated INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS voice_settings (      -- Admin-Einstellungen (Schlüssel/Wert)
+  k TEXT PRIMARY KEY, v TEXT NOT NULL DEFAULT '');  -- panic_default, auto_club, auto_group, welcome, bandwidth, max_users …
 CREATE TABLE IF NOT EXISTS voice_tokens (        -- nur Hash + Ablauf, für Einmal-Nutzung & Widerruf
   jti TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS voice_tokens_exp ON voice_tokens (expires);
@@ -94,12 +130,21 @@ Endpunkte (über das vorhandene `api.php` mit Bearer `gno_…`):
   MAC = HMAC-SHA256 mit `VOICE_AUTH_SECRET` (nur in `/etc/ghostnode/secrets.env`, nie im Repo). Rate-Limit (z. B. 10/min).
   Nur mit gültigem GhostNode-Konto; gesperrte Konten bekommen keins.
 * `GET api.php?r=voice/channels` → Kanäle mit Art/Recht für die Oberfläche (nur Anzeige; durchgesetzt wird am Server per ACL).
-* Admin-Karte `inc/admin/voice_card.php`: Kanäle anlegen/zuordnen, Gäste-Modus (`none|lobby`), Audit ansehen.
+* `GET api.php?r=voice/channels` liefert nur die Kanäle, die die Person **sehen** darf (Filter wie die ACL; 18+ nur mit
+  `gn_v18`). Für `voice.admin` zusätzlich `?view=all|role:<name>|club:<slug>|member` (Admin-Sichten, s. Abschnitt 0).
+* Admin-Karte `inc/admin/voice_card.php` (Recht `voice.admin`, neu): Kanäle anlegen/umbenennen/sortieren/löschen,
+  je Kanal „sehen/sprechen/moderieren“ als Gruppen-Auswahl, Schalter „automatisch je Club“ / „je Gruppe“,
+  Panik-Standard für neue Nutzer, Server-Einstellungen (Willkommenstext, Bandbreite, max. Nutzer – über Ice `setConf`,
+  **unsicher**, welche Schlüssel 1.5 live übernimmt), Admin-Sichten, Audit. Alles wird in `voice_settings`/`voice_channels`
+  gespeichert und vom Authenticator-Dienst auf den Server übertragen (Abgleich, s. 2.3 Punkt 10).
+* Automatische Kanäle: beim Anlegen/Löschen eines Clubs bzw. einer Gruppe Eintrag in `voice_channels` (`auto=1`);
+  Löschen eines Clubs → Kanal wird **archiviert** (nicht sofort gelöscht, Admin entscheidet).
 * `cron.php`: abgelaufene `voice_tokens` löschen.
 
-**unsicher:** Clubs (`club_members`) hängen an der **VRChat-ID** (Nexus-Konto), Webseiten-Rollen am **GhostNode-Benutzer**
-(`users.role_id`). Für Club-Kanäle braucht der Token-Aussteller die Verknüpfung GhostNode-Benutzer ↔ VRChat-ID. Ob und wo die
-schon gespeichert ist, habe ich nicht gefunden → Besitzerin fragen (Alternative: Token zusätzlich mit Nexus-Konto-Token holen).
+Kontoverknüpfung: GhostNode-Konto ↔ VRChat-ID **ist vorhanden** (Besitzerin, Abschnitt 0). Der Aussteller ermittelt
+Webseiten-Rollen über das Konto, Clubs/VRChat-Gruppen/18+ über die verknüpfte VRChat-ID.
+**unsicher:** woher die Mitgliedschaft in **VRChat-Gruppen** kommt (VRChat-API über `vrc_call` beim Ausstellen ist zu langsam/
+rate-limitiert → zwischengespeicherte Liste, z. B. stündlich, oder Meldung durch die App) – in Etappe 6 klären.
 
 ### 2.3 Root-Skript `server/ghostnode-root.sh` (nur Plan)
 
@@ -121,7 +166,14 @@ Heute (`setup_voice`, Zeilen ≈ 1562–1592; `write_credentials` ≈ 2233–224
    Ubuntu 24.04/Debian 13 prüfen; Alternative: Authenticator in PHP/Node mit einem Ice-Client ist nicht praktikabel).
 7. `serverpassword` bei aktivem Authenticator **leer** lassen (sonst brauchen Nutzer beides); Abschottung über ACL (unten).
 8. `ghostnode check`: zusätzlich „Authenticator verbunden“ (Ice `getAuthenticator`/Log) prüfen.
-9. Pterodactyl-Modus (Egg): Ice ist im Container nicht erreichbar → Voice 2.0-Anmeldung dort vorerst **nicht unterstützt** (unsicher).
+9. Pterodactyl-Modus (Egg): Ice ist im Container nicht erreichbar → Voice 2.0-Anmeldung dort **nicht unterstützt**
+   (laut Besitzerin läuft der direkte Dienst – betrifft uns nicht).
+10. Abgleich Webseite → Server: der Authenticator-Dienst holt alle 60 s (und auf Anstoß) `api.php?r=voice/sync`
+    (Server-zu-Server, HMAC mit `VOICE_AUTH_SECRET`, nur von 127.0.0.1 bzw. dem eigenen Host) und legt Kanäle per Ice
+    `addChannel`/`setChannelState`/`setACL` an bzw. passt sie an; Server-Einstellungen per `setConf`.
+11. „Keine Gäste“ auch bei ausgefallenem Authenticator: zusätzlich ein **zufälliges, niemandem bekanntes `serverpassword`**
+    setzen. **unsicher:** ob murmur 1.5 das Serverpasswort bei vom Authenticator angenommenen Nutzern überspringt (dann
+    funktioniert das; sonst weglassen und nur auf ACL + `ghostnode check`-Alarm setzen) – in Etappe 7 auf einem Testserver prüfen.
 
 ## 3. Anmeldung: Optionen & Empfehlung
 
@@ -140,7 +192,8 @@ Admin-Sperre kickt zusätzlich über Ice (`kickUser`) – Etappe 7.
 
 Rückgaben des Authenticators: gültig → `(1_000_000 + gn_user_id, Anzeigename, groups)` (fester Versatz, damit keine
 Kollision mit SuperUser = 0 oder murmur-eigenen Registrierungen); Token kaputt/abgelaufen → `-1` (abgelehnt, Reject
-`WrongUserPW`); kein Token-Format → Gäste-Modus `lobby`: `-2` (murmur entscheidet, Gast ohne Gruppen) bzw. `none`: `-1`.
+`WrongUserPW`); kein Token-Format → ebenfalls `-1` (**keine Gäste**, Entscheidung 3). Ausnahme nur für den Namen
+`SuperUser` → `-2` (murmur prüft das SuperUser-Passwort selbst; für Notfall-Verwaltung).
 Andere Callbacks (`nameToId`, `idToName`, `getInfo`, `registerUser` …) → „weiß nicht“ (`-2`/leer), Registrieren abgelehnt.
 
 ### 3.1 Ablauf (Sequenz)
@@ -226,11 +279,29 @@ Der Authenticator vergibt **Gruppen**, die nur er setzen kann (Präfix `gn_`):
 | `gn_club_<slug>` / `gn_club_<slug>_mod` | Club-Mitglied / Club owner+mod | Club-Kanal betreten+sprechen / dort moderieren |
 | `gn_v18` | Verified 18+ **und** NSFW-Freigabe des Nexus-Kontos | 18+-Kanäle (`kind=adult`); ohne → Enter verweigert |
 
-ACL-Grundsatz **fail-closed**: Root-Kanal `@all` = deny Enter/Speak/TextMessage/MakeChannel; nur der Lobby-Kanal erlaubt
-`@all` Enter (+ Speak je nach Gäste-Modus). Weil die Gruppen nur vom Authenticator kommen, gilt: fällt der Authenticator aus,
-kommt niemand über die Lobby hinaus. Gäste-Modus `none`: Authenticator lehnt alles ohne Token ab; Lobby dann zusätzlich
-`@all` deny Enter. ACLs werden vom Root-Skript (bzw. einmal per Ice `setACL`) angelegt; **unsicher**: ob `setACL` über Ice
-in allen Versionen stabil ist – Alternative: einmalig als SuperUser im Mumble-Client einrichten, Anleitung in `ROOTSERVER.md`.
+ACL-Grundsatz **fail-closed**: Root-Kanal `@all` = deny Enter/Traverse/Speak/TextMessage/MakeChannel/MakeTempChannel;
+`gn_user` = allow Traverse auf Root (sonst kommt niemand in Unterkanäle) und Enter/Speak nur im allgemeinen Kanal
+„GhostNode“. Jeder weitere Kanal: `@all` deny Enter+Traverse, die `see`-Gruppen allow Traverse+Enter, die `speak`-Gruppen
+allow Speak/Whisper/TextMessage, die `moderate`-Gruppen allow Move/MuteDeafen/Kick; 18+-Kanäle zusätzlich: wer nicht in
+`gn_v18` ist, deny Enter+Traverse+Speak (Deny auf `!gn_v18` – murmur kennt invertierte Gruppen `~`/`!`; **unsicher** in der
+genauen Schreibweise → beim ACL-Bau gegen die Server-Doku prüfen). Weil die `gn_*`-Gruppen nur vom Authenticator kommen,
+kommt bei ausgefallenem Authenticator niemand hinein. ACLs legt der Abgleich (2.3 Punkt 10) per Ice `setACL` an.
+
+### 5.1 Nur eigene Kanäle sehen
+
+* **Server (murmur):** Soweit ich weiß, schickt murmur **allen** angemeldeten Personen den **ganzen Kanalbaum** (Name,
+  Beschreibung) – Traverse/Enter verhindern nur das Betreten (seit 1.4 mit `is_enter_restricted`/`can_enter` als Hinweis
+  für die Oberfläche). Ein echtes Verstecken von Kanälen gibt es im Protokoll **nicht** – **unsicher**, in Etappe 7 auf
+  dem 1.5-Testserver bestätigen.
+* **Daher dreifach:**
+  1. **Durchsetzung** über ACL (oben) – fremde Kanäle kann niemand betreten, hören oder beschreiben.
+  2. **Ausblenden in Nexus:** Die Kanalliste zeigt nur Kanäle aus `voice/channels` (Webseite filtert nach Rechten) bzw. mit
+     `can_enter = true`; Personen in fremden Kanälen werden nicht gezeigt. 18+-Kanäle nur im NSFW-Modus; bei Panik
+     sofort aus der Liste.
+  3. **Neutrale Namen am Server** für Kanäle, deren Name selbst privat ist: 18+-Kanäle heißen am Server z. B. `R-7`
+     (Anzeigename nur in Nexus aus `voice/channels`), Beschreibung leer. Club-/Gruppen-Kanäle mit normalem Namen
+     (wer ein anderes Mumble-Programm mit eigenem Token benutzt, sähe sonst nur die Namen – betreten kann er sie nicht).
+* Admin-Sicht „alle Kanäle“ zeigt in Nexus alle Einträge (Abschnitt 0, zu bestätigen).
 
 ## 6. Sicherheit & ehrliche Anzeige
 
@@ -251,12 +322,15 @@ in allen Versionen stabil ist – Alternative: einmalig als SuperUser im Mumble-
 
 ### 6.1 Panik / Safeword / Stop (nicht abschwächen, nur ergänzen)
 
-Vorschlag:
-* **Panik** (NSFW-Inhalte & Werkzeuge aus): Voice 2.0 schaltet sofort das eigene Mikrofon stumm (`self_mute`, Sender aus)
-  und **verlässt einen 18+-Kanal** (wechselt in die Lobby bzw. trennt, wenn die Lobby nicht betreten werden kann). 18+-Kanäle
-  bleiben gesperrt, bis die Panik aufgehoben ist. Normale Kanäle bleiben verbunden (nur stumm) – Panik soll nicht die
-  ganze Gruppe „auflegen“, aber nichts mehr senden. Auslöser: App, Uhr, Stream Deck, LAN-Partner, Fernsteuerung (alle laufen
-  schon über `nsfw.panic()`).
+Festgelegt (Entscheidung 4), je Person einstellbar (`voice2.panic_mode`, Standard von der Webseite `panic_default`):
+* **A „stumm + 18+ verlassen“ (Standard, Mindestwirkung):** sofort Sender aus + `self_mute`, ein 18+-Kanal wird verlassen
+  (Wechsel in den allgemeinen Kanal „GhostNode“, geht das nicht: trennen), 18+-Kanäle verschwinden aus der Liste und bleiben
+  gesperrt, bis die Panik aufgehoben ist. Normale Kanäle bleiben verbunden, aber stumm.
+* **B „Voice ganz trennen“:** wie A, danach Verbindung schließen (kein automatisches Neuverbinden bis zum nächsten Klick).
+* Panik macht **nie weniger als A**: Der Code führt A immer zuerst aus (Sender aus wirkt lokal sofort, auch ohne
+  Server-Antwort), B nur zusätzlich. Ein kaputter/unbekannter Einstellungswert gilt als A. Auslöser: App, Uhr, Stream Deck,
+  LAN-Partner, Fernsteuerung (alle laufen schon über `nsfw.panic()`).
+* Verlässt jemand den NSFW-Modus (Freischaltung aus / 18+ abgelaufen), gilt für 18+-Kanäle dasselbe wie bei A.
 * **Stop** (Spielzeug stoppen): keine Wirkung auf Voice.
 * **Safeword**: wie Panik (wenn das Safeword die Panik auslöst, folgt Voice automatisch).
 * Zusätzlich eigene Taste „Voice-Notaus“ (Mikro aus + Deafen) – optional.
@@ -284,10 +358,10 @@ Vorschlag:
 | **1** | Protokoll-Kern: Protobuf-Codec, TCP-Rahmen, `MumbleClient` (TLS, Version/Authenticate, Ping, Zustand, Reconnect/Backoff, Reject/Kick), Mock-Server + selbstsigniertes Test-Zertifikat, Tests in `npm test` | Sonnet (Spezifikation klar, Tests messbar) – hier von Opus erledigt | `npm test` grün inkl. neuer Mumble-Tests; keine echten Verbindungen; kein Passwort in Status/Fehlern |
 | **2** | Sprach-Transport: OCB2-AES128 inkl. Gegenmaßnahme, Replay-Fenster, Resync; UDP-Ping, Audio-Paket alt + Protobuf-UDP, UDPTunnel-Fallback; Feldnummern gegen offizielle `.proto` abgleichen | **Opus** (Kryptografie, keine externe Prüfung) | Testvektoren + Manipulation abgelehnt + Rundlauf über Mock-UDP und Tunnel; Abgleich-Liste der Felder im Bericht |
 | **3** | Audio im Renderer: Aufnahme, AudioWorklet (Pegel, VAD mit Hysterese, PTT-Gate), Opus-Encoder/-Decoder (WebCodecs), Jitterpuffer, Gain je Person, Deafen; MessagePort-IPC | Sonnet | Reine Funktionen getestet; UI-Test in Electron: Ton-Rundlauf über Mock (Sinus rein → dekodiert raus, Pegel > 0) |
-| **4** | `backend/voice2.js` + App-Einbindung: Aktionen `v2_*`, Token über `gnaccount` (`voice/token`), Einstellungen (Server, PTT-Taste, VAD-Schwelle, Lautstärken), Panik-Haken laut 6.1 | **Opus** (berührt Panik/Sicherheit) | Tests mit gemockter Webseite + Mock-Mumble: Token je Verbindung neu, Panik → Mikro aus + 18+-Kanal verlassen + gesperrt |
-| **5** | UI „🎙 Sprachräume“: Masonry-Karten (Kanäle `sz-m`, Personen `sz-m`, Steuerung `sz-s`, Hinweis `sz-s`; schmal 2 / Handy 1 Spalte), zwischen den Sidebars, volle Breite; PTT/VAD, Sprech-Anzeige, Lautstärke je Person; i18n de/en/fr/ja | Sonnet (+ Opus-Designdurchgang) | `tests/ui/layout-sweep.js` + `layout-sizes.js` ohne Lücken/Überlappung; Kontrast ≥ 4,5 : 1 in allen Themes inkl. „Warm“; Ziele ≥ 28 px; Tastatur bedienbar |
-| **6** | Webseite: Modul `voice.php`, Tabellen, `api.php?r=voice/token|channels`, Admin-Karte, Cron-Aufräumen | **Opus** (Auth, Cross-Repo) | `tools/tests/voice_test.php` grün auf SQLite und MySQL; Token-Format = Spezifikation; Rate-Limit |
-| **7** | Server: Authenticator-Dienst (Python + Ice), Root-Skript-Änderungen (2.3), ACL-Einrichtung, Kick bei Sperre | **Opus** (Sicherheit, System) | Unittest des Authenticators; Skript-Trockenlauf in Container; `grep` zeigt kein Passwort mehr in Ausgaben/Zugänge-Datei; `ps` zeigt kein `-supw` |
+| **4** | `backend/voice2.js` + App-Einbindung: Aktionen `v2_*`, Token über `gnaccount` (`voice/token`), Einstellungen (Server, PTT-Taste, VAD-Schwelle, Lautstärken), Panik-Haken laut 6.1 (Einstellung A/B, Mindestwirkung A), 18+-Kanäle nur im NSFW-Modus | **Opus** (berührt Panik/Sicherheit) | Tests mit gemockter Webseite + Mock-Mumble: Token je Verbindung neu; Panik A → Mikro aus + 18+-Kanal verlassen + ausgeblendet; B → zusätzlich getrennt; ungültiger Wert → A |
+| **5** | UI „🎙 Sprachräume“: Masonry-Karten (Kanäle `sz-m`, Personen `sz-m`, Steuerung `sz-s`, Hinweis `sz-s`; schmal 2 / Handy 1 Spalte), zwischen den Sidebars, volle Breite; nur eigene Kanäle (5.1), PTT/VAD, Sprech-Anzeige, Lautstärke je Person; i18n de/en/fr/ja | Sonnet (+ Opus-Designdurchgang) | `tests/ui/layout-sweep.js` + `layout-sizes.js` ohne Lücken/Überlappung; Kontrast ≥ 4,5 : 1 in allen Themes inkl. „Warm“; Ziele ≥ 28 px; Tastatur bedienbar |
+| **6** | Webseite: Modul `voice.php`, Tabellen, `api.php?r=voice/token|channels|sync`, automatische Kanäle je Club/Gruppe, Admin-Karte (alles einstellbar, Admin-Sichten), Cron-Aufräumen | **Opus** (Auth, Cross-Repo) | `tools/tests/voice_test.php` grün auf SQLite und MySQL; Token-Format = Spezifikation; Rate-Limit |
+| **7** | Server: Authenticator-Dienst (Python + Ice, Modul `MumbleServer`), Abgleich Kanäle/ACL/Einstellungen, Root-Skript-Änderungen (2.3), keine Gäste, Kick bei Sperre; Sichtbarkeit (5.1) auf Testserver prüfen | **Opus** (Sicherheit, System) | Unittest des Authenticators; Skript-Trockenlauf in Container; `grep` zeigt kein Passwort mehr in Ausgaben/Zugänge-Datei; `ps` zeigt kein `-supw` |
 | **8** | Ende-zu-Ende-Abnahme auf dem echten Server **durch die Besitzerin** (kein Test mit echten Konten durch Agenten) + Doku/Changelog | Lead | Checkliste: verbinden, Kanal wechseln, PTT, VAD, Lautstärke, Kick, Panik |
 | 9 | Android (gleiche `mumble.js`/`mumble-udp.js`; Audio über WebView-WebCodecs – **unsicher** je Android-WebView-Version, sonst nativ MediaCodec) | Opus | später |
 | 10 | Uhr: PTT-Knopf (gedrückt halten) über `backend/watch.js` → `v2_ptt down/up`, Sprech-Anzeige, Panik wie 6.1 | Sonnet | später |
@@ -297,11 +371,24 @@ keine echten Konten/Server in Tests, keine Geheimnisse; bei Zweifel „unsicher�
 
 ## 9. Offene Fragen an die Besitzerin
 
-1. Welche mumble-server-Version läuft auf dem Server (`murmurd -version` bzw. `apt-cache policy mumble-server`)? Ist es der
-   Debian/Ubuntu-Paket-Dienst oder der Pterodactyl-Egg? (Egg → Ice nicht erreichbar.)
-2. Verknüpfung GhostNode-Benutzer ↔ VRChat-ID (für Club-Kanäle und `gn_v18`): gibt es die schon?
-3. Gäste: Standard `none` (kein Zugang) oder `lobby`?
-4. Panik-Verhalten laut 6.1 (stumm + 18+-Kanal verlassen, normale Kanäle bleiben) – passt das, oder soll Panik ganz trennen?
-5. Kanalstruktur: automatisch je Club ein Kanal (beim Anlegen eines Clubs) oder nur von Admins angelegt?
-6. Lizenz des Authenticator-Skripts: python3-zeroc-ice ist GPL-2.0 (**unsicher**, ob „only“) – Skript als eigenständiges
+Fragen 1–5 der ersten Fassung sind beantwortet (Abschnitt 0). Offen:
+
+1. Auslegung „Verschiedene Sogar und alle Channels sichtbar“ = Admin-Sichten bis „alle Kanäle sichtbar“ – richtig?
+2. Lizenz des Authenticator-Skripts: python3-zeroc-ice ist GPL-2.0 (**unsicher**, ob „only“) – Skript als eigenständiges
    Programm unter GPL-2.0-or-later im Webseiten-Repo ablegen?
+3. „Gruppe“ in Entscheidung 5: VRChat-Gruppen (`grp_…`) **und** Webseiten-Rollen, oder nur eines davon? (Plan: beides,
+   je Art ein Schalter im Admin-Bereich.)
+
+## 10. Abgleich der Feldnummern (Etappe 2, 29.11.2026)
+
+Gegen die öffentliche `src/Mumble.proto` und `src/MumbleUDP.proto` (Mumble master, BSD-3) **gelesen** und verglichen –
+kein Code übernommen. Ergebnis: alle in `backend/mumble.js` eingetragenen Feldnummern und Typen stimmen. Ergänzt:
+`Reject.type` 9 = `NoNewConnections`, `ServerConfig.recording_allowed` (7), `UserRemove.ban_certificate` (5) / `ban_ip` (6).
+Nicht übernommen (nicht gebraucht): `UserState` 20–23 (temporäre Tokens, Channel-Listener).
+`MumbleUDP.Audio`: `target` 1 / `context` 2 (oneof), `sender_session` 3, `frame_number` 4 (u64), `opus_data` 5,
+`positional_data` 6 (float, wiederholt), `volume_adjustment` 7, `is_terminator` 16. `MumbleUDP.Ping`: `timestamp` 1,
+`request_extended_information` 2, `server_version_v2` 3, `user_count` 4, `max_user_count` 5, `max_bandwidth_per_user` 6.
+**unsicher:** das Typ-Byte vor Protobuf-UDP-Paketen (0 = Audio, 1 = Ping) steht nicht in der Doku `voice_data.md` (die
+beschreibt nur das Altformat) – aus meinem Protokollverständnis; der Client erkennt beide Formate am ersten Byte und wird
+in Etappe 8 am echten Server bestätigt. OCB2 nach der veröffentlichten OCB2-Beschreibung (Rogaway) umgesetzt und mit den
+öffentlichen OCB2-AES128-Testvektoren (Schlüssel = Nonce = 00…0f; leer und 40 Byte) geprüft.
