@@ -69,6 +69,7 @@ Zusätzlich in 9.1.0 behoben (Seitenprüfung mit allen Themen und Breiten):
 
 ## 💡 Ideen
 
+- [ ] **Puls über Health Connect** (Idee, 29.11.2026) – Handy liest den Puls aus Android Health Connect (z. B. von Samsung Health, Ring oder Brustgurt) und gibt ihn an Nexus weiter – praktisch zum Testen ohne Uhr. Hinweis: Health Connect liefert keine Live-Werte, sondern mit Verzögerung (je nach App Minuten) – nur als Notlösung/Anzeige, nicht für Puls-Kopplung in Echtzeit.
 - [x] **Chatbox + Chatbox-Studio zusammenführen** (9.0.0) (Werkzeuge → Chatbox) – heute zwei getrennte Karten (links „Chatbox“ mit Textfeld, Emojis, Übersetzen, Senden, Zuletzt; rechts „Chatbox-Studio“ mit Vorschau, Platzhaltern, Vorlagen, Schnelltexten, Geplant, Verlauf). Ziel: **ein gemeinsamer, schönerer Editor** – oben Textfeld mit Live-Vorschau „wie in VRChat“ direkt darunter, Platzhalter/Emojis/Kaomoji als einklappbare Leisten oder Einfüge-Menü am Textfeld, Optionen (Übersetzen, lange Nachrichten aufteilen, Tipp-Anzeige, Ton, Verzögerung) als kompakte Schalterzeile, Senden/Leeren/Als Schnelltext speichern/Planen als eine Aktionsleiste; Schnelltexte, Vorlagen, Geplant und Verlauf als Masonry-Karten darunter. „Zuletzt“ und „Verlauf“ zusammenlegen (doppelt). Volle Breite, Masonry, keine Lücken.
 
 ## ✅ Erledigt
