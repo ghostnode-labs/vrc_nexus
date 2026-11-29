@@ -7286,3 +7286,4 @@ require('./worldstats.test')(test);
 // 9.3 Clip-Rückblick + Musik-Visualisierung (Attrappen: Aufnahme, Ton, Uhr)
 require('./capture.test')(test);
 require('./avatartest.test')(test);
+require('./creator.test')(test);
