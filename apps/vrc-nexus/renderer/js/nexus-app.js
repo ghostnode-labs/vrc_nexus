@@ -969,7 +969,8 @@
     }
     function dbPanel() { api('tools_dbinfo').then(dbRender).catch(e => { const b = $('#dbBox'); if (b) b.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; }); }
     // Reiter oben in der Leiste (Menü links) – gleiche Wirkung wie in der Seite
-    if ($('#subNav')) $('#subNav').addEventListener('click', e => { const t = e.target.closest('#setTabs [data-st]'); if (t) { setTab = t.dataset.st; UI.store.set('setTab', setTab); renderSettings(); } });
+    // 9.3: Reiter-Leiste kann oben (#subNav) oder im Untermenü links (#sideSub) stehen → am Dokument lauschen
+    document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#setTabs [data-st]'); if (t) { setTab = t.dataset.st; UI.store.set('setTab', setTab); renderSettings(); } });
     $('#setBox').addEventListener('click', e => {
         const t = e.target.closest('[data-st]');
         if (t) { setTab = t.dataset.st; UI.store.set('setTab', setTab); renderSettings(); return; }
