@@ -84,6 +84,7 @@ class NexusApp {
         this.musicviz = opts.mobile ? null : new (require('./musicviz').MusicViz)(this);   // 9.3: Musik-Visualisierung über OSC (nur PC)
         this.osclog = new OscLog(this);
         this.stream = opts.mobile ? null : new StreamBot(this, opts.crypt);
+        this.studio = opts.mobile ? null : new (require('./studio').Studio)(this);   // 9.3: Stream-Studio (Szenen, Overlays, Alerts; nur PC)
         this.backup = new CloudBackup(this, opts.crypt);
         this.account = new (require('./account').Account)(this, opts.crypt);
         this.warn = new (require('./warnlist').WarnList)(this);
@@ -402,6 +403,7 @@ class NexusApp {
             if (act.startsWith('hr_')) { if (!this.heart) throw new UserError('Den Puls gibt es nur in der Windows-App.'); return await this.heart.action(act, input); }
             if (act.startsWith('cm_')) { if (!this.chatmods) throw new UserError('Chatbox-Module gibt es nur in der Windows-App.'); return await this.chatmods.action(act, input); }
             if (act.startsWith('backup_')) return await this.backup.action(act, input);
+            if (act.startsWith('studio_')) { if (!this.studio) throw new UserError('Das Stream-Studio gibt es nur in der Windows-App.'); return await this.studio.action(act, input); }   // 9.3
             if (act.startsWith('stream_')) { if (!this.stream) throw new UserError('Der Stream-Bot läuft nur in der Windows-App.'); return await this.stream.action(act, input); }
             if (act === 'osclog' || act === 'osclog_clear') return this.osclog.action(act, input);
             if (act === 'home_data') return this.home.data();

@@ -214,6 +214,7 @@
         if (name === 'worldstudio' && window.NexusWorldStudio) window.NexusWorldStudio.open();   // 9.3
         if (name === 'mod' && window.NexusMod) window.NexusMod.open();
         if (name === 'stream' && window.NexusStream) window.NexusStream.open();
+        if (name === 'studio' && window.NexusStudio) window.NexusStudio.open();   // 9.3
         if (name === 'plugins' && window.NexusPlugins) window.NexusPlugins.open();   // 3.6
         if (name === 'nsfw' && window.NexusNsfw) window.NexusNsfw.open();
         if (name === 'admin' && window.NexusAdmin) window.NexusAdmin.open(sub);

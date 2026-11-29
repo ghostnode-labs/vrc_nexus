@@ -107,6 +107,7 @@
                 <button type="button" class="vx-tabbtn" data-tab="settings" hidden><span>⚙</span><em>Einstellungen</em></button>
             </div></div>
         <button type="button" class="vx-tabbtn" data-tab="stream"><span>📺</span><em>Stream-Bot</em></button>
+        <button type="button" class="vx-tabbtn nc-pc-only" data-tab="studio"><span>🎬</span><em>Stream-Studio</em></button>
         <button type="button" class="vx-tabbtn nc-pc-only" data-tab="plugins"><span>🧩</span><em>Plugins</em></button>
         <button type="button" class="vx-tabbtn ns-tab" data-tab="nsfw" hidden><span>❤️</span><em>NSFW / ERP</em></button>
         <button type="button" class="vx-tabbtn" data-tab="remote" data-mobile><span>🎮</span><em>PC-Fernbedienung</em></button>
@@ -141,6 +142,7 @@
     <div class="vx-error" id="globalErr" hidden></div>
 
     <section class="vx-tab" data-pane="stream" hidden><div id="streamBox"></div></section>
+    <section class="vx-tab" data-pane="studio" hidden><div id="ssBox"></div></section>
     <section class="vx-tab" data-pane="plugins" hidden><div id="plugBox"></div></section>
     <section class="vx-tab" data-pane="admin" hidden><div class="panel"><h2 class="ad-title">👑 Admin</h2><div class="vx-subnav ad-sub" id="adSub" role="tablist" aria-label="Admin-Bereiche"><button type="button" class="chip on" role="tab" aria-selected="true" data-adsub="app">📱 <em>App</em></button><button type="button" class="chip" role="tab" aria-selected="false" data-adsub="web">🌐 <em>Webseite</em></button></div><div id="adminBox"><div class="vx-loading">Lade …</div></div><div id="adminWeb" class="adw" hidden></div></div></section>
     <section class="vx-tab" data-pane="nsfw" hidden><div class="panel"><h2 class="ns-title">❤️ NSFW / ERP</h2><div id="nsfwBox"><div class="vx-loading">Lade …</div></div></div></section>
@@ -517,6 +519,7 @@
 <script src="js/nexus-speech.js"></script>
 <script src="js/nexus-recap.js"></script>
 <script src="js/nexus-worldstudio.js"></script>
+<script src="js/nexus-studio.js"></script>
 <script src="js/nexus-mod.js"></script>
 <script src="js/nexus-stream.js"></script>
 </body>

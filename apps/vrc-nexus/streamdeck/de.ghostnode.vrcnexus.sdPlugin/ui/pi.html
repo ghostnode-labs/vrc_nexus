@@ -117,6 +117,10 @@
     <div class="row"><label>Szene</label><select data-s="id" id="sceneSel"><option value="">(erst Verbindung testen)</option></select></div>
     <div class="hint">Szenen speicherst du in VRC Nexus → Spiel &amp; OSC → OSC-Werkzeuge.</div>
 </div>
+<div id="sec-studio" hidden>
+    <div class="row"><label>Nexus-Szene</label><select data-s="id" id="studioSel"><option value="">(erst Verbindung testen)</option></select></div>
+    <div class="hint">Nexus-Szenen speicherst du in VRC Nexus → Stream-Studio. Bei Panik oder Privat-Modus passiert nichts.</div>
+</div>
 <div id="sec-record" hidden>
     <div class="row"><label>Funktion</label><select data-s="op"><option value="record">⏺ Aufnahme starten / stoppen</option><option value="play">▶ Aufnahme abspielen / stoppen</option></select></div>
     <div class="row" data-show="op=record"><label>Name</label><input type="text" data-s="name" maxlength="40" placeholder="optional"></div>
@@ -242,6 +246,7 @@ window.connectElgatoStreamDeckSocket = function (port, inUuid, registerEvent, in
                 const fillSel = (id, list, empty) => { const el = $(id); if (el) el.innerHTML = list && list.length ? opt(list, settings.id) : '<option value="">' + empty + '</option>'; };
                 fillSel('#quickSel', st.quick && st.quick.list, '(keine Schnelltexte in VRC Nexus)');
                 fillSel('#sceneSel', st.scenes, '(keine Szenen in VRC Nexus)');
+                fillSel('#studioSel', st.studio, '(keine Nexus-Szenen im Stream-Studio)');
                 fillSel('#recSel', st.recs && st.recs.list, '(keine Aufnahmen in VRC Nexus)');
                 if ($('#varList')) $('#varList').textContent = 'Verfügbar: ' + Object.keys(st.vars || {}).sort().map(x => '{' + x + '}').join(' ');
                 if ($('#paramList')) $('#paramList').innerHTML = Object.keys((st.osc && st.osc.params) || {}).map(k => '<option value="' + k.replace(/["<>&]/g, '') + '">').join('');

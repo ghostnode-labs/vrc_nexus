@@ -183,6 +183,7 @@ function render(ctx) {
             break;
         }
         case 'scene': if (!s.title) setTitle(ctx, wrapKey(((st.scenes || []).find(x => x.id === s.id) || {}).name || 'Szene', 9, 3)); break;
+        case 'studio': if (!s.title) setTitle(ctx, wrapKey(((st.studio || []).find(x => x.id === s.id) || {}).name || 'Nexus-Szene', 9, 3)); break;
         case 'record': {
             const r = st.recs || {};
             if ((s.op || 'record') === 'play') { const p = r.playing && r.playing.id === s.id; setState(ctx, p ? 1 : 0); if (!s.title) setTitle(ctx, p ? '▶ ' + r.playing.left + ' s' : wrapKey(((r.list || []).find(x => x.id === s.id) || {}).name || 'Aufnahme', 9, 2)); }
@@ -409,6 +410,7 @@ async function keyDown(ctx, action, s) {
         case 'media': return act('media', { cmd: s.cmd || 'toggle' });
         case 'quicktext': return act('quicktext', s.mode === 'last' ? { mode: 'last' } : { id: s.id || '', index: s.id ? undefined : 0, sound: s.sound !== false });
         case 'scene': if (!s.id) throw new Error('Keine Szene gewählt.'); return act('scene', { id: s.id });
+        case 'studio': if (!s.id) throw new Error('Keine Nexus-Szene gewählt.'); return act('studio_scene', { id: s.id });
         case 'record': { const r = await act('record', (s.op || 'record') === 'play' ? { op: 'play', id: s.id, speed: s.speed || 1 } : { name: s.name || '', max: s.max || 60 }); setState(ctx, r.value ? 1 : 0); return r; }
         case 'chatmods': { const r = await act('chatmods', s.mod ? { mod: s.mod } : {}); setState(ctx, r.value ? 1 : 0); return r; }
         case 'tts': return act('tts', { text: s.text || '', chatbox: !!s.chatbox });

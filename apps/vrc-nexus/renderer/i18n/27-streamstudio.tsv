@@ -1,0 +1,51 @@
+Abo	Subscription	Abonnement	サブスク
+Abo-Verlängerung	Subscription renewal	Renouvellement d'abonnement	サブスク継続
+Adresse	Address	Adresse	アドレス
+Aktion aus (nur Anzeige)	Action off (display only)	Action désactivée (affichage seul)	アクションはオフ（表示のみ）
+Aktion eingeschaltet	Action on	Action activée	アクションはオン
+Alerts testen	Test alerts	Tester les alertes	アラートをテスト
+Auch per Stream-Deck-Taste „Nexus-Szene“ und Tastenkürzel „Nächste Nexus-Szene“ (Einstellungen → Tastenkürzel). Bei Panik passiert nichts.	Also available as the Stream Deck key "Nexus scene" and the hotkey "Next Nexus scene" (Settings → Hotkeys). Nothing happens during panic.	Aussi disponible via la touche Stream Deck « Scène Nexus » et le raccourci « Scène Nexus suivante » (Paramètres → Raccourcis). Rien ne se passe en cas de panique.	Stream Deckのキー「Nexusシーン」とホットキー「次のNexusシーン」（設定 → ホットキー）でも実行できます。パニック中は何も起きません。
+Ausführen	Run	Exécuter	実行
+Bei Panik wechselt OBS sofort auf diese Szene und alle Overlays werden leer.	On panic OBS switches to this scene immediately and all overlays go blank.	En cas de panique, OBS passe aussitôt à cette scène et tous les overlays se vident.	パニック時、OBSは直ちにこのシーンに切り替わり、すべてのオーバーレイが空になります。
+Erst in den Einstellungen die „Browser-Quelle für OBS/Streamlabs“ einschalten, sonst bleiben die Adressen gesperrt.	First turn on "Browser source for OBS/Streamlabs" in the settings, otherwise the addresses stay blocked.	Activez d'abord « Source navigateur pour OBS/Streamlabs » dans les paramètres, sinon les adresses restent bloquées.	先に設定で「OBS/Streamlabs用ブラウザーソース」をオンにしてください。オフの間はアドレスがブロックされます。
+Erster im Chat	First in chat	Premier dans le chat	チャット一番乗り
+Geschenk-Abo	Gift subscription	Abonnement offert	ギフトサブスク
+In OBS als „Browser“-Quelle einfügen. Ausblenden wirkt sofort in OBS, ohne die Quelle anzufassen.	Add it in OBS as a "Browser" source. Hiding takes effect in OBS at once, without touching the source.	À ajouter dans OBS comme source « Navigateur ». Le masquage agit immédiatement dans OBS, sans toucher à la source.	OBSに「ブラウザー」ソースとして追加します。非表示にするとソースを触らなくても即座にOBSへ反映されます。
+Keine Szenen gefunden – OBS verbinden.	No scenes found – connect OBS.	Aucune scène trouvée – connectez OBS.	シーンが見つかりません。OBSに接続してください。
+Kopieren nicht möglich	Copying not possible	Copie impossible	コピーできません
+Letzte Szene	Last scene	Dernière scène	直前のシーン
+Löst das Ereignis aus, als käme es von Twitch/YouTube: Anzeige im Overlay, Chat-Antwort und VRChat-Aktion wie im Stream-Bot eingestellt.	Triggers the event as if it came from Twitch/YouTube: overlay display, chat reply and VRChat action as set in the stream bot.	Déclenche l'événement comme s'il venait de Twitch/YouTube : affichage dans l'overlay, réponse du chat et action VRChat comme réglés dans le bot de stream.	Twitch/YouTubeから届いたかのようにイベントを発生させます。オーバーレイ表示、チャット返信、VRChatアクションは配信ボットの設定どおりに動きます。
+Neue Nexus-Szene	New Nexus scene	Nouvelle scène Nexus	新しいNexusシーン
+Nexus-Szene	Nexus scene	Scène Nexus	Nexusシーン
+Nexus-Szene (Stream-Studio)	Nexus scene (Stream Studio)	Scène Nexus (Studio de stream)	Nexusシーン（配信スタジオ）
+Nexus-Szene bearbeiten	Edit Nexus scene	Modifier la scène Nexus	Nexusシーンを編集
+Nexus-Szene löschen?	Delete Nexus scene?	Supprimer la scène Nexus ?	Nexusシーンを削除しますか？
+Nexus-Szenen	Nexus scenes	Scènes Nexus	Nexusシーン
+Noch keine Alerts.	No alerts yet.	Pas encore d'alertes.	アラートはまだありません。
+Noch keine Nexus-Szenen. Lege unten eine an: ein Klick setzt dann OBS-Szene, Chatbox, Timer und Overlays zusammen.	No Nexus scenes yet. Create one below: one click then sets OBS scene, chatbox, timers and overlays together.	Pas encore de scène Nexus. Créez-en une ci-dessous : un clic règle alors scène OBS, chatbox, minuteurs et overlays ensemble.	Nexusシーンはまだありません。下で作成すると、1クリックでOBSシーン、チャットボックス、タイマー、オーバーレイをまとめて設定できます。
+OBS einrichten	Set up OBS	Configurer OBS	OBSを設定
+OBS ist noch nicht eingerichtet.	OBS is not set up yet.	OBS n'est pas encore configuré.	OBSはまだ設定されていません。
+OBS-Szene	OBS scene	Scène OBS	OBSシーン
+OBS-Szenen	OBS scenes	Scènes OBS	OBSシーン一覧
+Overlay für die Vorschau	Overlay for the preview	Overlay pour l'aperçu	プレビューするオーバーレイ
+Overlays	Overlays	Overlays	オーバーレイ
+Overlays sichtbar	Overlays visible	Overlays visibles	表示中のオーバーレイ
+Panik oder Privat-Modus: alle Overlays sind leer, Nexus-Szenen sind gesperrt – bis zur Entwarnung.	Panic or private mode: all overlays are blank, Nexus scenes are locked – until the all-clear.	Panique ou mode privé : tous les overlays sont vides, les scènes Nexus sont verrouillées – jusqu'à la fin d'alerte.	パニックまたはプライベートモード：すべてのオーバーレイは空で、Nexusシーンはロックされています（解除まで）。
+Raid	Raid	Raid	レイド
+Sichere Szene bei Panik	Safe scene on panic	Scène sûre en cas de panique	パニック時の安全なシーン
+So sieht OBS die Quelle (Karomuster = transparent). Die Vorschau läuft in einem abgeschotteten Rahmen.	This is how OBS sees the source (checkerboard = transparent). The preview runs in a sandboxed frame.	Voici comment OBS voit la source (damier = transparent). L'aperçu s'exécute dans un cadre isolé.	OBSから見たソースの表示です（市松模様＝透明）。プレビューは隔離されたフレーム内で動作します。
+Stream-Studio	Stream Studio	Studio de stream	配信スタジオ
+Super Chat	Super Chat	Super Chat	スーパーチャット
+Test-Alert ausgelöst.	Test alert triggered.	Alerte de test déclenchée.	テストアラートを発生させました。
+Test-Alerts	Test alerts	Alertes de test	テストアラート
+Timer-Nachrichten des Stream-Bots	Stream bot timer messages	Messages minuteurs du bot de stream	配信ボットのタイマーメッセージ
+Twitch/YouTube-Chat, Einlösungen, Alerts, Umfrage (z. B. 420 × 600)	Twitch/YouTube chat, redemptions, alerts, poll (e.g. 420 × 600)	Chat Twitch/YouTube, échanges, alertes, sondage (p. ex. 420 × 600)	Twitch/YouTubeのチャット、交換、アラート、投票（例：420 × 600）
+VRChat-Chatbox (leer = nichts senden)	VRChat chatbox (empty = send nothing)	Chatbox VRChat (vide = rien envoyer)	VRChatチャットボックス（空欄＝送信しない）
+Welt, Laufband, Puls, Song, Ziel (1920 × 260)	World, ticker, pulse, song, goal (1920 × 260)	Monde, bandeau défilant, pouls, titre, objectif (1920 × 260)	ワールド、ティッカー、心拍、曲、目標（1920 × 260）
+Welt, Spieler, Zeit, Musik, Chatbox (z. B. 900 × 220)	World, players, time, music, chatbox (e.g. 900 × 220)	Monde, joueurs, durée, musique, chatbox (p. ex. 900 × 220)	ワールド、プレイヤー、時間、音楽、チャットボックス（例：900 × 220）
+leer (Panik)	blank (panic)	vide (panique)	空（パニック）
+nichts gesetzt	nothing set	rien défini	設定なし
+z. B. Nur Quatschen	e.g. Just chatting	p. ex. Juste discuter	例：雑談のみ
+z. B. 🎬 Stream läuft – {welt}	e.g. 🎬 Stream is live – {welt}	p. ex. 🎬 Le stream est en cours – {welt}	例：🎬 配信中 – {welt}
+– unverändert –	– unchanged –	– inchangé –	– 変更なし –
+🎞 Nächste Nexus-Szene (Stream-Studio)	🎞 Next Nexus scene (Stream Studio)	🎞 Scène Nexus suivante (Studio de stream)	🎞 次のNexusシーン（配信スタジオ）

@@ -88,7 +88,7 @@ class Obs {
             this.ws.send(JSON.stringify({ op: 6, d: { requestType: type, requestId: id, requestData: data || {} } }));
         });
     }
-    async scene(name) { if (!name || name === this.lastScene) return; await this.request('SetCurrentProgramScene', { sceneName: name }); this.lastScene = name; }
+    async scene(name, force) { if (!name || (!force && name === this.lastScene)) return; await this.request('SetCurrentProgramScene', { sceneName: name }); this.lastScene = name; }
 
     /** Welt betreten → passende Szene */
     onGameEvent(e) {
