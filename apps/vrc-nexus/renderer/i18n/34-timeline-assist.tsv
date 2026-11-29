@@ -1,0 +1,111 @@
+// 9.4: Zeitleiste, smarte Vorschläge, lokaler Assistent (renderer/js/nexus-timeline.js, nexus-assist.js)
+Assistent	Assistant	Assistant	アシスタント
+Treffen	Meetings	Rencontres	ミートアップ
+Weltbesuche	World visits	Visites de mondes	ワールド訪問
+Chats	Chats	Discussions	チャット
+weitere Leute	more people	autres personnes	人のほかの人
+aus dem Bilder-Ordner	from the pictures folder	du dossier d'images	画像フォルダーから
+interessiert	interested	intéressé	興味あり
+neu in deiner Freundesliste	new in your friends list	nouveau dans ta liste d'amis	フレンドリストに追加
+Tag	Day	Jour	日
+Liste gekürzt – Zeitraum verkleinern	List shortened – choose a shorter period	Liste raccourcie – choisis une période plus courte	リストを短縮しました – 期間を短くしてください
+Keine Einträge für diese Auswahl.	No entries for this selection.	Aucune entrée pour cette sélection.	この条件に合う項目はありません。
+An diesem Tag gibt es nichts – nächster älterer Eintrag gezeigt.	Nothing on that day – showing the next older entry.	Rien ce jour-là – entrée plus ancienne suivante affichée.	その日には何もありません – 次に古い項目を表示しています。
+Treffen, Fotos, Chats, Events und Highlights an einem Ort – nur aus deinen lokalen Daten, nichts verlässt den PC.	Meetings, photos, chats, events and highlights in one place – only from your local data, nothing leaves the PC.	Rencontres, photos, discussions, événements et temps forts au même endroit – uniquement à partir de tes données locales, rien ne quitte le PC.	ミートアップ、写真、チャット、イベント、ハイライトをひとつの場所に – ローカルデータだけを使い、PCの外には何も出ません。
+Treffen, Fotos, Chats, Events und Highlights an einem Ort – nur lokal	Meetings, photos, chats, events and highlights in one place – local only	Rencontres, photos, discussions, événements et temps forts au même endroit – en local uniquement	ミートアップ、写真、チャット、イベント、ハイライトをひとつに – ローカルのみ
+Privat-Modus: Chats, Foto-Namen und Tagebuch-Texte sind ausgeblendet.	Private mode: chats, photo names and diary texts are hidden.	Mode privé : discussions, noms de photos et textes du journal sont masqués.	プライベートモード：チャット、写真の名前、日記の本文は非表示です。
+Zeitraum	Period	Période	期間
+Springe zu	Jump to	Aller à	移動先
+Was anzeigen	What to show	Quoi afficher	表示する内容
+Suchen: Welt, Person, Event …	Search: world, person, event …	Rechercher : monde, personne, événement …	検索：ワールド、人、イベント …
+Zeitleiste durchsuchen	Search the timeline	Rechercher dans la chronologie	タイムラインを検索
+Einträge der Zeitleiste	Timeline entries	Entrées de la chronologie	タイムラインの項目
+Noch keine Einträge. Die Zeitleiste füllt sich aus dem Spiel-Log, deinen Fotos, Chats, dem Kalender und dem Tagebuch – sobald VRChat mit VRC Nexus läuft.	No entries yet. The timeline fills from the game log, your photos, chats, the calendar and the diary – as soon as VRChat runs with VRC Nexus.	Pas encore d'entrées. La chronologie se remplit à partir du journal de jeu, de tes photos, discussions, du calendrier et du journal – dès que VRChat tourne avec VRC Nexus.	まだ項目がありません。VRChat を VRC Nexus と一緒に使うと、ゲームログ、写真、チャット、カレンダー、日記からタイムラインが埋まっていきます。
+Neue Automatik-Regel	New automation rule	Nouvelle règle d'automatisation	新しい自動化ルール
+Assistent öffnen	Open assistant	Ouvrir l'assistant	アシスタントを開く
+Fragen, Einstellungen, Automatik – lokal	Questions, settings, automation – local	Questions, paramètres, automatisation – en local	質問、設定、自動化 – ローカル
+Panik auslösen (sofort)	Trigger panic (now)	Déclencher la panique (immédiatement)	パニックを発動（すぐに）
+sicherer Avatar, Chatbox leer, Spielzeug stopp – und NSFW wieder aus	safe avatar, chatbox cleared, toys stopped – and NSFW off again	avatar sûr, chatbox vidée, jouets arrêtés – et NSFW désactivé	安全なアバター、チャットボックスを空に、トイ停止 – NSFW もオフ
+Alles stoppen (sofort)	Stop everything (now)	Tout arrêter (immédiatement)	すべて停止（すぐに）
+alle Spielzeuge sofort aus	all toys off immediately	tous les jouets arrêtés immédiatement	すべてのトイをすぐに停止
+Das macht der Assistent nicht	The assistant does not do that	L'assistant ne fait pas cela	アシスタントはそれを行いません
+#+, Freischaltungen und Besitzer-Rechte nur im jeweiligen Bereich selbst	#+, unlocks and owner rights only in their own area	#+, déverrouillages et droits du propriétaire uniquement dans leur propre espace	#+、ロック解除、オーナー権限はそれぞれの画面でのみ
+mit Bestätigung	with confirmation	avec confirmation	確認あり
+Automatik-Regel	Automation rule	Règle d'automatisation	自動化ルール
+Beispiele ansehen	See examples	Voir des exemples	例を見る
+Einstellung	Setting	Paramètre	設定項目
+Vorschläge ansehen	View suggestions	Voir les suggestions	提案を見る
+Assistent fragen	Ask the assistant	Demander à l'assistant	アシスタントに聞く
+Läuft nur auf diesem Gerät – ohne Internet und ohne KI aus der Cloud. Strg+K öffnet ihn überall.	Runs on this device only – without internet and without cloud AI. Ctrl+K opens it everywhere.	Fonctionne uniquement sur cet appareil – sans internet et sans IA dans le cloud. Ctrl+K l'ouvre partout.	この端末だけで動作します – インターネットもクラウドAIも使いません。Ctrl+K でどこからでも開けます。
+Frage oder Befehl, z. B. „Animationen aus“	Question or command, e.g. “turn off animations”	Question ou commande, p. ex. « désactiver les animations »	質問またはコマンド（例：「アニメーションをオフ」）
+Frage oder Befehl	Question or command	Question ou commande	質問またはコマンド
+Fragen	Ask	Demander	質問する
+Beispiele	Examples	Exemples	例
+Stell eine Frage oder gib einen Befehl ein.	Ask a question or enter a command.	Pose une question ou saisis une commande.	質問するか、コマンドを入力してください。
+Was der Assistent darf	What the assistant may do	Ce que l'assistant peut faire	アシスタントにできること
+Ja, ausführen	Yes, do it	Oui, exécuter	はい、実行する
+Panik wird ausgelöst …	Triggering panic …	Panique en cours …	パニックを発動しています …
+Wird gestoppt …	Stopping …	Arrêt en cours …	停止しています …
+Das macht der Assistent nicht: #+-Funktionen, Freischaltungen, Besitzer- und Admin-Rechte gehen nur im jeweiligen Bereich selbst – mit den dortigen Sicherungen.	The assistant does not do that: #+ features, unlocks, owner and admin rights only work in their own area – with the safeguards there.	L'assistant ne fait pas cela : les fonctions #+, déverrouillages, droits du propriétaire et d'admin ne fonctionnent que dans leur propre espace – avec les protections qui s'y trouvent.	アシスタントはそれを行いません：#+ 機能、ロック解除、オーナー・管理者権限は、それぞれの画面の保護機能付きでのみ使えます。
+Soll ich das einschalten?	Shall I turn this on?	Dois-je l'activer ?	オンにしますか？
+Soll ich das ausschalten?	Shall I turn this off?	Dois-je le désactiver ?	オフにしますか？
+Theme umstellen auf	Switch theme to	Passer au thème	テーマを切り替え：
+VRChat-Status setzen auf	Set VRChat status to	Définir le statut VRChat sur	VRChat のステータスを設定：
+Regel anlegen und einschalten?	Create and enable the rule?	Créer et activer la règle ?	ルールを作成して有効にしますか？
+Den Auslöser habe ich nicht verstanden.	I did not understand the trigger.	Je n'ai pas compris le déclencheur.	トリガーが分かりませんでした。
+Die Aktion habe ich nicht verstanden – erlaubt sind Chatbox, Status, Hinweis und Rotator.	I did not understand the action – chatbox, status, notice and rotator are allowed.	Je n'ai pas compris l'action – chatbox, statut, notification et rotateur sont autorisés.	アクションが分かりませんでした – 使えるのはチャットボックス、ステータス、通知、ローテーターです。
+Wenn ich eine Welt betrete, dann schreib Hallo zusammen	When I join a world, then say Hello everyone	Quand j'entre dans un monde, alors écris Bonjour à tous	ワールドに入ったら「こんにちは、みんな」と書く
+Um # Status beschäftigt	At # status busy	À # statut occupé	# にステータスを取り込み中に
+Wenn Mira online kommt, dann erinnere mich an Mira ist da	When Mira comes online, then notify me Mira is here	Quand Mira se connecte, alors rappelle-moi Mira est là	Mira がオンラインになったら「Mira が来た」と通知
+Geöffnet	Opened	Ouvert	開きました
+Einstellung geöffnet	Setting opened	Paramètre ouvert	設定を開きました
+Zeitleiste geöffnet	Timeline opened	Chronologie ouverte	タイムラインを開きました
+Dazu habe ich in der Hilfe nichts gefunden.	I found nothing about that in the help.	Je n'ai rien trouvé à ce sujet dans l'aide.	ヘルプには該当する内容がありませんでした。
+Probier andere Wörter oder einen Befehl wie „Öffne Einstellungen“.	Try other words or a command like “open settings”.	Essaie d'autres mots ou une commande comme « ouvrir les paramètres ».	別の言葉や「設定を開く」のようなコマンドを試してください。
+Das steht in der Hilfe:	This is in the help:	Voici ce que dit l'aide :	ヘルプにはこう書かれています：
+Erledigt.	Done.	Terminé.	完了しました。
+Abgebrochen.	Cancelled.	Annulé.	キャンセルしました。
+Vorschläge sind ausgeschaltet.	Suggestions are turned off.	Les suggestions sont désactivées.	提案はオフになっています。
+Nur aus deinem eigenen Verlauf auf diesem Gerät berechnet.	Calculated only from your own history on this device.	Calculé uniquement à partir de ton propre historique sur cet appareil.	この端末にあるあなた自身の履歴だけから計算しています。
+Warum?	Why?	Pourquoi ?	なぜ？
+Diese Art aus	Turn off this kind	Désactiver ce type	この種類をオフ
+Gerade keine Vorschläge – sie entstehen, wenn VRC Nexus eine Weile mitläuft.	No suggestions right now – they appear once VRC Nexus has been running for a while.	Aucune suggestion pour le moment – elles apparaissent quand VRC Nexus tourne depuis un moment.	今は提案がありません – VRC Nexus をしばらく使うと表示されます。
+Ausgeblendete wieder zeigen	Show hidden ones again	Réafficher les masqués	非表示にしたものを再表示
+Alle Vorschläge aus	Turn off all suggestions	Désactiver toutes les suggestions	すべての提案をオフ
+Für # Tage ausgeblendet.	Hidden for # days.	Masqué pendant # jours.	# 日間非表示にしました。
+Animationen aus	Turn off animations	Désactiver les animations	アニメーションをオフ
+Theme warm	Theme warm	Thème warm	テーマ warm
+Status beschäftigt	Status busy	Statut occupé	ステータス 取り込み中
+Öffne Zeitleiste	Open timeline	Ouvrir la chronologie	タイムラインを開く
+Was war gestern?	What happened yesterday?	Que s'est-il passé hier ?	昨日は何があった？
+Wie ändere ich die Sprache?	How do I change the language?	Comment changer la langue ?	言語を変えるには？
+Panik und Stopp sofort auslösen – ohne Rückfrage.	Trigger panic and stop immediately – without asking.	Déclencher la panique et l'arrêt immédiatement – sans confirmation.	パニックと停止は確認なしですぐに実行。
+Seiten, Einstellungen und Hilfe-Artikel öffnen.	Open pages, settings and help articles.	Ouvrir des pages, des paramètres et des articles d'aide.	ページ、設定、ヘルプ記事を開く。
+Harmlose Einstellungen (Darstellung, Hinweise) umschalten – erst nach „Ja“.	Toggle harmless settings (display, notices) – only after “Yes”.	Basculer des paramètres anodins (affichage, notifications) – seulement après « Oui ».	無害な設定（表示、通知）の切り替え –「はい」の後だけ。
+Einfache Automatik-Regeln mit Chatbox, Status oder Hinweis anlegen – erst nach „Ja“.	Create simple automation rules with chatbox, status or notice – only after “Yes”.	Créer des règles d'automatisation simples avec chatbox, statut ou notification – seulement après « Oui ».	チャットボックス、ステータス、通知を使った簡単な自動化ルールの作成 –「はい」の後だけ。
+Nie: #+-Funktionen, Freischaltungen, Besitzer- oder Admin-Rechte, Konten und Schlüssel.	Never: #+ features, unlocks, owner or admin rights, accounts and keys.	Jamais : fonctions #+, déverrouillages, droits du propriétaire ou d'admin, comptes et clés.	しないこと：#+ 機能、ロック解除、オーナー・管理者権限、アカウント、キー。
+Profil ansehen	View profile	Voir le profil	プロフィールを見る
+Wenn du eine Welt betrittst	When you join a world	Quand tu entres dans un monde	ワールドに入ったとき
+Jeden Tag um	Every day at	Chaque jour à	毎日
+Wenn ein Freund online kommt	When a friend comes online	Quand un ami se connecte	フレンドがオンラインになったとき
+Wenn ein Freund offline geht	When a friend goes offline	Quand un ami se déconnecte	フレンドがオフラインになったとき
+Wenn VRChat startet	When VRChat starts	Quand VRChat démarre	VRChat が起動したとき
+Wenn VRChat beendet wird	When VRChat is closed	Quand VRChat se ferme	VRChat が終了したとき
+Bei jedem Screenshot	On every screenshot	À chaque capture d'écran	スクリーンショットのたびに
+Wenn du AFK gehst	When you go AFK	Quand tu passes AFK	AFK になったとき
+Wenn du von AFK zurück bist	When you are back from AFK	Quand tu reviens d'AFK	AFK から戻ったとき
+Wenn jemand die Instanz betritt	When someone joins the instance	Quand quelqu'un entre dans l'instance	誰かがインスタンスに入ったとき
+Neon	Neon	Néon	ネオン
+Mitternacht	Midnight	Minuit	ミッドナイト
+Sakura	Sakura	Sakura	サクラ
+Warm	Warm	Chaud	ウォーム
+Neon Beach	Neon Beach	Neon Beach	ネオンビーチ
+🔵 Komm vorbei (Join Me)	🔵 Join Me	🔵 Rejoins-moi (Join Me)	🔵 Join Me
+🟢 Online	🟢 Online	🟢 En ligne	🟢 オンライン
+🟠 Frag mich (Ask Me)	🟠 Ask Me	🟠 Demande-moi (Ask Me)	🟠 Ask Me
+🔴 Beschäftigt	🔴 Busy	🔴 Occupé	🔴 取り込み中
+Überschriften in Großbuchstaben	Headings in capitals	Titres en majuscules	見出しを大文字に
+Bilder anzeigen	Show images	Afficher les images	画像を表示
+Wischgesten	Swipe gestures	Gestes de balayage	スワイプ操作
+Weniger Bewegung	Reduce motion	Moins de mouvement	動きを減らす
+Smarte Vorschläge	Smart suggestions	Suggestions intelligentes	スマート提案

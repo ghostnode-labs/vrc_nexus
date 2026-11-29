@@ -117,6 +117,9 @@ class NexusApp {
             notify: (title, body) => { if (this.tools) this.tools.alert(title, body); },
         });
         this.avgal = new (require('./avatargallery').AvatarGallery)(this);   // 9.3 Avatar-Galerie (Tags, Notizen)
+        this.timeline = new (require('./timeline').Timeline)(this);   // 9.4 Zeitleiste über alles (nur lokale Daten)
+        this.smart = new (require('./smart').Smart)(this);   // 9.4 smarte Vorschläge (lokal, erklärbar)
+        this.assist = new (require('./assist').Assist)(this);   // 9.4 lokaler Assistent (Strg+K)
         this.kit = new (require('./kit').Kit)(this);   // 8.2: 🧰 Alltag (Status-Timer, Erinnerungen, Ortszeit, Notizblock, Kalender, Budget, Serverstatus, Kontakt-Pflege)
         if (!opts.noTimers) this.kit.start();
         this.buttons = new (require('./buttons').Buttons)(this);
@@ -347,6 +350,9 @@ class NexusApp {
                 else this.settings.save({ [k]: Number(this.settings.get(k)) + Number(input.delta || 0) });
                 return { pos: this.overlayPos() };
             }
+            if (act.startsWith('asst_')) return await this.assist.action(act, input);   // 9.4 Assistent (Panik/Stopp immer erlaubt)
+            if (act.startsWith('tl_')) return await this.timeline.action(act, input);   // 9.4 Zeitleiste
+            if (act.startsWith('smart_')) return await this.smart.action(act, input);   // 9.4 Vorschläge
             if (act.startsWith('ins_')) return await this.insights.action(act, input);
             if (act.startsWith('tg_')) return await this.together.action(act, input);   // 7.1
             if (act.startsWith('perf_')) return await this.perf.action(act, input);   // 7.3.4
@@ -763,6 +769,7 @@ class NexusApp {
                 if (!['join me', 'active', 'ask me', 'busy'].includes(status)) throw new UserError('Ungültiger Status.');
                 await call('PUT', '/users/' + enc(acc.vrc_id), {}, { status, statusDescription: cut(str(input.desc).trim(), 32) });
                 db.prepare('UPDATE accounts SET last_sync = 0 WHERE user_id = ?').run(UID);
+                try { if (this.smart) this.smart.noteStatus(status); } catch (e) { /* nur für Vorschläge */ }   // 9.4
                 return { msg: 'Status geändert.' };
             }
 

@@ -1,0 +1,50 @@
+/* VRC Nexus 9.4 – Zeitleiste (virtuelle Liste), lokaler Assistent und smarte Vorschläge. Nur Theme-Variablen, Text ≥ 12 px, Ziele ≥ 28 px,
+ * keine Animation (passt zu „weniger Bewegung“), kein Weichzeichner. */
+.tl-bar { align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.tl-jump { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font-size: 0.85rem; }
+.tl-jump input { min-height: 32px; }
+.tl-kinds { margin: 8px 0; }
+.tl-kinds small { font-size: 0.75rem; opacity: 0.85; margin-left: 2px; }
+.tl-q, .as-q { width: 100%; min-height: 36px; font-size: 1rem; }
+.tl-priv { margin: 4px 0 8px; }
+.tl-head { justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.tl-head b { font-size: 0.95rem; }
+.tl-head small { font-size: 0.8rem; }
+.tl-scroll { position: relative; height: min(70vh, 900px); min-height: 240px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    border: 1px solid var(--border-color); }
+.tl-scroll:focus-visible { outline: 2px solid rgb(var(--accent-rgb)); outline-offset: 2px; }
+.tl-scroll[hidden] { display: none; }
+.tl-sp { position: relative; width: 100%; }
+.tl-day { position: absolute; left: 0; right: 0; box-sizing: border-box; padding: 8px 12px 6px; font-weight: 700; font-size: 0.9rem; line-height: 1.35;
+    color: var(--text-main); border-bottom: 1px solid var(--border-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-day small { font-weight: 400; font-size: 0.8rem; color: var(--text-muted); }
+.tl-row { position: absolute; left: 0; right: 0; box-sizing: border-box; display: grid; grid-template-columns: 28px 52px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+    padding: 6px 12px; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
+.tl-ic { font-size: 1.1rem; text-align: center; }
+.tl-time { font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl-main { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.tl-t, .tl-s { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-t { font-size: 0.9rem; }
+.tl-s { font-size: 0.8rem; color: var(--text-muted); }
+.tl-act { display: flex; gap: 6px; }
+.tl-act .btn { white-space: nowrap; }
+@media (max-width: 640px) {
+    .tl-row { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 6px; padding: 6px 8px; }
+    .tl-time { display: none; }
+}
+/* Assistent */
+.as-form { gap: 8px; flex-wrap: nowrap; }
+.as-form .as-q { flex: 1 1 auto; min-width: 0; }
+.as-ex { margin-top: 8px; }
+.as-rule code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.as-hit { padding: 8px 0; border-top: 1px solid var(--border-color); }
+.as-hit p { margin: 4px 0 6px; }
+.as-rules { margin: 6px 0 0 1.1em; padding: 0; }
+.as-rules li { margin: 4px 0; }
+/* Vorschläge */
+.sm-item { padding: 8px 0; border-top: 1px solid var(--border-color); }
+.sm-item b { display: block; overflow-wrap: anywhere; }
+.sm-why { margin: 4px 0 6px; }
+.sm-why summary { cursor: pointer; min-height: 28px; display: inline-flex; align-items: center; font-size: 0.85rem; }
+.sm-why p { margin: 2px 0 0; }
+.sm-foot { margin-top: 8px; gap: 6px; flex-wrap: wrap; }

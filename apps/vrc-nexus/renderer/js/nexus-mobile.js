@@ -39,12 +39,12 @@
 
     // ---------- 6.3.2: Menü als App-Raster (quadratische Kacheln, sortiert nach Bereichen) ----------
     const SECTIONS = [
-        ['🏠', 'Allgemein', ['home', 'notifs', 'search', 'feed', 'help']],
+        ['🏠', 'Allgemein', ['home', 'notifs', 'search', 'feed', 'help', 'assist']],
         ['👥', 'Freunde', ['friends', 'locations', 'players', 'network', 'netgraph', 'recap', 'moderation']],
         ['🫂', 'Community', ['community', 'clubs', 'together', 'wiki', 'groups', 'pulse']],
         ['🎮', 'Spiel & Steuerung', ['client', 'remote', 'buttons', 'osc', 'stream', 'nsfw']],
         ['🎨', 'Inhalte', ['avatars', 'worlds', 'favs', 'coll', 'global', 'gallery', 'shop']],
-        ['🧰', 'Werkzeuge & Auswertung', ['tools', 'diary', 'year', 'perf', 'warn', 'mod', 'calendar', 'stats', 'activity']],
+        ['🧰', 'Werkzeuge & Auswertung', ['tools', 'diary', 'year', 'timeline', 'perf', 'warn', 'mod', 'calendar', 'stats', 'activity']],
         ['⚙', 'System', ['plugins', 'admin']],
     ];
     const QUICK = ['settings', 'buttons', 'remote', 'osc', 'notifs', 'search'];   // feste Kacheln oben – ⚙ Einstellungen immer zuerst

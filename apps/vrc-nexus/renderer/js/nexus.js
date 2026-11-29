@@ -218,6 +218,8 @@
         if (name === 'recap' && window.NexusRecap) window.NexusRecap.open();
         if (name === 'year' && window.NexusYear) window.NexusYear.open();   // 9.4 Mein VRChat-Jahr
         if (name === 'help' && window.NexusHelp) window.NexusHelp.open();   // 9.4 Offline-Hilfe
+        if (name === 'timeline' && window.NexusTimeline) window.NexusTimeline.open();   // 9.4 Zeitleiste
+        if (name === 'assist' && window.NexusAssist) window.NexusAssist.open();   // 9.4 lokaler Assistent
         if (name === 'worldstudio' && window.NexusWorldStudio) window.NexusWorldStudio.open();   // 9.3
         if (name === 'mod' && window.NexusMod) window.NexusMod.open();
         if (name === 'stream' && window.NexusStream) window.NexusStream.open();
@@ -2489,6 +2491,7 @@
             }
         }
         if (!q) ACTIONS.slice(0, 8).forEach(a => palItems.push({ ic: a[0], label: a[1], run: a[2] }));
+        if (!ref && window.NexusAssist) { try { palItems.unshift(...window.NexusAssist.palItems(q)); } catch (e) { /* Assistent darf die Palette nie blockieren */ } }   // 9.4 lokaler Assistent
         palSel = 0;
         $('#palList').innerHTML = palItems.map((it, i) => '<button type="button" class="vx-pal-item' + (i ? '' : ' on') + '" data-i="' + i + '" role="option"><span>' + it.ic + '</span><b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</button>').join('')
             || '<div class="vx-empty">Nichts gefunden – anderen Suchbegriff versuchen.</div>';
