@@ -1277,13 +1277,13 @@ body.no-img .pl-img img { visibility: hidden; }
 
 /* 4.0 Startseite: Tabs, modernere Kacheln, neue Widgets */
 .hm-tabs { display: flex; gap: 6px; margin: 4px 0 14px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
-.hm-tab { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid rgba(var(--accent-rgb), 0.25); background: rgba(var(--panel-rgb), 0.55); color: var(--text-muted); border-radius: 12px; cursor: pointer; font: inherit; font-size: 0.86rem; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+.hm-tab { display: inline-flex; flex: none; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid rgba(var(--accent-rgb), 0.25); background: rgba(var(--panel-rgb), 0.55); color: var(--text-muted); border-radius: 12px; cursor: pointer; font: inherit; font-size: 0.86rem; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
 .hm-tab:hover { border-color: rgba(var(--accent-rgb), 0.6); color: var(--text-main); }
 .hm-tab.on { background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.28), rgba(var(--accent-rgb), 0.1)); border-color: var(--accent-cyan); color: var(--text-main); box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.25); }
 .hm-tab em { font-style: normal; font-weight: 600; letter-spacing: .02em; }
 .hm-tab small { font-size: 0.75rem; min-width: 20px; text-align: center; padding: 1px 6px; border-radius: 10px; background: rgba(var(--accent-rgb), 0.14); color: var(--accent-cyan); }
 .hm-tab:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
-@media (max-width: 700px) { .hm-tab em { display: none; } .hm-tab { padding: 9px 12px; } }
+@media (max-width: 700px) { .hm-tab em { display: none; } .hm-tab { padding: 9px 12px; flex: none; } }
 body.mobile .hm-tab em { display: none; }
 .hm-w { border-radius: 14px; clip-path: none; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); backdrop-filter: blur(6px); }
 .hm-w > header { min-height: 44px; }
@@ -1836,3 +1836,14 @@ html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
 .adw-empty p { max-width: 56ch; margin: 0; }
 .adw-empty-act { justify-content: center; flex-wrap: wrap; gap: 8px; }
 .adw-empty-act .btn { min-height: 36px; }
+
+/* 9.1: schmale Fenster (≤ 900 px) – linke Leiste ist fest 64 px breit; die Knöpfe unten (Design, Admin, Moderation, Sprache)
+   stehen untereinander innerhalb der Leiste, der Menü-Inhalt endet darüber; der Einklapp-Knopf entfällt (Leiste ist schon schmal) */
+@media (max-width: 900px) {
+    body.nav-side { --nav-w: 64px !important; }
+    body.nav-side .i18n-btns { flex-direction: column; }
+    body.nav-side .i18n-fab, body.nav-side .i18n-fab.i18n-admin { flex: none; width: 100%; height: 32px; }
+    body.nav-side .vx-menu { padding-bottom: 170px; }
+    body.nav-side .vx-navtoggle { display: none; }
+    body.nav-side .vx-grip-nav { display: none !important; }
+}
