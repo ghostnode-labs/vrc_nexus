@@ -26,10 +26,62 @@ const COSMETICS = {
     nameplateEffect: [{ id: 'invt_00000000-0000-4000-8000-0000000f0003', name: 'Sunset', metadata: { gradientStart: 'ffae5c', gradientEnd: 'ff4fa3' } }],
     profileEffect: [], profileBackground: [],
 };
+/*
+ * 9.1: großer, realistischer Testdatensatz (nur mit MOCK_BIG=1; ohne bleibt alles wie oben, damit die übrigen Tests gültig bleiben):
+ * ~400 Freunde (lange Namen, alle Status), 32 Instanzen (öffentlich, Friends, Friends+, Invite+, Gruppe), 75 in privaten Welten,
+ * 24 auf der Website/App, 40 Gruppen, 60 Benachrichtigungen; Nexus Pulse: 45 Steam-News + 30 Reddit-Beiträge mit Bildern
+ * (Bild-URLs https://img.mock.test/<n>.svg – der Test leitet sie per page.route auf /img/<n>.svg dieses Mocks um).
+ */
+const BIG = !!process.env.MOCK_BIG;
+const WORLDS = [];
+const GROUPS = [];
+const NOTIFS = [];
+const ACTIVE = [];
+if (BIG) {
+    const A = ['Luna', 'Wolf', 'Pixel', 'Nova', 'Ember', 'Kito', 'Sable', 'Juniper', 'Aurora', 'Vex', 'Mochi', 'Kaida', 'Rook', 'Sora', 'Ziggy', 'Brontë', 'Ælfric', 'Yuki', 'Nyx', 'Orion'];
+    const B = ['Fox', 'Byte', 'Cat', 'Star', 'Fae', 'Rune', 'Moth', 'Owl', 'Borealis', 'Shadowpaw', 'Kitsune', 'Nightshade', 'Lightbringer', 'の夜', 'Sternenstaub', 'McFluffington', 'Protogen', 'Dragonheart'];
+    const ST = ['join me', 'active', 'ask me', 'busy'];
+    const SD = ['', 'chillen 🎶', 'AFK – bin gleich zurück, Essen holen und dann weiter in der Welt', 'Streaming on Twitch 🔴', 'ねむい…', 'Looking for a group for Ghost Hunt (EU, mic on)', 'DND', 'Weltbau 🛠'];
+    const REG = ['eu', 'us', 'use', 'jp'];
+    for (let w = 0; w < 32; w++) WORLDS.push({ id: 'wrld_00000000-0000-4000-8000-' + String(1000 + w).padStart(12, '0'),
+        name: ['The Black Cat', 'Midnight Rooftop Lounge – Chill & Talk (EU)', 'Movie & Chill ✨ Extended Edition', 'Ghost Hunt', 'Furry Hideout', 'Japan Shrine 神社 – 夜桜', 'Udon Karaoke Bar', 'Avatar Testing Chamber v4.2'][w % 8] + (w >= 8 ? ' ' + (w + 1) : ''),
+        authorName: 'Creator ' + w, capacity: 32 + (w % 4) * 8, imageUrl: '', thumbnailImageUrl: '' });
+    for (let g = 0; g < 40; g++) GROUPS.push({ groupId: 'grp_00000000-0000-4000-8000-' + String(0xb00 + g).padStart(12, '0'), id: 'grp_00000000-0000-4000-8000-' + String(0xb00 + g).padStart(12, '0'),
+        name: ['Furry Lounge', 'Night Club Collective', 'Chill Zone', 'Deutschsprachige VRChat-Community', 'Avatar Creators Guild', 'Ghost Hunters International'][g % 6] + ' ' + (g + 1), shortCode: 'GRP' + g, discriminator: String(1000 + g), memberCount: 40 + g * 97, iconUrl: '', bannerUrl: '' });
+    let n = 8;
+    const mk = (i, loc, extraF) => Object.assign({
+        id: uid(100 + i), displayName: A[i % A.length] + ' ' + B[(i * 7) % B.length] + (i % 5 === 0 ? ' the ' + B[(i * 3) % B.length] + ' Supreme Overlord' : '') + (i > 40 ? ' ' + i : ''),
+        status: ST[i % 4], statusDescription: SD[i % SD.length], location: loc, platform: i % 3 ? 'standalonewindows' : 'android', last_platform: i % 3 ? 'standalonewindows' : 'android',
+        tags: ['system_trust_basic', 'system_trust_known'].concat(i % 4 ? ['system_trust_trusted'] : []), currentAvatarThumbnailImageUrl: '', userIcon: '', profilePicOverride: '', bio: 'Testprofil ' + i, bioLinks: [],
+        last_login: new Date().toISOString(), last_activity: new Date().toISOString(), date_joined: '2021-01-01', isFriend: true }, extraF || {});
+    let i = 0;
+    // 32 Instanzen mit 1–12 Freunden (öffentlich, Friends, Friends+, Invite+, Gruppe öffentlich/Group+/Mitglieder)
+    for (let w = 0; w < WORLDS.length; w++) {
+        const kind = w % 6, inst = String(10000 + w * 37);
+        const owner = uid(100 + i), grp = GROUPS[w % GROUPS.length].groupId;
+        const suffix = ['', '~friends(' + owner + ')', '~hidden(' + owner + ')', '~private(' + owner + ')~canRequestInvite', '~group(' + grp + ')~groupAccessType(public)', '~group(' + grp + ')~groupAccessType(plus)'][kind];
+        const loc = WORLDS[w].id + ':' + inst + suffix + '~region(' + REG[w % 4] + ')';
+        const cnt = 1 + ((w * 5) % 12);
+        for (let k = 0; k < cnt; k++) friends.push(mk(i++, loc));
+    }
+    for (let k = 0; k < 75; k++) friends.push(mk(i++, 'private'));
+    for (let k = 0; k < 24; k++) { const f = mk(i++, 'offline', { status: ST[k % 4], platform: 'web', last_platform: 'web' }); friends.push(f); ACTIVE.push(f.id); }
+    while (friends.length < 400) friends.push(mk(i++, 'offline', { status: 'offline' }));
+    void n;
+    const TYPES = ['friendRequest', 'invite', 'requestInvite', 'inviteResponse', 'message'];
+    for (let k = 0; k < 60; k++) NOTIFS.push({ id: 'not_00000000-0000-4000-8000-' + String(k).padStart(12, '0'), type: TYPES[k % TYPES.length], senderUserId: friends[k + 8].id, senderUsername: friends[k + 8].displayName,
+        message: k % 3 ? 'Kommst du mit in die Welt? Wir starten gleich die nächste Runde 👻' : '', details: k % 5 === 1 ? { worldName: WORLDS[k % WORLDS.length].name, worldId: WORLDS[k % WORLDS.length].id } : {},
+        created_at: new Date(Date.now() - k * 3600e3).toISOString(), seen: k % 4 === 0 });
+}
 const me = { id: ME, displayName: 'Test Nutzerin', username: 'test', status: 'active', statusDescription: 'Testdaten', currentAvatarThumbnailImageUrl: '', userIcon: '', tags: ['system_trust_veteran', 'system_trust_trusted'],
     friends: friends.map(f => f.id), onlineFriends: friends.slice(0, 3).map(f => f.id), activeFriends: [], offlineFriends: friends.slice(3).map(f => f.id), bio: '', bioLinks: [], location: 'offline', presence: {} };
 
 /** Testzustand: POST /__mock/set {"id","bio","age"} setzt Bio und ageVerificationStatus eines Profils */
+if (BIG) {   // Online-Status aus den Orten ableiten (wie VRChat: online = im Spiel, active = Website/App)
+    me.onlineFriends = friends.filter(f => f.location !== 'offline').map(f => f.id);
+    me.activeFriends = ACTIVE.slice();
+    me.offlineFriends = friends.filter(f => f.location === 'offline' && !ACTIVE.includes(f.id)).map(f => f.id);
+}
 const extra = {};
 function route(req, url, body) {
     let m0;
@@ -43,7 +95,19 @@ function route(req, url, body) {
     // Altersstatus des angemeldeten Kontos (wie VRChat: nur das eigene)
     if (p === '/ageVerification/status') return /auth=mock/.test(req.headers.cookie || '') ? [200, { status: (extra[ME] || {}).age || '' }] : [401, { error: { message: 'Missing Credentials' } }];
     if ((m0 = /^\/cosmetics\/index\/(\w+)$/.exec(p))) return [200, COSMETICS[m0[1]] || []];
-    if (p === '/auth/user/friends') return [200, url.searchParams.get('offline') === 'true' ? friends.filter(f => f.location === 'offline') : friends.filter(f => f.location !== 'offline')];
+    if (p === '/auth/user/friends') {
+        const off = url.searchParams.get('offline') === 'true';
+        const l = off ? friends.filter(f => f.location === 'offline' && !ACTIVE.includes(f.id)) : friends.filter(f => f.location !== 'offline' || ACTIVE.includes(f.id));
+        if (!BIG) return [200, l];
+        const o = +(url.searchParams.get('offset') || 0), nn = +(url.searchParams.get('n') || 100);
+        return [200, l.slice(o, o + nn)];
+    }
+    if (BIG) {
+        if (p === '/auth/user/notifications') return [200, NOTIFS];
+        if ((m0 = /^\/worlds\/(wrld_[\w-]+)$/.exec(p))) return [200, WORLDS.find(w => w.id === m0[1]) || WORLDS[0]];
+        if ((m0 = /^\/users\/(usr_[\w-]+)\/groups$/.exec(p)) && m0[1] === ME) return [200, GROUPS];
+        if ((m0 = /^\/groups\/(grp_[\w-]+)$/.exec(p))) return [200, Object.assign({ myMember: { permissions: ['*'] }, roles: [] }, GROUPS.find(g => g.id === m0[1]) || GROUPS[0])];
+    }
     let m;
     if ((m = /^\/users\/(usr_[\w-]+)$/.exec(p))) {
         const u = friends.find(f => f.id === m[1]) || (m[1] === ME ? me : null);
@@ -65,12 +129,40 @@ function route(req, url, body) {
     return [200, []];
 }
 
+/* 9.1: Nexus Pulse – Steam-News (NEXUS_STEAMNEWS_BASE=<mock>) und Reddit-Atom (NEXUS_REDDIT_BASE=<mock>) mit Bildern; Bilder als SVG unter /img/<n>.svg */
+const LOREM = 'VRChat hat heute ein neues Update veröffentlicht. Neben Fehlerbehebungen gibt es Verbesserungen bei der Leistung, neue Avatar-Funktionen und Änderungen an Gruppen-Instanzen. ';
+function steamNews() {
+    const T = ['VRChat 2026.4.2 Patch Notes', 'Developer Update – 28 November 2026', 'Security notice: phishing links in group invites', 'Creator Economy: Marketplace now open for everyone', 'Winter Event 2026 announced', 'Open Beta: new menu and avatar scaling'];
+    return { appnews: { appid: 438100, newsitems: Array.from({ length: 45 }, (_, i) => ({ gid: String(900000 + i), title: T[i % T.length] + (i >= 6 ? ' #' + (i + 1) : ''), url: 'https://store.steampowered.com/news/app/438100/view/' + (900000 + i),
+        author: i % 4 ? 'VRChat Team' : 'tupper', date: Math.floor(Date.now() / 1000) - i * 7200, contents: (i % 5 === 4 ? '' : '[img]https://img.mock.test/' + i + '.svg[/img]') + LOREM.repeat(1 + (i % 4)) })) } };
+}
+function redditAtom() {
+    const e = Array.from({ length: 30 }, (_, i) => '<entry><id>t3_m' + i + '</id><title>' + ['Finally finished my first avatar!', 'Wie findet ihr die neue Welt? Lange Diskussion über Optimierung, Shader und Performance auf Quest', 'PSA: update your OSC apps', 'Screenshot from last night'][i % 4] + ' ' + i + '</title>'
+        + '<link href="https://www.reddit.com/r/VRChat/comments/m' + i + 'x/post/"/><author><name>/u/tester' + i + '</name></author><updated>' + new Date(Date.now() - i * 3600e3).toISOString() + '</updated>'
+        + '<content type="html">' + (i % 3 === 2 ? '' : '&lt;img src="https://img.mock.test/r' + i + '.svg"/&gt;') + '&lt;p&gt;' + LOREM.slice(0, 60 + (i % 5) * 50) + '&lt;/p&gt;</content></entry>').join('');
+    return '<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">' + e + '</feed>';
+}
+function svg(name) {   // unterschiedliche Seitenverhältnisse (quer, hoch, quadratisch), damit späte Bild-Höhen auffallen
+    const n = parseInt(String(name).replace(/\D/g, ''), 10) || 0, wh = [[1200, 630], [800, 1000], [600, 600], [1600, 400]][n % 4];
+    const hue = (n * 47) % 360;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + wh[0] + '" height="' + wh[1] + '" viewBox="0 0 ' + wh[0] + ' ' + wh[1] + '"><rect width="100%" height="100%" fill="hsl(' + hue + ',55%,40%)"/><text x="50%" y="50%" fill="#fff" font-size="64" text-anchor="middle">' + n + '</text></svg>';
+}
+function raw(url) {
+    let m;
+    if (url.pathname.startsWith('/ISteamNews/')) return ['application/json', JSON.stringify(steamNews())];
+    if (/^\/r\/\w+\/(hot|new|top)\//.test(url.pathname)) return ['application/atom+xml', redditAtom()];
+    if ((m = /^\/img\/(\w+)\.svg$/.exec(url.pathname))) return ['image/svg+xml', svg(m[1])];
+    return null;
+}
+
 function start(port) {
     const srv = http.createServer((req, res) => {
         const url = new URL(req.url, 'http://x');
         let body = '';
         req.on('data', c => { body += c; });
         req.on('end', () => {
+            const r = raw(url);
+            if (r) { res.writeHead(200, { 'Content-Type': r[0] }); return res.end(r[1]); }
             const [code, json, login] = route(req, url, body);
             const h = { 'Content-Type': 'application/json' };
             if (login) h['Set-Cookie'] = 'auth=mock; Path=/; HttpOnly';
@@ -82,4 +174,4 @@ function start(port) {
 }
 
 if (require.main === module) start(+(process.argv[2] || 8792)).then(s => console.log('VRChat-Mock auf http://127.0.0.1:' + s.address().port + '/api/1'));
-module.exports = { start, ME, friends, WORLD };
+module.exports = { start, ME, friends, WORLD, BIG };

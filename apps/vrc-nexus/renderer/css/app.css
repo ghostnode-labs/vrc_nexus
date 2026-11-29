@@ -94,6 +94,11 @@ body.wide .wrapper { max-width: none !important; }
 .loc-head img { width: 84px; height: 48px; object-fit: cover; }
 .loc-head b { cursor: pointer; }
 .loc-people { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+/* 9.1: „Private Welt / unterwegs“ und „Online auf der Website / App“ als große Box über die ganze Breite, Freunde darin in 3–4 Spalten */
+.loc-big .loc-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 6px; }
+.loc-big .loc-p { display: flex; min-width: 0; }
+.loc-big .loc-p b { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.loc-big .loc-p small { flex: 0 0 auto; white-space: nowrap; }
 .loc-p { display: inline-flex; gap: 6px; align-items: center; padding: 3px 8px 3px 3px; border: 1px solid rgba(var(--accent-rgb), 0.15); cursor: pointer; font-size: 0.8rem; background: rgba(var(--shade-rgb), calc(0.2 * var(--shade-k))); }
 .loc-p img, .loc-p .vx-noimg { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
 
@@ -1799,14 +1804,19 @@ select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: va
 /* ===== 9.0: Kopfzeile fest oben, keine Lücke darüber ===== */
 :root { --tb0: 0px; }
 body.own-frame { --tb0: var(--tb, 34px); padding-top: calc(10px + var(--tb, 34px)); }   /* vorher 40px + Titelleiste → Lücke über der Kopfzeile */
+/* 9.1: Kopfzeile ohne Kachel – kein Hintergrund, kein Rahmen, kein Schatten; sie steht frei auf dem Seitenhintergrund.
+ * Erst wenn Inhalt darunter durchläuft (Klasse vx-head-stuck, gesetzt in nexus-layout.js), liegt eine dezente Unschärfe in Seitenfarbe
+ * darunter – ohne sichtbaren Kasten (gleiche Farbe wie die Seite, weicher Übergang nach unten). Weniger Transparenz → schlichte Seitenfarbe. */
 .vx-head { position: sticky; top: var(--tb0); z-index: 950; margin-top: -10px; padding-top: 10px;
-    background: rgba(var(--panel-rgb), .9); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
-    box-shadow: 0 8px 18px -12px rgba(0, 0, 0, .6); }
+    background: transparent; border: 0; box-shadow: none; transition: background-color .2s; }
+.vx-head.vx-head-stuck { background: rgba(var(--bg-rgb), .78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 10px), transparent); mask-image: linear-gradient(#000 calc(100% - 10px), transparent); }
+@media (prefers-reduced-motion: reduce) { .vx-head { transition: none; } }
 /* feste Menüleiste (oben) und Unter-Reiter kleben jetzt unter der Kopfzeile statt am Fensterrand */
 body.sticky-menu .vx-menu:not(body.nav-side .vx-menu), body.own-frame.sticky-menu .vx-menu:not(body.nav-side .vx-menu) { top: calc(var(--tb0) + var(--hd-h, 0px)); }
 body.sticky-menu .vx-subnav, body.own-frame.sticky-menu .vx-subnav { top: calc(var(--tb0) + var(--hd-h, 0px)); }
 html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
-@media (prefers-reduced-transparency: reduce) { .vx-head { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-color); } }
+@media (prefers-reduced-transparency: reduce) { .vx-head.vx-head-stuck { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-color); -webkit-mask-image: none; mask-image: none; } }
 /* 9.0: 👑 Admin → 🌐 Webseite (eingebetteter Admin-Bereich der GhostNode-Webseite) */
 #subNav > #adSub { display: contents; }
 .ad-sub .chip { min-height: 32px; }

@@ -205,7 +205,7 @@
         const me = st.me.location;
         box.innerHTML = '<div class="nx-row"><b>' + list.reduce((n, g) => n + g.people.length, 0) + '</b> Freunde an <b>' + list.filter(g => g.loc.kind === 'world').length + '</b> Orten'
             + '<button type="button" class="btn btn-sm" id="locRefresh">⟳ Aktualisieren</button></div>'
-            + (list.length ? list.map(g => '<div class="loc-inst"><div class="loc-head">'
+            + (list.length ? list.map(g => '<div class="loc-inst' + (g.key === 'private' || g.key === 'active' ? ' loc-big nxm-full' : '') + '"><div class="loc-head">'
                 + (g.loc.world_thumb ? img(g.loc.world_thumb, 'loc-thumb', '') : '')
                 + '<div style="flex:1;min-width:200px"><b ' + (g.loc.world ? 'data-world="' + esc(g.loc.world) + '"' : '') + '>' + esc(g.title) + '</b>' + (g.loc.location === me ? ' <span class="vx-pill rep">du bist hier</span>' : '')
                 + '<div class="vx-small">' + (g.loc.kind === 'world' ? esc(g.loc.label) : '') + ' · ' + g.people.length + ' Freund' + (g.people.length === 1 ? '' : 'e') + '</div></div>'

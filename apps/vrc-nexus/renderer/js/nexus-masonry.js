@@ -9,26 +9,41 @@
     /** nie anfassen: Start-Seite (eigenes Mauerwerk), Kalender/Tabellen-artige Raster, gleich hohe Kacheln, Formulare */
     var SKIP = '.hm-grid, .dy-grid, .vx-kpis, .nc-kpis, .sh-kpis, .cl-kpis, .rc-kpis, .perf-grid, .nx-form, .cl-form, .tg-games, .tg-badges, .vx-grid, .nx-tiles, .vx-menu';
     /*
-     * Mauerwerk-Raster (Masonry) – eigene kleine Umsetzung ohne Abhängigkeit.
-     * Karten-Raster mit mehreren Spalten strecken bei CSS-Grid jede Zeile auf die höchste Karte → große Lücken
-     * unter kürzeren Karten. Hier bekommt das Raster feine Zeilen (4 px, Klasse „nxm-on“), und jede Karte
-     * belegt per grid-row-end: span N genau so viele Zeilen, wie sie hoch ist. Karten rutschen dadurch in jeder
-     * Spalte nach oben; die Reihenfolge bleibt – nur wenn eine Karte über mehrere Spalten geht, dürfen
-     * spätere Karten die Lücke darüber füllen („dense“), sonst bliebe dort Leerraum.
-     * Einspaltig (Handy) wird nichts verändert. Elemente mit grid-column: 1 / -1 bleiben volle Breite.
+     * 9.1 – Listen gleichartiger Einträge (News, Feeds, Orte, Werkzeug-Abschnitte, Alerts …): keine Größe je Eintrag, sondern EINE
+     * Spaltenzahl (1–4) für die ganze Liste. [Selektor, Standard-Spalten]; Renderer können auch data-nxcols="n" setzen.
+     * Einträge mit Klasse nxm-full (z. B. „Private Welt“) gehen immer über die ganze Breite.
      */
-    var ROW = 4, ON = 'nxm-on';
+    var LISTS = [['#locBox', 1], ['.pl-list', 2], ['#toolsBox', 2], ['.sb-evgrid', 2], ['.cl-grid', 2], ['.pl-mkgrid', 2]];
+    /*
+     * Mauerwerk-Raster (Masonry) – eigene kleine Umsetzung ohne Abhängigkeit.
+     * 9.1: Jede Karte wird ausdrücklich platziert (grid-column: x / span s; grid-row: y / span h) statt per CSS-„dense“:
+     * Spalten der Reihe nach füllen, jede Karte kommt an die Stelle, an der ihre Spalten am weitesten oben frei sind
+     * („kürzeste Spalte“). So bleibt neben einer L-Karte keine Spalte leer, und Karten können sich nie überlappen – die
+     * Höhen werden vor dem Platzieren bei der endgültigen Breite gemessen. Zeilen sind 1 px hoch (sehr lange Seiten: gröber),
+     * zwischen allen Karten liegt immer genau der Abstand --nxm-gap (12 px).
+     * Jede Karte hat einen ResizeObserver: ändert sich ihre Höhe (Inhalt nachgeladen, Bilder, Schriften, Aufklappen,
+     * Layout-Modus …), wird ihr Raster sofort neu gepackt.
+     */
+    var ROW = 1, ON = 'nxm-on', MAXROWS = 9000;
     /*
      * 8.6 GRUNDREGEL – 4er-Raster: jedes Mauerwerk hat 4 gleich breite Spalten (schmal: 2, Handy: 1), jede Kachel hat
      * eine von vier Größen: S = 1 Spalte, M = 2 (Standard), L = 3, XL = 4 (ganze Inhaltsbreite).
      * Größe setzen: Klasse sz-s / sz-m / sz-l / sz-xl (oder data-sz="s|m|l|xl"); Kacheln mit grid-column: 1 / -1
-     * (z. B. .ns-wide) gelten als XL. Freie Plätze rechts werden immer aufgefüllt („dense“).
+     * (z. B. .ns-wide) gelten als XL.
      */
     var SIZES = { s: 1, m: 2, l: 3, xl: 4 }, sizeOf = new WeakMap();
     /** 9.1: automatisch erkannte Stapel (Klasse nxm-auto): Kopfzeilen/Werkzeugleisten (keine Karten) gehen über die ganze Breite */
     var AUTO = 'nxm-auto';
     var isAuto = function (c) { return !!c && c.classList.contains(AUTO); };
-    function isCard(k) { var c = k.parentElement; return !isAuto(c) || k.matches(CARDS); }
+    function listDef(c) {
+        if (!c || c.nodeType !== 1) return 0;
+        if (c.dataset.nxcols) return Math.max(1, Math.min(4, parseInt(c.dataset.nxcols, 10) || 0)) || 0;
+        for (var i = 0; i < LISTS.length; i++) if (c.matches(LISTS[i][0])) return LISTS[i][1];
+        return 0;
+    }
+    function isList(c) { return listDef(c) > 0; }
+    function isCard(k) { var c = k.parentElement; if (isList(c)) return false; return !isAuto(c) || k.matches(CARDS); }   // Listen-Einträge sind keine Bereichskarten
+    function isItem(k) { var c = k.parentElement; return isList(c) && !k.classList.contains('nxm-full') && (!isAuto(c) || k.matches(CARDS) || c.matches(CONTAINERS)); }
     /** breiter Inhalt (Tabellen, Zeitleisten, Karten-Raster …) → Standardgröße XL statt M, damit nichts gequetscht wird */
     var WIDE = 'table, .vx-tl, .dy-grid, .vx-heat, .vx-grid, .vx-cards, .nx-list, .perf-charts, .perf-grid, .cm-post, .nc-pane, svg[viewBox]';
     function sizeFor(k) {
@@ -44,8 +59,10 @@
         return z;
     }
     function colsFor(c) { var w = c.getBoundingClientRect().width; return w >= 980 ? 4 : w >= 520 ? 2 : 1; }
+    /** Spaltenzahl einer Liste: eigene Wahl (data-ucols, Layout-Modus) oder Standard, begrenzt durch die Breite (schmal 2, Handy 1) */
+    function listCols(c) { var want = parseInt(c.dataset.ucols, 10) || listDef(c) || 2; return Math.max(1, Math.min(colsFor(c), want)); }
     var BOXES = [CONTAINERS, '.nx-masonry'].filter(Boolean).join(',');
-    var known = new Set(), gaps = new WeakMap(), touched = new WeakSet(), seen = new WeakSet();
+    var known = new Set(), touched = new WeakSet(), seen = new WeakSet(), placed = new WeakMap();
     var dirty = new Set(), full = false, raf = 0;
     var tracks = function (cs) { return cs.gridTemplateColumns.replace(/\[[^\]]*\]/g, ' ').trim().split(/\s+/).filter(function (t) { return parseFloat(t) > 0; }).length; };
     var skip = function (el) { return SKIP && el.matches(SKIP); };
@@ -65,10 +82,12 @@
         var n = 0; for (var i = 0; i < c.children.length && n < 2; i++) if (c.children[i].matches(CARDS)) n++;
         return n >= 2 && !inCard(c);
     }
+    function clear(k) { k.style.gridRow = ''; k.style.gridColumn = ''; k.style.gridRowEnd = ''; placed.delete(k); }
     function off(c) {
         if (!c.classList.contains(ON)) return;
-        c.classList.remove(ON, 'nxm-dense', 'nxm-c1', 'nxm-c2', 'nxm-c4');
-        for (var i = 0; i < c.children.length; i++) { var k = c.children[i]; if (touched.has(k)) { k.style.gridRowEnd = ''; k.style.gridColumn = ''; touched.delete(k); } }
+        c.classList.remove(ON, 'nxm-dense', 'nxm-c1', 'nxm-c2', 'nxm-c3', 'nxm-c4', 'nxm-list');
+        c.style.gridAutoRows = ''; c.style.gridTemplateRows = '';
+        for (var i = 0; i < c.children.length; i++) { var k = c.children[i]; if (touched.has(k)) { clear(k); touched.delete(k); } }
     }
     /** 9.1: Sicherheitsnetz – ragt der Inhalt einer Kachel seitlich über sie hinaus (z. B. Tabelle in einer kleinen Kachel), scrollt nur diese Kachel waagerecht
      *  (Klasse nxm-xs); passt wieder alles, verschwindet die Klasse. So wird nie etwas abgeschnitten oder ragt in die Nachbarkachel. */
@@ -79,40 +98,63 @@
             if (over !== k.classList.contains('nxm-xs')) k.classList.toggle('nxm-xs', over);
         }
     }
+    function gapOf(c) { var v = parseFloat(getComputedStyle(c).getPropertyValue('--nxm-gap')); return isNaN(v) ? 12 : v; }
+    /** Außenhöhe einer Karte (Rahmen + Außenabstand), unabhängig von transform-Animationen */
+    function outer(k, kc) { return Math.max(k.offsetHeight, k.getBoundingClientRect().height) + (parseFloat(kc.marginTop) || 0) + (parseFloat(kc.marginBottom) || 0); }
     function layout(c) {
-        var i;
+        var i, k, kc;
         if (!c.isConnected) { known.delete(c); return; }
         if (!c.getClientRects().length) return;                       // versteckt – später, wenn sichtbar (ResizeObserver)
         var cs = getComputedStyle(c);
         if (!/grid/.test(cs.display) || /column/.test(cs.gridAutoFlow)) { off(c); return; }
-        if ((!c.classList.contains(ON) && tracks(cs) < 2) || c.children.length < 2) { off(c); return; }
-        if (window.nxMasonry && window.nxMasonry.decorate) window.nxMasonry.decorate(c);   // 9.0: gemerkte Größen + Größenwahl im Bearbeiten-Modus
-        for (i = 0; i < c.children.length; i++) sizeFor(c.children[i]);   // Größe merken, bevor eigene Spalten gesetzt werden
-        if (!c.classList.contains(ON)) { gaps.set(c, parseFloat(cs.rowGap) || 0); c.classList.add(ON); }
-        var cols = colsFor(c);
-        ['nxm-c1', 'nxm-c2', 'nxm-c4'].forEach(function (x) { c.classList.toggle(x, x === 'nxm-c' + cols); });
-        for (i = 0; i < c.children.length; i++) { var ch = c.children[i], sp = 'span ' + Math.min(cols, sizeFor(ch)); if (ch.style.gridColumn !== sp) ch.style.gridColumn = sp; touched.add(ch); }
-        cs = getComputedStyle(c);
-        var gap = gaps.get(c) || 0, list = [], wide = true, k, kc, tw = parseFloat(cs.gridTemplateColumns.replace(/\[[^\]]*\]/g, ' ').trim()) || 1e9;
+        if ((!c.classList.contains(ON) && tracks(cs) < 2 && !isList(c)) || c.children.length < 2) { off(c); return; }
+        if (window.nxMasonry && window.nxMasonry.decorate) window.nxMasonry.decorate(c);   // 9.0: gemerkte Größen/Reihenfolge + Schalter im Bearbeiten-Modus
+        var list = isList(c);
+        for (i = 0; i < c.children.length; i++) if (!list) sizeFor(c.children[i]);   // Größe merken, bevor eigene Spalten gesetzt werden
+        if (!c.classList.contains(ON)) c.classList.add(ON);
+        c.classList.toggle('nxm-list', list);
+        var cols = list ? listCols(c) : colsFor(c), gap = gapOf(c);
+        ['nxm-c1', 'nxm-c2', 'nxm-c3', 'nxm-c4'].forEach(function (x) { c.classList.toggle(x, x === 'nxm-c' + cols); });
+        // 1) Breite setzen (nur Spaltenzahl), 2) Höhen messen, 3) platzieren – erst alles messen, dann schreiben
+        var items = [];
         for (i = 0; i < c.children.length; i++) {
             k = c.children[i];
             if (!seen.has(k)) { seen.add(k); ro.observe(k); }
-            if (!k.getClientRects().length) continue;                 // ausgeblendet
+            if (/^(SCRIPT|STYLE|TEMPLATE)$/.test(k.tagName)) continue;
             kc = getComputedStyle(k);
-            if (kc.position === 'absolute' || kc.position === 'fixed') continue;
+            if (kc.display === 'none' || kc.position === 'absolute' || kc.position === 'fixed') continue;
             if (!touched.has(k) && (k.style.gridRow || kc.gridRowStart !== 'auto' || kc.gridRowEnd !== 'auto')) continue;   // feste Zeile vom Layout – nicht anfassen
-            var kr = k.getBoundingClientRect();
-            void tw;                                                    // 8.6: immer „dense“ – freie Plätze werden aufgefüllt
-            list.push([k, kr.height + (parseFloat(kc.marginTop) || 0) + (parseFloat(kc.marginBottom) || 0)]);
+            var s = list ? (isItem(k) ? 1 : cols) : Math.min(cols, sizeFor(k));
+            var w = 'span ' + s;
+            if (k.style.gridColumn !== w && !(placed.get(k) && placed.get(k).s === s)) k.style.gridColumn = w;
+            touched.add(k);
+            items.push([k, s, kc]);
         }
-        // Karten über mehrere Spalten (z. B. grid-column: 1 / -1) würden über sich Lücken lassen → spätere Karten dürfen sie füllen
-        if (c.classList.contains('nxm-dense') !== wide) c.classList.toggle('nxm-dense', wide);
-        for (i = 0; i < list.length; i++) {                           // erst alles messen, dann schreiben (kein Layout-Flattern)
-            var cur = parseInt(String(list[i][0].style.gridRowEnd).replace('span ', ''), 10) || 0;
-            if (cur && Math.abs(list[i][1] - cur * ROW) < 0.5) continue;  // füllt genau ihre Fläche (height: 100 %) → nicht hochschaukeln
-            var v = 'span ' + Math.max(1, Math.ceil((list[i][1] + gap) / ROW));
-            if (list[i][0].style.gridRowEnd !== v) list[i][0].style.gridRowEnd = v;
-            touched.add(list[i][0]);
+        var hs = items.map(function (it) { return it[0].getClientRects().length ? outer(it[0], it[2]) : 0; });
+        var total = 0; for (i = 0; i < hs.length; i++) total += hs[i] + gap;
+        var row = Math.max(ROW, Math.ceil(total / cols / MAXROWS) || 1);   // sehr lange Seiten: gröbere Zeilen (Browser-Grenze für Rasterzeilen)
+        if (c.style.gridAutoRows !== row + 'px') c.style.gridAutoRows = row + 'px';
+        // dichtes Packen: jede Karte an die oberste freie Stelle, an der ihre Spalten für ihre ganze Höhe frei sind (füllt auch Lücken
+        // neben breiten Karten, z. B. die freie Spalte neben einer L-Karte); bei gleicher Höhe die linkeste Stelle
+        var rects = [], ys = [0], floor = 0;   // floor: Kopfzeilen/Werkzeugleisten (keine Karten, ganze Breite) sind Trenner – nichts rutscht über sie
+        var free = function (x0, x1, y0, y1) { for (var r = 0; r < rects.length; r++) { var q = rects[r]; if (q[0] < x1 && x0 < q[1] && q[2] < y1 && y0 < q[3]) return false; } return true; };
+        for (i = 0; i < items.length; i++) {
+            k = items[i][0]; var sp = items[i][1], h = hs[i];
+            if (!h) { if (k.style.gridRow) k.style.gridRow = ''; continue; }
+            var span = Math.max(1, Math.ceil((h + gap) / row)), best = -1, bestY = Infinity;
+            ys.sort(function (a, b2) { return a - b2; });
+            for (var yi = 0; yi < ys.length && best < 0; yi++) {
+                if (ys[yi] < floor) continue;
+                for (var x = 0; x + sp <= cols; x++) if (free(x, x + sp, ys[yi], ys[yi] + span)) { best = x; bestY = ys[yi]; break; }
+            }
+            if (best < 0) { best = 0; bestY = Math.max(floor, ys[ys.length - 1]); }
+            var gc = (best + 1) + ' / span ' + sp, gr = (bestY + 1) + ' / span ' + span;
+            if (k.style.gridColumn !== gc) k.style.gridColumn = gc;
+            if (k.style.gridRow !== gr) k.style.gridRow = gr;
+            placed.set(k, { s: sp, h: h, row: row });
+            rects.push([best, best + sp, bestY, bestY + span]);
+            if (sp === cols && !isCard(k) && !isItem(k)) { floor = bestY + span; for (var r2 = 0; r2 < rects.length; r2++) floor = Math.max(floor, rects[r2][3]); if (ys.indexOf(floor) < 0) ys.push(floor); }
+            if (ys.indexOf(bestY + span) < 0) ys.push(bestY + span);
         }
         xscroll(c);
     }
@@ -136,20 +178,16 @@
         });
         known.forEach(function (c) { dirty.add(c); });
     }
-    /** 8.6: Nachprüfung – liegt eine Karte über ihre Fläche hinaus (z. B. Inhalt nach dem Messen geändert, Aufklappen,
-     *  Schriften/Bilder später geladen), wird das Raster sofort neu berechnet → keine Überlappungen und keine Lücken */
-    function verify(c) {
-        if (!c.isConnected || !c.classList.contains(ON)) return;
+    /** Nachprüfung: stimmt eine gemessene Höhe nicht mehr (Inhalt nach dem Messen geändert, Bilder/Schriften später geladen …),
+     *  wird das ganze Raster neu gepackt → keine Überlappungen und keine Lücken */
+    function stale(c) {
+        if (!c.isConnected || !c.classList.contains(ON)) return false;
         for (var i = 0; i < c.children.length; i++) {
-            var k = c.children[i];
-            if (!touched.has(k) || !k.getClientRects().length) continue;
-            var span = parseInt(String(k.style.gridRowEnd).replace('span ', ''), 10) || 0, kc = getComputedStyle(k);
-            var h = k.getBoundingClientRect().height + (parseFloat(kc.marginTop) || 0) + (parseFloat(kc.marginBottom) || 0);
-            if (span && Math.abs(h - span * ROW) < 0.5) continue;      // füllt genau ihre Fläche (height: 100 %) → nicht hochschaukeln
-            var need = Math.ceil((h + (gaps.get(c) || 0)) / ROW);
-            if (need !== span) { k.style.gridRowEnd = 'span ' + Math.max(1, need); }
+            var k = c.children[i], pl = placed.get(k);
+            if (!pl) { if (touched.has(k) && k.getClientRects().length && getComputedStyle(k).position !== 'fixed') return true; continue; }
+            if (Math.abs(outer(k, getComputedStyle(k)) - pl.h) > 0.5) return true;
         }
-        xscroll(c);
+        return false;
     }
     var checkT = 0;
     function run() {
@@ -158,21 +196,35 @@
         var l = Array.from(dirty); dirty.clear();
         for (var i = 0; i < l.length; i++) layout(l[i]);
         clearTimeout(checkT);
-        checkT = setTimeout(function () { known.forEach(verify); }, 250);
+        checkT = setTimeout(function () { known.forEach(function (c) { if (stale(c)) queue(c); }); }, 250);
     }
     function queue(c) { if (c) dirty.add(c); else full = true; if (!raf) raf = requestAnimationFrame(run); }
     var ro = new ResizeObserver(function (es) {
-        for (var i = 0; i < es.length; i++) { var t = es[i].target; queue(known.has(t) ? t : (t.parentElement && known.has(t.parentElement) ? t.parentElement : null)); }
+        for (var i = 0; i < es.length; i++) {
+            var t = es[i].target;
+            if (known.has(t)) { queue(t); continue; }
+            var pa = t.parentElement;
+            if (pa && known.has(pa)) { var pl = placed.get(t); if (!pl || Math.abs(outer(t, getComputedStyle(t)) - pl.h) > 0.5) queue(pa); }   // nur echte Höhenänderung → kein Hochschaukeln
+            else queue(null);
+        }
     });
     new MutationObserver(function (ms) {
-        for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (m.type === 'childList' || !(m.target.classList && m.target.classList.contains(ON) && m.attributeName === 'class')) { queue(); return; } }
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+        for (var i = 0; i < ms.length; i++) {
+            var m = ms[i];
+            if (m.type === 'attributes' && m.attributeName === 'class' && typeof m.target.className === 'string') {   // nur eigene Klassen (nxm-*) geändert → nichts zu tun
+                var strip = function (v) { return String(v || '').split(/\s+/).filter(function (x) { return x && !/^nxm-/.test(x); }).sort().join(' '); };
+                if (strip(m.oldValue) === strip(m.target.className)) continue;
+            }
+            queue(); return;
+        }
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'hidden', 'open'] });
     window.addEventListener('load', function () { queue(); });
+    window.addEventListener('resize', function () { queue(); });
     // 8.6: Auf-/Zuklappen (<details>), nachgeladene Bilder und Schriften → neu berechnen
     document.addEventListener('toggle', function () { queue(); }, true);
     document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') queue(); }, true);
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { queue(); });
-    /** von außen: Raster sofort neu berechnen (z. B. nach eigenem Umsortieren) */
-    window.nxMasonry = { refresh: function () { queue(); }, ROW: ROW, size: sizeFor, isCard: isCard, decorate: null };   // decorate: setzt nexus-layout.js
+    /** von außen: Raster sofort neu berechnen (z. B. nach eigenem Umsortieren); now=true rechnet sofort (synchron) */
+    window.nxMasonry = { refresh: function (now) { queue(); if (now) { cancelAnimationFrame(raf); run(); } }, ROW: ROW, size: sizeFor, isCard: isCard, isList: isList, listDef: listDef, listCols: listCols, decorate: null };   // decorate: setzt nexus-layout.js
     queue();
 })();
