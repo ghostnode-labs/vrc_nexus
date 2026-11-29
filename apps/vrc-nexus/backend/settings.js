@@ -106,6 +106,11 @@ const FIELDS = [
     ['ui.friend_side', 'ui', 'Menü', 'bool', true, 'Freunde-Leiste rechts', 'Bei Menü links und breitem Fenster: Freunde nach Status und Gruppen mit offenen Instanzen.'],
     // ---------- Sozial ----------
     ['social.show_offline', 'social', 'Freundesliste', 'bool', false, 'Offline-Freunde standardmäßig zeigen', ''],
+    // 9.4: smarte Vorschläge – nur aus dem eigenen Verlauf auf diesem Gerät
+    ['smart.on', 'social', 'Smarte Vorschläge (lokal)', 'bool', true, 'Vorschläge anzeigen', 'Status, Welten und Freunde – berechnet nur aus deinem eigenen Verlauf auf diesem Gerät, nichts geht ins Netz. Jeder Vorschlag sagt, warum.'],
+    ['smart.status', 'social', 'Smarte Vorschläge (lokal)', 'bool', true, 'Status vorschlagen', 'Nach Tageszeit und Welt – aus deinen bisherigen Status-Wechseln.'],
+    ['smart.worlds', 'social', 'Smarte Vorschläge (lokal)', 'bool', true, 'Welten vorschlagen', 'Welten, in denen du oft mit deinen meistgetroffenen Freunden warst.'],
+    ['smart.friends', 'social', 'Smarte Vorschläge (lokal)', 'bool', true, 'Freunde vorschlagen', 'Freunde, die du oft getroffen hast, aber länger nicht mehr.'],
     ['social.sort', 'social', 'Freundesliste', 'select', 'state', 'Standard-Sortierung', '', [['state', 'Nach Status'], ['name', 'Name A–Z'], ['since', 'Zuletzt geändert'], ['trust', 'Vertrauensstufe'], ['world', 'Nach Welt']]],
     ['social.loc_private', 'social', 'Freunde-Orte', 'bool', true, 'Private Instanzen zusammenfassen', 'Freunde in privaten Welten erscheinen unter „Privat“.'],
     // 3.9 Nexus Pulse (News & Discovery): Online-Abruf nur nach Opt-in

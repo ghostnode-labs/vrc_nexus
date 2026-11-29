@@ -124,7 +124,12 @@
     // F1 öffnet die Hilfe von überall
     document.addEventListener('keydown', e => { if (e.key === 'F1' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) { e.preventDefault(); window.NexusHelp.open('', true); } });
 
+    /** 9.4: für den Assistenten – Treffer als Liste (Titel, Symbol, Zusammenfassung, Ausschnitt) */
+    const hitsOf = (query, n) => (ix ? HS.search(ix, query, n || 4).map(r => { const a = data.docs[r.index]; return { id: a.id, icon: a.icon, title: a.title, summary: a.summary, snippet: r.snippet }; }) : []);
     window.NexusHelp = {
+        preload() { if (!data) load().catch(() => {}); },
+        find(query, n) { return load().then(() => hitsOf(query, n)).catch(() => []); },
+        findSync(query, n) { if (!ix || usedLang !== lang()) { load().catch(() => {}); return ix ? hitsOf(query, n) : []; } return hitsOf(query, n); },
         /** Hilfe öffnen; mit id direkt den Artikel, mit focus das Suchfeld aktivieren */
         open(id, focus) {
             const pane = document.querySelector('[data-pane=help]');

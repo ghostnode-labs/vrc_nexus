@@ -20,6 +20,7 @@ const SUBNAVS = {
     recap: '.rc-bar > .chips:first-child button',
     year: '#yrYears [data-yr]',
     help: '#hlCats [data-hcat]',
+    timeline: '.tl-bar [data-tlr]',
     worldstudio: '.rc-bar > .chips:first-child button',
     nsfw: '#nsfwBox .ns-sub [data-nsub]',
     admin: '#adSub [data-adsub]',

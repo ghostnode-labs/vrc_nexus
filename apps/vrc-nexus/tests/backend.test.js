@@ -7442,3 +7442,5 @@ require('./plugins2.test')(test);
 require('./family94.test')(test);
 // 9.4 Arbeitsbereiche & Layouts teilen: Speichern, strenge Prüfung beim Import, Export ohne Kennungen/18+ (Mocks)
 require('./layouts.test')(test);
+// 9.4 Zeitleiste, smarte Vorschläge, lokaler Assistent (Fixtures, Schranken: nie 18+, Panik/Stopp immer)
+require('./timeline.test')(test);

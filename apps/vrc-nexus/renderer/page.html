@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="css/hand.css">
     <link rel="stylesheet" href="css/family.css">
     <link rel="stylesheet" href="css/workspace.css">
+    <link rel="stylesheet" href="css/timeline-assist.css">
 </head>
 <body>
 <div class="wrapper" style="max-width: 1320px;">
@@ -114,6 +115,7 @@
         <button type="button" class="vx-tabbtn nc-pc-only" data-tab="studio"><span>🎬</span><em>Stream-Studio</em></button>
         <button type="button" class="vx-tabbtn nc-pc-only" data-tab="plugins"><span>🧩</span><em>Plugins</em></button>
         <button type="button" class="vx-tabbtn" data-tab="help"><span>❓</span><em>Hilfe</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="assist"><span>💡</span><em>Assistent</em></button>
         <button type="button" class="vx-tabbtn ns-tab" data-tab="nsfw" hidden><span>❤️</span><em>NSFW / ERP</em></button>
         <button type="button" class="vx-tabbtn" data-tab="remote" data-mobile><span>🎮</span><em>PC-Fernbedienung</em></button>
         <button type="button" class="vx-tabbtn" data-tab="buttons" data-mobile><span>🎛</span><em>Nexus-Knöpfe</em></button>
@@ -129,6 +131,7 @@
                 <button type="button" class="vx-tabbtn" data-tab="stats"><span>⏱</span><em>Statistik &amp; Spielzeit</em></button>
                 <button type="button" class="vx-tabbtn" data-tab="recap"><span>🎁</span><em>Rückblick &amp; Freunde-Pflege</em></button>
                 <button type="button" class="vx-tabbtn" data-tab="year"><span>🎉</span><em>Mein VRChat-Jahr</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="timeline"><span>🗓</span><em>Zeitleiste</em></button>
                 <button type="button" class="vx-tabbtn nc-pc-only" data-tab="worldstudio"><span>🌍</span><em>Welt-Statistik &amp; Planer</em></button>
             </div></div>
         <button type="button" class="vx-tabbtn ad-tab" data-tab="admin" hidden><span>👑</span><em>Admin</em></button>
@@ -157,6 +160,8 @@
     <section class="vx-tab" data-pane="recap" hidden><div id="recapBox"></div></section>
     <section class="vx-tab" data-pane="year" hidden><div id="yearBox"></div></section>
     <section class="vx-tab" data-pane="help" hidden><div id="helpBox"></div></section>
+    <section class="vx-tab" data-pane="timeline" hidden><div id="tlBox"></div></section>
+    <section class="vx-tab" data-pane="assist" hidden><div id="asBox"></div></section>
     <section class="vx-tab" data-pane="worldstudio" hidden><div id="wsBox"></div></section>
     <section class="vx-tab" data-pane="home" hidden><div id="homeBox" class="hm"></div></section>
     <section class="vx-tab" data-pane="friends">
@@ -538,6 +543,9 @@
 <script src="js/nexus-year.js"></script>
 <script src="js/nexus-helpsearch.js"></script>
 <script src="js/nexus-help.js"></script>
+<script src="js/nexus-intent.js"></script>
+<script src="js/nexus-assist.js"></script>
+<script src="js/nexus-timeline.js"></script>
 <script src="js/nexus-worldstudio.js"></script>
 <script src="js/nexus-studio.js"></script>
 <script src="js/nexus-mod.js"></script>

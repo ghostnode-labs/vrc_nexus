@@ -16,6 +16,8 @@
     { "id": "audio", "cat": "game", "icon": "🔊", "open": [{ "tab": "settings", "set": "audio", "label": "Einstellungen" }] },
     { "id": "tools", "cat": "tools", "icon": "🧰", "open": [{ "tab": "tools", "label": "Werkzeuge" }] },
     { "id": "year", "cat": "tools", "icon": "🎉", "open": [{ "tab": "year", "label": "Mein VRChat-Jahr" }] },
+    { "id": "timeline", "cat": "tools", "icon": "🗓", "open": [{ "tab": "timeline", "label": "Zeitleiste" }] },
+    { "id": "assistant", "cat": "start", "icon": "💡", "open": [{ "tab": "assist", "label": "Assistent" }] },
     { "id": "stream", "cat": "tools", "icon": "📺", "open": [{ "tab": "stream", "label": "Stream-Bot", "pc": true }] },
     { "id": "plugins", "cat": "tools", "icon": "🧩", "open": [{ "tab": "plugins", "label": "Plugins", "pc": true }] },
     { "id": "settings", "cat": "system", "icon": "⚙", "open": [{ "tab": "settings", "label": "Einstellungen" }] },
