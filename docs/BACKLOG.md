@@ -34,6 +34,7 @@ Plan: docs/update-9.4.md
   - **Weg 1 – live über OSC-Tracker (VR):** Nexus rechnet aus der VMD pro Bild Hüfte, Brust, Füße, Knie, Ellbogen und schickt sie als OSC-Tracker an VRChat; Musik synchron, Tempo, Schleife, Spiegeln, Höhe/Größe anpassen. Kopf/Hände bleiben beim Spieler. Panik/Stopp beenden sofort.
   - **Weg 2 – Konverter in VRC Nexus („VMD → Unity“):** Tanz → Humanoid-AnimationClip (.anim) inkl. Finger, Morphs → Blendshape-Kurven mit Zuordnungstabelle (MMD-Namen ↔ Avatar-Blendshapes, editierbar), Requisiten-VMD (z. B. Stuhl) → generische Animation für ein Objekt, **Kamera-VMD → Kamerafahrt** (a) für die VRChat-Kamera im Foto-Studio (Kamera-Fahrten, OSC `/usercamera/Pose`, Zoom/FOV) und (b) als Unity-Kamera-Animation. Ausgabe als Unity-Paket mit Ordner + Anleitung; dazu Unity-Helfer in `apps/unity-tools`, der Tanz-Schalter ins Avatar-Menü (FX/Action-Layer, Parameter) einbaut. Nexus startet Tanz + Musik + Kamera synchron per OSC.
   - Vorschau im Konverter (Strichfigur + Kamera-Pfad), Länge/Bildrate (30 → 60 fps), Ausschnitt wählen, Fehlerbericht für unbekannte Knochen.
+  - **Auch für MMD-Stationen in VRChat-Welten** (Besitzerin, 29.11.2026): Export als Paket für Welt-Creator – Humanoid-Clip + Animator-Override für die Station, Musik- und Kamera-Sync in der Welt (Udon), Anleitung. Quellen nur zur Recherche (eigener Code): maoxig/UnityMMDConverter, stereoarts.jp (MMD4Mecanim, proprietär – nicht verwenden), Bilibili-Anleitung BV1x1d1ByEBq. Recherche-Notizen: Haiku-Helfer.
 
 ## 🗺 9.6 – geplant (Notizen)
 
