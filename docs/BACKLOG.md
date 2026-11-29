@@ -16,36 +16,43 @@ Aus der Roadmap (Screenshots der Besitzerin):
 - **Android 2.0** – Push-Benachrichtigungen ohne Google-Zwang (eigener Dienst) · Sprachanrufe auf dem Handy · Offline-Modus mit Abgleich beim nächsten Start
 - **Webseite** – WoltLab: VRChat-Profilfeld, Online-Box und Kopplung mit dem Nexus-Konto · Öffentliche Profilseiten mit eigener Adresse (freiwillig)
 
-Server-Hinweis: Produktionsserver läuft PHP 8.5 – phpMyAdmin 5.2.3 (neueste stabile, Stand 29.11.2026) ist offiziell nur bis 8.3 freigegeben; bei neuer Version im Script nachziehen.
-
-## 🛠 9.1 – Bugfix (wird gesammelt, Umsetzung erst nach „Go“ der Besitzerin)
-
-Von der Besitzerin gemeldet (29.11.2026, mit Screenshots):
-- [ ] **Jede Seite in Nexus durchsehen (Besitzerin: „in jeder Seite nachschauen“)** – vollständige Durchsicht ALLER Seiten und Unterseiten/Reiter (inkl. 18+, Admin, Werkzeug-Ansichten, Popups) mit großen, realistischen Testdaten (z. B. 400 Freunde, 30+ Orte, 75 in privaten Welten, viele News mit Bildern, lange Namen, viele Gruppen) in allen Themes und den Breiten 1920/1440/1100/800/420. Automatische Prüfung (Überlappung, Abschneiden, Überlauf, Schrift < 12 px, Kontrast, JS-Fehler) UND Screenshots jeder Seite, die einzeln angesehen werden; Befunde in diese Liste, dann beheben und erneut prüfen.
-- [ ] **Überlappungen** – Karten/Bereiche überlagern sich bzw. werden abgeschnitten auf: Werkzeuge → Alle Werkzeuge (Abschnitte „VR & Extras“, „Gruppe“, „Alltag“ – z. B. „Instanz-Warteschlange“, „Screenshot-Manager“ abgeschnitten), Stream-Bot → Alerts (Abo/Geschenk-Abos/Bits/Raid/Super Chat/Mitglied …), 🔞 Spielzeug-Seite (Wearables/Höhepunkt ↔ Szenen-Begleiter/Lust-Meter), Nexus Pulse → News (Karten unten überdeckt). Ursache im Masonry/Auto-Raster suchen (Höhe nach dem Laden von Bildern/Inhalt, Abschnitte als Karten), Prüfung muss echte Datenmengen abdecken.
-- [ ] **Layout-Modus** – der S/M/L/XL-Wähler soll nur für die gesamte Box (Bereichskarte) gelten, nicht für einzelne Einträge darin (z. B. nicht für jede Instanz in Freunde-Orte).
-- [ ] **Abstand zwischen Boxen** – zwischen allen Karten/Bereichen immer ein kleiner, gleichmäßiger Abstand; nie berühren oder überlappen. Beispiel Freunde-Orte: „Private Welt / unterwegs“ (75 Freunde) läuft unten in „Online auf der Website / App“ hinein (letzte Zeile abgeschnitten), und der S/M/L/XL-Wähler ragt rechts über den Rand („XL“ abgeschnitten).
-- [ ] **Layout ändern passt sich nicht sauber an** – nach dem Umstellen einer Kachel (z. B. 🔞 Spielzeug → „PCS“ auf L) bleibt rechts daneben eine Spalte leer, und die Karten darunter („Puls-Kopplung“, „Stimm-Kopplung“) schieben sich unter bzw. in die geänderte Karte. Nach jeder Größenänderung muss das Raster sofort komplett neu packen: freie Spalten rechts mit passenden Karten füllen, Höhen neu messen, nichts überlappt. Mit vielen Karten unterschiedlicher Höhe testen. Zweites Beispiel (Besitzerin): „Stimm-Kopplung“ auf S überlappt die „PCS“-Karte (L) seitlich, „Szenen-Timer“ (M) beginnt innerhalb von PCS – Karten liegen übereinander statt nebeneinander.
-- [ ] **Layout-Modus bei Listen/Feeds: nur Spaltenzahl** – bei gleichartigen Einträgen (z. B. Nexus Pulse News, Feeds, Listen) fragt der Layout-Modus nur „Wie viele Spalten?“ (1–4) für die ganze Liste, statt an jeder einzelnen Karte S/M/L/XL anzubieten. Größenwähler je Karte nur bei echten Bereichskarten. Ebenso **Werkzeuge → Alle Werkzeuge**: dort gilt das Layout für die ganze Seite (Spaltenzahl der Abschnitte), keine S/M/L/XL-Wähler an den einzelnen Abschnitten (Bilder, VR & Extras, Gruppe, Alltag, Verknüpfungen …). Dort zusätzlich: Text von „Instanz-Warteschlange“ wird unten abgeschnitten, und die Layout-Leiste verdeckt die letzte Zeile.
-- [ ] **Nexus Pulse mit Bildern** – News-Karten zeigen das Vorschaubild des Beitrags (Titelbild/Thumbnail aus der Quelle bzw. og:image), mit Platzhalter wenn keins da ist, lazy geladen; Layout so, dass Bilder die Kartenhöhe nicht nachträglich verschieben (feste Bildhöhe/Seitenverhältnis).
-- [ ] **Leiste „Layout bearbeiten“ unten** – liegt über den Seitenleisten (links über der Sprach-Flagge/Menü-Ende, rechts über der Freundesliste). Muss wie alle Popups zwischen den Seitenleisten sitzen (Seitenleiste | Leiste | Seitenleiste) und darf nichts verdecken; Text an die neue Logik anpassen (Spaltenzahl bei Listen, Größe nur bei Bereichskarten).
-- [ ] **Kopfzeile ohne Hintergrund-Kachel** – die feste Kopfzeile (Titel, Status, Layout/Panik/Konto) soll nicht als Kachel/Box mit Hintergrund, Rahmen und Schatten erscheinen, sondern frei auf dem Seitenhintergrund stehen. Vorschlag: erst beim Scrollen (wenn Inhalt darunter durchläuft) eine dezente Unschärfe ohne sichtbaren Kasten, damit der Text lesbar bleibt.
-- [ ] **Drag & Drop im Layout-Modus** – Bereichskarten/Abschnitte per Ziehen umsortieren (Reihenfolge je Seite gemerkt, mit „Zurücksetzen“); Vorschau-Platzhalter beim Ziehen, Raster packt sofort neu, keine Überlappung. Barrierefrei: auch per Tastatur verschiebbar (z. B. Karte fokussieren → Pfeiltasten/„nach vorn/hinten“-Knöpfe), Ansage für Screenreader; auf Touch lange drücken zum Ziehen.
-- [ ] **Freunde-Orte** – Welten/Instanzen generell untereinander (1 Spalte, volle Breite); der Bereich „Privat“ als große Box (L–XL, 3–4 Spalten).
-
-
-Webseite (gleiche Runde, eigenes Repo ghostenode):
-- [ ] **Admin → Mein Konto** – große leere Fläche oben links (Raster füllt nicht auf; Karten „Discord/E-Mail“ und „Zwei-Faktor“ rutschen weit nach unten), rechts laufen Karten über den Rand (Protokoll, Meine Geräte abgeschnitten), Navigation oben rechts ragt über den Rand (Suche/Theme/Sprache teils abgeschnitten). Ganzen Admin-Bereich mit echten Datenmengen (langes Protokoll) prüfen.
-
-Aus den 9.0-Prüfungen bekannt (Vorschlag zum Mitnehmen):
-- [ ] **Layout** – 7 Seiten haben eine einzelne breite Karte, die bei kleiner Kachelgröße in sich seitlich scrollt statt umzubrechen (Aktivität, Spiel & OSC → Kamera/Live/Sprache, Einstellungen → Integrationen, Statistik, Werkzeuge → Stream Deck).
+Aus 9.1 verschoben:
 - [ ] **Layout** – Kachelgrößen der Community-Seiten hängen davon ab, ob das Menü links oder oben ist (Seiten-Schlüssel vereinheitlichen).
 - [ ] **Layout** – „Anpassen“ auf der Startseite und der Layout-Modus lassen sich getrennt umschalten (zusammenführen).
 - [ ] **Design** – in manchen Karten mehr als ein gefüllter Hauptknopf (Knopf-Rollen je Karte prüfen: ein Hauptknopf).
-- [ ] **Design** – 38 Symbol-Knöpfe ohne Beschriftung für Screenreader (27 davon Emoji-/Kaomoji-Auswahl, dazu ↻ ■ ◀ ▶ ↺).
-- [ ] **Design** – Kontrast: Uhr-Ziffernblatt-Vorschau-Chips und ein Lizenz-Rollen-Etikett in hellen Themes.
-- [ ] **Sprache** – Größenwähler-Beschriftungen wechseln die Sprache erst nach Neuzeichnen der Karte.
-- [ ] **Avatar je Welt** – bei schnellem Weltwechsel wird ein Wechsel übersprungen statt nachgeholt.
+
+Server-Hinweis: Produktionsserver läuft PHP 8.5 – phpMyAdmin 5.2.3 (neueste stabile, Stand 29.11.2026) ist offiziell nur bis 8.3 freigegeben; bei neuer Version im Script nachziehen.
+
+## 🛠 9.1 – Bugfix (9.1.0)
+
+Von dir gemeldet (29.11.2026, mit Screenshots):
+- [x] **Jede Seite in Nexus durchsehen (Besitzerin: „in jeder Seite nachschauen“)** (9.1.0) – vollständige Durchsicht ALLER Seiten und Unterseiten/Reiter (inkl. 18+, Admin, Werkzeug-Ansichten, Popups) mit großen, realistischen Testdaten (z. B. 400 Freunde, 30+ Orte, 75 in privaten Welten, viele News mit Bildern, lange Namen, viele Gruppen) in allen Themes und den Breiten 1920/1440/1100/800/420. Automatische Prüfung (Überlappung, Abschneiden, Überlauf, Schrift < 12 px, Kontrast, JS-Fehler) UND Screenshots jeder Seite, die einzeln angesehen werden; Befunde in diese Liste, dann beheben und erneut prüfen.
+- [x] **Überlappungen** (9.1.0) – Karten/Bereiche überlagern sich bzw. werden abgeschnitten auf: Werkzeuge → Alle Werkzeuge (Abschnitte „VR & Extras“, „Gruppe“, „Alltag“ – z. B. „Instanz-Warteschlange“, „Screenshot-Manager“ abgeschnitten), Stream-Bot → Alerts (Abo/Geschenk-Abos/Bits/Raid/Super Chat/Mitglied …), 🔞 Spielzeug-Seite (Wearables/Höhepunkt ↔ Szenen-Begleiter/Lust-Meter), Nexus Pulse → News (Karten unten überdeckt). Ursache im Masonry/Auto-Raster suchen (Höhe nach dem Laden von Bildern/Inhalt, Abschnitte als Karten), Prüfung muss echte Datenmengen abdecken.
+- [x] **Layout-Modus** (9.1.0) – der S/M/L/XL-Wähler soll nur für die gesamte Box (Bereichskarte) gelten, nicht für einzelne Einträge darin (z. B. nicht für jede Instanz in Freunde-Orte).
+- [x] **Abstand zwischen Boxen** (9.1.0) – zwischen allen Karten/Bereichen immer ein kleiner, gleichmäßiger Abstand; nie berühren oder überlappen. Beispiel Freunde-Orte: „Private Welt / unterwegs“ (75 Freunde) läuft unten in „Online auf der Website / App“ hinein (letzte Zeile abgeschnitten), und der S/M/L/XL-Wähler ragt rechts über den Rand („XL“ abgeschnitten).
+- [x] **Layout ändern passt sich nicht sauber an** (9.1.0) – nach dem Umstellen einer Kachel (z. B. 🔞 Spielzeug → „PCS“ auf L) bleibt rechts daneben eine Spalte leer, und die Karten darunter („Puls-Kopplung“, „Stimm-Kopplung“) schieben sich unter bzw. in die geänderte Karte. Nach jeder Größenänderung muss das Raster sofort komplett neu packen: freie Spalten rechts mit passenden Karten füllen, Höhen neu messen, nichts überlappt. Mit vielen Karten unterschiedlicher Höhe testen. Zweites Beispiel (Besitzerin): „Stimm-Kopplung“ auf S überlappt die „PCS“-Karte (L) seitlich, „Szenen-Timer“ (M) beginnt innerhalb von PCS – Karten liegen übereinander statt nebeneinander.
+- [x] **Layout-Modus bei Listen/Feeds: nur Spaltenzahl** (9.1.0) – bei gleichartigen Einträgen (z. B. Nexus Pulse News, Feeds, Listen) fragt der Layout-Modus nur „Wie viele Spalten?“ (1–4) für die ganze Liste, statt an jeder einzelnen Karte S/M/L/XL anzubieten. Größenwähler je Karte nur bei echten Bereichskarten. Ebenso **Werkzeuge → Alle Werkzeuge**: dort gilt das Layout für die ganze Seite (Spaltenzahl der Abschnitte), keine S/M/L/XL-Wähler an den einzelnen Abschnitten (Bilder, VR & Extras, Gruppe, Alltag, Verknüpfungen …). Dort zusätzlich: Text von „Instanz-Warteschlange“ wird unten abgeschnitten, und die Layout-Leiste verdeckt die letzte Zeile.
+- [x] **Nexus Pulse mit Bildern** (9.1.0) – News-Karten zeigen das Vorschaubild des Beitrags (Titelbild/Thumbnail aus der Quelle bzw. og:image), mit Platzhalter wenn keins da ist, lazy geladen; Layout so, dass Bilder die Kartenhöhe nicht nachträglich verschieben (feste Bildhöhe/Seitenverhältnis).
+- [x] **Leiste „Layout bearbeiten“ unten** (9.1.0) – liegt über den Seitenleisten (links über der Sprach-Flagge/Menü-Ende, rechts über der Freundesliste). Muss wie alle Popups zwischen den Seitenleisten sitzen (Seitenleiste | Leiste | Seitenleiste) und darf nichts verdecken; Text an die neue Logik anpassen (Spaltenzahl bei Listen, Größe nur bei Bereichskarten).
+- [x] **Kopfzeile ohne Hintergrund-Kachel** (9.1.0) – die feste Kopfzeile (Titel, Status, Layout/Panik/Konto) soll nicht als Kachel/Box mit Hintergrund, Rahmen und Schatten erscheinen, sondern frei auf dem Seitenhintergrund stehen. Vorschlag: erst beim Scrollen (wenn Inhalt darunter durchläuft) eine dezente Unschärfe ohne sichtbaren Kasten, damit der Text lesbar bleibt.
+- [x] **Drag & Drop im Layout-Modus** (9.1.0) – Bereichskarten/Abschnitte per Ziehen umsortieren (Reihenfolge je Seite gemerkt, mit „Zurücksetzen“); Vorschau-Platzhalter beim Ziehen, Raster packt sofort neu, keine Überlappung. Barrierefrei: auch per Tastatur verschiebbar (z. B. Karte fokussieren → Pfeiltasten/„nach vorn/hinten“-Knöpfe), Ansage für Screenreader; auf Touch lange drücken zum Ziehen.
+- [x] **Freunde-Orte** (9.1.0) – Welten/Instanzen generell untereinander (1 Spalte, volle Breite); der Bereich „Privat“ als große Box (L–XL, 3–4 Spalten).
+
+
+Webseite (gleiche Runde, eigenes Repo ghostenode):
+- [x] **Admin → Mein Konto** (9.1.0) – große leere Fläche oben links (Raster füllt nicht auf; Karten „Discord/E-Mail“ und „Zwei-Faktor“ rutschen weit nach unten), rechts laufen Karten über den Rand (Protokoll, Meine Geräte abgeschnitten), Navigation oben rechts ragt über den Rand (Suche/Theme/Sprache teils abgeschnitten). Ganzen Admin-Bereich mit echten Datenmengen (langes Protokoll) prüfen.
+
+Aus den 9.0-Prüfungen bekannt (Vorschlag zum Mitnehmen):
+- [x] **Layout** (9.1.0) – 7 Seiten haben eine einzelne breite Karte, die bei kleiner Kachelgröße in sich seitlich scrollt statt umzubrechen (Aktivität, Spiel & OSC → Kamera/Live/Sprache, Einstellungen → Integrationen, Statistik, Werkzeuge → Stream Deck).
+- [x] **Design** (9.1.0) – 38 Symbol-Knöpfe ohne Beschriftung für Screenreader (27 davon Emoji-/Kaomoji-Auswahl, dazu ↻ ■ ◀ ▶ ↺).
+- [x] **Design** (9.1.0) – Kontrast: Uhr-Ziffernblatt-Vorschau-Chips und ein Lizenz-Rollen-Etikett in hellen Themes.
+- [x] **Sprache** (9.1.0) – Größenwähler-Beschriftungen wechseln die Sprache erst nach Neuzeichnen der Karte.
+- [x] **Avatar je Welt** (9.1.0) – bei schnellem Weltwechsel wird ein Wechsel übersprungen statt nachgeholt.
+
+Zusätzlich in 9.1.0 behoben (Seitenprüfung mit allen Themen und Breiten):
+- [x] **Schmale Fenster** (9.1.0) – Knöpfe unten in der linken Leiste (Thema, Krone, Schild, Flagge) liegen untereinander in der Leiste; Startseiten-Reiter behalten ihre Größe.
+- [x] **Roter Fehler-Balken „Cannot set properties of null“** (9.1.0) – Aktualisieren scheiterte, wenn die Verbindungs-Karte fehlte; „Spiel & OSC“ und Stream-Bot blieben nach einem Fehler hängen.
+- [x] **Favoriten (schmal)** (9.1.0) – waagerechte Leiste ohne gequetschten Leer-Hinweis.
 
 ## 🐞 Fehler
 

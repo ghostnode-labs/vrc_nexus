@@ -36,6 +36,7 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 - 🖼 **Nexus Pulse with pictures:** news cards show the post's picture in a fixed 16:9 frame (with a placeholder, loaded lazily), so cards no longer jump when pictures arrive.
 - 📱 **Narrow windows:** the buttons at the bottom of the left menu (theme, admin, moderation, language) stay inside the menu; the home tabs keep their size.
 - ✨ **Easier to read:** better contrast for watch-face preview chips and role labels in light themes, labels for emoji/kaomoji and symbol buttons for screen readers.
+- 🛠 **Fixed: red error bar “Cannot set properties of null”.** Refreshing friends and status no longer fails on settings pages without the connection card, and “Game & OSC” and the stream bot no longer get stuck on an error message.
 - 🎭 **Avatar per world:** a world change during the short lock is now remembered and applied afterwards instead of being skipped.
 - 🔞 ***
 
