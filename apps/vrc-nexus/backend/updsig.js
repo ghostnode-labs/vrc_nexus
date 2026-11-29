@@ -21,7 +21,7 @@ const PLACEHOLDER = 'GHOSTNODE_UPDATE_PUBKEY_PLACEHOLDER';
 //   openssl pkey -in update-signing.pem -pubout   (beginnt mit „MCowBQYDK2VwAyEA“, 60 Zeichen)
 // oder die Ausgabe von  node apps/vrc-nexus/scripts/update-sign.js --pub update-signing.pem
 // Solange hier der Platzhalter steht, schlägt der Release-Build in CI fehl und die App installiert keine Updates selbst.
-const UPDATE_PUBKEY = PLACEHOLDER;
+const UPDATE_PUBKEY = 'MCowBQYDK2VwAyEAZz6/mQzDyA8cGmgXO0PpdjxWTB4nDPNaZhIj3gUsu9A=';   // öffentlicher Update-Schlüssel GhostNode (29.11.2026)
 const SIG_MAX = 4096;   // eine .sig-Datei ist ~400 Bytes
 
 class UpdateSigError extends Error {}
