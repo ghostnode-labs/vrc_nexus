@@ -172,6 +172,8 @@
             l.forEach(b => b.classList.toggle('active', b === main));
         }
         $$('#tabs .vx-mgroup').forEach(g => { g.classList.toggle('active', !!g.querySelector('.active:not([hidden])')); g.classList.remove('open'); });
+        // 9.3: Seiten aus den Werkzeug-Kacheln (ohne eigenen Menüeintrag) markieren „Werkzeuge“
+        if ($('#tabs .vx-tools-sub .active')) { const tb = $('#tabs > [data-tab="tools"]'); if (tb) tb.classList.add('active'); }
         const hs = $('#hdSettings'); if (hs) hs.classList.toggle('active', name === 'settings');
         $$('.vx-tab').forEach(p => { p.hidden = p.dataset.pane !== name; });
         store.set('tab', name);
@@ -223,6 +225,45 @@
         syncSubNav(name);
     }
     // ---------- Unterpunkte oben (bei Menü links): Gruppen-Einträge oder die eigenen Reiter der Seite ----------
+    // ---------- 9.3: Untermenü in der linken Leiste ----------
+    let sideSubName = '', sidePeek = false;
+    function sideSubBox() {
+        const menu = $('#tabs'); if (!menu) return null;
+        let box = $('#sideSub');
+        if (!box) {
+            box = document.createElement('div'); box.id = 'sideSub'; box.className = 'vx-sidesub'; box.hidden = true;
+            box.innerHTML = '<button type="button" class="vx-sideback" data-sideback="1">← <em>Hauptmenü</em></button><div class="vx-sidesub-t"></div><div class="vx-sidesub-items"></div>';
+            const brand = menu.querySelector('.vx-sidebrand');
+            menu.insertBefore(box, brand ? brand.nextSibling : menu.firstChild);
+            box.addEventListener('click', e => {
+                if (e.target.closest('[data-sideback]')) { e.stopPropagation(); sidePeek = true; document.body.classList.remove('side-sub'); const f = menu.querySelector('.vx-tabbtn.active, .vx-mgroup.active .vx-mtop'); if (f) f.focus(); return; }
+                const m = e.target.closest('[data-nsmirror]');
+                if (m) { e.stopPropagation(); const c = $('#nsfwBox .ns-sub [data-nsub="' + m.dataset.nsmirror + '"]'); if (c) c.click(); }
+            });
+        }
+        return { box, title: box.querySelector('.vx-sidesub-t'), items: box.querySelector('.vx-sidesub-items') };
+    }
+    /** Hauptmenü zeigen, ohne die Seite zu wechseln: Klick auf eine Gruppe mit Untermenü öffnet es wieder */
+    const NS_SECS = [['', ['main']], ['Spielzeug', ['toys', 'lust', 'lab', 'edit', 'x3', 'fun', 'net']], ['Profil & Inhalte', ['col', 'fantasy', 'couple', 'lib']], ['Sicherheit & Fürsorge', ['safe2', 'safety', 'care']], ['Mehr', ['phone', 'help']]];
+    function nsfwSideHtml(chips) {
+        const by = new Map(chips.map(c => [c.dataset.nsub, c])), used = new Set();
+        const row = c => { used.add(c.dataset.nsub); return '<button type="button" class="vx-tabbtn vx-subbtn' + (c.classList.contains('on') ? ' active' : '') + '" data-nsmirror="' + esc(c.dataset.nsub) + '">' + c.innerHTML.replace(/^\s*(\S+)\s+/, '<span>$1</span><em>') + '</em></button>'; };
+        let h = '';
+        for (const [sec, keys] of NS_SECS) {
+            const list = keys.map(k => by.get(k)).filter(Boolean); if (!list.length) continue;
+            h += (sec ? '<div class="vx-msec" role="separator">' + esc(sec) + '</div>' : '') + list.map(row).join('');
+        }
+        const rest = chips.filter(c => !used.has(c.dataset.nsub));
+        if (rest.length) h += '<div class="vx-msec" role="separator">Weitere</div>' + rest.map(row).join('');
+        return h;
+    }
+    /** 🔞-Seite hat neu gerendert → gespiegelte Unterpunkte nur bei Änderung neu bauen */
+    function sideSubRefresh() {
+        const ss = sideSubBox();
+        if (!ss || sideSubName !== 'nsfw' || ss.box.hidden) return syncSubNav();
+        const chips = $$('#nsfwBox .ns-sub [data-nsub]'); if (!chips.length) return;
+        const h = nsfwSideHtml(chips); if (h !== ss.sig) { ss.items.innerHTML = h; ss.sig = h; }
+    }
     const SUBNAV = { client: '#ncSub', notifs: '#nfView', settings: '#setTabs', admin: '#adSub' };   // Seiten mit eigenen Unterreitern
     const subHomes = new Map();                                // verschobenes Element → ursprünglicher Platz
     function syncSubNav(name) {
@@ -245,23 +286,49 @@
             if (side && el.parentNode !== foot) foot.appendChild(el);
             if (!side && el.parentNode === foot) head.insertBefore(el, $('#me'));
         }
-        for (const [el, h] of subHomes) if (el.parentNode === bar) h.parent.insertBefore(el, h.next && h.next.parentNode === h.parent ? h.next : null);
+        // 9.3: Menü links mit zwei Ebenen – hat die Seite Unterpunkte, wird das Hauptmenü zum Untermenü (← Hauptmenü zurück);
+        // der Fuß (Direkt-Zugriff, Einstellungen, Design/Besitzer/Sprache) bleibt immer stehen. Schmale Leiste (nur Symbole): wie bisher oben.
+        const ss = sideSubBox();
+        for (const [el, h] of subHomes) if (el.parentNode === bar || (ss && el.parentNode === ss.items)) h.parent.insertBefore(el, h.next && h.next.parentNode === h.parent ? h.next : null);
         subHomes.clear();
         bar.innerHTML = '';
         bar.hidden = true;
-        if (!document.body.classList.contains('nav-side')) return;
+        if (name !== sideSubName) { sideSubName = name; sidePeek = false; }
+        const wide = side && menu && menu.getBoundingClientRect().width > 120;
+        const done = (title, ok) => {
+            if (!ss) return;
+            document.body.classList.toggle('side-sub', !!(ok && wide && !sidePeek));
+            ss.box.hidden = !(ok && wide);
+            if (ok && wide) ss.title.innerHTML = title;
+        };
+        if (!ss || !wide) { if (ss) { ss.items.innerHTML = ''; ss.sig = ''; } }
+        if (!side) return done('', false);
+        const target = wide ? ss.items : bar;
+        if (wide) { ss.items.innerHTML = ''; ss.sig = ''; }
+        const mainBtn = $$('#tabs > [data-tab="' + name + '"]')[0] || $$('#tabs [data-tab="' + name + '"]').find(b => !b.closest('.vx-sidesub'));
+        const titleOf = b => b ? b.innerHTML.replace(/<i>.*?<\/i>/, '') : '';
+        // 🔞-Bereich: Unterpunkte als gespiegelte Menüeinträge mit Abschnitten (die Seite baut ihre Reiter oft neu)
+        if (name === 'nsfw' && wide) {
+            const chips = $$('#nsfwBox .ns-sub [data-nsub]');
+            if (chips.length) { ss.items.innerHTML = nsfwSideHtml(chips); ss.sig = ss.items.innerHTML; return done(titleOf(mainBtn), true); }
+            return done('', false);
+        }
         const own = SUBNAV[name] && $(SUBNAV[name]);
-        if (own) { subHomes.set(own, { parent: own.parentNode, next: own.nextSibling }); bar.appendChild(own); bar.hidden = false; return; }
+        if (own) { subHomes.set(own, { parent: own.parentNode, next: own.nextSibling }); target.appendChild(own); if (!wide) bar.hidden = false; return done(titleOf(mainBtn), true); }
         const btn = $$('#tabs [data-tab="' + name + '"]').find(b => b.closest('.vx-mgroup'));
         const g = btn && btn.closest('.vx-mgroup');
-        if (!g) return;
+        if (!g) return done('', false);
         const sub = store.get('tabSub') || '';
-        bar.innerHTML = '<span class="vx-subhead">' + g.querySelector('.vx-mtop').innerHTML.replace(/<i>.*?<\/i>/, '') + '</span>'
-            + $$('.vx-mdrop .vx-tabbtn', g).filter(b => !b.hidden).map(b => '<button type="button" class="chip' + (b.dataset.tab === name && (b.dataset.msub || '') === sub ? ' on' : '') + '" data-tab="' + b.dataset.tab + '"' + (b.dataset.msub ? ' data-msub="' + b.dataset.msub + '"' : '') + '>' + b.innerHTML + '</button>').join('');
-        // Community: NSFW-Schalter rechts in derselben Leiste
+        const items = $$('.vx-mdrop .vx-tabbtn', g).filter(b => !b.hidden);
+        const isOn = b => b.dataset.tab === name && (b.dataset.msub || '') === sub;
+        if (wide) target.innerHTML = items.map(b => '<button type="button" class="vx-tabbtn vx-subbtn' + (isOn(b) ? ' active' : '') + '" data-tab="' + b.dataset.tab + '"' + (b.dataset.msub ? ' data-msub="' + b.dataset.msub + '"' : '') + '>' + b.innerHTML + '</button>').join('');
+        else bar.innerHTML = '<span class="vx-subhead">' + titleOf(g.querySelector('.vx-mtop')) + '</span>'
+            + items.map(b => '<button type="button" class="chip' + (isOn(b) ? ' on' : '') + '" data-tab="' + b.dataset.tab + '"' + (b.dataset.msub ? ' data-msub="' + b.dataset.msub + '"' : '') + '>' + b.innerHTML + '</button>').join('');
+        // Community: NSFW-Schalter in derselben Leiste
         const extra = name === 'community' && $('#cmtSub');
-        if (extra) { subHomes.set(extra, { parent: extra.parentNode, next: extra.nextSibling }); bar.appendChild(extra); }
-        bar.hidden = false;
+        if (extra) { subHomes.set(extra, { parent: extra.parentNode, next: extra.nextSibling }); target.appendChild(extra); }
+        if (!wide) bar.hidden = false;
+        done(titleOf(g.querySelector('.vx-mtop')), true);
     }
     $('#subNav') && $('#subNav').addEventListener('click', e => { const b = e.target.closest('.chip[data-tab]'); if (b) tab(b.dataset.tab, b.dataset.msub); });
     $('#tabs').addEventListener('click', e => {
@@ -2030,11 +2097,15 @@
             // 8.6: jede Gruppe aufklappbar – zugeklappt nur Bild, Name, Mitglied seit + Rollen-Kurzinfo; Knöpfe erst nach dem Aufklappen
             const open = new Set([...box.querySelectorAll('details.vx-umod[open]')].map(x => x.dataset.g));
             const cnt = $('#uModSec .vx-umod-n'); if (cnt) cnt.textContent = d.groups.length;
-            box.innerHTML = d.groups.map(g => {
+            // 9.3: nur EINE Gruppe zeigen (bevorzugt eine, in der die Person Mitglied ist); die anderen über die Auswahl darüber
+            const cur = d.groups.some(g => g.id === box.dataset.cur) ? box.dataset.cur : ((d.groups.find(g => g.member) || d.groups[0]).id);
+            box.dataset.cur = cur;
+            const pick = d.groups.length > 1 ? '<label class="vx-umod-pick"><span class="vx-small">' + 'Gruppe' + '</span><select data-umodpick="1">' + d.groups.map(g => '<option value="' + esc(g.id) + '"' + (g.id === cur ? ' selected' : '') + '>' + esc(g.name) + (g.member ? ' ✅' : '') + '</option>').join('') + '</select></label>' : '';
+            box.innerHTML = pick + d.groups.map(g => {
                 const m = g.member, roleName = id => (g.roles.find(r => r.id === id) || {}).name || '';
                 const b = (act, label, cls, extra) => '<button type="button" class="btn btn-sm ' + (cls || '') + '" data-umod="' + act + '" data-g="' + esc(g.id) + '"' + (extra || '') + '>' + label + '</button>';
                 const rn = m ? m.roles.map(roleName).filter(Boolean) : [];
-                return '<details class="vx-umod" data-g="' + esc(g.id) + '"' + (open.has(g.id) ? ' open' : '') + '><summary>' + img(g.icon, 'vx-g-icon sm', '') + '<span class="vx-umod-t"><b>' + esc(g.name) + '</b><small>'
+                return '<details class="vx-umod" data-g="' + esc(g.id) + '"' + (open.has(g.id) ? ' open' : '') + (g.id === cur ? '' : ' hidden') + '><summary>' + img(g.icon, 'vx-g-icon sm', '') + '<span class="vx-umod-t"><b>' + esc(g.name) + '</b><small>'
                     + (m ? '✅ Mitglied seit ' + esc(isoDate(m.joined)) + (m.rep ? ' · ★' : '') : '— kein Mitglied') + (rn.length ? ' · 🎭 ' + esc(rn.slice(0, 3).join(', ')) + (rn.length > 3 ? ' +' + (rn.length - 3) : '') : '') + '</small></span><span class="vx-umod-c" aria-hidden="true">▾</span></summary><div class="vx-umod-b">'
                     + (m && m.roles.length ? '<div>' + m.roles.filter(roleName).map(r => '<span class="vx-pill vx-role">' + esc(roleName(r)) + (gcan(g, 'group-roles-assign') ? '<button type="button" data-umod="unrole" data-g="' + esc(g.id) + '" data-role="' + esc(r) + '" title="Rolle entziehen">×</button>' : '') + '</span>').join('') + '</div>' : '')
                     + '<span class="vx-u-btns">'
@@ -2046,6 +2117,12 @@
             }).join('');
         }).catch(x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
     }
+    document.addEventListener('change', e => {
+        const s = e.target.closest && e.target.closest('[data-umodpick]'); if (!s) return;
+        const box = $('#uMod'); if (!box) return;
+        box.dataset.cur = s.value;
+        box.querySelectorAll('details.vx-umod').forEach(d => { d.hidden = d.dataset.g !== s.value; });
+    });
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-umod]');
         if (!b) return;
@@ -2557,7 +2634,7 @@
     // Start
     load(false).then(() => load(true)).finally(schedule);
     window.addEventListener('nexus-colors', () => { try { renderFriends(); } catch (e) { /* noch nicht geladen */ } });
-    window.NexusUI = { copy: copyText, ver, tcol, idColor, subnav: () => syncSubNav(), statusDot, store, pic, popMenu, renderUser, feedRow, tab, api, toast, esc, img, ago, hm, dur, clock, num, launch, openUser, openWorld, openAvatar, openInstance, openGroup, openModal, closeModal, load, readClipboard,
+    window.NexusUI = { copy: copyText, ver, tcol, idColor, subnav: () => syncSubNav(), subnavRefresh: () => sideSubRefresh(), statusDot, store, pic, popMenu, renderUser, feedRow, tab, api, toast, esc, img, ago, hm, dur, clock, num, launch, openUser, openWorld, openAvatar, openInstance, openGroup, openModal, closeModal, load, readClipboard,
         state: () => state, statusDot, isoDT, renderFriends, store, prefs };
     { const st = (window.VRCX.ui || {})['ui.start_tab']; if (st && st !== 'last') tab(st); else tab(store.get('tab', 'home'), store.get('tabSub', '')); }
     setInterval(() => { if (state && !$('[data-pane=friends]').hidden) renderFriends(); }, 60000);

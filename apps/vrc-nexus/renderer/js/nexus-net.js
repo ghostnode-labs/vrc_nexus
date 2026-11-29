@@ -37,12 +37,25 @@
             && (!S.groups.size || n.groups.some(g => S.groups.has(g))));
         byId = new Map(nodes.map(n => [n.id, n]));
         edges = data.edges.map(([a, b]) => [byId.get(a), byId.get(b)]).filter(e => e[0] && e[1]);
-        for (const n of nodes) { n.r = 11 + Math.min(13, Math.sqrt(n.deg) * 2.2); n.prim = n.groups[0] || ''; }
+        // 9.3: Haupt-Community = die Gruppe, mit der man am meisten Verbindungen teilt (bei Gleichstand die kleinere, also speziellere)
+        const gsize = new Map(data.groups.map(g => [g.id, g.count || 0])), nb = new Map(nodes.map(n => [n.id, []]));
+        for (const [a, b] of edges) { nb.get(a.id).push(b); nb.get(b.id).push(a); }
+        for (const n of nodes) {
+            n.r = 11 + Math.min(13, Math.sqrt(n.deg) * 2.2);
+            let best = '', bs = -1;
+            for (const g of n.groups) {
+                if (!gsize.has(g)) continue;
+                const sc = nb.get(n.id).reduce((c, m) => c + (m.groups.includes(g) ? 1 : 0), 0) * 1000 - (gsize.get(g) || 0);
+                if (sc > bs) { bs = sc; best = g; }
+            }
+            n.prim = best;
+        }
+        anchorKey = '';
         // 3.8.2: neue Knoten direkt beim Platz ihrer Community entstehen lassen (statt quer durchs Bild zu wandern)
         const A = S.clusters ? anchors() : new Map();
         let fresh = 0;
         for (const n of nodes) {
-            if (!P.has(n.id)) { const t = (n.prim && A.get(n.prim)) || { x: 0, y: 0 }, a = Math.random() * Math.PI * 2, r = 20 + Math.random() * 70; P.set(n.id, { x: t.x + Math.cos(a) * r, y: t.y + Math.sin(a) * r, vx: 0, vy: 0 }); fresh++; }
+            if (!P.has(n.id)) { const t = A.get(n.prim || '~') || { x: 0, y: 0 }, a = Math.random() * Math.PI * 2, r = 20 + Math.random() * 70; P.set(n.id, { x: t.x + Math.cos(a) * r, y: t.y + Math.sin(a) * r, vx: 0, vy: 0 }); fresh++; }
             n.p = P.get(n.id);
         }
         // nur neu anstoßen, wenn sich wirklich etwas geändert hat (sonst „backt“ das Bild bei jedem Nachladen neu)
@@ -53,17 +66,29 @@
 
     // ---------- Kräfte (3.8.2: ruhiger, Communities an festen Plätzen am Rand, keine Überlappung, gezogene Knoten bleiben fest) ----------
     /** Ankerplatz je Community: bis 4 in die Ecken, mehr gleichmäßig auf einem Rechteck-Rand; ohne Community → Mitte */
+    // 9.3: Communities als gepackte Inseln – Platz je Insel nach Zahl und Größe der Mitglieder, größte in der Mitte,
+    // die anderen spiralförmig drumherum, ohne dass sich Inseln überlappen. Leute ohne Community bilden eine eigene Insel.
+    let anchorKey = '', anchorMap = new Map();
     function anchors() {
-        const gs = data.groups.filter(g => nodes.some(n => n.prim === g.id)), A = new Map(), k = gs.length;
-        const R = 160 + Math.sqrt(nodes.length) * 34;
-        if (!k) return A;
-        if (k <= 4) { const C = [[-1, -1], [1, 1], [1, -1], [-1, 1]]; gs.forEach((g, i) => A.set(g.id, { x: C[i][0] * R, y: C[i][1] * R * 0.75 })); return A; }
-        gs.forEach((g, i) => {   // Umfang eines Rechtecks (Breite 2R, Höhe 1.5R) gleichmäßig aufteilen, bei den Ecken beginnend
-            const w = 2 * R, h = 1.5 * R, per = 2 * (w + h); let d = (i / k) * per;
-            let x, y;
-            if (d < w) { x = -R + d; y = -h / 2; } else if ((d -= w) < h) { x = R; y = -h / 2 + d; } else if ((d -= h) < w) { x = R - d; y = h / 2; } else { d -= w; x = -R; y = h / 2 - d; }
-            A.set(g.id, { x, y });
-        });
+        const key = nodes.length + ':' + S.clusters + ':' + lastSig;
+        if (key === anchorKey) return anchorMap;
+        const cnt = new Map(), area = new Map();
+        for (const n of nodes) { const g = n.prim || '~'; cnt.set(g, (cnt.get(g) || 0) + 1); area.set(g, (area.get(g) || 0) + Math.pow(2 * n.r + 8, 2)); }
+        const gs = [...cnt.keys()].sort((a, b) => (a === '~') - (b === '~') || cnt.get(b) - cnt.get(a));
+        const placed = [], A = new Map();
+        for (const g of gs) {
+            const rc = Math.sqrt(area.get(g) / Math.PI) * 1.15 + 10;
+            let x = 0, y = 0;
+            if (placed.length) {
+                for (let t = 0; ; t += 0.08) {   // goldene Spirale, leicht in die Breite gezogen (Bildschirme sind breit)
+                    const rr = 18 * t, a = t * 2.4;
+                    x = Math.cos(a) * rr * 1.35; y = Math.sin(a) * rr;
+                    if (placed.every(p => Math.hypot(p.x - x, p.y - y) >= p.r + rc + 46)) break;
+                }
+            }
+            placed.push({ x, y, r: rc }); A.set(g, { x, y, r: rc });
+        }
+        anchorKey = key; anchorMap = A;
         return A;
     }
     function tick() {
@@ -86,13 +111,14 @@
         // Linien: weiche Federn; zwischen verschiedenen Communities schwächer, damit die Gruppen getrennt bleiben
         for (const [a, b] of edges) {
             const dx = b.p.x - a.p.x, dy = b.p.y - a.p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-            const same = !S.clusters || !a.prim || a.prim === b.prim, f = (d - (same ? 70 : 160)) * (same ? 0.02 : 0.004) * alpha;
+            const same = !S.clusters || a.prim === b.prim, f = (d - (same ? 70 : 160)) * (same ? 0.02 : 0.0006) * alpha;
             a.p.vx += dx / d * f; a.p.vy += dy / d * f; b.p.vx -= dx / d * f; b.p.vy -= dy / d * f;
         }
         // zum Platz der eigenen Community (oder zur Mitte)
         for (const n of nodes) {
-            const t = (n.prim && A.get(n.prim)) || { x: 0, y: 0 }, s2 = A.size && n.prim ? 0.03 : 0.008;
-            n.p.vx += (t.x - n.p.x) * s2 * alpha; n.p.vy += (t.y - n.p.y) * s2 * alpha;
+            const t = A.get(n.prim || '~') || { x: 0, y: 0, r: 0 }, dx = t.x - n.p.x, dy = t.y - n.p.y, out = Math.hypot(dx, dy) - (t.r || 0) * 0.85;
+            const s2 = A.size ? (out > 0 ? 0.09 : 0.03) : 0.008;   // wer aus seiner Insel driftet, wird kräftiger zurückgeholt
+            n.p.vx += dx * s2 * alpha; n.p.vy += dy * s2 * alpha;
         }
         // bewegen (stark gedämpft) – feste/gezogene Knoten bleiben stehen
         for (const n of nodes) {
@@ -140,28 +166,31 @@
         const q = S.q.toLowerCase();
         ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(V.k, V.k); ctx.translate(-V.x, -V.y);
         // Community-Cluster (weiche Kreise um die Mitglieder)
+        const labels = [];
         if (S.clusters) {
             for (const g of data.groups) {
                 if (S.groups.size && !S.groups.has(g.id)) continue;
                 const all = nodes.filter(n => n.groups.includes(g.id)); if (all.length < 2) continue;
                 const on0 = S.groups.has(g.id);
                 // 3.8.2: Kreis um den Kern der Community – festgepinnte Ausreißer und Mitglieder aus anderen Ecken blähen ihn nicht auf
+                // 9.3: Insel = nur die Leute mit dieser Haupt-Community; Radius eng (90 %), Ausreißer blähen nichts auf
                 let m = all.filter(n => !n.p.fixed && n.prim === g.id);
-                if (m.length < 2) { if (!on0) continue; m = all.filter(n => !n.p.fixed); if (m.length < 2) m = all; }   // ohne eigenen Kern kein Riesenkreis (außer als Filter gewählt)
+                if (m.length < 2) { if (!on0) continue; m = all.filter(n => !n.p.fixed); if (m.length < 2) m = all; }
                 const cx = m.reduce((s, n) => s + n.p.x, 0) / m.length, cy = m.reduce((s, n) => s + n.p.y, 0) / m.length;
-                const ds = m.map(n => Math.hypot(n.p.x - cx, n.p.y - cy) + n.r).sort((x, y) => x - y), med = ds[Math.floor(ds.length / 2)];
-                const r = Math.min(ds[ds.length - 1], med * 2 + 40) + 18;
+                const ds = m.map(n => Math.hypot(n.p.x - cx, n.p.y - cy) + n.r).sort((x, y) => x - y);
+                const r = ds[Math.min(ds.length - 1, Math.floor(ds.length * 0.9))] + 12;
                 const c = colorOf(g.id), on = S.groups.has(g.id);
                 ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.fillStyle = c + (on ? '22' : '12'); ctx.fill();
-                ctx.strokeStyle = c + (on ? 'aa' : '44'); ctx.lineWidth = (on ? 2 : 1) / V.k; ctx.setLineDash([6 / V.k, 6 / V.k]); ctx.stroke(); ctx.setLineDash([]);
-                if (V.k > 0.45) { ctx.font = (12 / V.k) + 'px Segoe UI, sans-serif'; ctx.fillStyle = c; ctx.textAlign = 'center'; ctx.fillText(g.name + ' · ' + all.length, cx, cy - r - 6 / V.k); }
+                ctx.fillStyle = c + (on ? '24' : '0d'); ctx.fill();
+                ctx.strokeStyle = c + (on ? 'cc' : '55'); ctx.lineWidth = (on ? 2 : 1.2) / V.k; ctx.stroke();
+                labels.push({ t: g.name + ' · ' + m.length, x: cx, y: cy - r - 8 / V.k, c });
             }
         }
         // Linien
         for (const [a, b] of edges) {
             const hi = sel && (a === sel || b === sel);
-            ctx.strokeStyle = hi ? 'rgba(255,255,255,0.75)' : sel ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.10)';
+            const cross = S.clusters && a.prim !== b.prim;
+            ctx.strokeStyle = hi ? 'rgba(255,255,255,0.75)' : sel ? 'rgba(255,255,255,0.03)' : cross ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.11)';
             ctx.lineWidth = (hi ? 1.8 : 1) / V.k;
             ctx.beginPath(); ctx.moveTo(a.p.x, a.p.y); ctx.lineTo(b.p.x, b.p.y); ctx.stroke();
         }
@@ -173,7 +202,7 @@
             if (n === sel || match) { ctx.beginPath(); ctx.arc(x, y, r + 7, 0, Math.PI * 2); ctx.fillStyle = n === sel ? 'rgba(56,213,230,0.35)' : 'rgba(243,194,98,0.35)'; ctx.fill(); }
             const im = img(n.image);
             ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
-            if (im) ctx.drawImage(im, x - r, y - r, r * 2, r * 2); else { ctx.fillStyle = '#1b2533'; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = '#cbd5e1'; ctx.font = (r) + 'px Segoe UI'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((n.name[0] || '?').toUpperCase(), x, y + 1); }
+            if (im) ctx.drawImage(im, x - r, y - r, r * 2, r * 2); else { let h = 0; for (const ch of n.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0; ctx.fillStyle = 'hsl(' + (h % 360) + ',38%,30%)'; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = '#f1f5f9'; ctx.font = '600 ' + r + 'px Segoe UI'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((n.name[0] || '?').toUpperCase(), x, y + 1); }
             ctx.restore();
             ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.lineWidth = 3 / Math.max(1, V.k * 0.8); ctx.strokeStyle = n.prim ? colorOf(n.prim) : (n.friend ? n.trust : '#7b8794'); ctx.stroke();
             if (!n.friend) { ctx.setLineDash([3, 3]); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
@@ -183,6 +212,17 @@
             if (n.state && n.state !== 'offline') { ctx.beginPath(); ctx.arc(x + r * 0.7, y + r * 0.7, 4, 0, Math.PI * 2); ctx.fillStyle = ST[n.status] || '#51e57e'; ctx.fill(); ctx.strokeStyle = '#0b121b'; ctx.lineWidth = 1.5; ctx.stroke(); }
             if (V.k > 0.85 || n === sel || n.id === S.hover || match) { ctx.font = '600 ' + (11 / Math.max(1, V.k * 0.9)) + 'px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#e2e8f0'; ctx.fillText(n.name, x, y + r + 4); }
             ctx.globalAlpha = 1;
+        }
+        // Insel-Namen zuletzt, mit dunklem Rand (lesbar über Linien und Bildern); sich überdeckende Namen weglassen
+        if (V.k > 0.18) {
+            const fs = 13 / V.k, boxes = [];
+            ctx.font = '700 ' + fs + 'px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round';
+            for (const l of labels) {
+                const w = ctx.measureText(l.t).width, bx = { x0: l.x - w / 2, x1: l.x + w / 2, y0: l.y - fs, y1: l.y };
+                if (boxes.some(b => b.x0 < bx.x1 && bx.x0 < b.x1 && b.y0 < bx.y1 && bx.y0 < b.y1)) continue;
+                boxes.push(bx);
+                ctx.lineWidth = 4 / V.k; ctx.strokeStyle = 'rgba(8,10,18,0.9)'; ctx.strokeText(l.t, l.x, l.y); ctx.fillStyle = l.c; ctx.fillText(l.t, l.x, l.y);
+            }
         }
         ctx.restore();
     }

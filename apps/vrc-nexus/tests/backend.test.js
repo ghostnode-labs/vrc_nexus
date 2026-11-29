@@ -3907,8 +3907,12 @@ test('4.2: OSC – typrichtig senden & bündeln, mehr OSC-Typen, OSCQuery (mDNS 
     app.game.osc.known = { 'OGB/Enabled': 'bool' };
     t.idle(); await U.sleep(10);
     assert.ok(osc.some(([a, v]) => a === '/avatar/parameters/OGB/Enabled' && v === true), 'OGB/Enabled eingeschaltet');
+    // 9.3: wie OscGoesBrrr – bleibt an, solange der Avatar SPS hat (auch ohne Avatar-Steuerung); aus nur über den Schalter oder ohne Freigabe
     await app.post({ act: 'toys_cfg', ogb: '0' }, {}); t.idle(); await U.sleep(60);
-    assert.ok(osc.some(([a, v]) => a === '/avatar/parameters/OGB/Enabled' && v === false), 'und wieder aus');
+    assert.ok(!osc.some(([a, v]) => a === '/avatar/parameters/OGB/Enabled' && v === false), 'ohne Avatar-Steuerung bleibt OGB/Enabled an');
+    await app.post({ act: 'toys_cfg', sps_enable: '0' }, {}); t.idle(); await U.sleep(60);
+    assert.ok(osc.some(([a, v]) => a === '/avatar/parameters/OGB/Enabled' && v === false), 'und mit dem Schalter wieder aus');
+    await app.post({ act: 'toys_cfg', sps_enable: '1' }, {});
     app.game.osc.known = { 'NX/Lust': 'float' }; t.lust.v = 0.5; t.pcs.lust = -1; t.cur.set(0, 0.5); t.tickLust(t.cfg()); await U.sleep(10);
     assert.ok(osc.some(([a, v]) => a === '/avatar/parameters/NX/Lust' && v && v.float > 0.4), 'Rückkanal NX/Lust');
     app.game.osc.known = { 'OGB/Enabled': 'bool' };
@@ -4097,9 +4101,11 @@ test('4.4: Plugin-Marktplatz – signierter Katalog, Schlüssel merken, Prüfsum
     const crypto = require('crypto');
     const { writeZip } = require('../backend/nxp');
     const servers = require('../backend/servers');
+    assert.strictEqual(servers.nexus(), 'https://ghostnode-labs.dev', '9.3: Umzug fertig – Start mit der neuen Adresse');
+    assert.strictEqual(servers.hyperate(), 'https://hr.ghostnode-labs.dev');
+    { const w = await servers.readJson({ status: 503, url: 'https://ghostnode-labs.dev/x', text: async () => '<html><title>Wartungsarbeiten</title>' }, 'x.php', async () => { throw new Error('offline'); });
+      assert.ok(/gewartet/.test(w.error), 'Wartungsmodus verständlich melden'); }
     servers._active.nexus = servers.LISTS.nexus.length - 1; servers._active.hyperate = servers.LISTS.hyperate.length - 1;
-    assert.strictEqual(servers.nexus(), 'https://privat.sylvanclub.eu', 'bis zur Bestätigung die bewährte Adresse');
-    assert.strictEqual(servers.hyperate(), 'https://hr.sylvanclub.eu');
     // neue Domain zeigt nur die Plesk-Standardseite (nexus.php 404) → alte bleibt
     const okJ = u => ({ status: 200, json: async () => (u.includes('/health') ? { ok: true, service: 'vrc-nexus-hyperate-relay' } : { index: '{}', sig: 'x', key: 'k' }) });
     await servers.check(async u => (u.startsWith('https://ghostnode-labs.dev') ? { status: 200, redirected: true, json: async () => null } : u.includes('hr.ghostnode') ? { status: 0 } : okJ(u)));
@@ -7289,3 +7295,10 @@ require('./avatartest.test')(test);
 require('./kreativ.test')(test);   // 9.3 🔞 Kreativ-Werkzeuge
 // 9.3 Stream-Studio (Mock-OBS)
 require('./studio.test')(test);
+require('./creator.test')(test);
+// 9.3 OSC-Szenen teilen: Schema, Signatur, 18+-Sperre, Drosselung, Vorschau == Senden (Mocks)
+require('./oscshare.test')(test);
+// 9.3: SPS/OGB/TPS-Zonen-Modell (Tiefe aus Abstand/Länge, Root/Tip, Close, TPS nur ohne SPS)
+require('./spszone.test')(test);
+// 9.3 Foto-Studio: Kamera-Fahrten, Serien, Bearbeitung (Attrappen)
+require('./photostudio.test')(test);

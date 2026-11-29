@@ -404,24 +404,29 @@
     const TOOLS = [
         ['Bilder', [['shots', '📷', 'Screenshot-Manager', 'Screenshots ansehen, Welt & Mitspieler anzeigen und eintragen'], ['inventory', '🎒', 'Inventar', 'Bilder, Emojis, Sticker und Inventar (Galerie)'],
             ['cv:clips', '🎬', 'Clip-Rückblick', 'Die letzten Minuten von VRChat auf Knopfdruck als Video speichern (nur im Arbeitsspeicher, aus bis du startest)']]],
+        ['Foto-Studio', [['ps:path', '🎬', 'Kamera-Fahrten', 'Kamera-Punkte setzen, weich dazwischen fahren, Vorschau von oben und von der Seite'],
+            ['ps:burst', '🎞', 'Serienbilder', 'Fotos nach Muster, auf Wunsch mit Umkreisen, Zoom oder Heben je Foto'],
+            ['ps:edit', '🎨', 'Bildbearbeitung', 'Zuschneiden (auch 4:5, 1:1, 9:16), Licht und Farbe, Text und Sticker – als neue Datei ohne Metadaten']]],
         ['Alltag', [['kit:status', '⏰', 'Status-Timer', 'Status für eine Weile setzen, danach automatisch zurück'], ['kit:remind', '🔔', 'Online-Erinnerung', 'Erinnert dich an etwas, sobald ein Freund online kommt'],
             ['kit:tz', '🕐', 'Ortszeit von Freunden', 'Wie spät ist es gerade bei deinen Freunden?'], ['kit:notes', '📝', 'Notizblock', 'Notizen und Checklisten, nur auf diesem Gerät'],
             ['kit:calendar', '📆', 'Geburtstags-Kalender', 'Geburtstage und Freundschaftstage als Kalender (ICS)'], ['kit:budget', '⏳', 'Spielzeit-Budget', 'Tages- und Wochenbudget mit freundlichem Hinweis'],
             ['kit:vrcstatus', '🚦', 'VRChat-Serverstatus', 'Störungen bei VRChat auf einen Blick'], ['kit:care', '💬', 'Kontakt-Pflege', 'Erinnert dich, dich bei wichtigen Menschen zu melden'],
-            ['iq:queue', '⏳', 'Instanz-Warteschlange', 'Tritt per Selbst-Einladung bei, sobald in einer vollen Instanz ein Platz frei wird']]],
+            ['tab:diary', '📔', 'Tagebuch & Pausen', 'Tagebuch zu deinen Sessions und Pausen-Erinnerungen'], ['iq:queue', '⏳', 'Instanz-Warteschlange', 'Tritt per Selbst-Einladung bei, sobald in einer vollen Instanz ein Platz frei wird']]],
         ['VR & Extras', [['t9:steamvr', '🥽', 'SteamVR', 'Geräte & Akkus, Controller wiederfinden, Render-Auflösung, Spielbereich'],
             ['t9:vrprofiles', '📐', 'Spielbereich & Auflösung je Welt', 'Spielbereich-Profile speichern und anwenden, Render-Auflösung automatisch je Welt'],
             ['t9:trackers', '📍', 'Tracker & Kalibrierung', 'Tracker-Übersicht mit Zuordnung, Finden und Kalibrier-Hilfe'], ['t9:timer', '⏱', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
             ['t9:fonts', '🔤', 'Schrift-Generator', 'Besondere Unicode-Schriften für Chatbox, Status und Bio'],
             ['cv:viz', '🎵', 'Musik-Visualisierung', 'Musik als Bewegung auf Avatar-Parametern: Tiefen, Mitten, Höhen und Takt per OSC']]],
+        ['Creator', [['cs:studio', '🛠', 'Creator-Studio', 'Avatar-Parameter, Expressions-Menü und OSC-Funktionen planen, prüfen und live am Avatar testen']]],
         ['Verknüpfungen', [['f:photos', '🖼', 'VRChat-Fotos', 'Öffnet deinen VRChat-Fotoordner'], ['f:steam', '🎞', 'Steam-Screenshots', 'Öffnet deinen Steam-Screenshot-Ordner für VRChat'],
             ['f:nexus', '📁', 'VRC-Nexus-Daten', 'Öffnet den Datenordner dieser App'], ['f:vrchat', '📂', 'VRChat-Daten', 'Öffnet den VRChat-Datenordner (LocalLow)'],
             ['f:logs', '📜', 'VRChat-Logs', 'Öffnet den Ordner mit den VRChat-Logdateien'], ['f:crashes', '💥', 'Absturzberichte', 'Öffnet den Ordner mit VRChat-Crash-Dumps']]],
-        ['Gruppe', [['calendar', '📅', 'Kalender', 'Gruppen-Events'], ['blocked', '⛔', 'Blockierte Gruppen', 'Blockierte Gruppen ansehen und freigeben'],
+        ['Gruppe', [['calendar', '📅', 'Kalender', 'Gruppen-Events'], ['tab:mod', '🛡', 'Mod-Zentrale (Gruppen)', 'Beitrittsanfragen, Warnliste, geplante Beiträge und Export für deine Gruppen'],
+            ['tab:warn', '⚠', 'Warnliste', 'Gemeinsame Warnliste: Crasher, Ripper und Trolle melden und ansehen'], ['blocked', '⛔', 'Blockierte Gruppen', 'Blockierte Gruppen ansehen und freigeben'],
             ['ginvites', '✉', 'Gruppen-Einladungen', 'Offene Gruppen-Einladungen annehmen, ablehnen oder blockieren']]],
-        ['Systemwerkzeuge', [['config', '⚙', 'VRChat-Konfiguration', 'config.json bearbeiten (Cache, Kamera, Fotos …)'], ['launch', '🚀', 'Startoptionen', 'VRChat mit eigenen Startoptionen starten'],
+        ['Systemwerkzeuge', [['tab:perf', '📈', 'Leistung & Diagnose', 'FPS, Speicher und Netz im Blick, Probleme finden'], ['config', '⚙', 'VRChat-Konfiguration', 'config.json bearbeiten (Cache, Kamera, Fotos …)'], ['launch', '🚀', 'Startoptionen', 'VRChat mit eigenen Startoptionen starten'],
             ['registry', '🗄', 'VRChat-Registry-Sicherung', 'Einstellungen von VRChat sichern und wiederherstellen'], ['auto', '🤖', 'Auto-Status & Einladungen', 'Status automatisch ändern, Einladungs-Anfragen automatisch beantworten']]],
-        ['Geräte', [['watch', '📡', 'Geräte', 'Uhr, Handy und Laptop im Heimnetz koppeln: Puls vom Handgelenk, Fernbedienung, Notfall-Knöpfe, Abgleich, Design der Uhr'], ['pc', '🖥', 'Mit PC verbinden', 'Handy mit VRC Nexus am PC koppeln: Chatbox, Presets, Makros, Notfall-Knöpfe']]],
+        ['Geräte', [['tab:smarthome', '💡', 'Smart-Home & Energie', 'Licht und Geräte zu Welt, Puls oder Panik, Energiesparen'], ['watch', '📡', 'Geräte', 'Uhr, Handy und Laptop im Heimnetz koppeln: Puls vom Handgelenk, Fernbedienung, Notfall-Knöpfe, Abgleich, Design der Uhr'], ['pc', '🖥', 'Mit PC verbinden', 'Handy mit VRC Nexus am PC koppeln: Chatbox, Presets, Makros, Notfall-Knöpfe']]],
         ['Marktplatz', [['shop', '🛒', 'VRChat-Store', 'Shops von Creators ansehen'], ['purchases', '🧾', 'Kaufverlauf', 'Deine Käufe im Store und Marktplatz']]],
         ['Sonstiges', [['messages', '✏', 'Einladungsnachrichten', 'Texte für Einladungen und Antworten bearbeiten'], ['reports', '🚩', 'Meine Meldungen', 'Eingereichte Meldungen ansehen und löschen'],
             ['news', '📢', 'Info-Push', 'Ankündigungen von VRChat'], ['streamdeck', '🎛', 'Stream Deck', 'Plugin einrichten: Status, Chatbox, OSC per Tastendruck']]],
@@ -429,7 +434,7 @@
             ['x:friends', '📋', 'Freundesliste exportieren', 'Freundesliste als CSV'], ['x:avatars', '🎭', 'Eigene Avatare exportieren', 'Deine Avatare als CSV']]],
     ];
     // Auf Android: nur, was ohne PC funktioniert
-    const PC_ONLY = new Set(['cv:clips', 'cv:viz', 't9:steamvr', 't9:vrprofiles', 't9:trackers', 'watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
+    const PC_ONLY = new Set(['tab:smarthome', 'ps:path', 'ps:burst', 'ps:edit', 'cv:clips', 'cv:viz', 't9:steamvr', 't9:vrprofiles', 't9:trackers', 'watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
     if (MOBILE) TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => !PC_ONLY.has(t[0])); });
     else TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => t[0] !== 'pc'); });   // „Mit PC verbinden“ nur in der Handy-App
     for (let i = TOOLS.length - 1; i >= 0; i--) if (!TOOLS[i][1].length) TOOLS.splice(i, 1);
@@ -458,9 +463,12 @@
     function tool(id) {
         if (id === 'back') return renderTools();
         curTool = id;
+        if (id.startsWith('tab:')) { curTool = ''; return UI.tab(id.slice(4)); }   // 9.3: frühere Unter-Reiter der Werkzeuge
         if (id.startsWith('f:')) return run('tools_folder', { which: id.slice(2) }).catch(() => {});
         if (id.startsWith('t9:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusTools9) window.NexusTools9.render(id.slice(3), b); return; }   // 9.0
         if (id.startsWith('cv:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); const m = id === 'cv:viz' ? window.NexusMusicViz : window.NexusClips; if (m) m.render(id.slice(3), b); return; }   // 9.3 Clip-Rückblick, Musik-Visualisierung
+        if (id.startsWith('cs:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusCreator) window.NexusCreator.render(id.slice(3), b); return; }   // 9.3 Creator-Studio
+        if (id.startsWith('ps:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusPhotoStudio) window.NexusPhotoStudio.render(id.slice(3), b); return; }   // 9.3 Foto-Studio
         if (id.startsWith('iq:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusQueue) window.NexusQueue.render(id.slice(3), b); return; }   // 9.0 Instanz-Warteschlange
         if (id.startsWith('kit:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusKit) window.NexusKit.render(id.slice(4), b); return; }   // 8.2 Alltag
         if (id === 'x:friends') { dl('nexus.php?export=friends'); return; }
@@ -499,12 +507,14 @@
                 + (m.players.length ? '<p>👥 ' + m.players.map(p => p.id ? '<a href="#" data-user="' + esc(p.id) + '">' + esc(p.name) + '</a>' : esc(p.name)).join(', ') + '</p>' : '')
                 + (Object.keys(m.raw || {}).length ? '<details><summary class="vx-small">Weitere Daten</summary><pre class="nx-mono">' + esc(JSON.stringify(m.raw, null, 2)) + '</pre></details>' : '')
                 + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-s="open">🖼 Öffnen</button><button type="button" class="btn btn-sm" data-s="folder">📂 Im Ordner zeigen</button>'
+                + (window.NexusPhotoStudio ? '<button type="button" class="btn btn-sm" data-s="edit">🎨 Bearbeiten</button>' : '')
                 + (/\.png$/i.test(rel) ? '<button type="button" class="btn btn-sm" data-s="meta" title="Schreibt die aktuelle Welt und die Spieler, die gerade da sind, ins Bild">📌 Aktuelle Welt &amp; Spieler eintragen</button>' : '') + '</div>';
             const ub = $('#userBody');
             ub.innerHTML = html();
             ub.onclick = e => {
                 const b = e.target.closest('[data-s]');
                 if (!b) return;
+                if (b.dataset.s === 'edit') { UI.closeModal(); window.NexusPhotoStudio.edit(rel); return; }   // 9.3 Foto-Studio
                 if (b.dataset.s === 'meta') { if (confirm('Die aktuelle Welt und Mitspieler in dieses Bild schreiben?')) run('tools_shot_meta', { rel }, r => { m.source = r.meta.source; Object.assign(m, r.meta); ub.innerHTML = html(); }).catch(() => {}); }
                 else run('tools_shot_open', { rel, folder: b.dataset.s === 'folder' ? 1 : '' }).catch(() => {});
             };
@@ -1279,7 +1289,7 @@
         // 3.1.1: 🔞 18+-Profil aus der Nexus Community – Reiter direkt nach „Info“, nur wenn der Server es für mich freigibt
         if (window.NexusProfile18 && window.VRCX && !window.VRCX.mobile_lite) api('comm_profile', { id: u.id }).then(d => {
             const p = d.profile, P = window.NexusProfile18;
-            const st = comm.querySelector('.u-comm-st'); if (st) st.textContent = p ? '✔ ' + T('ist in der Nexus Community') : T('noch nicht in der Nexus Community');
+            const st = comm.querySelector('.u-comm-st'); if (st) st.textContent = p ? '✔ ' + T('ist in der Nexus Community') : T('noch nicht in der Nexus Community'); if (!p) comm.querySelectorAll('[data-uc]').forEach(x => { x.hidden = true; });   // 9.3: ohne Konto keine (zusammengequetschten) toten Knöpfe
             if (p && document.contains(bar) && !bar.querySelector('[data-ut="nexus"]')) {   // 3.8.3: Reiter „Nexus-Profil“
                 u._np = p;
                 if (p.theme && window.NexusPride && window.NexusPride.list[p.theme]) { const box = $('#userBody'); if (box && !box.querySelector(':scope > .nx-pride')) box.insertAdjacentHTML('afterbegin', window.NexusPride.stripe(p.theme)); }   // 4.0 Pride-Streifen oben im Profil
@@ -1295,7 +1305,7 @@
             first.after(b);
         }).catch(e => {
             // Person ohne Nexus-Konto: Bereich bleibt (Hinweis), Chat/Profil aus; ich selbst ohne Nexus-Konto: Bereich weg
-            if (/kein Nexus-Konto/i.test(e.message)) { const st = comm.querySelector('.u-comm-st'); if (st) st.textContent = T('noch nicht in der Nexus Community'); comm.querySelectorAll('[data-uc]').forEach(b => { b.disabled = true; }); }
+            if (/kein Nexus-Konto/i.test(e.message)) { const st = comm.querySelector('.u-comm-st'); if (st) st.textContent = T('noch nicht in der Nexus Community'); comm.querySelectorAll('[data-uc]').forEach(b => { b.hidden = true; }); }
             else comm.hidden = true;
         });
     }

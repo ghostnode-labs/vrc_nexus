@@ -65,6 +65,7 @@ class NexusApp {
         this.macros = new Macros(this);
         this.presets = new (require('./presets').Presets)(this);   // 5.0
         { const { AvatarTest, ExprRec } = require('./avatartest'); this.avatartest = new AvatarTest(this); this.exprec = new ExprRec(this); this.game.exprHook = (name, o) => this.exprec.play(name, o); }   // 9.3: Test-Bank, Ausdrucks-Rekorder
+        this.creator = new (require('./creator').CreatorStudio)(this);   // 9.3: Creator-Studio (Parameter, Menü, OSC planen und testen)
         this.comfort = new (require('./comfort').Comfort)(this);   // 5.0: Schlafmodus, Pausen, Puls-Warnungen
         this.obs = opts.mobile ? null : new (require('./obs').Obs)(this, opts.crypt);   // 5.0: OBS-Anbindung
         this.vrtools = new (require('./vrtools').VrTools)(this);   // 9.0: Spielbereich-Profile, Render-Auflösung je Welt, Tracker
@@ -82,6 +83,7 @@ class NexusApp {
         if (!opts.noTimers && !opts.mobile) this.worldauto.start();
         this.clips = opts.mobile ? null : new (require('./clips').Clips)(this);   // 9.3: Clip-Rückblick (nur PC; Aufnahme im Fenster, Panik/Privat verwirft den Puffer)
         this.musicviz = opts.mobile ? null : new (require('./musicviz').MusicViz)(this);   // 9.3: Musik-Visualisierung über OSC (nur PC)
+        this.photo = opts.mobile ? null : new (require('./photostudio').PhotoStudio)(this);   // 9.3: Foto-Studio (Kamera-Fahrten, Serien, Speichern bearbeiteter Bilder; nur PC)
         this.osclog = new OscLog(this);
         this.stream = opts.mobile ? null : new StreamBot(this, opts.crypt);
         this.studio = opts.mobile ? null : new (require('./studio').Studio)(this);   // 9.3: Stream-Studio (Szenen, Overlays, Alerts; nur PC)
@@ -147,6 +149,7 @@ class NexusApp {
         this.vrspace = new (require('./vrspace').VrSpace)(this);
         this.profiles = new (require('./profiles').Profiles)(this);
         this.osctools = new OscTools(this);               // 3.2.5: auch am Handy (Szenen, Aufnahme über die eigene OSC-Verbindung)
+        this.oscshare = new (require('./oscshare').OscShare)(this, opts.crypt);   // 9.3: OSC-Szenen teilen (signiert, Vorschau, gedrosselt)
         this.vrc.onWatch = (name, world, uid, loc) => { if (this.settings.get('notify.watch')) this.tools.alert('🟢 ' + name + ' ist online', world ? 'in ' + world : 'gerade ins Spiel gekommen', '', { uid, loc }); };
         this.vrc.onWatchEvent = (name, kind, world, loc, uid) => {
             const s = this.settings;
@@ -231,9 +234,9 @@ class NexusApp {
 
     overlayPos() { const s = this.settings.all(); return Object.fromEntries(OVERLAY_POS.map(k => [k, s[k]]).concat([['vr.overlay_hud', !!s['vr.overlay_hud']]])); }
     /** 4.2: Darf man intime Parameter (SPS/OGB/PCS) gerade sehen? */
-    /** 9.3: Panik / Privat-Modus → Aufnahme-Puffer und Musik-Visualisierung sofort stoppen (darf nie etwas aufhalten) */
+    /** 9.3: Panik / Privat-Modus → Aufnahme-Puffer, Musik-Visualisierung und Kamera-Fahrt/Serie des Foto-Studios sofort stoppen (darf nie etwas aufhalten) */
     captureBlock(panic) {
-        for (const m of [this.clips, this.musicviz]) { try { if (m) m.onBlock(!!panic); } catch (e) { /* egal */ } }
+        for (const m of [this.clips, this.musicviz, this.photo]) { try { if (m) m.onBlock(!!panic); } catch (e) { /* egal */ } }
     }
     nsfwVisible() { try { return !!(this.nsfw && this.nsfw.access().unlocked && !this.nsfw.private); } catch (e) { return false; } }
     /** 4.2: bekannte Parameter-Typen (Datei + OSCQuery) */
@@ -306,6 +309,7 @@ class NexusApp {
             if (act === 'cancel_login') { this.vrc.pending = null; return { ok: true }; }
             if (act.startsWith('client_')) return await this.client(act, input);
             if (act.startsWith('cam_')) return await this.cam.action(act, input);
+            if (act.startsWith('oshare_')) return await this.oscshare.action(act, input);
             if (act.startsWith('cbx_') || act.startsWith('osct_') || act.startsWith('mosc_')) { if (!this.osctools) throw new UserError('Nur in der Windows-App.'); return await this.osctools.action(act, input); }
             if (act === 'media_status') return this.media ? this.media.status() : { available: false };
             if (act === 'media_ctl') { if (!this.media) throw new UserError('Nur in der Windows-App.'); return this.media.control(str(input.cmd), str(input.id)); }
@@ -379,6 +383,7 @@ class NexusApp {
             if (act === 'about') return this.about(input);
             if (act === 'about_supporters') return await this.liveSupporters();
             if (act.startsWith('clip_')) { if (!this.clips) throw new UserError('Der Clip-Rückblick gibt es nur in der Windows-App.'); return await this.clips.action(act, input, files); }   // 9.3
+            if (act.startsWith('ps_')) { if (!this.photo) throw new UserError('Das Foto-Studio gibt es nur in der Windows-App.'); return await this.photo.action(act, input, files); }   // 9.3
             if (act.startsWith('mv_')) { if (!this.musicviz) throw new UserError('Die Musik-Visualisierung gibt es nur in der Windows-App.'); return await this.musicviz.action(act, input); }   // 9.3
             if (act.startsWith('tts_')) { if (!this.tts) throw new UserError('Die Sprachausgabe gibt es nur in der Windows-App.'); return await this.tts.action(act, input); }
             if (act.startsWith('acct_')) return await this.account.action(act, input);
@@ -398,6 +403,7 @@ class NexusApp {
             if (act.startsWith('preset_')) return await this.presets.action(act, input);
             if (act.startsWith('atest_')) return await this.avatartest.action(act, input);
             if (act.startsWith('expr_')) return await this.exprec.action(act, input);
+            if (act.startsWith('cs_')) return await this.creator.action(act, input);
             if (act.startsWith('comfort_')) return await this.comfort.action(act, input);
             if (act.startsWith('pclink_')) { if (!this.pclink) throw new UserError('Nur in der Handy-App.'); return await this.pclink.action(act, input); }
             if (act.startsWith('watch_adb_')) { if (this.mobile) throw new UserError('Der Uhren-Installer läuft nur am PC.'); if (!this.watchInstall) this.watchInstall = new (require('./watchinstall').WatchInstall)(this); return await this.watchInstall.action(act, input); }   // 8.0.19 Uhr per ADB

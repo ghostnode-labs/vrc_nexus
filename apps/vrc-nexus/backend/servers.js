@@ -9,8 +9,9 @@ const LISTS = {
     nexus: ['https://ghostnode-labs.dev', 'https://privat.sylvanclub.eu'],      // nexus.php, Konto, Chat, Community, Warnliste, Fernsteuerung, Marktplatz
     hyperate: ['https://hr.ghostnode-labs.dev', 'https://hr.sylvanclub.eu'],    // HypeRate-Weiterleitung (apps/hyperate-relay)
 };
-// bis check() eine neue Adresse bestätigt hat, gilt die bewährte (letzte) – so bricht nichts, solange der Umzug läuft
-const active = { nexus: LISTS.nexus.length - 1, hyperate: LISTS.hyperate.length - 1 };
+// 9.3: Umzug abgeschlossen (alte Adressen sind abgeschaltet) – von Anfang an die neue (erste) Adresse; check() wechselt nur,
+// wenn sie wirklich nicht antwortet und eine andere den Dienst richtig liefert
+const active = { nexus: 0, hyperate: 0 };
 const trim = u => String(u).replace(/\/+$/, '');
 
 /** aktuelle Adresse eines Dienstes */
@@ -55,7 +56,8 @@ async function readJson(r, file, fetchFn) {
     const st = r.status, at = host ? ' (' + host + ', HTTP ' + st + ')' : ' (HTTP ' + st + ')';
     if ((fetchFn || !process.env.NEXUS_NO_SERVER_CHECK) && Date.now() - recheckAt > 60000) { recheckAt = Date.now(); check(fetchFn).catch(() => {}); }
     let error;
-    if (st >= 500 || (!text.trim() && st >= 400)) error = 'Serverfehler auf der Webseite' + at + ' – bitte gleich noch einmal versuchen.';
+    if (st === 503 && /Wartungsarbeiten|maintenance/i.test(text)) error = 'Die Webseite wird gerade gewartet' + at + ' – bitte später noch einmal versuchen.';
+    else if (st >= 500 || (!text.trim() && st >= 400)) error = 'Serverfehler auf der Webseite' + at + ' – bitte gleich noch einmal versuchen.';
     else if (st === 404) error = file + ' fehlt auf der Webseite' + at + '.';
     else if (st === 403 || st === 429 || st === 406) error = 'Die Webseite hat die Anfrage blockiert' + at + ' – Schutz/Firewall des Hosters? Bitte kurz warten.';
     else error = 'Antwort kein JSON' + at + ' – liegt ' + file + ' auf der Webseite?';

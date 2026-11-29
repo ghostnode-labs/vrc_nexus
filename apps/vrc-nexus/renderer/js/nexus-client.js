@@ -141,7 +141,7 @@
                         <button class="btn btn-sm btn-gold" form="ncCfg">💾 Speichern</button>
                     </div>
                 </section></div>
-            <div class="nc-pane" data-p="osctools" hidden><div id="otBox"></div></div>
+            <div class="nc-pane" data-p="osctools" hidden><div id="otBox"></div><div id="osBox" class="os-box"></div></div>
             <div class="nc-pane" data-p="tts" hidden><div id="ttsBox"></div></div>
             <div class="nc-pane" data-p="debug" hidden><div id="odBox"></div></div>
             <div class="nc-pane" data-p="subs" hidden><div id="subsBox"></div></div>
@@ -172,6 +172,7 @@
                         <form class="nc-row" id="ncCBurst"><b class="small">Serie:</b> <input type="number" name="count" value="5" min="1" max="100" style="width:64px"> Fotos alle
                             <input type="number" name="seconds" value="2" min="0.3" step="0.1" style="width:64px"> s, Start nach <input type="number" name="delay" value="0" min="0" max="60" style="width:56px"> s
                             <button class="btn btn-sm">▶ Start</button><button type="button" class="btn btn-sm" id="ncCStop">■</button></form>
+                        <div class="nc-row nc-pc-only"><button type="button" class="btn btn-sm" id="ncCStudio">🎬 Kamera-Fahrten &amp; Serien mit Bewegung (Foto-Studio)</button></div>
                         <h4 style="margin-top:12px">💾 Vorlagen</h4>
                         <div class="nc-presets" id="ncCPresets"></div>
                         <form class="nc-row" id="ncCSave"><input type="text" name="name" placeholder="Name der Vorlage (Pose + Werte)" maxlength="40"><button class="btn btn-sm">Speichern</button></form>
@@ -372,6 +373,7 @@
         if (name === 'osclog') loadOscLog();
         if (name === 'live' && window.NexusOscTools) window.NexusOscTools.chat();
         if (name === 'osctools' && window.NexusOscTools) window.NexusOscTools.open();
+        if (name === 'osctools' && window.NexusOscShare) window.NexusOscShare.open();   // 9.3: Szenen teilen
         if (name === 'space' && window.NexusSpace) window.NexusSpace.open(document.getElementById('spBox'));
         if (name === 'heart' && window.NexusHeart) window.NexusHeart.open(document.getElementById('hrBox'));
         if (name === 'comfort' && window.NexusComfort) window.NexusComfort.open(document.getElementById('cfBox'));
@@ -908,6 +910,7 @@
         pane.addEventListener('input', e => { const r = e.target.closest('[data-cslide]'); if (r && r.nextElementSibling) r.nextElementSibling.textContent = r.value; });
         $('#ncCBurst').addEventListener('submit', e => { e.preventDefault(); const f = e.target; api('cam_burst', { count: f.count.value, seconds: f.seconds.value, delay: f.delay.value }).then(d => { cData = d; toast('📷 ' + d.msg); }).catch(fail); });
         $('#ncCStop').addEventListener('click', () => api('cam_burst_stop').then(d => toast(d.msg)).catch(fail));
+        $('#ncCStudio').addEventListener('click', () => { if (window.NexusOpenTool) window.NexusOpenTool('ps:path'); });   // 9.3
         $('#ncCSave').addEventListener('submit', e => { e.preventDefault(); api('cam_preset_save', { name: e.target.name.value }).then(d => { cData = d; renderCam(); e.target.reset(); toast(d.msg); }).catch(fail); });
         $('#ncCPoseF').addEventListener('submit', e => { e.preventDefault(); camCmd('Pose', e.target.pose.value); });
     }

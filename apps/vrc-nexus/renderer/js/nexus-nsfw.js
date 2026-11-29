@@ -160,6 +160,7 @@
                 + '<p class="muted small">Panik, Privat-Modus, Avatar-Paare, Grenzen-Karte und Spielzeug-Regler. Nur mit dem Schlüssel im Link erreichbar – Link nicht teilen. Windows fragt beim ersten Start evtl. nach der Firewall (privates Netz erlauben).</p>');
         }
         box.innerHTML = h + '</div>';
+        if (UI.subnavRefresh) UI.subnavRefresh();   // 9.3: Unterpunkte links mitziehen
     }
     const fmtDur = s => s >= 3600 ? Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min' : s >= 60 ? Math.floor(s / 60) + ' min ' + (s % 60) + ' s' : s + ' s';
     // 8.2: Muster-Vorschau als kleine Kurve im Knopf (einmal laden, bei neuen eigenen Mustern nachladen)
