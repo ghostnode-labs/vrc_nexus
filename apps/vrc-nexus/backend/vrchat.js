@@ -46,8 +46,12 @@ class Vrc {
         try {
             res = await fetch(url, { method, headers: h, body: body !== null ? JSON.stringify(body) : undefined, redirect: 'follow', signal: AbortSignal.timeout(25000) });
         } catch (e) {
-            throw new UserError('VRChat ist nicht erreichbar (' + (e.cause && e.cause.code || e.message) + '). Besteht eine Internetverbindung?');
+            const err = new UserError('VRChat ist nicht erreichbar (' + (e.cause && e.cause.code || e.message) + '). Besteht eine Internetverbindung?');
+            err.offline = true;   // 9.2: keine Antwort (kein Netz) – Offline-Modus am Handy
+            if (this.onNet) try { this.onNet(false); } catch (e2) { /* egal */ }
+            throw err;
         }
+        if (this.onNet) try { this.onNet(true); } catch (e2) { /* egal */ }
         const setc = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [res.headers.get('set-cookie') || ''];
         // auch zusammengefasste Kopfzeilen („a=1; Path=/, b=2; …“) wie bei Android/Capacitor
         for (const line of setc) { const re = /(?:^|,\s*)(auth|twoFactorAuth)=([^;,]*)/gi; let m; while ((m = re.exec(String(line).trim()))) cookies[m[1]] = m[2]; }

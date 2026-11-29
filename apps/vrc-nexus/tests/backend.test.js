@@ -7215,3 +7215,6 @@ require('./voice2-audio.test')(test);
 
 // Voice 2.0 (Etappe 4): App-Einbindung backend/voice2.js (Mock-Mumble + gemockte Webseite), Panik/NSFW-Haken, Renderer-Brücke
 require('./voice2.test')(test);
+
+// 9.2 Android 2.0: Offline-Modus + Push über GhostNode Live (Mocks)
+require('./offline.test')(test);

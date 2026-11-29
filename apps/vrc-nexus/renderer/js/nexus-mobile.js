@@ -130,13 +130,35 @@
     new MutationObserver(mark).observe(menu, { subtree: true, attributes: true, attributeFilter: ['class'] });
     mark();
 
-    // ---------- 6.5: Offline-Modus – gespeicherte Daten zeigen, beim Wiederverbinden sofort abgleichen ----------
-    const off = document.createElement('div');
-    off.className = 'm-offline'; off.hidden = navigator.onLine !== false;
-    off.textContent = '📴 ' + T('Offline – du siehst die zuletzt gespeicherten Daten. Abgleich, sobald wieder Netz da ist.');
+    // ---------- 6.5 / 9.2: Offline-Modus – gespeicherte Daten zeigen, beim Wiederverbinden und beim nächsten Start abgleichen ----------
+    // offline = kein Netz (navigator.onLine) ODER VRChat antwortet nicht (Backend: offline_status). Tippen = erneut versuchen.
+    const off = document.createElement('button');
+    off.type = 'button'; off.className = 'm-offline'; off.hidden = true;
+    off.setAttribute('aria-live', 'polite');
     document.body.appendChild(off);
-    window.addEventListener('offline', () => { off.hidden = false; });
-    window.addEventListener('online', () => { off.hidden = true; if (UI.load) UI.load(true, true); UI.toast('📶 ' + T('Wieder online – gleiche ab …')); });
+    let offSt = null, syncing = false;
+    const drawOff = () => {
+        const down = navigator.onLine === false || !!(offSt && offSt.offline);
+        off.hidden = !down;
+        if (!down) return;
+        const at = offSt && offSt.last_sync ? ' (' + T('Stand') + ' ' + T(UI.ago(offSt.last_sync)) + ')' : '';
+        off.textContent = '📴 ' + T('Offline – du siehst die zuletzt gespeicherten Daten.') + at + ' · ' + (syncing ? T('gleiche ab …') : T('Tippen zum erneut Versuchen'));
+    };
+    const offPoll = () => UI.api('offline_status', {}).then(d => { const was = offSt && offSt.offline; offSt = d; drawOff(); if (was && !d.offline) offSync(true); }).catch(() => {});
+    const offSync = quiet => {
+        if (syncing) return Promise.resolve();
+        syncing = true; drawOff();
+        return UI.api('offline_sync', {}).then(d => {
+            offSt = d; syncing = false; drawOff();
+            if (d.sync && d.sync.ok) { if (UI.load) UI.load(false); if (!quiet) UI.toast('📶 ' + T('Abgeglichen.')); }
+            else if (!quiet) UI.toast('📴 ' + T('VRChat ist noch nicht erreichbar.'), true);
+        }).catch(() => { syncing = false; drawOff(); });
+    };
+    off.addEventListener('click', () => offSync(false));
+    window.addEventListener('offline', drawOff);
+    window.addEventListener('online', () => { drawOff(); UI.toast('📶 ' + T('Wieder online – gleiche ab …')); offSync(true).then(() => { if (UI.load) UI.load(true, true); }); });
+    UI.api('offline_status', {}).then(d => { offSt = d; drawOff(); if (d.enabled && d.pending && navigator.onLine !== false) offSync(true); }).catch(() => {});   // Abgleich beim Start, wenn zuletzt offline
+    setInterval(() => { if (!document.hidden) offPoll(); }, 20000);
 
     // ---------- Freundesliste: Filter einklappen ----------
     const tools = document.querySelector('[data-pane="friends"] .vx-tools');
