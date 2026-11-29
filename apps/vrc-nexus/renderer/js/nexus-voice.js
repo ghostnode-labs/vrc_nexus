@@ -58,7 +58,7 @@
             if (a === 'mute') { st.muted = !st.muted; micOn(); return draw(); }
             if (a === 'ptt') { st.ptt = !st.ptt; ls.set('ptt', st.ptt); st.pttDown = false; micOn(); return draw(); }
         });
-        bar.addEventListener('input', e => { if (e.target.dataset.nv === 'vol') { const v = e.target.value / 100; ls.set('volume', v); if (st && st.audio) st.audio.volume = v; } });
+        bar.addEventListener('input', e => { if (e.target.dataset.nv === 'vol') { const v = e.target.value / 100; ls.set('volume', v); if (st && st.audio) st.audio.volume = outVol(); } });
         const talk = down => { if (!st || !st.ptt) return; st.pttDown = down; micOn(); const b = bar.querySelector('.nv-talk'); if (b) b.classList.toggle('on', down); };
         bar.addEventListener('pointerdown', e => { if (e.target.closest('[data-nv="talk"]')) talk(true); });
         window.addEventListener('pointerup', () => { if (st && st.pttDown) talk(false); });
@@ -94,9 +94,12 @@
     function meterStop() { if (!meter) return; clearInterval(meter.t); try { meter.ctx.close(); } catch (e) { /* egal */ } meter = null; }
 
     // ---------- WebRTC ----------
+    const outVol = () => Math.max(0, Math.min(1, Number(ls.get('volume', 1)) * (window.NexusAudio ? window.NexusAudio.volume() : 1)));   // Anruf-Regler × globale Lautstärke
+    if (window.NexusAudio) window.NexusAudio.onChange(() => { if (st && st.audio) st.audio.volume = outVol(); });   // Lautstärke live
     async function media() {
-        const dev = ls.get('mic', '');
-        return navigator.mediaDevices.getUserMedia({ audio: { deviceId: dev ? { exact: dev } : undefined, echoCancellation: ls.get('echo', true), noiseSuppression: ls.get('noise', true), autoGainControl: ls.get('agc', true), channelCount: 1 }, video: false })
+        // eigene Wahl (Anruf-Einstellungen) vor Einstellungen → Audio vor Systemstandard; Optionen nur, wenn hier ausdrücklich gesetzt
+        const NA = window.NexusAudio, base = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+        return (NA ? NA.openMic(ls.get('mic', ''), ls.get('mic_label', ''), base, { echoCancellation: ls.get('echo', undefined), noiseSuppression: ls.get('noise', undefined), autoGainControl: ls.get('agc', undefined) }) : navigator.mediaDevices.getUserMedia({ audio: base, video: false }))
             .catch(e => { throw new Error(T('Kein Zugriff aufs Mikrofon') + ' (' + e.name + ') – ' + T('Windows: Einstellungen → Datenschutz → Mikrofon → Desktop-Apps erlauben.')); });
     }
     async function peer(stream) {
@@ -105,8 +108,8 @@
         const pc = new RTCPeerConnection({ iceServers: ice, bundlePolicy: 'max-bundle' });
         stream.getTracks().forEach(t => pc.addTrack(t, stream));
         meterAdd('me', stream);
-        const audio = new Audio(); audio.autoplay = true; audio.volume = ls.get('volume', 1);
-        const out = ls.get('speaker', ''); if (out && audio.setSinkId) audio.setSinkId(out).catch(() => {});
+        const audio = new Audio(); audio.autoplay = true; audio.volume = outVol();
+        if (window.NexusAudio) window.NexusAudio.applySink(audio, ls.get('speaker', ''), ls.get('speaker_label', ''));
         pc.ontrack = e => { audio.srcObject = e.streams[0]; audio.play().catch(() => {}); meterAdd('them', e.streams[0]); };
         pc.onconnectionstatechange = () => {
             if (!st || st.pc !== pc) return;
@@ -192,7 +195,7 @@
         let devs = [];
         try { devs = await navigator.mediaDevices.enumerateDevices(); } catch (e) { devs = []; }
         const ice = await api('voice_ice').catch(() => ({ ice: [], custom: {} }));
-        const opt = (kind, cur) => '<option value="">' + esc(T('Standard')) + '</option>' + devs.filter(d => d.kind === kind && d.deviceId && d.deviceId !== 'default').map(d => '<option value="' + esc(d.deviceId) + '"' + (d.deviceId === cur ? ' selected' : '') + '>' + esc(d.label || d.deviceId.slice(0, 8)) + '</option>').join('');
+        const opt = (kind, cur) => '<option value="">' + esc(T('wie in den Audio-Einstellungen')) + '</option>' + devs.filter(d => d.kind === kind && d.deviceId && d.deviceId !== 'default').map(d => '<option value="' + esc(d.deviceId) + '"' + (d.deviceId === cur ? ' selected' : '') + '>' + esc(d.label || d.deviceId.slice(0, 8)) + '</option>').join('');
         const c = ice.custom || {};
         el.innerHTML = '<div class="nv-set">'
             + '<label>🎙 ' + esc(T('Mikrofon')) + '<select data-nvs="mic">' + opt('audioinput', ls.get('mic', '')) + '</select></label>'
@@ -209,7 +212,7 @@
             + '<input type="password" name="pass" placeholder="' + esc(c.has_pass ? T('•••• gespeichert – neu eintragen') : T('Passwort (optional)')) + '" autocomplete="new-password">'
             + '<button class="btn btn-sm">' + esc(T('Speichern')) + '</button></form>'
             + '<p class="small muted">🔒 ' + esc(T('Anrufe sind Ende-zu-Ende-verschlüsselt (DTLS-SRTP). Der Verbindungsaufbau läuft verschlüsselt über den Chat – auch der TURN-Server sieht nur verschlüsselte Sprachdaten.')) + '</p></div>';
-        el.onchange = e => { const k = e.target.dataset.nvs; if (!k) return; ls.set(k, e.target.type === 'checkbox' ? e.target.checked : e.target.value); toast(T('Gespeichert.')); };
+        el.onchange = e => { const k = e.target.dataset.nvs; if (!k) return; ls.set(k, e.target.type === 'checkbox' ? e.target.checked : e.target.value); if (k === 'mic' || k === 'speaker') ls.set(k + '_label', e.target.value && e.target.selectedOptions[0] ? e.target.selectedOptions[0].textContent : ''); toast(T('Gespeichert.')); };
         el.onclick = e => {
             if (!e.target.closest('[data-nvs="key"]')) return;
             const b = e.target.closest('[data-nvs="key"]'); b.textContent = T('Taste drücken …');

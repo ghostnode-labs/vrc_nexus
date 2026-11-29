@@ -907,17 +907,79 @@
         const go = () => { renderSettings(); const el = $('#setBox [data-k="' + key + '"]'); if (el) { const row = el.closest('.set-row') || el; row.scrollIntoView({ block: 'center' }); row.classList.add('set-hit'); setTimeout(() => row.classList.remove('set-hit'), 2500); try { el.focus(); } catch (e) { /* egal */ } } };
         if (setData) go(); else api('tools_settings').then(d => { setData = d; go(); }).catch(() => {});
     } };
+    // ---------- 9.3: Audio (Einstellungen → Audio): Geräte, Pegel-Test, Testton – gilt für alle Funktionen mit Ton ----------
+    let audMeter = null;
+    function audioMeterStop() {
+        if (!audMeter) return;
+        clearInterval(audMeter.t); try { audMeter.stream.getTracks().forEach(t => t.stop()); audMeter.ctx.close(); } catch (e) { /* egal */ }
+        audMeter = null;
+        const b = $('#audMeterBtn'); if (b) b.textContent = '🎙 ' + T('Pegel testen');
+        const bar = $('#audBar'); if (bar) { bar.firstElementChild.style.width = '0'; bar.setAttribute('aria-valuenow', '0'); }
+    }
+    async function audioCard() {
+        const box = $('#audBox'), NA = window.NexusAudio;
+        if (!box) return;
+        if (!NA || !NA.supported) { box.innerHTML = '<p class="nx-hint">' + esc(T('Audiogeräte sind hier nicht verfügbar.')) + '</p>'; return; }
+        const canOut = !!(window.HTMLMediaElement && 'setSinkId' in HTMLMediaElement.prototype);
+        const s = setData.settings;
+        const draw = (mics, outs) => {
+            if (!$('#audBox')) return;
+            const sel = (list, id, label, name) => {
+                const hit = list.find(d => d.id === id) || (label && list.find(d => d.label === label));
+                return '<select data-aud="' + name + '" style="min-width:240px"><option value="">' + esc(T('Systemstandard')) + '</option>'
+                    + list.map((d, i) => '<option value="' + esc(d.id) + '" data-label="' + esc(d.label) + '"' + (hit && hit.id === d.id ? ' selected' : '') + '>' + esc(d.label || (T('Gerät') + ' ' + (i + 1))) + '</option>').join('')
+                    + (!hit && (id || label) ? '<option value="' + esc(id) + '" data-label="' + esc(label) + '" selected>' + esc((label || T('gespeichertes Gerät')) + ' (' + T('nicht verbunden') + ')') + '</option>' : '') + '</select>';
+            };
+            const row = (label, hint, inner) => '<div class="set-row"><div><b>' + esc(label) + '</b>' + (hint ? '<div class="nx-hint">' + esc(hint) + '</div>' : '') + '</div>' + inner + '</div>';
+            box.innerHTML = (MOBILE ? '' : row('🎙 ' + T('Mikrofon'), T('Für Sprache → Text, Anrufe, Sprachräume und Musik-Visualisierung. Eine eigene Wahl in der jeweiligen Funktion hat Vorrang.'), sel(mics, s['audio.mic_id'], s['audio.mic_label'], 'mic')))
+                + (canOut ? row('🔈 ' + T('Ausgabegerät'), T('Für Sprachausgabe, Anrufe, Sprachräume und Testton.'), sel(outs, s['audio.out_id'], s['audio.out_label'], 'out')) : '')
+                + row('🎙 ' + T('Pegel testen'), T('Zeigt live, was das Mikrofon hört – endet, sobald du die Seite verlässt.'),
+                    '<div class="nx-row" style="margin:0;flex-wrap:nowrap"><button type="button" class="btn btn-sm" id="audMeterBtn">🎙 ' + esc(T('Pegel testen')) + '</button><div class="aud-bar" id="audBar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="' + esc(T('Mikrofon-Pegel')) + '"><i></i></div></div>')
+                + row('🔔 ' + T('Testton'), T('Spielt kurz drei Töne mit der eingestellten Lautstärke auf dem Ausgabegerät.'), '<button type="button" class="btn btn-sm" id="audTone">🔔 ' + esc(T('Testton abspielen')) + '</button>');
+        };
+        draw([], []);
+        const [mics, outs] = await Promise.all([MOBILE ? [] : NA.devices('audioinput', true), canOut ? NA.devices('audiooutput', false) : []]);
+        const [m2, o2] = [mics, canOut ? await NA.devices('audiooutput', false) : []];   // Namen der Ausgänge gibt es erst nach der Mikrofon-Freigabe
+        draw(m2, o2);
+        box.onchange = e => {
+            const el = e.target.closest('[data-aud]'); if (!el) return;
+            const o = el.selectedOptions[0], id = el.value, label = id && o ? o.dataset.label || '' : '';
+            audioMeterStop();
+            saveSet(el.dataset.aud === 'mic' ? { 'audio.mic_id': id, 'audio.mic_label': label } : { 'audio.out_id': id, 'audio.out_label': label }, true).then(() => { NA.changed(); toast('Gespeichert.'); });
+        };
+        box.onclick = async e => {
+            if (e.target.closest('#audTone')) { try { await NA.testTone(); } catch (x) { toast('⚠ ' + x.message, true); } return; }
+            if (!e.target.closest('#audMeterBtn')) return;
+            if (audMeter) return audioMeterStop();
+            try {
+                const stream = await NA.openMic('', '', {});
+                const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(); an.fftSize = 1024;
+                ctx.createMediaStreamSource(stream).connect(an);
+                const buf = new Float32Array(an.fftSize);
+                const t = setInterval(() => {
+                    const bar = $('#audBar');
+                    if (!bar || bar.offsetParent === null || document.hidden) return audioMeterStop();   // Seite verlassen → Mikrofon wieder frei
+                    an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v;
+                    const pct = Math.min(100, Math.round(Math.sqrt(sum / buf.length) * 400));
+                    bar.firstElementChild.style.width = pct + '%'; bar.setAttribute('aria-valuenow', String(pct));
+                }, 80);
+                audMeter = { stream, ctx, t };
+                $('#audMeterBtn').textContent = '⏹ ' + T('Stopp');
+            } catch (x) { toast('⚠ ' + T('Mikrofon nicht verfügbar') + ' (' + (x.name || x.message) + ')', true); }
+        };
+    }
     function renderSettings() {
         if (window.NexusClient && window.NexusClient.cfgPark) window.NexusClient.cfgPark();
         connPark();
         const d = setData, box = $('#setBox');
         const MOBILE_HIDE = /^(upd\.mode|link\.(upload|remote)|sys\.|vr\.|media\.|int\.|social\.(players|memo)|notify\.(player_|screenshot|vrc_start)|adv\.(debug|devtools)|ui\.(wide|sticky_menu))/;
-        const visible = f => !MOBILE || !MOBILE_HIDE.test(f.key);
+        const visible = f => f.type !== 'hidden' && (!MOBILE || !MOBILE_HIDE.test(f.key));
         const tabsShown = Object.keys(d.schema.tabs).filter(t => (t !== 'link' || document.body.classList.contains('is-owner')) && (t === 'about' || d.schema.fields.some(f => f.tab === t && visible(f))));
         if (!tabsShown.includes(setTab)) setTab = tabsShown[0];
         const fields = d.schema.fields.filter(f => f.tab === setTab && visible(f));
         const secs = [...new Set(fields.map(f => f.section))];
         const extra = {
+            audio: '<div class="set-sec"><h3>🎛 ' + esc(T('Geräte & Test')) + '</h3><div id="audBox"></div></div>',   // 9.3
             system: '<div class="set-sec"><h3>🔄 ' + esc(T('Einstellungs-Abgleich')) + '</h3><div id="syncBox"></div></div><div class="set-sec" id="portSec" hidden><h3>📦 ' + esc(T('Portable vom Stick')) + '</h3><div id="portBox"></div></div>' + (MOBILE ? '' : '<div class="set-sec"><h3>🏠 ' + esc(T('Heimnetz-Abgleich (ohne Cloud)')) + '</h3><div id="lanBox"></div></div>')
                 + '<div class="set-sec"><h3>Aktionen</h3><div class="nx-row"><button type="button" class="btn btn-sm" data-act="backup">💾 Datenbank jetzt sichern</button><button type="button" class="btn btn-sm" data-act="f:backups">📂 Sicherungen</button>'
                 + '<button type="button" class="btn btn-sm" data-act="f:nexus">📂 Datenordner</button></div></div>',
@@ -943,6 +1005,8 @@
             + (setTab === 'about' ? '<div class="set-sec"><div id="aboutBox"><div class="vx-loading">Lade …</div></div></div>' : '')
             + (setTab === 'system' ? '<div class="set-sec"><h3>🔗 Verbindung &amp; Daten</h3><div id="setConn"></div></div><div class="set-sec"><h3>🗄 Datenbank</h3><div id="dbBox"><div class="vx-loading">…</div></div></div>' : '')
             + (MOBILE ? (['adv', 'link', 'ui'].includes(setTab) ? extra : '') : extra) + '<p class="vx-small">Änderungen werden sofort gespeichert.</p></div>';
+        if (setTab === 'audio') audioCard();   // 9.3
+        else audioMeterStop();
         if (setTab === 'tr' && window.NexusTr) window.NexusTr.panel($('#trPanel'));
         if (setTab === 'link') { linkPanel(); if (!MOBILE) backupPanel(); }
         if (setTab === 'system') { dbPanel(); const sc = $('#setConn'); if (sc) sc.appendChild(connWrap()); }
@@ -1061,6 +1125,7 @@
             applyUi(r.settings);
             toast('Gespeichert.');
             if (el.dataset.k.startsWith('ui.ucol')) window.dispatchEvent(new Event('nexus-colors'));
+            if (el.dataset.k.startsWith('audio.') && window.NexusAudio) window.NexusAudio.changed();   // 9.3
             if (el.dataset.k.startsWith('int.')) setTimeout(() => api('tools_settings').then(d => { setData = d; if (setTab === 'int') renderSettings(); }), 500);
         }).catch(x => { toast(x.message, true); renderSettings(); });
     });

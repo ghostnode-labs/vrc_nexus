@@ -62,16 +62,7 @@
     /** gewähltes Mikrofon öffnen – fehlt es (abgesteckt, neue ID), per Name suchen, sonst Standard */
     async function openMic(c) {
         const base = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-        if (c.mic) {
-            try { return await navigator.mediaDevices.getUserMedia({ audio: Object.assign({ deviceId: { exact: c.mic } }, base) }); }
-            catch (e) {
-                const list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
-                const same = c.mic_label && list.find(d => d.label === c.mic_label);
-                if (same) return navigator.mediaDevices.getUserMedia({ audio: Object.assign({ deviceId: { exact: same.deviceId } }, base) });
-                toast('⚠ Mikrofon „' + (c.mic_label || '?') + '“ nicht gefunden – nehme das Standard-Mikrofon.', true);
-            }
-        }
-        return navigator.mediaDevices.getUserMedia({ audio: base });
+        return window.NexusAudio ? window.NexusAudio.openMic(c.mic, c.mic_label, base) : navigator.mediaDevices.getUserMedia({ audio: base });   // eigene Wahl vor Audio-Einstellungen vor Systemstandard
     }
     let mics = null;
     async function loadMics() {
@@ -270,7 +261,7 @@
             + '<label class="check"><input type="checkbox" name="enabled"' + (c.enabled ? ' checked' : '') + '> Spracheingabe an</label>'
             + '<div class="nc-row"><span class="small">Erkennung</span><select name="engine"><option value="local"' + (c.engine === 'local' ? ' selected' : '') + '>Lokal – whisper.cpp (offline, kostenlos)</option><option value="openai"' + (c.engine === 'openai' ? ' selected' : '') + '>OpenAI Whisper (eigener Schlüssel)</option></select></div>'
             + '<div class="nc-row"><span class="small">Modell</span><select name="model">' + opt(st.models, c.model) + '</select><span class="small">Sprache</span><select name="lang">' + opt(st.langs, c.lang) + '</select></div>'
-            + '<div class="nc-row"><span class="small">🎤 Mikrofon</span>' + (mics ? '<select name="mic" style="flex:1"><option value="" data-label="">Windows-Standard</option>' + mics.map(m => '<option value="' + esc(m.id) + '" data-label="' + esc(m.label) + '"' + (m.id === c.mic || (!mics.some(x => x.id === c.mic) && m.label === c.mic_label) ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') + '</select>' : '<button type="button" class="btn btn-sm" id="spMics">Mikrofone anzeigen</button>' + (c.mic_label ? ' <span class="small">gewählt: ' + esc(c.mic_label) + '</span>' : '')) + '</div>'
+            + '<div class="nc-row"><span class="small">🎤 Mikrofon</span>' + (mics ? '<select name="mic" style="flex:1"><option value="" data-label="">wie in den Audio-Einstellungen</option>' + mics.map(m => '<option value="' + esc(m.id) + '" data-label="' + esc(m.label) + '"' + (m.id === c.mic || (!mics.some(x => x.id === c.mic) && m.label === c.mic_label) ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') + '</select>' : '<button type="button" class="btn btn-sm" id="spMics">Mikrofone anzeigen</button>' + (c.mic_label ? ' <span class="small">gewählt: ' + esc(c.mic_label) + '</span>' : '')) + '</div>'
             + '<div class="nc-row"><span class="small">Verstärkung</span><input type="range" name="gain" min="25" max="400" step="5" value="' + (c.gain || 100) + '" style="flex:1" oninput="this.nextElementSibling.textContent=this.value+\' %\'"><span class="small">' + (c.gain || 100) + ' %</span>'
             + '<span class="small">Empfindlichkeit</span><input type="range" name="threshold" min="1" max="20" value="' + (c.threshold || 2) + '" style="width:110px" title="niedriger = reagiert schon auf leise Sprache"></div>'
             + '<div class="nc-row"><button type="button" class="btn btn-sm" id="spTestBtn">🔊 Mikro testen</button><div class="sp-meter"><i id="spTest"></i></div><span class="small" id="spTestLbl">' + esc(testMsg) + '</span></div>'

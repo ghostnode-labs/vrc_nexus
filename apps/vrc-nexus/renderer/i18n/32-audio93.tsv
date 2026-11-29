@@ -1,0 +1,23 @@
+// 9.3: globale Audio-Einstellungen (renderer/js/nexus-audio.js, Einstellungen → Audio)
+🔊 Audio	🔊 Audio	🔊 Audio	🔊 オーディオ
+Ausgabe-Lautstärke (%)	Output volume (%)	Volume de sortie (%)	出力音量（%）
+Für Sprachausgabe, Anrufe, Sprachräume und Testton.	For speech output, calls, voice rooms and the test tone.	Pour la synthèse vocale, les appels, les salons vocaux et le son de test.	音声出力、通話、ボイスルーム、テスト音に使われます。
+Mikrofon-Optionen	Microphone options	Options du microphone	マイクのオプション
+Gilt als Vorgabe für alle Funktionen mit Mikrofon.	Used as the default for every feature with a microphone.	Sert de valeur par défaut pour toutes les fonctions avec microphone.	マイクを使うすべての機能の既定値になります。
+Rauschunterdrückung	Noise suppression	Suppression du bruit	ノイズ抑制
+Automatische Verstärkung	Automatic gain	Gain automatique	自動ゲイン
+wie in der Funktion	as set in the feature	comme dans la fonction	機能側の設定に従う
+Geräte & Test	Devices & test	Appareils et test	デバイスとテスト
+Ausgabegerät	Output device	Périphérique de sortie	出力デバイス
+Für Sprache → Text, Anrufe, Sprachräume und Musik-Visualisierung. Eine eigene Wahl in der jeweiligen Funktion hat Vorrang.	For speech to text, calls, voice rooms and music visualisation. A choice made inside a feature takes precedence.	Pour la reconnaissance vocale, les appels, les salons vocaux et la visualisation musicale. Un choix fait dans la fonction est prioritaire.	音声認識、通話、ボイスルーム、音楽ビジュアライザー用。各機能で選んだ設定が優先されます。
+Pegel testen	Test level	Tester le niveau	レベルをテスト
+Zeigt live, was das Mikrofon hört – endet, sobald du die Seite verlässt.	Shows live what the microphone hears – ends as soon as you leave the page.	Affiche en direct ce que le microphone entend – s'arrête dès que tu quittes la page.	マイクの入力をリアルタイム表示します。ページを離れると終了します。
+Mikrofon nicht verfügbar	Microphone not available	Microphone indisponible	マイクを使用できません
+Testton	Test tone	Son de test	テスト音
+Spielt kurz drei Töne mit der eingestellten Lautstärke auf dem Ausgabegerät.	Plays three short tones at the set volume on the output device.	Joue trois courtes notes au volume réglé sur le périphérique de sortie.	設定した音量で出力デバイスから短い3音を再生します。
+Testton abspielen	Play test tone	Jouer le son de test	テスト音を再生
+Audiogeräte sind hier nicht verfügbar.	Audio devices are not available here.	Les périphériques audio ne sont pas disponibles ici.	ここではオーディオデバイスを利用できません。
+Systemstandard	System default	Par défaut du système	システム既定
+gespeichertes Gerät	saved device	appareil enregistré	保存済みデバイス
+wie in den Audio-Einstellungen	as in the audio settings	comme dans les réglages audio	オーディオ設定に従う
+🎤 Mikrofon – wie in den Audio-Einstellungen	🎤 Microphone – as in the audio settings	🎤 Microphone – comme dans les réglages audio	🎤 マイク – オーディオ設定に従う

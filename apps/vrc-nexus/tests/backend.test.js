@@ -7301,3 +7301,5 @@ require('./oscshare.test')(test);
 require('./spszone.test')(test);
 // 9.3 Foto-Studio: Kamera-Fahrten, Serien, Bearbeitung (Attrappen)
 require('./photostudio.test')(test);
+// 9.3 globale Audio-Einstellungen (Speichern, Prüfung, Sicherung ohne Geräte-IDs)
+require('./audio.test')(test);

@@ -31,7 +31,10 @@
         if (cap) return;
         let stream;
         const srcId = (st && st.cfg && st.cfg.source) || 'system';
-        if (srcId !== 'system') {
+        if (srcId === 'mic') {   // Mikrofon wie in Einstellungen → Audio
+            try { stream = await window.NexusAudio.openMic('', '', {}, { echoCancellation: false, noiseSuppression: false, autoGainControl: false }); }
+            catch (e) { toast('⚠ Mikrofon nicht verfügbar (' + e.name + ') – prüfe Einstellungen → Audio.', true); return; }
+        } else if (srcId !== 'system') {
             try { stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: srcId }, echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
             catch (e) { toast('⚠ Audioquelle „' + ((st.cfg.source_label) || srcId) + '“ nicht verfügbar (' + e.name + ') – wähle eine andere oder „Systemton“.', true); return; }
         } else {
@@ -118,8 +121,9 @@
     function srcOptions(c) {
         const cur = c.source || 'system', list = devs || [];
         let h = '<option value="system"' + (cur === 'system' ? ' selected' : '') + '>🔊 Systemton – alles, was du hörst</option>';
+        h += '<option value="mic"' + (cur === 'mic' ? ' selected' : '') + '>🎤 Mikrofon – wie in den Audio-Einstellungen</option>';
         h += list.map((d, i) => '<option value="' + esc(d.deviceId) + '"' + (d.deviceId === cur ? ' selected' : '') + '>' + (/cable|voicemeeter|virtual|vb-audio/i.test(d.label) ? '🔀 ' : '🎤 ') + esc(d.label || 'Aufnahmegerät ' + (i + 1)) + '</option>').join('');
-        if (cur !== 'system' && !list.some(d => d.deviceId === cur)) h += '<option value="' + esc(cur) + '" selected>🎤 ' + esc(c.source_label || 'gespeichertes Gerät') + '</option>';
+        if (cur !== 'system' && cur !== 'mic' && !list.some(d => d.deviceId === cur)) h += '<option value="' + esc(cur) + '" selected>🎤 ' + esc(c.source_label || 'gespeichertes Gerät') + '</option>';
         return h;
     }
     function render() {
