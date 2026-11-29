@@ -38,10 +38,12 @@
             if (!cur() || cur().server !== srv) { const legacy = list.rooms.find(c => c.legacy); room = s && s.channels.length ? (s.id === 0 && legacy ? legacy.id : s.channels[0].id) : 0; }
             store.set('rmSrv', srv); store.set('rmRoom', room);
             menuDot();
+            if (showMembers && (!members || members.room !== room)) loadMembers();
+            if (cur() && cur().enc && (!enc || enc.room !== room)) loadEnc();
             if (!quietRender) hooks && hooks.render();
         }).catch(e => { list = { error: e.message, servers: [], rooms: [] }; hooks && hooks.render(); });
     }
-    function loadMembers() { const c = cur(); if (!c) return; api('rooms_members', { room: c.id }).then(d => { members = d; paint(); }).catch(() => {}); }
+    function loadMembers() { const c = cur(); if (!c) return; api('rooms_members', { room: c.id }).then(d => { members = Object.assign(d, { room: c.id }); paint(); }).catch(() => {}); }
     function loadEnc(older) {
         const c = cur(); if (!c || !c.enc || encBusy) return Promise.resolve();
         encBusy = true;

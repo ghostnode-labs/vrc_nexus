@@ -146,7 +146,7 @@ async function mixed(p) {
     return out;
 }
 
-(async () => {
+if (require.main === module) (async () => {
     const b = await chromium.launch();
     const ctx = await b.newContext({ locale: process.env.LOCALE || 'de-DE', viewport: { width: 1440, height: 1000 } });
     // Pulse-Bilder: https://img.mock.test/<n>.svg → Mock, mit Verzögerung (späte Bild-Höhen)
@@ -199,3 +199,4 @@ async function mixed(p) {
     await b.close();
     if (!process.env.NO_ASSERT) { assert.strictEqual(errs.length, 0, 'JS-Fehler'); assert.strictEqual(bad, 0, 'Layout-Befunde'); }
 })().catch(e => { console.error(e); process.exit(1); });
+module.exports = { CHECK };   // 9.5: auch für eigene Oberflächen-Tests mit Attrappen (tests/ui/rooms.js)

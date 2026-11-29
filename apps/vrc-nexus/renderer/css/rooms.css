@@ -30,6 +30,8 @@
 .rm-topic { flex: 1 1 200px; min-width: 0; }
 .rm-tools { display: flex; gap: 6px; align-items: center; margin-left: auto; flex-wrap: wrap; }
 .rm-tools .btn, .rm-tools select { min-height: 30px; }
+.rm-tools select { width: auto; flex: 0 1 auto; max-width: 220px; }
+.rm-topic { font-size: 0.82rem; }
 .rm-kind { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-color); font-weight: 600; }
 .rm-kind.enc { border-color: var(--accent-green); color: var(--text-main); background: rgba(var(--accent-rgb), 0.06); }
 .rm-kind.pub { color: var(--text-main); }
@@ -49,7 +51,7 @@
 .rm-flow > .rm-msg { max-width: 82%; align-self: flex-start; border: 1px solid var(--border-color); border-radius: 4px 14px 14px 14px; padding: 8px 12px; background: rgba(var(--panel-rgb), 0.6); }
 .rm-flow > .rm-msg.mine { align-self: flex-end; border-radius: 14px 4px 14px 14px; background: rgba(var(--accent-rgb), 0.12); border-color: rgba(var(--accent-rgb), 0.45); }
 .rm-flow > .rm-msg.sys { align-self: center; background: transparent; border-style: dashed; font-size: 0.8rem; }
-.rm-msg header { font-size: 0.82rem; }
+.rm-msg header { font-size: 0.82rem; margin: 0 0 2px; padding: 0; border: 0; background: none; min-height: 0; }
 .rm-msg footer { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.8rem; opacity: 0.9; }
 .rm-msg footer .nc-link, .cm-post footer .nc-link { min-width: 28px; min-height: 28px; }
 .cm-post.rm-mention, .rm-msg.rm-mention { box-shadow: inset 3px 0 0 var(--accent-gold); }
