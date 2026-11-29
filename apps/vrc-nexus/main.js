@@ -400,7 +400,7 @@ app.whenReady().then(async () => {
     const ovIcon = path.join(app.getPath('userData'), 'overlay-icon.png');
     try { fs.writeFileSync(ovIcon, fs.readFileSync(path.join(RENDERER, 'icon.png'))); } catch (e) { /* egal */ }
     vr = new VrOverlay({ exe: app.isPackaged ? path.join(process.resourcesPath, 'overlay', 'NexusOverlay.exe') : path.join(__dirname, 'overlay', 'bin', 'Release', 'net48', 'NexusOverlay.exe'),
-        icon: ovIcon, url: 'app://nexus/overlay.html', hudUrl: 'app://nexus/hud.html', notify,
+        icon: ovIcon, url: 'app://nexus/overlay.html', hudUrl: 'app://nexus/hud.html', handUrl: 'app://nexus/hand.html', notify,
         saveSetting: (k, v) => { try { nexus.settings.save({ [k]: v }); } catch (e) { /* egal */ } } });
     vr.apply(nexus.settings.all());
     // 9.4: jede HTML-Seite bekommt eine strenge CSP (backend/appcsp.js); POST an nexus.php nur mit dem Schlüssel der App-Seiten

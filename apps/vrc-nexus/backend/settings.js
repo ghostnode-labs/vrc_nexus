@@ -172,6 +172,9 @@ const FIELDS = [
     ['vr.overlay_off_z', 'vr', 'SteamVR-Overlay', 'number', 12, 'Handgelenk: Richtung Ellbogen (cm)', '', [-30, 50]],
     ['vr.overlay_front_y', 'vr', 'SteamVR-Overlay', 'number', -10, '„Frei vor mir“: Höhe zur Blickmitte (cm)', 'Negativ = unterhalb der Augen.', [-100, 100]],
     ['vr.overlay_gaze', 'vr', 'SteamVR-Overlay', 'bool', true, 'Nur bedienbar, wenn ich draufschaue', 'Sonst ist das Fenster halb durchsichtig und der Laser geht an VRChat – so bleibt VRChat bedienbar, während das Overlay offen ist.'],
+    // 9.4 Nexus-Begleiter: großes Handmenü (renderer/hand.html) an der Hand – öffnet mit der Controller-Taste „Handmenü öffnen“
+    ['vr.handmenu', 'vr', 'SteamVR-Overlay', 'bool', false, 'Nexus-Begleiter: großes Handmenü an der Hand', 'Die Controller-Taste „Handmenü öffnen“ (SteamVR → Controller-Belegung → VRC Nexus) zeigt alle Hauptfunktionen mit großen Knöpfen; nochmal drücken schließt es. Aus: Reiter „✋ Hand“ im Overlay wie bisher. Vorschau am PC: Werkzeuge → ✋ VR-Handmenü.'],
+    ['vr.handmenu_hand', 'vr', 'SteamVR-Overlay', 'select', 'left', 'Handmenü an der Hand', '', [['left', 'links'], ['right', 'rechts']]],
     ['vr.overlay_hud', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'bool', false, 'Zweites Fenster mit Infos & Untertiteln', 'Nur zum Ablesen (nicht bedienbar). Läuft mit dem SteamVR-Overlay oben.'],
     ['vr.hud_bat', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'bool', false, 'Akkus von Controllern und Trackern im HUD zeigen', 'Kurze Zeile, schwache Akkus hervorgehoben (Schwelle wie die Akku-Warnung). Braucht die SteamVR-Werkzeuge.'],
     ['vr.overlay_hud_place', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'select', 'wrist', 'Platz', '', [['wrist', 'neben dem Arm-Fenster'], ['head', 'im Blickfeld (fest am Headset, Position frei einstellbar)']]],

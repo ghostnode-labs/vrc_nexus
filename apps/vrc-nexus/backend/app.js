@@ -148,6 +148,7 @@ class NexusApp {
         this.media = opts.mobile ? null : new Media(this);
         this.vrspace = new (require('./vrspace').VrSpace)(this);
         this.profiles = new (require('./profiles').Profiles)(this);
+        this.handmenu = new (require('./handmenu').HandMenu)(this);   // 9.4 Nexus-Begleiter in VR
         this.osctools = new OscTools(this);               // 3.2.5: auch am Handy (Szenen, Aufnahme über die eigene OSC-Verbindung)
         this.oscshare = new (require('./oscshare').OscShare)(this, opts.crypt);   // 9.3: OSC-Szenen teilen (signiert, Vorschau, gedrosselt)
         this.vrc.onWatch = (name, world, uid, loc) => { if (this.settings.get('notify.watch')) this.tools.alert('🟢 ' + name + ' ist online', world ? 'in ' + world : 'gerade ins Spiel gekommen', '', { uid, loc }); };
@@ -172,6 +173,8 @@ class NexusApp {
         const q = req.query || new URLSearchParams();
         try {
             if (req.method === 'POST') return json(await this.post(req.form || {}, req.files || {}));
+            // 9.4: gesperrtes Profil – keine Daten (Bilder, Exporte …) ausliefern, nur die Seite selbst (zeigt den Sperr-Bildschirm)
+            if (this.profiles && this.profiles.locked() && [...q.keys()].some(k => !['bgimg', 'uifont'].includes(k))) return json({ error: 'Dieses Profil ist mit einer PIN geschützt – bitte zuerst entsperren.' }, 403);
             if (q.has('bgimg')) { const b = this.db.setting('ui_bg_file', ''); const m = /^data:(image\/(png|jpeg|gif|webp));base64,(.+)$/.exec(b);
                 return m ? { status: 200, headers: { 'Content-Type': m[1], 'Cache-Control': 'private, max-age=31536000' }, body: Buffer.from(m[3], 'base64') } : { status: 404, headers: {}, body: '' }; }
             if (q.has('uifont')) { const f = this.db.setting('ui_font_file', ''); const m = /^data:(font\/(ttf|otf|woff|woff2));base64,(.+)$/.exec(f);
@@ -226,7 +229,8 @@ class NexusApp {
         html = block(html, '\\{\\{IF_CONNECTED\\}\\}', '\\{\\{END_CONNECTED\\}\\}', !!acc);
         if (!this.nsfw || !this.nsfw.isOwner()) html = html.replace(/^.*(data-tab="admin"|data-pane="admin"|nexus-admin(-web)?\.js).*\n/gm, '');   // fremdes Konto: Admin gar nicht ausliefern
         const status = ['join me', 'active', 'ask me', 'busy'].map(s => '<label style="--sc: ' + U.VRC_STATUS[s][1] + ';"><input type="radio" name="status" value="' + esc(s) + '"><span>' + esc(U.VRC_STATUS[s][0]) + '</span></label>').join('\n');
-        const vrcx = { frame: !this.mobile && !!(this.tools && this.tools.host && this.tools.host.setTitleBar) && process.platform === 'win32', ui: this.settings.ui(), mobile: !!this.mobile, connected: !!acc, status: Object.fromEntries(Object.entries(U.VRC_STATUS).map(([k, v]) => [k, { label: v[0], color: v[1] }])), syncMin: SYNC_MIN, discord: false, app: true, version: VERSION };
+        const vrcx = { frame: !this.mobile && !!(this.tools && this.tools.host && this.tools.host.setTitleBar) && process.platform === 'win32', ui: this.settings.ui(), mobile: !!this.mobile, connected: !!acc, status: Object.fromEntries(Object.entries(U.VRC_STATUS).map(([k, v]) => [k, { label: v[0], color: v[1] }])), syncMin: SYNC_MIN, discord: false, app: true, version: VERSION,
+            locked: !!(this.profiles && this.profiles.locked()), kids: !!(this.profiles && this.profiles.restricted()), hide: this.profiles ? this.profiles.me().hide : [] };   // 9.4 Familien-Profile
         const map = { LOGIN_HIDDEN: p ? 'hidden' : '', TFA_HIDDEN: p ? '' : 'hidden', TFA_TYPES: esc((p || []).join(',')), STATUS_RADIOS: status, SYNC_MIN: SYNC_MIN, OFFLINE_MIN: OFFLINE_SYNC / 60,
             EXPIRED_HIDDEN: !acc && this.db.setting('vrc_logout_reason', '') === 'expired' ? '' : 'hidden', FEED_DAYS: FEED_KEEP_DAYS, UA: esc(this.db.setting('vrc_user_agent', '')), UA_DEFAULT: esc(this.vrc.userAgent()), VRCX_JSON: JSON.stringify(vrcx).replace(/</g, '\\u003c') };
         return html.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in map ? String(map[k]) : m));
@@ -288,6 +292,8 @@ class NexusApp {
     async post(input, files) {
         const act = str(input.act), id = str(input.id), user = str(input.user);
         const valid = U.valid;
+        // 9.4 Familien-Profile: gesperrtes Profil (PIN), Kinder/Jugend (kein 18+), ausgeblendete Werkzeuge, Gast-Rechte – Panik/Safeword/Stopp gehen immer
+        if (this.profiles) { const why = this.profiles.gate(act === 'hm_run' ? 'hm_' + str(input.id) : act, input); if (why) throw new UserError(why); }
         {
             if (act === 'login') {
                 const r = await this.vrc.login(str(input.username).trim(), str(input.password));
@@ -335,6 +341,7 @@ class NexusApp {
             if (act.startsWith('space_')) return await this.vrspace.action(act, input);   // 3.3 VR-Bewegung
             if (act.startsWith('svr_')) return await this.vrtools.action(act, input);   // 9.0 SteamVR-Werkzeuge (Windows-App mit Helfer; Profile, Regeln, Tracker in backend/vrtools.js)
             if (act.startsWith('prof_')) return await this.profiles.action(act, input);   // 3.4 Multiaccount (Konten wechseln)
+            if (act.startsWith('hm_')) return await this.handmenu.action(act, input);   // 9.4 VR-Handmenü (feste Liste erlaubter Aktionen)
             if (act === 'overlay_act') return await this.tools.apiAction(str(input.action), input);
             if (act === 'overlay_cfg') { const s = this.settings.all(); return { phrases: str(s['vr.overlay_phrases']).split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40), translate: !!s['vr.overlay_translate'], target: str(s['tr.chat_target'] || ''),
                 theme: str(s['ui.theme'] || 'neon'), accent: str(s['ui.accent'] || ''), pos: this.overlayPos() }; }   // 3.8.4: Theme + Lage fürs Overlay
