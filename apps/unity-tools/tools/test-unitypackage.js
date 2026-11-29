@@ -58,10 +58,10 @@ t('Meta-Dateien tragen dieselbe GUID und einen passenden Importer', () => {
     assert.ok(pn.endsWith('.cs') ? m.includes('MonoImporter:') : m.includes('TextScriptImporter:'), 'Importer für ' + pn);
   }
 });
-t('alle Pfade unter Assets/GhostNode/(VipBoard|NexusTools)/, keine doppelten, Editor-Skript in einem Editor-Ordner', () => {
+t('alle Pfade unter Assets/GhostNode/(VipBoard|NexusTools|Dance)/, keine doppelten, Editor-Skript in einem Editor-Ordner', () => {
   const paths = Object.values(byGuid).map((p) => p.pathname.toString('utf8'));
   assert.strictEqual(new Set(paths).size, paths.length);
-  for (const p of paths) { assert.match(p, /^Assets\/GhostNode\/(VipBoard|NexusTools)\/[A-Za-z0-9_./-]+$/); assert.ok(!p.includes('..') && !p.includes('\n')); }
+  for (const p of paths) { assert.match(p, /^Assets\/GhostNode\/(VipBoard|NexusTools|Dance)\/[A-Za-z0-9_./-]+$/); assert.ok(!p.includes('..') && !p.includes('\n')); }
   assert.ok(paths.includes('Assets/GhostNode/VipBoard/Editor/NexusVipBoardBuilder.cs'));
   assert.ok(paths.includes('Assets/GhostNode/VipBoard/NexusVipBoard.cs'));
 });

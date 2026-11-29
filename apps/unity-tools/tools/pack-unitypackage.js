@@ -12,6 +12,7 @@ const zlib = require('zlib');
 const ROOT = path.resolve(__dirname, '..');
 const TARGET = 'Assets/GhostNode/VipBoard';
 const TARGET2 = 'Assets/GhostNode/NexusTools';
+const TARGET3 = 'Assets/GhostNode/Dance';
 const NAME = 'GhostNode-VIP-Board.unitypackage';
 // Quelle (relativ zu apps/unity-tools) → Ziel im Unity-Projekt, feste GUID, Importer
 const FILES = [
@@ -22,6 +23,8 @@ const FILES = [
   // Nexus-Werkzeuge 2.0 (Fenster „Tools ▸ GhostNode ▸ Nexus-Werkzeuge“)
   { src: 'Tools/Editor/NexusToolsWindow.cs', dst: TARGET2 + '/Editor/NexusToolsWindow.cs', guid: '3c1f7a52d8e94b6fa0b25e7d9c4a1186', importer: 'mono' },
   { src: 'Tools/NexusTools-README.md', dst: TARGET2 + '/README.md', guid: 'b7e20d94a1c3485f9d6e0a3f52c8e741', importer: 'text' },
+  // 9.5.1: Avatar-Tanz einrichten (Action-Ebene + Parameter NexusDance, optional als VRCFury-Prefab)
+  { src: 'Editor/NexusAvatarDance.cs', dst: TARGET3 + '/Editor/NexusAvatarDance.cs', guid: '5d2f9c41e7a84b06a3c1f8e92b7d4a65', importer: 'mono' },
 ];
 const MTIME = Date.UTC(2026, 10, 28) / 1000;
 
@@ -78,7 +81,7 @@ function build() {
   return zlib.gzipSync(tar(entries), { level: 9 });
 }
 
-module.exports = { build, FILES, TARGET, TARGET2, NAME };
+module.exports = { build, FILES, TARGET, TARGET2, TARGET3, NAME };
 
 if (require.main === module) {
   const out = path.resolve(process.argv[2] || path.join(ROOT, 'dist', NAME));
