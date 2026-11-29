@@ -22,12 +22,15 @@ const [SH_I, SH_N] = (process.env.SHARD || '0/1').split('/').map(Number);
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 const GAP = 8;
 
-const CHECK = (GAP) => {
+const CHECK = (opt) => {
+    const GAP = typeof opt === 'object' ? opt.gap : opt, READ = typeof opt === 'object' && opt.read;
     const out = [];
     const pane = document.querySelector('.vx-tab:not([hidden])'); if (!pane) return ['keine Seite'];
     const vis = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
     const name = el => (el.dataset && (el.dataset.nxk || el.dataset.tool)) || el.id || (typeof el.className === 'string' ? el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') || el.tagName;
     const de = document.documentElement;
+    // abgefangene Programmfehler, die als Meldung im Fenster landen (zählen wie JS-Fehler)
+    { const m = (document.body.innerText || '').match(/[^\n]*(Cannot (read|set) propert|is not a function|is not defined|is not iterable)[^\n]*/); if (m) out.push('Fehlermeldung im Fenster: ' + m[0].trim().slice(0, 80)); }
     if (de.scrollWidth > innerWidth + 1) out.push('Seite scrollt waagerecht ' + de.scrollWidth + '>' + innerWidth);
     // Raster: Mauerwerk (nxm-on) und Listen mit Spaltenwahl (nxm-list)
     pane.querySelectorAll('.nxm-on, .nxm-list').forEach(c => {
@@ -89,6 +92,7 @@ const CHECK = (GAP) => {
         let base = [0, 0, 0]; const root = rgb(getComputedStyle(document.body).backgroundColor); if (root && root[3] > 0.99) base = root.slice(0, 3);
         for (let i = st.length - 1; i >= 0; i--) { const c = st[i]; if (c[3] >= 0.99) { base = c.slice(0, 3); continue; } base = base.map((b, k) => b * (1 - c[3]) + c[k] * c[3]); }
         return base; };
+    if (!READ) return [...new Set(out)];
     const seenTx = new Set(); let nTx = 0;
     const tw2 = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
     for (let n = tw2.nextNode(); n && nTx < 4000; n = tw2.nextNode()) {
@@ -167,25 +171,25 @@ async function mixed(p) {
         await p.waitForFunction(() => !document.querySelector('.vx-tab:not([hidden]) .vx-loading'), null, { timeout: 5000 }).catch(() => {});
         await p.waitForTimeout(600);
         for (const th of THEMES) {
-            await p.evaluate(t => { document.documentElement.dataset.theme = t; }, th);
+            await p.evaluate(t => { const h = document.documentElement; h.dataset.theme = t; h.dataset.scheme = ['snow', 'sakura', 'warm'].includes(t) ? 'light' : 'dark'; }, th);
             for (const w of WIDTHS) {
                 await p.setViewportSize({ width: w, height: 1000 }); await p.waitForTimeout(450);
                 for (const edit of [false, true]) {
                     if (edit && w !== 1440 && w !== 420) continue;
                     if (edit) { await p.evaluate(() => window.nxLayout && window.nxLayout.toggle(true)); await p.waitForTimeout(400); }
-                    const r = await p.evaluate(CHECK, GAP); checks++;
+                    const r = await p.evaluate(CHECK, { gap: GAP, read: !edit && w === WIDTHS[1] }); checks++;   // Schrift/Kontrast hängen nicht von der Breite ab: einmal je Theme
                     if (edit) { r.push(...await p.evaluate(BAR)); await p.waitForTimeout(150); }
                     if (edit && th === THEMES[0] && (w === 1440 || w === 420)) r.push(...await mixed(p));
                     if (edit) await p.evaluate(() => window.nxLayout && window.nxLayout.toggle(false));
                     if (r.length) {
                         bad++; console.log('✖', pg.id, th, w + 'px', edit ? 'Layout-Modus' : '', r.slice(0, 4).join(' | '));
-                        r.forEach(x => { const k = (x.match(/Überlappung|Abstand<8|Inhalt über Rand|Text abgeschnitten|Seite scrollt|Leiste|Schrift<12px|Kontrast/) || ['?'])[0]; kinds[k] = (kinds[k] || 0) + 1; });
+                        r.forEach(x => { const k = (x.match(/Überlappung|Abstand<8|Inhalt über Rand|Text abgeschnitten|Seite scrollt|Leiste|Schrift<12px|Kontrast|Fehlermeldung/) || ['?'])[0]; kinds[k] = (kinds[k] || 0) + 1; });
                         if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, (pg.id + '-' + th + '-' + w + (edit ? '-edit' : '')).replace(/[^\w.-]+/g, '_') + '.png'), fullPage: false });
                     }
                 }
             }
         }
-        await p.evaluate(() => { document.documentElement.dataset.theme = 'neon'; });
+        await p.evaluate(() => { document.documentElement.dataset.theme = 'neon'; document.documentElement.dataset.scheme = 'dark'; });
     }
     const clamp = await p.evaluate(() => window.__nxClamp || 0);
     console.log('\nSeiten:', pages.length, 'Prüfungen:', checks, 'mit Befund:', bad, 'Arten:', JSON.stringify(kinds), 'JS-Fehler:', errs.length, '(gewollt gekürzte Vorschau-Texte mit „…“: ' + clamp + ')');

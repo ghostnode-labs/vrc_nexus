@@ -26,6 +26,19 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.1.0 – layout mode 2.0
+- 🧱 **Grid packs itself again after every change:** every card gets an exact place in the 4-column grid with the same small gap all around. After changing a size, expanding a section, loading pictures or fonts the grid packs again at once – free space on the right is filled, nothing overlaps, touches or gets cut off, even with hundreds of friends and long lists.
+- ✋ **Drag & drop in layout mode:** move section cards by their ⠿ handle – with the mouse, by long-press on touch, or with the keyboard (arrow keys, with screen-reader announcements). A placeholder shows where the card lands; the order is remembered per page and “Reset” restores it.
+- 🔢 **Columns for lists:** lists of similar items (friend locations, Nexus Pulse, the tools overview, stream alerts, clubs, market …) now ask only “how many columns?” (1–4) for the whole list; S/M/L/XL stays on real section cards.
+- 📐 **Layout bar between the sidebars:** the “edit layout” bar sits between the menu and the friends list and never covers the last row.
+- 🪟 **Header without a box:** title, status and buttons stand freely on the page background; a soft blur only appears while content scrolls underneath.
+- 📍 **Friend locations:** “Private world” and “Website / app” use the full width with friends in columns.
+- 🖼 **Nexus Pulse with pictures:** news cards show the post's picture in a fixed 16:9 frame (with a placeholder, loaded lazily), so cards no longer jump when pictures arrive.
+- 📱 **Narrow windows:** the buttons at the bottom of the left menu (theme, admin, moderation, language) stay inside the menu; the home tabs keep their size.
+- ✨ **Easier to read:** better contrast for watch-face preview chips and role labels in light themes, labels for emoji/kaomoji and symbol buttons for screen readers.
+- 🎭 **Avatar per world:** a world change during the short lock is now remembered and applied afterwards instead of being skipped.
+- 🔞 ***
+
 ### New in 9.0.0 – one grid, one editor, more SteamVR
 - 🧱 **4-column grid everywhere:** every card area now uses the same grid with four equal columns (two on narrow windows, one on phones). Each card has one of four sizes – **S** (1 column), **M** (2, default), **L** (3) or **XL** (full width) – and free space on the right is always filled. Cards always grow with their content, so nothing overlaps or spills over a card border any more; the grid re-checks itself after expanding/collapsing sections, loading images and fonts.
 - 🪟 **Windows between the sidebars:** profile, world, group and all other pop-up windows now sit between the menu on the left and the friends list on the right – both sidebars stay visible and usable.

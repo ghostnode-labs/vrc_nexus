@@ -2,6 +2,10 @@
 
 Shown in the app under “About” only when NSFW is unlocked. README, GitHub release and Discord show “🔞 ***” instead.
 
+### New in 9.1.0
+- 🖼 **Nexus Pulse pictures:** 18+ pictures in news cards are only shown with the 18+ unlock, never in private mode, and disappear immediately on panic or when NSFW is switched off.
+- 🧱 **Lust & PCS page:** cards (PCS, voice coupling, heart-rate coupling, scene timer …) no longer overlap after changing their size.
+
 ### New in 9.0.0 – Toy editor & arousal editor
 - 🎛 **Toy editor (18+ → 🎛 Editors):** draw patterns on a large graph – drag points, click to add, double-click or Del to remove, arrow keys to nudge, per-point transition (linear, smooth, step), snap to grid and undo. Generators (wave, ramp, stairs, heartbeat, build-up, random) and tools (mirror, invert, slower/faster, weaker/stronger, duplicate, all smooth). “Test on toy” plays it with a moving playhead; saved patterns run everywhere as Toy Lab timelines (pattern buttons, scenes, remote, watch/phone).
 - 💗 **Arousal editor:** set how fast arousal rises at full strength and fades, the restart value after a climax, the pause between climaxes and from which toy strength it counts – with a live preview curve. Up to 8 **stages** (threshold, name, emoji, chatbox text, avatar parameter, notification and a **maximum strength** for that stage). The current stage shows in the status.
