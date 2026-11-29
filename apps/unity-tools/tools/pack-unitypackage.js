@@ -12,6 +12,7 @@ const zlib = require('zlib');
 const ROOT = path.resolve(__dirname, '..');
 const TARGET = 'Assets/GhostNode/VipBoard';
 const TARGET2 = 'Assets/GhostNode/NexusTools';
+const TARGET3 = 'Assets/GhostNode/Dance';
 const NAME = 'GhostNode-VIP-Board.unitypackage';
 // Quelle (relativ zu apps/unity-tools) → Ziel im Unity-Projekt, feste GUID, Importer
 const FILES = [
@@ -22,6 +23,14 @@ const FILES = [
   // Nexus-Werkzeuge 2.0 (Fenster „Tools ▸ GhostNode ▸ Nexus-Werkzeuge“)
   { src: 'Tools/Editor/NexusToolsWindow.cs', dst: TARGET2 + '/Editor/NexusToolsWindow.cs', guid: '3c1f7a52d8e94b6fa0b25e7d9c4a1186', importer: 'mono' },
   { src: 'Tools/NexusTools-README.md', dst: TARGET2 + '/README.md', guid: 'b7e20d94a1c3485f9d6e0a3f52c8e741', importer: 'text' },
+  // Tanz-Studio 9.5.2: Tanz-Import (Editor) + eigene Tanz-Station (UdonSharp) + deutsche Anleitung
+  { src: 'Dance/NexusDanceStation.cs', dst: TARGET3 + '/NexusDanceStation.cs', guid: '78b51569b48f4a458b2dd5be5c54e829', importer: 'mono' },
+  { src: 'Dance/NexusDanceSeat.cs', dst: TARGET3 + '/NexusDanceSeat.cs', guid: 'a7361ef1317f4609ae6d76763fb42ea9', importer: 'mono' },
+  { src: 'Dance/Editor/NexusDanceData.cs', dst: TARGET3 + '/Editor/NexusDanceData.cs', guid: 'e6a493c72e2c4c09b0af05e25736ab00', importer: 'mono' },
+  { src: 'Dance/Editor/NexusDanceClips.cs', dst: TARGET3 + '/Editor/NexusDanceClips.cs', guid: 'eecca3edb0964a098b77d43aa66c0023', importer: 'mono' },
+  { src: 'Dance/Editor/NexusDanceExport.cs', dst: TARGET3 + '/Editor/NexusDanceExport.cs', guid: '30bf34e08309436695b03eed00d65497', importer: 'mono' },
+  { src: 'Dance/Editor/NexusDanceWindow.cs', dst: TARGET3 + '/Editor/NexusDanceWindow.cs', guid: '3ea1c3327d144cfdb7fee312be36cbca', importer: 'mono' },
+  { src: '../../docs/unity-tanz-import.md', dst: TARGET3 + '/ANLEITUNG.md', guid: '998a17d2fe59423d85ea8ad5a856c83e', importer: 'text' },
 ];
 const MTIME = Date.UTC(2026, 10, 28) / 1000;
 
@@ -78,7 +87,7 @@ function build() {
   return zlib.gzipSync(tar(entries), { level: 9 });
 }
 
-module.exports = { build, FILES, TARGET, TARGET2, NAME };
+module.exports = { build, FILES, TARGET, TARGET2, TARGET3, NAME };
 
 if (require.main === module) {
   const out = path.resolve(process.argv[2] || path.join(ROOT, 'dist', NAME));
