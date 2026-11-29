@@ -23,6 +23,9 @@ Aus 9.1 verschoben:
 
 Server-Hinweis: Produktionsserver läuft PHP 8.5 – phpMyAdmin 5.2.3 (neueste stabile, Stand 29.11.2026) ist offiziell nur bis 8.3 freigegeben; bei neuer Version im Script nachziehen.
 
+## 🗺 9.3 – geplant
+Plan: docs/update-9.3.md
+
 ## 🛠 9.1 – Bugfix (9.1.0)
 
 Von dir gemeldet (29.11.2026, mit Screenshots):
