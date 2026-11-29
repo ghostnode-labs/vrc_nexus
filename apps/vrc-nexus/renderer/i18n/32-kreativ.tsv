@@ -1,0 +1,184 @@
+beendet	ended	terminé	終了
+Berühre jetzt	Touch now	Touche maintenant	今タッチして
+Test-Modus & Test-Spielzeug	Test mode & test toy	Mode test & jouet de test	テストモードとテスト用トイ
+Das virtuelle Spielzeug zeigt die Stärke nur hier. Solange der Test-Modus an ist, bekommen echte Geräte keine Befehle – Stopp, Panik, Safeword und Ampel Rot beenden ihn sofort.	The virtual toy shows the strength only here. While test mode is on, real devices receive no commands – stop, panic, safeword and red light end it immediately.	Le jouet virtuel affiche l'intensité uniquement ici. Tant que le mode test est actif, les vrais appareils ne reçoivent aucune commande – stop, panique, safeword et feu rouge l'arrêtent immédiatement.	仮想トイは強さをここにだけ表示します。テストモード中は実機にコマンドは送られません。停止・パニック・セーフワード・赤信号ですぐに終了します。
+Test-Modus AN	Test mode ON	Mode test ACTIVÉ	テストモード オン
+Test-Modus aus	Test mode off	Mode test désactivé	テストモード オフ
+Stärke des Test-Spielzeugs	Strength of the test toy	Intensité du jouet de test	テスト用トイの強さ
+Stärke von Hand	Manual strength	Intensité manuelle	手動の強さ
+Muster oder Szene	Pattern or scene	Motif ou scène	パターンまたはシーン
+Im Test-Modus abspielen	Play in test mode	Lire en mode test	テストモードで再生
+Deine Höchststärke, die Ampel, Lust-Stufen und das aktive Partner-Profil gelten auch hier.	Your maximum strength, the traffic light, arousal stages and the active partner profile apply here too.	Ton intensité maximale, le feu, les paliers d'excitation et le profil partenaire actif s'appliquent aussi ici.	最大強度、信号、興奮ステージ、有効なパートナープロフィールはここでも適用されます。
+Grenze jetzt	Current limit	Limite actuelle	現在の上限
+Liest die Parameter des getragenen Avatars (OSC-Datei, OSC, OSCQuery) und ordnet sie nach Namen ein. Werte werden nur angezeigt, nicht gespeichert.	Reads the parameters of the worn avatar (OSC file, OSC, OSCQuery) and sorts them by name. Values are only shown, never stored.	Lit les paramètres de l'avatar porté (fichier OSC, OSC, OSCQuery) et les classe par nom. Les valeurs sont seulement affichées, jamais enregistrées.	着用中のアバターのパラメーター（OSCファイル、OSC、OSCQuery）を読み取り、名前で分類します。値は表示のみで保存されません。
+passend	matching	correspondants	該当
+lesbar	readable	lisibles	読み取り可
+setzbar	settable	modifiables	設定可
+Zonen (wie das Spielzeug sie deutet)	Zones (as the toy interprets them)	Zones (telles que le jouet les interprète)	ゾーン（トイの解釈）
+Abstand in Metern	distance in metres	distance en mètres	距離（メートル）
+ignoriert (Avatar hat SPS/OGB)	ignored (avatar has SPS/OGB)	ignoré (l'avatar a SPS/OGB)	無視（アバターにSPS/OGBあり）
+noch kein Wert	no value yet	pas encore de valeur	まだ値なし
+OGB/Enabled vorhanden – Nexus schaltet die Haptik selbst frei.	OGB/Enabled present – Nexus enables haptics by itself.	OGB/Enabled présent – Nexus active lui-même l'haptique.	OGB/Enabled あり – Nexusが自動でハプティクスを有効にします。
+liest	reads	lit	読む
+setzt	sets	définit	設定する
+Keine 18+-Systeme an diesem Avatar erkannt.	No 18+ systems detected on this avatar.	Aucun système 18+ détecté sur cet avatar.	このアバターに18+システムは見つかりません。
+Erkennung nur nach Namen – der Kompatibilitäts-Test zeigt, ob der Avatar wirklich reagiert.	Detection by name only – the compatibility test shows whether the avatar really responds.	Détection par nom uniquement – le test de compatibilité montre si l'avatar réagit vraiment.	名前のみで判定 – 互換性テストでアバターが実際に反応するか確認できます。
+Avatar-Check für 18+-Systeme	Avatar check for 18+ systems	Vérification d'avatar pour systèmes 18+	18+システムのアバターチェック
+Kompatibilitäts-Test	Compatibility test	Test de compatibilité	互換性テスト
+Geht die 18+-Parameter Schritt für Schritt durch: setzbare werden gesetzt und zurückgelesen, bei Kontakten wartet der Test auf eine Berührung. Das Test-Spielzeug zeigt jeden Schritt; am Ende werden die Ausgangswerte wiederhergestellt.	Steps through the 18+ parameters: settable ones are set and read back, for contacts the test waits for a touch. The test toy shows every step; at the end the original values are restored.	Parcourt les paramètres 18+ pas à pas : les modifiables sont définis puis relus, pour les contacts le test attend un toucher. Le jouet de test montre chaque étape ; à la fin, les valeurs d'origine sont restaurées.	18+パラメーターを順に確認します。設定可能なものは設定して読み戻し、接触はタッチを待ちます。各ステップはテスト用トイに表示され、最後に元の値へ戻します。
+Warten auf Berührung	Wait for touch	Attente du toucher	タッチ待ち
+Test stoppen	Stop test	Arrêter le test	テスト停止
+eigene Notiz	own note	note personnelle	自分のメモ
+Kompatibilitäts-Liste	Compatibility list	Liste de compatibilité	互換性リスト
+Neutrale Liste von System-Arten und Geräte-Typen. Bewertung und Notiz bleiben verschlüsselt auf diesem Gerät.	Neutral list of system kinds and device types. Rating and note stay encrypted on this device.	Liste neutre de types de systèmes et d'appareils. Évaluation et note restent chiffrées sur cet appareil.	システムの種類とデバイスタイプの中立的なリスト。評価とメモはこの端末に暗号化して保存されます。
+Avatar-Systeme	Avatar systems	Systèmes d'avatar	アバターシステム
+Vorlage für ein 18+-Avatar-Menü	Template for an 18+ avatar menu	Modèle de menu d'avatar 18+	18+アバターメニューのテンプレート
+Beschreibt Parameter und Menü zum Nachbauen in Unity – ohne Code, nur Namen, Typen und Steuerelemente.	Describes parameters and menu to rebuild in Unity – no code, just names, types and controls.	Décrit paramètres et menu à reproduire dans Unity – sans code, seulement noms, types et contrôles.	Unityで再現するためのパラメーターとメニューを記述 – コードなし、名前・型・コントロールのみ。
+Menü-Name	Menu name	Nom du menu	メニュー名
+Vorlage erzeugen	Create template	Créer le modèle	テンプレート作成
+Vorlage als Liste	Template as list	Modèle en liste	リスト形式のテンプレート
+Liste kopieren	Copy list	Copier la liste	リストをコピー
+JSON kopieren	Copy JSON	Copier le JSON	JSONをコピー
+JSON speichern	Save JSON	Enregistrer le JSON	JSONを保存
+Pack sperren	Block pack	Bloquer le pack	パックをブロック
+Autor sperren	Block author	Bloquer l'auteur	作者をブロック
+Melden & sperren	Report & block	Signaler et bloquer	報告してブロック
+Für 18+-Packs gibt es noch keinen Online-Meldeweg: Nexus sperrt das Pack lokal und erzeugt einen Meldetext, den du an die Moderation weitergeben kannst.	There is no online report path for 18+ packs yet: Nexus blocks the pack locally and creates a report text you can pass on to the moderators.	Il n'existe pas encore de signalement en ligne pour les packs 18+ : Nexus bloque le pack localement et crée un texte de signalement à transmettre à la modération.	18+パックのオンライン報告窓口はまだありません。Nexusはパックをローカルでブロックし、モデレーターに渡せる報告文を作成します。
+Muster- & Szenen-Packs	Pattern & scene packs	Packs de motifs et de scènes	パターン＆シーンパック
+Packs sind einfaches JSON ohne Signatur. Beim Import gelten nur bekannte Felder, feste Grenzen und deine Höchststärke – vorher siehst du immer eine Vorschau.	Packs are plain JSON without a signature. On import only known fields, fixed limits and your maximum strength apply – you always see a preview first.	Les packs sont du JSON simple sans signature. À l'import, seuls les champs connus, des limites fixes et ton intensité maximale s'appliquent – tu vois toujours un aperçu avant.	パックは署名なしの単純なJSONです。インポート時は既知の項目、固定の上限、最大強度のみ適用され、必ず事前にプレビューが表示されます。
+Exportieren	Export	Exporter	エクスポート
+Noch keine Zeitleisten-Muster oder Szenen.	No timeline patterns or scenes yet.	Pas encore de motifs chronologiques ni de scènes.	タイムラインパターンやシーンはまだありません。
+Name des Packs	Pack name	Nom du pack	パック名
+Beschreibung (optional)	Description (optional)	Description (facultative)	説明（任意）
+Pack erzeugen	Create pack	Créer le pack	パック作成
+Pack	Pack	Pack	パック
+Pack-JSON hier einfügen …	Paste pack JSON here …	Colle le JSON du pack ici …	パックのJSONをここに貼り付け…
+Pack-JSON	Pack JSON	JSON du pack	パックJSON
+Gesperrt	Blocked	Bloqués	ブロック済み
+Sperre aufheben	Unblock	Débloquer	ブロック解除
+Nichts gesperrt.	Nothing blocked.	Rien de bloqué.	ブロックなし。
+Gesperrte Packs und Autoren lassen sich nicht importieren. Nur auf diesem Gerät.	Blocked packs and authors cannot be imported. Only on this device.	Les packs et auteurs bloqués ne peuvent pas être importés. Uniquement sur cet appareil.	ブロックしたパックと作者はインポートできません。この端末のみ。
+Profile je Partner	Profiles per partner	Profils par partenaire	パートナー別プロフィール
+Je Person auf deiner Vertrauensliste: eigene Lust-Kurve und Höchststärke. Grenzen können die Stärke nur senken; leer = deine Einstellung.	For each person on your trust list: own arousal curve and maximum strength. Limits can only lower the strength; empty = your setting.	Pour chaque personne de ta liste de confiance : courbe d'excitation et intensité maximale propres. Les limites ne peuvent que baisser l'intensité ; vide = ton réglage.	信頼リストの各人ごとに興奮カーブと最大強度を設定。上限は強さを下げるだけです。空欄＝自分の設定。
+Noch niemand auf der Vertrauensliste.	No one on the trust list yet.	Personne dans la liste de confiance pour l'instant.	信頼リストにまだ誰もいません。
+Muster aus einer Aufnahme	Pattern from a recording	Motif à partir d'un enregistrement	記録からパターン
+Nimmt die Stärke über die Zeit auf, vereinfacht sie auf höchstens 60 Punkte und speichert sie als Zeitleisten-Muster – danach im Toy-Editor nachbearbeiten.	Records the strength over time, simplifies it to at most 60 points and saves it as a timeline pattern – then refine it in the toy editor.	Enregistre l'intensité dans le temps, la simplifie à 60 points maximum et la sauvegarde comme motif chronologique – à retoucher ensuite dans l'éditeur.	強さの推移を記録し、最大60ポイントに簡略化してタイムラインパターンとして保存します。その後トイエディターで編集できます。
+Stärke für die Aufnahme	Strength for the recording	Intensité pour l'enregistrement	記録用の強さ
+Stoppen & speichern	Stop & save	Arrêter et enregistrer	停止して保存
+Verwerfen	Discard	Abandonner	破棄
+Im Toy-Editor öffnen	Open in toy editor	Ouvrir dans l'éditeur	トイエディターで開く
+Hinweise zu Plattform-Regeln für Creator	Platform rule hints for creators	Conseils sur les règles des plateformes pour créateurs	クリエイター向けプラットフォーム規約のヒント
+Allgemeine Hinweise, keine Rechtsberatung. Maßgeblich sind immer die aktuellen Regeln der jeweiligen Plattform und das Recht in deinem Land.	General hints, not legal advice. What counts is always the current rules of the platform and the law in your country.	Conseils généraux, pas un avis juridique. Ce qui compte, ce sont toujours les règles actuelles de la plateforme et la loi de ton pays.	一般的なヒントであり法的助言ではありません。常に各プラットフォームの最新規約とお住まいの国の法律が優先されます。
+Erst ein Pack einfügen.	Paste a pack first.	Colle d'abord un pack.	先にパックを貼り付けてください。
+Pack zu groß (höchstens 100 KB).	Pack too large (max. 100 KB).	Pack trop volumineux (100 Ko max.).	パックが大きすぎます（最大100 KB）。
+Im Test-Modus: nur das virtuelle Spielzeug, echte Geräte bekommen keine Befehle	In test mode: only the virtual toy, real devices receive no commands	En mode test : uniquement le jouet virtuel, les vrais appareils ne reçoivent aucune commande	テストモード：仮想トイのみ、実機にはコマンドを送りません
+Virtuell testen	Test virtually	Tester virtuellement	仮想でテスト
+Am Musik-Takt ausrichten	Align to the music beat	Aligner sur le rythme	音楽のビートに合わせる
+am Takt einrasten	snap to beats	aimanter sur les temps	ビートにスナップ
+Im Takt mehrmals tippen	Tap several times in time	Tape plusieurs fois en rythme	リズムに合わせて数回タップ
+Versatz	Offset	Décalage	オフセット
+Unterteilung	Subdivision	Subdivision	分割
+Schläge	Beats	Temps	拍
+Halbe Schläge	Half beats	Demi-temps	半拍
+Viertel-Schläge	Quarter beats	Quarts de temps	4分の1拍
+Alle Punkte auf den Takt ziehen	Snap all points to the beat	Aligner tous les points sur le rythme	すべてのポイントをビートに合わせる
+Takt aus Audiodatei	Beat from audio file	Rythme depuis un fichier audio	音声ファイルからビート
+Die Datei bleibt auf diesem PC – sie wird nur hier ausgewertet.	The file stays on this PC – it is only analysed here.	Le fichier reste sur ce PC – il n'est analysé qu'ici.	ファイルはこのPCに残り、ここでのみ解析されます。
+Datei zu groß (höchstens 80 MB).	File too large (max. 80 MB).	Fichier trop volumineux (80 Mo max.).	ファイルが大きすぎます（最大80 MB）。
+Audio wird hier nicht unterstützt.	Audio is not supported here.	L'audio n'est pas pris en charge ici.	ここでは音声に対応していません。
+Kein klarer Takt gefunden – BPM von Hand eintragen oder tippen.	No clear beat found – enter BPM by hand or tap.	Aucun rythme clair trouvé – saisis le BPM à la main ou tape.	明確なビートが見つかりません – BPMを手入力するかタップしてください。
+Werte aus …	Analysing …	Analyse …	解析中…
+Kreativ	Creative	Créatif	クリエイティブ
+Ampel Rot	Red light	Feu rouge	赤信号
+Stecker	Plug	Fiche	プラグ
+Buchse	Socket	Prise	ソケット
+Tiefe (selbst)	Depth (self)	Profondeur (soi)	深さ（自分）
+Tiefe (andere)	Depth (others)	Profondeur (autres)	深さ（他人）
+Berührung (selbst)	Touch (self)	Toucher (soi)	タッチ（自分）
+Berührung (andere)	Touch (others)	Toucher (autres)	タッチ（他人）
+Reiben (andere)	Rubbing (others)	Frottement (autres)	こすれ（他人）
+keine Änderung	no change	aucun changement	変化なし
+nicht lesbar	not readable	illisible	読み取り不可
+✅ geht	✅ works	✅ fonctionne	✅ 動作
+🟡 teilweise	🟡 partly	🟡 partiellement	🟡 一部
+⛔ geht nicht	⛔ does not work	⛔ ne fonctionne pas	⛔ 動作しない
+Ampel	Traffic light	Feu	信号
+Spielzeug-Stärke	Toy strength	Intensité du jouet	トイの強さ
+Lust-Stufen	Arousal stages	Paliers d'excitation	興奮ステージ
+Stärke-Regler im Menü	Strength slider in the menu	Curseur d'intensité dans le menu	メニュー内の強さスライダー
+Safeword-Knopf	Safeword button	Bouton safeword	セーフワードボタン
+Haptik-Freigabe	Haptics enable	Activation haptique	ハプティクス有効化
+verstößt gegen Plattform-Regeln	violates platform rules	enfreint les règles de la plateforme	プラットフォーム規約違反
+fehlende Zustimmung / Grenzen missachtet	missing consent / limits ignored	consentement absent / limites ignorées	同意なし／境界の無視
+unsichere oder schädliche Werte	unsafe or harmful values	valeurs dangereuses ou nuisibles	危険または有害な値
+Spam / Täuschung	Spam / deception	Spam / tromperie	スパム／欺瞞
+Anstieg	Rise	Montée	上昇
+Abklingen	Decay	Décroissance	減衰
+Neustart	Restart	Redémarrage	再開
+Vertraut	Trusted	De confiance	信頼
+Bekannt	Known	Connu	知り合い
+Regler hier	Slider here	Curseur ici	ここのスライダー
+Spielzeug & Fernsteuerung	Toy & remote control	Jouet et télécommande	トイとリモート操作
+Test-Spielzeug	Test toy	Jouet de test	テスト用トイ
+Lies die Nutzungsbedingungen und Community-Richtlinien der Plattform – sie ändern sich, also regelmäßig nachsehen.	Read the platform's terms of service and community guidelines – they change, so check them regularly.	Lis les conditions d'utilisation et les règles communautaires de la plateforme – elles changent, vérifie-les régulièrement.	プラットフォームの利用規約とコミュニティガイドラインを読みましょう。変更されるので定期的に確認してください。
+18+-Inhalte nur dort zeigen, wo die Plattform sie erlaubt, und nur für Personen mit Altersfreigabe (z. B. altersbeschränkte Instanzen und Gruppen).	Show 18+ content only where the platform allows it and only to age-verified people (e.g. age-restricted instances and groups).	Ne montre du contenu 18+ que là où la plateforme le permet et seulement aux personnes à l'âge vérifié (p. ex. instances et groupes restreints).	18+コンテンツはプラットフォームが許可する場所で、年齢確認済みの人にのみ表示してください（例：年齢制限付きインスタンスやグループ）。
+Öffentliche und gemischte Orte: 18+-Teile des Avatars standardmäßig aus, ein klarer Schalter zum Ausblenden.	Public and mixed places: 18+ parts of the avatar off by default, with a clear toggle to hide them.	Lieux publics et mixtes : parties 18+ de l'avatar désactivées par défaut, avec un interrupteur clair pour les masquer.	公開・混在の場所：アバターの18+部分は既定でオフにし、隠すための分かりやすいスイッチを用意しましょう。
+Zustimmung zuerst: Kontakte und Haptik nur mit Menschen, die zugestimmt haben – Grenzen, Safeword und Ampel vorher absprechen.	Consent first: contacts and haptics only with people who agreed – discuss limits, safeword and traffic light beforehand.	Le consentement d'abord : contacts et haptique uniquement avec des personnes d'accord – convenez avant des limites, du safeword et du feu.	同意が最優先：接触とハプティクスは同意した人とだけ。境界、セーフワード、信号は事前に話し合いましょう。
+Biete eine sichtbare Stopp-Möglichkeit im Menü an (Safeword-Knopf) und respektiere jedes Stopp sofort.	Offer a visible stop option in the menu (safeword button) and respect every stop immediately.	Propose une option d'arrêt visible dans le menu (bouton safeword) et respecte chaque arrêt immédiatement.	メニューに見える停止手段（セーフワードボタン）を用意し、すべての停止をすぐに尊重しましょう。
+Keine Inhalte, die Minderjährige darstellen oder ansprechen könnten – auch nicht andeutungsweise.	No content that could depict or appeal to minors – not even by implication.	Aucun contenu pouvant représenter ou cibler des mineurs – même de façon suggérée.	未成年を描写したり対象にしたりし得るコンテンツは、暗示的なものも含めて禁止です。
+Beim Teilen von Packs und Vorlagen: eigene Werke, klare Beschreibung, keine fremden Inhalte ohne Erlaubnis.	When sharing packs and templates: your own work, a clear description, no third-party content without permission.	En partageant packs et modèles : tes propres créations, une description claire, aucun contenu d'autrui sans autorisation.	パックやテンプレートを共有する時：自作のもの、明確な説明、許可のない他者のコンテンツは不可。
+Melde Verstöße über die Meldewege der Plattform; in Nexus kannst du Packs lokal sperren.	Report violations through the platform's report channels; in Nexus you can block packs locally.	Signale les infractions via les canaux de la plateforme ; dans Nexus tu peux bloquer des packs localement.	違反はプラットフォームの報告窓口へ。Nexusではパックをローカルでブロックできます。
+Kontakt-System mit Stecker & Buchse (aktuelle Generation)	Contact system with plug & socket (current generation)	Système de contact fiche et prise (génération actuelle)	プラグ＆ソケットの接触システム（現行世代）
+Liefert nur Werte, solange der Freigabe-Schalter an ist – Nexus setzt ihn selbst, wenn Verknüpfungen oder der einfache Modus an sind.	Only delivers values while the enable switch is on – Nexus sets it itself when links or simple mode are on.	Ne fournit des valeurs que si l'interrupteur d'activation est allumé – Nexus le règle lui-même si des liaisons ou le mode simple sont actifs.	有効化スイッチがオンの間だけ値を送ります。リンクまたはシンプルモードがオンならNexusが自動で設定します。
+Nähe, Tiefe und Berührung von dir und anderen (0–1)	Proximity, depth and touch from you and others (0–1)	Proximité, profondeur et toucher de toi et des autres (0–1)	自分と他人の近さ・深さ・タッチ（0–1）
+Freigabe-Schalter für die Haptik	Enable switch for haptics	Interrupteur d'activation de l'haptique	ハプティクスの有効化スイッチ
+Kontakt-System, ältere Generation	Contact system, older generation	Système de contact, ancienne génération	接触システム（旧世代）
+Funktioniert als Quelle wie die aktuelle Generation; Namen der Zonen können abweichen.	Works as a source like the current generation; zone names may differ.	Fonctionne comme source comme la génération actuelle ; les noms de zones peuvent différer.	ソースとして現行世代と同様に動作します。ゾーン名は異なる場合があります。
+Nähe und Tiefe (0–1)	Proximity and depth (0–1)	Proximité et profondeur (0–1)	近さと深さ（0–1）
+Zonen-Kontakte (Haptik-Zonen)	Zone contacts (haptic zones)	Contacts de zone (zones haptiques)	ゾーン接触（ハプティクスゾーン）
+Jede Zone lässt sich einem Gerät zuordnen (Expertenmodus).	Each zone can be assigned to a device (expert mode).	Chaque zone peut être attribuée à un appareil (mode expert).	各ゾーンをデバイスに割り当てられます（エキスパートモード）。
+Berührung je Zone (0–1)	Touch per zone (0–1)	Toucher par zone (0–1)	ゾーンごとのタッチ（0–1）
+Tiefen-System (Wurzel-/Eingangs-Werte)	Depth system (root/entry values)	Système de profondeur (valeurs racine/entrée)	深さシステム（ルート／入口の値）
+Nur die Tiefen-Werte zählen als Quelle, interne Hilfswerte werden ignoriert.	Only the depth values count as a source, internal helper values are ignored.	Seules les valeurs de profondeur comptent comme source, les valeurs internes sont ignorées.	深さの値だけがソースになり、内部の補助値は無視されます。
+Tiefe von anderen (0–1)	Depth from others (0–1)	Profondeur des autres (0–1)	他人からの深さ（0–1）
+Zustands-System mit Ausgängen und Menü	State system with outputs and menu	Système d'état avec sorties et menu	出力とメニューのある状態システム
+Kann den Lust-Wert direkt liefern (Lust-Quelle „automatisch“).	Can deliver the arousal value directly (arousal source “automatic”).	Peut fournir directement la valeur d'excitation (source « automatique »).	興奮値を直接提供できます（興奮ソース「自動」）。
+Ausgänge, Zonen-Auswahl, Erregungs-Wert	Outputs, zone selection, arousal value	Sorties, choix de zone, valeur d'excitation	出力、ゾーン選択、興奮値
+Nexus-Rückkanal (Ampel, Stärke, Lust, Stufen)	Nexus back channel (traffic light, strength, arousal, stages)	Canal retour Nexus (feu, intensité, excitation, paliers)	Nexusの返信チャンネル（信号、強さ、興奮、ステージ）
+Die Menü-Vorlage erzeugt passende Parameter zum Nachbauen in Unity.	The menu template creates matching parameters to rebuild in Unity.	Le modèle de menu crée des paramètres adaptés à reproduire dans Unity.	メニューテンプレートがUnityで再現できるパラメーターを作成します。
+Ampel (Int 0–2), Spielzeug-Stärke und Lust (Float 0–1), Stufen-Schalter (Bool)	Traffic light (int 0–2), toy strength and arousal (float 0–1), stage switches (bool)	Feu (int 0–2), intensité du jouet et excitation (float 0–1), interrupteurs de palier (bool)	信号（Int 0–2）、トイの強さと興奮（Float 0–1）、ステージスイッチ（Bool）
+Eigene Kontakt-/Nähe-Parameter (nach Namen erkannt)	Custom contact/proximity parameters (detected by name)	Paramètres de contact/proximité personnalisés (détectés par nom)	独自の接触／近接パラメーター（名前で検出）
+Über 🎮 Spielzeug → Eigene Regeln als Quelle nutzbar. Erkennung nur nach Namen – bitte prüfen.	Usable as a source via 🎮 Toys → Custom rules. Detection by name only – please check.	Utilisable comme source via 🎮 Jouets → Règles perso. Détection par nom uniquement – à vérifier.	🎮 トイ → 独自ルールでソースとして使えます。名前のみで判定 – 確認してください。
+Float 0–1 als eigene Regel	Float 0–1 as a custom rule	Float 0–1 comme règle perso	独自ルールとしてFloat 0–1
+Eigene Haptik-/Stärke-Parameter (nach Namen erkannt)	Custom haptic/strength parameters (detected by name)	Paramètres haptiques/d'intensité personnalisés (détectés par nom)	独自のハプティクス／強さパラメーター（名前で検出）
+Erkennung nur nach Namen – der Kompatibilitäts-Test zeigt, ob der Avatar reagiert.	Detection by name only – the compatibility test shows whether the avatar responds.	Détection par nom uniquement – le test de compatibilité montre si l'avatar réagit.	名前のみで判定 – 互換性テストでアバターの反応を確認できます。
+möglich, wenn als Eingang angelegt	possible if set up as an input	possible s'il est créé comme entrée	入力として作成されていれば可能
+Menü-Schalter eines 18+-Systems	Menu switch of an 18+ system	Interrupteur de menu d'un système 18+	18+システムのメニュースイッチ
+Nexus setzt solche Schalter nur im Kompatibilitäts-Test und stellt sie danach zurück.	Nexus sets such switches only in the compatibility test and resets them afterwards.	Nexus ne règle ces interrupteurs que pendant le test de compatibilité et les rétablit ensuite.	Nexusはこのようなスイッチを互換性テスト中のみ設定し、その後元に戻します。
+Bool/Int-Schalter	Bool/int switches	Interrupteurs bool/int	Bool/Intスイッチ
+Safeword-/Stopp-Geste im Avatar	Safeword/stop gesture in the avatar	Geste safeword/stop dans l'avatar	アバター内のセーフワード／停止ジェスチャー
+Als Safeword-Parameter eintragen, dann stoppt die Geste alles.	Enter it as the safeword parameter, then the gesture stops everything.	Indique-le comme paramètre safeword, le geste arrête alors tout.	セーフワードパラメーターとして登録すると、ジェスチャーですべて停止します。
+Geste → Safeword (🛡 Grenzen & Sicherheit)	Gesture → safeword (🛡 Limits & safety)	Geste → safeword (🛡 Limites et sécurité)	ジェスチャー → セーフワード（🛡 境界と安全）
+Vibration, ein Motor	Vibration, one motor	Vibration, un moteur	振動（モーター1つ）
+Alle Quellen, Muster und Szenen.	All sources, patterns and scenes.	Toutes les sources, motifs et scènes.	すべてのソース、パターン、シーン。
+Vibration, mehrere Motoren	Vibration, several motors	Vibration, plusieurs moteurs	振動（複数モーター）
+Motoren einzeln gewichtbar (⚙ je Gerät).	Motors can be weighted individually (⚙ per device).	Moteurs pondérables individuellement (⚙ par appareil).	モーターごとに重み付け可能（⚙ デバイスごと）。
+Richtung fest, wechselnd oder folgt rein/raus.	Direction fixed, alternating or following in/out.	Sens fixe, alterné ou suivant l'entrée/sortie.	方向は固定、交互、または出入りに追従。
+Hub / Linear (Stroker)	Stroke / linear (stroker)	Course / linéaire (stroker)	ストローク／リニア（ストローカー）
+Folgt Tiefe (Position) oder Stärke (Hubtempo); Funscripts.	Follows depth (position) or strength (stroke speed); funscripts.	Suit la profondeur (position) ou l'intensité (vitesse de course) ; funscripts.	深さ（位置）または強さ（ストローク速度）に追従。Funscript対応。
+Oszillierend	Oscillating	Oscillant	オシレート
+Wie Vibration, eigene Gewichtung.	Like vibration, own weighting.	Comme la vibration, pondération propre.	振動と同様、個別の重み付け。
+Druck / Saugen	Pressure / suction	Pression / aspiration	圧力／吸引
+Standard-Gewichtung 60 % – vorsichtig steigern.	Default weighting 60 % – increase carefully.	Pondération par défaut 60 % – augmenter prudemment.	既定の重み付け60 % – 慎重に上げてください。
+Aufblasbar	Inflatable	Gonflable	膨張式
+Standard-Gewichtung 60 % – langsam und mit Pausen.	Default weighting 60 % – slowly and with breaks.	Pondération par défaut 60 % – lentement et avec des pauses.	既定の重み付け60 % – ゆっくり休憩を挟んで。
+🧪 Test-Spielzeug (virtuell)	🧪 Test toy (virtual)	🧪 Jouet de test (virtuel)	🧪 テスト用トイ（仮想）
+Zeigt die Stärke nur in der Oberfläche – echte Geräte bekommen im Test-Modus keine Befehle.	Shows the strength only in the interface – real devices receive no commands in test mode.	Affiche l'intensité uniquement dans l'interface – en mode test, les vrais appareils ne reçoivent aucune commande.	強さを画面にだけ表示します。テストモードでは実機にコマンドは送られません。
+Kontakt / Nähe	Contact / proximity	Contact / proximité	接触／近さ
+Haptik / Stärke	Haptics / strength	Haptique / intensité	ハプティクス／強さ
+Menü-Schalter	Menu switch	Interrupteur de menu	メニュースイッチ
+Zustand / Lust	State / arousal	État / excitation	状態／興奮
+Nexus-Rückkanal	Nexus back channel	Canal retour Nexus	Nexus返信チャンネル
+bekanntes System	known system	système connu	既知のシステム
+Autor gesperrt	Author blocked	Auteur bloqué	作者ブロック済み
+Pack gesperrt	Pack blocked	Pack bloqué	パックブロック済み
