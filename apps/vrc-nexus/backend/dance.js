@@ -113,12 +113,16 @@ function eulerZXY(q) {
  *   Oberarm 0,17 H, Unterarm 0,15 H, Arme in A-Haltung 37° unter der Waagerechten (so liegen die meisten MMD-Modelle in
  *   Ruhe; Tänze sind auf diese Ruhelage hin geschrieben). Links = +X, vorne = −Z (MMD-Blickrichtung zur Kamera).
  * Hilfsknochen: 肩C hebt die 肩P-Drehung für den Arm wieder auf, 腰キャンセル die 腰-Drehung für die Beine (wie im
- * „semi-standard“-Aufbau üblich). Finger, Augen, Haare, D-Knochen werden nicht gebraucht.
+ * „semi-standard“-Aufbau üblich). Haare und D-Knochen werden nicht gebraucht.
+ * 9.5.2: buildSkeleton({ full: true }) ergänzt Finger (親指０–２, 人指/中指/薬指/小指 １–３) und Augen (両目, 左目, 右目) für das
+ * Einbacken in backend/dancebake.js – eigene Näherung (Finger in Verlängerung der Hand, Hand flach in A-Haltung). Die
+ * Live-Wiedergabe (Tracker) nutzt weiter das schlanke Skelett SKEL.
  */
 const MODEL_H = 20;
 const ARM_DOWN = 37 * DEG, UPPER_ARM = 3.4, FOREARM = 3.0;
 const SIDES = [['左', 1], ['右', -1]];
-function buildSkeleton() {
+const FINGERS = [['人指', -0.30, 0.95, [0.5, 0.32]], ['中指', -0.10, 1.0, [0.55, 0.36]], ['薬指', 0.10, 0.95, [0.5, 0.33]], ['小指', 0.30, 0.85, [0.4, 0.27]]];
+function buildSkeleton(opts = {}) {
     const b = [];
     const B = (name, parent, pos) => b.push({ name, parent, pos });
     B('全ての親', null, [0, 0, 0]);
@@ -141,6 +145,19 @@ function buildSkeleton() {
         B(s + 'ひじ', s + '腕捩', elbow);
         B(s + '手捩', s + 'ひじ', lerp3(elbow, wrist, 0.5));
         B(s + '手首', s + '手捩', wrist);
+        if (opts.full) {
+            const d = [dir[0] * x, dir[1], 0], at = (base, k, dz) => add(add(base, scl(d, k)), [0, 0, dz]);
+            // Daumen: an der Handwurzel nach vorne (MMD vorne = −Z) und leicht nach unten
+            B(s + '親指０', s + '手首', at(wrist, 0.2, -0.25));
+            B(s + '親指１', s + '親指０', add(at(wrist, 0.45, -0.55), [0, -0.08, 0]));
+            B(s + '親指２', s + '親指１', add(at(wrist, 0.7, -0.75), [0, -0.12, 0]));
+            for (const [f, dz, k, seg] of FINGERS) {
+                const k1 = at(wrist, k, dz);
+                B(s + f + '１', s + '手首', k1);
+                B(s + f + '２', s + f + '１', add(k1, scl(d, seg[0])));
+                B(s + f + '３', s + f + '２', add(k1, scl(d, seg[0] + seg[1])));
+            }
+        }
         B('腰キャンセル' + s, '下半身', [1.0 * x, 10.2, 0.1]);
         B(s + '足', '腰キャンセル' + s, [1.0 * x, 10.2, 0.1]);
         B(s + 'ひざ', s + '足', [1.0 * x, 5.7, -0.15]);
@@ -150,11 +167,16 @@ function buildSkeleton() {
         B(s + '足ＩＫ', s + '足IK親', [1.0 * x, 0.9, 0.25]);
         B(s + 'つま先ＩＫ', s + '足ＩＫ', [1.0 * x, 0.0, -1.5]);
     }
+    if (opts.full) {
+        B('両目', '頭', [0, 18.3, -0.6]);
+        for (const [s, x] of SIDES) B(s + '目', '頭', [0.35 * x, 18.3, -0.65]);
+    }
     const idx = new Map(b.map((x, i) => [x.name, i]));
     for (const x of b) { x.pi = x.parent === null ? -1 : idx.get(x.parent); x.off = x.pi < 0 ? x.pos.slice() : sub(x.pos, b[x.pi].pos); }
     return { bones: b, idx };
 }
 const SKEL = buildSkeleton();
+const SKEL_FULL = buildSkeleton({ full: true });   // 9.5.2: mit Fingern und Augen (Einbacken für Unity)
 /** Knochen, deren VMD-Verschiebung gilt (alle anderen sind in MMD reine Drehknochen) */
 const MOVABLE = new Set(['全ての親', 'センター', 'グルーブ', '左足IK親', '右足IK親', '左足ＩＫ', '右足ＩＫ', '左つま先ＩＫ', '右つま先ＩＫ']);
 /** Knie-Grenzen (Drehung um die eigene X-Achse): negativ = Unterschenkel nach hinten, d. h. das Knie beugt nach vorne */
@@ -180,20 +202,21 @@ const pick = (pose, n) => (pose && typeof pose.get === 'function' ? pose.get(n) 
 function okVec(v, n) { return Array.isArray(v) && v.length === n && v.every(x => typeof x === 'number' && Number.isFinite(x)); }
 
 /** Vorwärts-Kinematik: lokale Pose (Map Name → {pos, rot}) → Welt-Lage jedes Knochens in MMD-Einheiten */
-function fk(pose) {
-    const bs = SKEL.bones, P = new Array(bs.length), R = new Array(bs.length), L = new Array(bs.length);
+function fk(pose, skel) {
+    const bs = (skel || SKEL).bones, P = new Array(bs.length), R = new Array(bs.length), L = new Array(bs.length);
     for (let i = 0; i < bs.length; i++) {
         const b = bs[i], v = pick(pose, b.name);
         let q = v && okVec(v.rot, 4) ? qnorm(v.rot) : ID;
         if (b.name.endsWith('肩C')) { const p = pick(pose, b.name.slice(0, 1) + '肩P'); q = p && okVec(p.rot, 4) ? qinv(qnorm(p.rot)) : ID; }
         else if (b.name.startsWith('腰キャンセル')) { const p = pick(pose, '腰'); q = p && okVec(p.rot, 4) ? qinv(qnorm(p.rot)) : ID; }
+        else if (b.name === '左目' || b.name === '右目') { const p = pick(pose, '両目'); if (p && okVec(p.rot, 4)) q = qnorm(qmul(qnorm(p.rot), q)); }   // 両目 wirkt auf beide Augen
         const t = MOVABLE.has(b.name) && v && okVec(v.pos, 3) ? v.pos : null;
         const off = t ? add(b.off, t) : b.off;
         L[i] = q;
         if (b.pi < 0) { P[i] = off; R[i] = q; }
         else { P[i] = add(P[b.pi], qrot(R[b.pi], off)); R[i] = qmul(R[b.pi], q); }
     }
-    return { P, R, L };
+    return { P, R, L, skel: skel || SKEL };
 }
 const I = n => SKEL.idx.get(n);
 
@@ -208,8 +231,9 @@ function legReach(o1, o2, th) { return len(add(o1, qrot(qaxis([1, 0, 0], th), o2
  * Danach dreht つま先ＩＫ den Knöchel so, dass die Zehen zum Ziel zeigen. Ändert G (P/R) für Bein-Knochen.
  */
 function solveLeg(G, s) {
-    const iH = I(s + '足'), iK = I(s + 'ひざ'), iA = I(s + '足首'), iT = I(s + 'つま先'), iIK = I(s + '足ＩＫ'), iTIK = I(s + 'つま先ＩＫ');
-    const bs = SKEL.bones, o1 = bs[iK].off, o2 = bs[iA].off, o3 = bs[iT].off;
+    const sk = G.skel || SKEL, J = n => sk.idx.get(n);
+    const iH = J(s + '足'), iK = J(s + 'ひざ'), iA = J(s + '足首'), iT = J(s + 'つま先'), iIK = J(s + '足ＩＫ'), iTIK = J(s + 'つま先ＩＫ');
+    const bs = sk.bones, o1 = bs[iK].off, o2 = bs[iA].off, o3 = bs[iT].off;
     const H = G.P[iH], T = G.P[iIK];
     let Wh = G.R[iH];
     // Kniewinkel aus dem gewünschten Abstand: |o1 + Rx(θ)·o2|² = |o1|² + |o2|² + 2·(A + B·cosθ + C·sinθ)
@@ -258,10 +282,16 @@ function solveLeg(G, s) {
     return { knee: th, reached, iterations: it, err };
 }
 
-/** komplette Pose: FK, dann Bein-IK beider Seiten. ik=false → reine FK (Beine aus den lokalen Drehungen). */
+/**
+ * komplette Pose: FK, dann Bein-IK beider Seiten. ik=false → reine FK (Beine aus den lokalen Drehungen);
+ * 9.5.2: ik = { 左: bool, 右: bool } schaltet je Seite (IK-Schalter aus der VMD), skel = SKEL_FULL für Finger/Augen.
+ */
 function solvePose(pose, opts = {}) {
-    const G = fk(pose);
-    if (opts.ik !== false) { G.ik = {}; for (const [s] of SIDES) G.ik[s] = solveLeg(G, s); }
+    const G = fk(pose, opts.skel);
+    if (opts.ik !== false) {
+        G.ik = {};
+        for (const [s] of SIDES) if (!(opts.ik && typeof opts.ik === 'object' && opts.ik[s] === false)) G.ik[s] = solveLeg(G, s);
+    }
     return G;
 }
 
@@ -421,6 +451,7 @@ class Dance {
         if (v.kind !== 'motion' || !v.bones || !v.bones.length) throw new UserError('In dieser Datei steckt keine Körper-Bewegung (z. B. eine Requisite oder leer).');
         this.stop('load');
         this.sampler = this.vmd.createSampler(v);
+        this.vmdData = v;   // 9.5.2: für den Export (backend/dancebake.js)
         const used = new Set(v.bones.map(b => b.name));
         const ours = SKEL.bones.map(b => b.name).filter(n => used.has(n));
         this.file = { kind: 'motion', morphs: (v.morphs || []).length, name: name.replace(/[\r\n]/g, '').slice(0, 120) || 'Tanz.vmd', model: str(v.model).slice(0, 40), duration: this.sampler.duration, keys: v.bones.length, bones: used.size, used: ours.length,
@@ -680,10 +711,11 @@ class Dance {
             case 'dance_stop': this.stop('stop'); return Object.assign(this.state(), { msg: '⏹ Tanz gestoppt.' });
             case 'dance_clock': return this.musicClock(input);
             case 'dance_preview': return this.preview(input.t);
+            case 'dance_export': case 'dance_morphs': case 'dance_campath': return require('./dancebake').action(this, act, input);   // 9.5.2
         }
         throw new UserError('Unbekannte Tanz-Aktion.');
     }
 }
 
-module.exports = { Dance, AVATAR_PARAM, MODES, SKEL, MODEL_H, JOINTS, TRACKABLE, DEF, cleanCfg, fk, solvePose, solveLeg, legReach, mirrorPose, swapLR, calib, jointsOf, eulerZXY, quatFromEulerZXY,
+module.exports = { Dance, AVATAR_PARAM, MODES, SKEL, SKEL_FULL, buildSkeleton, MODEL_H, JOINTS, TRACKABLE, DEF, cleanCfg, fk, solvePose, solveLeg, legReach, mirrorPose, swapLR, calib, jointsOf, eulerZXY, quatFromEulerZXY,
     qmul, qrot, qaxis, qinv, qnorm, qslerp, qfromto, qangle, KNEE_MIN, KNEE_MAX, REST_SAMPLER };
