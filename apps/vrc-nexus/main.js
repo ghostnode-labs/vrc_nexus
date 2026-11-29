@@ -73,7 +73,8 @@ const host = {
     userData: app.getPath('userData'),
     pluginFile: app.isPackaged ? path.join(process.resourcesPath, 'VRC-Nexus.streamDeckPlugin') : path.join(__dirname, 'streamdeck', 'VRC-Nexus.streamDeckPlugin'),
     openPath: p => shell.openPath(p),
-    openExternal: url => (EXT.external(String(url || '')) ? shell.openExternal(String(url)) : Promise.reject(new Error('Diese Adresse öffnet VRC Nexus nicht.'))),   // 9.4: nur https, lokales http, vrchat://launch, Steam-VRChat
+    // 9.4: nur https, lokales http, vrchat://launch, Steam-VRChat; abgelehnt → Fehler für wartende Aufrufer, nie „unhandled rejection“
+    openExternal: url => { const p = EXT.external(String(url || '')) ? shell.openExternal(String(url)) : Promise.reject(new Error('Diese Adresse öffnet VRC Nexus nicht.')); p.catch(() => {}); return p; },
     // 9.0: eingebettete Webseiten-Admin-Ansicht (<webview>, gehärtet in hardenAdminWeb); 9.4: nur wenn das Hauptfenster
     // für den Besitzer mit <webview> erstellt wurde (sonst „Im Browser öffnen“; nach dem ersten Besitzer-Login einmal neu starten)
     get adminWeb() { return webviewOn; },
