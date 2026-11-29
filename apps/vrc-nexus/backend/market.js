@@ -20,7 +20,7 @@ class Market {
     plugins() { return this.app.plugins; }
     pinned() { return str(this.app.db.setting('market_key', '')); }
 
-    verify(j) {
+    verify(j, kind) {
         if (!j || typeof j.index !== 'string' || typeof j.sig !== 'string' || typeof j.key !== 'string') throw new UserError('Marktplatz: Antwort unvollständig.');
         const raw = Buffer.from(j.key, 'base64');
         if (raw.length !== 32) throw new UserError('Marktplatz: ungültiger Schlüssel.');
@@ -30,6 +30,7 @@ class Market {
         if (!crypto.verify(null, Buffer.from(j.index, 'utf8'), key, Buffer.from(j.sig, 'base64'))) throw new UserError('Marktplatz: Signatur ungültig – Katalog abgelehnt.');
         if (!pin) this.app.db.setSetting('market_key', j.key);   // beim ersten Mal merken
         const idx = JSON.parse(j.index);
+        if (kind === 'scenes') { if (!idx || idx.format !== 1 || idx.kind !== 'scenes' || !Array.isArray(idx.scenes)) throw new UserError('Marktplatz: unbekanntes Katalog-Format.'); return idx; }   // 9.3: Szenen-Katalog, gleicher Schlüssel
         if (!idx || idx.format !== 1 || !Array.isArray(idx.plugins)) throw new UserError('Marktplatz: unbekanntes Katalog-Format.');
         return idx;
     }
@@ -76,4 +77,4 @@ class Market {
     relearn() { this.app.db.setSetting('market_key', ''); this.index = null; return { ok: true, msg: 'Der Marktplatz-Schlüssel wird beim nächsten Abruf neu gelernt.' }; }
 }
 
-module.exports = { Market, fits, cmpVer };
+module.exports = { Market, fits, cmpVer, base };

@@ -274,4 +274,113 @@ module.exports = test => {
             await assert.rejects(app.post({ act: 'oshare_nope' }, {}), /Unbekannte Aktion/);
         } finally { t.close(); }
     });
+    // ---------- 9.3: Marktplatz-Anbindung (fetch gemockt) ----------
+    const mkSrv = () => {
+        const g = crypto.generateKeyPairSync('ed25519');
+        return { priv: g.privateKey, pub: Buffer.from(g.publicKey.export({ type: 'spki', format: 'der' }).subarray(12)).toString('base64') };
+    };
+    const catalogue = (srv, scenes, badSig) => {
+        const index = JSON.stringify({ format: 1, kind: 'scenes', generated: 1.8e9, scenes });
+        const sig = crypto.sign(null, Buffer.from(badSig ? index + ' ' : index, 'utf8'), srv.priv).toString('base64');
+        return { index, sig, key: srv.pub };
+    };
+    const res = (body, o) => { const buf = Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)); const h = Object.assign({}, (o && o.headers) || {}); return { ok: !o || o.status === undefined || o.status < 400, status: (o && o.status) || 200, url: 'https://x.test/', headers: { get: k => h[k] || h[k.toLowerCase()] || null }, arrayBuffer: async () => buf, text: async () => buf.toString('utf8'), json: async () => JSON.parse(buf.toString('utf8')) }; };
+    const sha = t => crypto.createHash('sha256').update(t).digest('hex');
+    const entry = (id, text, extra) => Object.assign({ id, name: 'Tanz ' + id, note: '', kind: 'motion', category: 'motion', tags: ['fuchs'], sender: { name: 'Fuchs', key: '', fp: '' }, params: 2, steps: 3, dur: 400, size: Buffer.byteLength(text), sha256: sha(text), rev: 1, updated: 1, downloads: 0, rating: 0, votes: 0 }, extra || {});
+
+    test('9.3: Szenen-Marktplatz – Katalog: Signatur, Schlüssel-Pinning, Suche, 18+ nie gelistet', async () => {
+        const t = await setup(PARAMS);
+        try {
+            const { app } = t, sh = app.oscshare, srv = mkSrv();
+            const text = S.encode(base(), null);
+            let resp = catalogue(srv, [entry('tanz-eins', text), entry('mein-nsfw', text, { name: 'OGB/Show' }), entry('flag-adult', text, { adult: true }), entry('../bad', text)]);
+            sh.fetch = async u => { assert.ok(/market\.php\?api=scenes$/.test(u), u); return res(resp); };
+            const c = await app.post({ act: 'oshare_market' }, {});
+            assert.deepStrictEqual(c.items.map(e => e.id), ['tanz-eins'], '18+ und ungültige IDs nie gelistet');
+            assert.ok(app.db.setting('market_key', '') === srv.pub, 'Schlüssel gemerkt');
+            assert.strictEqual((await app.post({ act: 'oshare_market', q: 'FUCHS' }, {})).items.length, 1);
+            assert.strictEqual((await app.post({ act: 'oshare_market', q: 'zzz' }, {})).items.length, 0);
+            // schlechte Signatur
+            sh.cat = null; resp = catalogue(srv, [entry('tanz-eins', text)], true);
+            await assert.rejects(app.post({ act: 'oshare_market' }, {}), /Signatur ungültig/);
+            // fremder Schlüssel (gepinnt)
+            sh.cat = null; resp = catalogue(mkSrv(), [entry('tanz-eins', text)]);
+            await assert.rejects(app.post({ act: 'oshare_market' }, {}), /Signaturschlüssel hat sich geändert/);
+            // Server-Fehlerseite (kein JSON) → verständliche Meldung
+            sh.cat = null; sh.fetch = async () => res('<html>oops</html>', { status: 502 });
+            await assert.rejects(app.post({ act: 'oshare_market' }, {}), /Serverfehler auf der Webseite/);
+            // offline
+            sh.fetch = async () => { throw new Error('ENOTFOUND'); };
+            await assert.rejects(app.post({ act: 'oshare_market' }, {}), /nicht erreichbar/);
+        } finally { t.close(); }
+    });
+
+    test('9.3: Szenen-Marktplatz – Vorschau: gleicher Import, Prüfsumme (Katalog + Header), nichts wird angewendet', async () => {
+        const t = await setup(PARAMS);
+        try {
+            const { app, got } = t, sh = app.oscshare, srv = mkSrv();
+            const text = S.encode(base(), null) + '\n';
+            const good = entry('tanz-eins', text);
+            let body = text, hdr = { 'X-Content-SHA256': sha(text) };
+            sh.fetch = async u => /api=scenes/.test(u) ? res(catalogue(srv, [good])) : (assert.ok(/market\.php\?scene=tanz-eins$/.test(u), u), res(body, { headers: hdr }));
+            const v = await app.post({ act: 'oshare_market_preview', id: 'tanz-eins' }, {});
+            assert.ok(v.token && v.plan.length > 0 && v.trust.state === 'unsigned', 'läuft durch den normalen Import (unsigniert → Warnung)');
+            assert.strictEqual(got.length, 0, 'nichts gesendet');
+            assert.ok(sh.pending.has(v.token));
+            // Prüfsumme im Katalog passt nicht
+            body = text.replace('NXSCENE1.', 'NXSCENE1.A'); hdr = {};
+            await assert.rejects(app.post({ act: 'oshare_market_preview', id: 'tanz-eins' }, {}), /Prüfsumme stimmt nicht mit dem Katalog/);
+            // Header passt nicht (Katalog ohne Summe)
+            sh.cat = null; sh.fetch = async u => /api=scenes/.test(u) ? res(catalogue(srv, [Object.assign({}, good, { sha256: '' })])) : res(text, { headers: { 'X-Content-SHA256': 'ab'.repeat(32) } });
+            await assert.rejects(app.post({ act: 'oshare_market_preview', id: 'tanz-eins' }, {}), /Prüfsumme der Antwort/);
+            // gültige Summe, aber ungültiger Inhalt → Import-Prüfung greift
+            const junk = 'NXSCENE1.' + b64u('{"x":1}') + '.';
+            sh.cat = null; sh.fetch = async u => /api=scenes/.test(u) ? res(catalogue(srv, [entry('tanz-eins', junk)])) : res(junk);
+            await assert.rejects(app.post({ act: 'oshare_market_preview', id: 'tanz-eins' }, {}), /Szenen-Datei abgelehnt/);
+            // 18+-Szene im Katalog-Download ohne Freigabe: gesperrt
+            const adult = S.encode(base({ adult: true, params: [{ n: 'OGB/Enabled', t: 'bool' }], steps: [[0, 0, true]], kind: 'scene' }), null);
+            sh.cat = null; sh.fetch = async u => /api=scenes/.test(u) ? res(catalogue(srv, [entry('tanz-eins', adult)])) : res(adult);
+            await assert.rejects(app.post({ act: 'oshare_market_preview', id: 'tanz-eins' }, {}), /18\+-Freigabe/);
+            await assert.rejects(app.post({ act: 'oshare_market_preview', id: 'gibts-nicht' }, {}), /nicht im Marktplatz/);
+        } finally { t.close(); }
+    });
+
+    test('9.3: Szenen-Marktplatz – Veröffentlichen: nur eigene signierte, nie 18+, Verbindung, Drossel', async () => {
+        const t = await setup(PARAMS);
+        try {
+            const { app } = t, sh = app.oscshare;
+            app.osctools.store('osc_scenes', [{ id: 's1', name: 'Fuchs', params: { Ears: { type: 'bool', value: true }, Hue: { type: 'float', value: 0.5 } } }, { id: 's2', name: 'Adult', params: { 'OGB/Enabled': { type: 'bool', value: true } } }]);
+            // nicht verbunden
+            await assert.rejects(app.post({ act: 'oshare_publish', src: 'scene', id: 's1' }, {}), /Nicht mit dem Dashboard verbunden/);
+            const calls = [];
+            app.link = { base: () => 'https://dash.test', token: () => 'gnx_' + 'a'.repeat(40), req: async (m, a, b) => { calls.push([m, a, b]); return { ok: true, id: 'fuchs', status: 'pending', sha256: 'x', url: 'https://dash.test/market.php?scene=fuchs', msg: 'Szene ist eingereicht und wartet auf Prüfung.' }; } };
+            // 18+: lokal abgelehnt (Export filtert 🔞 → keine Parameter, nichts hochgeladen)
+            await assert.rejects(app.post({ act: 'oshare_publish', src: 'scene', id: 's2' }, {}), /Keine teilbaren Parameter/);
+            // 18+-Szene aus der Sammlung (wird mit adult-Flag importiert) → abgelehnt
+            const adult = S.encode(base({ adult: true, kind: 'scene', params: [{ n: 'OGB/Enabled', t: 'bool' }], steps: [[0, 0, true]] }), null);
+            app.db.setSetting('osc_shared', JSON.stringify([{ id: 'sha', text: adult, at: 1 }, { id: 'shu', text: S.encode(base(), null), at: 1 }]));
+            await assert.rejects(app.post({ act: 'oshare_publish', id: 'sha' }, {}), /nie im Marktplatz/);
+            await assert.rejects(app.post({ act: 'oshare_publish', id: 'shu' }, {}), /Nur signierte/);
+            assert.strictEqual(calls.length, 0, 'nichts hochgeladen');
+            // fremd signiert → abgelehnt
+            const g = crypto.generateKeyPairSync('ed25519');
+            const foreign = S.encode(base({ signer: { name: 'Fremd', key: Buffer.from(g.publicKey.export({ type: 'spki', format: 'der' }).subarray(12)).toString('base64') } }), Buffer.from(g.privateKey.export({ type: 'pkcs8', format: 'der' })).toString('base64'));
+            app.db.setSetting('osc_shared', JSON.stringify([{ id: 'shf', text: foreign, at: 1 }]));
+            await assert.rejects(app.post({ act: 'oshare_publish', id: 'shf' }, {}), /eigenen Schlüssel/);
+            // ok
+            const r = await app.post({ act: 'oshare_publish', src: 'scene', id: 's1', category: 'emote', tags: 'Fuchs, Tanz' }, {});
+            assert.strictEqual(r.status, 'pending'); assert.strictEqual(r.id, 'fuchs'); assert.ok(r.url.startsWith('https://'));
+            assert.strictEqual(calls.length, 1);
+            const [m, a, b] = calls[0];
+            assert.strictEqual(m, 'POST'); assert.strictEqual(a, 'scene_submit');
+            assert.strictEqual(b.category, 'emote'); assert.deepStrictEqual(b.tags, ['Fuchs', 'Tanz']);
+            const d = S.decode(b.text); assert.ok(d.signed && !d.data.adult);
+            // Doppelklick: gedrosselt
+            await assert.rejects(app.post({ act: 'oshare_publish', src: 'scene', id: 's1' }, {}), /kurz warten/);
+            // Serverfehler werden durchgereicht, danach wieder frei
+            sh.pubAt = 0; app.link.req = async () => { throw new U.UserError('Szene ist zu groß.'); };
+            await assert.rejects(app.post({ act: 'oshare_publish', src: 'scene', id: 's1' }, {}), /zu groß/);
+            assert.strictEqual(sh.pubBusy, false);
+        } finally { t.close(); }
+    });
 };

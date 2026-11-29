@@ -25,6 +25,7 @@ const crypto = require('crypto');
 const { str, cut, arr, UserError } = require('./util');
 const { BUILTIN } = require('./avatarparams');
 const H = require('./haptics');
+const servers = require('./servers');
 
 const PREFIX = 'NXSCENE1', FORMAT = 'nexus-osc-scene', VERSION = 1;
 const CTX = Buffer.from('NXSCENE1\n', 'utf8');
@@ -190,6 +191,9 @@ class OscShare {
         this.playing = null;         // { id, name, adult, steps, idx, start, timer, sent }
         this.starts = [];
         this.now = () => Date.now();
+        this.fetch = (u, o) => globalThis.fetch(u, o);   // Tests ersetzen das (Mock)
+        this.cat = null; this.catAt = 0;                 // Marktplatz-Katalog (Zwischenspeicher)
+        this.pubBusy = false; this.pubAt = 0;            // Veröffentlichen: nie doppelt, höchstens alle 5 s
     }
     get db() { return this.app.db; }
     get osc() { return this.app.game.osc; }
@@ -374,6 +378,79 @@ class OscShare {
         this.db.setSetting('osc_shared', JSON.stringify(this.libraryRaw().filter(e => e.id !== str(id))));
     }
 
+
+    // ---------- 9.3: Marktplatz (market.php?api=scenes / client.php?a=scene_submit) ----------
+    mk() { return this.app.plugins.mk(); }
+    mbase() { return require('./market').base(); }
+    /** Katalog der Szenen: signiert (gleicher, gemerkter Schlüssel wie die Plugins), 18+ wird nie angezeigt */
+    async catalogue(force) {
+        if (!force && this.cat && this.now() - this.catAt < 120000) return this.cat;
+        let r;
+        try { r = await this.fetch(this.mbase() + '/market.php?api=scenes', { signal: AbortSignal.timeout(10000), cache: 'no-store', redirect: 'error' }); }
+        catch (e) { throw new UserError('Szenen-Marktplatz nicht erreichbar – Internetverbindung prüfen und später noch einmal versuchen.'); }
+        const j = await servers.readJson(r, 'market.php', this.fetch);
+        if (j.error) throw new UserError('Szenen-Marktplatz: ' + str(j.error));
+        const idx = this.mk().verify(j, 'scenes');
+        const num = (v, max) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.min(n, max) : 0; };
+        const items = [];
+        for (const e of arr(idx.scenes)) {
+            if (!isObj(e) || !/^[a-z0-9][a-z0-9-]{1,47}$/.test(str(e.id))) continue;
+            const name = clean(e.name, LIM.name), tags = arr(e.tags).map(t => clean(t, 24)).filter(Boolean).slice(0, 8);
+            if (!name || e.adult === true || H.isNsfw(name) || tags.some(t => H.isNsfw(t))) continue;   // 🔞 nie auflisten
+            const sh = str(e.sha256).toLowerCase();
+            items.push({ id: str(e.id), name, note: clean(e.note, LIM.note), kind: e.kind === 'motion' ? 'motion' : 'scene', category: clean(e.category, 20), tags,
+                author: clean(isObj(e.sender) ? e.sender.name : '', LIM.signer), fp: clean(isObj(e.sender) ? e.sender.fp : '', 19), params: num(e.params, LIM.params), steps: num(e.steps, LIM.steps), dur: num(e.dur, LIM.dur),
+                size: num(e.size, LIM.text), sha256: /^[0-9a-f]{64}$/.test(sh) ? sh : '', downloads: num(e.downloads, 1e9), rating: num(e.rating, 5), votes: num(e.votes, 1e9), updated: num(e.updated, 4e12) });
+        }
+        this.cat = { items, generated: num(idx.generated, 4e12), key: this.mk().pinned().slice(0, 12) };
+        this.catAt = this.now();
+        return this.cat;
+    }
+    async market(input) {
+        const c = await this.catalogue(input && input.force === true);
+        const q = str(input && input.q).toLowerCase().trim();
+        const items = q ? c.items.filter(e => [e.name, e.author, e.note, e.category].concat(e.tags).join(' ').toLowerCase().includes(q)) : c.items;
+        return { items: items.slice(0, 200), total: c.items.length, generated: c.generated, key: c.key };
+    }
+    /** Szene aus dem Marktplatz laden → derselbe Import (Schema, Signatur, Vertrauen, 18+-Sperre) wie bei einer Datei; angewendet wird nichts */
+    async marketPreview(input) {
+        const id = str(input.id), c = await this.catalogue(false), e = c.items.find(x => x.id === id);
+        if (!e) throw new UserError('Szene nicht im Marktplatz gefunden (Liste aktualisieren).');
+        let r;
+        try { r = await this.fetch(this.mbase() + '/market.php?scene=' + encodeURIComponent(id), { signal: AbortSignal.timeout(15000), redirect: 'error' }); }
+        catch (x) { throw new UserError('Szene konnte nicht geladen werden – Marktplatz nicht erreichbar.'); }
+        if (!r.ok) { const j = await servers.readJson(r, 'market.php', this.fetch); throw new UserError('Marktplatz: ' + str(j.error || 'HTTP ' + r.status)); }
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (!buf.length || buf.length > LIM.text) throw new UserError('Marktplatz: Szenen-Größe unzulässig.');
+        const sha = crypto.createHash('sha256').update(buf).digest('hex');
+        const hdr = str(r.headers && typeof r.headers.get === 'function' ? r.headers.get('X-Content-SHA256') : '').toLowerCase();
+        if (e.sha256 && sha !== e.sha256) throw new UserError('Marktplatz: Prüfsumme stimmt nicht mit dem Katalog überein – Szene verworfen.');
+        if (hdr && hdr !== sha) throw new UserError('Marktplatz: Prüfsumme der Antwort stimmt nicht – Szene verworfen.');
+        return this.importText(buf.toString('utf8'));
+    }
+    /** Eigene, signierte Szene im Marktplatz einreichen (über die Dashboard-Verbindung). 18+ nie. */
+    async publish(input) {
+        const link = this.app.link;
+        if (!link || !link.base() || !link.token()) throw new UserError('Nicht mit dem Dashboard verbunden – erst unter Einstellungen → Dashboard-Verbindung die Adresse und das Geräte-Token eintragen (Dashboard → Nexus → Client → Geräte).');
+        if (this.pubBusy) throw new UserError('Es läuft schon eine Veröffentlichung.');
+        if (this.now() - this.pubAt < 5000) throw new UserError('Bitte kurz warten – höchstens alle 5 Sekunden veröffentlichen.');
+        let textIn;
+        if (str(input.src)) textIn = this.exportData({ src: str(input.src), id: str(input.id), name: input.name, sign: true, adult: false }).text;
+        else { const e = this.libraryRaw().find(x => x.id === str(input.id)); if (!e) throw new UserError('Szene nicht gefunden.'); textIn = e.text; }
+        const d = decode(textIn);
+        if (d.data.adult || d.data.params.some(p => H.isNsfw(p.n)) || H.isNsfw(d.data.name)) throw new UserError('🔞-Szenen werden nie im Marktplatz veröffentlicht.');
+        if (!d.signed) throw new UserError('Nur signierte Szenen lassen sich veröffentlichen.');
+        const me = this.key(false);
+        if (!me || me.pub !== d.data.signer.key) throw new UserError('Du kannst nur Szenen veröffentlichen, die mit deinem eigenen Schlüssel signiert sind (nicht fremde Szenen weiterreichen).');
+        const category = ['emote', 'motion', 'outfit', 'fx', 'tool', 'other'].includes(str(input.category)) ? str(input.category) : 'other';
+        const tags = (Array.isArray(input.tags) ? input.tags : str(input.tags).split(',')).map(t => clean(t, 24)).filter(t => t && !H.isNsfw(t)).slice(0, 8);
+        this.pubBusy = true; this.pubAt = this.now();
+        try {
+            const r = await link.req('POST', 'scene_submit', { text: d.text, category, tags });
+            return { ok: !!r.ok, id: str(r.id), status: str(r.status), url: /^https:\/\//.test(str(r.url)) ? str(r.url) : '', sha256: str(r.sha256), msg: str(r.msg) || (r.status === 'approved' ? 'Szene ist veröffentlicht.' : 'Szene eingereicht – wartet auf Prüfung.') };
+        } finally { this.pubBusy = false; }
+    }
+
     // ---------- Anwenden (gedrosselt, genau der Plan der Vorschau) ----------
     rate() {
         const t = this.now();
@@ -434,6 +511,9 @@ class OscShare {
             case 'oshare_apply': { const r = this.apply(input); return Object.assign(this.status(), { plan: r.plan, missing: r.missing, msg: '▶ ' + r.plan.length + ' Werte werden gesendet' + (r.missing.length + r.mismatch.length ? ' (' + (r.missing.length + r.mismatch.length) + ' Parameter übersprungen)' : '') + '.' }); }
             case 'oshare_stop': this.stop('user'); return Object.assign(this.status(), { msg: 'Wiedergabe gestoppt.' });
             case 'oshare_trust': { const r = this.resolve(input); this.trust(r.d); return this.view(r.d, r.token ? { token: r.token } : { id: r.id }); }
+            case 'oshare_market': return await this.market(input);
+            case 'oshare_market_preview': return await this.marketPreview(input);
+            case 'oshare_publish': return await this.publish(input);
             case 'oshare_del': this.remove(input.id); return this.status();
         }
         throw new UserError('Unbekannte Aktion.');
