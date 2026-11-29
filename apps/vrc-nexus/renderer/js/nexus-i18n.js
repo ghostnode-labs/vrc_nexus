@@ -15,6 +15,9 @@
         fr: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',
         ja: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r="0.6" fill="#BC002D"/></svg>',
     };
+    // 9.2: Community-Sprachen (eigene Ersatz-Datei) bekommen eine neutrale Weltkugel
+    const GLOBE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2a6f97"/><path d="M2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20" stroke="#fff" stroke-width="1.4" fill="none"/></svg>';
+    const escT = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const ui = (window.VRCX && window.VRCX.ui) || {};
     /** Systemsprache (Windows/Android) → de/en/fr/ja, sonst Englisch */
     const sysLang = () => { for (const l of [].concat(navigator.languages || [], navigator.language || [])) { const k = String(l).slice(0, 2).toLowerCase(); if (LANGS[k]) return k; } return 'en'; };
@@ -166,15 +169,15 @@
         const open = [...box.querySelectorAll('.i18n-menu')].filter(x => !x.hidden).map(x => x.dataset.m)[0] || '';
         const TH = (window.NexusApp && window.NexusApp.THEMES) || null;
         const cur = document.documentElement.dataset.themeChoice || document.documentElement.dataset.theme || 'neon';
-        const L = { de: ['Sprache', 'Theme'], en: ['Language', 'Theme'], fr: ['Langue', 'Thème'], ja: ['言語', 'テーマ'] }[lang];
+        const L = { de: ['Sprache', 'Theme'], en: ['Language', 'Theme'], fr: ['Langue', 'Thème'], ja: ['言語', 'テーマ'] }[lang] || ['Language', 'Theme'];   // 9.2: Community-Sprachen → Englisch
         const TN = { neon: { en: '🌃 Neon', fr: '🌃 Néon', ja: '🌃 ネオン' }, midnight: { en: '🌌 Midnight', fr: '🌌 Minuit', ja: '🌌 ミッドナイト' }, snow: { en: '❄️ Snow', fr: '❄️ Neige', ja: '❄️ スノー' }, sakura: { en: '🌸 Sakura', fr: '🌸 Sakura', ja: '🌸 さくら' }, beach: { en: '🌴 Neon Beach', fr: '🌴 Neon Beach', ja: '🌴 ネオンビーチ' }, warm: { en: '🍂 Warm', fr: '🍂 Chaleureux', ja: '🍂 ウォーム' }, auto: { en: '🌗 Automatic', fr: '🌗 Automatique', ja: '🌗 自動' } };
-        box.innerHTML = '<div class="i18n-menu" role="menu" data-m="lang"' + (open === 'lang' ? '' : ' hidden') + '><b>' + L[0] + '</b>' + '<button type="button" data-lang="auto" class="' + (choice === 'auto' ? 'on' : '') + '"><i class="i18n-auto">🌐</i>' + { de: 'Automatisch', en: 'Automatic', fr: 'Automatique', ja: '自動' }[lang] + '</button>' + Object.entries(LANGS).map(([k, v]) => '<button type="button" data-lang="' + k + '" class="' + (k === choice ? 'on' : '') + '"><i>' + FLAG[k] + '</i>' + v[0] + '</button>').join('') + '</div>'
+        box.innerHTML = '<div class="i18n-menu" role="menu" data-m="lang"' + (open === 'lang' ? '' : ' hidden') + '><b>' + L[0] + '</b>' + '<button type="button" data-lang="auto" class="' + (choice === 'auto' ? 'on' : '') + '"><i class="i18n-auto">🌐</i>' + ({ de: 'Automatisch', en: 'Automatic', fr: 'Automatique', ja: '自動' }[lang] || 'Automatic') + '</button>' + Object.entries(LANGS).map(([k, v]) => '<button type="button" data-lang="' + k + '" class="' + (k === choice ? 'on' : '') + '"><i>' + (FLAG[k] || GLOBE) + '</i>' + escT(v[0]) + '</button>').join('') + '</div>'
             + (TH ? '<div class="i18n-menu" role="menu" data-m="theme"' + (open === 'theme' ? '' : ' hidden') + '><b>' + L[1] + '</b>' + Object.entries(TH).map(([k, v]) => '<button type="button" data-theme="' + k + '" class="' + (k === cur ? 'on' : '') + '"><i class="th-sw">' + v[2].map(c => '<span style="background:' + c + '"></span>').join('') + '</i>' + ((TN[k] || {})[lang] || v[0]) + '<small>' + (v[1] === 'light' ? '☀' : v[1] === 'auto' ? '◐' : '☾') + '</small></button>').join('') + '</div>' : '')
             + '<span class="i18n-btns">' + (TH ? '<button type="button" class="i18n-fab" data-open="theme" title="' + L[1] + '" aria-label="' + L[1] + '" aria-haspopup="true" aria-expanded="' + (open === 'theme') + '">🎨</button>' : '')
             // 3.3.2: zwischen Design und Sprache – 👑 Admin (Besitzerin) und 🛡 Moderation (Besitzerin + Mods), sonst nichts
             + (document.body.classList.contains('is-owner') ? '<button type="button" class="i18n-fab i18n-admin" data-admin="owner" title="Admin" aria-label="Admin">👑</button>' : '')
             + (document.body.classList.contains('is-owner') || document.body.classList.contains('is-mod') ? '<button type="button" class="i18n-fab i18n-admin" data-admin="mod" title="Moderation" aria-label="Moderation">🛡</button>' : '')
-            + '<button type="button" class="i18n-fab" data-open="lang" title="' + L[0] + '" aria-label="' + L[0] + ': ' + LANGS[lang][0] + '" aria-haspopup="true" aria-expanded="' + (open === 'lang') + '"><i>' + FLAG[lang] + '</i></button></span>';
+            + '<button type="button" class="i18n-fab" data-open="lang" title="' + L[0] + '" aria-label="' + L[0] + ': ' + escT(LANGS[lang][0]) + '" aria-haspopup="true" aria-expanded="' + (open === 'lang') + '"><i>' + (FLAG[lang] || GLOBE) + '</i></button></span>';
     }
     function setTheme(k) {
         const app = window.NexusApp;
@@ -186,6 +189,33 @@
         if (window.NexusUI) window.NexusUI.api('tools_settings_save', { data: JSON.stringify({ 'ui.theme': k }) }).catch(() => {});
     }
 
+    // ---------- 9.2: eigene/Community-Übersetzungen (userData/i18n-override.json) ----------
+    let BASE = null;   // eingebautes Wörterbuch (unverändert), damit „Zurücksetzen“ ohne Neustart geht
+    function addOverride(over) {
+        const d = window.NexusDict || (window.NexusDict = { en: {}, fr: {}, ja: {}, rx: {} });
+        if (!BASE) BASE = { en: Object.assign({}, d.en), fr: Object.assign({}, d.fr), ja: Object.assign({}, d.ja) };
+        for (const k of Object.keys(d)) if (k !== 'rx' && !BASE[k]) delete d[k];
+        for (const k of Object.keys(BASE)) d[k] = Object.assign({}, BASE[k]);
+        for (const k of Object.keys(LANGS)) if (!['de', 'en', 'fr', 'ja'].includes(k)) delete LANGS[k];
+        const tools = window.NexusI18nTools;
+        for (const [k, v] of Object.entries((over && over.langs) || {})) {
+            if (k === 'de' || !/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(k) || !v || typeof v.strings !== 'object') continue;
+            const ok = {};
+            for (const [de, val] of Object.entries(v.strings)) if (typeof val === 'string' && (!tools || !tools.check(de, val))) ok[de] = val;
+            d[k] = Object.assign(d[k] || {}, ok);
+            if (!LANGS[k]) LANGS[k] = [String(v.name || k).slice(0, 40) + ' · Community', k];
+        }
+        const want = window.VRCX && window.VRCX.ui && window.VRCX.ui['ui.lang'];
+        if (want && LANGS[want] && want !== lang) { choice = want; lang = want; }
+        if (!LANGS[lang]) { choice = 'de'; lang = 'de'; }
+        apply(); corner();
+    }
+    function loadOverride(tries = 0) {
+        const U = window.NexusUI;
+        if (!U || !U.api) { if (tries < 60) setTimeout(() => loadOverride(tries + 1), 250); return; }
+        U.api('i18n_over_get').then(r => { if (r && r.over && Object.keys(r.over.langs || {}).length) addOverride(r.over); }).catch(() => {});
+    }
+
     function start() {
         if (choice) { try { localStorage.setItem('nexusLang', lang); } catch (e) { /* egal */ } }   // für Fenster ohne Einstellungen (Overlay)
         apply();
@@ -195,11 +225,12 @@
         window.addEventListener('storage', e => { if (e.key === 'nexusLang' && LANGS[e.newValue] && e.newValue !== lang) setLang(e.newValue, false); });
         // Theme-Liste kommt aus nexus-app.js (lädt später)
         setTimeout(corner, 0);
+        if (!document.body.hasAttribute('data-i18n-nocorner')) loadOverride();   // 9.2
     }
     window.NexusI18n = {
         /** deutscher Originaltext eines Elements (für sprachunabhängige Schlüssel) */
         orig(el) { let o = ''; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) o += ORIG.get(n) || n.nodeValue; return o.replace(/\s+/g, ' ').trim(); },
-        get lang() { return lang; }, get choice() { return choice; }, sysLang, LANGS, set: setLang, t: window.t, locale: () => LANGS[lang][1], refresh: () => walk(document.body), corner: () => { if (box) corner(); },
+        get lang() { return lang; }, get choice() { return choice; }, sysLang, LANGS, set: setLang, addOverride, base: () => BASE || (window.NexusDict || {}), t: window.t, locale: () => LANGS[lang][1], refresh: () => walk(document.body), corner: () => { if (box) corner(); },
         /** Hilfe beim Übersetzen: alle sichtbaren deutschen Texte ohne Übersetzung */
         missing() {
             const out = new Set();

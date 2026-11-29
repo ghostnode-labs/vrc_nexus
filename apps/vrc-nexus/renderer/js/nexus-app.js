@@ -710,19 +710,34 @@
         }
     }
     /** 5.6: Lizenz-Übersicht (eigener Freischalt-Schlüssel) */
-    /** 8.0.2: verschlüsselter Einstellungs-Abgleich zwischen Geräten */
+    /** 8.0.2 / 9.2: verschlüsselter Einstellungs-Abgleich zwischen Geräten (eigenes Passwort, Intervall, Konflikte) */
     function syncCard(r) {
         const box = $('#syncBox'); if (!box) return;
         if (!r) return api('sync_status').then(syncCard).catch(() => { box.innerHTML = ''; });
-        const ready = r.has_pass && r.linked;
-        box.innerHTML = '<p class="nx-hint">' + esc(T('Gleicht deine Einstellungen zwischen PC, Laptop und Handy ab – Ende-zu-Ende-verschlüsselt mit deinem Sicherungs-Passwort über deine Dashboard-Verbindung. Geheimnisse, Tokens und gerätespezifische Adressen bleiben auf jedem Gerät; der Energie-Modus auch.')) + '</p>'
+        const ready = r.has_pass && r.linked, src = { sync: T('eigenes Abgleich-Passwort'), backup: T('Sicherungs-Passwort der Cloud-Sicherung') }[r.pass_source] || '';
+        const conf = r.conflicts || [];
+        box.innerHTML = '<p class="nx-hint">' + esc(T('Gleicht deine Einstellungen zwischen PC, Laptop und Handy ab – Ende-zu-Ende-verschlüsselt über deine Dashboard-Verbindung; der Server sieht nur unlesbare Daten. Geheimnisse, Tokens, Server-Adressen, Webhooks und gerätespezifische Werte (Ordner, Ports) bleiben auf jedem Gerät; der Energie-Modus auch. Je Einstellung gewinnt die jüngste Änderung.')) + '</p>'
             + (!r.linked ? '<p class="nx-hint">⚠ ' + esc(T('Erst die Dashboard-Verbindung einrichten (Einstellungen → Verbindung).')) + '</p>' : '')
-            + (!r.has_pass ? '<p class="nx-hint">⚠ ' + esc(T('Erst ein Sicherungs-Passwort festlegen (Cloud-Sicherung) – auf allen Geräten das gleiche.')) + '</p>' : '')
-            + '<div class="nx-row"><label class="check"><input type="checkbox" id="syncOn"' + (r.on ? ' checked' : '') + (ready ? '' : ' disabled') + '> ' + esc(T('Automatisch abgleichen (alle 10 Minuten)')) + '</label>'
-            + '<button type="button" class="btn btn-sm" id="syncNow"' + (ready ? '' : ' disabled') + '>🔄 ' + esc(T('Jetzt abgleichen')) + '</button></div>'
-            + '<p class="vx-small">' + esc(T('Dieses Gerät')) + ': <b>' + esc(r.device) + '</b>' + (r.last ? ' · ' + esc(T('zuletzt')) + ' ' + esc(UI.ago(r.last / 1000)) : '') + (r.rev ? ' · ' + esc(T('Stand')) + ' #' + r.rev : '') + (r.applied ? ' · ⬇ ' + r.applied : '') + (r.pushed ? ' · ⬆ ' + r.pushed : '') + (r.err ? ' · ⚠ ' + esc(r.err) : '') + '</p>';
-        $('#syncOn').onchange = e => api('sync_on', { on: e.target.checked ? '1' : '0' }).then(x => { if (x.msg) toast(x.msg); syncCard(x); }).catch(x => toast(x.message, true));
-        $('#syncNow').onclick = () => api('sync_now').then(x => { toast(x.msg); syncCard(x); }).catch(x => toast(x.message, true));
+            + '<form class="nx-row" id="syncPassF"><input type="password" id="syncPass" autocomplete="new-password" minlength="10" placeholder="' + esc(r.pass_source === 'sync' ? T('Abgleich-Passwort ändern …') : T('Abgleich-Passwort (mind. 10 Zeichen)')) + '" aria-label="' + esc(T('Abgleich-Passwort')) + '" style="flex:1">'
+            + '<button class="btn btn-sm">🔑 ' + esc(T('Speichern')) + '</button>' + (r.pass_source === 'sync' ? '<button type="button" class="btn btn-sm" id="syncPassDel">' + esc(T('Entfernen')) + '</button>' : '') + '</form>'
+            + '<p class="vx-small">' + (src ? '🔐 ' + esc(T('Verschlüsselt mit')) + ': ' + esc(src) + ' · ' + esc(T('auf allen Geräten das gleiche eintragen')) : '⚠ ' + esc(T('Noch kein Passwort – lege ein Abgleich-Passwort fest (oder ein Sicherungs-Passwort in der Cloud-Sicherung).'))) + '</p>'
+            + '<div class="nx-row"><label class="check"><input type="checkbox" id="syncOn"' + (r.on ? ' checked' : '') + (ready ? '' : ' disabled') + '> ' + esc(T('Automatisch abgleichen (beim Start und regelmäßig)')) + '</label>'
+            + '<label>' + esc(T('Intervall')) + ' <select id="syncEvery">' + (r.every_opts || [5, 10, 30, 60]).map(m => '<option value="' + m + '"' + (m === r.every ? ' selected' : '') + '>' + m + ' min</option>').join('') + '</select></label>'
+            + '<button type="button" class="btn btn-sm btn-gold" id="syncNow"' + (ready ? '' : ' disabled') + '>🔄 ' + esc(T('Jetzt abgleichen')) + '</button></div>'
+            + '<p class="vx-small">' + esc(T('Dieses Gerät')) + ': <b>' + esc(r.device) + '</b>' + (r.last ? ' · ' + esc(T('zuletzt')) + ' ' + esc(UI.ago(r.last / 1000)) : '') + (r.rev ? ' · ' + esc(T('Stand')) + ' #' + r.rev : '') + (r.applied ? ' · ⬇ ' + r.applied : '') + (r.pushed ? ' · ⬆ ' + r.pushed : '') + (r.err ? ' · ⚠ ' + esc(r.err) : '') + '</p>'
+            + (conf.length ? '<details class="sync-conf"><summary>⚠ ' + esc(T('Konflikte')) + ' (' + conf.length + ')</summary><p class="vx-small">' + esc(T('Diese Einstellungen wurden hier und auf einem anderen Gerät geändert. Die jüngere Änderung hat gewonnen.')) + '</p><ul>'
+                + conf.map(c => '<li><b>' + esc(T(c.label)) + '</b> <span class="vx-small">' + esc(UI.ago(c.at / 1000)) + (c.device ? ' · ' + esc(c.device) : '') + '</span><br>'
+                    + esc(T('hier')) + ': <code>' + esc(c.mine) + '</code> · ' + esc(T('dort')) + ': <code>' + esc(c.theirs) + '</code> → ' + (c.won === 'mine' ? esc(T('hier gewonnen')) : esc(T('dort gewonnen')))
+                    + (c.won === 'theirs' ? ' <button type="button" class="btn btn-sm" data-keep="' + esc(c.key) + '">' + esc(T('Meine behalten')) + '</button>' : '') + '</li>').join('')
+                + '</ul><button type="button" class="btn btn-sm" id="syncConfClr">' + esc(T('Liste leeren')) + '</button></details>' : '');
+        const done = x => { if (x.msg) toast(x.msg); syncCard(x); }, bad = x => toast(x.message, true);
+        $('#syncPassF').onsubmit = e => { e.preventDefault(); const v = $('#syncPass').value; if (v.length < 10) { toast(T('Das Abgleich-Passwort braucht mindestens 10 Zeichen.'), true); return; } api('sync_pass', { pass: v }).then(done).catch(bad); };
+        if ($('#syncPassDel')) $('#syncPassDel').onclick = () => confirm(T('Abgleich-Passwort entfernen? Dann gilt wieder das Sicherungs-Passwort.')) && api('sync_pass', { pass: '' }).then(done).catch(bad);
+        $('#syncOn').onchange = e => api('sync_on', { on: e.target.checked ? '1' : '0' }).then(done).catch(bad);
+        $('#syncEvery').onchange = e => api('sync_every', { every: e.target.value }).then(done).catch(bad);
+        $('#syncNow').onclick = () => api('sync_now').then(done).catch(bad);
+        box.querySelectorAll('[data-keep]').forEach(b => { b.onclick = () => api('sync_keep', { key: b.dataset.keep }).then(done).catch(bad); });
+        if ($('#syncConfClr')) $('#syncConfClr').onclick = () => api('sync_conflicts_clear').then(done).catch(bad);
     }
     /** 8.0.4: Heimnetz-Abgleich PC ↔ Laptop */
     function lanCard(r) {
@@ -893,7 +908,9 @@
             system: '<div class="set-sec"><h3>🔄 ' + esc(T('Einstellungs-Abgleich')) + '</h3><div id="syncBox"></div></div><div class="set-sec" id="portSec" hidden><h3>📦 ' + esc(T('Portable vom Stick')) + '</h3><div id="portBox"></div></div>' + (MOBILE ? '' : '<div class="set-sec"><h3>🏠 ' + esc(T('Heimnetz-Abgleich (ohne Cloud)')) + '</h3><div id="lanBox"></div></div>')
                 + '<div class="set-sec"><h3>Aktionen</h3><div class="nx-row"><button type="button" class="btn btn-sm" data-act="backup">💾 Datenbank jetzt sichern</button><button type="button" class="btn btn-sm" data-act="f:backups">📂 Sicherungen</button>'
                 + '<button type="button" class="btn btn-sm" data-act="f:nexus">📂 Datenordner</button></div></div>',
-            ui: '<div class="set-sec"><h3>🎨 ' + esc(T('Eigene Themes & Marktplatz')) + '</h3><div id="thBox"></div></div>',   // 8.0.5
+            ui: '<div class="set-sec"><h3>🎨 ' + esc(T('Eigene Themes & Marktplatz')) + '</h3><div id="thBox"></div></div>'   // 8.0.5
+                + '<div class="set-sec"><h3>🌍 ' + esc(T('Community-Übersetzungen')) + '</h3><div id="i18cBox"></div></div>'   // 9.2
+                + (MOBILE ? '<div class="set-sec"><h3>🔄 ' + esc(T('Einstellungs-Abgleich')) + '</h3><div id="syncBox"></div></div>' : ''),   // 9.2: Abgleich auch auf dem Handy
             link: '<div class="set-sec"><h3>Geräte-Token</h3><div id="linkBox"><div class="vx-loading">Lade …</div></div></div>',
             notify: '<div class="set-sec"><h3>Test</h3><button type="button" class="btn btn-sm" data-act="test">🔔 Test-Benachrichtigung (alle eingeschalteten Wege)</button></div>',
             int: '<div class="set-sec"><h3>Status</h3><p class="vx-small">Lokale Schnittstelle: ' + esc(d.status.api) + ' · Discord: ' + esc(d.status.rpc) + '</p></div>',
@@ -919,6 +936,8 @@
         if (setTab === 'adv' && window.NexusAccount && $('#acctBox')) window.NexusAccount.render($('#acctBox'));
         if (setTab === 'adv') { licCard(); perfCard(); }
         if (setTab === 'ui' && window.NexusThemes) window.NexusThemes.card($('#thBox'));   // 8.0.5
+        if (setTab === 'ui' && window.NexusI18nCommunity) window.NexusI18nCommunity.card($('#i18cBox'));   // 9.2
+        if (setTab === 'ui' && MOBILE) syncCard();   // 9.2
         if (setTab === 'system') { syncCard(); portCard(); lanCard(); }   // 8.0.2 / 8.0.4
         if (setTab === 'about' && window.NexusAbout) window.NexusAbout.open();
         if (setTab === 'vr' && !MOBILE && window.NexusClient && window.NexusClient.cfgInto) window.NexusClient.cfgInto($('#setGameCfg'));

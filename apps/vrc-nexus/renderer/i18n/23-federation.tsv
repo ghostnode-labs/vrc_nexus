@@ -1,0 +1,69 @@
+Community-Übersetzungen	Community translations	Traductions de la communauté	コミュニティ翻訳
+Neue Sprache …	New language …	Nouvelle langue …	新しい言語 …
+eigene Texte	own texts	textes personnels	独自テキスト
+Hilf beim Übersetzen: exportiere die fehlenden Texte einer Sprache als Datei, übersetze sie und spiele die Datei wieder ein. Die Übersetzungen gelten nur auf diesem Gerät – zum Teilen die Datei an GhostNode schicken.	Help translate: export the missing texts of a language as a file, translate them and import the file again. The translations only apply on this device – to share them, send the file to GhostNode.	Aide à traduire : exporte les textes manquants d'une langue dans un fichier, traduis-les et réimporte le fichier. Les traductions ne valent que sur cet appareil – pour les partager, envoie le fichier à GhostNode.	翻訳に協力：言語の不足テキストをファイルに書き出し、翻訳してから再び読み込みます。翻訳はこのデバイスでのみ有効です – 共有するにはファイルを GhostNode に送ってください。
+Kürzel, z. B. es oder pt-BR	Code, e.g. es or pt-BR	Code, p. ex. es ou pt-BR	コード（例: es、pt-BR）
+Sprach-Kürzel	Language code	Code de langue	言語コード
+Name, z. B. Español	Name, e.g. Español	Nom, p. ex. Español	名前（例: Español）
+Name der Sprache	Language name	Nom de la langue	言語名
+Alle Texte (nicht nur fehlende)	All texts (not just missing ones)	Tous les textes (pas seulement les manquants)	すべてのテキスト（不足分だけでなく）
+Format	Format	Format	形式
+Tabelle	Table	Tableau	表
+Fehlende Texte exportieren	Export missing texts	Exporter les textes manquants	不足テキストを書き出す
+Übersetzung prüfen …	Check translation …	Vérifier la traduction …	翻訳をチェック …
+neu	new	nouveau	新規
+geändert	changed	modifié	変更
+leer	empty	vide	空
+Fehler – diese Zeilen werden nicht übernommen	Errors – these lines will not be applied	Erreurs – ces lignes ne seront pas reprises	エラー – これらの行は適用されません
+Zeile	Line	Ligne	行
+bisher	before	avant	以前
+Bitte ein gültiges Sprach-Kürzel eingeben (z. B. es oder pt-BR).	Please enter a valid language code (e.g. es or pt-BR).	Saisis un code de langue valide (p. ex. es ou pt-BR).	有効な言語コードを入力してください（例: es、pt-BR）。
+Texte exportiert.	texts exported.	textes exportés.	件のテキストを書き出しました。
+Eigene Übersetzungen für diese Sprache entfernen?	Remove your own translations for this language?	Supprimer tes propres traductions pour cette langue ?	この言語の独自翻訳を削除しますか？
+Datei zu groß (höchstens 8 MB).	File too large (max. 8 MB).	Fichier trop volumineux (8 Mo max.).	ファイルが大きすぎます（最大 8 MB）。
+zu lang	too long	trop long	長すぎます
+Steuerzeichen	control characters	caractères de contrôle	制御文字
+Platzhalter # passt nicht	placeholder # does not match	le paramètre # ne correspond pas	プレースホルダー # が一致しません
+HTML/spitze Klammern nicht erlaubt	HTML/angle brackets not allowed	HTML/chevrons interdits	HTML/山括弧は使用できません
+HTML nicht erlaubt	HTML not allowed	HTML interdit	HTMLは使用できません
+HTML-Entitäten nicht erlaubt	HTML entities not allowed	entités HTML interdites	HTMLエンティティは使用できません
+Skript nicht erlaubt	scripts not allowed	script interdit	スクリプトは使用できません
+Vorlagen-Syntax nicht erlaubt	template syntax not allowed	syntaxe de modèle interdite	テンプレート構文は使用できません
+unbekannter Text (veraltet?)	unknown text (outdated?)	texte inconnu (obsolète ?)	不明なテキスト（古い？）
+doppelt mit anderer Übersetzung	duplicate with a different translation	doublon avec une autre traduction	別の翻訳と重複
+Spalte fehlt (Deutsch<TAB>Übersetzung)	column missing (German<TAB>translation)	colonne manquante (allemand<TAB>traduction)	列がありません（ドイツ語<TAB>翻訳）
+Keine gültige JSON-Datei.	Not a valid JSON file.	Fichier JSON invalide.	有効なJSONファイルではありません。
+Sprache fehlt oder ist ungültig (z. B. „en“, „es“, „pt-BR“).	Language missing or invalid (e.g. “en”, “es”, “pt-BR”).	Langue manquante ou invalide (p. ex. « en », « es », « pt-BR »).	言語がないか無効です（例:「en」「es」「pt-BR」）。
+Deutsch ist die Quelle und kann nicht ersetzt werden.	German is the source and cannot be replaced.	L'allemand est la source et ne peut pas être remplacé.	ドイツ語は原文のため置き換えできません。
+Ungültige Sprache.	Invalid language.	Langue invalide.	無効な言語です。
+Das ist keine Nexus-Übersetzungsdatei (format „nexus-i18n“).	This is not a Nexus translation file (format “nexus-i18n”).	Ce n'est pas un fichier de traduction Nexus (format « nexus-i18n »).	Nexus の翻訳ファイルではありません（形式「nexus-i18n」）。
+Für diese Sprache gibt es keine eigenen Übersetzungen.	There are no own translations for this language.	Il n'y a pas de traductions personnelles pour cette langue.	この言語の独自翻訳はありません。
+eigenes Abgleich-Passwort	own sync passphrase	phrase secrète de synchronisation dédiée	専用の同期パスワード
+Sicherungs-Passwort der Cloud-Sicherung	backup password of the cloud backup	mot de passe de la sauvegarde cloud	クラウドバックアップのパスワード
+Gleicht deine Einstellungen zwischen PC, Laptop und Handy ab – Ende-zu-Ende-verschlüsselt über deine Dashboard-Verbindung; der Server sieht nur unlesbare Daten. Geheimnisse, Tokens, Server-Adressen, Webhooks und gerätespezifische Werte (Ordner, Ports) bleiben auf jedem Gerät; der Energie-Modus auch. Je Einstellung gewinnt die jüngste Änderung.	Syncs your settings between PC, laptop and phone – end-to-end encrypted via your dashboard connection; the server only sees unreadable data. Secrets, tokens, server addresses, webhooks and device-specific values (folders, ports) stay on each device; so does the energy mode. For each setting the most recent change wins.	Synchronise tes paramètres entre PC, portable et téléphone – chiffrés de bout en bout via ta connexion au tableau de bord ; le serveur ne voit que des données illisibles. Secrets, jetons, adresses de serveur, webhooks et valeurs propres à l'appareil (dossiers, ports) restent sur chaque appareil, tout comme le mode énergie. Pour chaque paramètre, la modification la plus récente l'emporte.	PC・ノートPC・スマホ間で設定を同期します – ダッシュボード接続経由でエンドツーエンド暗号化され、サーバーには読めないデータしか見えません。シークレット、トークン、サーバーアドレス、Webhook、デバイス固有の値（フォルダー、ポート）は各デバイスに残り、省エネモードも同様です。設定ごとに最新の変更が優先されます。
+Abgleich-Passwort ändern …	Change sync passphrase …	Changer la phrase de synchronisation …	同期パスワードを変更 …
+Abgleich-Passwort (mind. 10 Zeichen)	Sync passphrase (min. 10 characters)	Phrase de synchronisation (10 caractères min.)	同期パスワード（10文字以上）
+Abgleich-Passwort	Sync passphrase	Phrase de synchronisation	同期パスワード
+Verschlüsselt mit	Encrypted with	Chiffré avec	暗号化方式
+auf allen Geräten das gleiche eintragen	enter the same on all devices	saisir la même sur tous les appareils	すべてのデバイスで同じものを入力
+Noch kein Passwort – lege ein Abgleich-Passwort fest (oder ein Sicherungs-Passwort in der Cloud-Sicherung).	No password yet – set a sync passphrase (or a backup password in the cloud backup).	Pas encore de mot de passe – définis une phrase de synchronisation (ou un mot de passe dans la sauvegarde cloud).	パスワードがまだありません – 同期パスワード（またはクラウドバックアップのパスワード）を設定してください。
+Automatisch abgleichen (beim Start und regelmäßig)	Sync automatically (on start and regularly)	Synchroniser automatiquement (au démarrage et régulièrement)	自動で同期（起動時と定期的に）
+Intervall	Interval	Intervalle	間隔
+Konflikte	Conflicts	Conflits	競合
+Diese Einstellungen wurden hier und auf einem anderen Gerät geändert. Die jüngere Änderung hat gewonnen.	These settings were changed here and on another device. The more recent change won.	Ces paramètres ont été modifiés ici et sur un autre appareil. La modification la plus récente l'a emporté.	これらの設定はこのデバイスと別のデバイスの両方で変更されました。新しい方の変更が優先されました。
+hier gewonnen	kept here	gardé ici	こちらを採用
+dort gewonnen	taken from there	repris de là-bas	相手側を採用
+Meine behalten	Keep mine	Garder le mien	自分のものを保持
+Liste leeren	Clear list	Vider la liste	リストを消去
+Das Abgleich-Passwort braucht mindestens 10 Zeichen.	The sync passphrase needs at least 10 characters.	La phrase de synchronisation doit comporter au moins 10 caractères.	同期パスワードは10文字以上必要です。
+Abgleich-Passwort entfernen? Dann gilt wieder das Sicherungs-Passwort.	Remove the sync passphrase? The backup password will apply again.	Supprimer la phrase de synchronisation ? Le mot de passe de sauvegarde s'appliquera à nouveau.	同期パスワードを削除しますか？再びバックアップのパスワードが使われます。
+Abgleich-Passwort gespeichert (verschlüsselt). Auf allen Geräten das gleiche eintragen – ohne kann niemand den Abgleich lesen, auch der Server nicht.	Sync passphrase saved (encrypted). Enter the same on all devices – without it nobody can read the sync, not even the server.	Phrase de synchronisation enregistrée (chiffrée). Saisis la même sur tous les appareils – sans elle, personne ne peut lire la synchronisation, pas même le serveur.	同期パスワードを保存しました（暗号化）。すべてのデバイスで同じものを入力してください – これがないと、サーバーを含め誰も同期内容を読めません。
+Abgleich-Passwort entfernt – es gilt wieder das Sicherungs-Passwort.	Sync passphrase removed – the backup password applies again.	Phrase de synchronisation supprimée – le mot de passe de sauvegarde s'applique à nouveau.	同期パスワードを削除しました – 再びバックアップのパスワードが使われます。
+Falsches Abgleich-Passwort – auf allen Geräten muss das gleiche eingetragen sein.	Wrong sync passphrase – the same one must be entered on all devices.	Phrase de synchronisation incorrecte – la même doit être saisie sur tous les appareils.	同期パスワードが違います – すべてのデバイスで同じものを入力する必要があります。
+Erst ein Abgleich-Passwort festlegen (oder unter „Cloud-Sicherung“ ein Sicherungs-Passwort) – auf allen Geräten das gleiche.	First set a sync passphrase (or a backup password under “Cloud backup”) – the same on all devices.	Définis d'abord une phrase de synchronisation (ou un mot de passe sous « Sauvegarde cloud ») – la même sur tous les appareils.	まず同期パスワード（または「クラウドバックアップ」のパスワード）を設定してください – すべてのデバイスで同じものを。
+Unbekanntes Abgleich-Format – bitte VRC Nexus auf allen Geräten aktualisieren.	Unknown sync format – please update VRC Nexus on all devices.	Format de synchronisation inconnu – mets à jour VRC Nexus sur tous les appareils.	不明な同期形式です – すべてのデバイスで VRC Nexus を更新してください。
+Abgleich-Daten mit unsicheren Schlüssel-Werten abgelehnt.	Sync data with insecure key parameters rejected.	Données de synchronisation aux paramètres de clé non sûrs refusées.	安全でない鍵パラメータの同期データを拒否しました。
+Liste geleert.	List cleared.	Liste vidée.	リストを消去しました。
+Konflikt nicht gefunden.	Conflict not found.	Conflit introuvable.	競合が見つかりません。
+Komfort	Comfort	Confort	快適
+Ungültiger Abstand.	Invalid interval.	Intervalle invalide.	無効な間隔です。
