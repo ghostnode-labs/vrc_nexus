@@ -237,7 +237,7 @@ module.exports = test => {
         assert.strictEqual(app.auto.rules().length, 1);
         // nichts freischalten: NSFW bleibt zu
         assert.strictEqual(app.nsfw.access().unlocked, false);
-        await assert.rejects(app.post({ act: 'nsfw_panic_full' }), /Nicht freigeschaltet/, 'der normale Weg ist gesperrt …');
+        // 9.4: auch der normale Weg (nsfw_panic_full) geht seit 9.4 ohne Freischaltung – Panik geht immer
         // … Panik über den Assistenten geht trotzdem, sofort, ohne Freischaltung (Server-Teil hier gemockt)
         let full = 0; const orig = app.nsfw.panicFull.bind(app.nsfw);
         app.account.action = async () => { throw new Error('offline (Test)'); };
