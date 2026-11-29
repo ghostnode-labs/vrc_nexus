@@ -23,6 +23,8 @@ class VrOverlay {
         this.icon = opts.icon;           // Vorschaubild für den Dashboard-Reiter
         this.url = opts.url;             // app://nexus/overlay.html
         this.hudUrl = opts.hudUrl || '';  // app://nexus/hud.html
+        this.handUrl = opts.handUrl || '';  // 9.4: app://nexus/hand.html (Nexus-Begleiter / großes Handmenü)
+        this.handOn = false;
         this.hudWin = null;
         this.notify = opts.notify || (() => {});
         this.cfg = {};
@@ -193,6 +195,30 @@ class VrOverlay {
             alpha: (Number(s['vr.overlay_alpha']) || 95) / 100, distance: (Number(s['vr.overlay_distance']) || 120) / 100, gaze: s['vr.overlay_gaze'] === false ? 0 : 1,
             tilt: n('vr.overlay_tilt', 60), ox: n('vr.overlay_off_x', 2) / 100, oy: n('vr.overlay_off_y', 3) / 100, oz: n('vr.overlay_off_z', 12) / 100, fy: n('vr.overlay_front_y', -10) / 100 });
     }
+    /** 9.4: Handmenü-Taste mit „Nexus-Begleiter“: Fenster zeigt hand.html am Handgelenk der gewählten Hand; nochmal drücken = zu.
+     *  Nutzt nur vorhandene Helfer-Befehle (mode/show/hide) – NexusOverlay.exe muss dafür nicht geändert werden. */
+    hand() {
+        const wc = this.win && this.win.webContents;
+        if (!wc || !this.proc) return;
+        if (this.handOn && this.visible) { this.cmd({ cmd: 'hide' }); this.visible = false; this.leaveHand(); return; }
+        this.handOn = true;
+        wc.loadURL(this.handUrl);
+        this.cmd(VrOverlay.handLayout(this.cfg));
+        this.cmd({ cmd: 'show' }); this.visible = true;
+    }
+    leaveHand() {
+        this.handOn = false;
+        const wc = this.win && this.win.webContents;
+        if (wc) wc.loadURL(this.url);
+        this.sendLayout();
+    }
+    /** Lage des Handmenüs: immer am Handgelenk, Hand aus „vr.handmenu_hand“, sonst wie das Overlay (Breite mind. 24 cm für große Knöpfe) */
+    static handLayout(s) {
+        const n = (k, d) => (s[k] === undefined || s[k] === '' || isNaN(Number(s[k])) ? d : Number(s[k]));
+        return { cmd: 'mode', mode: 'wrist', hand: s['vr.handmenu_hand'] === 'right' ? 'right' : 'left', width: Math.max(24, Number(s['vr.overlay_width']) || 30) / 100,
+            alpha: (Number(s['vr.overlay_alpha']) || 95) / 100, distance: (Number(s['vr.overlay_distance']) || 120) / 100, gaze: s['vr.overlay_gaze'] === false ? 0 : 1,
+            tilt: n('vr.overlay_tilt', 60), ox: n('vr.overlay_off_x', 2) / 100, oy: n('vr.overlay_off_y', 3) / 100, oz: n('vr.overlay_off_z', 12) / 100, fy: n('vr.overlay_front_y', -10) / 100 };
+    }
     onEvent(line) {
         let m;
         try { m = JSON.parse(line); } catch (e) { return; }
@@ -220,8 +246,10 @@ class VrOverlay {
             case 'ss_set': this.ssMsg = m.ok ? '' : String(m.msg || ''); break;
             case 'fps': this.fps = { app: Number(m.app) || 0, min: Number(m.min) || 0, at: Date.now() }; break;
             case 'visible': this.visible = !!m.v; break;
-            case 'toggled': this.visible = !!m.v; break;
-            case 'handmenu': this.visible = true; if (wc) wc.executeJavaScript('window.NexusOverlay && NexusOverlay.tab("hand")').catch(() => {}); break;   // 8.0.5
+            case 'toggled': this.visible = !!m.v; if (this.handOn) this.leaveHand(); break;
+            case 'handmenu':
+                if (this.cfg['vr.handmenu'] && this.handUrl && wc) { this.hand(); break; }   // 9.4: Nexus-Begleiter an der Hand
+                this.visible = true; if (wc) wc.executeJavaScript('window.NexusOverlay && NexusOverlay.tab("hand")').catch(() => {}); break;   // 8.0.5
             case 'input': this.inputMsg = m.ok ? '' : String(m.msg || ''); break;
             case 'quit': this.status = 'SteamVR beendet'; break;
             case 'mouse':

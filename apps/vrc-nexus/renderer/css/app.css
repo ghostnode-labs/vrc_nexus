@@ -1133,7 +1133,7 @@ body.nav-side .i18n-fab.i18n-admin { flex: 0 0 36px; }   /* klein in der Mitte �
 .pl-mkcard { border: 1px solid var(--border-color); padding: 12px; display: flex; flex-direction: column; gap: 8px; justify-content: space-between; } .pl-mkcard:hover { border-color: var(--accent-cyan); }
 .pl-top { display: flex; gap: 12px; align-items: flex-start; }
 .pl-ic { font-size: 28px; line-height: 1; }
-.pl-meta { flex: 1; min-width: 0; }
+.pl-meta { flex: 1 1 220px; min-width: 0; }   /* 9.4: auf schmalen Karten rutschen die Knöpfe unter den Text */
 .pl-perms { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .pl-ctl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .pl-ui { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,.03); border: 1px solid var(--line, rgba(255,255,255,.1)); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -2216,3 +2216,38 @@ body.tab-nsfw:not(.nx-priv) .vx-head h1 {
 html[data-scheme="light"] body.tab-nsfw:not(.nx-priv) .hud-tag { color: #b0124f; }
 html[data-scheme="light"] body.tab-nsfw:not(.nx-priv) .vx-head h1 { background: linear-gradient(100deg, #c2185b, #9c1458 55%, #6a1b9a); -webkit-background-clip: text; background-clip: text; filter: none; animation: none; }
 html[data-scheme="light"] .vx-head h1 .hud-ad-t { color: #9c1458; -webkit-text-fill-color: #9c1458; }
+
+/* 9.4 Plugins 2.0: Abzeichen, Einstellungs-Seite, abgeschottetes Panel */
+.pl-v2 { border-color: var(--accent-cyan); color: var(--text-strong); }
+.pl-page { margin-top: 10px; }
+.pl-page > .pl-card { margin-top: 0; }
+.pl-setform { display: grid; gap: 12px; margin: 8px 0 12px; }
+.pl-setf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pl-setf > label { font-size: max(12px, .9em); }
+.pl-setf input[type=text], .pl-setf input[type=number], .pl-setf select, .pl-setf textarea { width: 100%; min-height: 32px; }
+.pl-setf .check { min-height: 28px; display: inline-flex; align-items: center; gap: 6px; }
+.pl-setf.bad input, .pl-setf.bad select, .pl-setf.bad textarea { border-color: var(--accent-red); }
+.pl-setf small { font-size: 12px; }
+.pl-setcol { display: inline-flex; align-items: center; gap: 8px; }
+.pl-setcol input[type=color] { width: 44px; height: 32px; padding: 2px; border-radius: 6px; cursor: pointer; }
+.pl-panehost { margin-top: 12px; }
+.pl-frame { display: block; width: 100%; border: 1px solid var(--border-color); border-radius: 8px; background: var(--panel-bg, transparent); }
+.pl-frame:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+/* 9.4 🔞 18+-Zentrale (renderer/js/nexus-nsfw94.js) */
+#nsfwBox .n18-card { min-width: 0; }
+#nsfwBox .n18-range { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 2fr) 3.5em; gap: 8px; align-items: center; margin: 6px 0; }
+#nsfwBox .n18-range input { width: 100%; min-height: 28px; }
+#nsfwBox .n18-range b { text-align: right; font-variant-numeric: tabular-nums; }
+#nsfwBox .n18-allow { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; margin: 8px 0; }
+#nsfwBox .n18-allow label, #nsfwBox .n18-mode { min-height: 28px; display: flex; align-items: center; gap: 6px; }
+#nsfwBox .n18-mode { align-items: flex-start; margin: 6px 0; }
+#nsfwBox .n18-mode input { margin-top: 3px; }
+#nsfwBox .n18-feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; }
+#nsfwBox .n18-feat { border: 1px solid var(--border-color, rgba(127,127,127,.3)); border-radius: 8px; padding: 6px 10px; min-width: 0; }
+#nsfwBox .n18-feat summary { cursor: pointer; min-height: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+#nsfwBox .n18-feat summary:focus-visible, #nsfwBox .n18-wipe summary:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+#nsfwBox .n18-checks, #nsfwBox .n18-log, #nsfwBox .n18-points { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+#nsfwBox .n18-pend { flex-wrap: wrap; }
+#nsfwBox .n18-wipe { margin-top: 8px; }
+#nsfwBox .n18-wipe summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; }
+@media (max-width: 520px) { #nsfwBox .n18-range { grid-template-columns: minmax(0, 1fr) 3.5em; } #nsfwBox .n18-range span { grid-column: 1 / -1; } }

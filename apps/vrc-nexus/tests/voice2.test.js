@@ -348,7 +348,7 @@ module.exports = test => {
         const app = new NexusApp({ db, crypt: { encrypt: s => s, decrypt: s => s }, host: { userData: fs.mkdtempSync(path.join(os.tmpdir(), 'nx-v2-')) } });
         app.game.osc.stopListen(); app.game.osc.send = async () => {};
         app.vrc.account = () => ({ vrc_id: OWNER, me: {}, display_name: 'X' });
-        app.account.store({ token: 'a'.repeat(64), at: Date.now(), account: { vrc_id: OWNER, name: 'Test', verified18: true, age_status: '18+', age_until: Math.floor(Date.now() / 1000) + 86400, nsfw_on: true } });
+        app.account.store({ token: 'a'.repeat(64), at: Date.now(), account: { vrc_id: OWNER, name: 'Test', verified18: true, age_status: '18+', age_until: Math.floor(Date.now() / 1000) + 86400, nsfw_on: true } }); if (app.nsfwhub) app.nsfwhub.consent(Object.keys(require('../backend/nsfwhub').FEATS), true);   // 9.4: Einverständnis gegeben
         const mock = await new MockMumble({ channels: CHANNELS }).listen();
         const post = (act, d) => app.post(Object.assign({ act }, d || {}), {});
         try {

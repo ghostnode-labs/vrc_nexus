@@ -46,12 +46,16 @@ class Market {
     /** Katalog mit Installations- und Update-Status */
     async list(force) {
         const idx = await this.load(force), mine = require('./vrchat').VERSION, pl = this.plugins();
-        const items = idx.plugins.filter(p => /^[a-z0-9][a-z0-9-]{1,39}$/.test(str(p.id)) && [].concat(p.apps || ['vrc']).includes('vrc')).map(p => {   // 8.1: gemeinsamer Marktplatz, nur Plugins für VRC Nexus
+        const adultOpen = !!(pl && pl.adultGate && pl.adultGate().open);   // 9.4: 🔞-Plugins nur zeigen, wenn das 18+-Tor offen ist
+        const items = idx.plugins.filter(p => /^[a-z0-9][a-z0-9-]{1,39}$/.test(str(p.id)) && [].concat(p.apps || ['vrc']).includes('vrc')
+            && (adultOpen || !(Array.isArray(p.permissions) && p.permissions.map(str).includes('adult')))).map(p => {   // 8.1: gemeinsamer Marktplatz, nur Plugins für VRC Nexus
             const m = pl && pl.manifest(p.id);
             return { id: p.id, name: str(p.name), version: str(p.version), author: str(p.author), description: str(p.description), icon: str(p.icon) || '🧩', category: str(p.category),
                 permissions: Array.isArray(p.permissions) ? p.permissions.map(str) : [], size: Number(p.size) || 0, downloads: Number(p.downloads) || 0, updated: Number(p.updated) || 0,
                 changelog: str(p.changelog), homepage: /^https:\/\//.test(str(p.homepage)) ? str(p.homepage) : '', fits: fits(p.nexus, mine), nexus: str(p.nexus), apps: [].concat(p.apps || ['vrc']).map(str), tags: [].concat(p.tags || []).map(str).slice(0, 8),
-                installed: m ? m.version : '', update: !!(m && cmpVer(p.version, m.version) > 0) };
+                installed: m ? m.version : '', update: !!(m && cmpVer(p.version, m.version) > 0),
+                // 9.4 Plugins 2.0: Format, Einstellungs-Seite, eigenes Panel (fehlt im Katalog: Format 1)
+                format: Number(p.format) === 2 ? 2 : 1, settings: Number(p.settings) > 0 ? Math.min(40, Number(p.settings) | 0) : 0, panel: p.panel === true };
         });
         return { items, updates: items.filter(i => i.update).length, generated: idx.generated, key: this.pinned().slice(0, 12) };
     }

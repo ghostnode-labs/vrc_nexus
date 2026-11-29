@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zähler</title>
+<style>
+  :root { --bg: #0d1520; --fg: #eaf6ff; --muted: #8fa3b8; --accent: #00e5ff; --border: #2a3a4c; color-scheme: dark; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, sans-serif; }
+  .n { font-size: 40px; font-weight: 700; color: var(--fg); }   /* number in the theme text colour (contrast); the chosen colour only fills the bar */
+  .bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; margin: 8px 0; }
+  .bar i { display: block; height: 100%; background: var(--accent); width: 0; }
+  button { min-height: 32px; min-width: 44px; padding: 4px 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  @media (prefers-reduced-motion: no-preference) { .bar i { transition: width .2s; } }
+</style>
+</head>
+<body>
+<p class="muted" id="pre">…</p>
+<div class="n" id="n" aria-live="polite">0</div>
+<div class="bar" id="bar" hidden><i id="fill"></i></div>
+<button type="button" id="add">+1</button> <button type="button" id="reset">Zurücksetzen</button>
+<script>
+  // The panel only talks to its own plugin via postMessage({ nexus: 'panel', type: 'send', data }).
+  const send = data => parent.postMessage({ nexus: 'panel', type: 'send', data }, '*');
+  const $ = id => document.getElementById(id);
+  window.addEventListener('message', e => {
+    const m = e.data;
+    if (e.source !== parent || !m || m.nexus !== 'panel') return;
+    if (m.type === 'hello') {
+      const t = m.theme || {}, r = document.documentElement.style;
+      if (t.bg) r.setProperty('--bg', t.bg); if (t.text) r.setProperty('--fg', t.text); if (t.muted) r.setProperty('--muted', t.muted); if (t.border) r.setProperty('--border', t.border);
+      send({ op: 'hello' });
+    }
+    if (m.type === 'message' && m.data) {
+      const d = m.data;
+      $('pre').textContent = d.prefix || '';
+      $('n').textContent = String(d.count);
+      if (d.color) document.documentElement.style.setProperty('--accent', d.color);
+      $('bar').hidden = d.mode !== 'bar';
+      $('fill').style.width = Math.min(100, (d.count % 10) * 10) + '%';
+    }
+  });
+  $('add').addEventListener('click', () => send({ op: 'add' }));
+  $('reset').addEventListener('click', () => send({ op: 'reset' }));
+  parent.postMessage({ nexus: 'panel', type: 'ready' }, '*');
+  parent.postMessage({ nexus: 'panel', type: 'resize', height: document.documentElement.scrollHeight + 4 }, '*');
+</script>
+</body>
+</html>

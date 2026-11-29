@@ -21,7 +21,8 @@ const os = require('os');
 const crypto = require('crypto');
 const { str, int, cut, UserError } = require('./util');
 
-const EXTRA = ['comfort_cfg', 'coach_cfg', 'smarthome_cfg'];   // Energie-Modus bleibt je Gerät (Laptop ≠ PC)
+const EXTRA = ['comfort_cfg', 'coach_cfg', 'smarthome_cfg'];
+const HUB = 'x:nsfw_hub';   // 9.4: 🔞 gemeinsame Grenzen (eigene Regeln: backend/nsfwhub.js applyRemote)   // Energie-Modus bleibt je Gerät (Laptop ≠ PC)
 /** gerätespezifisch – nie abgleichen (zusätzlich zu den Ausschlüssen von exportSettings) */
 const DEVICE_ONLY = /(_dir|_path|_port|_file|_device|_mic|_speaker)$|^adv\.|^int\.api_/i;
 const LOCAL_VALUE = /^local:/;
@@ -94,11 +95,15 @@ class SettingSync {
             let v = null; try { v = JSON.parse(this.app.db.setting(k, 'null')); } catch (e) { v = null; }
             if (v && typeof v === 'object' && !Array.isArray(v)) out['x:' + k] = SettingSync.strip(v);
         }
+        // 9.4: 18+-Einstellungen (18+-Zentrale) – nur mit Abgleich an + Einverständnis; gesperrt/privat → hier nicht anfassen; „nur lokal“ → einmal vom Server entfernen
+        const h = this.app.nsfwhub;
+        if (h) { const v = h.syncValue(); if (v === 'skip') { if (skip) skip.add(HUB); } else if (v) out[HUB] = v; }
         return out;
     }
     /** Bereiche (Komfort, Coach, Smart-Home-Regeln): Geheimnisse/Adressen auf oberster Ebene nie mitschicken (Schutz, falls dort je eins landet) */
     static strip(o) { const out = {}; for (const [k, v] of Object.entries(o || {})) if (!SECRETISH.test(k)) out[k] = v; return out; }
     static syncable(k, v) {
+        if (k === HUB) return true;
         if (k.startsWith('x:')) return EXTRA.includes(k.slice(2));
         if (!k.startsWith('s:')) return false;
         const s = k.slice(2);
@@ -114,6 +119,7 @@ class SettingSync {
         try {
             for (const [k, e] of Object.entries(doc)) {
                 if (skip.has(k) || !SettingSync.syncable(k, e.v)) continue;   // gerätespezifischer Wert hier → bleibt
+                if (k === HUB) { if (!e.del && this.app.nsfwhub) n += this.app.nsfwhub.applyRemote(e.v, e.d) ? 1 : 0; continue; }   // 9.4: nur sicherer machen; Lockern wartet auf Bestätigung, Löschen nie
                 if (e.del) {
                     if (!(k in mine)) continue;
                     if (k.startsWith('x:')) { this.app.db.setSetting(k.slice(2), ''); n++; }
@@ -262,7 +268,8 @@ class SettingSync {
         const mine = {}; mine[c.key] = c.mine;
         this.applying = true;
         try {
-            if (c.key.startsWith('x:') && EXTRA.includes(c.key.slice(2))) this.app.db.setSetting(c.key.slice(2), c.mine ? JSON.stringify(c.mine) : '');
+            if (c.key === HUB) { /* 18+: der eigene Stand gilt hier schon – nur als neueste Änderung abgleichen */ }
+            else if (c.key.startsWith('x:') && EXTRA.includes(c.key.slice(2))) this.app.db.setSetting(c.key.slice(2), c.mine ? JSON.stringify(c.mine) : '');
             else if (c.key.startsWith('s:') && this.app.ctools && SettingSync.syncable(c.key, c.mine)) this.app.ctools.importSettings({ settings: { [c.key.slice(2)]: c.mine } });
         } finally { this.applying = false; }
         this.touch([c.key], Date.now() + 1);
@@ -284,6 +291,7 @@ class SettingSync {
     }
     stop() { clearInterval(this.timer); clearTimeout(this.first); this.timer = null; this.first = null; }
     label(k) {
+        if (k === HUB) return '🔞 ***';
         if (k.startsWith('x:')) return { comfort_cfg: 'Komfort', coach_cfg: 'Pausen-Coach', smarthome_cfg: 'Smart-Home' }[k.slice(2)] || k.slice(2);
         try { const f = this.app.settings.schema().fields.find(x => x.key === k.slice(2)); return f ? f.label : k.slice(2); } catch (e) { return k.slice(2); }
     }
@@ -291,7 +299,7 @@ class SettingSync {
         const st = this.state(), show = v => (v === null || v === undefined ? '–' : cut(typeof v === 'object' ? JSON.stringify(v) : str(v), 60));
         return { on: st.on, every: this.every() / 60000, every_opts: EVERY_OPTS, rev: st.rev, last: st.last, err: st.err, applied: st.applied || 0, pushed: st.pushed || 0,
             has_pass: !!this.pass(), pass_source: this.passSource(), linked: (l => !!(l && l.base() && l.token()))(this.link()), device: this.device(),
-            conflicts: (st.conflicts || []).map(c => ({ key: c.key, label: this.label(c.key), mine: show(c.mine), theirs: show(c.theirs), won: c.won, device: c.device, at: c.at })) };
+            conflicts: (st.conflicts || []).map(c => ({ key: c.key, label: this.label(c.key), mine: c.key === HUB ? '***' : show(c.mine), theirs: c.key === HUB ? '***' : show(c.theirs), won: c.won, device: c.device, at: c.at })) };
     }
     async action(act, input) {
         switch (act) {
@@ -315,4 +323,4 @@ class SettingSync {
         throw new UserError('Unbekannte Aktion.');
     }
 }
-module.exports = { SettingSync, EXTRA, KDF, DEVICE_ONLY };
+module.exports = { SettingSync, EXTRA, KDF, DEVICE_ONLY, HUB };

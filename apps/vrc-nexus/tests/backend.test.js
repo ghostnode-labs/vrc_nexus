@@ -14,7 +14,8 @@ const { formToObject } = require('../backend/app');
 
 const tests = [];
 /** Test: Nexus-Konto mit „Verified 18+“ und NSFW-Schalter (wie vom Server bestätigt) */
-const grant18 = (app, on = true) => app.account.store({ token: 'a'.repeat(64), at: Date.now(), account: { vrc_id: app.account.myId(), name: 'Test', verified18: true, age_status: '18+', age_until: Math.floor(Date.now() / 1000) + 86400, nsfw_on: on } });
+// 9.4: Test-Person hat in der 18+-Zentrale allen 18+-Funktionen zugestimmt (Einverständnis selbst wird in nsfw94.test.js geprüft)
+const grant18 = (app, on = true) => { app.account.store({ token: 'a'.repeat(64), at: Date.now(), account: { vrc_id: app.account.myId(), name: 'Test', verified18: true, age_status: '18+', age_until: Math.floor(Date.now() / 1000) + 86400, nsfw_on: on } }); if (app.nsfwhub) app.nsfwhub.consent(Object.keys(require('../backend/nsfwhub').FEATS), true); };
 const test = (name, fn) => tests.push([name, fn]);
 /** 9.4: Test-Gerät für watch.js (NXL1) – pair mit {pin} liefert j.token = {id, key}; sonst signiert + versiegelt wie Uhr/Handy */
 function nxlClient(B) {
@@ -1872,7 +1873,7 @@ test('2.9.0: Besitzer-Sperre, Freischalt-Schlüssel (an User-ID gebunden), NSFW-
     await assert.rejects(ot.post({ act: 'nsfw_unlock', token: iss.token }, {}), /anderen VRChat-Konto/, 'weitergeben bringt nichts');
     const forged = iss.token.replace(/\.([\w-]+)\./, (m, b) => '.' + Buffer.from(JSON.stringify(Object.assign(JSON.parse(Buffer.from(b.replace(/-/g, '+').replace(/_/g, '/'), 'base64')), { uid: OTHER }))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + '.');
     await assert.rejects(ot.post({ act: 'nsfw_unlock', token: forged }, {}), /Unterschrift/, 'umschreiben geht nicht');
-    await assert.rejects(fr.post({ act: 'nsfw_panic' }, {}), /Nicht freigeschaltet/);
+    { const pr = await fr.post({ act: 'nsfw_panic' }, {}); assert.ok(pr && !(pr.access && pr.access.unlocked), '9.4: Panik geht immer, schaltet aber nichts frei'); }
     st = await fr.post({ act: 'nsfw_unlock', token: iss.token }, {});
     assert.ok(st.access.key && st.access.mod && !st.access.unlocked, 'NXK1 schaltet kein NSFW mehr frei');
     grant18(fr, false);
@@ -4921,7 +4922,7 @@ test('5.2.3: Handy ↔ PC über die Uhr-Kopplung (feste Aktionsliste), Themen & 
     await assert.rejects(m('pclink_act', { pc_act: 'client_osc', data: JSON.stringify({ kind: 'input', name: 'Exit', value: '1' }) }), /nicht erlaubt/);
     await assert.rejects(m('pclink_act', { pc_act: 'watch_cfg', data: '{}' }), /nicht erlaubt/, 'keine Einstellungen am PC vom Handy');
     await assert.rejects(m('pclink_act', { pc_act: 'tools_config_save', data: '{}' }), /nicht erlaubt/);
-    await assert.rejects(m('pclink_act', { pc_act: 'nsfw_panic' }), /Nicht freigeschaltet/, '🔞 nur mit Freigabe am PC');
+    { const pr = await m('pclink_act', { pc_act: 'nsfw_panic' }); assert.ok(pr && !(pr.state && pr.state.access && pr.state.access.unlocked), '9.4: Panik vom Handy geht immer, schaltet am PC nichts frei'); }
     grant18(pc);
     r = await m('pclink_act', { pc_act: 'nsfw_panic' }); assert.ok(pc.nsfw.private && r.state.private && r.state.nsfw);
     await m('pclink_act', { pc_act: 'nsfw_allclear' }); assert.ok(!pc.nsfw.private);
@@ -7438,3 +7439,13 @@ require('./help.test')(test);
 require('./security94.test')(test);
 // 9.4 Design-System: gemeinsame Tokens/Bausteine mit der Webseite, Widget-Layout-Format (Beispiel-Dateien wie im Webseiten-Repo)
 require('./design94.test')(test);
+// 9.4 Plugins 2.0: Manifest v2, Einstellungs-Schema, abgeschottetes Panel, Wächter, 🔞-Tor, Format-1-Kompatibilität (Mocks)
+require('./plugins2.test')(test);
+// 9.4 Familien-Profile (PIN, Kinder/Jugend, Rollen, Umstellung) + VR-Handmenü (feste Aktionsliste, Panik)
+require('./family94.test')(test);
+// 9.4 Arbeitsbereiche & Layouts teilen: Speichern, strenge Prüfung beim Import, Export ohne Kennungen/18+ (Mocks)
+require('./layouts.test')(test);
+// 9.4 Zeitleiste, smarte Vorschläge, lokaler Assistent (Fixtures, Schranken: nie 18+, Panik/Stopp immer)
+require('./timeline.test')(test);
+// 9.4 🔞 18+-Zentrale: Sperren, Einverständnis, gemeinsame Grenzen, Abgleich nur senken, Ein-Klick-Privat, Export/Löschen (Mocks)
+require('./nsfw94.test')(test);

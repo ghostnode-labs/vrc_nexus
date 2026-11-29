@@ -1,0 +1,21 @@
+{
+  "format": 2,
+  "id": "counter-v2",
+  "name": "Zähler (Plugins 2.0)",
+  "version": "1.0.0",
+  "author": "GhostNode Labs",
+  "description": "Beispiel für Plugins 2.0: eigene Einstellungs-Seite, eigenes Panel und ein optionales Recht.",
+  "icon": "🔢",
+  "nexus": ">=9.4.0",
+  "main": "main.js",
+  "permissions": ["chatbox"],
+  "settings": [
+    { "id": "announce", "type": "toggle", "label": "Zählerstand in der Chatbox zeigen", "default": false, "help": "Braucht das Recht „Chatbox“." },
+    { "id": "step", "type": "number", "label": "Schrittweite", "min": 1, "max": 10, "step": 1, "default": 1 },
+    { "id": "prefix", "type": "text", "label": "Text vor der Zahl", "maxLength": 40, "default": "Zähler:" },
+    { "id": "mode", "type": "select", "label": "Anzeige", "options": [["plain", "Nur die Zahl"], ["bar", "Mit Balken"]], "default": "plain" },
+    { "id": "color", "type": "color", "label": "Farbe im Panel", "default": "#00e5ff" },
+    { "id": "words", "type": "list", "label": "Meilenstein-Wörter", "maxItems": 5, "maxLength": 30, "default": ["Super", "Weiter so"] }
+  ],
+  "panel": { "file": "panel.html", "title": "Zähler", "height": 220 }
+}

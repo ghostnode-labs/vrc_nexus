@@ -64,7 +64,11 @@
     const meta = k => W.find(x => x[0] === k);
     const fit = (k, z) => { const w = meta(k); return w[4].includes(z) ? z : w[4].includes('m') && z !== 's' ? (w[4].includes('l') ? 'l' : 'm') : w[4][0]; };
     const key = 'home' + (MOBILE ? 'M' : '');
-    const defLayout = t => (TAB_DEF[t || tab] || DEF).filter(meta).map(k => ({ k, s: meta(k)[3] }));
+    // 9.4: Arbeitsbereich (nexus-workspace.js) heftet eigene Widgets an – als erster Tab „ws“, Anordnung je Bereich unter all['ws:<id>']
+    let pin = null;
+    const tabList = () => (pin ? [['ws', pin.icon, pin.name, true]] : []).concat(TABS);
+    const slot = t => (t === 'ws' && pin ? 'ws:' + pin.id : t);
+    const defLayout = t => ((t || tab) === 'ws' && pin ? pin.home : (TAB_DEF[t || tab] || DEF)).filter(meta).map(k => ({ k, s: meta(k)[3] }));
     const clean = l => (Array.isArray(l) ? l : []).filter(x => x && meta(x.k)).map(x => ({ k: x.k, s: fit(x.k, x.s || (x.w === 2 ? 'm' : 's')), min: !!x.min }));
     let all = UI.store.get(key + '4', null);
     if (!all || typeof all !== 'object' || Array.isArray(all)) {   // erste 4.0-Startseite: bisherige Widgets auf ihre Tabs verteilen
@@ -77,8 +81,8 @@
     if (remember()) { const lt = UI.store.get('homeTab', 'overview'); if (all[lt]) tab = lt; }
     let layout = all[tab];
     let data = null, editing = false, timer = null, clockTimer = null, dragging = null;
-    const save = () => { all[tab] = layout; UI.store.set(key + '4', all); };
-    function setTab(t) { if (!all[t] || t === tab) return; tab = t; layout = all[t]; UI.store.set('homeTab', t); render(); }
+    const save = () => { all[slot(tab)] = layout; UI.store.set(key + '4', all); };
+    function setTab(t) { if (!all[slot(t)] || t === tab) return; tab = t; layout = all[slot(t)]; if (t !== 'ws') UI.store.set('homeTab', t); render(); }
 
     function shell() {
         box.innerHTML = '<div class="hm-bar"><b class="hm-hi" id="hmHi"></b><span class="hm-sp"></span>'
@@ -87,7 +91,7 @@
         $('#hmTabs').addEventListener('click', e => { const b = e.target.closest('[data-htab]'); if (b) setTab(b.dataset.htab); });
         $('#hmTabs').addEventListener('keydown', e => {
             if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-            const i = TABS.findIndex(x => x[0] === tab), n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length][0];
+            const TL = tabList(), i = TL.findIndex(x => x[0] === tab), n = TL[(i + (e.key === 'ArrowRight' ? 1 : TL.length - 1)) % TL.length][0];
             setTab(n); const b = $('#hmTabs [data-htab="' + n + '"]'); if (b) b.focus();
         });
         $('#hmEdit').addEventListener('click', () => { if (window.nxLayout) window.nxLayout.toggle(); else { editing = !editing; render(); } });   // 9.2: derselbe Schalter wie „🧩 Layout“ (Leiste unten, Größen aller Karten)
@@ -401,7 +405,7 @@
         $('#hmEdit').textContent = editing ? '✔ Fertig' : '✏️ Anpassen'; $('#hmEdit').setAttribute('aria-pressed', editing ? 'true' : 'false');
         const add = $('#hmAdd');
         add.hidden = !editing;
-        $('#hmTabs').innerHTML = TABS.map(([k, ic, l]) => '<button type="button" role="tab" class="hm-tab' + (k === tab ? ' on' : '') + '" aria-selected="' + (k === tab) + '" tabindex="' + (k === tab ? 0 : -1) + '" data-htab="' + k + '"><span>' + ic + '</span><em>' + esc(T(l)) + '</em><small>' + all[k].length + '</small></button>').join('');
+        $('#hmTabs').innerHTML = tabList().map(([k, ic, l, own]) => '<button type="button" role="tab" class="hm-tab' + (k === tab ? ' on' : '') + (own ? ' hm-wstab' : '') + '" aria-selected="' + (k === tab) + '" tabindex="' + (k === tab ? 0 : -1) + '" data-htab="' + k + '"' + (own ? ' title="' + esc(T('Angeheftet vom Arbeitsbereich')) + '"' : '') + '><span>' + esc(ic) + '</span><em>' + esc(own ? '📌 ' + l : T(l)) + '</em><small>' + (all[slot(k)] || []).length + '</small></button>').join('');
         const free = W.filter(w => !layout.some(l => l.k === w[0]));
         add.innerHTML = '<div class="hm-addh"><b>＋ Widget hinzufügen</b><span class="muted small">' + (free.length ? free.length + ' verfügbar' : 'alle sind schon auf der Startseite') + '</span><span class="hm-sp"></span><label class="small"><input type="checkbox" id="hmRemember"' + (remember() ? ' checked' : '') + '> ' + esc(T('Zuletzt geöffneten Tab merken')) + '</label><button type="button" class="nc-link" id="hmReset">↺ Standard</button>'
             + (window.NexusWidgetLayout ? '<button type="button" class="btn btn-sm" data-wlx="export" title="' + esc(T('Nur die Anordnung (Widgets und Größen) als Datei – auch für das Dashboard der GhostNode-Webseite. Ohne Inhalte.')) + '">⇄ ' + esc(T('Layout exportieren')) + '</button><button type="button" class="btn btn-sm" data-wlx="import">⇄ ' + esc(T('Layout importieren')) + '</button><input type="file" id="wlxFile" accept="application/json,.json" hidden>' : '') + '</div>'
@@ -441,6 +445,19 @@
             clearInterval(clockTimer); clockTimer = setInterval(() => { const c = $('#hmClock b'); if (c) c.textContent = new Date().toLocaleTimeString(nxLoc()); const cd = $('#hmCdBox'); if (cd) cd.innerHTML = countdown(); }, 1000);
         },
         close() { clearInterval(timer); clearInterval(clockTimer); },
+        /** 9.4: verfügbare Widgets (für den Arbeitsbereich-Editor) – [schlüssel, titel] */
+        widgets: () => W.map(w => [w[0], w[1]]),
+        /** 9.4: Arbeitsbereich heftet Widgets an (null = keiner); focus = gleich den angehefteten Tab zeigen */
+        pin(ws, focus) {
+            const was = pin ? pin.id : '';
+            pin = ws && ws.id ? { id: ws.id, name: String(ws.name || ''), icon: String(ws.icon || '📌'), home: (ws.home || []).filter(meta) } : null;
+            if (pin && !pin.home.length) pin = null;
+            if (pin) { const k = slot('ws'); all[k] = Array.isArray(all[k]) ? clean(all[k]) : defLayout('ws'); if (!all[k].length && was !== pin.id) all[k] = defLayout('ws'); }
+            if (tab === 'ws' && (!pin || was !== pin.id)) { tab = pin ? 'ws' : (all[UI.store.get('homeTab', 'overview')] ? UI.store.get('homeTab', 'overview') : 'overview'); }
+            if (pin && focus) tab = 'ws';
+            layout = all[slot(tab)];
+            if (box.firstChild) render();
+        },
         /** 9.1: von „Layout bearbeiten“ (nexus-layout.js): Startseiten-Widgets haben eigene Größen S/M/L/XL – dieselbe Bearbeiten-Ansicht ein-/ausschalten */
         edit(on) { on = !!on; if (editing === on) return; editing = on; render(); },
         /** 9.4: gemeinsames Widget-Layout mit der Webseite (nexus-widgetlayout.js) – aktueller Tab lesen/ersetzen, erlaubte Größen je Widget */

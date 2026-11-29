@@ -1,0 +1,75 @@
+/* 9.4 – Arbeitsbereiche (Wahl in der Seitenleiste, Editor) und Layouts (ausgeblendete Karten, Vorschau, Teilen).
+ * Nur vorhandene Design-Tokens (Farben aus den Themes), keine eigenen Farben. Ziele ≥ 28 px (Touch 44 px), sichtbarer Fokus. */
+
+/* ---------- Wahl ---------- */
+.nxw-bar { display: flex; flex-direction: column; gap: 4px; padding: 0 4px 10px; min-width: 0; }
+.nxw-lab { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.5px; padding-left: 2px; }
+.nxw-row { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.nxw-sel { flex: 1 1 auto; min-width: 0; width: 100%; min-height: 32px; padding: 4px 8px; font: inherit; font-size: max(.875rem, 14px); color: var(--text-main);
+    background: rgba(var(--shade-rgb), calc(0.35 * var(--shade-k, 1))); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; }
+.nxw-edit { flex: 0 0 auto; min-width: 32px; min-height: 32px; padding: 0; font: inherit; font-size: 0.9rem; color: var(--text-main); background: transparent; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; }
+.nxw-sel:hover, .nxw-edit:hover { border-color: var(--accent-cyan); }
+.nxw-sel:focus-visible, .nxw-edit:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.nxw-off { display: none !important; }
+/* Menü oben: Wahl in einer Zeile mit den Reitern */
+body:not(.nav-side) #tabs > .nxw-bar { flex-direction: row; align-items: center; padding: 0 6px 0 0; }
+body:not(.nav-side) #tabs > .nxw-bar .nxw-lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body:not(.nav-side) #tabs > .nxw-bar .nxw-sel { width: auto; max-width: 180px; }
+/* eigene Titelleiste: rechts oben sitzt der «-Knopf der Leiste */
+body.own-frame.nav-side #tabs > .nxw-bar { margin-right: 30px; }
+/* schmale Leiste / nur Symbole: Wahl untereinander, ohne Beschriftung */
+body.nav-mini #tabs > .nxw-bar .nxw-lab { display: none; }
+body.nav-mini #tabs > .nxw-bar .nxw-row { flex-direction: column; }
+body.nav-mini #tabs > .nxw-bar .nxw-sel { padding: 4px 2px; font-size: 1rem; }
+@media (max-width: 900px) {
+    body.nav-side #tabs > .nxw-bar .nxw-lab { display: none; }
+    body.nav-side #tabs > .nxw-bar .nxw-row { flex-direction: column; }
+    body.nav-side #tabs > .nxw-bar .nxw-sel { padding: 4px 2px; font-size: 1rem; }
+}
+/* Handy: im App-Menü oben, große Ziele */
+.m-ws { padding: 4px 2px 12px; }
+body.mobile .nxw-sel, body.mobile .nxw-edit { min-height: 44px; min-width: 44px; }
+
+/* ---------- Ausgeblendete Karten (Layout) ---------- */
+body:not(.nxm-editing) .nxm-on > .nxm-hid { display: none !important; }
+body.nxm-editing .nxm-hid { outline: 2px dashed var(--border-color); outline-offset: -2px; }
+body.nxm-editing .nxm-hid > :not(.nxm-sz) { opacity: 0.45; }   /* bewusst zurückgenommen = „ausgeblendet“ (inaktiver Zustand) */
+.nxm-sz .nxm-hide { font-size: 0.9rem; }
+
+/* ---------- Dialoge ---------- */
+.nxw-dlg { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.nxw-dlg h2 { margin: 0; }
+.nxw-list { display: flex; flex-direction: column; }
+.nxw-li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ic name acts" "ic meta acts"; column-gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--border-color); }
+.nxw-li.on b::after { content: " ●"; color: var(--accent-cyan); }
+.nxw-li .nxw-ic { grid-area: ic; font-size: 1.2rem; }
+.nxw-li b { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
+.nxw-li small { grid-area: meta; color: var(--text-muted); font-size: 0.75rem; }
+.nxw-acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+@media (max-width: 640px) { .nxw-li { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ic name" "ic meta" "acts acts"; } .nxw-acts { justify-content: flex-start; padding-top: 6px; } }
+.nxw-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
+.nxw-f { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+@media (max-width: 640px) { .nxw-f { grid-template-columns: minmax(0, 1fr); } }
+.nxw-f input, .nxw-f select, .nxw-save input { min-height: 32px; padding: 4px 8px; font: inherit; color: var(--text-main); background: rgba(var(--shade-rgb), calc(0.35 * var(--shade-k, 1))); border: 1px solid var(--border-color); min-width: 0; }
+.nxw-f .nxw-icin { max-width: 6em; }
+.nxw-fs { border: 1px solid var(--border-color); padding: 8px 10px; margin: 0; min-width: 0; }
+.nxw-fs legend { padding: 0 4px; font-size: 0.8rem; color: var(--text-muted); }
+.nxw-fs > label { display: flex; gap: 8px; align-items: center; min-height: 32px; }
+.nxw-menu { display: flex; flex-direction: column; max-height: 42vh; overflow-y: auto; }
+.nxw-mi { display: flex; align-items: center; gap: 6px; min-height: 34px; border-bottom: 1px solid var(--border-color); }
+.nxw-mi label { flex: 1 1 auto; display: flex; gap: 8px; align-items: center; min-width: 0; min-height: 32px; cursor: pointer; }
+.nxw-mi button { min-width: 32px; min-height: 32px; padding: 0; font: inherit; color: var(--text-main); background: transparent; border: 1px solid var(--border-color); cursor: pointer; }
+.nxw-mi button:hover { border-color: var(--accent-cyan); }
+.nxw-mi button:focus-visible, .nxw-mi input:focus-visible, .nxw-wid input:focus-visible, .nxw-fs input:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.nxw-wid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 12px; }
+.nxw-wid label { display: flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer; }
+.nxw-save { display: flex; flex-direction: column; gap: 6px; }
+.nxw-save .nxw-row input { flex: 1 1 auto; }
+.nxw-file { position: relative; cursor: pointer; }
+.nxw-file:focus-within { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.nxw-pages { margin: 0; padding-left: 18px; max-height: 32vh; overflow-y: auto; }
+.nxw-pages li { padding: 2px 0; }
+.nxw-pages small { color: var(--text-muted); font-size: 0.75rem; }
+.nxw-json { width: 100%; box-sizing: border-box; min-height: 160px; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 0.8rem; color: var(--text-main); background: rgba(var(--shade-rgb), calc(0.35 * var(--shade-k, 1))); border: 1px solid var(--border-color); padding: 8px; resize: vertical; }
+/* Vorschau-Leiste: wie die Leiste „Layout bearbeiten“ (zwischen den Seitenleisten) */
+.nxw-pbar { border-top-color: var(--accent-gold); }

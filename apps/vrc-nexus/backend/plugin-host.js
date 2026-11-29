@@ -8,6 +8,10 @@
  *
  * GEMEINSAM für VRC Nexus und D2 Nexus (gleiche Datei in beiden Apps): ein Plugin kann in beiden laufen.
  * nexus.app.id sagt, wo es gerade läuft ("vrc" oder "d2"). Bereiche der anderen App melden „nicht verfügbar“.
+ *
+ * 9.4 Plugins 2.0: Herzschlag (ping → pong; antwortet die Ereignisschleife nicht mehr, beendet die App den Prozess),
+ * nexus.settings (Werte der Einstellungs-Seite), nexus.panel (Nachrichten mit dem eigenen Panel), nexus.adult (🔞, nur mit Recht
+ * und offenem 18+-Tor der App). Eine App, die das nicht kennt, antwortet „Unbekannte Funktion“ – Format-1-Plugins merken nichts.
  */
 const path = require('path');
 const fs = require('fs');
@@ -23,6 +27,10 @@ process.on('disconnect', () => process.exit(0));                     // App been
 // ---------- Netz nur mit Recht „net“; interne Zugänge abklemmen ----------
 if (!perms.has('net')) for (const k of ['fetch', 'WebSocket', 'EventSource', 'XMLHttpRequest']) { try { delete globalThis[k]; } catch (e) { globalThis[k] = undefined; } }
 for (const k of ['binding', '_linkedBinding', 'dlopen']) { try { process[k] = () => { throw new Error('Im Plugin nicht erlaubt.'); }; } catch (e) { /* egal */ } }
+// 9.4: keine Signale an fremde Prozesse (das Node-Rechtemodell erlaubt process.kill – sonst könnte ein Plugin die App oder VRChat beenden)
+for (const k of ['kill', '_kill', 'setuid', 'setgid', 'seteuid', 'setegid', 'setgroups', 'initgroups', 'chdir', 'umask', 'abort', '_debugProcess', '_debugEnd', '_startProfilerIdleNotifier', 'setSourceMapsEnabled']) {
+    try { Object.defineProperty(process, k, { value: () => { throw new Error('Im Plugin nicht erlaubt.'); }, configurable: false, writable: false }); } catch (e) { /* ältere Node-Version */ }
+}
 // Umwege zu eingebauten Modulen schließen (sonst käme ein Plugin z. B. ohne Recht „net“ an https)
 const _send = process.send;
 try { Object.defineProperty(process, 'getBuiltinModule', { value: undefined, configurable: false, writable: false }); } catch (e) { /* ältere Node-Version */ }
@@ -45,6 +53,7 @@ const bus = new EventEmitter();
 bus.on('error', () => {});
 process.on('message', m => {
     if (!m || typeof m !== 'object') return;
+    if (m.t === 'ping') { try { send({ t: 'pong', at: m.at }); } catch (e) { /* App weg */ } return; }
     if (m.t === 'res') { const w = waiting.get(m.id); if (!w) return; waiting.delete(m.id); if (m.error) w.reject(new Error(m.error)); else w.resolve(m.value); return; }
     if (m.t === 'event') { try { bus.emit(m.name, m.data); } catch (e) { log('error', 'Fehler im Ereignis „' + m.name + '“: ' + (e && e.stack || e)); } }
 });
@@ -60,7 +69,8 @@ const nexus = Object.freeze({
     /** in welcher App läuft das Plugin? */
     app: Object.freeze({ id: String(meta.app || 'vrc'), name: meta.app === 'd2' ? 'D2 Nexus' : 'VRC Nexus', version: () => call('app.version') }),
     log: (...a) => log('info', ...a),
-    /** Ereignisse: start, stop, ui (Klick/Eingabe), param (OSC-Wert, Recht „osc“), game (Spiel-Log, Recht „game“) */
+    /** Ereignisse: start, stop, ui (Klick/Eingabe), param (OSC-Wert, Recht „osc“), game (Spiel-Log, Recht „game“),
+     *  9.4: settings (alle Werte nach dem Speichern), panel (Nachricht vom eigenen Panel), adult ({ allowed } bei Panik/Stopp) */
     on: (name, fn) => { bus.on(String(name), fn); return nexus; },
     off: (name, fn) => { bus.off(String(name), fn); return nexus; },
     chatbox: Object.freeze({
@@ -81,6 +91,12 @@ const nexus = Object.freeze({
     /** Oberfläche: Liste von Bausteinen, die die App selbst zeichnet (kein eigenes HTML) */
     ui: Object.freeze({ set: items => call('ui.set', items) }),
     game: Object.freeze({ state: () => call('game.state') }),
+    /** 9.4: Werte der Einstellungs-Seite aus plugin.json "settings" (die App prüft sie gegen das Schema) */
+    settings: Object.freeze({ all: () => call('settings.all'), get: (key, def) => call('settings.get', String(key)).then(v => (v === undefined ? def : v)) }),
+    /** 9.4: Nachricht an das eigene Panel (plugin.json "panel"); nur JSON, höchstens 32 KB */
+    panel: Object.freeze({ send: data => call('panel.send', data === undefined ? null : data) }),
+    /** 9.4: 🔞 (Recht „adult“) – nur wenn die App es gerade erlaubt; stop() geht immer */
+    adult: Object.freeze({ status: () => call('adult.status'), toy: (level, ms) => call('adult.toy', Number(level) || 0, Number(ms) || 1000), stop: () => call('adult.stop') }),
     /** 3.8: VRChat-API für Gruppen-Plugins (Recht „vrchat“, nur Gruppen aus plugin.json, nur erlaubte Pfade) */
     vrchat: Object.freeze({
         get: (p, query) => call('vrchat', 'GET', String(p), query || {}),

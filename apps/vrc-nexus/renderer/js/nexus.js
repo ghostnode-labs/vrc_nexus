@@ -219,6 +219,8 @@
         if (name === 'year' && window.NexusYear) window.NexusYear.open();   // 9.4 Mein VRChat-Jahr
         if (name === 'help' && window.NexusHelp) window.NexusHelp.open();   // 9.4 Offline-Hilfe
         if (name === 'design' && window.NexusDesign) window.NexusDesign.open();   // 9.4 Design-System (Einstellungen → Über)
+        if (name === 'timeline' && window.NexusTimeline) window.NexusTimeline.open();   // 9.4 Zeitleiste
+        if (name === 'assist' && window.NexusAssist) window.NexusAssist.open();   // 9.4 lokaler Assistent
         if (name === 'worldstudio' && window.NexusWorldStudio) window.NexusWorldStudio.open();   // 9.3
         if (name === 'mod' && window.NexusMod) window.NexusMod.open();
         if (name === 'stream' && window.NexusStream) window.NexusStream.open();
@@ -250,7 +252,7 @@
         return { box, title: box.querySelector('.vx-sidesub-t'), items: box.querySelector('.vx-sidesub-items') };
     }
     /** Hauptmenü zeigen, ohne die Seite zu wechseln: Klick auf eine Gruppe mit Untermenü öffnet es wieder */
-    const NS_SECS = [['', ['main']], ['Spielzeug', ['toys', 'lust', 'lab', 'edit', 'crea', 'x3', 'fun', 'net']], ['Profil & Inhalte', ['col', 'fantasy', 'couple', 'lib']], ['Sicherheit & Fürsorge', ['safe2', 'safety', 'care']], ['Mehr', ['phone', 'help']]];
+    const NS_SECS = [['', ['main']], ['Spielzeug', ['toys', 'lust', 'lab', 'edit', 'crea', 'x3', 'fun', 'net']], ['Profil & Inhalte', ['col', 'fantasy', 'couple', 'lib']], ['Sicherheit & Fürsorge', ['hub', 'safe2', 'safety', 'care']], ['Mehr', ['phone', 'help']]];
     function nsfwSideHtml(chips) {
         const by = new Map(chips.map(c => [c.dataset.nsub, c])), used = new Set();
         const row = c => { used.add(c.dataset.nsub); return '<button type="button" class="vx-tabbtn vx-subbtn' + (c.classList.contains('on') ? ' active' : '') + '" data-nsmirror="' + esc(c.dataset.nsub) + '">' + c.innerHTML.replace(/^\s*(\S+)\s+/, '<span>$1</span><em>') + '</em></button>'; };
@@ -431,10 +433,13 @@
         e.preventDefault(); e.stopPropagation();
         api('prof_list').then(d => {
             const go = (act, data) => api(act, data).then(r => { if (r.msg) toast(r.msg); if (r.restart && !(window.VRCX && window.VRCX.app)) setTimeout(() => location.reload(), 600); }).catch(x => toast(x.message, true));
-            const items = [{ head: 'Konten' }].concat(d.items.map(p => ({ label: (p.current ? '✔ ' : '👤 ') + (p.name || 'Neues Konto (noch nicht angemeldet)'), fn: p.current ? () => {} : () => go('prof_switch', { id: p.id }) })));
-            if (d.items.length < d.max) items.push({ label: '＋ Weiteres VRChat-Konto anmelden', fn: () => { if (confirm('Weiteres Konto hinzufügen? VRC Nexus startet dafür neu und zeigt die Anmeldung. Deine bisherigen Daten bleiben beim jetzigen Konto.')) go('prof_add'); } });
+            const items = [{ head: 'Konten' }].concat(d.items.map(p => ({ label: (p.current ? '✔ ' : p.kids ? '🧒 ' : '👤 ') + (p.label || p.name || 'Neues Konto (noch nicht angemeldet)') + (p.pin ? ' 🔒' : ''), fn: p.current ? () => {} : () => go('prof_switch', { id: p.id }) })));
+            if (d.items.length < d.max && d.role !== 'guest') items.push({ label: '＋ Weiteres VRChat-Konto anmelden', fn: () => { if (confirm('Weiteres Konto hinzufügen? VRC Nexus startet dafür neu und zeigt die Anmeldung. Deine bisherigen Daten bleiben beim jetzigen Konto.')) go('prof_add'); } });
             const others = d.items.filter(p => !p.current && p.id !== 'main');
-            if (others.length) { items.push({ head: 'Entfernen' }); others.forEach(p => items.push({ label: '🗑 ' + (p.name || p.id), fn: () => { if (confirm('Konto „' + (p.name || p.id) + '“ und alle seine Daten auf diesem Gerät entfernen?')) go('prof_remove', { id: p.id }); } })); }
+            // 9.4 Familien-Profile: verwalten und sofort sperren
+            items.push({ label: '👪 Familie & Profile verwalten', fn: () => { if (window.NexusOpenTool) window.NexusOpenTool('fam:profiles'); } });
+            if (d.pin) items.push({ label: '🔒 Jetzt sperren', fn: () => api('prof_lock').then(() => location.reload()).catch(x => toast(x.message, true)) });
+            if (others.length && d.role === 'owner') { items.push({ head: 'Entfernen' }); others.forEach(p => items.push({ label: '🗑 ' + (p.name || p.id), fn: () => { if (confirm('Konto „' + (p.name || p.id) + '“ und alle seine Daten auf diesem Gerät entfernen?')) go('prof_remove', { id: p.id }); } })); }
             popMenu(b, items);
         }).catch(x => toast(x.message, true));
     }, true);
@@ -2490,6 +2495,7 @@
             }
         }
         if (!q) ACTIONS.slice(0, 8).forEach(a => palItems.push({ ic: a[0], label: a[1], run: a[2] }));
+        if (!ref && window.NexusAssist) { try { palItems.unshift(...window.NexusAssist.palItems(q)); } catch (e) { /* Assistent darf die Palette nie blockieren */ } }   // 9.4 lokaler Assistent
         palSel = 0;
         $('#palList').innerHTML = palItems.map((it, i) => '<button type="button" class="vx-pal-item' + (i ? '' : ' on') + '" data-i="' + i + '" role="option"><span>' + it.ic + '</span><b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</button>').join('')
             || '<div class="vx-empty">Nichts gefunden – anderen Suchbegriff versuchen.</div>';

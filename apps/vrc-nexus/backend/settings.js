@@ -93,6 +93,9 @@ const FIELDS = [
     ['ui.show_images', 'ui', 'Aussehen', 'bool', true, 'Bilder (Avatare, Welten) anzeigen', 'Aus spart Datenvolumen.'],
     // 9.0: eigene Kachel-Größen je Seite (Layout bearbeiten) – { seite: { kachel: 's|m|l|xl' } }; Reiter „layout“ erscheint nicht im Formular
     ['ui.card_sizes', 'layout', 'Layout', 'cardsizes', {}, 'Kachel-Größen', ''],
+    // 9.4: benannte Layouts und Arbeitsbereiche (backend/layouts.js prüft beides) – ebenfalls nicht im Formular
+    ['ui.layouts', 'layout', 'Layout', 'layouts', [], 'Gespeicherte Layouts', ''],
+    ['ui.workspaces', 'layout', 'Layout', 'workspaces', { v: 1, list: [] }, 'Arbeitsbereiche', ''],
     ['ui.compact', 'ui', 'Aussehen', 'bool', false, 'Kompakte Freundesliste', ''],
     ['ui.nav', 'ui', 'Menü', 'select', 'side', 'Hauptmenü', 'Links: Menü als Seitenleiste, oben stehen die Unterpunkte der aktuellen Seite.', [['side', 'links (Seitenleiste)'], ['top', 'oben']]],
     ['ui.friend_banner', 'ui', 'Freunde', 'select', 'strong', 'Profilbanner auf den Freundes-Karten', 'Das große Profilbild aus VRChat (VRC+) als Hintergrund der Karte.', [['strong', 'kräftig'], ['soft', 'dezent'], ['off', 'aus']]],
@@ -103,6 +106,11 @@ const FIELDS = [
     ['ui.friend_side', 'ui', 'Menü', 'bool', true, 'Freunde-Leiste rechts', 'Bei Menü links und breitem Fenster: Freunde nach Status und Gruppen mit offenen Instanzen.'],
     // ---------- Sozial ----------
     ['social.show_offline', 'social', 'Freundesliste', 'bool', false, 'Offline-Freunde standardmäßig zeigen', ''],
+    // 9.4: smarte Vorschläge – nur aus dem eigenen Verlauf auf diesem Gerät
+    ['smart.on', 'social', 'Smarte Vorschläge (lokal)', 'bool', true, 'Vorschläge anzeigen', 'Status, Welten und Freunde – berechnet nur aus deinem eigenen Verlauf auf diesem Gerät, nichts geht ins Netz. Jeder Vorschlag sagt, warum.'],
+    ['smart.status', 'social', 'Smarte Vorschläge (lokal)', 'bool', true, 'Status vorschlagen', 'Nach Tageszeit und Welt – aus deinen bisherigen Status-Wechseln.'],
+    ['smart.worlds', 'social', 'Smarte Vorschläge (lokal)', 'bool', true, 'Welten vorschlagen', 'Welten, in denen du oft mit deinen meistgetroffenen Freunden warst.'],
+    ['smart.friends', 'social', 'Smarte Vorschläge (lokal)', 'bool', true, 'Freunde vorschlagen', 'Freunde, die du oft getroffen hast, aber länger nicht mehr.'],
     ['social.sort', 'social', 'Freundesliste', 'select', 'state', 'Standard-Sortierung', '', [['state', 'Nach Status'], ['name', 'Name A–Z'], ['since', 'Zuletzt geändert'], ['trust', 'Vertrauensstufe'], ['world', 'Nach Welt']]],
     ['social.loc_private', 'social', 'Freunde-Orte', 'bool', true, 'Private Instanzen zusammenfassen', 'Freunde in privaten Welten erscheinen unter „Privat“.'],
     // 3.9 Nexus Pulse (News & Discovery): Online-Abruf nur nach Opt-in
@@ -172,6 +180,9 @@ const FIELDS = [
     ['vr.overlay_off_z', 'vr', 'SteamVR-Overlay', 'number', 12, 'Handgelenk: Richtung Ellbogen (cm)', '', [-30, 50]],
     ['vr.overlay_front_y', 'vr', 'SteamVR-Overlay', 'number', -10, '„Frei vor mir“: Höhe zur Blickmitte (cm)', 'Negativ = unterhalb der Augen.', [-100, 100]],
     ['vr.overlay_gaze', 'vr', 'SteamVR-Overlay', 'bool', true, 'Nur bedienbar, wenn ich draufschaue', 'Sonst ist das Fenster halb durchsichtig und der Laser geht an VRChat – so bleibt VRChat bedienbar, während das Overlay offen ist.'],
+    // 9.4 Nexus-Begleiter: großes Handmenü (renderer/hand.html) an der Hand – öffnet mit der Controller-Taste „Handmenü öffnen“
+    ['vr.handmenu', 'vr', 'SteamVR-Overlay', 'bool', false, 'Nexus-Begleiter: großes Handmenü an der Hand', 'Die Controller-Taste „Handmenü öffnen“ (SteamVR → Controller-Belegung → VRC Nexus) zeigt alle Hauptfunktionen mit großen Knöpfen; nochmal drücken schließt es. Aus: Reiter „✋ Hand“ im Overlay wie bisher. Vorschau am PC: Werkzeuge → ✋ VR-Handmenü.'],
+    ['vr.handmenu_hand', 'vr', 'SteamVR-Overlay', 'select', 'left', 'Handmenü an der Hand', '', [['left', 'links'], ['right', 'rechts']]],
     ['vr.overlay_hud', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'bool', false, 'Zweites Fenster mit Infos & Untertiteln', 'Nur zum Ablesen (nicht bedienbar). Läuft mit dem SteamVR-Overlay oben.'],
     ['vr.hud_bat', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'bool', false, 'Akkus von Controllern und Trackern im HUD zeigen', 'Kurze Zeile, schwache Akkus hervorgehoben (Schwelle wie die Akku-Warnung). Braucht die SteamVR-Werkzeuge.'],
     ['vr.overlay_hud_place', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'select', 'wrist', 'Platz', '', [['wrist', 'neben dem Arm-Fenster'], ['head', 'im Blickfeld (fest am Headset, Position frei einstellbar)']]],
@@ -279,7 +290,8 @@ function cleanCardSizes(raw) {
             if (/^[a-z0-9_-]{1,60}$/.test(c) && typeof v === 'string' && ['s', 'm', 'l', 'xl'].includes(v)) { o[c] = v; n++; }
             // 9.1: Spaltenzahl einer Liste ('@cols:<liste>': '1'…'4') und Reihenfolge der Bereichskarten ('@order:<raster>': [kachel …])
             else if (/^@cols:[a-z0-9_-]{1,60}$/.test(c) && typeof v === 'string' && /^[1-4]$/.test(v)) { o[c] = v; n++; }
-            else if (/^@order:[a-z0-9_-]{1,60}$/.test(c) && Array.isArray(v)) {
+            // 9.4: ausgeblendete Bereichskarten ('@hide:<raster>': [kachel …]) – gleiche Form wie die Reihenfolge
+            else if (/^@(order|hide):[a-z0-9_-]{1,60}$/.test(c) && Array.isArray(v)) {
                 const l = [...new Set(v.filter(x => typeof x === 'string' && /^[a-z0-9_-]{1,60}$/.test(x)))].slice(0, CARD_SIZE_CARDS);
                 if (l.length) { o[c] = l; n++; }
             }
@@ -322,6 +334,8 @@ class Settings {
                 case 'select': v = (f[7] || []).some(o => o[0] === str(raw)) ? str(raw) : k === 'ui.lang' && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(str(raw)) ? str(raw) : f[4]; break;   // 9.2: auch Community-Sprachen (eigene Übersetzungen)
                 case 'color': v = /^#[0-9a-f]{6}$/i.test(str(raw)) ? str(raw).toLowerCase() : f[4]; break;
                 case 'cardsizes': v = cleanCardSizes(raw); break;
+                case 'layouts': v = require('./layouts').cleanLayouts(raw); break;
+                case 'workspaces': v = require('./layouts').cleanWorkspaces(raw); break;
                 case 'time': v = /^([01]\d|2[0-3]):[0-5]\d$/.test(str(raw)) ? str(raw) : ''; break;
                 case 'textarea': v = cut(str(raw).replace(/\r/g, '').trim(), 4000); break;
                 default: v = cut(str(raw).trim(), 400);
@@ -332,7 +346,7 @@ class Settings {
             if (k === 'int.webhook' && v && !/^https:\/\/(discord(app)?\.com|ptb\.discord\.com|canary\.discord\.com)\/api\/webhooks\/\d+\/[\w-]+$/.test(v)) throw new UserError('Das ist keine Discord-Webhook-URL.');
             if (k.startsWith('keys.') && v && !require('./clienttools').ACCEL.test(v)) throw new UserError('Tastenkürzel „' + v + '“ ungültig – Beispiel: Ctrl+Alt+P (mind. eine Taste Ctrl/Alt/Shift + Buchstabe, Ziffer oder F1–F24).');
             if (k === 'int.rpc_client' && v && !/^\d{15,22}$/.test(v)) throw new UserError('Die Discord Client-ID besteht nur aus Ziffern.');
-            if (f[3] === 'cardsizes' ? JSON.stringify(cur[k]) !== JSON.stringify(v) : cur[k] !== v) { cur[k] = v; changed.push(k); }
+            if (['cardsizes', 'layouts', 'workspaces'].includes(f[3]) ? JSON.stringify(cur[k]) !== JSON.stringify(v) : cur[k] !== v) { cur[k] = v; changed.push(k); }
         }
         this.write(cur);
         if (changed.includes('adv.api_base')) this.db.setSetting('vrc_api_base', cur['adv.api_base']);

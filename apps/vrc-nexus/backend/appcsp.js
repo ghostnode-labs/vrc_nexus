@@ -8,7 +8,8 @@
  *   CSS kann kein Skript ausführen, darum bleibt das erlaubt (bewusste Ausnahme).
  * - img/media https:, data:, blob:: Bilder von VRChat und Webseiten, Vorschauen und Aufnahmen.
  * - connect-src https:: Avatar-Datenbanken werden direkt aus der Oberfläche gefragt (nexus.js avDbBrowser).
- * - frame-src: nur die lokalen OBS-Quellen (Stream-Studio-Vorschau). Die Admin-<webview> zählt nicht als Rahmen (geprüft mit
+ * - frame-src: nur die lokalen OBS-Quellen (Stream-Studio-Vorschau) und (9.4) die Panels von Plugins unter app://nexus/plugin-panel/
+ *   – die laufen mit eigener CSP „sandbox allow-scripts“ (undurchsichtige Herkunft, kein Netz, siehe plugins.js panelCsp). Die Admin-<webview> zählt nicht als Rahmen (geprüft mit
  *   Electron 45: frame-src greift dort nicht) – sie wird in main.js über will-attach-webview auf Besitzer, eigene Partition,
  *   GhostNode-Adressen, kein Node und kein Preload beschränkt.
  */
@@ -22,7 +23,7 @@ function csp() {
         "media-src 'self' https: data: blob: mediastream:",
         "font-src 'self' data:",
         "connect-src 'self' https:",
-        'frame-src http://127.0.0.1:*',
+        'frame-src http://127.0.0.1:* app://nexus/plugin-panel/',
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",

@@ -7,6 +7,15 @@
  *     Datenordner schreibbar, keine Programme, keine Worker, keine Addons; Netz nur mit Recht „net“).
  *   - Alles, was die App betrifft, geht über Nachrichten an diese Klasse und wird gegen die erlaubten Rechte geprüft
  *     und gedrosselt (Chatbox, OSC, Hinweise). Die Oberfläche eines Plugins sind nur Bausteine, die die App selbst zeichnet.
+ *
+ * 9.4 Plugins 2.0 („format“: 2, Format 1 läuft unverändert weiter):
+ *   - Rechte werden vor der Installation einzeln an-/abgewählt und bleiben später änderbar.
+ *   - Einstellungs-Seite als Schema in plugin.json ("settings", backend/pluginsettings.js) – die App zeichnet und prüft sie.
+ *   - Eigenes Panel ("panel": { "file": "panel.html" }): läuft in einem abgeschotteten Rahmen (sandbox allow-scripts, eigene
+ *     undurchsichtige Herkunft, eigene CSP ohne Netz) und spricht nur per postMessage mit SEINEM Plugin – nie mit der App.
+ *   - Wächter: Herzschlag (hängt ein Plugin, wird es beendet), Drosselung aller Aufrufe, Größengrenze je Nachricht.
+ *   - Recht „adult“ (🔞): nur mit Verified 18+ + Freischaltung, nie während der Panik; die Panik entzieht es sofort, Stopp hält es an.
+ *   - Plugins sehen nie Tokens, Passwörter oder Chat-Schlüssel (keine Schnittstelle dafür; nur eigene, verschlüsselte secrets).
  */
 const fs = require('fs');
 const path = require('path');
@@ -14,6 +23,7 @@ const cp = require('child_process');
 const crypto = require('crypto');
 const { readZip } = require('./nxp');
 const { str, int, cut, UserError } = require('./util');
+const PS = require('./pluginsettings');
 
 const ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const PERMS = {
@@ -24,7 +34,13 @@ const PERMS = {
     net: ['🌐', 'Ins Internet verbinden'],
     vrchat: ['🛡', 'VRChat-Gruppe verwalten – nur die genannte(n) Gruppe(n), mit deinem Konto'],   // 3.8
     ghostnode: ['◈', 'Dein GhostNode-Konto nutzen (Web-API mit deiner Anmeldung)'],   // 8.1 gemeinsam mit D2 Nexus
+    adult: ['🔞', '18+-Funktionen – nur mit Verified 18+ und Freischaltung, Panik entzieht das Recht'],   // 9.4 Plugins 2.0
 };
+/** 9.4: Rechte, die es nur ab Plugin-Format 2 gibt */
+const V2_ONLY = new Set(['adult']);
+const FORMATS = [1, 2];
+/** 9.4 Wächter: Herzschlag, Drosselung, Größen */
+const LIMITS = { pingMs: 5000, hangMs: 20000, callsPerSec: 60, killPerSec: 400, msgBytes: 256 * 1024, logsPerSec: 30, panelPerSec: 20, panelBytes: 32 * 1024, panelQueue: 50, panelFile: 512 * 1024 };
 /** 8.1: Rechte, die nur D2 Nexus kennt – im Paket erlaubt (Plugins für beide Apps), hier aber nie erteilt */
 const FOREIGN = { destiny: 'D2 Nexus' };
 const APP = 'vrc';
@@ -57,7 +73,8 @@ function checkManifest(files, appVersion) {
     let m;
     try { m = JSON.parse(files['plugin.json'].toString('utf8')); } catch (e) { throw new UserError('plugin.json ist kein gültiges JSON.'); }
     if (!m || typeof m !== 'object') throw new UserError('plugin.json ist leer.');
-    if (int(m.format) !== 1) throw new UserError('Unbekanntes Plugin-Format (erwartet „format“: 1).');
+    const format = int(m.format);
+    if (!FORMATS.includes(format)) throw new UserError('Unbekanntes Plugin-Format (erwartet „format“: 1 oder 2) – evtl. braucht das Plugin eine neuere VRC Nexus.');
     if (!ID.test(str(m.id))) throw new UserError('Ungültige Plugin-ID (nur a–z, 0–9 und „-“, 2–40 Zeichen).');
     // zuerst die Mindestversion – sonst meldet eine ältere App bei neuen Rechten nur „Unbekannte Rechte“
     // 8.1: gemeinsames Format mit D2 Nexus – "apps" sagt, für welche App(s) das Plugin ist (ohne Angabe: nur VRC Nexus)
@@ -69,6 +86,8 @@ function checkManifest(files, appVersion) {
     const perms = [...new Set([].concat(m.permissions || []).map(str))];
     const bad = perms.filter(p => !PERMS[p] && !FOREIGN[p]);
     if (bad.length) throw new UserError('Unbekannte Rechte: ' + bad.join(', '));
+    const v2only = perms.filter(p => V2_ONLY.has(p));
+    if (format < 2 && v2only.length) throw new UserError('Recht „' + v2only[0] + '“ gibt es erst ab Plugin-Format 2 ("format": 2).');
     const groups = [...new Set([].concat(m.groups || []).map(str))];
     if (groups.some(g => !GRP.test(g))) throw new UserError('Ungültige Gruppen-ID in plugin.json (grp_…).');
     if (groups.length > 5) throw new UserError('Höchstens 5 Gruppen je Plugin.');
@@ -78,7 +97,20 @@ function checkManifest(files, appVersion) {
         description: cut(str(m.description).trim(), 400), icon: cut(str(m.icon || '🧩'), 4), main, nexus: cut(str(m.nexus || ''), 20),
         permissions: perms.filter(p => PERMS[p]), foreign: perms.filter(p => FOREIGN[p]), apps, tags: [].concat(m.tags || []).map(x => cut(str(x), 20)).slice(0, 8),
         homepage: /^https:\/\/\S+$/.test(str(m.homepage)) ? cut(str(m.homepage), 200) : '', groups: perms.includes('vrchat') ? groups : [],
+        // 9.4 Plugins 2.0 – bei Format 1 immer leer (alte Plugins bleiben genau wie sie waren)
+        format, settings: format >= 2 ? PS.cleanSchema(m.settings) : [], panel: format >= 2 ? cleanPanel(m.panel, files) : null,
     };
+}
+
+/** 9.4: "panel": { "file": "panel.html", "title": "…", "height": 360 } – eine einzelne, in sich geschlossene HTML-Datei */
+function cleanPanel(p, files) {
+    if (p === undefined || p === null || p === false) return null;
+    if (typeof p !== 'object' || Array.isArray(p)) throw new UserError('plugin.json "panel" muss ein Objekt sein.');
+    const file = str(p.file || 'panel.html');
+    if (!/^[\w-]+(\/[\w-]+)*\.html$/.test(file) || !files[file]) throw new UserError('plugin.json "panel": Datei „' + cut(file, 60) + '“ fehlt (nur .html im Paket).');
+    if (files[file].length > LIMITS.panelFile) throw new UserError('plugin.json "panel": Datei zu groß (höchstens 512 KB).');
+    const h = int(p.height) || 360;
+    return { file, title: cut(str(p.title).trim(), 40), height: Math.max(120, Math.min(1200, h)) };
 }
 
 /** Bausteine der Plugin-Oberfläche bereinigen (die App zeichnet sie selbst, alles wird escaped) */
@@ -141,15 +173,18 @@ class Plugins {
         for (const k of Object.keys(this.pending)) if (Date.now() - this.pending[k].at > 600000) delete this.pending[k];
         const token = crypto.randomBytes(12).toString('hex');
         this.pending[token] = { files, manifest: m, at: Date.now() };
-        const old = this.manifest(m.id);
+        const old = this.manifest(m.id), prev = ((this.state()[m.id] || {}).perms) || [];
         return { token, manifest: m, files: Object.keys(files).length, size: Object.values(files).reduce((a, b) => a + b.length, 0),
-            update: old ? old.version : '', perms: m.permissions.map(p => ({ id: p, icon: PERMS[p][0], label: PERMS[p][1] + (p === 'vrchat' ? ': ' + m.groups.join(', ') : '') })),
-            foreign: m.foreign.map(p => ({ id: p, app: FOREIGN[p] })) };
+            update: old ? old.version : '', perms: m.permissions.map(p => ({ id: p, icon: PERMS[p][0], label: PERMS[p][1] + (p === 'vrchat' ? ': ' + m.groups.join(', ') : ''),
+                suggest: old && (old.permissions || []).includes(p) ? prev.includes(p) : p !== 'adult', gate: p === 'adult' ? this.adultGate().reason : '' })),   // 9.4: 🔞 nie vorausgewählt
+            foreign: m.foreign.map(p => ({ id: p, app: FOREIGN[p] })), format: m.format, v2: m.format >= 2, settings: m.settings.length, panel: !!m.panel };
     }
-    async install(token) {
+    /** chosen: Liste/kommagetrennte Rechte, die der Nutzer im Dialog angehakt hat (fehlt sie: alle angefragten – wie vor 9.4) */
+    async install(token, chosen) {
         const p = this.pending[str(token)];
         if (!p) throw new UserError('Die Prüfung ist abgelaufen – bitte die Datei noch einmal auswählen.');
         delete this.pending[str(token)];
+        const pick = chosen === undefined || chosen === null ? null : new Set((Array.isArray(chosen) ? chosen : str(chosen).split(',')).map(x => str(x).trim()).filter(Boolean));
         const m = p.manifest, dest = this.codeDir(m.id), tmp = dest + '.tmp-' + Date.now();
         await this.stopOne(m.id);
         fs.mkdirSync(tmp, { recursive: true });
@@ -166,7 +201,7 @@ class Plugins {
         } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); throw e; }
         fs.mkdirSync(this.dataDir(m.id), { recursive: true });
         const s = this.state();
-        s[m.id] = { enabled: true, perms: m.permissions, groups: m.groups || [], installed: Date.now() };   // Rechte = genau die bestätigten
+        s[m.id] = { enabled: true, perms: m.permissions.filter(x => !pick || pick.has(x)), groups: m.groups || [], installed: Date.now() };   // Rechte = genau die bestätigten
         this.saveState(s);
         await this.startOne(m.id);
         return m;
@@ -188,7 +223,10 @@ class Plugins {
             return Object.assign({}, m, { enabled: !!s[id].enabled, perms: granted.map(p => ({ id: p, icon: (PERMS[p] || ['?'])[0], label: (PERMS[p] || ['', p])[1] + (p === 'vrchat' ? ': ' + (s[id].groups || []).join(', ') : '') })),
                 // 8.0.2: alle angefragten Rechte mit an/aus und Nutzung seit dem Start
                 rights: (m.permissions || []).map(p => ({ id: p, icon: (PERMS[p] || ['?'])[0], label: (PERMS[p] || ['', p])[1] + (p === 'vrchat' ? ': ' + (s[id].groups || []).join(', ') : ''), on: granted.includes(p), n: use[p] ? use[p].n : 0, last: use[p] ? use[p].last : 0 })),
-                status: r.child && r.ready ? 'running' : r.child ? 'starting' : r.error ? 'error' : 'stopped', error: r.error || '', ui: r.ui || [] });
+                status: r.child && r.ready ? 'running' : r.child ? 'starting' : r.error ? 'error' : 'stopped', error: r.error || '', ui: r.ui || [],
+                // 9.4 Plugins 2.0
+                format: m.format || 1, v2: (m.format || 1) >= 2, settings: m.settings || [], panel: m.panel || null,
+                adult: (m.permissions || []).includes('adult') ? { granted: granted.includes('adult'), open: this.adultOk(id), reason: this.adultGate().reason, held: !!r.toyHold } : null });
         }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
     }
 
@@ -234,23 +272,27 @@ class Plugins {
             if (process.versions.electron) env.ELECTRON_RUN_AS_NODE = '1';
             let child;
             try {
-                child = cp.fork(host, [code, m.main, JSON.stringify({ id, name: m.name, version: m.version, perms: s.perms || [], app: APP })], {
+                child = cp.fork(host, [code, m.main, JSON.stringify({ id, name: m.name, version: m.version, perms: s.perms || [], app: APP, format: m.format || 1 })], {
                     execPath: process.execPath, env, cwd: data, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], windowsHide: true, serialization: 'json',
                     execArgv: [flag, '--allow-fs-read=' + code, '--allow-fs-read=' + host, '--allow-fs-write=' + data, '--max-old-space-size=128', '--disallow-code-generation-from-strings'],
                 });
             } catch (e) { r.error = e.message; return resolve(false); }
-            r.child = child;
+            r.child = child; r.hung = false; r.pong = Date.now();
+            this.watch(id, r, child);   // 9.4: Herzschlag – hängt das Plugin, wird es beendet
             let err = '', settled = false;
             const done = v => { if (!settled) { settled = true; resolve(v); } };
             child.stderr.on('data', d => { err = (err + d).slice(-2000); });
             child.on('message', msg => this.onMessage(id, child, msg).then(() => { if (msg && msg.t === 'ready') done(true); }));
             child.on('error', e => { r.error = e.message; done(false); });
             child.on('exit', code_ => {
+                if (r.hb && r.hb.child === child) { clearInterval(r.hb.t); r.hb = null; }
                 if (r.child === child) { r.child = null; r.ready = false; }
                 if (!settled && /bad option|unknown option|not allowed in NODE_OPTIONS/i.test(err)) return done('bad-flag');
                 if (r.stopping) { r.stopping = false; return done(false); }
                 if (code_ !== 0) {
-                    r.error = 'Plugin beendet (Code ' + code_ + ')' + (err ? ': ' + err.trim().split('\n').slice(-2).join(' ') : '');
+                    r.error = r.hung ? 'Plugin hat nicht mehr reagiert und wurde beendet.' : r.flood ? 'Plugin hat die App mit Aufrufen überflutet und wurde beendet.'
+                        : 'Plugin beendet (Code ' + code_ + ')' + (err ? ': ' + err.trim().split('\n').slice(-2).join(' ') : '');
+                    r.flood = false;
                     this.addLog(id, 'error', r.error);
                     const now = Date.now(); r.restarts = (r.restarts || []).filter(t => now - t < 300000);
                     if (settled && r.restarts.length < RESTARTS && (this.state()[id] || {}).enabled && this.app.db.setting('plugins_paused', '') !== '1') { r.restarts.push(now); setTimeout(() => this.startOne(id).catch(() => {}), 2000); }
@@ -259,6 +301,23 @@ class Plugins {
             });
             const t = setTimeout(() => done(!!r.ready), 15000); if (t.unref) t.unref();
         });
+    }
+    /** 9.4: Herzschlag. Der Plugin-Prozess antwortet nur, wenn seine Ereignisschleife frei ist – eine Endlosschleife fällt so auf. */
+    watch(id, r, child) {
+        if (r.hb) clearInterval(r.hb.t);
+        const t = setInterval(() => {
+            if (r.child !== child) { clearInterval(t); return; }
+            if (r.ready && Date.now() - r.pong > LIMITS.hangMs) {
+                clearInterval(t);
+                r.hung = true;
+                this.addLog(id, 'error', 'Keine Antwort seit ' + Math.round((Date.now() - r.pong) / 1000) + ' s – Plugin wird beendet.');
+                try { child.kill('SIGKILL'); } catch (e) { /* schon weg */ }
+                return;
+            }
+            try { child.send({ t: 'ping', at: Date.now() }); } catch (e) { /* Plugin schon weg */ }
+        }, LIMITS.pingMs);
+        if (t.unref) t.unref();
+        r.hb = { t, child };
     }
     stopOne(id) {
         const r = this.run[id];
@@ -287,9 +346,19 @@ class Plugins {
         if (!msg || typeof msg !== 'object') return;
         const r = this.run[id];
         if (!r || r.child !== child) return;
-        if (msg.t === 'ready') { r.ready = true; r.error = ''; this.emit(id, 'start', {}); return; }
-        if (msg.t === 'log') return this.addLog(id, ['info', 'warn', 'error'].includes(msg.level) ? msg.level : 'info', msg.text);
+        r.pong = Date.now();   // jede Nachricht zeigt: die Ereignisschleife lebt
+        if (msg.t === 'pong') return;
+        if (msg.t === 'ready') { r.ready = true; r.error = ''; this.emit(id, 'start', {}); this.emitSettings(id); return; }
+        if (msg.t === 'log') { if (this.window(r, 'log', LIMITS.logsPerSec)) return this.addLog(id, ['info', 'warn', 'error'].includes(msg.level) ? msg.level : 'info', msg.text); return; }
         if (msg.t !== 'call') return;
+        // 9.4 Wächter: Größe je Nachricht und Aufrufe pro Sekunde; wer die App flutet, wird beendet
+        let size = 0; try { size = JSON.stringify(msg.args || []).length; } catch (e) { size = Infinity; }
+        const n = this.count(r, 'call');
+        if (n > LIMITS.killPerSec) { if (!r.flood) { r.flood = true; this.addLog(id, 'error', 'Mehr als ' + LIMITS.killPerSec + ' Aufrufe pro Sekunde – Plugin wird beendet.'); try { child.kill('SIGKILL'); } catch (e) { /* weg */ } } return; }
+        if (size > LIMITS.msgBytes || n > LIMITS.callsPerSec) {
+            try { child.send({ t: 'res', id: msg.id, error: size > LIMITS.msgBytes ? 'Nachricht zu groß (höchstens 256 KB).' : 'Zu viele Aufrufe (höchstens ' + LIMITS.callsPerSec + ' pro Sekunde).' }); } catch (e) { /* weg */ }
+            return;
+        }
         let value, error;
         try { value = await this.api(id, r, str(msg.api), Array.isArray(msg.args) ? msg.args : []); } catch (e) { error = e.message || String(e); }
         try { child.send({ t: 'res', id: msg.id, value, error }); } catch (e) { /* Plugin schon weg */ }
@@ -300,6 +369,9 @@ class Plugins {
         const u = (r.use = r.use || {})[perm] = (r.use || {})[perm] || { n: 0, last: 0 };
         u.n++; u.last = Date.now();
     }
+    /** Zähler pro laufender Sekunde → aktuelle Zahl */
+    count(r, key) { const sec = Math.floor(Date.now() / 1000); r.win = r.win || {}; const w = r.win[key] = r.win[key] && r.win[key].sec === sec ? r.win[key] : { sec, n: 0 }; return ++w.n; }
+    window(r, key, max) { return this.count(r, key) <= max; }
     throttle(r, key, ms) { const now = Date.now(); r.t = r.t || {}; if (now - (r.t[key] || 0) < ms) throw new Error('Zu schnell – bitte etwas warten.'); r.t[key] = now; }
     async api(id, r, name, a) {
         const g = this.app.game;
@@ -368,6 +440,37 @@ class Plugins {
             }
             case 'game.state': { this.need(id, 'game'); const st = g.state || {}; return { running: !!st.running, world: str(st.world_name || st.world || ''), players: Array.isArray(st.players) ? st.players.length : int(st.players) }; }
             case 'app.version': return this.version();
+            // ---- 9.4 Plugins 2.0 ----
+            case 'settings.all': return this.settingsOf(id);
+            case 'settings.get': { const v = this.settingsOf(id), k = str(a[0]); return Object.prototype.hasOwnProperty.call(v, k) ? v[k] : undefined; }
+            case 'panel.send': {
+                const m = this.manifest(id);
+                if (!m || !m.panel) throw new Error('Dieses Plugin hat kein Panel (plugin.json "panel").');
+                if (!this.window(r, 'panelOut', LIMITS.panelPerSec)) throw new Error('Zu viele Panel-Nachrichten (höchstens ' + LIMITS.panelPerSec + ' pro Sekunde).');
+                const data = this.panelData(a[0]);
+                r.panelOut = (r.panelOut || []).concat([data]).slice(-LIMITS.panelQueue);
+                return true;
+            }
+            case 'adult.status': {
+                // ohne Recht: nur „nein“, ohne Gründe (das Plugin erfährt nichts über den 18+-Status)
+                if (!this.has(id, 'adult')) return { allowed: false };
+                return { allowed: this.adultOk(id) };
+            }
+            case 'adult.toy': {
+                this.needAdult(id, r);
+                this.throttle(r, 'toy', 250);
+                const lv = Math.max(0, Math.min(1, Number(a[0]) || 0)), ms = Math.max(100, Math.min(5000, int(a[1]) || 1000));
+                await this.app.toys.action('toys_set', { device: 'all', level: String(lv) });
+                clearTimeout(r.toyT);
+                r.toyT = setTimeout(() => { if (this.app.toys) this.app.toys.action('toys_set', { device: 'all', level: '0' }).catch(() => {}); }, ms);   // nur kurze Impulse, endet von selbst
+                if (r.toyT.unref) r.toyT.unref();
+                return true;
+            }
+            case 'adult.stop': {   // Stoppen geht immer, auch ohne Recht
+                clearTimeout(r.toyT);
+                if (this.app.toys) await this.app.toys.action('toys_set', { device: 'all', level: '0' }).catch(() => {});
+                return true;
+            }
             // 8.1: GhostNode-Konto (Recht „ghostnode“) – gleiche Schnittstelle wie in D2 Nexus
             case 'ghostnode.status': this.need(id, 'ghostnode'); return this.gn().status();
             case 'ghostnode.login': this.need(id, 'ghostnode'); return this.gn().login();
@@ -377,6 +480,89 @@ class Plugins {
                 if (/^destiny\./.test(name)) throw new Error('Destiny-Funktionen gibt es nur in D2 Nexus (nexus.app.id prüfen).');
                 throw new Error('Unbekannte Funktion: ' + name);
         }
+    }
+    // ---------------- 9.4: 🔞-Tor für Plugins ----------------
+    /** offen nur mit Verified 18+ + Freischaltung (nsfw.access) und ohne aktive Panik. Gründe nur für die eigene Oberfläche. */
+    adultGate() {
+        const n = this.app.nsfw;
+        if (!n) return { open: false, reason: 'Nicht verfügbar.' };
+        let a; try { a = n.access(); } catch (e) { return { open: false, reason: 'Nicht verfügbar.' }; }
+        if (!a.unlocked) return { open: false, reason: a.reason || 'Nicht freigeschaltet.' };
+        if (n.panicActive && n.panicActive()) return { open: false, reason: 'Panik aktiv.' };
+        // 9.4: dieselben gemeinsamen Grenzen wie alles andere (18+-Zentrale: Funktion „Plugins“ an, Einverständnis, kein Privat-Modus)
+        const hub = this.app.nsfwhub;
+        if (hub && typeof hub.gate === 'function') { let g; try { g = hub.gate('plugins'); } catch (e) { g = { ok: false, text: 'Nicht verfügbar.' }; } if (!g.ok) return { open: false, reason: g.text }; }
+        return { open: true, reason: '' };
+    }
+    adultOk(id) { return this.has(id, 'adult') && this.adultGate().open; }
+    needAdult(id, r) {
+        this.need(id, 'adult');
+        const g = this.adultGate();
+        if (!g.open) throw new Error('Nicht freigeschaltet.');
+        if (r.toyHold) throw new Error('Nach „Stopp“ angehalten – in den Plugin-Rechten neu erlauben.');
+        if (!this.app.toys || (this.app.nsfw && !this.app.nsfw.access().features.includes('toys'))) throw new Error('Nicht verfügbar.');
+    }
+    /** Panik: Recht „adult“ allen Plugins SOFORT entziehen (muss danach von Hand neu erlaubt werden) */
+    onPanic() {
+        const s = this.state(); let n = 0;
+        for (const [id, st] of Object.entries(s)) {
+            const r = this.run[id];
+            if (r) { clearTimeout(r.toyT); r.panelOut = []; }
+            if ((st.perms || []).includes('adult')) { st.perms = st.perms.filter(p => p !== 'adult'); st.adultRevoked = Date.now(); n++; this.emit(id, 'adult', { allowed: false }); this.addLog(id, 'warn', 'Panik: Recht 🔞 entzogen.'); }
+        }
+        if (n) this.saveState(s);
+        return n;
+    }
+    /** Stopp (Spielzeug): laufende Impulse enden, Plugins mit 🔞 dürfen erst nach neuem Erlauben wieder steuern */
+    onToysStop() {
+        for (const [id, r] of Object.entries(this.run)) { clearTimeout(r.toyT); if (this.has(id, 'adult')) { r.toyHold = true; this.emit(id, 'adult', { allowed: false }); } }
+    }
+
+    // ---------------- 9.4: Einstellungen + Panel ----------------
+    settingsFile(id) { return path.join(this.dataDir(id), 'settings.json'); }
+    settingsOf(id) {
+        const m = this.manifest(id);
+        if (!m || !(m.settings || []).length) return {};
+        let raw = {}; try { raw = JSON.parse(fs.readFileSync(this.settingsFile(id), 'utf8')); } catch (e) { raw = {}; }
+        return PS.sanitize(m.settings, raw);   // immer neu prüfen – auch eine veränderte Datei liefert nur gültige Werte
+    }
+    saveSettings(id, input) {
+        const m = this.manifest(id);
+        if (!m || !this.state()[id]) throw new UserError('Plugin nicht gefunden.');
+        if (!(m.settings || []).length) throw new UserError('Dieses Plugin hat keine Einstellungs-Seite.');
+        const { values, errors } = PS.validate(m.settings, input, this.settingsOf(id));
+        if (Object.keys(errors).length) return { ok: false, errors, values: this.settingsOf(id) };
+        fs.mkdirSync(this.dataDir(id), { recursive: true });
+        const f = this.settingsFile(id), tmp = f + '.tmp';
+        fs.writeFileSync(tmp, JSON.stringify(values)); fs.renameSync(tmp, f);
+        this.emitSettings(id);
+        return { ok: true, values };
+    }
+    emitSettings(id) { const m = this.manifest(id); if (m && (m.settings || []).length) this.emit(id, 'settings', this.settingsOf(id)); }
+    /** Daten zwischen Panel und Plugin: nur JSON, begrenzt */
+    panelData(v) {
+        let j; try { j = JSON.stringify(v === undefined ? null : v); } catch (e) { throw new Error('Panel-Nachricht muss JSON sein.'); }
+        if (j === undefined) j = 'null';
+        if (j.length > LIMITS.panelBytes) throw new Error('Panel-Nachricht zu groß (höchstens 32 KB).');
+        return JSON.parse(j);
+    }
+    /** CSP des Panel-Rahmens: abgeschottet (eigene, undurchsichtige Herkunft), kein Netz, keine Formulare, keine Rahmen */
+    panelCsp() {
+        return ['sandbox allow-scripts', "default-src 'none'", "script-src 'unsafe-inline'", "style-src 'unsafe-inline'", 'img-src data:', 'font-src data:', 'media-src data:',
+            "connect-src 'none'", "frame-src 'none'", "worker-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'", 'frame-ancestors app: http://127.0.0.1:*'].join('; ');
+    }
+    /** GET /plugin-panel/<id> → { status, headers, body } – nur die Panel-Datei aus plugin.json, sonst nichts */
+    panelPage(rest) {
+        const no = () => ({ status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }, body: 'Nicht gefunden' });
+        const id = str(rest).replace(/\/$/, '');   // genau „<id>“ – keine Unterpfade, keine weiteren Dateien
+        if (!ID.test(id)) return no();
+        const s = this.state()[id], m = this.manifest(id);
+        if (!s || !s.enabled || !m || !m.panel) return no();
+        const f = path.join(this.codeDir(id), ...m.panel.file.split('/'));
+        if (!f.startsWith(this.codeDir(id) + path.sep)) return no();
+        let body; try { body = fs.readFileSync(f); } catch (e) { return no(); }
+        return { status: 200, body, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': this.panelCsp(), 'X-Content-Type-Options': 'nosniff',
+            'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), bluetooth=()' } };
     }
     crypt() { const c = this.app.vrc && this.app.vrc.crypt; if (!c) throw new Error('Verschlüsselung nicht verfügbar.'); return c; }
     secrets(id) {
@@ -417,7 +603,7 @@ class Plugins {
             case 'plug_gn_login': return await this.gn().login();
             case 'plug_gn_logout': return await this.gn().logout();
             case 'plug_gn_refresh': await this.gn().refresh(); return this.gn().status();
-            case 'plug_install': { const m = await this.install(input.token); return { items: this.list(), msg: m.name + ' ' + m.version + ' installiert.' }; }
+            case 'plug_install': { const m = await this.install(input.token, input.perms === undefined ? undefined : input.perms); return { items: this.list(), msg: m.name + ' ' + m.version + ' installiert.' }; }
             case 'plug_toggle': {
                 const id = str(input.id), s = this.state();
                 if (!s[id]) throw new UserError('Plugin nicht gefunden.');
@@ -432,7 +618,10 @@ class Plugins {
                 if (!(m.permissions || []).includes(perm)) throw new UserError('Dieses Recht hat das Plugin nicht angefragt.');
                 const set = new Set(s[id].perms || []);
                 if (input.on === '1') set.add(perm); else set.delete(perm);
-                s[id].perms = (m.permissions || []).filter(p => set.has(p)); this.saveState(s);
+                s[id].perms = (m.permissions || []).filter(p => set.has(p));
+                if (perm === 'adult' && input.on === '1') { delete s[id].adultRevoked; if (this.run[id]) this.run[id].toyHold = false; }   // 9.4: neu erlaubt nach Panik/Stopp
+                if (perm === 'adult' && input.on !== '1' && this.run[id]) clearTimeout(this.run[id].toyT);
+                this.saveState(s);
                 if (this.run[id] && this.run[id].child) { await this.stopOne(id); this.run[id].restarts = []; if (s[id].enabled && this.app.db.setting('plugins_paused', '') !== '1') await this.startOne(id); }
                 return { items: this.list(), paused: this.app.db.setting('plugins_paused', '') === '1', msg: (PERMS[perm] || ['', perm])[1] + (input.on === '1' ? ' erlaubt.' : ' entzogen.') };
             }
@@ -444,6 +633,38 @@ class Plugins {
             }
             case 'plug_restart': { const id = str(input.id); await this.stopOne(id); if (this.run[id]) this.run[id].restarts = []; await this.startOne(id); return { items: this.list() }; }
             case 'plug_remove': await this.remove(str(input.id)); return { items: this.list(), msg: 'Plugin entfernt.' };
+            // 9.4 Plugins 2.0: Einstellungs-Seite (Schema) und Panel-Brücke
+            case 'plug_settings': {
+                const id = str(input.id), m = this.manifest(id);
+                if (!m || !this.state()[id]) throw new UserError('Plugin nicht gefunden.');
+                return { schema: m.settings || [], values: this.settingsOf(id) };
+            }
+            case 'plug_settings_save': {
+                let v = {}; try { v = JSON.parse(str(input.values) || '{}'); } catch (e) { throw new UserError('Ungültige Eingabe.'); }
+                const r = this.saveSettings(str(input.id), v);
+                return Object.assign(r, r.ok ? { msg: 'Einstellungen gespeichert.' } : {});
+            }
+            case 'plug_settings_reset': {
+                const id = str(input.id), m = this.manifest(id);
+                if (!m || !this.state()[id]) throw new UserError('Plugin nicht gefunden.');
+                return Object.assign(this.saveSettings(id, PS.defaults(m.settings || [])), { msg: 'Standardwerte wiederhergestellt.' });
+            }
+            case 'plug_panel_in': {   // Panel → eigenes Plugin (Ereignis „panel“)
+                const id = str(input.id), m = this.manifest(id), st = this.state()[id];
+                if (!m || !st || !m.panel) throw new UserError('Plugin nicht gefunden.');
+                const r = this.run[id] = this.run[id] || { logs: [], restarts: [] };
+                if (!this.window(r, 'panelIn', LIMITS.panelPerSec)) throw new UserError('Zu viele Panel-Nachrichten.');
+                if (str(input.data).length > LIMITS.panelBytes) throw new UserError('Panel-Nachricht zu groß (höchstens 32 KB).');
+                let data = null; try { data = JSON.parse(str(input.data) || 'null'); } catch (e) { throw new UserError('Panel-Nachricht muss JSON sein.'); }
+                this.emit(id, 'panel', data);
+                return { ok: true };
+            }
+            case 'plug_panel_out': {  // eigenes Plugin → Panel (abholen)
+                const id = str(input.id), r = this.run[id];
+                if (!this.state()[id]) throw new UserError('Plugin nicht gefunden.');
+                const out = (r && r.panelOut) || []; if (r) r.panelOut = [];
+                return { items: out, running: !!(r && r.child && r.ready) };
+            }
             case 'plug_log': { const r = this.run[str(input.id)] || {}; return { logs: (r.logs || []).slice(-LOG_KEEP) }; }
             case 'plug_ui': {   // Klick / Eingabe in der Plugin-Oberfläche
                 const id = str(input.id);
@@ -460,4 +681,4 @@ class Plugins {
     }
 }
 
-module.exports = { FOREIGN, APP, Plugins, checkManifest, cleanUi, PERMS, vrcAllowed };
+module.exports = { FOREIGN, APP, Plugins, checkManifest, cleanUi, cleanPanel, PERMS, V2_ONLY, LIMITS, vrcAllowed };

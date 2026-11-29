@@ -149,6 +149,7 @@ class Nsfw {
         // 3.4.1 Multiaccount: Schlüssel aus einem anderen Konto dieser App, wenn er (auch) für dieses VRChat-Konto gilt
         const uid = this.myId(), dir = this.app.tools && this.app.tools.userData;
         if (!uid || !dir) return '';
+        if (this.app.profiles && this.app.profiles.restricted()) return '';   // 9.4: Kinder-/Jugendprofil bekommt keine geteilten Schlüssel
         for (const enc of require('./profiles').sharedKeys(dir)) {
             let t = ''; try { t = this.crypt.decrypt(enc) || ''; } catch (e) { continue; }
             if (t && !this.check(t, uid).error) return t;
@@ -183,8 +184,9 @@ class Nsfw {
         if (!uid) return { owner: false, unlocked: false, features: [], roles: [], tags: [], reason: 'Nicht bei VRChat angemeldet.' };
         const owner = this.isOwner(uid), k = this.roles();
         const age = this.app.account ? this.app.account.age() : { connected: false, verified: false, nsfw_on: false, age_until: 0 };
-        const unlocked = age.verified && age.nsfw_on;
-        const reason = unlocked ? '' : !age.connected ? 'Nexus-Konto nicht verbunden.' : !age.verified ? 'Kein gültiger „Verified 18+“-Status – 18+ wird nur auf deinem GhostNode-Profil bestätigt.' : 'NSFW ist ausgeschaltet.';
+        const kids = !!(this.app.profiles && this.app.profiles.restricted());   // 9.4: im Kinder-/Jugendprofil ist 18+ unmöglich – unabhängig von Verified 18+
+        const unlocked = age.verified && age.nsfw_on && !kids;
+        const reason = unlocked ? '' : kids ? 'Kinder-/Jugendprofil – 18+ ist hier nicht möglich.' : !age.connected ? 'Nexus-Konto nicht verbunden.' : !age.verified ? 'Kein gültiger „Verified 18+“-Status – 18+ wird nur auf deinem GhostNode-Profil bestätigt.' : 'NSFW ist ausgeschaltet.';
         return { owner, unlocked, features: unlocked ? Object.keys(FEATURES) : [], roles: k.roles, tags: (k.tags || []).slice(), key: k.key, mod: k.roles.includes('mod'), supporter: k.roles.includes('supporter'),
             verified18: age.verified, nsfw_on: age.nsfw_on, connected: age.connected, exp: age.age_until, reason, key_reason: k.reason || '' };
     }
@@ -200,6 +202,16 @@ class Nsfw {
         const t = this.myToken();
         return t && !this.check(t, uid).error ? t : '';
     }
+    /**
+     * 9.4 Plugin-Schnittstelle (für Plugins 2.0): darf Plugin `pluginId` das 18+-Recht `perm` jetzt nutzen?
+     * Rechte: 'nsfw.state' | 'nsfw.toys' | 'nsfw.events' (backend/nsfwhub.js PLUGIN_PERMS). Prüft: Plugin geprüft (plugins.reviewed),
+     * Recht beim Plugin erteilt (plugins.has), Verified 18+ + NSFW, kein Privat-Modus, keine Panik, gemeinsame Grenzen „Plugins“ an,
+     * Einverständnis „Plugins“ und die Erlaubnis je Plugin in der 18+-Zentrale. Vor JEDEM 18+-Aufruf eines Plugins fragen (nicht zwischenspeichern).
+     * Spielzeug-Befehle eines Plugins laufen danach über die normalen Wege – Höchst-Stärke, Stopp und Panik gelten dort.
+     */
+    pluginAllowed(pluginId, perm) { return !!(this.app.nsfwhub && this.app.nsfwhub.pluginAllowed(pluginId, perm)); }
+    /** wie pluginAllowed, mit Grund → { ok, why, text } */
+    pluginGate(pluginId, perm) { return this.app.nsfwhub ? this.app.nsfwhub.pluginGate(pluginId, perm) : { ok: false, why: 'hub', text: 'Nicht verfügbar.' }; }
     need(f) { const a = this.access(); if (!a.unlocked || (f && !a.features.includes(f))) throw new UserError('Nicht freigeschaltet.'); return a; }
 
     // ---------- Admin: Schlüssel erzeugen, Liste, sperren ----------
@@ -340,6 +352,7 @@ class Nsfw {
         this.panicAt = Date.now();
         try { if (this.app.avatartest) this.app.avatartest.stop('panic'); if (this.app.exprec) this.app.exprec.stopAll(); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.3: Test-Bank/Ausdrücke sofort aus
         try { if (this.app.nsfwkreativ) this.app.nsfwkreativ.halt('panic'); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.3: Test-Modus, Kompatibilitäts-Test, Aufnahme sofort aus
+        try { if (this.app.plugins) this.app.plugins.onPanic(); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.4: Plugins verlieren das Recht 🔞 sofort
         // Voice 2.0 (6.1): ZUERST und synchron – Mikro aus, 18+-Sprachkanal verlassen (Einstellung „trennen“ zusätzlich); darf die Panik nie aufhalten
         let v2 = ''; if (this.app.voice2) { try { v2 = this.app.voice2.onPanic() || ''; } catch (e) { v2 = ''; } }
         try { if (this.app.oscshare) this.app.oscshare.stop('panic'); if (this.app.osctools) this.app.osctools.stopPlay(); } catch (e) { /* 9.3: geteilte Szenen und OSC-Wiedergabe sofort aus – darf die Panik nie aufhalten */ }
@@ -413,6 +426,7 @@ class Nsfw {
         const out = { access: a, private: this.private, features: FEATURES, roles: ROLES, tags: TAGS, priv_hide: this.app.nsfwsafe ? !!this.app.nsfwsafe.cfg().private2.hide_ui : false };
         if (a.owner) { const k = this.ownerKey(); Object.assign(out, { owner_key: k ? k.pub : '', key_known: !!(k && TRUSTED.includes(k.pub)), issued: this.issuedPublic(), permlog: this.permLog().slice(0, 50), lic_synced: int(this.app.db.setting('lic_synced', '0')), server_key: this.serverKeyInfo() }); }
         if (!a.unlocked) return out;
+        if (this.app.nsfwhub) { const h = this.app.nsfwhub, o = h.load(); out.hub = { consent: Object.fromEntries(Object.keys(require('./nsfwhub').FEATS).map(f => [f, h.consentOk(f, o)])), pending: o.pending.length, allow: o.limits.allow }; }   // 9.4: Einverständnis-Abfrage vor der ersten Nutzung
         Object.assign(out, { cfg: c, current_avatar: str(this.acc() && this.acc().me && this.acc().me.currentAvatar), toys: this.app.toys ? this.app.toys.status() : null, tremote: this.app.toyremote ? this.app.toyremote.status() : null, remote: this.app.remote ? this.app.remote.status() : null });
         return out;
     }
@@ -444,6 +458,9 @@ class Nsfw {
                 case 'nsfw_admin_check': { const r = this.check(input.token, str(input.uid)); return r.error ? { ok: false, msg: r.error } : { ok: true, msg: '✔ gültig für ' + r.payload.uid, payload: r.payload }; }
             }
         }
+        // 9.4: Panik geht IMMER – auch ohne Freischaltung (Verstärkung, nie Schwächung: stoppt Spielzeug, schaltet NSFW aus)
+        if (act === 'nsfw_panic') return await this.panic();
+        if (act === 'nsfw_panic_full') return await this.panicFull();
         this.need('nsfw');
         switch (act) {
             case 'nsfw_cfg': return Object.assign(this.state(), { cfg: this.saveCfg(input), msg: 'Gespeichert.' });

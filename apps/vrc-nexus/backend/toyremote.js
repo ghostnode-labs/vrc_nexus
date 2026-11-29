@@ -368,12 +368,16 @@ class ToyRemote {
         if (!peerOk) { this.note(who.name || from, '⛔ ohne Verified 18+ / NSFW'); throw new UserError('Absender hat keine NSFW-Freigabe (Verified 18+).'); }
         this.seen.set(nonce, Date.now());
         if (this.seen.size > 2000) for (const [k, t] of this.seen) if (Date.now() - t > 120000) this.seen.delete(k);
-        const name = who.name || from, t = this.app.toys, cap = c.max / 100;
+        // 9.4: gemeinsame 18+-Grenzen (18+-Zentrale): Fernsteuerung an + Einverständnis, Stärke nie über der Fernsteuer-Grenze – „Stopp“ geht immer
+        const hub = this.app.nsfwhub, hg = hub && cmd !== 'stop' ? hub.gate('remote') : { ok: true };
+        if (!hg.ok) { this.note(who.name || from, '⛔ ' + hg.text); throw new UserError(hg.text); }
+        const max = Math.min(c.max, hub ? Math.round(hub.cap('remote') * 100) : 100);
+        const name = who.name || from, t = this.app.toys, cap = max / 100;
         if (!CMDS.includes(cmd)) throw new UserError('Unbekannter Befehl.');
         if (!this.active || this.active.uid !== from || Date.now() - this.active.at > 120000) this.note(name, '🔗 verbunden über ' + via);
         this.active = { uid: from, name, at: Date.now(), via };
         const lvNow = () => Math.round(Math.max(0, ...[...t.level.values(), 0]) * 100);
-        if (cmd === 'ping') return { ok: true, msg: '✔ verbunden mit ' + (this.app.vrc.account() || {}).display_name + ' · ' + t.devices.size + ' Gerät(e) · max. ' + c.max + ' %', lv: lvNow() };
+        if (cmd === 'ping') return { ok: true, msg: '✔ verbunden mit ' + (this.app.vrc.account() || {}).display_name + ' · ' + t.devices.size + ' Gerät(e) · max. ' + max + ' %', lv: lvNow() };
         if (!t.ws || !t.devices.size) throw new UserError('Beim Empfänger ist kein Spielzeug verbunden.');
         if (cmd === 'stop') { t.pat = null; this.remoteLv = 0; await t.set('all', 0); this.note(name, '⏹ gestoppt'); return { ok: true, msg: '⏹ gestoppt', lv: 0 }; }
         if (cmd === 'set') {
@@ -383,8 +387,8 @@ class ToyRemote {
             return { ok: true, msg: 'Stärke ' + Math.round(lv * 100) + ' %', lv: Math.round(lv * 100) };
         }
         if (cmd === 'pattern') {
-            const p = t.startPattern({ id: a.id, speed: a.speed, strength: Math.min(c.max, int(a.strength) || 60), seconds: Math.max(10, Math.min(600, int(a.seconds) || 300)) });
-            this.note(name, '🌊 Muster ' + p.id); return { ok: true, msg: 'Muster läuft (max. ' + c.max + ' %)', lv: lvNow() };
+            const p = t.startPattern({ id: a.id, speed: a.speed, strength: Math.min(max, int(a.strength) || 60), seconds: Math.max(10, Math.min(600, int(a.seconds) || 300)) });
+            this.note(name, '🌊 Muster ' + p.id); return { ok: true, msg: 'Muster läuft (max. ' + max + ' %)', lv: lvNow() };
         }
         if (cmd === 'surprise') { const s = t.surprise(); t.pat.strength = Math.min(t.pat.strength, cap); this.note(name, '🎁 Überraschung'); return { ok: true, msg: '🎁 Überraschung (' + s + ' s)', lv: lvNow() }; }
         throw new UserError('Unbekannter Befehl.');
