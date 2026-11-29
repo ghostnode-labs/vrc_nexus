@@ -39,6 +39,8 @@ Zusätzliche Wünsche:
 
 ---
 
+- **Normale Mumble-Programme (Nachtrag 29.11.2026):** Nur du (Besitzerin) nutzt den normalen Mumble-Client; alle anderen nutzen Nexus. Folge: Dass der Server den ganzen Kanalbaum schickt, betrifft praktisch nur dich. Zusätzlich lässt der Authenticator fremde Clients (Release-/OS-Kennung ≠ Nexus) nur für Konten mit Besitzer-/Admin-Recht zu; alle anderen müssen sich über Nexus anmelden (Kennung ist fälschbar – Schutz vor Versehen, nicht vor Angriffen; die eigentliche Grenze bleiben Token + ACL).
+
 ## 1. Überblick
 
 ```
