@@ -26,6 +26,16 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.2.0 – voice rooms, own profile, Android 2.0
+- 🎙 **Voice rooms (Voice 2.0):** Nexus is now its own client for the GhostNode voice server (Mumble protocol, own implementation) – no extra program needed. Sign in with your GhostNode account (guests have no access), see only your own channels (one per club, VRChat group and website role, plus admin channels), push-to-talk or voice activation, mute/deafen, volume per person and a talking indicator. Honest notice: the connection is encrypted (TLS + OCB-AES) but not end-to-end – for private talks use the 1:1 call. Panic always mutes your mic at once; whether it also disconnects voice you choose yourself.
+- 👤 **Edit your own profile:** “⋯ → Edit profile” in your own profile – status and status text (with history and templates), profile picture and banner from your gallery, pronouns, bio with counter, bio links, languages (up to 3) and, with VRC+, icon frame and effects. Only changed fields are sent.
+- 📱 **Android 2.0:** offline mode (friends, worlds, avatars and groups stay available, with a banner and sync on the next start), notifications without Google services through GhostNode Live (only while the app runs; nothing in private mode or after panic), and 1:1 voice calls on the phone.
+- 🔄 **Settings sync 2.0:** sync your settings between your devices (also PC ↔ phone) with your own sync password – end-to-end encrypted (scrypt + AES-256-GCM), newest change per setting wins, conflicts are shown. Server addresses, webhooks, tokens and device paths never sync.
+- 🌍 **Community translations:** export the missing texts of a language, translate them and import the file again (strictly checked); your translations stay local and new languages appear in the language menu.
+- 🧩 **Layout:** tile sizes no longer depend on whether the menu is on the left or on top (your saved layouts are kept), “Customise” on the home page and the layout mode are one switch, and each card has at most one highlighted button.
+- 🌐 **Website (GhostNode):** voice-room administration, optional public profile pages (`/u/<name>`, every field opt-in, hidden from search engines unless you allow it), Fediverse/ActivityPub for public profiles and posts (opt-in, follow requests need your approval), WoltLab forum package 1.1.0 (VRChat profile field, “now in VRChat” box, account linking) and automatic server tuning in `ghostnode update`.
+- 🔞 ***
+
 ### New in 9.1.0 – layout mode 2.0
 - 🧱 **Grid packs itself again after every change:** every card gets an exact place in the 4-column grid with the same small gap all around. After changing a size, expanding a section, loading pictures or fonts the grid packs again at once – free space on the right is filled, nothing overlaps, touches or gets cut off, even with hundreds of friends and long lists.
 - ✋ **Drag & drop in layout mode:** move section cards by their ⠿ handle – with the mouse, by long-press on touch, or with the keyboard (arrow keys, with screen-reader announcements). A placeholder shows where the card lands; the order is remembered per page and “Reset” restores it.

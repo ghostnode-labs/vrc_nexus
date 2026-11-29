@@ -2,6 +2,11 @@
 
 Shown in the app under “About” only when NSFW is unlocked. README, GitHub release and Discord show “🔞 ***” instead.
 
+### New in 9.2.0
+- 🎙 **18+ voice channels:** only visible and joinable in NSFW mode (Verified 18+ and unlock, not in private mode); they disappear and are left immediately when NSFW goes off or panic fires. On the server they have neutral names, and only accounts with the 18+ group may enter.
+- 🚨 **Panic in voice:** always mutes the mic first and leaves 18+ channels; optionally also disconnects voice (your choice).
+- 📱 **Push:** anything that looks like 18+ is never sent as a phone notification.
+
 ### New in 9.1.0
 - 🖼 **Nexus Pulse pictures:** 18+ pictures in news cards are only shown with the 18+ unlock, never in private mode, and disappear immediately on panic or when NSFW is switched off.
 - 🧱 **Lust & PCS page:** cards (PCS, voice coupling, heart-rate coupling, scene timer …) no longer overlap after changing their size.
