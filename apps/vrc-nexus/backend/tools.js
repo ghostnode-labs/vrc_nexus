@@ -1103,6 +1103,7 @@ class Tools {
             friend_list: fr.slice(0, 400).map(f => ({ id: f.id, name: f.name, state: f.state, status: f.status, loc: f.loc.kind === 'world' ? f.loc.location : '', world: f.loc.world_name || '', access: f.loc.kind === 'world' ? f.loc.access : '', image: !!f.image })),
             media: this.app.media ? (() => { const m = this.app.media.now(); return m ? { title: m.title, artist: m.artist, app: m.app, status: m.status, pos: m.pos, dur: m.dur } : null; })() : null,
             quick: this.app.osctools ? (() => { const c = this.app.osctools.cbx(); return { list: c.quick.map(q => ({ id: q.id, name: q.label || q.text.slice(0, 24) })), last: c.hist[0] ? c.hist[0].text.slice(0, 40) : '' }; })() : null,
+            studio: this.app.studio ? this.app.studio.cfg().presets.map(x => ({ id: x.id, name: x.name })) : [],
             scenes: this.app.osctools ? this.app.osctools.scenes().map(x => ({ id: x.id, name: x.name })) : [],
             recs: this.app.osctools ? (() => { const t = this.app.osctools.status(); return { list: t.recs.map(r => ({ id: r.id, name: r.name, dur: r.dur })), recording: t.recording, playing: t.playing }; })() : null,
             warn: this.app.warn ? (() => { const p = this.app.warn.present(); return { present: p.length, names: p.map(x => x.name).slice(0, 5), recent: this.app.warn.recent.filter(x => Date.now() - x.at < 600000).length }; })() : null,
@@ -1318,6 +1319,8 @@ class Tools {
                 return { ok: true, msg: 'Trete ' + f.name + ' bei.' };
             }
             case 'overlay': if (!this.host.overlayToggle) throw new UserError('Das SteamVR-Overlay gibt es nur in der Windows-App.'); return Object.assign({ ok: true }, await this.host.overlayToggle(d.on));
+            case 'studio_scene': { if (!this.app.studio) throw new UserError('Das Stream-Studio gibt es nur in der Windows-App.'); return await this.app.studio.apply(d.id); }   // 9.3 Nexus-Szene (Stream Deck)
+            case 'studio_next': { if (!this.app.studio) throw new UserError('Das Stream-Studio gibt es nur in der Windows-App.'); return await this.app.studio.next(); }   // 9.3 Tastenkürzel
             case 'clip': if (!this.app.clips) throw new UserError('Der Clip-Rückblick gibt es nur in der Windows-App.'); return await this.app.clips.trigger({ secs: d.secs });   // 9.3
             case 'musicviz': { if (!this.app.musicviz) throw new UserError('Die Musik-Visualisierung gibt es nur in der Windows-App.'); const r = await this.app.musicviz.action('mv_toggle', {}); return { ok: true, value: r.cfg.on, msg: r.cfg.on ? '🎵 Visualisierung an' : '🎵 Visualisierung aus' }; }   // 9.3
             case 'speech': if (!this.app.speech) throw new UserError('Spracheingabe ist nicht verfügbar.'); return Object.assign({ ok: true }, await this.app.speech.ptt(str(d.op || 'toggle')));

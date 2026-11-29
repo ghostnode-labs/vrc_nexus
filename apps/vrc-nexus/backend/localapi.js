@@ -34,6 +34,8 @@ class LocalApi {
         return { running: !!st.running, world: st.worldName || '', players: st.players.size, since: st.since || 0, avatar: st.avatar || '',
             chat: g.osc.lastChat && Date.now() - g.osc.lastChat < 60000 ? g.osc.lastText || '' : '', music: a ? a.music : '', afk: a ? !!a.afkSince : false };
     }
+    /** 9.3 Stream-Studio: Overlay von Hand ausgeblendet oder Panik/Privat-Modus → leere Daten (die Browser-Quelle zeigt nichts) */
+    hiddenOverlay(id) { const st = this.tools.app.studio; return !!(st && st.hidden(id)); }
     send(res, code, data) {
         res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
         res.end(JSON.stringify(data));
@@ -70,20 +72,20 @@ class LocalApi {
         // Stream-Overlay für OBS (Browser-Quelle): /obs?token=…  (Stil: &theme=light, &hide=players,chat …)
         if (req.method === 'GET' && (url.pathname === '/chat' || url.pathname === '/chat.json')) {
             if (!this.tools.settings.get('int.obs')) return this.send(res, 403, { error: 'Stream-Overlay ist aus (Einstellungen → Integrationen).' });
-            if (url.pathname === '/chat.json') return this.send(res, 200, this.tools.app.stream ? this.tools.app.stream.overlay() : { items: [] });
+            if (url.pathname === '/chat.json') { if (this.hiddenOverlay('chat')) return this.send(res, 200, { items: [], seq: this.tools.app.stream ? this.tools.app.stream.seq : 0, poll: null, hidden: true }); return this.send(res, 200, this.tools.app.stream ? this.tools.app.stream.overlay() : { items: [] }); }
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
             return res.end(CHAT_HTML);
         }
         // 7.2: Stream-Leiste oben: /bar?token=…  (&theme=light, &pos=bottom, &hide=heart,music,goal,poll,recent,info)
         if (req.method === 'GET' && (url.pathname === '/bar' || url.pathname === '/bar.json')) {
             if (!this.tools.settings.get('int.obs')) return this.send(res, 403, { error: 'Stream-Overlay ist aus (Einstellungen → Integrationen).' });
-            if (url.pathname === '/bar.json') return this.send(res, 200, this.tools.app.stream ? this.tools.app.stream.barState() : Object.assign(this.obsState(), { infos: [], recent: [] }));
+            if (url.pathname === '/bar.json') return this.send(res, 200, this.hiddenOverlay('bar') ? { hidden: true, infos: [], recent: [] } : this.tools.app.stream ? this.tools.app.stream.barState() : Object.assign(this.obsState(), { infos: [], recent: [] }));
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
             return res.end(BAR_HTML);
         }
         if (req.method === 'GET' && (url.pathname === '/obs' || url.pathname === '/obs.json')) {
             if (!this.tools.settings.get('int.obs')) return this.send(res, 403, { error: 'Stream-Overlay ist aus (Einstellungen → Integrationen).' });
-            if (url.pathname === '/obs.json') return this.send(res, 200, this.obsState());
+            if (url.pathname === '/obs.json') return this.send(res, 200, this.hiddenOverlay('obs') ? { running: false, world: '', players: 0, since: 0, avatar: '', chat: '', music: '', afk: false, hidden: true } : this.obsState());
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
             return res.end(OBS_HTML);
         }
@@ -108,7 +110,7 @@ body.light{color:#111;text-shadow:none}body.light .box{background:rgba(255,255,2
 const q=new URLSearchParams(location.search),hide=(q.get('hide')||'').split(',');if(q.get('theme')==='light')document.body.classList.add('light');
 const $=i=>document.getElementById(i),fmt=s=>{s=Math.max(0,Math.floor(Date.now()/1000-s));return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')};
 async function tick(){try{const d=await (await fetch('/obs.json?token='+encodeURIComponent(q.get('token')||''))).json();
-$('b').hidden=!d.running&&!d.chat;$('w').textContent=d.world?'🌐 '+d.world:'VRChat';
+if(d.hidden){$('b').hidden=true;return}$('b').hidden=!d.running&&!d.chat;$('w').textContent=d.world?'🌐 '+d.world:'VRChat';
 $('s').textContent=[!hide.includes('players')&&d.world?'👥 '+d.players:'',!hide.includes('time')&&d.since?'⏱ '+fmt(d.since):'',!hide.includes('music')&&d.music?'🎵 '+d.music:'',d.afk?'💤 AFK':''].filter(Boolean).join('   ');
 $('c').hidden=hide.includes('chat')||!d.chat;$('c').textContent='💬 '+d.chat;}catch(e){}}tick();setInterval(tick,2000);
 </script></body></html>`;
@@ -138,6 +140,7 @@ let items=[],k=0,last='';
 const fmt=s=>{s=Math.max(0,Math.floor(Date.now()/1000-s));return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')};
 function rot(){if(!items.length){$('tx').textContent='';return}const t=items[k++%items.length];if(t===last&&items.length>1)return rot();last=t;const s=document.createElement('span');s.textContent=t;$('tick').replaceChildren(s)}
 async function tick(){try{const d=await(await fetch('/bar.json?token='+encodeURIComponent(q.get('token')||''))).json();
+$('bar').hidden=!!d.hidden;if(d.hidden){$('poll').hidden=true;return}
 $('w').textContent=d.private?'🔒 Privat':(d.world||'VRChat');$('pl').textContent=d.world&&!d.private?'👥 '+d.players+(d.since?' · ⏱ '+fmt(d.since):''):'';
 $('hr').hidden=hide.includes('heart')||!d.heart;$('bpm').textContent=d.heart||'';
 $('mu').hidden=hide.includes('music')||!d.music;$('mu').textContent='🎵 '+(d.music||'');
@@ -162,6 +165,7 @@ const q=new URLSearchParams(location.search),l=document.getElementById('l'),keep
 if(q.get('theme')==='light')document.body.classList.add('light');let seen=0;
 const ic={twitch:'🟣',youtube:'🔴'};
 async function tick(){try{const d=await(await fetch('/chat.json?token='+encodeURIComponent(q.get('token')||''))).json();
+if(d.hidden){seen=Math.max(seen,d.seq||0);l.replaceChildren();document.getElementById('p').hidden=true;return}
 for(const e of d.items){if(e.i<=seen)continue;seen=e.i;if(hide.includes(e.kind))continue;const m=document.createElement('div');m.className='m '+e.platform+' '+e.kind;
 const u=document.createElement('span');u.className='u';u.textContent=(e.kind==='reward'?'🎁 ':e.kind==='alert'?'⭐ ':(ic[e.platform]||'')+' ')+(e.user||'')+(e.kind==='chat'?':':'');
 m.append(u,document.createTextNode(e.text));l.append(m);setTimeout(()=>{m.classList.add('out');setTimeout(()=>m.remove(),1100)},keep);}

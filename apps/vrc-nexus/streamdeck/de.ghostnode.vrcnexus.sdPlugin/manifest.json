@@ -475,6 +475,24 @@
       ]
     },
     {
+      "UUID": "de.ghostnode.vrcnexus.studio",
+      "Name": "Nexus-Szene (Stream-Studio)",
+      "Tooltip": "Führt eine Nexus-Szene aus: OBS-Szene, Chatbox, Timer und Overlays in einem Schritt (nicht bei Panik)",
+      "Icon": "imgs/scene_icon",
+      "States": [
+        {
+          "Image": "imgs/scene_key",
+          "Title": "",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
       "UUID": "de.ghostnode.vrcnexus.record",
       "Name": "Aufnahme",
       "Tooltip": "Avatar-Parameter aufnehmen (Start/Stopp) oder eine Aufnahme abspielen",

@@ -531,6 +531,8 @@ class StreamBot {
         if (c.games.gamble.on) b.push('gamble'); if (c.games.coinflip.on) b.push('münze'); if (c.games.slots.on) b.push('slots'); if (c.games.duel.on) b.push('duell'); if (c.tts.on) b.push('tts');
         return b.concat(c.counters.map(x => x.name), c.commands.filter(x => x.on !== false && (!x.perm || x.perm === 'all')).map(x => x.name));
     }
+    /** 9.3: alle Timer-Nachrichten ein-/ausschalten (Nexus-Szenen im Stream-Studio) */
+    setTimers(on) { const c = this.cfg(); c.timers.forEach(t => { t.on = !!on; }); this.writeCfg(c); }
     countUse(name) { const c = this.cfg(); const x = c.commands.find(y => y.name === name); if (x) { x.uses = int(x.uses) + 1; this.writeCfg(c); } }
     // ----- Ereignisse (Abo, Raid, Bits, Super Chat, Mitglied, Erster) -----
     onEvent(kind, platform, user, data = {}) {

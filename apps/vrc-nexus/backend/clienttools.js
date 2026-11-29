@@ -20,7 +20,7 @@ const LEVEL = { read: 0, chatbox: 1, avatar: 2, all: 3 };
 /** welche Stufe eine Aktion mindestens braucht (unbekannte Aktionen: „alles“) */
 const NEED = {
     chatbox: 1, typing: 1, status: 1, rotator: 1, preset: 1, tts: 1, quicktext: 1, chatmods: 1, media: 1,
-    param: 2, toggle: 2, input: 2, camera: 2, avatar: 2, avpreset: 2, param_step: 2, scene: 2, record: 2,
+    studio_scene: 2, studio_next: 2, param: 2, toggle: 2, input: 2, camera: 2, avatar: 2, avpreset: 2, param_step: 2, scene: 2, record: 2,
 };
 const need = action => NEED[action] !== undefined ? NEED[action] : 3;
 
@@ -37,6 +37,7 @@ const HOTKEYS = [
     ['keys.mini', '🪟 Mini-Modus ein/aus', 'mini'],
     ['keys.clip', '🎬 Clip der letzten Minuten speichern', 'clip'],
     ['keys.musicviz', '🎵 Musik-Visualisierung an/aus', 'musicviz'],
+    ['keys.studio', '🎞 Nächste Nexus-Szene (Stream-Studio)', 'studio_next'],
 ];
 /** nie aus einer Datei übernehmen: Server-Adressen und Webhooks (eine fremde Sicherung könnte sonst Daten umleiten) */
 const IMPORT_DENY = /(api_base|webhook|_url$|relay|server|endpoint|\.host$)/i;
