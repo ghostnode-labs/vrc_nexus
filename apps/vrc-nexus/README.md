@@ -26,6 +26,30 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.4.0 – Nexus OS, part 1
+- 🧭 **Workspaces:** Play, Stream, Build, Moderate (plus "All") reorder the menu, open their own start page and pin their own widgets; editable, duplicable, Ctrl+Shift+W cycles through them.
+- 🧩 **Customisable layout:** hide and resize cards on every grid page, save named layouts, share them as a small file (strictly checked on import, never contains personal data or IDs), preview before applying.
+- 🔌 **Plugins 2.0:** choose each permission before installing, plugins can bring their own settings page (drawn and checked by the app) and their own sandboxed panel; a watchdog stops plugins that hang or flood the app. Format 1 plugins keep working.
+- 🕰 **Timeline:** visits, meetings with friends, photos, new friends, events, world plans and diary on one page – filters, search, jump to date. Chats only as "N messages with X", never their text.
+- 💡 **Smart suggestions (local):** status, worlds and friends you have not met for a while – every suggestion explains "why?" and can be dismissed or turned off.
+- 🤖 **Local assistant (Ctrl+K):** finds help articles, opens pages, changes harmless settings and creates simple rules after you confirm – no cloud, no AI model; panic and stop always work.
+- 📊 **My VRChat year:** play time, top worlds and people, months, weekday × hour heat map, streaks and a share card (names can be hidden).
+- 📚 **Offline help:** 11 articles (German and English) with a search that tolerates typos; F1 opens it from anywhere.
+- 👪 **Family profiles:** several local profiles on one PC with their own PIN, guest profiles and kid/teen profiles where 18+ is impossible.
+- ✋ **VR hand menu:** big buttons on your wrist in SteamVR (status, friends, chatbox, OSC switches, presets, voice, photo – panic first and red).
+- 🎨 **Shared design system:** the website and the app now use the same colours, sizes and building blocks; widget layouts can be moved between the website dashboard and the app.
+- 🛡 **Security:**
+  - Updates on PC are only installed with a valid GhostNode signature.
+  - Electron 45, strict content security policy in the app window.
+  - Release builds only run from fixed branches.
+  - Remote control commands are signed per partner pair; home network only after pairing with a one-time code.
+  - Watch, phone and second PC talk encrypted on the LAN (re-pair once).
+  - Linking a Nexus account needs a code in your own VRChat bio.
+  - 18+ is confirmed only on your own GhostNode website profile – the app no longer reports an age.
+  - Panic works always, even without an unlock.
+- 🌐 **Website (GhostNode):** archive of all versions, feedback centre for ideas and bugs, API documentation with a playground, statistics centre for the owner, help wiki in four languages, roadmap voting, community spaces for other groups and clubs, automated moderation with human review, design page, and a large security update (CSRF tokens, security headers, SSRF protection, login throttling, signed server updates, encrypted backups).
+- 🔞 ***
+
 ### New in 9.3.0 – creative studio
 - 🛠 **Creator studio (Tools → Creator):** plan avatar parameters and the Expressions menu, see the sync budget (256 bits) and checks (duplicate names, more than 8 entries, wrong types …), test every entry live on your avatar over OSC, export as JSON or as a Unity snippet.
 - 📸 **Photo studio (PC):** camera paths with smooth movement and previews from above and the side, photo series with patterns and camera moves (orbit, zoom, raise), and a non-destructive photo editor (crop incl. 4:5 / 1:1 / 9:16, light and colour, text and stickers). Saved as a new file; metadata is always removed.
