@@ -16,6 +16,26 @@ const tests = [];
 /** Test: Nexus-Konto mit „Verified 18+“ und NSFW-Schalter (wie vom Server bestätigt) */
 const grant18 = (app, on = true) => app.account.store({ token: 'a'.repeat(64), at: Date.now(), account: { vrc_id: app.account.myId(), name: 'Test', verified18: true, age_status: '18+', age_until: Math.floor(Date.now() / 1000) + 86400, nsfw_on: on } });
 const test = (name, fn) => tests.push([name, fn]);
+/** 9.4: Test-Gerät für watch.js (NXL1) – pair mit {pin} liefert j.token = {id, key}; sonst signiert + versiegelt wie Uhr/Handy */
+function nxlClient(B) {
+    const LLc = require('../backend/lanlink');
+    return async (p, body, tok, extra) => {
+        const method = body === undefined ? 'GET' : 'POST';
+        if (p === '/watch/pair' && body && body.pin !== undefined) {
+            const rest = Object.assign({}, body); delete rest.pin;
+            const st = LLc.pairStart(String(body.pin), rest);
+            const r = await fetch(B + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(st.body) });
+            const j = await r.json();
+            if (r.ok) { const d = st.finish(j); Object.assign(j, { token: { id: d.id, key: d.key }, adult: d.info.adult, name: d.info.name, id: d.id }); }
+            return { status: r.status, j };
+        }
+        if (!tok) { const r = await fetch(B + p, { method, headers: Object.assign({ 'Content-Type': 'application/json' }, extra || {}), body: body === undefined ? undefined : JSON.stringify(body) }); return { status: r.status, j: await r.json().catch(() => ({})) }; }
+        const s = LLc.signRequest(tok.key, tok.id, method, p, body === undefined ? null : body);
+        const r = await fetch(B + p, { method, headers: Object.assign({}, s.headers, extra || {}), body: s.raw || undefined });
+        const txt = await r.text();
+        return { status: r.status, j: r.headers.get('x-nexus-sealed') === '1' ? JSON.parse(s.open(txt).toString('utf8')) : JSON.parse(txt || '{}') };
+    };
+}
 
 test('Ort zerlegen', () => {
     const l = U.location('wrld_1:123~hidden(usr_x)~region(eu)');
@@ -1911,15 +1931,28 @@ test('2.9.0: Besitzer-Sperre, Freischalt-Schlüssel (an User-ID gebunden), NSFW-
     await U.sleep(100);
     assert.ok(rs.urls.length >= 0 && rs.token.length > 10);
     const base = 'http://127.0.0.1:' + port;
-    assert.strictEqual((await fetch(base + '/?t=falsch')).status, 401);
-    const page = await (await fetch(base + '/?t=' + rs.token)).text();
-    assert.ok(/PANIK/.test(page));
-    const rst = await (await fetch(base + '/state?t=' + rs.token)).json();
+    // 9.4: Seite ohne Geheimnis, Schlüssel nur im #Fragment; jede Anfrage signiert (Zeit + Nonce), alter ?t=-Link geht nicht mehr
+    assert.ok(rs.urls.every(u => /\/#k=[\w-]{43}$/.test(u) && !u.includes('?t=')), 'kein Schlüssel in der übertragenen Adresse');
+    const page = await (await fetch(base + '/')).text();
+    assert.ok(/PANIK/.test(page) && !page.includes(rs.token), 'Seite enthält keinen Schlüssel');
+    const { remoteSig } = require('../backend/remote');
+    const rq = (p, body, o = {}) => { const ts = String(o.ts || Date.now()), n = o.n || require('crypto').randomBytes(16).toString('hex'), b = body === undefined ? '' : JSON.stringify(body), m = body === undefined ? 'GET' : 'POST';
+        return fetch(base + p, { method: m, headers: { 'X-Nexus-Ts': ts, 'X-Nexus-Nonce': n, 'X-Nexus-Sig': remoteSig(o.key || rs.token, m, p, ts, n, b) }, body: m === 'POST' ? b : undefined }); };
+    let old = await (await fetch(base + '/state?t=' + rs.token)).json();
+    assert.match(old.error, /Link veraltet/, 'Schlüssel in der URL zählt nicht mehr');
+    assert.strictEqual((await rq('/state', undefined, { key: 'A'.repeat(43) })).status, 401, 'falscher Schlüssel');
+    assert.strictEqual((await rq('/state', undefined, { ts: Date.now() - 600000 })).status, 401, 'zu alt');
+    const once = { n: 'ab'.repeat(16) };
+    const rst = await (await rq('/state', undefined, once)).json();
     assert.ok(rst.private === true && rst.pairs.length === 1 && rst.toys.connected);
-    const bad = await fetch(base + '/act?t=' + rs.token, { method: 'POST', body: JSON.stringify({ act: 'nsfw_admin_issue' }) });
+    assert.strictEqual((await rq('/state', undefined, once)).status, 401, 'Wiederholen geht nicht');
+    const bad = await rq('/act', { act: 'nsfw_admin_issue' });
     assert.strictEqual(bad.status, 400, 'nur erlaubte Befehle');
-    const okr = await (await fetch(base + '/act?t=' + rs.token, { method: 'POST', body: JSON.stringify({ act: 'nsfw_private', on: '0' }) })).json();
+    const okr = await (await rq('/act', { act: 'nsfw_private', on: '0' })).json();
     assert.strictEqual(okr.private, false);
+    // die Seite rechnet SHA-256/HMAC selbst – gleich wie Node
+    { const js = page.slice(page.indexOf('<script>') + 8, page.indexOf('</script>')), f = new Function(js.slice(js.indexOf('const KH='), js.indexOf('const KB=')) + ';return {sha,hmac,HX};')(), c = require('crypto');
+      for (const n of [0, 55, 56, 64, 300]) { const b = c.randomBytes(n), k = c.randomBytes(32); assert.strictEqual(f.HX(f.hmac(k, b)), c.createHmac('sha256', k).update(b).digest('hex')); } }
     // Sperren beim Besitzer
     const rv = await own.post({ act: 'nsfw_admin_revoke', id: iss.items[0].id }, {});
     assert.ok(rv.items[0].revoked);
@@ -4449,7 +4482,9 @@ test('9.0: Avatar je Welt – Regel, Entprellen, Panik/Privat blockt, 18+-Avatar
 
 (async () => {
     let ok = 0;
+    const only = process.env.NEXUS_TEST_ONLY;   // Entwicklung: nur Tests, deren Name den Text enthält
     for (const [name, fn] of tests) {
+        if (only && !name.includes(only)) { ok++; continue; }
         try { await fn(); ok++; console.log('✔', name); }
         catch (e) { console.log('✖', name, '\n  ', e.message); process.exitCode = 1; }
     }
@@ -4641,14 +4676,25 @@ test('5.2: VRC Nexus Watch – Suche per UDP, Kopplung mit Code (Fehlversuche), 
     });
     if (found) { assert.strictEqual(found.port, PORT); assert.strictEqual(found.name, 'Luna'); }
     const B = 'http://127.0.0.1:' + PORT;
-    const call = (p, body, tok) => fetch(B + p, { method: body === undefined ? 'GET' : 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { 'X-Nexus-Watch': tok } : {}), body: body === undefined ? undefined : JSON.stringify(body) }).then(async x => ({ status: x.status, j: await x.json() }));
+    const call = nxlClient(B);
     assert.strictEqual((await call('/watch/state')).status, 401, 'ohne Kopplung nichts');
     assert.match((await call('/watch/pair', { pin: '000000' === r.pin ? '111111' : '000000' })).j.error, /Falscher Code/);
     const pin = app.watch.pin;
     let x = await call('/watch/pair', { pin, name: 'Galaxy Watch' });
-    assert.ok(x.j.ok && /^[a-f0-9]{64}$/.test(x.j.token)); const tok = x.j.token;
+    assert.ok(x.j.ok && x.j.token.key.length === 32 && !('key' in x.j) && x.j.v === 2, 'Schlüssel per ECDH, nie übertragen'); const tok = x.j.token;
     assert.notStrictEqual(app.watch.pin, pin, 'Code wechselt nach der Kopplung');
-    assert.ok(!JSON.stringify(db.setting('watch_cfg', '')).includes(tok), 'Schlüssel nur als Hash gespeichert');
+    assert.ok(!db.setting('watch_cfg', '').includes('"hash"') && !db.setting('watch_cfg', '').includes('"token"'), 'kein Klartext-Token mehr');
+    // 9.4: alte Geräte (Schlüssel im Klartext-Kopf) werden mit klarer Meldung abgewiesen, alte Kopplung ebenso
+    let old = await call('/watch/state', undefined, null, { 'X-Nexus-Watch': 'a'.repeat(64) });
+    assert.strictEqual(old.status, 426); assert.match(old.j.error, /aktualisieren und neu koppeln/);
+    old = await fetch(B + '/watch/pair', { method: 'POST', body: JSON.stringify({ pin: app.watch.pin, name: 'Alt' }) }).then(async q => ({ status: q.status, j: await q.json() }));
+    assert.ok(old.status === 400 && /neu koppeln/.test(old.j.error), 'alte Kopplung abgewiesen');
+    // 9.4: falscher Schlüssel → nichts; Antwort ist versiegelt (im WLAN nicht lesbar)
+    assert.strictEqual((await call('/watch/state', undefined, { id: tok.id, key: require('crypto').randomBytes(32) })).status, 401);
+    { const LLc = require('../backend/lanlink'), sg = LLc.signRequest(tok.key, tok.id, 'GET', '/watch/state', null);
+      const q = await fetch(B + '/watch/state', { headers: sg.headers }); const txt = await q.text();
+      assert.ok(q.headers.get('x-nexus-sealed') === '1' && !txt.includes('Luna') && !txt.includes('players'), 'Antwort verschlüsselt');
+      assert.strictEqual((await fetch(B + '/watch/state', { headers: sg.headers })).status, 401, 'Wiederholen geht nicht'); }
     assert.strictEqual(app.heart.cfg().source, 'watch', 'erste Uhr wird Puls-Quelle');
     // 5.2.1: eingestellte Quelle liefert nichts (z. B. HypeRate nicht erreichbar) → Uhr übernimmt automatisch
     app.heart.save({ source: 'hyperate' }); app.heart.error = 'HypeRate nicht erreichbar';
@@ -4703,7 +4749,7 @@ test('8.2: Uhr – 18+-Freigabe beim Koppeln (nur wenn der PC frei ist, weg bei 
     app.vrc.account = () => ({ vrc_id: OWNER, me: {}, display_name: 'Luna' });
     const chat = []; app.game.oscSend = async (kind, input) => { chat.push([kind, input.text]); return 1; };
     const PORT = 18900 + Math.floor(Math.random() * 90), B = 'http://127.0.0.1:' + PORT;
-    const call = (p, body, tok) => fetch(B + p, { method: body === undefined ? 'GET' : 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { 'X-Nexus-Watch': tok } : {}), body: body === undefined ? undefined : JSON.stringify(body) }).then(async x => ({ status: x.status, j: await x.json() }));
+    const call = nxlClient(B);
     try {
         await app.post({ act: 'watch_cfg', on: '1', port: String(PORT) }, {});
         for (let i = 0; i < 50 && !app.watch.server.listening; i++) await U.sleep(10);
@@ -4806,7 +4852,7 @@ test('5.2.3: Handy ↔ PC über die Uhr-Kopplung (feste Aktionsliste), Themen & 
     await assert.rejects(m('pclink_pair', { addr: '127.0.0.1:' + PORT, pin: pc.watch.pin === '999999' ? '111111' : '999999' }), /Falscher Code/);
     r = await m('pclink_pair', { addr: '127.0.0.1:' + PORT, pin: pc.watch.pin });
     assert.ok(r.paired && r.pc === 'Luna' && /verbunden/.test(r.msg));
-    assert.ok(db2.setting('pclink', '').includes('"token":"e:'), 'Schlüssel auf dem Handy verschlüsselt');
+    assert.ok(db2.setting('pclink', '').includes('"key":"e:') && !db2.setting('pclink', '').includes('"token"'), 'Schlüssel auf dem Handy verschlüsselt');
     assert.strictEqual(pc.watch.cfg().devices[0].kind, 'phone');
     assert.notStrictEqual(pc.heart.cfg().source, 'watch', 'Handy wird keine Puls-Quelle');
     // Chatbox vom Handy
@@ -4824,8 +4870,9 @@ test('5.2.3: Handy ↔ PC über die Uhr-Kopplung (feste Aktionsliste), Themen & 
     r = await m('pclink_get', { refresh: '1' }); assert.ok(r.state && r.state.look.theme === 'cyber');
     // Uhr-Endpunkte nur für Uhren, Handy-Endpunkt nur für Handys
     const pin = pc.watch.pin, B = 'http://127.0.0.1:' + PORT;
-    const w = await (await fetch(B + '/watch/pair', { method: 'POST', body: JSON.stringify({ pin, name: 'Uhr' }) })).json();
-    const wr = await fetch(B + '/watch/act', { method: 'POST', headers: { 'X-Nexus-Watch': w.token }, body: JSON.stringify({ act: 'toys_stop' }) });
+    const call = nxlClient(B);
+    const w = (await call('/watch/pair', { pin, name: 'Uhr' })).j;
+    const wr = await call('/watch/act', { act: 'toys_stop' }, w.token);
     assert.strictEqual(wr.status, 400);
     // Themen & Hintergrund
     await assert.rejects(pc.post({ act: 'watch_cfg', theme: 'gibtsnicht' }, {}), /Unbekanntes Thema/);
@@ -4836,24 +4883,24 @@ test('5.2.3: Handy ↔ PC über die Uhr-Kopplung (feste Aktionsliste), Themen & 
     const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(64)]);
     r = await pc.post({ act: 'watch_bg', data: 'data:image/png;base64,' + png.toString('base64') }, {});
     assert.ok(r.has_bg && r.look.bg === 'image' && /^[a-f0-9]{16}$/.test(r.look.bg_rev));
-    const st = await (await fetch(B + '/watch/state', { headers: { 'X-Nexus-Watch': w.token, 'X-Nexus-Watch-Version': '5.2.3' } })).json();
+    const st = (await call('/watch/state', undefined, w.token, { 'X-Nexus-Watch-Version': '5.2.3' })).j;
     assert.strictEqual(st.look.theme, 'neon'); assert.strictEqual(st.look.bg_rev, r.look.bg_rev);
-    const img = Buffer.from(await (await fetch(B + '/watch/bg', { headers: { 'X-Nexus-Watch': w.token } })).arrayBuffer());
+    const img = Buffer.from((await call('/watch/bg', undefined, w.token)).j.data, 'base64');
     assert.ok(img.equals(png), 'Uhr bekommt das Bild');
     assert.strictEqual((await fetch(B + '/watch/bg')).status, 401, 'Bild nur für gekoppelte Geräte');
     // 5.2.4: Bild aus der Galerie der Uhr hochladen
     const jpg = Buffer.concat([Buffer.from('ffd8ffe000104a464946', 'hex'), Buffer.alloc(200)]);
-    let up = await (await fetch(B + '/watch/bg', { method: 'POST', headers: { 'X-Nexus-Watch': w.token }, body: JSON.stringify({ data: 'data:image/jpeg;base64,' + jpg.toString('base64') }) })).json();
+    let up = (await call('/watch/bg', { data: 'data:image/jpeg;base64,' + jpg.toString('base64') }, w.token)).j;
     assert.ok(up.ok && up.state.look.bg === 'image' && up.state.look.bg_rev !== r.look.bg_rev, 'Uhr setzt eigenes Bild');
     assert.strictEqual((await fetch(B + '/watch/bg', { method: 'POST', body: '{}' })).status, 401);
     // Thema von der Uhr aus ändern
-    await fetch(B + '/watch/action', { method: 'POST', headers: { 'X-Nexus-Watch': w.token }, body: JSON.stringify({ a: 'theme', theme: 'amoled' }) });
+    await call('/watch/action', { a: 'theme', theme: 'amoled' }, w.token);
     assert.strictEqual(pc.watch.cfg().theme, 'amoled');
     // Uhr finden
     await pc.post({ act: 'watch_find', id: w.id }, {});
-    const s2 = await (await fetch(B + '/watch/state', { headers: { 'X-Nexus-Watch': w.token } })).json();
+    const s2 = (await call('/watch/state', undefined, w.token)).j;
     assert.ok(s2.buzz > 0, 'Uhr soll vibrieren');
-    const s3 = await (await fetch(B + '/watch/state', { headers: { 'X-Nexus-Watch': w.token } })).json();
+    const s3 = (await call('/watch/state', undefined, w.token)).j;
     assert.ok(!s3.buzz, 'nur einmal');
     r = await pc.post({ act: 'watch_get' }, {});
     assert.ok(r.devices.find(d => d.kind === 'watch').ver === '5.2.3', 'Version der Uhr sichtbar');
@@ -5852,8 +5899,9 @@ test('8.0.4: Heimnetz-Abgleich PC ↔ Laptop (Kopplung per Code als „PC“, nu
         assert.ok(r.role === 'peer' && r.pc === 'Luna', JSON.stringify(r));
         assert.ok(hub.watch.cfg().devices.some(d => d.kind === 'pc'));
         // gekoppelter PC darf nichts außer Abgleich
-        const tok = JSON.parse(lap.db.setting('lansync', '{}')).token;
-        const call = (p, body) => fetch('http://127.0.0.1:' + PORT + p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Nexus-Watch': tok }, body: JSON.stringify(body) }).then(x => x.status);
+        const ls = JSON.parse(lap.db.setting('lansync', '{}')), tok = { id: ls.id, key: Buffer.from(ls.key, 'base64') };
+        assert.ok(!ls.token && tok.key.length === 32, '9.4: ausgehandelter Schlüssel statt Klartext-Token');
+        const nx = nxlClient('http://127.0.0.1:' + PORT), call = (p, body) => nx(p, body, tok).then(x => x.status);
         assert.strictEqual(await call('/watch/act', { act: 'nsfw_panic' }), 403);
         assert.strictEqual(await call('/watch/action', { a: 'chat' }), 403);
         // Abgleich: Zentrale zuerst, dann Laptop übernimmt; dann je eine Änderung auf beiden Seiten
@@ -5925,14 +5973,15 @@ test('8.2: Geräte-Hub (dieser PC, Uhr mit Akkustand aus der Kopfzeile, Puls-Que
     try {
         await app.post({ act: 'watch_cfg', on: '1', port: String(PORT) }, {});
         for (let i = 0; i < 50 && !app.watch.server.listening; i++) await U.sleep(10);
-        const w = await (await fetch('http://127.0.0.1:' + PORT + '/watch/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: app.watch.pin, name: 'Galaxy Watch' }) })).json();
+        const nx = nxlClient('http://127.0.0.1:' + PORT);
+        const w = (await nx('/watch/pair', { pin: app.watch.pin, name: 'Galaxy Watch' })).j;
         assert.ok(w.token, JSON.stringify(w));
         let r = await app.post({ act: 'devhub_list' }, {});
         assert.strictEqual(r.devices[0].name, 'Dieser PC');
         let watch = r.devices.find(x => x.kind === 'watch');
         assert.ok(watch && watch.battery === null && !watch.low);
-        await fetch('http://127.0.0.1:' + PORT + '/watch/state', { headers: { 'X-Nexus-Watch': w.token, 'X-Nexus-Battery': '14' } });
-        await fetch('http://127.0.0.1:' + PORT + '/watch/state', { headers: { 'X-Nexus-Watch': w.token, 'X-Nexus-Battery': '999' } });   // Unsinn wird ignoriert
+        await nx('/watch/state', undefined, w.token, { 'X-Nexus-Battery': '14' });
+        await nx('/watch/state', undefined, w.token, { 'X-Nexus-Battery': '999' });   // Unsinn wird ignoriert
         r = await app.post({ act: 'devhub_list' }, {});
         watch = r.devices.find(x => x.kind === 'watch');
         assert.ok(watch.online && watch.battery === 14 && watch.low && r.low === 1, JSON.stringify(watch));
@@ -5946,9 +5995,9 @@ test('8.2: Geräte-Hub (dieser PC, Uhr mit Akkustand aus der Kopfzeile, Puls-Que
         await assert.rejects(app.post({ act: 'devhub_nope' }, {}), /Unbekannt/);
         // 8.2: 🔞 je Gerät ausblenden – Panik, Safeword und Stopp bleiben immer erlaubt
         grant18(app);
-        const ph = await (await fetch('http://127.0.0.1:' + PORT + '/watch/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: app.watch.pin, name: 'Handy', kind: 'phone' }) })).json();
+        const ph = (await nx('/watch/pair', { pin: app.watch.pin, name: 'Handy', kind: 'phone' })).j;
         const pid = app.watch.cfg().devices.find(d => d.kind === 'phone').id;
-        const req = (tok, p, body) => fetch('http://127.0.0.1:' + PORT + p, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Nexus-Watch': tok }, body: body ? JSON.stringify(body) : undefined }).then(async x => ({ status: x.status, j: await x.json() }));
+        const req = (tok, p, body) => nx(p, body, tok);
         let s1 = await req(ph.token, '/watch/state');
         assert.strictEqual(s1.j.nsfw, app.nsfw.access().unlocked, 'vorher wie am PC');
         r = await app.post({ act: 'watch_dev_nsfw', id: pid, on: '0' }, {});
@@ -7289,6 +7338,8 @@ require('./settingsync2.test')(test);
 require('./i18ncommunity.test')(test);
 // 9.3 Kreativ: Welt-Statistiken für eigene Welten + Welt-Planer (Mocks)
 require('./worldstats.test')(test);
+// 9.4: sichere Heimnetz-Verbindung (NXL1) – Vektoren, Kopplung, Uhr-Java
+require('./lanlink.test')(test);
 // 9.3 Clip-Rückblick + Musik-Visualisierung (Attrappen: Aufnahme, Ton, Uhr)
 require('./capture.test')(test);
 require('./avatartest.test')(test);

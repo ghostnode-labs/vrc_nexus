@@ -5,6 +5,7 @@
  *      Node-crypto, damit backend/e2ee.js und backend/chat.js unverändert auf dem Handy laufen. Schlüssel im selben Format
  *      (SPKI/PKCS8-DER) wie am PC. */
 const { ed25519, x25519 } = require('@noble/curves/ed25519.js');
+const { p256 } = require('@noble/curves/nist.js');   // 9.4: Heimnetz-Kopplung (lanlink.js, ECDH P-256 wie die Uhr)
 const { hkdf } = require('@noble/hashes/hkdf.js');
 const { hmac } = require('@noble/hashes/hmac.js');
 const { sha256: nsha256, sha512: nsha512 } = require('@noble/hashes/sha2.js');
@@ -169,6 +170,16 @@ module.exports = {
     },
     createCipheriv(alg, key, iv) { if (String(alg).toLowerCase() !== 'aes-256-gcm') throw new Error('Nur AES-256-GCM.'); return gcmStream(key, iv, false); },
     createDecipheriv(alg, key, iv) { if (String(alg).toLowerCase() !== 'aes-256-gcm') throw new Error('Nur AES-256-GCM.'); return gcmStream(key, iv, true); },
+    // ---- 9.4: ECDH P-256 wie Node (createECDH('prime256v1'), unkomprimierte Punkte, Geheimnis = x-Koordinate) ----
+    createECDH(name) {
+        if (String(name) !== 'prime256v1') throw new Error('Nur P-256.');
+        let priv = null;
+        return {
+            generateKeys() { priv = p256.utils.randomSecretKey(); return Buffer.from(p256.getPublicKey(priv, false)); },
+            getPublicKey() { if (!priv) throw new Error('Erst generateKeys().'); return Buffer.from(p256.getPublicKey(priv, false)); },
+            computeSecret(pub) { if (!priv) throw new Error('Erst generateKeys().'); return Buffer.from(p256.getSharedSecret(priv, Uint8Array.from(pub), true).subarray(1)); },
+        };
+    },
     KeyObject,
     timingSafeEqual(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a[i] ^ b[i]; return r === 0; },
 };

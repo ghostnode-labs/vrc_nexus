@@ -520,7 +520,8 @@ public class MainActivity extends Activity {
     private void renderPair() {
         text("Nexus Watch", 18, GOLD, true);
         text("Mit VRC Nexus koppeln:\nam PC unter Werkzeuge → Nexus Watch die Verbindung erlauben und den Code eingeben.", 11, MUTED, false);
-        if (p().getBoolean("lost", false)) text("Die Kopplung wurde am PC entfernt.", 11, GOLD, false);
+        if (Nexus.legacy(this)) text("Sicherheits-Update: bitte einmal neu koppeln (VRC Nexus am PC ab 9.4).", 11, GOLD, false);   // 9.4
+        else if (p().getBoolean("lost", false)) text("Die Kopplung wurde am PC entfernt.", 11, GOLD, false);
         String pinV = pinIn != null ? pinIn.getText().toString() : "", hostV = hostIn != null ? hostIn.getText().toString() : "";   // Eingaben über Neuaufbau behalten
         android.view.View.OnFocusChangeListener later = (v, has) -> { if (!has) ui.post(() -> { if (renderLater && !typing()) render(); }); };
         pinIn = new EditText(this);
