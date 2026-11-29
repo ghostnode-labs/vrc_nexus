@@ -16,7 +16,8 @@
     function card(x) {
         const blur = x.src === 'erp' ? ' pl-blur' : '';
         return '<article class="pl-item" data-id="' + esc(x.id) + '">'
-            + (x.img ? '<a class="pl-img' + blur + '" href="#" data-pz="' + esc(x.id) + '"><img src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></a>' : '')
+            + (x.img ? '<a class="pl-img' + blur + '" href="#" data-pz="' + esc(x.id) + '"><img src="' + esc(x.img) + '" alt="" width="120" height="90" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>'
+                : '<span class="pl-img pl-noimg" aria-hidden="true">' + (x.src === 'vrchat' ? '📰' : '💬') + '</span>')   // 9.1: Platzhalter in fester Größe – Karten verschieben sich nicht
             + '<div class="pl-body"><div class="pl-meta"><span class="vx-pill">' + esc(T(KLABEL[x.kind] || KLABEL[x.src] || x.src)) + '</span> ' + esc(x.author) + ' · ' + esc(when(x.ts)) + '</div>'
             + '<h4><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a></h4>'
             + (x.text ? '<p class="pl-text">' + esc(x.text) + '</p>' : '')

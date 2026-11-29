@@ -6946,6 +6946,24 @@ test('9.0: Uhr – Akkus der SteamVR-Geräte (Aufbau, Drosselung mit eingespeist
     assert.strictEqual(mk(true, { vrTools: () => { throw new Error('x'); } }), null, 'Fehler → nichts');
 });
 
+test('9.1: Layout je Seite (ui.card_sizes) – Unterseiten-Schlüssel, Spaltenzahl der Listen und Reihenfolge der Bereichskarten', async () => {
+    const { Settings } = require('../backend/settings');
+    const db = await openDatabase(null);
+    const s = new Settings(db);
+    s.save({ 'ui.card_sizes': {
+        'nsfw#lust': { pcs: 'l', '@order:nc-grid': ['pcs', 'stimm-kopplung', 'pcs', 'BÖSE', 7, 'szenen-timer'] },
+        'locations': { '@cols:locbox': '3', '@cols:zu-viel': '5', '@cols:zahl': 2, '@order:leer': [], '@order:kein-array': 'pcs' },
+        'tools#t9-steamvr~x': { a: 'xl' }, 'böse seite': { a: 'm' },
+    } });
+    assert.deepStrictEqual(s.get('ui.card_sizes'), {
+        'nsfw#lust': { pcs: 'l', '@order:nc-grid': ['pcs', 'stimm-kopplung', 'szenen-timer'] },
+        locations: { '@cols:locbox': '3' },
+        'tools#t9-steamvr~x': { a: 'xl' },
+    }, 'nur gültige Spalten (1–4) und Reihenfolgen (Schlüssel, ohne Doppelte); Unterseiten bleiben erhalten');
+    const s2 = new Settings(db);
+    assert.deepStrictEqual(s2.get('ui.card_sizes').locations, { '@cols:locbox': '3' }, 'bleibt nach Neustart');
+});
+
 test('9.0: Kachel-Größen (ui.card_sizes) – nur s|m|l|xl, begrenzt, bleibt gespeichert, nicht im Einstellungs-Formular', async () => {
     const { Settings, TABS } = require('../backend/settings');
     const db = await openDatabase(null);

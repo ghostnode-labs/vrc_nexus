@@ -1,0 +1,172 @@
+'use strict';
+/*
+ * 9.1 – Layout-Durchsicht aller Seiten (nur Mocks, kein echtes Konto), am besten mit großen Testdaten:
+ *   1) MOCK_BIG=1 node tests/ui/mock-vrchat.js 8792 &
+ *   2) NEXUS_FAKE_ADULT=owner NEXUS_STEAMNEWS_BASE=http://127.0.0.1:8792 NEXUS_REDDIT_BASE=http://127.0.0.1:8792 NEXUS_PULSE_BASE=http://127.0.0.1:8792 \
+ *      NEXUS_API_BASE=http://127.0.0.1:8792/api/1 NEXUS_DATA=/tmp/n.sqlite NEXUS_USERDATA=/tmp/ud node tests/server.js 8110 &
+ *   3) node tests/ui/layout-sweep.js        (Playwright + Chromium)
+ * Umgebung: NEXUS_URL, MOCK_URL (Bilder), WIDTHS=1920,1440,1100,800,420, THEMES=neon,warm, SHARD=i/n, ONLY=<Regex>, SHOTS=<Ordner> (Screenshots je Seite).
+ * Prüft je Seite, Breite und Theme (normal und im Layout-Modus): keine Überlappung und mind. 8 px Abstand zwischen Geschwister-Kacheln
+ * eines Rasters, kein Inhalt über den Kachelrand, kein abgeschnittener Text (scrollHeight > clientHeight ohne Scroll-Absicht),
+ * kein waagerechter Seiten-Scroll, keine JS-Fehler. Bilder (Nexus Pulse) kommen verzögert, damit späte Höhen auffallen.
+ */
+const { chromium } = require('playwright');
+const assert = require('assert');
+const path = require('path');
+const { listPages } = require('./pages');
+const URL0 = process.env.NEXUS_URL || 'http://127.0.0.1:8110/';
+const MOCK = process.env.MOCK_URL || 'http://127.0.0.1:8792';
+const WIDTHS = (process.env.WIDTHS || '1920,1440,1100,800,420').split(',').map(Number);
+const THEMES = (process.env.THEMES || 'neon,warm').split(',');
+const [SH_I, SH_N] = (process.env.SHARD || '0/1').split('/').map(Number);
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
+const GAP = 8;
+
+const CHECK = (GAP) => {
+    const out = [];
+    const pane = document.querySelector('.vx-tab:not([hidden])'); if (!pane) return ['keine Seite'];
+    const vis = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    const name = el => (el.dataset && (el.dataset.nxk || el.dataset.tool)) || el.id || (typeof el.className === 'string' ? el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') || el.tagName;
+    const de = document.documentElement;
+    if (de.scrollWidth > innerWidth + 1) out.push('Seite scrollt waagerecht ' + de.scrollWidth + '>' + innerWidth);
+    // Raster: Mauerwerk (nxm-on) und Listen mit Spaltenwahl (nxm-list)
+    pane.querySelectorAll('.nxm-on, .nxm-list').forEach(c => {
+        if (!vis(c)) return;
+        const kids = [...c.children].filter(k => vis(k) && !/^(fixed|absolute)$/.test(getComputedStyle(k).position) && !k.classList.contains('nxm-ph'));
+        const rs = kids.map(k => k.getBoundingClientRect());
+        for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) {
+            const a = rs[i], b = rs[j];
+            const hx = Math.min(a.right, b.right) - Math.max(a.left, b.left), vy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (hx > 1 && vy > 1) out.push('Überlappung ' + name(kids[i]) + ' / ' + name(kids[j]));
+            else if (hx > 1 && vy > -(GAP - 0.5)) out.push('Abstand<' + GAP + ' (senkrecht ' + Math.round(-vy) + ') ' + name(kids[i]) + ' / ' + name(kids[j]));
+            else if (vy > 1 && hx > -(GAP - 0.5)) out.push('Abstand<' + GAP + ' (waagerecht ' + Math.round(-hx) + ') ' + name(kids[i]) + ' / ' + name(kids[j]));
+        }
+        kids.forEach((k, i) => {
+            const r = rs[i]; if (k.classList.contains('nxm-xs')) return;
+            const ds = k.querySelectorAll('*');
+            for (let n = 0; n < ds.length; n++) {
+                const d = ds[n];
+                const cl = d.closest('details:not([open])'); if (cl && cl !== d && d.tagName !== 'SUMMARY' && !d.closest('summary')) continue;
+                const dr = d.getBoundingClientRect(); if (!dr.width || !dr.height) continue;
+                if (!(dr.right > r.right + 1.5 || dr.bottom > r.bottom + 1.5 || dr.left < r.left - 1.5)) continue;
+                const pos = getComputedStyle(d).position; if (pos === 'fixed' || pos === 'absolute') continue;
+                let a = d.parentElement, clipped = false;
+                while (a && a !== k) { const o = getComputedStyle(a); if (o.overflowX !== 'visible' || o.overflowY !== 'visible' || o.position === 'absolute' || o.position === 'fixed') { clipped = true; break; } a = a.parentElement; }
+                if (!clipped) { out.push('Inhalt über Rand in ' + name(k) + ': ' + d.tagName.toLowerCase() + '.' + (typeof d.className === 'string' ? d.className.trim().split(/\s+/)[0] : '')); break; }
+            }
+        });
+    });
+    // abgeschnittener Text: Element mit eigenem Text, overflow-y hidden/clip und mehr Inhalt als Platz (ohne Scroll-Absicht)
+    const all = pane.querySelectorAll('*');
+    for (let i = 0; i < all.length; i++) {
+        const e = all[i];
+        if (e.clientHeight < 8 || /^(IMG|SVG|CANVAS|VIDEO|IFRAME|INPUT|TEXTAREA|SELECT|svg|path)$/.test(e.tagName)) continue;
+        const cs = getComputedStyle(e);
+        if (!(cs.overflowY === 'hidden' || cs.overflowY === 'clip')) continue;
+        if (e.scrollHeight <= e.clientHeight + 2) continue;
+        if (!vis(e) || e.closest('details:not([open]) > :not(summary)') || e.closest('[aria-hidden="true"]')) continue;
+        if (!(e.innerText || '').trim()) continue;
+        // nur Text zählt: ragt nur eine absolut positionierte Verzierung (z. B. Avatar-Rahmen) hinaus, ist kein Text abgeschnitten
+        const er = e.getBoundingClientRect(), lim = er.top + e.clientTop + e.clientHeight + 2;
+        let textOut = false;
+        const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+        for (let n = tw.nextNode(), c = 0; n && !textOut && c < 400; n = tw.nextNode(), c++) {
+            if (!n.textContent.trim()) continue;
+            let a = n.parentElement, abs = false;
+            while (a && a !== e) { const p0 = getComputedStyle(a).position; if (p0 === 'absolute' || p0 === 'fixed') { abs = true; break; } a = a.parentElement; }
+            if (abs) continue;
+            const rg = document.createRange(); rg.selectNodeContents(n);
+            const rr = rg.getBoundingClientRect(); if (rr.height && rr.bottom > lim) textOut = true;
+        }
+        if (!textOut) continue;
+        if (cs.webkitLineClamp && cs.webkitLineClamp !== 'none') { window.__nxClamp = (window.__nxClamp || 0) + 1; continue; }   // gewollte Vorschau mit „…“ (z. B. News-Text) – wird nur gezählt
+        out.push('Text abgeschnitten: ' + name(e) + ' (' + e.scrollHeight + '>' + e.clientHeight + ') „' + (e.innerText || '').trim().slice(0, 30).replace(/\s+/g, ' ') + '“');
+    }
+    return [...new Set(out)];
+};
+/** Layout-Modus: Leiste zwischen den Seitenleisten und am Seitenende nichts verdeckt */
+const BAR = () => {
+    const out = [], bar = document.querySelector('.nxm-editbar'); if (!bar) return out;
+    const br = bar.getBoundingClientRect(), vis = el => el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+    const nav = document.getElementById('tabs'), side = document.querySelector('.vx-fside');
+    if (vis(nav)) { const r = nav.getBoundingClientRect(); if (r.left < 40 && r.height > innerHeight * 0.5 && br.left < r.right - 1 && br.top < r.bottom) out.push('Leiste über linker Seitenleiste'); }
+    if (vis(side)) { const r = side.getBoundingClientRect(); if (r.right > innerWidth - 40 && br.right > r.left + 1 && br.top < r.bottom) out.push('Leiste über rechter Seitenleiste'); }
+    scrollTo(0, document.documentElement.scrollHeight);
+    const pane = document.querySelector('.vx-tab:not([hidden])'); let low = 0;
+    if (pane) pane.querySelectorAll('.nxm-on > *, .nx-panel, .nc-card').forEach(k => { if (vis(k)) low = Math.max(low, k.getBoundingClientRect().bottom); });
+    if (low > br.top + 1) out.push('Leiste verdeckt letzte Zeile (' + Math.round(low - br.top) + ' px)');
+    scrollTo(0, 0);
+    return out;
+};
+
+/** Layout-Modus: gemischte Kachel-Größen (zwei Muster) und jede Spaltenzahl der Listen durchprobieren, danach zurücksetzen */
+async function mixed(p) {
+    const out = [], L = ['s', 'm', 'l', 'xl'];
+    for (let r = 0; r < 2; r++) {
+        const n = await p.evaluate(([r, L]) => { const ks = [...document.querySelectorAll('.vx-tab:not([hidden]) .nxm-sz')]; ks.forEach((sw, i) => { const b = sw.querySelector('[data-nxsz="' + L[(i * (r + 1) + r) % 4] + '"]'); if (b) b.click(); }); return ks.length; }, [r, L]);
+        if (!n) break;
+        await p.waitForTimeout(450);
+        (await p.evaluate(CHECK, GAP)).forEach(x => out.push('gemischt ' + (r + 1) + ': ' + x));
+    }
+    const lists = await p.evaluate(() => document.querySelectorAll('.vx-tab:not([hidden]) .nxm-cols').length);
+    for (let c = 1; c <= 4 && lists; c++) {
+        await p.evaluate(c => document.querySelectorAll('.vx-tab:not([hidden]) .nxm-cols [data-nxcol="' + c + '"]').forEach(b => b.click()), c);
+        await p.waitForTimeout(400);
+        (await p.evaluate(CHECK, GAP)).forEach(x => out.push(c + ' Spalten: ' + x));
+    }
+    await p.evaluate(() => { const b = document.querySelector('[data-nxl="reset"]'); if (b) b.click(); });
+    await p.waitForTimeout(350);
+    return out;
+}
+
+(async () => {
+    const b = await chromium.launch();
+    const ctx = await b.newContext({ locale: process.env.LOCALE || 'de-DE', viewport: { width: 1440, height: 1000 } });
+    // Pulse-Bilder: https://img.mock.test/<n>.svg → Mock, mit Verzögerung (späte Bild-Höhen)
+    await ctx.route('https://img.mock.test/**', async r => {
+        const u = new URL(r.request().url());
+        await new Promise(z => setTimeout(z, 200 + Math.random() * 900));
+        try { const res = await fetch(MOCK + '/img' + u.pathname); r.fulfill({ status: 200, contentType: 'image/svg+xml', body: await res.text() }); } catch (e) { r.abort(); }
+    });
+    const p = await ctx.newPage();
+    const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(URL0);
+    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button'); }
+    await p.waitForSelector('#tabs [data-tab]', { timeout: 15000 }); await p.waitForTimeout(1500);
+    await p.evaluate(() => window.NexusUI.api('pulse_enable', { on: '1' }).catch(() => {}));
+    let pages = await listPages(p, ONLY);
+    if (ONLY) pages = pages.filter(x => ONLY.test(x.id));
+    pages = pages.filter((x, i) => i % SH_N === SH_I);
+    let checks = 0, bad = 0; const kinds = {};
+    for (const pg of pages) {
+        await p.setViewportSize({ width: 1440, height: 1000 });
+        await pg.open(p);
+        await p.waitForFunction(() => !document.querySelector('.vx-tab:not([hidden]) .vx-loading'), null, { timeout: 5000 }).catch(() => {});
+        await p.waitForTimeout(600);
+        for (const th of THEMES) {
+            await p.evaluate(t => { document.documentElement.dataset.theme = t; }, th);
+            for (const w of WIDTHS) {
+                await p.setViewportSize({ width: w, height: 1000 }); await p.waitForTimeout(450);
+                for (const edit of [false, true]) {
+                    if (edit && w !== 1440 && w !== 420) continue;
+                    if (edit) { await p.evaluate(() => window.nxLayout && window.nxLayout.toggle(true)); await p.waitForTimeout(400); }
+                    const r = await p.evaluate(CHECK, GAP); checks++;
+                    if (edit) { r.push(...await p.evaluate(BAR)); await p.waitForTimeout(150); }
+                    if (edit && th === THEMES[0] && (w === 1440 || w === 420)) r.push(...await mixed(p));
+                    if (edit) await p.evaluate(() => window.nxLayout && window.nxLayout.toggle(false));
+                    if (r.length) {
+                        bad++; console.log('✖', pg.id, th, w + 'px', edit ? 'Layout-Modus' : '', r.slice(0, 4).join(' | '));
+                        r.forEach(x => { const k = (x.match(/Überlappung|Abstand<8|Inhalt über Rand|Text abgeschnitten|Seite scrollt|Leiste/) || ['?'])[0]; kinds[k] = (kinds[k] || 0) + 1; });
+                        if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, (pg.id + '-' + th + '-' + w + (edit ? '-edit' : '')).replace(/[^\w.-]+/g, '_') + '.png'), fullPage: false });
+                    }
+                }
+            }
+        }
+        await p.evaluate(() => { document.documentElement.dataset.theme = 'neon'; });
+    }
+    const clamp = await p.evaluate(() => window.__nxClamp || 0);
+    console.log('\nSeiten:', pages.length, 'Prüfungen:', checks, 'mit Befund:', bad, 'Arten:', JSON.stringify(kinds), 'JS-Fehler:', errs.length, '(gewollt gekürzte Vorschau-Texte mit „…“: ' + clamp + ')');
+    if (errs.length) console.log('JS-Fehler:\n  ' + [...new Set(errs)].join('\n  '));
+    await b.close();
+    if (!process.env.NO_ASSERT) { assert.strictEqual(errs.length, 0, 'JS-Fehler'); assert.strictEqual(bad, 0, 'Layout-Befunde'); }
+})().catch(e => { console.error(e); process.exit(1); });

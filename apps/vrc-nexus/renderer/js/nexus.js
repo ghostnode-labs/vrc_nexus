@@ -523,16 +523,17 @@
     const modal = $('#userModal');
     /** 3.8.4: Detail-Fenster (Profil, Gruppe, Welt …) über die volle Breite zwischen Menü links und Freundesleiste rechts */
     function fitModal() {
-        if (window.innerWidth < 900) { modal.style.removeProperty('--pm-l'); modal.style.removeProperty('--pm-r'); return; }
         const nav = document.getElementById('tabs'), side = document.querySelector('.vx-fside');
         // 8.6: offsetParent ist bei fest positionierten Leisten (position: fixed) immer null → sichtbar über getClientRects prüfen
         const vis = el => !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
         const nr = vis(nav) ? nav.getBoundingClientRect() : null, sr = vis(side) ? side.getBoundingClientRect() : null;
         const l = nr && nr.left < 40 && nr.height > window.innerHeight * 0.5 ? Math.max(0, nr.right) : 0;   // nur eine Seitenleiste links, nicht das Menü oben
         const r = sr && sr.right > window.innerWidth - 40 ? Math.max(0, window.innerWidth - sr.left) : 0;
-        modal.style.setProperty('--pm-l', Math.round(l) + 'px'); modal.style.setProperty('--pm-r', Math.round(r) + 'px');
         // 8.6 Grundregel: ALLE Fenster/Popups liegen zwischen den Seitenleisten (Seitenleiste | Inhalt | Seitenleiste)
+        // 9.1: auch unter 900 px Breite neu berechnen (vorher blieben alte Werte stehen → Leisten lagen über den Seitenleisten oder ließen Lücken)
         document.documentElement.style.setProperty('--side-l', Math.round(l) + 'px'); document.documentElement.style.setProperty('--side-r', Math.round(r) + 'px');
+        if (window.innerWidth < 900) { modal.style.removeProperty('--pm-l'); modal.style.removeProperty('--pm-r'); return; }
+        modal.style.setProperty('--pm-l', Math.round(l) + 'px'); modal.style.setProperty('--pm-r', Math.round(r) + 'px');
     }
     window.addEventListener('resize', fitModal);
     if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => fitModal()); [document.getElementById('tabs'), document.querySelector('.vx-fside')].forEach(el => { if (el) ro.observe(el); }); }

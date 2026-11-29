@@ -118,7 +118,8 @@ body.nav-side .vx-msec { opacity: 1; }
 @media (prefers-reduced-transparency: reduce) {
     * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
     :root, html[data-theme] { --panel-bg: rgb(var(--panel-rgb)); --panel-hover: rgb(var(--panel2-rgb)); }
-    .vx-head, .vx-menu, .vx-subnav, .vx-mdrop, .vx-toast, .i18n-menu { background: var(--surface) !important; }
+    .vx-menu, .vx-subnav, .vx-mdrop, .vx-toast, .i18n-menu { background: var(--surface) !important; }
+    .vx-head { background: transparent !important; } .vx-head.vx-head-stuck { background: var(--bg-color) !important; }   /* 9.1: Kopfzeile ohne Kachel, beim Scrollen schlichte Seitenfarbe */
     .pm, .modal-overlay, .u-gpop { background: rgba(var(--bg-rgb), .96) !important; }
 }
 /* mehr Kontrast: wie die App-Einstellung „Hoher Kontrast“ */

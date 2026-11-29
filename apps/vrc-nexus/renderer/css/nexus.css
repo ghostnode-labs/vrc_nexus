@@ -216,7 +216,7 @@ span.vx-card-img { display: flex; align-items: center; justify-content: center; 
 .vx-legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; }
 .vx-bars { display: flex; flex-direction: column; gap: 5px; }
 .vx-barrow { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 0.8rem; }
-.vx-bl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vx-bl { overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; white-space: nowrap; }   /* 9.1: nur waagerecht kürzen – die Klickfläche der Links (padding-block) wird nicht oben/unten abgeschnitten */
 .vx-bb { height: 10px; background: rgba(var(--accent-rgb), 0.07); }
 .vx-bb i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold)); }
 .vx-bv { color: var(--accent-gold); font-variant-numeric: tabular-nums; font-size: 0.75rem; white-space: nowrap; }
@@ -859,29 +859,50 @@ body.nx-eco *, body.nx-eco *::before, body.nx-eco *::after { animation: none !im
 .hl-tips { margin: 8px 0 0 18px; padding: 0; } .hl-tips li { margin: 3px 0; }
 .perf-tile small.up { color: #f3c262; } .perf-tile small.down { color: #4ade80; } b small.up, b small.down { font-size: 12px; }
 
-/* Mauerwerk-Raster (js/nexus-masonry.js): feine Zeilen, jede Karte belegt so viele, wie sie hoch ist → keine Lücken unter kürzeren Karten */
-.nxm-on { grid-auto-rows: 4px !important; row-gap: 0 !important; align-items: start !important; }
-.nxm-on > * { align-self: start !important; height: auto !important; }   /* 8.6: Karten wachsen immer mit ihrem Inhalt – nie über den Rand */
-.nxm-on.nxm-dense { grid-auto-flow: row dense !important; }
-/* 8.6 GRUNDREGEL 4er-Raster: 4 gleich breite Spalten (schmal 2, Handy 1); Kacheln S=1, M=2 (Standard), L=3, XL=4 Spalten */
+/* Mauerwerk-Raster (js/nexus-masonry.js): jede Karte wird ausdrücklich platziert (Spalte + feine Zeilen), immer mit dem gleichen
+ * Abstand --nxm-gap zwischen allen Karten (waagerecht über column-gap, senkrecht über die Zeilenzahl) → keine Lücken, keine Überlappung */
+:root { --nxm-gap: 12px; }
+.nxm-on { row-gap: 0 !important; column-gap: var(--nxm-gap) !important; align-items: start !important; grid-auto-flow: row !important; }
+.nxm-on > * { align-self: start !important; height: auto !important; }   /* Karten wachsen immer mit ihrem Inhalt – nie abgeschnitten, nie über den Rand */
+/* 8.6 GRUNDREGEL 4er-Raster: 4 gleich breite Spalten (schmal 2, Handy 1); Kacheln S=1, M=2 (Standard), L=3, XL=4 Spalten; Listen: 1–4 Spalten */
 .nxm-on.nxm-c4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.nxm-on.nxm-c3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 .nxm-on.nxm-c2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 .nxm-on.nxm-c1 { grid-template-columns: minmax(0, 1fr) !important; }
+.nxm-on > * { margin-top: 0 !important; margin-bottom: 0 !important; }   /* Abstand kommt nur vom Raster (gleichmäßig) */
 /* 9.1: automatisch erkannte Karten-Stapel (nexus-masonry.js, Klasse nx-masonry + nxm-auto): 4 Spalten, Karten ohne eigenen Rahmen bekommen einen */
-.nx-masonry { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.nx-masonry { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--nxm-gap); align-items: start; }
 .nx-masonry.nxm-auto > * { margin: 0; min-width: 0; }
 .nx-masonry.nxm-auto > .vx-sec, .nx-masonry.nxm-auto > .set-sec, .nx-masonry.nxm-auto > .nx-sec, .nx-masonry.nxm-auto > .loc-inst { background: var(--panel-bg); border: 1px solid var(--border-color); padding: 14px; box-sizing: border-box; }
 .nx-masonry.nxm-auto > .nx-panel, .nx-masonry.nxm-auto > .panel { box-sizing: border-box; }
-.nxm-on > * { overflow-wrap: anywhere; }
+.nxm-on > * { overflow-wrap: anywhere; min-width: 0; }
 .nxm-on > .nxm-xs { overflow-x: auto; }   /* Sicherheitsnetz: Inhalt breiter als die Kachel → nur diese Kachel scrollt */
-/* 9.0: Layout bearbeiten – Größenwahl S/M/L/XL oben rechts an jeder Kachel (Knöpfe mind. 24×24 px) */
+/* 9.0/9.1: Layout bearbeiten – Leiste oben in jeder Bereichskarte: Griff zum Verschieben + Größe S/M/L/XL (Knöpfe mind. 28×28 px).
+ * Sie steht im Fluss der Karte (kein Überdecken, wächst mit, bricht bei schmalen Karten um und ragt nie über den Rand). */
 .nxm-card { position: relative; }
-.nxm-sz { position: absolute; top: 4px; right: 4px; z-index: 5; display: inline-flex; gap: 2px; padding: 2px; background: var(--panel-bg); border: 1px solid var(--accent-cyan); box-shadow: 0 0 8px rgba(0, 0, 0, 0.45); }
-.nxm-sz button { min-width: 28px; min-height: 28px; padding: 0 4px; font: inherit; font-size: 0.75rem; font-weight: 700; letter-spacing: 0; color: var(--text-main); background: transparent; border: 1px solid var(--border-color); cursor: pointer; }
-.nxm-sz button:hover { border-color: var(--accent-cyan); }
-.nxm-sz button[aria-pressed="true"] { background: var(--accent-cyan); color: #000; border-color: var(--accent-cyan); }
-.nxm-sz button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
-body.nxm-editing .nxm-card { outline: 1px dashed var(--accent-cyan); outline-offset: -1px; padding-top: 38px !important; }   /* Platz für den Schalter, damit er nichts verdeckt */
-.nxm-editbar { position: fixed; bottom: 0; left: var(--side-l, 0px); right: var(--side-r, 0px); z-index: 1500; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; background: var(--panel-bg); border-top: 1px solid var(--accent-cyan); font-size: 0.82rem; }
-body.nxm-editing { padding-bottom: 56px; }
+.nxm-sz { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; width: fit-content; max-width: 100%; margin: 0 0 10px auto; padding: 2px; box-sizing: border-box;
+    background: var(--panel-bg); border: 1px solid var(--accent-cyan); position: relative; z-index: 5; }
+.nxm-swabs { padding-top: 48px !important; }
+.nxm-swabs > .nxm-sz { position: absolute; top: 6px; right: 6px; margin: 0; max-width: calc(100% - 12px); }
+.nxm-sz button, .nxm-cols button { min-width: 28px; min-height: 28px; padding: 0 6px; font: inherit; font-size: 0.75rem; font-weight: 700; letter-spacing: 0; color: var(--text-main); background: transparent; border: 1px solid var(--border-color); cursor: pointer; }
+.nxm-sz button:hover, .nxm-cols button:hover { border-color: var(--accent-cyan); }
+.nxm-sz button[aria-pressed="true"], .nxm-cols button[aria-pressed="true"] { background: var(--accent-cyan); color: #000; border-color: var(--accent-cyan); }
+.nxm-sz button:focus-visible, .nxm-cols button:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.nxm-sz .nxm-drag { cursor: grab; touch-action: none; font-size: 1rem; line-height: 1; margin-right: 4px; }
+.nxm-sz .nxm-drag:active { cursor: grabbing; }
+body.nxm-editing .nxm-card { outline: 1px dashed var(--accent-cyan); outline-offset: -1px; }
+/* Ziehen: Karte folgt dem Zeiger, an ihrem Platz zeigt ein Platzhalter, wo sie landet */
+.nxm-dragging { position: fixed !important; z-index: 1600 !important; pointer-events: none !important; opacity: .92; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); margin: 0 !important; }
+.nxm-ph { border: 2px dashed var(--accent-cyan); background: rgba(var(--accent-rgb), .08); box-sizing: border-box; }
+/* Listen: eine Spaltenwahl für die ganze Liste (ganze Breite, oberster Eintrag im Raster) */
+.nxm-cols { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; border: 1px dashed var(--accent-cyan); background: var(--panel-bg); font-size: 0.8rem; color: var(--text-main); box-sizing: border-box; }
+.nxm-cols > span { display: inline-flex; gap: 4px; }
+.nxm-cols small { color: var(--text-muted); font-size: 0.75rem; }
+.nxm-live { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+/* Leiste „Layout bearbeiten“: wie alle Pop-ups zwischen den Seitenleisten, verdeckt nichts (Inhalt bekommt unten so viel Platz, wie die Leiste hoch ist) */
+.nxm-editbar { position: fixed; bottom: 0; left: var(--side-l, 0px); right: var(--side-r, 0px); z-index: 1500; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 8px 14px; background: var(--panel-bg); border-top: 1px solid var(--accent-cyan); font-size: 0.82rem; box-sizing: border-box; }
+.nxm-editbar > span { flex: 1 1 280px; max-width: 760px; text-align: center; }
+html[data-theme] .nxm-editbar { background: rgb(var(--panel-rgb)); }
+body.nxm-editing { padding-bottom: calc(var(--nxm-bar-h, 56px) + 16px) !important; }
+@media (prefers-reduced-motion: reduce) { .nxm-dragging { box-shadow: none; } }
 .nc-card .mono { overflow-wrap: anywhere; white-space: normal; }   /* 9.1: lange Pfade brechen um */

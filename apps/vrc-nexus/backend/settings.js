@@ -261,11 +261,18 @@ function cleanCardSizes(raw) {
     let pages = 0;
     for (const [p, cards] of Object.entries(raw)) {
         if (pages >= CARD_SIZE_PAGES) break;
-        if (!/^[a-z0-9_:.-]{1,60}$/.test(p) || !cards || typeof cards !== 'object' || Array.isArray(cards)) continue;
+        // 9.1: Seiten-Schlüssel mit Unteransicht („reiter:unter#ansicht~ansicht“) erlaubt – vorher gingen Größen auf Unterseiten beim Neustart verloren
+        if (!/^[a-z0-9_:.#~-]{1,120}$/.test(p) || !cards || typeof cards !== 'object' || Array.isArray(cards)) continue;
         const o = {}; let n = 0;
         for (const [c, v] of Object.entries(cards)) {
             if (n >= CARD_SIZE_CARDS) break;
             if (/^[a-z0-9_-]{1,60}$/.test(c) && typeof v === 'string' && ['s', 'm', 'l', 'xl'].includes(v)) { o[c] = v; n++; }
+            // 9.1: Spaltenzahl einer Liste ('@cols:<liste>': '1'…'4') und Reihenfolge der Bereichskarten ('@order:<raster>': [kachel …])
+            else if (/^@cols:[a-z0-9_-]{1,60}$/.test(c) && typeof v === 'string' && /^[1-4]$/.test(v)) { o[c] = v; n++; }
+            else if (/^@order:[a-z0-9_-]{1,60}$/.test(c) && Array.isArray(v)) {
+                const l = [...new Set(v.filter(x => typeof x === 'string' && /^[a-z0-9_-]{1,60}$/.test(x)))].slice(0, CARD_SIZE_CARDS);
+                if (l.length) { o[c] = l; n++; }
+            }
         }
         if (n) { out[p] = o; pages++; }
     }
