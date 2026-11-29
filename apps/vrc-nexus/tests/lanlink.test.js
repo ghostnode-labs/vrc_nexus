@@ -23,6 +23,7 @@ function javaCheck() {
     if (javac.status !== 0) return null;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-lanjava-'));
     const w = path.join(__dirname, '..', '..', 'vrc-nexus-watch');
+    if (!fs.existsSync(path.join(w, 'app/src/main/java/dev/ghostnode/nexuswatch/LanCrypto.java'))) return null;   // Windows-Build hat nur den App-Ordner
     const r = spawnSync('javac', ['-d', dir, path.join(w, 'app/src/main/java/dev/ghostnode/nexuswatch/LanCrypto.java'), path.join(w, 'tools/LanCryptoCheck.java')], { encoding: 'utf8' });
     if (r.status !== 0) throw new Error('LanCrypto.java übersetzt nicht: ' + r.stderr);
     const parse = out => Object.fromEntries(String(out).trim().split('\n').filter(l => l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
