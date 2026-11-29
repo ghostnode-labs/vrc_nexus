@@ -22,6 +22,7 @@ function basics(file, src) {
 
 module.exports = (test) => {
     test('Unity: Avatar-Tanz (Action-Ebene, Parameter NexusDance) – Datei, Schalter, Tracking, Budget, Menü', () => {
+        if (!fs.existsSync(UT)) return;   // Windows-Build hat nur den App-Ordner
         const f = 'Editor/NexusAvatarDance.cs';
         const src = read(f);
         basics(f, src);
@@ -45,6 +46,7 @@ module.exports = (test) => {
     });
 
     test('Unity: Avatar-Tanz über VRCFury (optional per Reflexion) + Sicherung im direkten Modus', () => {
+        if (!fs.existsSync(UT)) return;   // Windows-Build hat nur den App-Ordner
         const src = read('Editor/NexusAvatarDance.cs');
         assert.ok(src.includes('GetType("com.vrcfury.api.FuryComponents", false)') && src.includes('"CreateFullController"'), 'öffentliche VRCFury-API per Name');
         assert.ok(!/using\s+(VF|com\.vrcfury)/.test(src), 'keine feste Abhängigkeit auf VRCFury');
