@@ -310,7 +310,7 @@ class Settings {
                 case 'bool': v = raw === true || raw === 1 || ['1', 'true', 'on', 'yes'].includes(str(raw)); break;
                 case 'range':
                 case 'number': { v = int(raw); const [lo, hi] = f[7] || [-1e9, 1e9]; if (str(raw).trim() === '' || isNaN(Number(raw))) v = f[4]; v = Math.max(lo, Math.min(hi, v)); break; }
-                case 'select': v = (f[7] || []).some(o => o[0] === str(raw)) ? str(raw) : f[4]; break;
+                case 'select': v = (f[7] || []).some(o => o[0] === str(raw)) ? str(raw) : k === 'ui.lang' && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(str(raw)) ? str(raw) : f[4]; break;   // 9.2: auch Community-Sprachen (eigene Übersetzungen)
                 case 'color': v = /^#[0-9a-f]{6}$/i.test(str(raw)) ? str(raw).toLowerCase() : f[4]; break;
                 case 'cardsizes': v = cleanCardSizes(raw); break;
                 case 'time': v = /^([01]\d|2[0-3]):[0-5]\d$/.test(str(raw)) ? str(raw) : ''; break;

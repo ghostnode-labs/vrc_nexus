@@ -63,7 +63,7 @@ class SmartHome {
         if (input.panic_color !== undefined) c.panic_color = hex(input.panic_color) || DEF.panic_color;
         if (input.panic_bri !== undefined) c.panic_bri = Math.max(0, Math.min(100, int(input.panic_bri)));
         if (input.sleep_bri !== undefined) c.sleep_bri = Math.max(0, Math.min(100, int(input.sleep_bri)));
-        this.app.db.setSetting('smarthome_cfg', JSON.stringify(c));
+        this.app.db.setSetting('smarthome_cfg', JSON.stringify(c)); require('./settingsync').SettingSync.changed(this.app, 'x:smarthome_cfg');   // 9.2: Änderungszeit für den Abgleich
         return c;
     }
     mapWorld(name, color) {
@@ -72,7 +72,7 @@ class SmartHome {
         const h = hex(color);
         if (h) c.map[k] = h; else delete c.map[k];
         if (Object.keys(c.map).length > 100) throw new UserError('Höchstens 100 Welt-Farben.');
-        this.app.db.setSetting('smarthome_cfg', JSON.stringify(c));
+        this.app.db.setSetting('smarthome_cfg', JSON.stringify(c)); require('./settingsync').SettingSync.changed(this.app, 'x:smarthome_cfg');
         return c.map;
     }
 

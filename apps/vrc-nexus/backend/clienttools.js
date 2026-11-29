@@ -167,4 +167,4 @@ class ClientTools {
 }
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 
-module.exports = { ClientTools, SCOPES, HOTKEYS, ACCEL, need };
+module.exports = { ClientTools, SCOPES, HOTKEYS, ACCEL, IMPORT_DENY, need };

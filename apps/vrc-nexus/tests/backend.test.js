@@ -7218,3 +7218,8 @@ require('./voice2.test')(test);
 
 // 9.2 Android 2.0: Offline-Modus + Push über GhostNode Live (Mocks)
 require('./offline.test')(test);
+
+// 9.2 Öffnung & Föderation: Einstellungs-Abgleich 2.0 (Mocks)
+require('./settingsync2.test')(test);
+// 9.2 Öffnung & Föderation: Community-Übersetzungen (Prüfung, CLI, eigene Ersatz-Datei)
+require('./i18ncommunity.test')(test);

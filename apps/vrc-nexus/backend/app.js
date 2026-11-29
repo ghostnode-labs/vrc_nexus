@@ -348,6 +348,7 @@ class NexusApp {
             if (act.startsWith('wear_')) { if (!this.wear) throw new UserError('Nur in der PC-App.'); return await this.wear.action(act, input); }   // 8.2
             if (act.startsWith('devhub_')) { if (!this.devhub) this.devhub = new (require('./devhub').DevHub)(this); return await this.devhub.action(act, input); }   // 8.2 Geräte-Hub
             if (act.startsWith('sync_')) return await this.settingsync.action(act, input);   // 8.0.2 Abgleich
+            if (act.startsWith('i18n_')) { if (!this.i18nover) this.i18nover = new (require('./i18nover').I18nOverride)(this); return await this.i18nover.action(act, input); }   // 9.2 Community-Übersetzungen
             if (act === 'portable_state') { const h = this.tools && this.tools.host; return h && h.portable ? h.portable() : { portable: false }; }   // 8.0.2
             if (act === 'portable_move') { const h = this.tools && this.tools.host; if (!h || !h.portableMove) throw new UserError('Nur in der portablen Windows-Version.'); return await h.portableMove(); }
             if (act.startsWith('mod_')) return await this.mod.action(act, input);

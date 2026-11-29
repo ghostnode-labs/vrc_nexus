@@ -9,6 +9,7 @@ const { hkdf } = require('@noble/hashes/hkdf.js');
 const { hmac } = require('@noble/hashes/hmac.js');
 const { sha256: nsha256, sha512: nsha512 } = require('@noble/hashes/sha2.js');
 const { gcm } = require('@noble/ciphers/aes.js');
+const { scryptAsync } = require('@noble/hashes/scrypt.js');
 function sha1(bytes) {
     const ml = bytes.length, words = [];
     const withPad = new Uint8Array(((ml + 9 + 63) >> 6) << 6);
@@ -158,6 +159,13 @@ module.exports = {
         const parts = [];
         const h = { update(x) { parts.push(bytes(x)); return h; }, digest(enc) { const out = Buffer.from(hmac(nsha256, bytes(key), Buffer.concat(parts))); return enc ? out.toString(enc) : out; } };
         return h;
+    },
+    // ---- 9.2: Einstellungs-Abgleich (backend/settingsync.js) – scrypt wie Node, aber asynchron (blockiert die Oberfläche nicht) ----
+    scrypt(pass, salt, len, opts, cb) {
+        if (typeof opts === 'function') { cb = opts; opts = {}; }
+        const o = opts || {};
+        scryptAsync(bytes(pass), bytes(salt), { N: o.N || o.cost || 16384, r: o.r || o.blockSize || 8, p: o.p || o.parallelization || 1, dkLen: len, maxmem: o.maxmem || 2 ** 30, asyncTick: 20 })
+            .then(k => cb(null, Buffer.from(k)), e => cb(e));
     },
     createCipheriv(alg, key, iv) { if (String(alg).toLowerCase() !== 'aes-256-gcm') throw new Error('Nur AES-256-GCM.'); return gcmStream(key, iv, false); },
     createDecipheriv(alg, key, iv) { if (String(alg).toLowerCase() !== 'aes-256-gcm') throw new Error('Nur AES-256-GCM.'); return gcmStream(key, iv, true); },

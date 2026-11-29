@@ -29,7 +29,7 @@ class Comfort {
         if (c.sleep_param !== undefined) { const p = str(c.sleep_param).trim(); if (p && !/^[\w./-]{1,64}$/.test(p)) throw new UserError('Ungültiger Parametername.'); n.sleep_param = p; }
         for (const k of ['sleep_chatbox', 'sleep_toys', 'break_on', 'hr_on']) if (c[k] !== undefined) n[k] = b(c[k]);
         for (const [k, lo, hi] of [['break_min', 15, 600], ['hr_high', 80, 230], ['hr_low', 25, 90], ['hr_secs', 10, 600], ['hr_cooldown', 1, 120]]) if (c[k] !== undefined) n[k] = Math.max(lo, Math.min(hi, int(c[k]) || n[k]));
-        this.app.db.setSetting('comfort_cfg', JSON.stringify(n));
+        this.app.db.setSetting('comfort_cfg', JSON.stringify(n)); require('./settingsync').SettingSync.changed(this.app, 'x:comfort_cfg');   // 9.2: Änderungszeit für den Abgleich
         return n;
     }
     status() {
