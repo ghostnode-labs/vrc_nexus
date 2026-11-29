@@ -26,6 +26,15 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.5.1 – dance studio (live)
+- 💃 **Dance studio (Tools → VR & extras, PC/VR):** load an MMD dance file (.vmd) and your music – VRC Nexus moves hips, chest, feet, knees and elbows as OSC trackers in VRChat while your head and hands stay yours.
+  - Own VMD reader (Shift-JIS names, MMD curves exactly like MMD), own skeleton with leg IK, sized to your height; mirror, rotate, place and calibrate (5-second countdown).
+  - Tempo 50–150 %, loop and A–B section, preview as a stick figure (front/side), up to 8 trackers at 30–90 Hz with smoothing.
+  - Only sends while SteamVR is running; the preview works without VR.
+- 🎶 **Music for everyone:** the music plays on your headphones and, at the same time, on a second device such as a virtual audio cable that you pick as microphone in VRChat – own volume, offset slider (−500…+500 ms) to line up sound and movement, optional own voice mixed in. Note: the VRChat microphone is tuned for speech; music rights are yours.
+- 🛑 **Stop and panic** end the dance at once: the trackers go back to a standing pose, music and virtual microphone fall silent (also from the hand menu and toy stop).
+- 🧩 **Plugins:** hung plugin processes are now always ended when the app closes.
+
 ### New in 9.4.0 – Nexus OS, part 1
 - 🧭 **Workspaces:** Play, Stream, Build, Moderate (plus "All") reorder the menu, open their own start page and pin their own widgets; editable, duplicable, Ctrl+Shift+W cycles through them.
 - 🧩 **Customisable layout:** hide and resize cards on every grid page, save named layouts, share them as a small file (strictly checked on import, never contains personal data or IDs), preview before applying.
