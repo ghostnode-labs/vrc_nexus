@@ -32,7 +32,7 @@
         }
     }
     const fmtVal = (t, v) => (t === 'bool' ? (v ? 'an' : 'aus') : t === 'int' ? String(v) : Number(v).toFixed(2));
-    const sec = ms => (ms / 1000).toFixed(ms < 10000 ? 2 : 1).replace('.', ',') + ' s';
+    const sec = ms => (ms / 1000).toFixed(ms < 10000 ? 2 : 1).replace('.', ',') + '\u00a0s';
 
     function render() {
         const box = $('#osBox');
@@ -42,8 +42,8 @@
         const src = st.sources, none = !src.scenes.length && !src.recs.length;
         const opts = (src.scenes.length ? '<optgroup label="' + esc(T('Szenen')) + '">' + src.scenes.map(s => '<option value="scene:' + esc(s.id) + '" data-no-i18n>' + esc(s.name) + ' (' + s.n + ')</option>').join('') + '</optgroup>' : '')
             + (src.recs.length ? '<optgroup label="' + esc(T('Aufnahmen')) + '">' + src.recs.map(r => '<option value="rec:' + esc(r.id) + '" data-no-i18n>' + esc(r.name) + ' (' + r.dur + ' s)</option>').join('') + '</optgroup>' : '');
-        const lib = st.library.length ? '<div class="cbx-list os-lib">' + st.library.map(e => '<div class="cbx-row"><b class="cbx-t" data-no-i18n>' + esc(e.name) + '</b>'
-            + (e.adult ? '<span class="os-18">18+</span>' : '') + '<span class="muted small">' + esc(T(kindTxt(e.kind))) + ' · ' + e.steps + ' ' + esc(T('Werte')) + '</span>'
+        const lib = st.library.length ? '<div class="cbx-list os-lib">' + st.library.map(e => '<div class="cbx-row os-row"><div class="os-rt"><b class="cbx-t" data-no-i18n title="' + esc(e.name) + '">' + esc(e.name) + '</b>'
+            + '<span class="muted small">' + (e.adult ? '<span class="os-18">18+</span> ' : '') + esc(T(kindTxt(e.kind))) + ' · ' + e.steps + ' ' + esc(T('Werte')) + '</span></div>'
             + '<span class="os-dot ' + (['own', 'known'].includes(e.trust.state) ? 'ok' : e.trust.state === 'new' ? '' : 'warn') + '" title="' + esc(T(e.trust.state === 'unsigned' ? 'Unsigniert' : 'Signiert')) + '"></span>'
             + (st.playing && st.playing.id === e.id ? '<button type="button" class="btn btn-sm btn-danger" data-os="stop">⏹ ' + st.playing.done + '/' + st.playing.total + '</button>' : '<button type="button" class="btn btn-sm" data-os="view" data-id="' + esc(e.id) + '">👁 Vorschau</button>')
             + '<button type="button" class="cbx-x" data-os="del" data-id="' + esc(e.id) + '" title="' + esc(T('Löschen')) + '" aria-label="' + esc(T('Löschen')) + '">✕</button></div>').join('') + '</div>'
@@ -88,7 +88,7 @@
             + '<button type="button" class="cbx-x" data-os="close" title="' + esc(T('Schließen')) + '" aria-label="' + esc(T('Schließen')) + '">✕</button></div>'
             + '<p class="small">' + trustHtml(p.trust) + '</p>'
             + (p.note ? '<p class="small os-note" data-no-i18n>' + esc(p.note) + '</p>' : '')
-            + '<p class="small"><b>' + p.plan.length + '</b> ' + esc(T('Werte an')) + ' <b>' + names.length + '</b> ' + esc(T('Parameter')) + ' · ' + esc(T('Dauer')) + ' <b>' + sec(p.dur) + '</b>'
+            + '<p class="small"><b>' + p.plan.length + '</b> ' + esc(T('Werte für')) + ' <b>' + names.length + '</b> ' + esc(T('Parameter')) + ' · ' + esc(T('Dauer')) + ' <b>' + sec(p.dur) + '</b>'
             + (p.dropped ? ' · <span class="muted">' + p.dropped + ' ' + esc(T('Zwischenwerte gedrosselt')) + '</span>' : '') + '</p>'
             + (!p.avatar_known ? '<p class="os-warn small">Kein Avatar erkannt – VRChat mit OSC starten, dann sieht die Vorschau, welche Parameter passen.</p>' : '')
             + (skipped ? '<div class="os-skip small"><b>Übersprungen (fehlt am getragenen Avatar oder anderer Typ):</b><ul>' + skipped + '</ul></div>' : '')
