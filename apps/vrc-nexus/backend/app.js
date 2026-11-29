@@ -82,6 +82,7 @@ class NexusApp {
         if (!opts.noTimers && !opts.mobile) this.worldauto.start();
         this.clips = opts.mobile ? null : new (require('./clips').Clips)(this);   // 9.3: Clip-Rückblick (nur PC; Aufnahme im Fenster, Panik/Privat verwirft den Puffer)
         this.musicviz = opts.mobile ? null : new (require('./musicviz').MusicViz)(this);   // 9.3: Musik-Visualisierung über OSC (nur PC)
+        this.photo = opts.mobile ? null : new (require('./photostudio').PhotoStudio)(this);   // 9.3: Foto-Studio (Kamera-Fahrten, Serien, Speichern bearbeiteter Bilder; nur PC)
         this.osclog = new OscLog(this);
         this.stream = opts.mobile ? null : new StreamBot(this, opts.crypt);
         this.backup = new CloudBackup(this, opts.crypt);
@@ -228,9 +229,9 @@ class NexusApp {
 
     overlayPos() { const s = this.settings.all(); return Object.fromEntries(OVERLAY_POS.map(k => [k, s[k]]).concat([['vr.overlay_hud', !!s['vr.overlay_hud']]])); }
     /** 4.2: Darf man intime Parameter (SPS/OGB/PCS) gerade sehen? */
-    /** 9.3: Panik / Privat-Modus → Aufnahme-Puffer und Musik-Visualisierung sofort stoppen (darf nie etwas aufhalten) */
+    /** 9.3: Panik / Privat-Modus → Aufnahme-Puffer, Musik-Visualisierung und Kamera-Fahrt/Serie des Foto-Studios sofort stoppen (darf nie etwas aufhalten) */
     captureBlock(panic) {
-        for (const m of [this.clips, this.musicviz]) { try { if (m) m.onBlock(!!panic); } catch (e) { /* egal */ } }
+        for (const m of [this.clips, this.musicviz, this.photo]) { try { if (m) m.onBlock(!!panic); } catch (e) { /* egal */ } }
     }
     nsfwVisible() { try { return !!(this.nsfw && this.nsfw.access().unlocked && !this.nsfw.private); } catch (e) { return false; } }
     /** 4.2: bekannte Parameter-Typen (Datei + OSCQuery) */
@@ -375,6 +376,7 @@ class NexusApp {
             if (act === 'about') return this.about(input);
             if (act === 'about_supporters') return await this.liveSupporters();
             if (act.startsWith('clip_')) { if (!this.clips) throw new UserError('Der Clip-Rückblick gibt es nur in der Windows-App.'); return await this.clips.action(act, input, files); }   // 9.3
+            if (act.startsWith('ps_')) { if (!this.photo) throw new UserError('Das Foto-Studio gibt es nur in der Windows-App.'); return await this.photo.action(act, input, files); }   // 9.3
             if (act.startsWith('mv_')) { if (!this.musicviz) throw new UserError('Die Musik-Visualisierung gibt es nur in der Windows-App.'); return await this.musicviz.action(act, input); }   // 9.3
             if (act.startsWith('tts_')) { if (!this.tts) throw new UserError('Die Sprachausgabe gibt es nur in der Windows-App.'); return await this.tts.action(act, input); }
             if (act.startsWith('acct_')) return await this.account.action(act, input);
