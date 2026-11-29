@@ -14,8 +14,8 @@ const { NexusApp, handleWebRequest } = require('./backend/app');
 const AW = require('./backend/adminweb');   // 9.0: 👑 Admin → 🌐 Webseite (eingebettet, nur Besitzer)
 const SERVERS = require('./backend/servers');
 const UPDSIG = require('./backend/updsig');   // 9.4: Update-Signaturen
-const EXT = require('./backend/extlink');
-const CSP = require('./backend/appcsp');      // 9.4: Content-Security-Policy + Herkunftsprüfung für app://nexus     // 9.4: welche Adressen dürfen nach draußen (Browser/VRChat/Steam)
+const EXT = require('./backend/extlink');     // 9.4: welche Adressen dürfen nach draußen (Browser/VRChat/Steam)
+const CSP = require('./backend/appcsp');      // 9.4: Content-Security-Policy + Herkunftsschlüssel für app://nexus
 
 // 5.1.1: Fehler im Hauptprozess nicht als Absturz-Dialog zeigen, sondern protokollieren (userData/crash.log) und einmal kurz melden
 let crashNoticeAt = 0;
