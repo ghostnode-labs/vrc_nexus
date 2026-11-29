@@ -7458,3 +7458,5 @@ require('./danceaudio.test')(test);
 require('./vmd.test')(test);
 // 9.5.1 Tanz-Studio: Skelett, Bein-IK, OSC-Tracker, Taktgeber, Stopp/Panik (Attrappen; Tanz der Besitzerin nur wenn vorhanden)
 require('./dance.test')(test);
+// 9.5.x Tanz-Studio: Unity-Werkzeuge (Avatar-Tanz, Tanz-Import, Station) – Text-Prüfungen der C#-Dateien
+require('./unitydance.test')(test);
