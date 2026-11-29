@@ -2070,6 +2070,9 @@ html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
 .os-tr.ok { color: var(--accent-green); } .os-tr.warn { color: var(--accent-gold); } .os-tr.bad { color: var(--accent-red); font-weight: 600; }
 .os-tr b, .os-tr .mono { color: var(--text-main); }
 .os-prev { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 6px; }
+.os-pub { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--border-color); }
+.os-mk .nc-row { align-items: flex-end; }
+.os-mk .os-f { flex: 1 1 200px; min-width: 0; }
 .os-prev p { margin: 0; }
 .os-ph { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .os-ph h5 { margin: 0; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }

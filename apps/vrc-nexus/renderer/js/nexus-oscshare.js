@@ -8,7 +8,7 @@
     const $ = s => document.querySelector(s);
     const T = s => (window.t ? window.t(s) : s);
     const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let st = null, pv = null, dry = null, poll = null;
+    let st = null, pv = null, dry = null, poll = null, mk = null, mq = '', pubMsg = null;
 
     function open() {
         const box = $('#osBox');
@@ -58,7 +58,12 @@
                 + '<label class="os-f"><span>Notiz (optional)</span><input type="text" id="osNote" maxlength="200" placeholder="' + esc(T('z. B. für welchen Avatar')) + '"></label>'
                 + '<label class="check"><input type="checkbox" id="osSign" checked> Signieren (empfohlen)</label>'
                 + (st.adult_ok ? '<label class="check"><input type="checkbox" id="osAdult"> 🔞 18+-Parameter mitnehmen (Datei wird als 18+ gekennzeichnet)</label>' : '')
-                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-os="file">⬇ Als Datei</button><button type="button" class="btn btn-sm" data-os="copy">📋 Als Text kopieren</button></div>')
+                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-os="file">⬇ Als Datei</button><button type="button" class="btn btn-sm" data-os="copy">📋 Als Text kopieren</button></div>'
+                + '<div class="os-pub"><label class="os-f"><span>Kategorie (Marktplatz)</span><select id="osCat">' + CATS.map(c => '<option value="' + c[0] + '">' + esc(T(c[1])) + '</option>').join('') + '</select></label>'
+                + '<label class="os-f"><span>Stichwörter (optional, mit Komma)</span><input type="text" id="osTags" maxlength="120" placeholder="' + esc(T('z. B. Fuchs, Tanz')) + '"></label>'
+                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-os="publish">🛒 Im Marktplatz veröffentlichen</button></div>'
+                + '<p class="muted small">Nur mit deinem Schlüssel signierte Szenen, nie 🔞. Sie werden zuerst geprüft, bevor sie sichtbar sind. Braucht die Dashboard-Verbindung.</p>'
+                + (pubMsg ? '<p class="small ' + (pubMsg.bad ? 'os-warn' : 'os-tr ok') + '" role="status">' + esc(pubMsg.msg) + (pubMsg.url ? ' <a href="' + esc(pubMsg.url) + '" target="_blank" rel="noopener noreferrer">' + esc(T('Ansehen')) + '</a>' : '') + (pubMsg.id ? ' <span class="mono" data-no-i18n>' + esc(pubMsg.id) + '</span>' : '') + '</p>' : '') + '</div>')
             + '<p class="muted small">' + (st.me.fp ? 'Dein Schlüssel:' + ' <span class="mono" data-no-i18n>' + esc(st.me.fp) + '</span> · <span data-no-i18n>' + esc(st.me.name) + '</span>' : 'Beim ersten signierten Teilen wird dein eigener Schlüssel erzeugt (bleibt verschlüsselt auf diesem Gerät).') + '</p>'
             + '</section>'
             + '<section class="os-col" aria-labelledby="osH2"><h5 id="osH2">Öffnen</h5>'
@@ -67,10 +72,29 @@
             + '<div class="nc-row"><button type="button" class="btn btn-sm" data-os="check">🔍 Prüfen</button></div>'
             + '<h5>Geteilte Szenen</h5>' + lib
             + '</section></div>'
+            + marketHtml()
             + (pv ? previewHtml() : '')
             + '</div></div>';
         if (pv) paint(0);
     }
+
+    // ---------- Marktplatz (signierter Katalog, Vorschau über denselben Import wie eine Datei) ----------
+    const CATS = [['emote', '😊 Ausdruck & Emote'], ['motion', '🕺 Bewegung & Tanz'], ['outfit', '👕 Outfit & Aussehen'], ['fx', '✨ Effekte'], ['tool', '🛠 Werkzeug'], ['other', '🧩 Sonstiges']];
+    function marketHtml() {
+        let body;
+        if (!mk) body = '<p class="muted small">Der Katalog wird erst auf Knopfdruck geladen.</p>';
+        else if (mk.error) body = '<p class="os-warn small" role="alert">⚠ <span data-no-i18n>' + esc(mk.error) + '</span></p>';
+        else if (!mk.items.length) body = '<p class="muted small">Keine Szenen gefunden.</p>';
+        else body = '<div class="cbx-list os-lib">' + mk.items.map(e => '<div class="cbx-row os-row"><div class="os-rt"><b class="cbx-t" data-no-i18n title="' + esc(e.name) + '">' + esc(e.name) + '</b>'
+            + '<span class="muted small"><span data-no-i18n>' + esc(e.author || '?') + '</span> · ' + esc(T(kindTxt(e.kind))) + ' · ' + sec(e.dur) + ' · ' + e.params + ' ' + esc(T('Parameter')) + '</span></div>'
+            + '<button type="button" class="btn btn-sm" data-os="mview" data-id="' + esc(e.id) + '">👁 Vorschau</button></div>').join('') + '</div>'
+            + '<p class="muted small">' + mk.items.length + ' / ' + mk.total + ' · ' + esc(T('Signierter Katalog')) + '</p>';
+        return '<section class="os-prev os-mk" aria-labelledby="osMH"><div class="os-ph"><h5 id="osMH">🛒 Szenen-Marktplatz</h5></div>'
+            + '<div class="nc-row"><label class="os-f"><span>Suchen</span><input type="search" id="osMq" maxlength="60" value="' + esc(mq) + '" placeholder="' + esc(T('Name, Autor oder Stichwort')) + '"></label>'
+            + '<button type="button" class="btn btn-sm" data-os="mload">' + (mk && !mk.error ? '🔄 Suchen / Aktualisieren' : '🛒 Katalog laden') + '</button></div>' + body
+            + '<p class="muted small">„Vorschau“ lädt die Szene und prüft Signatur und Prüfsumme – angewendet wird erst nach deinem Klick auf „Auf Avatar anwenden“.</p></section>';
+    }
+    function mload(force) { mq = ($('#osMq') || {}).value || mq; return api('oshare_market', { q: mq, force: force ? true : undefined }).then(d => { mk = d; render(); }).catch(e => { mk = { error: e.message, items: [], total: 0 }; render(); }); }
 
     // ---------- Vorschau: Liste + Zeitleiste (genau der Plan, der gesendet würde) ----------
     function previewHtml() {
@@ -135,6 +159,7 @@
     }
     function check(text) { return api('oshare_import', { data: text }).then(show); }
     function onChange(e) {
+        if (e.target.id === 'osMq') { mq = e.target.value; if (mk) mload(false); return; }
         if (e.target.id !== 'osFile') return;
         const f = e.target.files[0];
         e.target.value = '';
@@ -153,6 +178,10 @@
         if (op === 'file') return exp().then(d => { b.disabled = false; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([d.text + '\n'], { type: 'text/plain' })); a.download = d.file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(T('Datei erstellt') + (d.signed ? ' (' + T('signiert') + ')' : ' (' + T('unsigniert') + ')') + '.'); load(); }).catch(err);
         if (op === 'copy') return exp().then(d => { b.disabled = false; UI.copy(d.text); load(); }).catch(err);
         if (op === 'check') { const t = $('#osPaste').value.trim(); if (!t) { b.disabled = false; return toast(T('Erst einen Szenen-Text einfügen.'), true); } return check(t).catch(err); }
+        if (op === 'mload') return mload(true).then(() => { b.disabled = false; });
+        if (op === 'mview') return api('oshare_market_preview', { id: b.dataset.id }).then(d => { b.disabled = false; show(d); }).catch(err);
+        if (op === 'publish') { const s = source(); if (!s.src) { b.disabled = false; return toast(T('Erst eine Szene oder Aufnahme wählen.'), true); }
+            return api('oshare_publish', { src: s.src, id: s.id, name: $('#osName').value, category: $('#osCat').value, tags: $('#osTags').value }).then(d => { pubMsg = { msg: d.msg, id: d.id, url: d.url }; toast(d.msg); render(); }).catch(x => { pubMsg = { msg: x.message, bad: true }; render(); toast(x.message, true); }); }
         if (op === 'view') return api('oshare_preview', { id: b.dataset.id }).then(show).catch(err);
         if (op === 'del') { if (!confirm(T('Geteilte Szene löschen?'))) { b.disabled = false; return; } return api('oshare_del', { id: b.dataset.id }).then(d => { st = d; if (pv && pv.id === b.dataset.id) pv = null; render(); }).catch(err); }
         if (op === 'apply') { dryStop(); return api('oshare_apply', ref).then(d => { st = d; toast(d.msg); render(); }).catch(err); }

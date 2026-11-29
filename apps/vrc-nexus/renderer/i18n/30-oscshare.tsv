@@ -52,3 +52,29 @@ Kein Avatar erkannt – VRChat mit OSC starten und kurz warten.	No avatar detect
 Bitte kurz warten – höchstens alle 2 Sekunden anwenden.	Please wait a moment – apply at most every 2 seconds.	Patiente un instant – au plus une application toutes les 2 secondes.	少し待ってください。適用は2秒に1回までです。
 Zu oft angewendet – höchstens 6× pro Minute.	Applied too often – at most 6× per minute.	Appliqué trop souvent – au plus 6× par minute.	適用回数が多すぎます。1分に6回までです。
 Unsignierten Dateien kann man nicht vertrauen.	Unsigned files cannot be trusted.	On ne peut pas faire confiance aux fichiers non signés.	署名のないファイルは信頼できません。
+// 9.3: Marktplatz-Anbindung
+Im Marktplatz veröffentlichen	Publish in marketplace	Publier sur la place de marché	マーケットプレイスで公開
+Kategorie (Marktplatz)	Category (marketplace)	Catégorie (place de marché)	カテゴリ（マーケットプレイス）
+Stichwörter (optional, mit Komma)	Keywords (optional, comma-separated)	Mots-clés (facultatif, séparés par des virgules)	キーワード（任意・カンマ区切り）
+z. B. Fuchs, Tanz	e.g. fox, dance	p. ex. renard, danse	例：キツネ, ダンス
+Nur mit deinem Schlüssel signierte Szenen, nie 🔞. Sie werden zuerst geprüft, bevor sie sichtbar sind. Braucht die Dashboard-Verbindung.	Only scenes signed with your own key, never 🔞. They are reviewed before they become visible. Needs the dashboard connection.	Uniquement des scènes signées avec ta propre clé, jamais 🔞. Elles sont vérifiées avant d'être visibles. Nécessite la connexion au tableau de bord.	自分のキーで署名したシーンのみ（🔞は不可）。公開前に審査されます。ダッシュボード接続が必要です。
+Ansehen	View	Voir	表示
+Erst eine Szene oder Aufnahme wählen.	First choose a scene or recording.	Choisis d'abord une scène ou un enregistrement.	先にシーンまたは録画を選んでください。
+Szenen-Marktplatz	Scene marketplace	Place de marché des scènes	シーン・マーケットプレイス
+Der Katalog wird erst auf Knopfdruck geladen.	The catalogue is only loaded when you press the button.	Le catalogue n'est chargé que sur demande.	カタログはボタンを押したときだけ読み込まれます。
+Keine Szenen gefunden.	No scenes found.	Aucune scène trouvée.	シーンが見つかりません。
+Signierter Katalog	Signed catalogue	Catalogue signé	署名付きカタログ
+Name, Autor oder Stichwort	Name, author or keyword	Nom, auteur ou mot-clé	名前・作者・キーワード
+Suchen / Aktualisieren	Search / refresh	Rechercher / actualiser	検索 / 更新
+Katalog laden	Load catalogue	Charger le catalogue	カタログを読み込む
+„Vorschau“ lädt die Szene und prüft Signatur und Prüfsumme – angewendet wird erst nach deinem Klick auf „Auf Avatar anwenden“.	“Preview” downloads the scene and checks signature and checksum – nothing is applied until you click “Apply to avatar”.	« Aperçu » télécharge la scène et vérifie la signature et la somme de contrôle – rien n'est appliqué avant ton clic sur « Appliquer à l'avatar ».	「プレビュー」はシーンをダウンロードして署名とチェックサムを確認します。「アバターに適用」をクリックするまで何も適用されません。
+Nicht mit dem Dashboard verbunden – erst unter Einstellungen → Dashboard-Verbindung die Adresse und das Geräte-Token eintragen (Dashboard → Nexus → Client → Geräte).	Not connected to the dashboard – first enter the address and device token under Settings → Dashboard connection (Dashboard → Nexus → Client → Devices).	Pas connecté au tableau de bord – saisis d'abord l'adresse et le jeton d'appareil sous Paramètres → Connexion au tableau de bord (Tableau de bord → Nexus → Client → Appareils).	ダッシュボードに接続されていません。まず設定 → ダッシュボード接続でアドレスとデバイストークンを入力してください（ダッシュボード → Nexus → クライアント → デバイス）。
+Szenen-Marktplatz nicht erreichbar – Internetverbindung prüfen und später noch einmal versuchen.	Scene marketplace not reachable – check your internet connection and try again later.	Place de marché des scènes injoignable – vérifie ta connexion Internet et réessaie plus tard.	シーン・マーケットプレイスに接続できません。インターネット接続を確認して、後でもう一度お試しください。
+🔞-Szenen werden nie im Marktplatz veröffentlicht.	🔞 scenes are never published in the marketplace.	Les scènes 🔞 ne sont jamais publiées sur la place de marché.	🔞シーンはマーケットプレイスで公開されません。
+Nur signierte Szenen lassen sich veröffentlichen.	Only signed scenes can be published.	Seules les scènes signées peuvent être publiées.	署名済みのシーンのみ公開できます。
+Du kannst nur Szenen veröffentlichen, die mit deinem eigenen Schlüssel signiert sind (nicht fremde Szenen weiterreichen).	You can only publish scenes signed with your own key (not pass on other people's scenes).	Tu ne peux publier que des scènes signées avec ta propre clé (pas celles d'autres personnes).	自分のキーで署名したシーンのみ公開できます（他人のシーンの再公開は不可）。
+Es läuft schon eine Veröffentlichung.	A publication is already in progress.	Une publication est déjà en cours.	すでに公開処理が実行中です。
+Bitte kurz warten – höchstens alle 5 Sekunden veröffentlichen.	Please wait a moment – publish at most every 5 seconds.	Patiente un instant – publie au plus toutes les 5 secondes.	しばらくお待ちください。公開は5秒に1回までです。
+Szene nicht im Marktplatz gefunden (Liste aktualisieren).	Scene not found in the marketplace (refresh the list).	Scène introuvable sur la place de marché (actualise la liste).	マーケットプレイスにシーンが見つかりません（一覧を更新してください）。
+Marktplatz: Prüfsumme stimmt nicht mit dem Katalog überein – Szene verworfen.	Marketplace: checksum does not match the catalogue – scene discarded.	Place de marché : la somme de contrôle ne correspond pas au catalogue – scène rejetée.	マーケットプレイス：チェックサムがカタログと一致しません。シーンを破棄しました。
+Marktplatz: Prüfsumme der Antwort stimmt nicht – Szene verworfen.	Marketplace: checksum of the response does not match – scene discarded.	Place de marché : la somme de contrôle de la réponse ne correspond pas – scène rejetée.	マーケットプレイス：応答のチェックサムが一致しません。シーンを破棄しました。
