@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const U = require('./util');
+const PE = require('./profedit');
 const { VrcAuthError, UserError, now, str, int, cut, arr } = U;
 const { Vrc, UID, SYNC_MIN, OFFLINE_SYNC, FEED_KEEP_DAYS, VERSION } = require('./vrchat');
 const { Extra, NOTIF_TYPES, NOTIF_RESPONSES } = require('./extra');
@@ -1250,6 +1251,31 @@ class NexusApp {
                 const u = await call('PUT', '/users/' + enc(acc.vrc_id), {}, { bio: cut(str(input.bio), 512), pronouns: cut(str(input.pronouns).trim(), 32), bioLinks: links });
                 if (u && u.id) db.prepare('UPDATE accounts SET me_json = ? WHERE user_id = ?').run(JSON.stringify(U.meSlim(Object.assign({}, acc.me || {}, u, { bio: u.bio !== undefined ? u.bio : cut(str(input.bio), 512), bioLinks: u.bioLinks !== undefined ? u.bioLinks : links }))), UID);
                 return { msg: 'Profil gespeichert.' };
+            }
+            // 9.2: „Profil bearbeiten“ – aktueller Stand, Fähigkeiten (VRC+ …) und Auswahllisten
+            case 'profedit_get': {
+                const u = await call('GET', '/users/' + enc(acc.vrc_id));
+                const merged = Object.assign({}, acc.me || {}, u);
+                const caps = PE.capabilities(merged), cur = PE.normalize(merged);
+                const options = {};
+                if (PE.DECO.some(k => caps[k])) {
+                    const cat = (await this.deco.catalog().catch(() => null)) || {};
+                    for (const k of PE.DECO) if (caps[k]) options[k] = Object.entries(cat).filter(([key, e]) => !key.startsWith('n:') && e.type === k).slice(0, 200).map(([key, e]) => ({ id: key, name: e.name || key, img: e.img || '' }));
+                }
+                return { cur: Object.assign({}, cur, { tags: undefined }), caps, options, limits: PE.LIMITS, langs: PE.LANGS, history: arr(merged.statusHistory).map(str).filter(Boolean).slice(0, 10), name: str(merged.displayName || acc.display_name) };
+            }
+            case 'profedit_save': {
+                let ch;
+                try { ch = typeof input.data === 'string' ? JSON.parse(input.data) : input.data; } catch (e) { ch = null; }
+                if (!ch || typeof ch !== 'object') throw new UserError('Ungültige Eingabe.');
+                const u = await call('GET', '/users/' + enc(acc.vrc_id));    // aktueller Stand → nur wirklich geänderte Felder senden
+                const merged = Object.assign({}, acc.me || {}, u);
+                const { payload, changed } = PE.buildUpdate(PE.normalize(merged), ch, PE.capabilities(merged), { apiBase: v.apiBase() });
+                if (!changed.length) return { msg: 'Keine Änderungen.', changed };
+                const r = await call('PUT', '/users/' + enc(acc.vrc_id), {}, payload);
+                if (r && r.id) db.prepare('UPDATE accounts SET me_json = ? WHERE user_id = ?').run(JSON.stringify(U.meSlim(Object.assign({}, acc.me || {}, r))), UID);
+                db.prepare('UPDATE accounts SET last_sync = 0 WHERE user_id = ?').run(UID);
+                return { msg: 'Profil gespeichert (' + changed.length + (changed.length === 1 ? ' Feld' : ' Felder') + ').', changed };
             }
             case 'settings': {
                 const ua = str(input.user_agent).trim();

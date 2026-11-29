@@ -1228,6 +1228,8 @@
         left.insertBefore(comm, head.nextSibling);
         comm.addEventListener('click', e => { const b = e.target.closest('[data-uc]'); if (!b) return; ({ chat: toChat, call: toCall, prof: toProf })[b.dataset.uc](); });
         more.addEventListener('click', () => menu(more, [
+            // 9.2: im eigenen Profil – „Profil bearbeiten“ (Dialog in nexus-profedit.js)
+            ...(window.NexusProfEdit && UI.state && UI.state().me && UI.state().me.id === u.id ? [{ icon: '✏️', label: 'Profil bearbeiten', fn: () => window.NexusProfEdit.open() }, '-'] : []),
             { icon: '⟳', label: 'Aktualisieren', fn: () => UI.openUser(u.id) },
             { icon: '↗', label: 'Teilen', sub: shareItems('https://vrchat.com/home/user/' + u.id, u.name, u.id) },
             { icon: '📋', label: 'User-ID kopieren', fn: () => UI.copy(u.id) },
@@ -1373,6 +1375,8 @@
         btns.append(more);
         const url = g.short ? 'https://vrc.group/' + g.short : 'https://vrchat.com/home/group/' + g.id;
         more.addEventListener('click', () => menu(more, [
+            // 9.2: im eigenen Profil – „Profil bearbeiten“ (Dialog in nexus-profedit.js)
+            ...(window.NexusProfEdit && UI.state && UI.state().me && UI.state().me.id === u.id ? [{ icon: '✏️', label: 'Profil bearbeiten', fn: () => window.NexusProfEdit.open() }, '-'] : []),
             { icon: '⟳', label: 'Aktualisieren', fn: reload },
             { icon: '↗', label: 'Teilen', sub: shareItems(url, g.name, g.id) },
             '-',
