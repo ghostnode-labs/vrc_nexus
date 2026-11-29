@@ -92,6 +92,20 @@ if (BIG) {   // Online-Status aus den Orten ableiten (wie VRChat: online = im Sp
     me.activeFriends = ACTIVE.slice();
     me.offlineFriends = friends.filter(f => f.location === 'offline' && !ACTIVE.includes(f.id)).map(f => f.id);
 }
+
+/** 9.3 Avatare mit Leistungsbewertung je Plattform (unityPackages.performanceRating), 18+-Inhalts-Tag und Impostor-Variante – nur Testdaten */
+const AVID = n => 'avtr_00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+const RATE = ['Excellent', 'Good', 'Medium', 'Poor', 'VeryPoor'];
+const AVATARS = Array.from({ length: 14 }, (_, i) => {
+    const pk = (platform, rating, extra) => Object.assign({ platform, performanceRating: rating, unityVersion: '2022.3.22f1', variant: 'standard', created_at: '2026-0' + (1 + i % 9) + '-10T10:00:00.000Z' }, extra || {});
+    const pkgs = [pk('standalonewindows', RATE[i % 5])];
+    if (i % 3 !== 2) pkgs.push(pk('android', RATE[(i * 2 + 1) % 5]));
+    if (i % 4 === 0) pkgs.push(pk('standalonewindows', 'Excellent', { variant: 'impostor' }));
+    if (i === 5) pkgs.push(pk('ios', 'None'));
+    return { id: AVID(i + 1), name: ['Fuchs Alpha', 'Kater Mio', 'Robo Zeta', 'Mondgeist', 'Wolf Byte Remix', 'Nixe Aqua', 'Drache Rot', 'Eulchen', 'Kitsune Neo', 'Panda Bao', 'Cyber Katze', 'Waldelfe', 'Husky Frost', 'Ghost Mini'][i], authorName: 'Test Nutzerin', authorId: ME,
+        description: 'Testavatar ' + (i + 1), releaseStatus: i % 4 === 0 ? 'private' : 'public', created_at: '2026-01-0' + (1 + i % 9) + 'T10:00:00.000Z', updated_at: '2026-02-' + String(10 + i) + 'T10:00:00.000Z', imageUrl: 'https://img.mock.test/' + i + '.svg', thumbnailImageUrl: 'https://img.mock.test/' + i + '.svg',
+        tags: i === 13 ? ['content_sex', 'author_tag_test'] : ['author_tag_test'], unityPackages: pkgs, version: 1 };
+});
 const extra = {};
 function route(req, url, body) {
     let m0;
@@ -123,6 +137,9 @@ function route(req, url, body) {
         if ((m0 = /^\/users\/(usr_[\w-]+)\/groups$/.exec(p)) && m0[1] === ME) return [200, GROUPS];
         if ((m0 = /^\/groups\/(grp_[\w-]+)$/.exec(p))) return [200, Object.assign({ myMember: { permissions: ['*'] }, roles: [] }, GROUPS.find(g => g.id === m0[1]) || GROUPS[0])];
     }
+    if (p === '/avatars' && req.method === 'GET') return [200, AVATARS];
+    if (p === '/avatars/favorites') return [200, AVATARS.slice(2, 6)];
+    if ((m0 = /^\/avatars\/(avtr_[\w-]+)$/.exec(p)) && req.method === 'GET') return AVATARS.find(a => a.id === m0[1]) ? [200, AVATARS.find(a => a.id === m0[1])] : [404, { error: { message: 'Not found' } }];
     let m;
     if ((m = /^\/users\/(usr_[\w-]+)$/.exec(p))) {
         const u = friends.find(f => f.id === m[1]) || (m[1] === ME ? me : null);
@@ -201,4 +218,4 @@ function start(port) {
 }
 
 if (require.main === module) start(+(process.argv[2] || 8792)).then(s => console.log('VRChat-Mock auf http://127.0.0.1:' + s.address().port + '/api/1'));
-module.exports = { start, ME, friends, WORLD, BIG };
+module.exports = { start, ME, friends, WORLD, BIG, AVATARS };

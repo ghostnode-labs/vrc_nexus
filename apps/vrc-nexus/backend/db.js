@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS friend_banners (user_id TEXT NOT NULL, vrc_id TEXT NOT NULL, banner TEXT NOT NULL DEFAULT '', PRIMARY KEY (user_id, vrc_id));
@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS world_plans (id INTEGER PRIMARY KEY AUTOINCREMENT, wo
     starts INTEGER NOT NULL, minutes INTEGER NOT NULL DEFAULT 60, access TEXT NOT NULL DEFAULT 'friends+', region TEXT NOT NULL DEFAULT 'eu', note TEXT NOT NULL DEFAULT '', invites TEXT NOT NULL DEFAULT '[]',
     remind INTEGER NOT NULL DEFAULT 15, reminded INTEGER NOT NULL DEFAULT 0, location TEXT NOT NULL DEFAULT '', invited INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS idx_world_plans ON world_plans(starts);
+CREATE TABLE IF NOT EXISTS avatar_notes (user_id INTEGER NOT NULL, vrc_id TEXT NOT NULL, tags TEXT NOT NULL DEFAULT '[]', note TEXT NOT NULL DEFAULT '', adult INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, vrc_id));
 CREATE TABLE IF NOT EXISTS offline_cache (vrc_id TEXT NOT NULL, key TEXT NOT NULL, act TEXT NOT NULL, input TEXT NOT NULL DEFAULT '{}', body TEXT NOT NULL, at INTEGER NOT NULL, used INTEGER NOT NULL, PRIMARY KEY (vrc_id, key));
 `;
 

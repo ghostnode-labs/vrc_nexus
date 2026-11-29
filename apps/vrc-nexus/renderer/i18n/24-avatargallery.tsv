@@ -1,0 +1,39 @@
+Beste Leistung zuerst	Best performance first	Meilleures performances d'abord	性能の良い順
+Große Vorschaubilder mit Tags und Notizen	Large previews with tags and notes	Grands aperçus avec tags et notes	タグとメモ付きの大きなプレビュー
+Nach Tag filtern	Filter by tag	Filtrer par tag	タグで絞り込み
+Filter löschen	Clear filter	Effacer le filtre	フィルターを解除
+Leistungs-Check	Performance check	Contrôle des performances	パフォーマンスチェック
+Bewertung, die VRChat jedem Avatar je Plattform gibt – gezählt über die angezeigte Liste.	The rating VRChat gives each avatar per platform – counted over the list shown.	La note que VRChat attribue à chaque avatar par plateforme – comptée sur la liste affichée.	VRChatがプラットフォームごとにアバターへ付ける評価を、表示中のリストで集計しています。
+bewertet	rated	noté	評価済み
+Ausgezeichnet	Excellent	Excellent	とても良い
+Gut	Good	Bon	良い
+Schlecht	Poor	Mauvais	悪い
+Sehr schlecht	Very poor	Très mauvais	とても悪い
+Nicht bewertet	Not rated	Non noté	未評価
+Sehr leichter Avatar. Läuft auch in vollen Instanzen und auf schwacher Hardware flüssig.	Very light avatar. Runs smoothly even in full instances and on weak hardware.	Avatar très léger. Fonctionne bien même dans des instances pleines et sur du matériel faible.	とても軽いアバターです。満員のインスタンスや低性能の機器でも滑らかに動きます。
+Unproblematisch. Belastet die Bildrate nur wenig, auch wenn mehrere solcher Avatare im Raum sind.	No problem. Barely affects the frame rate, even with several such avatars in the room.	Sans problème. Pèse peu sur la fréquence d'images, même avec plusieurs avatars de ce type.	問題ありません。同じようなアバターが複数いてもフレームレートへの影響はわずかです。
+Okay für normale Instanzen. In großen, vollen Welten kann er die Bildrate spürbar drücken.	Fine for normal instances. In large, crowded worlds it can noticeably lower the frame rate.	Correct pour des instances normales. Dans de grands mondes bondés, il peut nettement réduire la fréquence d'images.	通常のインスタンスでは問題ありません。大きく混雑したワールドではフレームレートが目に見えて下がることがあります。
+Schwer. Viele Besucher blenden Avatare mit dieser Bewertung über ihren eigenen Leistungsfilter aus – dann sehen sie nur einen Ersatz.	Heavy. Many visitors hide avatars with this rating through their own performance filter – they then only see a replacement.	Lourd. Beaucoup de visiteurs masquent les avatars de cette note avec leur propre filtre – ils ne voient alors qu'un remplaçant.	重いアバターです。多くの訪問者は自分のパフォーマンスフィルターでこの評価のアバターを非表示にし、代わりのアバターが表示されます。
+Sehr schwer. Wird häufig ausgeblendet und kann schwächere Rechner oder Quest-Brillen stark ausbremsen.	Very heavy. Often hidden and can slow down weaker PCs or Quest headsets a lot.	Très lourd. Souvent masqué et peut fortement ralentir les PC modestes ou les casques Quest.	非常に重いアバターです。よく非表示にされ、低性能のPCやQuestを大きく遅くすることがあります。
+Avatare sind für Quest „Sehr schlecht“ bewertet – sie werden dort oft gar nicht angezeigt.	avatars are rated “Very poor” for Quest – they are often not shown there at all.	avatars sont notés « Très mauvais » pour Quest – ils n'y sont souvent pas affichés du tout.	個のアバターがQuestで「とても悪い」と評価されています。Questではほとんど表示されないことがあります。
+Avatare sind für Quest „Schlecht“ bewertet – viele Besucher blenden sie aus.	avatars are rated “Poor” for Quest – many visitors hide them.	avatars sont notés « Mauvais » pour Quest – beaucoup de visiteurs les masquent.	個のアバターがQuestで「悪い」と評価されています。多くの訪問者が非表示にします。
+Avatare sind für PC „Sehr schlecht“ bewertet – in vollen Instanzen wirst du oft ausgeblendet.	avatars are rated “Very poor” for PC – in full instances you are often hidden.	avatars sont notés « Très mauvais » pour PC – dans les instances pleines, tu es souvent masqué.	個のアバターがPCで「とても悪い」と評価されています。満員のインスタンスでは非表示にされがちです。
+Avatare sind für PC „Schlecht“ bewertet.	avatars are rated “Poor” for PC.	avatars sont notés « Mauvais » pour PC.	個のアバターがPCで「悪い」と評価されています。
+Avatare gibt es nur für PC – Quest-Besucher sehen dich dort nur als Ersatz-Avatar.	avatars exist only for PC – Quest visitors only see you as a replacement avatar.	avatars n'existent que pour PC – les visiteurs Quest ne te voient que comme avatar de remplacement.	個のアバターはPC専用です。Questの訪問者には代わりのアバターとして表示されます。
+Dein aktueller Avatar	Your current avatar	Ton avatar actuel	現在のアバター
+hat eine schlechte Bewertung – wähle für volle Instanzen einen leichteren.	has a poor rating – choose a lighter one for full instances.	a une mauvaise note – choisis-en un plus léger pour les instances pleines.	の評価が低いです。満員のインスタンスでは軽いアバターを選びましょう。
+✓ Keine auffälligen Bewertungen in dieser Liste.	✓ No conspicuous ratings in this list.	✓ Aucune note préoccupante dans cette liste.	✓ このリストに目立つ評価はありません。
+Was bedeuten die Stufen?	What do the levels mean?	Que signifient les niveaux ?	評価の意味
+„Nicht bewertet“ heißt: VRChat hat für diese Plattform keine Stufe geliefert (oft gibt es dort keine Version). Die Stufe errechnet VRChat aus dem Aufbau des Avatars; die einzelnen Zahlen dahinter (z. B. Dreiecke, Materialien) liefert die VRChat-API nicht – sie siehst du nur in Unity oder im Spiel.	“Not rated” means VRChat returned no level for this platform (often there is no version there). VRChat calculates the level from the avatar's build; the individual numbers behind it (e.g. triangles, materials) are not provided by the VRChat API – you only see them in Unity or in the game.	« Non noté » signifie que VRChat n'a fourni aucun niveau pour cette plateforme (souvent il n'y a pas de version). VRChat calcule le niveau à partir de la construction de l'avatar ; les chiffres détaillés (p. ex. triangles, matériaux) ne sont pas fournis par l'API – tu ne les vois que dans Unity ou en jeu.	「未評価」は、VRChatがこのプラットフォームの評価を返していないことを意味します（多くはそのバージョンがありません）。評価はアバターの構造からVRChatが算出します。ポリゴン数やマテリアル数などの詳細はAPIでは提供されず、Unityまたはゲーム内でのみ確認できます。
+🏷️ Tags & Notiz	🏷️ Tags & note	🏷️ Tags et note	🏷️ タグとメモ
+Tags & Notiz	Tags & note	Tags et note	タグとメモ
+mit Komma trennen, höchstens 12	separate with commas, at most 12	séparés par des virgules, 12 au maximum	カンマ区切り、最大12個
+Private Notiz	Private note	Note privée	非公開メモ
+bleibt nur auf diesem Gerät	stays on this device only	reste uniquement sur cet appareil	この端末にのみ保存されます
+Eigene Tags und private Notiz bearbeiten	Edit your own tags and private note	Modifier tes tags et ta note privée	タグと非公開メモを編集
+Tags und Notiz bearbeiten	Edit tags and note	Modifier tags et note	タグとメモを編集
+VRChat liefert für diesen Avatar keine Bewertung (oft bei fremden oder privaten Avataren).	VRChat provides no rating for this avatar (often the case for other people's or private avatars).	VRChat ne fournit aucune note pour cet avatar (souvent le cas pour des avatars d'autres personnes ou privés).	このアバターにはVRChatの評価がありません（他人の非公開アバターなどでよくあります）。
+⚠ Schlechte Bewertung – viele Besucher blenden solche Avatare aus.	⚠ Poor rating – many visitors hide such avatars.	⚠ Mauvaise note – beaucoup de visiteurs masquent ces avatars.	⚠ 評価が低く、多くの訪問者が非表示にします。
+Mehr als die Stufe liefert die VRChat-API nicht (keine Dreiecks- oder Materialzahlen).	The VRChat API provides nothing beyond the level (no triangle or material counts).	L'API VRChat ne fournit rien de plus que le niveau (pas de nombre de triangles ou de matériaux).	VRChat APIが提供するのは評価のみです（ポリゴン数やマテリアル数はありません）。
+Ungültige Avatar-ID.	Invalid avatar ID.	ID d'avatar invalide.	アバターIDが正しくありません。
+Nicht verfügbar.	Not available.	Non disponible.	利用できません。

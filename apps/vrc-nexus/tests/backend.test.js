@@ -51,7 +51,7 @@ test('Datenbank: Schema, Einstellungen, Speichern', async () => {
     db = await openDatabase(f);
     assert.strictEqual(db.setting('x'), 'y');
     assert.strictEqual(db.prepare('SELECT name FROM worlds WHERE world_id = ?').value('wrld_1'), 'Testwelt 🦊');
-    assert.strictEqual(db.prepare('PRAGMA user_version').value(), 8);
+    assert.strictEqual(db.prepare('PRAGMA user_version').value(), 9);
     db.close();
     fs.unlinkSync(f);
 });
@@ -2989,12 +2989,12 @@ test('3.5: Gruppenchat (Megolm-Prinzip) – Sender-Schlüssel nur über 1:1-E2E,
         for (const x of [a, b, c]) await x.post({ act: 'chat_list' }, {});
         await assert.rejects(a.post({ act: 'chat_group_create', name: '', members: B }, {}), /Gruppennamen/);
         await assert.rejects(a.post({ act: 'chat_group_create', name: 'X', members: 'quatsch' }, {}), /keine VRChat-User-ID/);
-        let ra = await a.post({ act: 'chat_group_create', name: 'Crew', members: B + ', ' + C }, {});
+        let ra = await a.post({ act: 'chat_group_create', name: 'Die Crew', members: B + ', ' + C }, {});
         const G = ra.uid;
         assert.ok(/^g:[0-9a-f]{16}$/.test(G) && ra.group.is_admin && ra.group.members.length === 3);
         await a.post({ act: 'chat_send', uid: G, text: 'Hallo Crew' }, {});
         let rb = await b.post({ act: 'chat_open', uid: G }, {}), rc = await c.post({ act: 'chat_open', uid: G }, {});
-        assert.strictEqual(rb.group.name, 'Crew'); assert.ok(!rb.group.is_admin);
+        assert.strictEqual(rb.group.name, 'Die Crew'); assert.ok(!rb.group.is_admin);
         assert.strictEqual(rb.messages.filter(m => !m.sys)[0].text, 'Hallo Crew');
         assert.strictEqual(rc.messages.filter(m => !m.sys)[0].from, A, 'Absender wird angezeigt');
         assert.ok((await b.post({ act: 'chat_list' }, {})).items.some(x => x.uid === G && x.group && x.members === 3));
@@ -3042,7 +3042,7 @@ test('3.5: Gruppenchat (Megolm-Prinzip) – Sender-Schlüssel nur über 1:1-E2E,
         await b.post({ act: 'chat_group_leave', uid: G }, {});
         ra = await a.post({ act: 'chat_open', uid: G }, {});
         assert.deepStrictEqual(ra.group.members.map(m => m.uid), [A]);
-        assert.ok(!seen.some(x => /Hallo Crew|Geheim|Crew/.test(x)), 'Briefkasten sieht nie Klartext, auch nicht den Gruppennamen');
+        assert.ok(!seen.some(x => /Hallo Crew|Geheim ohne|Die Crew/.test(x)), 'Briefkasten sieht nie Klartext, auch nicht den Gruppennamen');
         a.tools.stop(); b.tools.stop(); c.tools.stop();
     } finally { delete process.env.NEXUS_CHAT_BASE; srv.close(); }
 });
@@ -7203,6 +7203,64 @@ test('9.2: Profil bearbeiten – nur geänderte Felder, Prüfung (Bio, Sprachen,
     assert.ok(!calls.some(c => c[0] === 'PUT'), 'abgelehnte Eingaben erreichen VRChat nicht');
     fail = 'VRChat sagt nein.';
     await assert.rejects(app.post({ act: 'profedit_save', data: JSON.stringify({ status: 'busy' }) }, {}), /VRChat sagt nein/);
+    app.tools.stop();
+});
+
+test('9.3: Avatar-Galerie – Tags/Notizen lokal (Bereinigung, Löschen, 18+ nur freigeschaltet), Leistungs-Bewertung je Plattform (gemockt)', async () => {
+    const { NexusApp } = require('../backend/app');
+    const AGm = require('../backend/avatargallery');
+    const A = n => 'avtr_' + String(n).padStart(8, '0') + '-1111-2222-3333-444444444444';
+    // Bewertung: Standard-Variante zählt, Impostor nicht, ungültige Stufen („None“) fehlen, neueste Standard-Version gewinnt
+    const pk = (platform, performanceRating, o) => Object.assign({ platform, performanceRating, variant: 'standard', created_at: '2026-01-01T00:00:00Z' }, o);
+    assert.deepStrictEqual(AGm.perfOf([pk('standalonewindows', 'Poor'), pk('android', 'VeryPoor'), pk('standalonewindows', 'Excellent', { variant: 'impostor' }), pk('ios', 'None'), pk('web', 'Good')]), { PC: 'Poor', Quest: 'VeryPoor' });
+    assert.deepStrictEqual(AGm.perfOf([pk('standalonewindows', 'Good', { created_at: '2026-01-01T00:00:00Z' }), pk('standalonewindows', 'Medium', { created_at: '2026-03-01T00:00:00Z' })]), { PC: 'Medium' });
+    assert.deepStrictEqual(AGm.perfOf(null), {}); assert.deepStrictEqual(AGm.perfOf([{ platform: 'android' }]), {});
+    assert.strictEqual(AGm.perfDetail([pk('android', 'Good', { unityVersion: '2022.3.22f1' })]).Quest.unity, '2022.3.22f1');
+    assert.ok(AGm.isAdult(['author_tag_x', 'content_sex']) && !AGm.isAdult(['author_tag_x']) && !AGm.isAdult(null));
+    assert.deepStrictEqual(AGm.cleanTags(' #Fuchs, fuchs ,<b>Quest</b>;;  ,' + 'x'.repeat(60)), ['fuchs', 'bquest/b', 'x'.repeat(24)]);
+    assert.strictEqual(AGm.cleanTags(Array.from({ length: 30 }, (_, i) => 't' + i)).length, 12);
+
+    const app = new NexusApp({ db: await openDatabase(null), crypt: { encrypt: s => s, decrypt: s => s }, host: { userData: fs.mkdtempSync(path.join(os.tmpdir(), 'nx-avg-')) }, noTimers: true });
+    app.game.osc.stopListen();
+    const acc = { vrc_id: 'usr_me', cookie_jar: {}, display_name: 'Ich', me: { currentAvatar: A(1) } };
+    app.vrc.account = () => acc;
+    const list = [
+        { id: A(1), name: 'Leicht', tags: [], unityPackages: [pk('standalonewindows', 'Excellent'), pk('android', 'Good')] },
+        { id: A(2), name: 'Schwer', tags: ['author_tag_x'], unityPackages: [pk('standalonewindows', 'VeryPoor')] },
+        { id: A(3), name: 'Erwachsen', tags: ['content_sex'], unityPackages: [pk('standalonewindows', 'Poor')] },
+    ];
+    app.vrc.call = async (a, m, p) => { if (p === '/avatars') return list; if (p.startsWith('/avatars/avtr_')) return list.find(x => x.id === p.slice(9)); throw new U.UserError('unerwartet ' + m + ' ' + p); };
+    app.nsfwVisible = () => false;
+    let r = await app.post({ act: 'avatars', kind: 'mine' }, {});
+    assert.deepStrictEqual(r.avatars.map(a => a.name), ['Leicht', 'Schwer'], '18+-Avatar ohne Freischaltung nicht in der Galerie');
+    assert.deepStrictEqual(r.avatars[0].perf, { PC: 'Excellent', Quest: 'Good' }); assert.deepStrictEqual(r.avatars[1].perf, { PC: 'VeryPoor' });
+    app.nsfwVisible = () => true;
+    r = await app.post({ act: 'avatars', kind: 'mine' }, {});
+    assert.strictEqual(r.avatars.length, 3); assert.ok(r.avatars[2].adult && !r.avatars[0].adult);
+    const d = await app.post({ act: 'avatar', id: A(2) }, {});
+    assert.deepStrictEqual(d.avatar.perf, { PC: 'VeryPoor' }); assert.ok(d.avatar.perf_detail.PC);
+
+    // Tags/Notizen
+    app.nsfwVisible = () => false;
+    assert.deepStrictEqual((await app.post({ act: 'avgal_get' }, {})).entries, {});
+    let s = await app.post({ act: 'avgal_set', id: A(1), tags: '#Fuchs, Alltag, fuchs', note: '  Lieblings-Avatar\n<b>x</b>  ' }, {});
+    assert.deepStrictEqual(s.tags, ['fuchs', 'alltag']); assert.strictEqual(s.note, 'Lieblings-Avatar\n<b>x</b>');
+    await app.post({ act: 'avgal_set', id: A(2), tags: ['schwer'] }, {});
+    assert.deepStrictEqual((await app.post({ act: 'avgal_get' }, {})).entries[A(1)], { tags: ['fuchs', 'alltag'], note: 'Lieblings-Avatar\n<b>x</b>' });
+    await assert.rejects(app.post({ act: 'avgal_set', id: 'evil', tags: 'x' }, {}), /Ungültige Avatar-ID/);
+    await assert.rejects(app.post({ act: 'avgal_set', id: A(3), tags: 'x', adult: 1 }, {}), /Nicht verfügbar/, '18+ nur freigeschaltet speichern');
+    app.nsfwVisible = () => true;
+    await app.post({ act: 'avgal_set', id: A(3), tags: 'geheim', note: 'privat', adult: 1 }, {});
+    assert.ok((await app.post({ act: 'avgal_get' }, {})).entries[A(3)]);
+    app.nsfwVisible = () => false;   // Privat-Modus / Panik: Eintrag verschwindet aus der Oberfläche, bleibt aber erhalten
+    assert.ok(!(await app.post({ act: 'avgal_get' }, {})).entries[A(3)]);
+    app.nsfwVisible = () => true; assert.strictEqual((await app.post({ act: 'avgal_get' }, {})).entries[A(3)].note, 'privat');
+    // Leeren löscht die Zeile; lange Notizen werden gekürzt; es gibt keinen Weg nach außen (nur Tabelle in der eigenen DB)
+    await app.post({ act: 'avgal_set', id: A(2), tags: '', note: '' }, {});
+    assert.ok(!(await app.post({ act: 'avgal_get' }, {})).entries[A(2)]);
+    assert.strictEqual((await app.post({ act: 'avgal_set', id: A(1), tags: 'a', note: 'n'.repeat(5000) }, {})).note.length, 2000);
+    assert.strictEqual(app.db.prepare('SELECT COUNT(*) AS n FROM avatar_notes').get().n, 2);
+    await assert.rejects(app.post({ act: 'avgal_nope' }, {}), /Unbekannte Aktion/);
     app.tools.stop();
 });
 

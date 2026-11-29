@@ -155,12 +155,14 @@ async function mixed(p) {
         await new Promise(z => setTimeout(z, 200 + Math.random() * 900));
         try { const res = await fetch(MOCK + '/img' + u.pathname); r.fulfill({ status: 200, contentType: 'image/svg+xml', body: await res.text() }); } catch (e) { r.abort(); }
     });
+    if (process.env.LS) await ctx.addInitScript(kv => { for (const [k, v] of Object.entries(JSON.parse(kv))) localStorage.setItem(k, v); }, process.env.LS);   // z. B. LS='{"vrcx-avGal":"true"}'
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL0);
     if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button'); }
     await p.waitForSelector('#tabs [data-tab]', { timeout: 15000 }); await p.waitForTimeout(1500);
     await p.evaluate(() => window.NexusUI.api('pulse_enable', { on: '1' }).catch(() => {}));
+    if (process.env.SEED) await p.evaluate(process.env.SEED);   // Testdaten über die App-Schnittstelle (nur Mocks)
     let pages = await listPages(p, ONLY);
     if (ONLY) pages = pages.filter(x => ONLY.test(x.id));
     pages = pages.filter((x, i) => i % SH_N === SH_I);
