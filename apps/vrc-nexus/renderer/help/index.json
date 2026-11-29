@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "langs": ["de", "en"],
+  "categories": [
+    { "id": "start", "icon": "🚀", "title": { "de": "Erste Schritte", "en": "Getting started" } },
+    { "id": "people", "icon": "👥", "title": { "de": "Leute & Orte", "en": "People & places" } },
+    { "id": "game", "icon": "🎮", "title": { "de": "Spiel, Stimme & Ton", "en": "Game, voice & audio" } },
+    { "id": "tools", "icon": "🧰", "title": { "de": "Werkzeuge & Auswertung", "en": "Tools & insights" } },
+    { "id": "system", "icon": "⚙", "title": { "de": "Einstellungen & Daten", "en": "Settings & data" } }
+  ],
+  "articles": [
+    { "id": "start", "cat": "start", "icon": "🚀", "open": [{ "tab": "home", "label": "Startseite" }] },
+    { "id": "friends", "cat": "people", "icon": "👥", "open": [{ "tab": "friends", "label": "Freundesliste" }, { "tab": "locations", "label": "Freunde-Orte" }] },
+    { "id": "game", "cat": "game", "icon": "🎮", "open": [{ "tab": "client", "label": "Spiel & OSC" }] },
+    { "id": "voice", "cat": "game", "icon": "🎙", "open": [{ "tab": "voice2", "label": "Sprachräume", "pc": true }] },
+    { "id": "audio", "cat": "game", "icon": "🔊", "open": [{ "tab": "settings", "set": "audio", "label": "Einstellungen" }] },
+    { "id": "tools", "cat": "tools", "icon": "🧰", "open": [{ "tab": "tools", "label": "Werkzeuge" }] },
+    { "id": "year", "cat": "tools", "icon": "🎉", "open": [{ "tab": "year", "label": "Mein VRChat-Jahr" }] },
+    { "id": "stream", "cat": "tools", "icon": "📺", "open": [{ "tab": "stream", "label": "Stream-Bot", "pc": true }] },
+    { "id": "plugins", "cat": "tools", "icon": "🧩", "open": [{ "tab": "plugins", "label": "Plugins", "pc": true }] },
+    { "id": "settings", "cat": "system", "icon": "⚙", "open": [{ "tab": "settings", "label": "Einstellungen" }] },
+    { "id": "privacy", "cat": "system", "icon": "🔒", "open": [{ "tab": "settings", "set": "system", "label": "Einstellungen" }] }
+  ]
+}

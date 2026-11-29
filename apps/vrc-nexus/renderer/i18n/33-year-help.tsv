@@ -1,0 +1,42 @@
+// 9.4: Mein VRChat-Jahr und Offline-Hilfe (renderer/js/nexus-year.js, nexus-help.js)
+Alles Wichtige zur App, direkt hier gespeichert – funktioniert ohne Internet.	Everything important about the app, stored right here – works without internet.	Tout l'essentiel sur l'appli, stocké ici même – fonctionne sans internet.	アプリの大事なことをここに保存しています。インターネットなしで使えます。
+Bild gespeichert.	Image saved.	Image enregistrée.	画像を保存しました。
+Die Hilfe konnte nicht geladen werden.	The help could not be loaded.	L'aide n'a pas pu être chargée.	ヘルプを読み込めませんでした。
+Erste Sitzung	First session	Première session	最初のセッション
+Freunde, die du oft getroffen hast	Friends you met often	Amis que tu as souvent croisés	よく会った友達
+Highlights	Highlights	Moments forts	ハイライト
+Hilfe durchsuchen …	Search the help …	Chercher dans l'aide …	ヘルプを検索 …
+Hilfe durchsuchen	Search the help	Chercher dans l'aide	ヘルプを検索
+Jahr wählen	Choose year	Choisir l'année	年を選ぶ
+Karte als Bild speichern	Save card as image	Enregistrer la carte en image	カードを画像で保存
+Kategorien	Categories	Catégories	カテゴリ
+Kein Vorjahr zum Vergleichen in den Daten.	No previous year to compare with in the data.	Pas d'année précédente à comparer dans les données.	比較できる前の年のデータはありません。
+Lesen	Read	Lire	読む
+Letzte Sitzung	Last session	Dernière session	最後のセッション
+Längste Serie	Longest streak	Plus longue série	最長の連続日数
+Mein VRChat-Jahr	My VRChat year	Mon année VRChat	私のVRChat年間まとめ
+Meist spielst du	You mostly play	Tu joues surtout	よく遊ぶのは
+Meistgespielte Tage	Busiest days	Jours les plus joués	よく遊んだ日
+Meistgespielter Tag	Busiest day	Jour le plus joué	一番遊んだ日
+Namen auf der Karte ausblenden	Hide names on the card	Masquer les noms sur la carte	カードの名前を隠す
+Nichts gefunden für	Nothing found for	Rien trouvé pour	見つかりません:
+Noch keine Spielzeit in diesem Jahr.	No play time in this year yet.	Pas encore de temps de jeu cette année.	この年はまだプレイ時間がありません。
+Spielzeit je Monat	Play time per month	Temps de jeu par mois	月ごとのプレイ時間
+Tage in Folge	days in a row	jours d'affilée	日連続
+Teilen-Karte	Share card	Carte à partager	シェアカード
+Treffer	Results	Résultats	検索結果
+Vorschau der Teilen-Karte	Preview of the share card	Aperçu de la carte à partager	シェアカードのプレビュー
+Wann du spielst: Minuten je Wochentag und Stunde	When you play: minutes per weekday and hour	Quand tu joues : minutes par jour de la semaine et heure	遊ぶ時間帯: 曜日と時間ごとの分数
+Weiter lesen	Keep reading	À lire aussi	続きを読む
+Wird nur hier im Fenster gezeichnet – nichts wird hochgeladen. Mit „Namen ausblenden“ stehen keine Namen von Leuten, Welten oder Avataren darauf.	Drawn only here in the window – nothing is uploaded. With “Hide names” no names of people, worlds or avatars are on it.	Dessinée uniquement ici dans la fenêtre – rien n'est envoyé. Avec « Masquer les noms », aucun nom de personne, de monde ou d'avatar n'y figure.	このウィンドウ内だけで描画され、何もアップロードされません。「名前を隠す」にすると、人・ワールド・アバターの名前は載りません。
+gegen	around	vers	頃
+gegenüber	compared with	par rapport à	前年比:
+lokal erstellt – nichts wurde hochgeladen	made locally – nothing was uploaded	créé localement – rien n'a été envoyé	ローカルで作成 – アップロードなし
+mehr	more	plus	多い
+neu gegenüber	new compared with	nouveau par rapport à	新規 / 比較:
+versuch es mit einem anderen Wort.	try another word.	essaie un autre mot.	別の言葉を試してください。
+weniger	less	moins	少ない
+Avatare getragen	avatars worn	avatars portés	着たアバター
+Startseite	Home page	Page d'accueil	スタートページ
+Für # gibt es noch keine Daten. Der Jahresrückblick entsteht aus dem Spiel-Log – er füllt sich, sobald VRChat mit VRC Nexus läuft.	There is no data for # yet. The yearly overview is built from the game log – it fills as soon as VRChat runs with VRC Nexus.	Il n'y a pas encore de données pour #. Le bilan annuel vient du journal de jeu – il se remplit dès que VRChat tourne avec VRC Nexus.	#年のデータはまだありません。年間まとめはゲームログから作られ、VRC NexusとVRChatを一緒に動かすと増えていきます。
+Dein Jahresrückblick: Spielzeit, Welten, Freunde, Heatmap und Teilen-Karte – nur aus lokalen Daten	Your year in review: play time, worlds, friends, heatmap and share card – from local data only	Ton bilan de l'année : temps de jeu, mondes, amis, carte de chaleur et carte à partager – uniquement à partir de données locales	年間まとめ: プレイ時間、ワールド、友達、ヒートマップ、シェアカード – ローカルデータのみ

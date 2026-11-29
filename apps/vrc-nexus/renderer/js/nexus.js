@@ -216,6 +216,8 @@
         if (name !== 'client' && window.NexusClient) window.NexusClient.close();
         if (window.NexusApp) window.NexusApp.open(name, sub);
         if (name === 'recap' && window.NexusRecap) window.NexusRecap.open();
+        if (name === 'year' && window.NexusYear) window.NexusYear.open();   // 9.4 Mein VRChat-Jahr
+        if (name === 'help' && window.NexusHelp) window.NexusHelp.open();   // 9.4 Offline-Hilfe
         if (name === 'worldstudio' && window.NexusWorldStudio) window.NexusWorldStudio.open();   // 9.3
         if (name === 'mod' && window.NexusMod) window.NexusMod.open();
         if (name === 'stream' && window.NexusStream) window.NexusStream.open();

@@ -7,6 +7,7 @@
  *  - Erinnerung an Gruppen-Events N Minuten vorher, Jahrestage einmal am Tag
  */
 const { str, int, now, UserError } = require('./util');
+const { yearReview } = require('./year');
 const UID = 1;
 
 const DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -48,6 +49,15 @@ class Insights {
             longest: longest ? { name: longest.name, start: longest.start, seconds: longest.seconds } : null,
             best_day: playtime ? DAYS[byDay.indexOf(Math.max(...byDay))] : '', best_hour: playtime ? byHour.indexOf(Math.max(...byHour)) : null, by_day: byDay, by_hour: byHour, afk,
         };
+    }
+
+    /** 9.4: „Mein VRChat-Jahr“ – nur lokale Daten (Spiel-Log, Freundes-Verlauf); Auswertung in year.js */
+    year(year) {
+        const me = [];
+        try { const n = this.app.game && this.app.game.state && this.app.game.state.displayName; if (n) me.push(str(n)); } catch (e) { /* egal */ }
+        let friends = new Set();
+        try { friends = new Set(this.db.prepare('SELECT vrc_id FROM friends WHERE user_id = ?').column(UID)); } catch (e) { /* egal */ }
+        return yearReview(this.db, year, { me, friends });
     }
 
     anniversaries(ahead = 30) {
@@ -187,6 +197,7 @@ class Insights {
         if (act === 'ins_myworlds') return await this.myWorlds();
         switch (act) {
             case 'ins_recap': return this.recap(input.days);
+            case 'ins_year': return this.year(input.year);   // 9.4 Mein VRChat-Jahr
             case 'ins_instances': return { visits: this.instanceList() };
             case 'ins_instance': return this.instanceTimeline(input.start);
             case 'ins_photos': return { visits: this.photos(input.days) };

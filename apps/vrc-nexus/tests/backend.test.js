@@ -7304,3 +7304,7 @@ require('./spszone.test')(test);
 require('./photostudio.test')(test);
 // 9.3 globale Audio-Einstellungen (Speichern, Prüfung, Sicherung ohne Geräte-IDs)
 require('./audio.test')(test);
+// 9.4 „Mein VRChat-Jahr“: Jahresauswertung aus dem lokalen Spiel-Log
+require('./year.test')(test);
+// 9.4 Offline-Hilfe: Volltextsuche und Hilfe-Artikel
+require('./help.test')(test);
