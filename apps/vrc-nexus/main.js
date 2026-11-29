@@ -5,7 +5,7 @@
  * Läuft im Infobereich weiter (Verlauf, Statistik, Spiel-Log & OSC zeichnen dann weiter auf).
  */
 const TITLEBAR_H = 34;   // Höhe der eigenen Titelleiste (Windows)
-const { app, BrowserWindow, Menu, Tray, Notification, protocol, shell, safeStorage, nativeImage, dialog, globalShortcut, session, desktopCapturer, clipboard, powerMonitor, screen } = require('electron');
+const { app, BrowserWindow, Menu, Tray, Notification, protocol, shell, safeStorage, nativeImage, dialog, globalShortcut, session, desktopCapturer, clipboard, powerMonitor, screen, ipcMain, MessageChannelMain } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
@@ -227,7 +227,7 @@ function createWindow() {
         // 3.1.3: Titelleiste im App-Design – Windows zeichnet nur noch die Fensterknöpfe (in den Theme-Farben), den Rest macht die Oberfläche
         ...(process.platform === 'win32' ? { titleBarStyle: 'hidden', titleBarOverlay: { color: '#040609', symbolColor: '#cbd5e1', height: TITLEBAR_H } } : {}),
         // webviewTag: nur für 👑 Admin → 🌐 Webseite; jede <webview> wird in hardenAdminWeb geprüft und gehärtet (sonst abgelehnt)
-        webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false, webviewTag: true },
+        webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false, webviewTag: true, preload: path.join(__dirname, 'preload.js') },   // Preload: nur der Voice-2.0-Audio-Port
     });
     hardenAdminWeb(win);
     win.loadURL('app://nexus/');
@@ -293,6 +293,19 @@ function hardenAdminWeb(w) {
         wc.on('will-attach-webview', ev => ev.preventDefault());   // keine verschachtelten <webview>
     });
 }
+
+/**
+ * Voice 2.0: schneller Kanal für Sprachrahmen zwischen Oberfläche (renderer/js/nexus-voice2-audio.js) und backend/voice2.js –
+ * ein MessagePort statt des normalen „nexus.php“-Wegs. Nur das Hauptfenster (Hauptframe unter app://nexus/) bekommt einen Port;
+ * ein neuer Port ersetzt den alten (z. B. nach Neuladen der Seite).
+ */
+ipcMain.on('nexus-v2-port', e => {
+    if (!win || win.isDestroyed() || e.sender !== win.webContents || !nexus || !nexus.voice2) return;
+    if (!e.senderFrame || e.senderFrame !== win.webContents.mainFrame || !String(e.senderFrame.url).startsWith('app://nexus/')) return;
+    const { port1, port2 } = new MessageChannelMain();
+    nexus.voice2.attachPort(port1);
+    e.sender.postMessage('nexus-v2-port', null, [port2]);
+});
 
 function createTray() {
     tray = new Tray(nativeImage.createFromPath(path.join(RENDERER, 'icon.png')).resize({ width: 16, height: 16 }));
