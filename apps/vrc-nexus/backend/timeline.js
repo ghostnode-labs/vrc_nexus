@@ -58,7 +58,7 @@ function visitsFrom(rows, ctx = {}) {
 function relOf(base, file) {
     if (!base || !file) return '';
     const f = path.resolve(str(file));
-    return f.startsWith(base + path.sep) && /\.(png|jpe?g)$/i.test(f) ? path.relative(base, f) : '';
+    return f.startsWith(base + path.sep) && /\.(png|jpe?g)$/i.test(f) ? path.relative(base, f).split(path.sep).join('/') : '';   // immer „/“ (Windows liefert „\\“)
 }
 
 /**
