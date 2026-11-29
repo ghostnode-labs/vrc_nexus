@@ -133,6 +133,9 @@
             this.frameMs = normFrameMs(opts.frameMs);
             this.bitrate = Math.min(128000, Math.max(8000, num(opts.bitrate, 40000)));
             this.constraints = { echoCancellation: opts.echoCancellation !== false, noiseSuppression: opts.noiseSuppression !== false, autoGainControl: opts.autoGainControl !== false };
+            this.micId = typeof opts.micId === 'string' ? opts.micId : '';      // Mikrofon / Ausgabegerät / Lautstärke aus Einstellungen → Audio ('' = Systemstandard)
+            this.sinkId = typeof opts.sinkId === 'string' ? opts.sinkId : '';
+            this.outVol = opts.outputVolume === undefined ? 1 : Math.max(0, Math.min(1, num(opts.outputVolume, 1)));
             this.mode = ['ptt', 'vad', 'open'].includes(opts.mode) ? opts.mode : 'ptt';
             this.pttKey = typeof opts.pttKey === 'string' && opts.pttKey ? opts.pttKey : 'KeyV';
             this.vad = new Vad({ threshold: opts.vadThreshold, holdMs: opts.vadHoldMs });
@@ -174,7 +177,8 @@
             const wantMic = o.mic !== false && sup.encoder;
             try {
                 this._ctx = new this.d.AudioContext({ sampleRate: SAMPLE_RATE, latencyHint: 'interactive' });
-                this._master = this._ctx.createGain(); this._master.gain.value = this.deafened ? 0 : 1; this._master.connect(this._ctx.destination);
+                this._master = this._ctx.createGain(); this._master.gain.value = this.deafened ? 0 : this.outVol; this._master.connect(this._ctx.destination);
+                if (this.sinkId && typeof this._ctx.setSinkId === 'function') { try { await this._ctx.setSinkId(this.sinkId); } catch (e) { /* Gerät weg → Standard */ } }
                 if (wantMic) await this._startMic();
                 this._tick = this.d.setInterval(() => this._tickAll(), 10);
                 const note = o.mic !== false && !sup.encoder ? MESSAGES.unsupportedEnc : '';
@@ -189,7 +193,9 @@
         }
         async _startMic() {
             const d = this.d;
-            this._stream = await d.mediaDevices.getUserMedia({ audio: Object.assign({ channelCount: 1, sampleRate: SAMPLE_RATE }, this.constraints), video: false });
+            const mc = Object.assign({ channelCount: 1, sampleRate: SAMPLE_RATE }, this.constraints);
+            if (this.micId) { try { this._stream = await d.mediaDevices.getUserMedia({ audio: Object.assign({ deviceId: { exact: this.micId } }, mc), video: false }); } catch (e) { this._stream = null; } }   // Gerät weg → Standard-Mikrofon
+            if (!this._stream) this._stream = await d.mediaDevices.getUserMedia({ audio: mc, video: false });
             this._enc = new d.AudioEncoder({ output: chunk => this._onEncoded(chunk), error: e => this._emit('error', { code: 'encoder', message: 'Opus-Encoder: ' + (e && e.message || e) }) });
             const sup = await d.AudioEncoder.isConfigSupported(this._encConfig());
             this._enc.configure((sup && sup.config) || this._encConfig());

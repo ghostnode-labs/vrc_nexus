@@ -178,10 +178,22 @@
     }
     function startPoll() { if (!timer) timer = setInterval(refresh, 1500); }
     function stopPoll() { if (timer) clearInterval(timer); timer = null; box.innerHTML = ''; sig = ''; st = null; }
+    let audioStarting = false;
+    if (window.NexusAudio) window.NexusAudio.onChange(() => { if (audio) { audio.outVol = window.NexusAudio.volume(); audio.setDeafened(audio.deafened); } });   // Lautstärke live
     function startAudio(s) {
-        const A = window.NexusVoice2Audio;
-        if (audio || !A || !bridge) return;
-        audio = new A.Voice2Audio({ mode: s.mode, pttKey: s.ptt_key, vadThreshold: s.vad_threshold, muted: !!s.mic_blocked }, { send: f => bridge.send(f), keyTarget: document });
+        const A = window.NexusVoice2Audio, NA = window.NexusAudio;
+        if (audio || audioStarting || !A || !bridge) return;
+        audioStarting = true;
+        // Mikrofon, Ausgabegerät, Lautstärke und Mikrofon-Optionen aus Einstellungen → Audio
+        Promise.all(NA ? [NA.resolve(NA.mic(''), 'audioinput'), NA.resolve(NA.speaker(''), 'audiooutput')] : ['', '']).catch(() => ['', '']).then(([micId, sinkId]) => {
+            audioStarting = false;
+            if (audio || !bridge) return;
+            const c = NA ? NA.constraints({}) : {};
+            startAudioWith(s, A, { micId, sinkId, outputVolume: NA ? NA.volume() : 1, echoCancellation: c.echoCancellation, noiseSuppression: c.noiseSuppression, autoGainControl: c.autoGainControl });
+        });
+    }
+    function startAudioWith(s, A, dev) {
+        audio = new A.Voice2Audio(Object.assign({ mode: s.mode, pttKey: s.ptt_key, vadThreshold: s.vad_threshold, muted: !!s.mic_blocked }, dev), { send: f => bridge.send(f), keyTarget: document });
         audio.setDeafened(!!s.deaf);
         audio.on('level', e => meter(e.rms));
         audio.on('talking', e => { if (e.self) { selfTalking = !!e.talking; const el = box.querySelector('[data-v2-self]'); if (el && st) el.innerHTML = selfText(st); } else setTalk(e.session, !!e.talking); });

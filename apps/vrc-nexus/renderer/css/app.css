@@ -2157,6 +2157,11 @@ body.nav-side:not(.side-sub) #nsfwBox .ns-sub { display: flex; }
     body.nav-side:not(.nav-mini) .i18n-fab.i18n-admin { flex: none; }
 }
 body.nav-side.side-sub .vx-sidesub { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }   /* lange Untermenüs scrollen, der Fuß bleibt frei */
+/* 9.3: Audio-Einstellungen – Pegelanzeige */
+.aud-bar { width: 220px; max-width: 100%; height: 14px; background: rgba(var(--ink-rgb), 0.1); border: 1px solid var(--border-color); overflow: hidden; }
+.aud-bar i { display: block; height: 100%; width: 0; background: var(--accent-cyan); transition: width 0.08s linear; }
+@media (prefers-reduced-motion: reduce) { .aud-bar i { transition: none; } }
+
 
 /* 9.3: Kopf im 🔞-Bereich „After Dark“ – nur mit Freigabe und nie im Privat-Modus */
 .hud-ad[hidden], body.nx-priv .hud-ad, body:not(.tab-nsfw) .hud-ad { display: none !important; }

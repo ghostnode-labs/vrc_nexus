@@ -17,7 +17,7 @@
     const engine = new Core.VizEngine({
         now: () => Date.now(), setInterval: (f, ms) => setInterval(f, ms), clearInterval: id => clearInterval(id), AudioContext: window.AudioContext || window.webkitAudioContext,
         getStream: async c => {
-            if (c.source === 'mic') return navigator.mediaDevices.getUserMedia({ audio: { deviceId: c.mic ? { exact: c.mic } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false });
+            if (c.source === 'mic') return window.NexusAudio.openMic(c.mic, '', {}, { echoCancellation: false, noiseSuppression: false, autoGainControl: false });   // eigenes Mikrofon, sonst Einstellungen → Audio
             await api('mv_arm');
             const s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
             s.getVideoTracks().forEach(t => { t.stop(); s.removeTrack(t); });   // das Bild wird sofort verworfen, nur der Systemton bleibt
@@ -61,7 +61,7 @@
             + '<p class="cv-state ' + (running ? 'on' : '') + '"><span class="cv-dot" aria-hidden="true"></span> <b>' + esc(running ? T('Visualisierung läuft') : T('Aus')) + '</b></p>'
             + '<div class="nc-row">' + (running ? '<button type="button" class="btn" data-mv="stop">⏹ ' + esc(T('Visualisierung stoppen')) + '</button>' : '<button type="button" class="btn btn-gold" data-mv="start"' + (avail && !blocked ? '' : ' disabled') + '>▶ ' + esc(T('Visualisierung starten')) + '</button>') + '</div>'
             + '<div class="cv-form"><label class="small"><span>' + esc(T('Tonquelle')) + '</span><select data-mv-set="source"' + (running ? ' disabled' : '') + '>' + optList([['system', T('Systemton (was der PC abspielt)')], ['mic', T('Mikrofon')]], c.source) + '</select></label>'
-            + (c.source === 'mic' ? '<label class="small"><span>' + esc(T('Mikrofon')) + '</span><select data-mv-set="mic"' + (running ? ' disabled' : '') + '><option value="">' + esc(T('Standard')) + '</option>' + mics.map(d => '<option value="' + esc(d.deviceId) + '"' + (c.mic === d.deviceId ? ' selected' : '') + '>' + esc(d.label || T('Mikrofon')) + '</option>').join('') + '</select></label>' : '') + '</div>'
+            + (c.source === 'mic' ? '<label class="small"><span>' + esc(T('Mikrofon')) + '</span><select data-mv-set="mic"' + (running ? ' disabled' : '') + '><option value="">' + esc(T('wie in den Audio-Einstellungen')) + '</option>' + mics.map(d => '<option value="' + esc(d.deviceId) + '"' + (c.mic === d.deviceId ? ' selected' : '') + '>' + esc(d.label || T('Mikrofon')) + '</option>').join('') + '</select></label>' : '') + '</div>'
             + '<p class="small muted">' + esc(T('Der Ton wird nur ausgewertet – nicht abgespielt, gespeichert oder verschickt. Die Visualisierung bleibt aus, bis du sie startest. Bei Panik und im Privat-Modus endet sie sofort.')) + '</p>';
         const live = '<div class="cv-meters">' + Core.BAND_KEYS.map(k => '<div class="cv-meter"><span class="small">' + esc(T(BAND_LABEL[k])) + '</span><div class="cv-bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round((lastV[k] || 0) * 100) + '" aria-label="' + esc(T(BAND_LABEL[k])) + '" data-mv-m="' + k + '"><i style="width:' + Math.round((lastV[k] || 0) * 100) + '%"></i></div><span class="small cv-pct">' + Math.round((lastV[k] || 0) * 100) + ' %</span></div>').join('') + '</div>'
             + '<p class="small muted">' + esc(T('Gesendet')) + ': ' + (st ? st.stats.sent : 0) + ' · ' + esc(T('höchstens')) + ' ' + c.rate + ' Hz</p>';

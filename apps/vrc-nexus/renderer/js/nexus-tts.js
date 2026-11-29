@@ -10,7 +10,7 @@
     function playOne(item) {
         const c = (st && st.cfg) || {};
         const src = 'data:' + item.mime + ';base64,' + item.b64;
-        const vol = Math.max(0, Math.min(1, (Number(c.volume) || 100) / 100));
+        const NA = window.NexusAudio, vol = Math.max(0, Math.min(1, (Number(c.volume) || 100) / 100)) * (NA ? NA.volume() : 1);   // eigene Lautstärke × globale (Einstellungen → Audio)
         const mk = async sink => {
             const a = new Audio(src);
             a.volume = vol;
@@ -18,18 +18,19 @@
             return a;
         };
         return (async () => {
-            const main = await mk(await deviceId(c));
-            const list = [main];
-            if (c.monitor && c.device) list.push(await mk(''));
+            const sink = await deviceId(c);
+            const list = [await mk(sink)];
+            if (c.monitor && sink) list.push(await mk(''));
             await Promise.all(list.map(a => new Promise(res => { a.onended = res; a.onerror = res; a.play().catch(res); })));
         })();
     }
     /** Gerät per ID, sonst per Name wiederfinden (IDs ändern sich manchmal) */
     async function deviceId(c) {
-        if (!c.device) return '';
+        const sel = window.NexusAudio ? window.NexusAudio.speaker(c.device, c.device_label) : { id: c.device || '', label: c.device_label || '' };   // eigene Wahl, sonst Audio-Einstellungen
+        if (!sel.id) return '';
         const list = await outputs();
-        if (list.some(d => d.id === c.device)) return c.device;
-        const same = c.device_label && list.find(d => d.label === c.device_label);
+        if (list.some(d => d.id === sel.id)) return sel.id;
+        const same = sel.label && list.find(d => d.label === sel.label);
         return same ? same.id : '';
     }
     async function outputs() {
@@ -72,7 +73,7 @@
             + '<div class="nc-row"><span class="small">Stimme</span>' + (vl ? '<select name="voice" style="flex:1">' + (vl.length ? '' : '<option value="">– keine Stimmen –</option>') + vl.map(v => '<option value="' + esc(v.id) + '"' + (v.id === cur ? ' selected' : '') + '>' + esc((v.lang ? v.lang + ' · ' : '') + v.name) + '</option>').join('') + '</select>' : '<span class="small muted">lade Stimmen …</span>') + '<button type="button" class="btn btn-sm" id="ttsVoices" title="neu laden">↻</button></div>'
             + '<div class="nc-row"><span class="small">Tempo</span><input type="range" name="rate" min="0.5" max="2" step="0.05" value="' + c.rate + '" style="flex:1" oninput="this.nextElementSibling.textContent=Number(this.value).toFixed(2)+\'×\'"><span class="small">' + Number(c.rate).toFixed(2) + '×</span>'
             + '<span class="small">Lautstärke</span><input type="range" name="volume" min="0" max="100" value="' + Math.min(100, c.volume) + '" style="width:110px"></div>'
-            + '<div class="nc-row"><span class="small">🎧 Ausgabe</span>' + (devices ? '<select name="device" style="flex:1"><option value="" data-label="">Standard-Ausgabe</option>' + devices.map(d => '<option value="' + esc(d.id) + '" data-label="' + esc(d.label) + '"' + (d.id === c.device || (!devices.some(x => x.id === c.device) && d.label === c.device_label) ? ' selected' : '') + '>' + esc(d.label) + (/cable|voicemeeter|virtual/i.test(d.label) ? ' 🎙' : '') + '</option>').join('') + '</select>' : '<button type="button" class="btn btn-sm" id="ttsDev">Geräte anzeigen</button>' + (c.device_label ? ' <span class="small">gewählt: ' + esc(c.device_label) + '</span>' : '')) + '</div>'
+            + '<div class="nc-row"><span class="small">🎧 Ausgabe</span>' + (devices ? '<select name="device" style="flex:1"><option value="" data-label="">wie in den Audio-Einstellungen</option>' + devices.map(d => '<option value="' + esc(d.id) + '" data-label="' + esc(d.label) + '"' + (d.id === c.device || (!devices.some(x => x.id === c.device) && d.label === c.device_label) ? ' selected' : '') + '>' + esc(d.label) + (/cable|voicemeeter|virtual/i.test(d.label) ? ' 🎙' : '') + '</option>').join('') + '</select>' : '<button type="button" class="btn btn-sm" id="ttsDev">Geräte anzeigen</button>' + (c.device_label ? ' <span class="small">gewählt: ' + esc(c.device_label) + '</span>' : '')) + '</div>'
             + '<div class="nc-row"><label class="check small"><input type="checkbox" name="monitor"' + (c.monitor ? ' checked' : '') + '> mithören (zusätzlich auf dem Standard-Gerät)</label></div>'
             + '<h4 style="margin-top:8px">Wann sprechen?</h4>'
             + '<div class="nc-row"><label class="check small"><input type="checkbox" name="on_speech"' + (c.on_speech ? ' checked' : '') + '> nach der Spracheingabe</label><select name="speak"><option value="sent"' + (c.speak === 'sent' ? ' selected' : '') + '>Übersetzung (bzw. Erkanntes)</option><option value="text"' + (c.speak === 'text' ? ' selected' : '') + '>nur das Original</option><option value="both"' + (c.speak === 'both' ? ' selected' : '') + '>Original + Übersetzung</option></select></div>'
