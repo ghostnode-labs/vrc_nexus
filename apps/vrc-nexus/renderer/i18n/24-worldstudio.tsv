@@ -1,0 +1,66 @@
+keine Messung	no measurement	aucune mesure	測定なし
+Durchschnittliche Spieler je Wochentag und Stunde	Average players per weekday and hour	Joueurs moyens par jour de la semaine et heure	曜日・時間帯ごとの平均プレイヤー数
+wenig	low	peu	少
+viel	high	beaucoup	多
+Meine Welten – Statistik	My worlds – statistics	Mes mondes – statistiques	マイワールドの統計
+Gemessen alle 30 Minuten, solange Nexus läuft	Measured every 30 minutes while Nexus is running	Mesuré toutes les 30 minutes tant que Nexus tourne	Nexusの起動中は30分ごとに測定
+letzte Messung	last measurement	dernière mesure	最終測定
+Messwerte	samples	mesures	測定値
+Besuche pro Tag	Visits per day	Visites par jour	1日あたりの訪問数
+Favoriten pro Tag	Favorites per day	Favoris par jour	1日あたりのお気に入り数
+Spitzenzeiten	Peak times	Heures de pointe	ピーク時間
+Uhr	o'clock	h	時
+Noch keine Spitzenzeiten – dafür braucht es ein paar Messungen mit Spielern in der Welt.	No peak times yet – this needs a few measurements with players in the world.	Pas encore d'heures de pointe – il faut quelques mesures avec des joueurs dans le monde.	ピーク時間はまだありません。ワールドにプレイヤーがいる測定が数回必要です。
+Vergleich deiner Welten	Compare your worlds	Comparaison de tes mondes	ワールドの比較
+Auf eine Welt tippen, um Diagramme und Spitzenzeiten nur für sie zu zeigen.	Tap a world to show charts and peak times for it only.	Touche un monde pour n'afficher que ses graphiques et heures de pointe.	ワールドをタップすると、そのワールドだけのグラフとピーク時間を表示します。
+Alle Welten	All worlds	Tous les mondes	すべてのワールド
+Keine eigenen Welten gefunden.	No own worlds found.	Aucun monde personnel trouvé.	自分のワールドが見つかりません。
+Noch keine Messwerte. Nexus misst deine Welten alle 30 Minuten, solange die App läuft – oder jetzt mit „Jetzt messen“.	No measurements yet. Nexus measures your worlds every 30 minutes while the app is running – or now with “Measure now”.	Pas encore de mesures. Nexus mesure tes mondes toutes les 30 minutes tant que l'app tourne – ou maintenant avec « Mesurer maintenant ».	測定値はまだありません。アプリの起動中は30分ごとに測定されます。「今すぐ測定」でもすぐに測れます。
+Noch niemand eingeladen.	Nobody invited yet.	Personne n'est encore invité.	まだ誰も招待していません。
+Kein Freund gefunden.	No friend found.	Aucun ami trouvé.	フレンドが見つかりません。
+Gerade ist kein Freund online – Namen eintippen.	No friend is online right now – type a name.	Aucun ami n'est en ligne – tape un nom.	オンラインのフレンドがいません。名前を入力してください。
+Noch keine eigenen Welten bekannt – im Reiter „Statistik“ einmal „Jetzt messen“ drücken.	No own worlds known yet – press “Measure now” once on the “Statistics” tab.	Aucun monde personnel connu – appuie une fois sur « Mesurer maintenant » dans l'onglet « Statistiques ».	自分のワールドがまだありません。「統計」タブで一度「今すぐ測定」を押してください。
+z. B. Spieleabend	e.g. game night	p. ex. soirée jeux	例：ゲームの夜
+Dauer (Minuten)	Duration (minutes)	Durée (minutes)	所要時間（分）
+Instanz-Art	Instance type	Type d'instance	インスタンスの種類
+Region	Region	Région	リージョン
+Einladungsliste	Invite list	Liste d'invitation	招待リスト
+Freund suchen …	Search friend …	Chercher un ami …	フレンドを検索 …
+Änderungen speichern	Save changes	Enregistrer les modifications	変更を保存
+Treffen speichern	Save meetup	Enregistrer la rencontre	ミートアップを保存
+vorbei	over	terminé	終了
+geplant	planned	prévu	予定
+eingeladen	invited	invités	招待済み
+Auswertung	Evaluation	Bilan	集計
+Instanz erstellen und die Liste einladen	Create the instance and invite the list	Créer l'instance et inviter la liste	インスタンスを作成してリストを招待
+Starten & einladen	Start & invite	Lancer et inviter	開始して招待
+Ändern	Edit	Modifier	編集
+Im Spiel-Log gibt es zu diesem Treffen keinen Besuch – die Auswertung braucht, dass du selbst dabei warst.	The game log has no visit for this meetup – the evaluation needs you to have been there yourself.	Le journal de jeu n'a aucune visite pour cette rencontre – le bilan nécessite que tu y aies été.	このミートアップの訪問はゲームログにありません。集計には自分も参加している必要があります。
+Niemand sonst war im Log.	Nobody else was in the log.	Personne d'autre dans le journal.	ログに他の人はいません。
+Eingeladen, aber nicht gekommen	Invited but did not come	Invités mais absents	招待したが来なかった人
+Treffen ändern	Edit meetup	Modifier la rencontre	ミートアップを編集
+Keine geplanten Treffen.	No planned meetups.	Aucune rencontre prévue.	予定のミートアップはありません。
+Vergangene Treffen	Past meetups	Rencontres passées	過去のミートアップ
+Noch keine vergangenen Treffen.	No past meetups yet.	Pas encore de rencontres passées.	過去のミートアップはまだありません。
+Jetzt messen	Measure now	Mesurer maintenant	今すぐ測定
+Zuletzt vor wenigen Minuten gemessen – bitte etwas warten.	Measured a few minutes ago – please wait a little.	Mesuré il y a quelques minutes – patiente un peu.	数分前に測定済みです。しばらくお待ちください。
+Gemessen	Measured	Mesuré	測定しました
+Treffen löschen?	Delete meetup?	Supprimer la rencontre ?	ミートアップを削除しますか？
+Instanz jetzt erstellen und alle auf der Liste einladen?	Create the instance now and invite everyone on the list?	Créer l'instance maintenant et inviter toute la liste ?	今すぐインスタンスを作成してリストの全員を招待しますか？
+keine	none	aucun	なし
+5 Minuten vorher	5 minutes before	5 minutes avant	5分前
+15 Minuten vorher	15 minutes before	15 minutes avant	15分前
+1 Stunde vorher	1 hour before	1 heure avant	1時間前
+1 Tag vorher	1 day before	1 jour avant	1日前
+📊 Statistik	📊 Statistics	📊 Statistiques	📊 統計
+🗓 Planer	🗓 Planner	🗓 Planificateur	🗓 プランナー
+gerade drin	in there now	présents maintenant	現在いる人数
+Besuche in 7 Tagen	Visits in 7 days	Visites en 7 jours	7日間の訪問数
+Favoriten in 7 Tagen	Favorites in 7 days	Favoris en 7 jours	7日間のお気に入り数
+Gäste	Guests	Invités	ゲスト
+Eingeladene gekommen	Invitees who came	Invités venus	来た招待者
+Ø Aufenthalt	Ø stay	Ø séjour	平均滞在
+du warst da	you were there	tu étais là	あなたの滞在
+Welt-Statistik & Planer	World statistics & planner	Statistiques et planificateur de mondes	ワールド統計とプランナー
+Treffen geplant.	Meetup planned.	Rencontre planifiée.	ミートアップを予定しました。
+Startzeit	Start time	Heure de début	開始時刻

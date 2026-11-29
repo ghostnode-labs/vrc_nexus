@@ -33,6 +33,14 @@ const COSMETICS = {
  * (Bild-URLs https://img.mock.test/<n>.svg – der Test leitet sie per page.route auf /img/<n>.svg dieses Mocks um).
  */
 const BIG = !!process.env.MOCK_BIG;
+/* 9.3: eigene Welten (Autor = ich) – Besuche/Favoriten wachsen mit der Zeit, Spieler schwanken nach Tageszeit */
+const MY_WORLDS = [1, 2, 3].map(n => ({ id: 'wrld_00000000-0000-4000-8000-0000000a000' + n, name: ['Mondlicht-Terrasse', 'Pixel Arcade', 'Nebelwald'][n - 1], authorName: 'Ich', authorId: ME, capacity: 16 * n, recommendedCapacity: 8 * n,
+    releaseStatus: n === 3 ? 'private' : 'public', imageUrl: '', thumbnailImageUrl: '', updated_at: '2026-11-01T10:00:00.000Z', publicationDate: n === 3 ? 'none' : '2026-01-0' + n + 'T10:00:00.000Z', popularity: 4 + n, heat: n, base: [5200, 1800, 300][n - 1], fbase: [310, 90, 12][n - 1] }));
+function mySamples(w) {
+    const mins = Math.floor((Date.now() - Date.UTC(2026, 10, 1)) / 60000), h = new Date().getHours();
+    const { base, fbase, ...rest } = w;
+    return Object.assign(rest, { visits: base + Math.floor(mins / 25) * (1 + w.heat), favorites: fbase + Math.floor(mins / 700), occupants: Math.max(0, Math.round(Math.sin((h - 14) / 24 * Math.PI * 2) * 3 + 3) * (w.heat % 2 + 1)) });
+}
 const WORLDS = [];
 const GROUPS = [];
 const NOTIFS = [];
@@ -142,6 +150,7 @@ function route(req, url, body) {
         const i = friends.findIndex(f => f.id === m0[1]); return [200, i < 0 ? [] : G.filter((g, j) => (i + j) % 3 !== 1)];
     }
     if (/^\/users\/[\w-]+\/groups/.test(p)) return [200, []];
+    if (p === '/worlds' && url.searchParams.get('user') === 'me') return [200, MY_WORLDS.map(w => Object.assign({}, w, mySamples(w)))];   // 9.3: eigene Welten mit Zählern, die mit der Zeit wachsen
     if (/^\/worlds\/wrld_/.test(p)) return [200, { id: WORLD, name: 'Testwelt', authorName: 'Mock', capacity: 32, imageUrl: '', thumbnailImageUrl: '' }];
     if (p === '/visits') return [200, 1234];
     return [200, []];

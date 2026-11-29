@@ -18,6 +18,7 @@ const SUBNAVS = {
     plugins: '[data-pltab]',
     stream: '.rc-bar > .chips:first-child button',
     recap: '.rc-bar > .chips:first-child button',
+    worldstudio: '.rc-bar > .chips:first-child button',
     nsfw: '#nsfwBox .ns-sub [data-nsub]',
     admin: '#adSub [data-adsub]',
 };
