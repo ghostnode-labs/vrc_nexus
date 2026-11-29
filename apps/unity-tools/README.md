@@ -8,12 +8,22 @@ Own implementation; only Unity and the official VRChat SDK are required.
 | `Editor/` | Avatar project (VRChat SDK 3 – Avatars) | **Tools ▸ VRC Nexus ▸ Avatar-Setup** window |
 | `World/` | World project (VRChat SDK 3 – Worlds + UdonSharp) | `NexusToyBridge` behaviour for world triggers |
 | `World/` + `World/Editor/` | World project (Unity 2022.3.22f1, VRChat Worlds SDK via VCC, TextMeshPro) | **GhostNode VIP board** (`NexusVipBoard` + **Tools ▸ GhostNode ▸ VIP-Tafel erstellen**), shipped as `GhostNode-VIP-Board.unitypackage` |
+| `Tools/Editor/` | Avatar- **oder** Welt-Projekt (Unity 2022.3) | **Tools ▸ GhostNode ▸ Nexus-Werkzeuge** (2.0): Prüfliste, Avatar-Parameter mit Budget-Check, Welt-Bausteine per Klick – in `GhostNode-VIP-Board.unitypackage` enthalten |
 
 ## Installation
 
 Copy the folder you need into your Unity project's `Assets/` (for example `Assets/VRC Nexus/Editor`).
 Each script is wrapped in compile guards, so copying the wrong folder into a project does not break compilation –
 it simply does nothing there.
+
+## Nexus tools window (`Tools/Editor/NexusToolsWindow.cs`)
+
+**Tools ▸ GhostNode ▸ Nexus-Werkzeuge** (UI in German; details in `Tools/NexusTools-README.md`, shipped in the package as
+`Assets/GhostNode/NexusTools/README.md`). Three tabs: a checklist (SDK, Unity version, parameter budget, duplicate names),
+Avatar (adds the heart-rate parameters VRC Nexus really sends – `HR`, `HRPercent`, `isHRActive`, `isHRConnected`,
+`onesHR/tensHR/hundredsHR` – local or synced, with budget check, Undo and an optional expressions submenu) and World
+(inserts the VIP board and a text-only "Nexus Info" sign in front of the Scene view camera). It never adds adult-area
+parameters or objects. SDK-specific code sits behind compile guards, so the file compiles in any project.
 
 ## Avatar-Setup window (`Editor/NexusAvatarTool.cs`)
 

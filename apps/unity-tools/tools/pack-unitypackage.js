@@ -11,6 +11,7 @@ const zlib = require('zlib');
 
 const ROOT = path.resolve(__dirname, '..');
 const TARGET = 'Assets/GhostNode/VipBoard';
+const TARGET2 = 'Assets/GhostNode/NexusTools';
 const NAME = 'GhostNode-VIP-Board.unitypackage';
 // Quelle (relativ zu apps/unity-tools) → Ziel im Unity-Projekt, feste GUID, Importer
 const FILES = [
@@ -18,6 +19,9 @@ const FILES = [
   { src: 'World/Editor/NexusVipBoardBuilder.cs', dst: TARGET + '/Editor/NexusVipBoardBuilder.cs', guid: '84db6b65af4048b08b31a43e77f150b6', importer: 'mono' },
   { src: 'World/VipBoard-README.md', dst: TARGET + '/README.md', guid: '4dbeba300c69474e880ac0f22bd54ac1', importer: 'text' },
   { src: 'World/vip-example.txt', dst: TARGET + '/vip-example.txt', guid: 'f6d9b194c9604f3f8678ee5a4731a4aa', importer: 'text' },
+  // Nexus-Werkzeuge 2.0 (Fenster „Tools ▸ GhostNode ▸ Nexus-Werkzeuge“)
+  { src: 'Tools/Editor/NexusToolsWindow.cs', dst: TARGET2 + '/Editor/NexusToolsWindow.cs', guid: '3c1f7a52d8e94b6fa0b25e7d9c4a1186', importer: 'mono' },
+  { src: 'Tools/NexusTools-README.md', dst: TARGET2 + '/README.md', guid: 'b7e20d94a1c3485f9d6e0a3f52c8e741', importer: 'text' },
 ];
 const MTIME = Date.UTC(2026, 10, 28) / 1000;
 
@@ -74,7 +78,7 @@ function build() {
   return zlib.gzipSync(tar(entries), { level: 9 });
 }
 
-module.exports = { build, FILES, TARGET, NAME };
+module.exports = { build, FILES, TARGET, TARGET2, NAME };
 
 if (require.main === module) {
   const out = path.resolve(process.argv[2] || path.join(ROOT, 'dist', NAME));
