@@ -50,7 +50,7 @@ module.exports = test => {
         rej(base({ format: 'x' }), /kein VRC-Nexus-Szenenformat/);
         rej(base({ v: 2 }), /neueren VRC-Nexus-Version/); rej(base({ v: 0 }), /Formatversion/); rej(base({ v: '1' }), /Formatversion/);
         rej(base({ kind: 'script' }), /unbekannte Art/);
-        rej(base({ name: '' }), /Name fehlt/); rej(base({ name: 'x'.repeat(41) }), /zu lang/); rej(base({ name: 'a‮b' }), /Steuerzeichen/); rej(base({ name: 'a\nb' }), /Steuerzeichen/);
+        rej(base({ name: '' }), /Name fehlt/); rej(base({ name: 'x'.repeat(41) }), /zu lang/); rej(base({ name: 'a\u202eb' }), /Steuerzeichen/); rej(base({ name: 'a\nb' }), /Steuerzeichen/);
         rej(base({ note: 5 }), /Text sein/);
         rej(base({ created: 'gestern' }), /Datum/);
         rej(base({ adult: 'nein' }), /18\+-Kennzeichnung/);
@@ -258,9 +258,9 @@ module.exports = test => {
             for (let i = 1; i <= 100; i++) ev.push([i * 10, 'Hue', Math.min(1, i / 100)]);
             ev.push([1200, 'Ears', true], [1300, 'Ears', true], [1400, 'Outfit', 3], [1500, 'Bad<Name>', 1]);
             app.osctools.store('osc_recs', [{ id: 'r1', name: 'Show', dur: 1.5, events: ev, at: 1 }]);
-            const ex = await app.post({ act: 'oshare_export', src: 'rec', id: 'r1', note: 'Für Fuchs-Avatare' }, {});
+            const ex = await app.post({ act: 'oshare_export', src: 'rec', id: 'r1', note: 'Für\u202e Fuchs-\u200bAvatare', name: 'S\u0007h\u202eo\u2066w' }, {});
             const d = S.decode(ex.text).data;
-            assert.strictEqual(d.kind, 'motion'); assert.strictEqual(d.note, 'Für Fuchs-Avatare');
+            assert.strictEqual(d.kind, 'motion'); assert.strictEqual(d.note, 'Für Fuchs- Avatare'); assert.strictEqual(d.name, 'S h o w', 'Steuerzeichen beim Export entfernt');
             assert.deepStrictEqual(d.params.map(p => p.n).sort(), ['Ears', 'Hue', 'Outfit']);
             const keys = new Set(Object.keys(d)); ['format', 'v', 'kind', 'name', 'created', 'adult', 'params', 'steps', 'note', 'signer'].forEach(k => keys.delete(k));
             assert.strictEqual(keys.size, 0, 'nur bekannte, deklarative Felder');

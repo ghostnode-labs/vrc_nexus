@@ -36,7 +36,8 @@ const RESERVED = new Set(['__proto__', 'prototype', 'constructor']);
 const TYPES = ['bool', 'int', 'float'];
 const RAW_E = Buffer.from('302a300506032b6570032100', 'hex');
 // Steuerzeichen, Richtungs-Umschalter (Spoofing) und Null-Breite-Zeichen sind in Namen und Notizen nicht erlaubt
-const BAD_TEXT = /[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩﻿]/;
+const BAD_TEXT = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/;
+const clean = (v, max) => cut(str(v).replace(new RegExp(BAD_TEXT.source, 'g'), ' ').replace(/\s+/g, ' ').trim(), max);
 
 const b64u = b => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Buffer.from(s, 'base64'); };
@@ -211,7 +212,7 @@ class OscShare {
         let n = '';
         try { const a = this.app.account && this.app.account.current(); n = a && a.account ? str(a.account.name) : ''; } catch (e) { n = ''; }
         if (!n) { try { const a = this.app.vrc.account(); n = a ? str(a.display_name) : ''; } catch (e) { n = ''; } }
-        n = cut(n.replace(BAD_TEXT, '').trim(), LIM.signer);
+        n = clean(n, LIM.signer);
         return n || 'VRC-Nexus-Nutzer';
     }
     known() { try { const k = JSON.parse(this.db.setting('oscshare_known', '{}')); return isObj(k) ? k : {}; } catch (e) { return {}; } }
@@ -299,9 +300,9 @@ class OscShare {
         const used = new Set(steps.map(s => s[1]));
         const keep = params.map((p, i) => used.has(i));
         const remap = []; let n = 0; keep.forEach((k, i) => { remap[i] = k ? n++ : -1; });
-        const data = { format: FORMAT, v: VERSION, kind, name: cut(str(input.name).replace(BAD_TEXT, '').trim(), LIM.name) || cut(str(name).replace(BAD_TEXT, '').trim(), LIM.name) || 'Szene',
+        const data = { format: FORMAT, v: VERSION, kind, name: clean(input.name, LIM.name) || clean(name, LIM.name) || 'Szene',
             created: this.now(), adult: !!wantAdult, params: params.filter((p, i) => keep[i]), steps: steps.map(s => [s[0], remap[s[1]], s[2]]) };
-        const note = cut(str(input.note).replace(BAD_TEXT, ' ').trim(), LIM.note);
+        const note = clean(input.note, LIM.note);
         if (note) data.note = note;
         const sign = !(input.sign === false || /^(0|false|off)$/.test(str(input.sign)));
         let priv = null;
