@@ -229,3 +229,12 @@ Konzepte, die wir für unsere eigene Umsetzung mitnehmen:
 - **Editor-Helfer:** Write Defaults umschalten, Gesten-Steuerung entfernen, Augen-/Kiefer-Kurven entfernen, lokale Tanz-Controller automatisch anlegen.
 
 Für unser Tanz-Studio heißt das: Export-Profil „MMD-Station“ liefert Clip + Controller-Vorlage je Position (State „Motion“, Tracking-Steuerung an/aus), Kamera-Controller, Musik und Credits. Eine eigene, schlanke Station-Logik (Start-Sync über Serverzeit mit Nachstarten, Höhe setzen/zurücksetzen, Tracking zurückgeben) schreiben wir selbst in `apps/unity-tools` (UdonSharp), mit eigenem Aufbau – nicht dem Fremd-Asset nachgebaut.
+
+## Ergänzung 3: ShiinaRinne/MMD6UnityTool (als Referenz gelesen, 29.11.2026)
+
+- **Lizenz:** Repo selbst MIT (2022). Laut README aber „direkt kopiert“ aus MMD2UnityTool (Lizenz nicht geprüft) und MMD4UnityTools (WTFPL); dazu ein Unterordner `3rd/mmd-for-unity-master` ohne eigene Lizenzdatei → **Herkunftskette unklar, daher nur Referenz/Inspiration, kein Code übernehmen** (Regel „Eigener Code“).
+- **Umfang:** nur **Kamera** und **Morphs** aus VMD (Körper-Tanz überlässt es MMD4Mecanim).
+- **Kamera-Aufbau (wichtigste Erkenntnis):** Die Kamera-VMD beschreibt ein **Ziel mit Abstand**: oberes Objekt (mit Animator) = Zielpunkt + Drehung, Kind-Objekt „Distance“ (um 180° um Y gedreht) trägt den Abstand auf seiner Z-Achse, darunter die eigentliche Kamera (FOV aus der VMD). → Für unseren Konverter: Kamera-Rig genauso aus drei Ebenen erzeugen (oder Weltposition der Kamera selbst ausrechnen, z. B. für die VRChat-Kamera per OSC: Position = Ziel + Rotation × (0, 0, −Abstand)).
+- **Timeline-Hinweis:** Beim Abspielen über die Timeline „Remove Start Offset“ ausschalten, sonst verrutscht die Kamera.
+- **Morphs:** Kurven direkt auf das Gesichts-Mesh mit den Blendshapes (Ziel-Objekt wählbar), Gewicht 0–1 → 0–100.
+- Für uns: Kamera-Rig-Vorlage + Timeline-Vorlage im Export mitliefern; Morph-Ziel-Mesh im Konverter auswählbar (statt fester Pfad).
