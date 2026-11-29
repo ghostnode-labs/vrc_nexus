@@ -172,6 +172,8 @@
             l.forEach(b => b.classList.toggle('active', b === main));
         }
         $$('#tabs .vx-mgroup').forEach(g => { g.classList.toggle('active', !!g.querySelector('.active:not([hidden])')); g.classList.remove('open'); });
+        // 9.3: Seiten aus den Werkzeug-Kacheln (ohne eigenen Menüeintrag) markieren „Werkzeuge“
+        if ($('#tabs .vx-tools-sub .active')) { const tb = $('#tabs > [data-tab="tools"]'); if (tb) tb.classList.add('active'); }
         const hs = $('#hdSettings'); if (hs) hs.classList.toggle('active', name === 'settings');
         $$('.vx-tab').forEach(p => { p.hidden = p.dataset.pane !== name; });
         store.set('tab', name);

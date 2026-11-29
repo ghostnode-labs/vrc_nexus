@@ -93,9 +93,9 @@
         <div class="vx-msec" role="separator">Spiel und Mehr</div>
         <button type="button" class="vx-tabbtn" data-tab="client"><span>🎮</span><em>Spiel &amp; OSC</em></button>
         <button type="button" class="vx-tabbtn" data-tab="client" data-msub="log"><span>🕘</span><em>Spiel-Log</em></button>
-        <div class="vx-mgroup"><button type="button" class="vx-mtop" aria-haspopup="true"><span>🧰</span><em>Werkzeuge</em><i>▾</i></button>
-            <div class="vx-mdrop" role="menu">
-                <button type="button" class="vx-tabbtn" data-tab="tools"><span>🧰</span><em>Alle Werkzeuge</em></button>
+        <!-- 9.3: Werkzeuge ohne Unter-Reiter – Tagebuch, Leistung, Smart-Home, Warnliste, Mod-Zentrale … sind Kacheln unter „Werkzeuge“ -->
+        <button type="button" class="vx-tabbtn" data-tab="tools"><span>🧰</span><em>Werkzeuge</em></button>
+        <div class="vx-tools-sub" hidden>
                 <button type="button" class="vx-tabbtn" data-tab="diary"><span>📔</span><em>Tagebuch &amp; Pausen</em></button>
                 <button type="button" class="vx-tabbtn" data-tab="perf"><span>📈</span><em>Leistung &amp; Diagnose</em></button>
                 <button type="button" class="vx-tabbtn nc-pc-only" data-tab="smarthome"><span>💡</span><em>Smart-Home &amp; Energie</em></button>
@@ -105,7 +105,7 @@
                 <button type="button" class="vx-tabbtn" data-tab="gallery"><span>🖼️</span><em>Galerie &amp; Inventar</em></button>
                 <button type="button" class="vx-tabbtn" data-tab="shop"><span>🛒</span><em>Shop &amp; Käufe</em></button>
                 <button type="button" class="vx-tabbtn" data-tab="settings" hidden><span>⚙</span><em>Einstellungen</em></button>
-            </div></div>
+        </div>
         <button type="button" class="vx-tabbtn" data-tab="stream"><span>📺</span><em>Stream-Bot</em></button>
         <button type="button" class="vx-tabbtn nc-pc-only" data-tab="studio"><span>🎬</span><em>Stream-Studio</em></button>
         <button type="button" class="vx-tabbtn nc-pc-only" data-tab="plugins"><span>🧩</span><em>Plugins</em></button>

@@ -1722,7 +1722,7 @@ select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: va
     #userBody.u-prof > .u-right { grid-row: 2; grid-column: 2; overflow-y: auto; max-height: 100%; padding-right: 6px; }
 }
 .u-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.u-left > .vx-u-head { position: static !important; }
+.u-left > .vx-u-head { position: relative !important; }   /* 9.3: Bezug für den ⋯-Knopf (vorher static → Knopf landete rechts im Ortsfeld) */
 .u-left > .u-comm { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; padding: 10px; }
 .u-left > .u-comm > b, .u-left > .u-comm > .u-comm-st { grid-column: 1 / -1; }
 .u-left > .u-comm > .btn[hidden] { display: none; }
