@@ -38,3 +38,6 @@
     .ch-host .ch-comp textarea { flex: 1 1 100% !important; }
 }
 @media (pointer: coarse) { .ch-tools2 .btn, .ch-new .btn, .ch-row { min-height: 44px; } }
+/* Trefferflächen ≥ 28 px (44 px bei Touch) */
+.ch-host .nc-link, .ch-host .md-tb, .ch-host .ch-acts button, .ch-host .ch-react, .ch-host .nc-x { min-height: 28px; min-width: 28px; display: inline-flex; align-items: center; justify-content: center; }
+@media (pointer: coarse) { .ch-host .nc-link, .ch-host .md-tb, .ch-host .ch-acts button, .ch-host .ch-react, .ch-host .nc-x { min-height: 44px; min-width: 44px; } }
