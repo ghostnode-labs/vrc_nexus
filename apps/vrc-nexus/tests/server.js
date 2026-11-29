@@ -36,6 +36,8 @@ const crypt = { encrypt: s => 'plain:' + Buffer.from(s).toString('base64'), decr
         nexus.account.age = () => ({ connected: true, verified: true, nsfw_on: true, age_until: until(), age_status: '18+', name: 'Test' });
         if (process.env.NEXUS_FAKE_ADULT === 'owner') process.env.NEXUS_OWNER_HASH = require('crypto').createHash('sha256').update('usr_00000000-0000-4000-8000-000000000001').digest('hex');
     }
+    // Nur Test: Sprachräume ohne Mumble-Server (NEXUS_VOICE2_MOCK=1 | adult | guest) – siehe tests/voice2-ui-mock.js
+    if (process.env.NEXUS_VOICE2_MOCK) nexus.voice2 = new (require('./voice2-ui-mock').Voice2UiMock)(process.env.NEXUS_VOICE2_MOCK);
     nexus.game.start(1000);
     nexus.tools.start();
     nexus.link.start();

@@ -1,0 +1,42 @@
+Bei Panik	On panic	En cas de panique	パニック時
+Bei Panik: Mikro stumm + 18+-Kanäle verlassen	On panic: mute mic + leave 18+ channels	En cas de panique : couper le micro + quitter les salons 18+	パニック時：マイクをミュート＋18+チャンネルから退出
+Bei Panik: zusätzlich Sprachverbindung trennen	On panic: also disconnect voice	En cas de panique : couper aussi la connexion vocale	パニック時：さらにボイス接続を切断
+Der Balken zeigt deinen Pegel live, die Marke die Schwelle. Wird nur gemessen, solange du verbunden bist.	The bar shows your level live, the mark the threshold. Only measured while you are connected.	La barre montre ton niveau en direct, le repère le seuil. Mesuré uniquement lorsque tu es connecté.	バーは現在のレベル、目印はしきい値を示します。接続中のみ測定されます。
+Die Taste gilt, solange Nexus im Vordergrund ist; Uhr und Stream Deck funktionieren auch sonst.	The key works while Nexus is in the foreground; watch and Stream Deck also work otherwise.	La touche fonctionne tant que Nexus est au premier plan ; la montre et le Stream Deck fonctionnent aussi autrement.	このキーはNexusが前面にある間のみ有効です。ウォッチとStream Deckはそれ以外でも使えます。
+Für dich gibt es noch keine Kanäle – sie entstehen automatisch für deine Clubs und Gruppen.	There are no channels for you yet – they are created automatically for your clubs and groups.	Il n’y a pas encore de salon pour toi – ils sont créés automatiquement pour tes clubs et groupes.	あなた向けのチャンネルはまだありません。クラブとグループ用に自動で作成されます。
+GhostNode-Konto verbinden	Connect GhostNode account	Connecter le compte GhostNode	GhostNodeアカウントを接続
+Immer offen	Always open	Toujours ouvert	常時オープン
+Kanäle	Channels	Salons	チャンネル
+Kein Zutritt	No access	Accès refusé	入室不可
+Lautstärke von	Volume of	Volume de	音量：
+Lokal stumm schalten	Mute locally	Couper localement	ローカルでミュート
+Melde an …	Signing in …	Connexion en cours …	ログイン中…
+Mikro ist an	Mic is on	Micro activé	マイク オン
+Mikro ist aus	Mic is off	Micro coupé	マイク オフ
+Mikrofon-Pegel	Microphone level	Niveau du microphone	マイクレベル
+Niemand in deinen Kanälen.	Nobody in your channels.	Personne dans tes salons.	あなたのチャンネルには誰もいません。
+Offen: Dein Mikrofon sendet dauerhaft, solange du nicht stumm bist.	Open: your microphone transmits continuously as long as you are not muted.	Ouvert : ton micro transmet en continu tant que tu n’es pas en sourdine.	オープン：ミュートしていない間、マイクは常に送信されます。
+Ohne GhostNode-Konto gibt es keine Sprachräume.	There are no voice rooms without a GhostNode account.	Sans compte GhostNode, il n’y a pas de salons vocaux.	GhostNodeアカウントがないとボイスルームは使えません。
+Panik schaltet das Mikro immer sofort stumm und verlässt 18+-Kanäle – diese Wahl kann nur mehr tun, nie weniger.	Panic always mutes the mic immediately and leaves 18+ channels – this choice can only do more, never less.	La panique coupe toujours le micro immédiatement et quitte les salons 18+ – ce choix ne peut qu’en faire plus, jamais moins.	パニックは常にマイクを即座にミュートし18+チャンネルから退出します。この設定で増やすことはできても減らすことはできません。
+Push-to-talk	Push-to-talk	Push-to-talk	プッシュ・トゥ・トーク
+Push-to-talk-Taste	Push-to-talk key	Touche push-to-talk	プッシュ・トゥ・トークのキー
+Schnelle Übertragung (UDP) verwenden, wenn möglich	Use fast transmission (UDP) when possible	Utiliser la transmission rapide (UDP) si possible	可能な場合は高速転送（UDP）を使う
+Schwelle der Sprachaktivierung	Voice activation threshold	Seuil de détection vocale	音声検出のしきい値
+Sprachräume	Voice rooms	Salons vocaux	ボイスルーム
+Sprechmodus	Speaking mode	Mode de parole	発話モード
+Taste drücken … (Esc bricht ab)	Press a key … (Esc cancels)	Appuie sur une touche … (Échap annule)	キーを押してください…（Escで中止）
+Taste ändern	Change key	Changer la touche	キーを変更
+Taub: an	Deafened: on	Sourd : activé	スピーカーミュート：オン
+Taub: aus	Deafened: off	Sourd : désactivé	スピーカーミュート：オフ
+Verbinde dich, um deine Sprachräume zu sehen. Es erscheinen nur Kanäle, die für dich bestimmt sind.	Connect to see your voice rooms. Only channels meant for you appear.	Connecte-toi pour voir tes salons vocaux. Seuls les salons qui te sont destinés apparaissent.	接続するとボイスルームが表示されます。あなた向けのチャンネルのみ表示されます。
+Verbinde …	Connecting …	Connexion …	接続中…
+Verbindung wird neu aufgebaut …	Reconnecting …	Reconnexion en cours …	再接続中…
+Verschlüsselt (TLS + OCB-AES), aber nicht Ende-zu-Ende – der Server könnte mithören. Für private Gespräche: 1:1-Anruf (Ende-zu-Ende).	Encrypted (TLS + OCB-AES), but not end-to-end – the server could listen in. For private conversations: 1:1 call (end-to-end).	Chiffré (TLS + OCB-AES), mais pas de bout en bout – le serveur pourrait écouter. Pour les conversations privées : appel 1:1 (de bout en bout).	暗号化（TLS＋OCB-AES）されていますが、エンドツーエンドではありません。サーバーは通話を傍受できます。プライベートな会話には1対1通話（エンドツーエンド）を使ってください。
+Verschlüsselung	Encryption	Chiffrement	暗号化
+Voice wurde wegen Panik getrennt. Verbinde dich erst wieder, wenn du bereit bist.	Voice was disconnected because of panic. Reconnect only when you are ready.	La voix a été déconnectée à cause de la panique. Reconnecte-toi seulement quand tu es prêt.	パニックのためボイスを切断しました。準備ができてから再接続してください。
+Wenn du verbunden bist, siehst du hier, wer in deinen Kanälen ist.	When you are connected, you see here who is in your channels.	Une fois connecté, tu vois ici qui se trouve dans tes salons.	接続すると、ここにあなたのチャンネルにいる人が表示されます。
+Zum Sprechen halten	Hold to talk	Maintenir pour parler	押している間話す
+du	you	toi	あなた
+hier	here	ici	ここ
+sendet	transmitting	émet	送信中
+taub	deafened	sourd	スピーカーミュート
