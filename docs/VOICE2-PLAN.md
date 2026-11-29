@@ -1,6 +1,6 @@
 # Voice 2.0 – Architektur & Etappenplan (Nexus als eigener Mumble-Client)
 
-Stand: 29.11.2026 · Status: Plan + Etappe 1 (Protokoll-Kern) · Quelle der Entscheidungen: `docs/BACKLOG.md` → „9.2 / Voice 2.0“.
+Stand: 29.11.2026 · Status: Plan; Etappe 1 (Protokoll-Kern) und Etappe 2 (Sprach-Transport) umgesetzt · Quelle der Entscheidungen: `docs/BACKLOG.md` → „9.2 / Voice 2.0“.
 
 Festgelegt von der Besitzerin: Sprachräume = Kanäle auf dem eigenen Mumble-Server (`voice.<domain>`, Port 64738).
 VRC Nexus spricht das offene Mumble-Protokoll **selbst** (eigene Umsetzung, kein Code aus Mumble-Clients/-Bibliotheken;
