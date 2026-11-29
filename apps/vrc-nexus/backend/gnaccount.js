@@ -15,6 +15,8 @@ const CLIENT_ID = 'gnc_6e6578757361707073303031';
 const DEFAULT_BASE = 'https://ghostnode-labs.dev';
 /** erlaubte Web-API-Pfade (für Plugins mit Recht „ghostnode“) */
 const ALLOWED = /^(me|market|versions|versions\/latest|admin\/(overview|market|market\/review|users|users\/active|audit|d2))$/;
+/** nur für die App selbst (nie für Plugins): Voice 2.0 – kurzlebiges Sprach-Token und Kanalliste */
+const INTERNAL = /^voice\/(token|channels)$/;
 const b64url = buf => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 class GnAccount {
@@ -96,10 +98,10 @@ class GnAccount {
         return this.status();
     }
 
-    /** Web-API-Aufruf mit dem gespeicherten Token (nur freigegebene Pfade) */
-    async api(method, path, data = {}) {
+    /** Web-API-Aufruf mit dem gespeicherten Token (nur freigegebene Pfade; opts.internal: zusätzlich INTERNAL – nur App-Code, Plugins geben kein opts weiter) */
+    async api(method, path, data = {}, opts = {}) {
         method = String(method).toUpperCase(); path = String(path).replace(/^\/+/, '');
-        if (!['GET', 'POST'].includes(method) || !ALLOWED.test(path)) throw new Error('GhostNode-API: Pfad nicht erlaubt (' + path.slice(0, 60) + ').');
+        if (!['GET', 'POST'].includes(method) || !(ALLOWED.test(path) || (opts && opts.internal === true && INTERNAL.test(path)))) throw new Error('GhostNode-API: Pfad nicht erlaubt (' + path.slice(0, 60) + ').');
         const t = this.token();
         if (!t) throw new Error('Nicht mit GhostNode verbunden – in den Einstellungen anmelden.');
         let url = this.base() + '/api.php?r=' + encodeURIComponent(path);
@@ -115,4 +117,4 @@ class GnAccount {
     }
 }
 
-module.exports = { GnAccount, CLIENT_ID, ALLOWED };
+module.exports = { GnAccount, CLIENT_ID, ALLOWED, INTERNAL };

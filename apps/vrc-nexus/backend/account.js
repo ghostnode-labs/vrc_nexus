@@ -69,6 +69,7 @@ class Account {
         if (nsfw && !nsfw.access().unlocked) {
             if (this.app.toys && this.app.toys.stopAll) Promise.resolve().then(() => this.app.toys.stopAll()).catch(() => {});
         }
+        if (this.app.voice2) this.app.voice2.onNsfwChange();   // Voice 2.0: 18+-Sprachkanäle sofort verlassen/ausblenden
     }
     /** Stand vom Server holen (beim Start und alle 6 h) */
     async refresh(force) {
