@@ -59,6 +59,7 @@ module.exports = (test) => {
     });
 
     test('Unity: Tanz-Import + Station – Dateien, Menü, Austausch-Feldnamen, Clip-Einstellungen, Udon-Regeln', () => {
+        if (!fs.existsSync(UT)) return;   // Windows-Build hat nur den App-Ordner
         const files = ['Dance/Editor/NexusDanceData.cs', 'Dance/Editor/NexusDanceClips.cs', 'Dance/Editor/NexusDanceExport.cs', 'Dance/Editor/NexusDanceWindow.cs', 'Dance/NexusDanceStation.cs', 'Dance/NexusDanceSeat.cs'];
         const src = {};
         for (const f of files) { src[f] = read(f); basics(f, src[f]); }
