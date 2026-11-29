@@ -125,7 +125,7 @@
         const vals = Object.assign({}, st.values, st.draft || {});
         return '<section class="panel pl-set sz-m" data-card="einstellungen" data-plsetid="' + esc(p.id) + '"><h3>⚙ ' + esc(T('Einstellungen')) + '</h3>'
             + '<p class="small muted">' + esc(T('Diese Seite beschreibt das Plugin, gezeichnet und geprüft wird sie von VRC Nexus. Werte gelten nur für dieses Plugin.')) + '</p>'
-            + '<form class="pl-setform" data-plsetform="' + esc(p.id) + '" novalidate>' + st.schema.map(f => field(p.id, f, vals[f.id], st.errors[f.id])).join('') + '</form>'
+            + '<form class="pl-setform" data-plsetform="' + esc(p.id) + '" data-no-i18n novalidate>' + st.schema.map(f => field(p.id, f, vals[f.id], st.errors[f.id])).join('') + '</form>'
             + '<div class="nc-row"><button type="button" class="btn btn-gold" data-plsetsave="' + esc(p.id) + '">✔ ' + esc(T('Speichern')) + '</button><button type="button" class="btn" data-plsetreset="' + esc(p.id) + '">↺ ' + esc(T('Standardwerte')) + '</button></div></section>';
     }
     function formValues(form) {
@@ -143,7 +143,7 @@
         frameKey = key; stopFramePoll(); frame = null;
         if (!show) { phost.innerHTML = ''; phost.hidden = true; return; }
         phost.hidden = false;
-        phost.innerHTML = '<section class="panel pl-pane sz-xl" data-card="panel"><h3>🪟 ' + esc(p.panel.title || T('Panel')) + '</h3>'
+        phost.innerHTML = '<section class="panel pl-pane sz-xl" data-card="panel"><h3>🪟 ' + (p.panel.title ? '<span data-no-i18n>' + esc(p.panel.title) + '</span>' : esc(T('Panel'))) + '</h3>'
             + '<p class="small muted">' + esc(T('Eigene Oberfläche des Plugins – läuft abgeschottet: kein Zugriff auf die App, dein Konto oder das Internet. Es spricht nur mit seinem eigenen Plugin.')) + '</p></section>';
         const f = document.createElement('iframe');
         f.className = 'pl-frame';
