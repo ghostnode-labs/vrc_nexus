@@ -24,7 +24,8 @@ const { str, int, cut, UserError } = require('./util');
 const EXTRA = ['comfort_cfg', 'coach_cfg', 'smarthome_cfg'];   // Energie-Modus bleibt je Gerät (Laptop ≠ PC)
 /** gerätespezifisch – nie abgleichen (zusätzlich zu den Ausschlüssen von exportSettings) */
 const DEVICE_ONLY = /(_dir|_path|_port|_file|_device|_mic|_speaker)$|^adv\.|^int\.api_/i;
-const LOCAL_VALUE = /^local:/;   // eigene Datei (Hintergrund, Schrift) liegt nur auf diesem Gerät
+const LOCAL_VALUE = /^local:/;
+const SECRETISH = /(token|secret|passw|api_?key|webhook|_url$|^url$|host|^targets$|device)/i;   // eigene Datei (Hintergrund, Schrift) liegt nur auf diesem Gerät
 const EVERY_OPTS = [5, 10, 30, 60];
 const TOMB_DAYS = 90;
 const MAGIC = Buffer.from('NXS2');
@@ -35,6 +36,7 @@ const MIN = { logN: 17 };
 
 const stable = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => { o[kk] = x[kk]; return o; }, {}) : x));
 const hash = v => crypto.createHash('sha256').update(stable(v === undefined ? null : v)).digest('hex').slice(0, 20);
+const REG = new WeakMap();   // App → ihre Abgleich-Instanzen (Dashboard + Heimnetz)
 const keyCache = new Map();   // nur im Speicher: abgeleitete Schlüssel je (Passwort, Salz, Kosten) – scrypt ist absichtlich langsam
 
 function scrypt(pass, salt, logN, r, p) {
@@ -57,7 +59,10 @@ class SettingSync {
         this.kdf = Object.assign({}, KDF, opts.kdf || {}); this.min = Object.assign({}, MIN, opts.min || {});
         // echte Änderungszeit je Einstellung merken (genauer als „beim Abgleich bemerkt“)
         if (app.settings && typeof app.settings.onChange === 'function') app.settings.onChange(changed => { if (!this.applying) this.touch((changed || []).map(k => 's:' + k)); });
+        if (app && typeof app === 'object') { if (!REG.has(app)) REG.set(app, new Set()); REG.get(app).add(this); }
     }
+    /** Bereiche (Komfort, Coach, Smart-Home) melden ihre Änderungen hier – für die echte Änderungszeit */
+    static changed(app, key) { for (const s of (REG.get(app) || [])) { try { if (!s.applying) s.touch([key]); } catch (e) { /* egal */ } } }
     link() { return this.linkFn(); }
     state() {
         const d = { on: false, every: 10, rev: 0, last: 0, err: '', applied: 0, pushed: 0, base: null, doc: null, conflicts: [] };
@@ -87,10 +92,12 @@ class SettingSync {
         for (const [k, v] of Object.entries(ex)) { if (SettingSync.syncable('s:' + k, v)) out['s:' + k] = v; else if (skip) skip.add('s:' + k); }
         for (const k of EXTRA) {
             let v = null; try { v = JSON.parse(this.app.db.setting(k, 'null')); } catch (e) { v = null; }
-            if (v && typeof v === 'object') out['x:' + k] = v;
+            if (v && typeof v === 'object' && !Array.isArray(v)) out['x:' + k] = SettingSync.strip(v);
         }
         return out;
     }
+    /** Bereiche (Komfort, Coach, Smart-Home-Regeln): Geheimnisse/Adressen auf oberster Ebene nie mitschicken (Schutz, falls dort je eins landet) */
+    static strip(o) { const out = {}; for (const [k, v] of Object.entries(o || {})) if (!SECRETISH.test(k)) out[k] = v; return out; }
     static syncable(k, v) {
         if (k.startsWith('x:')) return EXTRA.includes(k.slice(2));
         if (!k.startsWith('s:')) return false;
@@ -115,7 +122,11 @@ class SettingSync {
                 }
                 if (k in mine && hash(e.v) === hash(mine[k])) continue;
                 if (k.startsWith('s:')) { s[k.slice(2)] = e.v; n++; }
-                else if (e.v && typeof e.v === 'object') { this.app.db.setSetting(k.slice(2), JSON.stringify(e.v)); n++; }
+                else if (e.v && typeof e.v === 'object' && !Array.isArray(e.v)) {   // eigene geheime/gerätespezifische Felder bleiben erhalten
+                    let cur = {}; try { cur = JSON.parse(this.app.db.setting(k.slice(2), '{}')) || {}; } catch (x) { cur = {}; }
+                    const keepLocal = {}; for (const [kk, vv] of Object.entries(cur)) if (SECRETISH.test(kk)) keepLocal[kk] = vv;
+                    this.app.db.setSetting(k.slice(2), JSON.stringify(Object.assign(SettingSync.strip(e.v), keepLocal))); n++;
+                }
             }
             if (Object.keys(s).length && this.app.ctools) { try { this.app.ctools.importSettings({ settings: s }); } catch (e) { /* nichts Passendes */ } }
         } finally { this.applying = false; }

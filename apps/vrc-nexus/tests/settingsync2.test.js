@@ -91,6 +91,16 @@ module.exports = test => {
             await B.post({ act: 'sync_now' }, {}); await B.post({ act: 'sync_now' }, {});
             assert.strictEqual(B.db.setting('comfort_cfg', ''), '', 'auf B auch gelöscht');
             await A.post({ act: 'sync_now' }, {}); assert.strictEqual(A.db.setting('comfort_cfg', ''), '', 'kommt nicht zurück');
+            // Bereiche: Geheimnisse/Adressen auf oberster Ebene gehen nie mit, eigene bleiben beim Übernehmen erhalten
+            B.db.setSetting('smarthome_cfg', JSON.stringify({ on: false, token: 'geheim-B' })); SettingSync.changed(B, 'x:smarthome_cfg');   // wie smarthome.js beim Speichern
+            await sleep(15);
+            A.db.setSetting('smarthome_cfg', JSON.stringify({ on: true, hr_on: true, token: 'geheim-A', webhook_url: 'https://hook.test/a' })); SettingSync.changed(A, 'x:smarthome_cfg');
+            await A.post({ act: 'sync_now' }, {});
+            const sh = (await A.settingsync.open(srv.data, 'geheimer-abgleich-1')).obj.entries['x:smarthome_cfg'].v;
+            assert.deepStrictEqual(sh, { on: true, hr_on: true }, 'ohne Token/Adresse');
+            await B.post({ act: 'sync_now' }, {});
+            assert.deepStrictEqual(JSON.parse(B.db.setting('smarthome_cfg', '{}')), { on: true, hr_on: true, token: 'geheim-B' });
+            await A.post({ act: 'sync_now' }, {}); await B.post({ act: 'sync_now' }, {});
             // Ruhe: ohne Änderungen wird nichts hochgeladen
             const puts = srv.puts; await A.post({ act: 'sync_now' }, {}); await B.post({ act: 'sync_now' }, {});
             assert.strictEqual(srv.puts, puts, 'nichts geändert → kein Hochladen');

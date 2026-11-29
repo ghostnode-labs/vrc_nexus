@@ -20,7 +20,7 @@ class Coach {
         const y = k => input[k] === true || input[k] === 1 || ['1', 'true', 'on'].includes(str(input[k]));
         const c = { on: y('on'), source: ['auto', 'fps', 'game'].includes(str(input.source)) ? str(input.source) : 'auto', break_min: n('break_min', 15, 240), snooze_min: n('snooze_min', 5, 60),
             eyes: y('eyes'), eyes_min: n('eyes_min', 10, 60), drink: y('drink'), drink_min: n('drink_min', 15, 180), rest_min: n('rest_min', 2, 30) };
-        this.app.db.setSetting('coach_cfg', JSON.stringify(c));
+        this.app.db.setSetting('coach_cfg', JSON.stringify(c)); require('./settingsync').SettingSync.changed(this.app, 'x:coach_cfg');   // 9.2: Änderungszeit für den Abgleich
         return c;
     }
     start() { if (this.timer) return; this.timer = setInterval(() => { if (this.app.energy && this.app.energy.skip('coach', 30000)) return; try { this.tick(); } catch (e) { /* weiter */ } }, 30000); if (this.timer.unref) this.timer.unref(); }
