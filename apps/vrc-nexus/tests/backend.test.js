@@ -7458,3 +7458,5 @@ require('./danceaudio.test')(test);
 require('./vmd.test')(test);
 // 9.5.1 Tanz-Studio: Skelett, Bein-IK, OSC-Tracker, Taktgeber, Stopp/Panik (Attrappen; Tanz der Besitzerin nur wenn vorhanden)
 require('./dance.test')(test);
+// 9.5.1 Tanz-Studio: Modus Avatar-Tanz (NexusDance-Parameter, Stopp/Panik senden 0; Attrappen)
+require('./dance-avatar.test')(test);

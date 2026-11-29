@@ -8,6 +8,9 @@
  *   dance_state → { available, loaded:{name,kind,duration,bones,morphs}|null, playing, t, rate, cfg:{height_cm,mirror,yaw_deg,offset_x,offset_z,floor_y,trackers[],rate_hz,tempo,loop,a,b},
  *                   vr:bool|{running}, osc:bool, sending:n, hints:[text], last_stop }
  *   dance_preview({t}) → { joints:{ hips:[x,y,z], chest, head, l_shoulder, l_elbow, l_wrist, l_hip, l_knee, l_ankle, l_toe, r_… } } (Meter, Unity-Achsen)
+ * Modus „Avatar-Tanz (ganzer Körper)“ (cfg.mode = 'avatar'): Start setzt im Hauptprogramm den Avatar-Parameter NexusDance auf die
+ *   Tanz-Nummer (der Avatar braucht die Nexus-Tanz-Ebene aus dem Unity-Werkzeug), Stopp/Panik setzen 0. Geht ohne SteamVR; Pause = Stopp.
+ *   Negativer Versatz: die Musik startet hier entsprechend später (state.avatar.music_delay_ms).
  * Gesehen (nur zum Verstehen, nichts übernommen): Aufbau der Foto-Studio-Seite dieser App (nexus-photostudio.js).
  */
 (function () {
@@ -30,7 +33,7 @@
         ['l_knee', 'Knie links', 'l_knee'], ['r_knee', 'Knie rechts', 'r_knee'], ['l_elbow', 'Ellbogen links', 'l_elbow'], ['r_elbow', 'Ellbogen rechts', 'r_elbow']];
     const BONES = [['hips', 'chest'], ['chest', 'head'], ['chest', 'l_shoulder'], ['l_shoulder', 'l_elbow'], ['l_elbow', 'l_wrist'], ['chest', 'r_shoulder'], ['r_shoulder', 'r_elbow'], ['r_elbow', 'r_wrist'],
         ['hips', 'l_hip'], ['l_hip', 'l_knee'], ['l_knee', 'l_ankle'], ['l_ankle', 'l_toe'], ['hips', 'r_hip'], ['r_hip', 'r_knee'], ['r_knee', 'r_ankle'], ['r_ankle', 'r_toe']];
-    const DEF_CFG = { height_cm: 170, mirror: false, yaw_deg: 0, offset_x: 0, offset_z: 0, floor_y: 0, trackers: TRACKERS.map(t => t[0]), rate_hz: 60, tempo: 100, loop: false, a: '', b: '' };
+    const DEF_CFG = { height_cm: 170, mirror: false, yaw_deg: 0, offset_x: 0, offset_z: 0, floor_y: 0, trackers: TRACKERS.map(t => t[0]), rate_hz: 60, tempo: 100, loop: false, a: '', b: '', mode: 'trackers', avatar_index: 1, avatar_offset_ms: 0 };
     const DEF_AUDIO = { monitor: 80, mic: '', micVol: 100, offset: 0, voice: false, voiceVol: 80 };
 
     let box = null, st = null, cfg = Object.assign({}, DEF_CFG), aud = Object.assign({}, DEF_AUDIO);
@@ -84,17 +87,23 @@
 
     // ---------- Wiedergabe ----------
     function ready() { return !!(st && st.loaded); }
+    const avatar = () => cfg.mode === 'avatar';
+    let musicDelayT = null;
     async function start() {
-        if (!ready()) { toast(T('Zuerst eine Tanzdatei (.vmd) laden.'), true); return; }
+        if (!ready() && !avatar()) { toast(T('Zuerst eine Tanzdatei (.vmd) laden.'), true); return; }
         const a = A();
         expectUntil = Date.now() + 1500;
         playing = true; tAt = performance.now(); ind(); refresh();
+        // Avatar-Tanz mit negativem Versatz: der Parameter geht sofort raus, die Musik startet entsprechend später
+        const delay = avatar() ? Math.max(0, -num(cfg.avatar_offset_ms, 0)) : 0;
+        const playMusic = () => Promise.resolve(a.play()).catch(() => { toast(T('Die Musik konnte nicht starten.'), true); });
         try {
-            await Promise.all([api('dance_play'), a && music ? Promise.resolve(a.play()).catch(() => { toast(T('Die Musik konnte nicht starten.'), true); }) : null]);
+            await Promise.all([api('dance_play'), a && music ? (delay ? new Promise(ok => { musicDelayT = setTimeout(() => { musicDelayT = null; if (playing) playMusic().then(ok); else ok(); }, delay); }) : playMusic()) : null]);
         } catch (e) { playing = false; if (a) { try { a.stop(); } catch (x) { /* egal */ } } ind(); refresh(); toast(e.message, true); return; }
         sendClock(); load().then(refresh).catch(() => {}); poll();
     }
     function pause() {
+        if (avatar()) { stopAll('Gestoppt'); return; }   // eine Avatar-Animation kann nicht pausieren
         const a = A(); t0 = now(); playing = false; expectUntil = Date.now() + 1500;
         if (a && music) { try { a.pause(); } catch (e) { /* egal */ } }
         api('dance_pause').catch(e => toast(e.message, true));
@@ -103,6 +112,7 @@
     // Stopp: erst lokal und ohne Warten alles anhalten, dann dem Hauptprogramm melden (Tracker loslassen)
     function stopAll(why) {
         const a = A();
+        if (musicDelayT) { clearTimeout(musicDelayT); musicDelayT = null; }
         if (a) { try { a.stop(); } catch (e) { /* egal */ } }
         const was = playing || t0 > 0 || cal;
         cancelCal(true);
@@ -135,6 +145,7 @@
         expectUntil = 0;
         load().then(() => {
             const a = A();
+            if (avatar() && !ready()) { stopAll('Tanz zu Ende.'); return; }   // Avatar-Tanz ohne Datei: Musik-Ende = Tanz-Ende
             if (st && st.playing && a) { a.seek(num(st.t, 0)); Promise.resolve(a.play()).catch(() => {}); }
             else { playing = false; if (a) { try { a.stop(); } catch (e) { /* egal */ } } ind(); }
             refresh();
@@ -265,12 +276,22 @@
             + '<div class="dn-row"><label class="dn-chk"><input type="checkbox" data-dn-aud="voice"' + (aud.voice ? ' checked' : '') + '> 🎙 ' + esc(T('Meine Stimme dazumischen')) + '</label>'
             + field('Stimme (%)', rangeIn('data-dn-aud="voiceVol"', aud.voiceVol, 0, 100, 1, 'Lautstärke der Stimme')) + '</div>', 'l', 'music');
     }
+    function cardMode() {
+        const r = (v, label) => '<label class="dn-chk"><input type="radio" name="dn-mode" data-dn-cfg="mode" value="' + v + '"' + (cfg.mode === v ? ' checked' : '') + '> ' + esc(T(label)) + '</label>';
+        return card('🎭 ' + esc(T('Modus')),
+            '<div role="radiogroup" aria-label="' + esc(T('Modus')) + '">' + r('trackers', 'Tracker (nur VR)') + r('avatar', 'Avatar-Tanz (ganzer Körper)') + '</div>'
+            + (avatar() ? '<div class="dn-grid">'
+                + field('Tanz-Nummer', numIn('avatar_index', cfg.avatar_index, 1, 255, 1, 'Tanz-Nummer'))
+                + field('Versatz Avatar-Start (ms)', numIn('avatar_offset_ms', cfg.avatar_offset_ms, -1000, 1000, 10, 'Versatz Avatar-Start in Millisekunden')) + '</div>'
+                + '<p class="small muted">' + esc(T('Dein Avatar braucht die Nexus-Tanz-Ebene aus dem Unity-Werkzeug (derselbe Tanz exportiert). Kopf und Hände tanzen mit, SteamVR ist nicht nötig. Pause beendet den Avatar-Tanz.')) + '</p>'
+                : '<p class="small muted">' + esc(T('Hüfte, Beine und Ellbogen als OSC-Tracker – Kopf und Hände bleiben bei dir.')) + '</p>'), 's', 'mode');
+    }
     function cardStatus() { return card('📡 ' + esc(T('Status')), '<div data-dn-status></div>', 'm', 'status'); }
 
     function view() {
         if (!box) return;
         if (st && st.available === false) { box.innerHTML = '<div class="nc-grid">' + card('💃 ' + esc(T('Tanz-Studio')), '<p>' + esc(T('Das Tanz-Studio gibt es nur in der Windows-App.')) + '</p>', 'xl', 'na') + '</div>'; return; }
-        box.innerHTML = '<div class="dn-bar" data-dn-bar></div><div class="nc-grid dn">' + cardTimeline() + cardFiles() + cardPreview() + cardBody() + cardTrackers() + cardMusic() + cardStatus() + '</div>';
+        box.innerHTML = '<div class="dn-bar" data-dn-bar></div><div class="nc-grid dn">' + cardTimeline() + cardFiles() + cardPreview() + cardBody() + cardTrackers() + cardMode() + cardMusic() + cardStatus() + '</div>';
         figure = box.querySelector('#dnCanvas'); sizeCanvas(); prevDirty = true;
         if (ro) ro.disconnect();
         if ('ResizeObserver' in window && figure) { ro = new ResizeObserver(() => { sizeCanvas(); prevDirty = true; }); ro.observe(figure.parentNode); }
@@ -287,11 +308,11 @@
         if (bar && bar.dataset.h !== barH) { bar.dataset.h = barH; bar.innerHTML = barH; }
         const btns = box.querySelector('[data-dn-btns]');
         if (btns) {
-            const key = (playing ? 'p' : pausedMid ? 'm' : 'i') + (l ? 1 : 0);
+            const av = avatar(), key = (playing ? 'p' : pausedMid ? 'm' : 'i') + (l ? 1 : 0) + (av ? 'a' : '');
             if (btns.dataset.k !== key || force) {
                 btns.dataset.k = key;
-                btns.innerHTML = playing ? '<button type="button" class="btn btn-danger dn-big" data-dn="stop">⏹ ' + esc(T('Stopp')) + '</button> <button type="button" class="btn" data-dn="pause">⏸ ' + esc(T('Pause')) + '</button>'
-                    : '<button type="button" class="btn btn-gold dn-big" data-dn="play"' + (l ? '' : ' disabled') + '>▶ ' + esc(pausedMid ? T('Weiter') : T('Start')) + '</button>' + (pausedMid ? ' <button type="button" class="btn" data-dn="stop">⏹ ' + esc(T('Stopp')) + '</button>' : '');
+                btns.innerHTML = playing ? '<button type="button" class="btn btn-danger dn-big" data-dn="stop">⏹ ' + esc(T('Stopp')) + '</button>' + (av ? '' : ' <button type="button" class="btn" data-dn="pause">⏸ ' + esc(T('Pause')) + '</button>')
+                    : '<button type="button" class="btn btn-gold dn-big" data-dn="play"' + (l || av ? '' : ' disabled') + '>▶ ' + esc(pausedMid ? T('Weiter') : T('Start')) + '</button>' + (pausedMid ? ' <button type="button" class="btn" data-dn="stop">⏹ ' + esc(T('Stopp')) + '</button>' : '');
             }
         }
         const tm = box.querySelector('[data-dn-time]'); if (tm) tm.textContent = fmtT(t) + ' / ' + fmtT(d);
@@ -307,6 +328,14 @@
         const vr = !!(st && (st.vr && typeof st.vr === 'object' ? st.vr.running : st.vr)), osc = !!(st && st.osc), n = num(st && st.sending, 0);
         const row = (ok, label, why) => '<li class="dn-st ' + (ok ? 'ok' : 'off') + '"><span aria-hidden="true">' + (ok ? '✔' : '✕') + '</span> <b>' + esc(T(label)) + '</b> <span class="small muted">' + esc(ok ? T('ja') : T(why)) + '</span></li>';
         const hints = [];
+        if (avatar()) {
+            const sent = num(st && st.avatar && st.avatar.sent, 0);
+            if (!osc) hints.push(T('In VRChat OSC einschalten (Aktionsmenü → Optionen → OSC).'));   // Hinweis zur Tanz-Ebene steht in der Modus-Kachel
+            return '<ul class="dn-stl">' + row(osc, 'OSC an', 'nein') + row(playing && sent > 0, 'Avatar-Tanz läuft', playing ? 'noch nicht' : 'nein') + '</ul>'
+                + (playing && sent ? '<p class="small">' + esc('NexusDance = ' + sent) + '</p>' : '')
+                + (hints.length ? '<ul class="dn-hints">' + hints.map(h => '<li>💡 ' + esc(h) + '</li>').join('') + '</ul>' : '')
+                + (st && st.last_stop && !playing ? '<p class="small muted">' + esc(T('Zuletzt gestoppt')) + ': ' + esc(T(String(st.last_stop))) + '</p>' : '');
+        }
         if (!vr) hints.push(T('SteamVR läuft nicht – du siehst nur die Vorschau, es werden keine Tracker gesendet.'));
         if (vr && !osc) hints.push(T('In VRChat OSC einschalten (Aktionsmenü → Optionen → OSC).'));
         if (!ready()) hints.push(T('Zuerst eine Tanzdatei (.vmd) laden.'));
@@ -384,9 +413,11 @@
             if (x.dataset.dnCfg) {
                 const k = x.dataset.dnCfg;
                 if (x.type === 'checkbox') return postCfg({ [k]: x.checked });
+                if (k === 'mode') { if (playing) stopAll('Gestoppt'); postCfg({ mode: x.value === 'avatar' ? 'avatar' : 'trackers' }); view(); return; }
                 if (k === 'a' || k === 'b') return postCfg({ [k]: x.value === '' ? '' : Math.max(0, num(x.value, 0)) });
-                const lim = { height_cm: [100, 230], yaw_deg: [-180, 180], offset_x: [-3, 3], offset_z: [-3, 3], floor_y: [-1, 1], rate_hz: [30, 90], tempo: [50, 150] }[k];
-                const v = lim ? clamp(num(x.value, DEF_CFG[k]), lim[0], lim[1]) : num(x.value, 0);
+                const lim = { avatar_index: [1, 255], avatar_offset_ms: [-1000, 1000], height_cm: [100, 230], yaw_deg: [-180, 180], offset_x: [-3, 3], offset_z: [-3, 3], floor_y: [-1, 1], rate_hz: [30, 90], tempo: [50, 150] }[k];
+                let v = lim ? clamp(num(x.value, DEF_CFG[k]), lim[0], lim[1]) : num(x.value, 0);
+                if (k === 'avatar_index' || k === 'avatar_offset_ms') v = Math.round(v);
                 x.value = String(v); postCfg({ [k]: v });
                 if (k === 'tempo') applyAudio();
                 return;

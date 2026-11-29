@@ -5,7 +5,7 @@ const J = (x, y, z) => [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000
 
 class DanceUiMock {
     constructor(opts = {}) {
-        this.cfg = { height_cm: 170, mirror: false, yaw_deg: 0, offset_x: 0, offset_z: 0, floor_y: 0, trackers: ['hips', 'chest', 'l_foot', 'r_foot', 'l_knee', 'r_knee', 'l_elbow', 'r_elbow'], rate_hz: 60, tempo: 100, loop: false, a: '', b: '' };
+        this.cfg = { height_cm: 170, mirror: false, yaw_deg: 0, offset_x: 0, offset_z: 0, floor_y: 0, trackers: ['hips', 'chest', 'l_foot', 'r_foot', 'l_knee', 'r_knee', 'l_elbow', 'r_elbow'], rate_hz: 60, tempo: 100, loop: false, a: '', b: '', mode: 'trackers', avatar_index: 1, avatar_offset_ms: 0 };
         this.loaded = opts.empty ? null : { name: 'beispiel-tanz.vmd', kind: 'motion', duration: 62.4, bones: 38, morphs: 4 };
         this.vr = opts.vr !== false; this.osc = opts.osc !== false;
         this.playing = false; this.t = 0; this.at = 0; this.last_stop = ''; this.calls = [];
@@ -14,7 +14,8 @@ class DanceUiMock {
     state() {
         const t = Math.min(this.now(), this.loaded ? this.loaded.duration : 0);
         return { available: true, loaded: this.loaded, playing: this.playing, t, rate: this.cfg.tempo / 100, cfg: this.cfg, vr: { running: this.vr }, osc: this.osc,
-            sending: this.playing && this.vr && this.osc ? this.cfg.trackers.length : 0, hints: [], last_stop: this.last_stop };
+            sending: this.playing && this.vr && this.osc ? this.cfg.trackers.length : 0, hints: [], last_stop: this.last_stop,
+            avatar: { on: this.cfg.mode === 'avatar', index: this.cfg.avatar_index, offset_ms: this.cfg.avatar_offset_ms, sent: this.playing && this.cfg.mode === 'avatar' ? this.cfg.avatar_index : 0, music_delay_ms: this.cfg.mode === 'avatar' && this.cfg.avatar_offset_ms < 0 ? -this.cfg.avatar_offset_ms : 0 } };
     }
     stop(why) { this.t = 0; if (this.playing) this.last_stop = why || 'Stopp'; this.playing = false; }
     preview(t) {
@@ -42,13 +43,14 @@ class DanceUiMock {
                     if (!(k in this.cfg) && k !== 'trackers[]') continue;
                     if (k === 'mirror' || k === 'loop') this.cfg[k] = yes(input[k]);
                     else if (k === 'trackers' || k === 'trackers[]') this.cfg.trackers = [].concat(input[k]).filter(Boolean);
+                    else if (k === 'mode') this.cfg.mode = input[k] === 'avatar' ? 'avatar' : 'trackers';
                     else if (k === 'a' || k === 'b') this.cfg[k] = input[k] === '' ? '' : Number(input[k]);
                     else this.cfg[k] = Number(input[k]);
                 }
                 return { cfg: this.cfg };
             }
             case 'dance_calibrate': return { ok: true, cfg: this.cfg };
-            case 'dance_play': if (!this.loaded) throw new Error('Zuerst eine Tanzdatei laden.'); this.t = this.now(); this.at = Date.now(); this.playing = true; return this.state();
+            case 'dance_play': if (!this.loaded && this.cfg.mode !== 'avatar') throw new Error('Zuerst eine Tanzdatei laden.'); this.t = this.now(); this.at = Date.now(); this.playing = true; return this.state();
             case 'dance_pause': this.t = this.now(); this.playing = false; return this.state();
             case 'dance_seek': this.t = Math.max(0, Number(input.t) || 0); this.at = Date.now(); return this.state();
             case 'dance_stop': this.stop('Stopp'); return this.state();

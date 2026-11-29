@@ -18,6 +18,12 @@
  *   • Sicherheit: stop() ist zuerst synchron (Taktgeber aus, letzte Nachricht = Tracker in die Kalibrier-Haltung „loslassen“)
  *     und hängt an nsfw.panic, toys.stopAll, dem VR-Handmenü (Stopp/Panik) und dem Beenden der App. Gesendet wird nur, wenn
  *     der SteamVR-Helfer läuft (sonst Hinweis, die Vorschau geht trotzdem); am Handy gibt es das Tanz-Studio nicht.
+ *   • Modus „Avatar-Tanz (ganzer Körper)“ (cfg.mode = 'avatar'): statt Trackern setzt Start den Avatar-Parameter
+ *     /avatar/parameters/NexusDance (Int) auf die Tanz-Nummer – der Avatar braucht dafür die Nexus-Tanz-Ebene aus dem
+ *     Unity-Werkzeug (apps/unity-tools, derselbe Tanz exportiert) und tanzt dann mit Kopf und Händen. Geht ohne SteamVR.
+ *     Die Musik bleibt der Taktgeber; Versatz avatar_offset_ms (> 0: Parameter später, < 0: Musik später – das macht die
+ *     Oberfläche). Stopp, Panik, Spielzeug-Stopp, Handmenü und App-Ende senden sofort NexusDance = 0. Pause = Stopp
+ *     (eine Avatar-Animation kann nicht angehalten oder gespult werden).
  *
  * Studiert (nur zum Verstehen, kein Code übernommen): maoxig/UnityMMDConverter (Achsen/Maßstab), Stereoarts/SAFullBodyIK
  * (Idee: Bein-IK mit Knie-Winkelgrenzen). MMD4Mecanim wird nicht benutzt. Die Ruhelage-Werte sind eigene Näherungen an
@@ -292,7 +298,11 @@ function jointsOf(G, C, keys) {
 }
 
 // ======================================================================= Einstellungen
-const DEF = { height_cm: 170, mirror: false, yaw_deg: 0, offset_x: 0, offset_z: 0, floor_y: 0, trackers: TRACKABLE.slice(), rate_hz: 60, tempo: 100, loop: false, a: 0, b: 0, vmax: 7 };
+const DEF = { height_cm: 170, mirror: false, yaw_deg: 0, offset_x: 0, offset_z: 0, floor_y: 0, trackers: TRACKABLE.slice(), rate_hz: 60, tempo: 100, loop: false, a: 0, b: 0, vmax: 7,
+    mode: 'trackers', avatar_index: 1, avatar_offset_ms: 0 };
+const MODES = ['trackers', 'avatar'];
+/** Avatar-Parameter für den Avatar-Tanz (Int: 0 = aus, 1…255 = Tanz-Nummer aus dem Unity-Export) */
+const AVATAR_PARAM = '/avatar/parameters/NexusDance';
 const truthy = v => v === true || v === 1 || v === '1' || v === 'true' || v === 'on';
 const num = (v, d, lo, hi) => { const n = typeof v === 'number' ? v : parseFloat(str(v).replace(',', '.')); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 function cleanCfg(input, cur) {
@@ -314,6 +324,10 @@ function cleanCfg(input, cur) {
     if (i.a !== undefined) c.a = i.a === '' || i.a === null ? 0 : num(i.a, c.a, 0, 36000);   // leer = Anfang
     if (i.b !== undefined) c.b = i.b === '' || i.b === null ? 0 : num(i.b, c.b, 0, 36000);   // leer/0 = Ende
     if (has('vmax')) c.vmax = num(i.vmax, c.vmax, 2, 20);
+    if (has('mode') && MODES.includes(str(i.mode))) c.mode = str(i.mode);
+    if (!MODES.includes(c.mode)) c.mode = 'trackers';
+    if (has('avatar_index')) c.avatar_index = Math.round(num(i.avatar_index, c.avatar_index, 1, 255));
+    if (has('avatar_offset_ms')) c.avatar_offset_ms = Math.round(num(i.avatar_offset_ms, c.avatar_offset_ms, -1000, 1000));
     return c;
 }
 
@@ -349,6 +363,7 @@ class Dance {
         this.stats = { ticks: 0, sent: 0, limited: 0, maxStep: 0, wraps: 0 };
         this.lastStop = '';
         this.vrCheckAt = 0;
+        this.avatarSent = 0; this.avatarTimer = null; this.runMode = 'trackers';   // Avatar-Tanz: gesendete Nummer, verzögertes Senden, Modus des laufenden Tanzes
         this.lapSeen = 0; this.fadeInAt = 0; this.fadeOutAt = 0; this.pausedT = 0; this.curT = 0; this.calibAt = 0; this.t0 = 0; this.k = 0;
     }
 
@@ -366,7 +381,8 @@ class Dance {
         this.cfgCache = c;
         try { if (this.app && this.app.db) this.app.db.setSetting('dance_cfg', JSON.stringify(c)); } catch (e) { /* nur Zwischenspeicher */ }
         if (t !== null && this.clock.src === 'own' && c.tempo !== before.tempo) this.clock = Object.assign({}, this.clock, { t, at: this.now(), rate: c.tempo / 100 });   // Tempo ohne Sprung
-        if (this.timer && c.rate_hz !== before.rate_hz) this.resched();
+        if (this.timer && c.rate_hz !== before.rate_hz && this.runMode !== 'avatar') this.resched();
+        if (c.mode !== before.mode && this.mode !== 'idle') this.stop('mode');   // Modus nie mitten im Tanz wechseln
         return c;
     }
 
@@ -496,6 +512,13 @@ class Dance {
         this.timer = null;
         if (this.mode === 'idle') return;
         const n = this.now();
+        if (this.runMode === 'avatar') {   // Avatar-Tanz: nichts senden, nur das Ende erkennen (Taktgeber 10 Hz)
+            const t = this.timeNow(n), d = this.duration();
+            this.curT = d > 0 ? Math.min(t, d) : t;
+            if (d > 0 && t >= d) { this.stop('end'); return; }
+            this.timer = this.setTimer(() => this.tick(), 100);
+            return;
+        }
         if (n - this.vrCheckAt >= VR_CHECK_MS) { this.vrCheckAt = n; if (!this.vrActive()) { this.stop('vr'); return; } }
         if (this.mode === 'calib' && n - this.calibAt > CALIB_MAX_MS) { this.stop('calib_timeout'); return; }
         let f;
@@ -525,6 +548,20 @@ class Dance {
 
     // ---------------------------------------------------------------- Steuerung
     needVr() { if (!this.vrActive()) throw new UserError(this.vrHint()); }
+    avatarMode() { return this.cfg().mode === 'avatar'; }
+    /** Avatar-Tanz starten: Tanz-Nummer senden (mit Versatz > 0 verzögert) */
+    playAvatar() {
+        const c = this.cfg(), n = this.now(), idx = c.avatar_index;
+        if (this.mode === 'play') return this.state();
+        this.mode = 'play'; this.runMode = 'avatar'; this.fadeInAt = n; this.lapSeen = 0; this.curT = 0;
+        if (this.clock.src === 'own' || n - this.clock.last > CLOCK_STALE_MS) this.clock = { t: 0, at: n, rate: c.tempo / 100, playing: true, src: 'own', last: 0 };
+        const go = () => { this.avatarTimer = null; if (this.mode !== 'play' || this.runMode !== 'avatar') return; this.send(AVATAR_PARAM, idx); this.avatarSent = idx; };
+        if (this.avatarTimer) { try { this.clearTimer(this.avatarTimer); } catch (e) { /* egal */ } this.avatarTimer = null; }
+        if (c.avatar_offset_ms > 0) this.avatarTimer = this.setTimer(go, c.avatar_offset_ms); else go();
+        if (this.timer) { this.clearTimer(this.timer); this.timer = null; }
+        this.timer = this.setTimer(() => this.tick(), 100);
+        return this.state();
+    }
     calibrate(input) {
         if (input && Object.keys(input).some(k => k in DEF)) this.saveCfg(input);
         if (truthy(input && input.off)) { if (this.mode === 'calib') this.stop('calib_off'); return this.state(); }
@@ -537,6 +574,7 @@ class Dance {
         return Object.assign(this.state(), { msg: 'Stell dich gerade hin – VRC Nexus hält die Tracker in deiner Ruhe-Haltung. Jetzt in VRChat kalibrieren, dann ▶ Start.' });
     }
     play() {
+        if (this.avatarMode()) return this.playAvatar();   // ohne VR, ohne Datei möglich (der Tanz steckt im Avatar)
         if (!this.sampler) throw new UserError('Bitte zuerst eine Tanz-Datei (.vmd) laden.');
         this.needVr();
         if (this.mode === 'paused') {
@@ -550,13 +588,14 @@ class Dance {
         let t = this.timeNow(n);
         if (t < a || t >= b) t = a;
         const fromIdle = this.mode === 'idle';
-        this.mode = 'play'; this.fadeInAt = n; this.lapSeen = 0;
+        this.mode = 'play'; this.runMode = 'trackers'; this.fadeInAt = n; this.lapSeen = 0;
         if (this.clock.src === 'own' || n - this.clock.last > CLOCK_STALE_MS) this.clock = { t, at: n, rate: this.cfg().tempo / 100, playing: true, src: 'own', last: 0 };
         if (fromIdle) { this.last = null; this.lastTick = 0; this.stats = { ticks: 0, sent: 0, limited: 0, maxStep: 0, wraps: 0 }; }
         this.startLoop();
         return this.state();
     }
     pause() {
+        if (this.runMode === 'avatar' && this.mode !== 'idle') { this.stop('stop'); return this.state(); }   // Avatar-Animation kann nicht pausieren
         if (this.mode !== 'play' && this.mode !== 'fadeout') return this.state();
         const n = this.now();
         this.clock = Object.assign({}, this.clock, { t: this.timeNow(n), at: n, playing: false });
@@ -584,12 +623,15 @@ class Dance {
      */
     stop(why) {
         if (this.timer) { try { this.clearTimer(this.timer); } catch (e) { /* weiter */ } this.timer = null; }
-        const was = this.mode;
-        this.mode = 'idle';
+        if (this.avatarTimer) { try { this.clearTimer(this.avatarTimer); } catch (e) { /* weiter */ } this.avatarTimer = null; }
+        const was = this.mode, wasAvatar = this.runMode === 'avatar';
+        this.mode = 'idle'; this.runMode = 'trackers';
+        // Avatar-Tanz: sofort NexusDance = 0 (auch ohne laufenden Tanz, wenn der Modus gewählt ist – Panik soll nie etwas offen lassen)
+        if (this.avatarSent || wasAvatar || this.cfg().mode === 'avatar') { this.send(AVATAR_PARAM, 0); this.avatarSent = 0; }
         if (this.clock.playing) this.clock = Object.assign({}, this.clock, { t: this.timeNow(), at: this.now(), playing: false });
         if (was !== 'idle') {
-            this.lastStop = { panic: '🚨 Tanz durch Panik gestoppt.', vr: '⚠ SteamVR ist weg – Tanz gestoppt.', end: 'Tanz zu Ende.', toys: '⏹ Tanz gestoppt.', handmenu: '⏹ Tanz gestoppt.', quit: '', calib_timeout: 'Kalibrier-Haltung nach 2 Minuten beendet.' }[str(why)] || '⏹ Tanz gestoppt.';
-            try { this.emit(this.restJoints(this.cfg().trackers)); } catch (e) { /* Loslassen darf den Stopp nie aufhalten */ }
+            this.lastStop = { mode: '⏹ Tanz gestoppt (Modus gewechselt).', panic: '🚨 Tanz durch Panik gestoppt.', vr: '⚠ SteamVR ist weg – Tanz gestoppt.', end: 'Tanz zu Ende.', toys: '⏹ Tanz gestoppt.', handmenu: '⏹ Tanz gestoppt.', quit: '', calib_timeout: 'Kalibrier-Haltung nach 2 Minuten beendet.' }[str(why)] || '⏹ Tanz gestoppt.';
+            if (!wasAvatar) { try { this.emit(this.restJoints(this.cfg().trackers)); } catch (e) { /* Loslassen darf den Stopp nie aufhalten */ } }
             // 9.5.1: Stopp von außen (Panik, Spielzeug-Stopp, Handmenü, VR weg) → Musik und virtuelles Mikro in der Oberfläche sofort aus
             if (str(why) !== 'stop') { try { const h = this.app && this.app.tools && this.app.tools.host; if (h && h.danceCmd) Promise.resolve(h.danceCmd('stop')).catch(() => {}); } catch (e) { /* Fenster zu */ } }
         }
@@ -604,9 +646,12 @@ class Dance {
         const playing = this.mode === 'play' || this.mode === 'fadeout', hints = [];
         if (this.file && !this.file.ik) hints.push('Diese Tanz-Datei hat keine Bein-IK (足ＩＫ) – die Füße bleiben am Platz der Ruhe-Haltung.');
         if (this.mode === 'calib') hints.push('Kalibrier-Haltung aktiv: gerade hinstellen und in VRChat kalibrieren.');
+        const av = c.mode === 'avatar';
+        if (av) hints.push('Avatar-Tanz: dein Avatar braucht die Nexus-Tanz-Ebene aus dem Unity-Werkzeug (derselbe Tanz exportiert, Parameter „NexusDance“). Kopf und Hände tanzen mit, SteamVR ist nicht nötig.');
         return {
             available: true, mode: this.mode, playing, rate: Math.round((this.clock.src === 'music' && !stale ? this.clock.rate : c.tempo / 100) * 1000) / 1000,
-            loaded: this.file, osc, hints, sending: this.mode === 'idle' ? 0 : c.trackers.length, t: Math.round((this.mode === 'idle' || this.mode === 'calib' ? this.wrap(this.timeNow(n)).t : (this.curT || 0)) * 1000) / 1000,
+            loaded: this.file, osc, hints, sending: this.mode === 'idle' || this.runMode === 'avatar' ? 0 : c.trackers.length,
+            avatar: { on: av, index: c.avatar_index, offset_ms: c.avatar_offset_ms, sent: this.avatarSent, param: AVATAR_PARAM.slice(19), music_delay_ms: av && c.avatar_offset_ms < 0 ? -c.avatar_offset_ms : 0 }, t: Math.round((this.mode === 'idle' || this.mode === 'calib' ? this.wrap(this.timeNow(n)).t : (this.curT || 0)) * 1000) / 1000,
             duration: this.duration(), section: this.section(), file: this.file, cfg: c, vr: { running: vr }, vr_hint: vr ? '' : this.vrHint(), clock: stale ? 'own' : this.clock.src,
             trackers: c.trackers.map((k, i) => ({ n: i + 1, joint: k, label: TRACK_LABEL[k] })), trackable: TRACKABLE.map(k => ({ joint: k, label: TRACK_LABEL[k] })),
             stats: Object.assign({}, this.stats, { maxStep: Math.round(this.stats.maxStep * 1000) / 1000 }), last_stop: this.lastStop,
@@ -640,5 +685,5 @@ class Dance {
     }
 }
 
-module.exports = { Dance, SKEL, MODEL_H, JOINTS, TRACKABLE, DEF, cleanCfg, fk, solvePose, solveLeg, legReach, mirrorPose, swapLR, calib, jointsOf, eulerZXY, quatFromEulerZXY,
+module.exports = { Dance, AVATAR_PARAM, MODES, SKEL, MODEL_H, JOINTS, TRACKABLE, DEF, cleanCfg, fk, solvePose, solveLeg, legReach, mirrorPose, swapLR, calib, jointsOf, eulerZXY, quatFromEulerZXY,
     qmul, qrot, qaxis, qinv, qnorm, qslerp, qfromto, qangle, KNEE_MIN, KNEE_MAX, REST_SAMPLER };

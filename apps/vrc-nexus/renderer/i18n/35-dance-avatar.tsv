@@ -1,0 +1,11 @@
+// 9.5.1: Tanz-Studio – Modus Avatar-Tanz (renderer/js/nexus-dance.js)
+Tracker (nur VR)	Trackers (VR only)	Trackers (VR uniquement)	トラッカー（VRのみ）
+Avatar-Tanz (ganzer Körper)	Avatar dance (full body)	Danse de l'avatar (corps entier)	アバターダンス（全身）
+Tanz-Nummer	Dance number	Numéro de danse	ダンス番号
+Versatz Avatar-Start (ms)	Avatar start offset (ms)	Décalage du départ de l'avatar (ms)	アバター開始のずれ（ms）
+Versatz Avatar-Start in Millisekunden	Avatar start offset in milliseconds	Décalage du départ de l'avatar en millisecondes	アバター開始のずれ（ミリ秒）
+Dein Avatar braucht die Nexus-Tanz-Ebene aus dem Unity-Werkzeug (derselbe Tanz exportiert). Kopf und Hände tanzen mit, SteamVR ist nicht nötig. Pause beendet den Avatar-Tanz.	Your avatar needs the Nexus dance layer from the Unity tool (the same dance exported). Head and hands dance too, SteamVR is not needed. Pause ends the avatar dance.	Ton avatar a besoin de la couche de danse Nexus de l'outil Unity (la même danse exportée). La tête et les mains dansent aussi, SteamVR n'est pas nécessaire. Pause termine la danse de l'avatar.	アバターにはUnityツールのNexusダンスレイヤー（同じダンスを書き出したもの）が必要です。頭と手も踊り、SteamVRは不要です。一時停止するとアバターダンスは終了します。
+Hüfte, Beine und Ellbogen als OSC-Tracker – Kopf und Hände bleiben bei dir.	Hips, legs and elbows as OSC trackers – head and hands stay with you.	Hanches, jambes et coudes comme trackers OSC – la tête et les mains restent à toi.	腰・脚・ひじをOSCトラッカーとして送信。頭と手はあなたのままです。
+Avatar-Tanz läuft	Avatar dance running	Danse de l'avatar en cours	アバターダンス中
+Tanz zu Ende.	Dance finished.	Danse terminée.	ダンスが終わりました。
+⏹ Tanz gestoppt (Modus gewechselt).	⏹ Dance stopped (mode changed).	⏹ Danse arrêtée (mode changé).	⏹ ダンスを停止しました（モード変更）。
