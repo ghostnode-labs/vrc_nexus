@@ -12,14 +12,19 @@
  * Alle 10 min wird die Freigabe neu geprüft (Freigabe entzogen → Verbindung zu).
  * Intern (nur 127.0.0.1 + LIVE_SECRET): POST /notify {"box","kind"} → {"t":"notify","kind"} an den Briefkasten
  * (z. B. „neue Chat-Nachricht“ – die App holt dann sofort ab statt beim nächsten Abfragen).
+ * 9.2 Push ohne Google: {"t":"hello","token":…,"scope":"push"} meldet eine reine Empfangs-Verbindung an (Handy-App).
+ *   Prüfung über einen eigenen Weg der Webseite (SITE_PUSH_WHO, nur gültiges Nexus-Konto – kein 18+ nötig).
+ *   Push-Verbindungen bekommen nur {"t":"notify","kind"} (nie Fernsteuerungs-Nachrichten, nie Arten, die nach 18+ aussehen)
+ *   und dürfen nichts senden. Inhalte überträgt der Dienst nie – nur die Art.
  *
  * Umgebung: PORT (18093), HOST (127.0.0.1), LIVE_SECRET (gemeinsam mit der Webseite), SITE_BACKEND (http://127.0.0.1:18080),
- *           SITE_HOST (Domain der Webseite, für den Host-Kopf)
+ *           SITE_HOST (Domain der Webseite, für den Host-Kopf), SITE_PUSH_WHO (Prüfweg für Push, /nexusacct.php?a=live_who)
  */
 const http = require('http');
 const crypto = require('crypto');
 
 const TTL = 90 * 1000, MAX_QUEUE = 50, MAX_LEN = 6000, MAX_FRAME = 64 * 1024, REAUTH = 10 * 60 * 1000, PING = 30 * 1000;
+const ADULT = /nsfw|toy|adult|lewd|18/;   // solche Arten gehen nie an Push-Verbindungen (Benachrichtigungen am Handy)
 const RATE = 20;   // Nachrichten pro Sekunde und Verbindung (Regler schickt höchstens ein paar pro Sekunde)
 
 function createLive(opts = {}) {
@@ -34,9 +39,20 @@ function createLive(opts = {}) {
         if (!r.ok || !/^[0-9a-f]{64}$/.test(String(d.box || ''))) throw new Error(d.error || 'Anmeldung abgelehnt (' + r.status + ')');
         return d.box;
     });
+    const pushWho = String(opts.pushWho ?? process.env.SITE_PUSH_WHO ?? '/nexusacct.php?a=live_who');
+    const who = async (pathQ, token) => {
+        const r = await fetch(backend + pathQ, { method: 'POST', signal: AbortSignal.timeout(8000),
+            headers: Object.assign({ 'Content-Type': 'application/json', 'X-GhostNode-Live': secret }, siteHost ? { Host: siteHost } : {}),
+            body: JSON.stringify({ token, scope: 'push' }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !/^[0-9a-f]{64}$/.test(String(d.box || ''))) throw new Error(d.error || 'Anmeldung abgelehnt (' + r.status + ')');
+        return d.box;
+    };
+    const pushAuthFn = opts.pushAuth || (token => who(pushWho, token));
     const boxes = new Map();     // box → Set(conn)
+    const pushBoxes = new Map(); // 9.2: box → Set(conn) – reine Empfangs-Verbindungen (Push), getrennt von der Fernsteuerung
     const queue = new Map();     // box → [{msg, exp}]
-    const stats = { started: Date.now(), conns: 0, sent: 0, queued: 0 };
+    const stats = { started: Date.now(), conns: 0, sent: 0, queued: 0, pushed: 0 };
 
     // ---------- WebSocket (RFC 6455, nur was wir brauchen) ----------
     function frame(op, payload) {
@@ -76,7 +92,7 @@ function createLive(opts = {}) {
                 return c.close(1003, 'nur Text');
             }
         });
-        const gone = () => { if (c.box && boxes.has(c.box)) { boxes.get(c.box).delete(c); if (!boxes.get(c.box).size) boxes.delete(c.box); } stats.conns--; c.box = ''; c.gone = true; };
+        const gone = () => { const m = c.push ? pushBoxes : boxes; if (c.box && m.has(c.box)) { m.get(c.box).delete(c); if (!m.get(c.box).size) m.delete(c.box); } stats.conns--; c.box = ''; c.gone = true; };
         sock.on('close', gone); sock.on('error', () => sock.destroy());
         const hello = setTimeout(() => { if (!c.authed) c.close(4001, 'Anmeldung fehlt'); }, 15000); hello.unref?.();
         return c;
@@ -96,8 +112,21 @@ function createLive(opts = {}) {
         if (++c.rate.n > RATE) return c.send({ t: 'error', error: 'Zu viele Nachrichten' });
         if (m.t === 'ping') return c.send({ t: 'pong', id: m.id });
         if (m.t === 'hello') {
-            const token = String(m.token || '');
+            const token = String(m.token || ''), push = m.scope === 'push';
             if (!/^[0-9a-f]{64}$/.test(token)) return c.close(4003, 'Konto fehlt');
+            if (c.authed && !!c.push !== push) return c.close(4003, 'Art der Verbindung fest');
+            if (push) {
+                try {
+                    const box = await pushAuthFn(token);
+                    if (c.gone) return;
+                    if (c.box && c.box !== box) { pushBoxes.get(c.box)?.delete(c); }
+                    c.box = box; c.token = token; c.authed = true; c.push = true; c.authAt = Date.now();
+                    if (!pushBoxes.has(box)) pushBoxes.set(box, new Set());
+                    pushBoxes.get(box).add(c);
+                    c.send({ t: 'ready', box, push: true });
+                } catch (e) { c.send({ t: 'error', error: String(e.message || e) }); c.close(4003, 'abgelehnt'); }
+                return;
+            }
             try {
                 const box = await authFn(token);
                 if (c.gone) return;
@@ -112,6 +141,7 @@ function createLive(opts = {}) {
             return;
         }
         if (!c.authed) return c.send({ t: 'error', error: 'Erst anmelden (hello)' });
+        if (c.push) return c.send({ t: 'error', id: m.id, error: 'Push-Verbindung: nur Empfang' });
         if (m.t === 'send') {
             const to = String(m.to || '').toLowerCase(), msg = String(m.msg ?? '');
             if (!/^[0-9a-f]{64}$/.test(to)) return c.send({ t: 'error', id: m.id, error: 'Empfänger ungültig' });
@@ -123,12 +153,12 @@ function createLive(opts = {}) {
     }
     // Lebenszeichen + Freigabe regelmäßig neu prüfen
     const timer = setInterval(async () => {
-        for (const set of boxes.values()) for (const c of set) {
+        for (const set of [...boxes.values(), ...pushBoxes.values()]) for (const c of set) {
             if (!c.alive) { c.sock.destroy(); continue; }
             c.alive = false; if (!c.sock.destroyed) c.sock.write(frame(9, ''));
             if (Date.now() - c.authAt > REAUTH) {
                 c.authAt = Date.now();
-                authFn(c.token).then(b => { if (b !== c.box) c.close(4003, 'Konto geändert'); }).catch(() => c.close(4003, 'Freigabe entzogen'));
+                (c.push ? pushAuthFn : authFn)(c.token).then(b => { if (b !== c.box) c.close(4003, 'Konto geändert'); }).catch(() => c.close(4003, 'Freigabe entzogen'));
             }
         }
         for (const [b, q] of queue) { const k = q.filter(x => x.exp > Date.now()); if (k.length) queue.set(b, k); else queue.delete(b); }
@@ -137,7 +167,7 @@ function createLive(opts = {}) {
 
     const server = http.createServer((req, res) => {
         const path = req.url.split('?')[0].replace(/^\/live/, '') || '/';
-        if (path === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, service: 'ghostnode-live', conns: stats.conns, boxes: boxes.size, sent: stats.sent, queued: stats.queued, uptime_s: Math.round((Date.now() - stats.started) / 1000) })); }
+        if (path === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, service: 'ghostnode-live', conns: stats.conns, boxes: boxes.size, push: pushBoxes.size, pushed: stats.pushed, sent: stats.sent, queued: stats.queued, uptime_s: Math.round((Date.now() - stats.started) / 1000) })); }
         if (path === '/notify' && req.method === 'POST') {
             const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['x-forwarded-for'];
             const ok = local && secret.length >= 32 && crypto.timingSafeEqual(Buffer.from(sha(String(req.headers['x-ghostnode-live'] || ''))), Buffer.from(sha(secret)));
@@ -148,6 +178,7 @@ function createLive(opts = {}) {
                 const box = String(o.box || ''), kind = String(o.kind || '').slice(0, 30);
                 if (!/^[0-9a-f]{64}$/.test(box) || !/^[a-z_]+$/.test(kind)) { res.writeHead(400); return res.end(); }
                 let n = 0; for (const c of boxes.get(box) || []) { c.send({ t: 'notify', kind }); n++; }
+                if (!ADULT.test(kind)) for (const c of pushBoxes.get(box) || []) { c.send({ t: 'notify', kind }); n++; stats.pushed++; }   // 9.2: Push nie mit 18+-Arten
                 res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, delivered: n }));
             });
             return;
@@ -164,7 +195,7 @@ function createLive(opts = {}) {
         attach(sock);
     });
     server.on('close', () => clearInterval(timer));
-    return { server, stats, boxes, queue, deliver };
+    return { server, stats, boxes, pushBoxes, queue, deliver };
 }
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 

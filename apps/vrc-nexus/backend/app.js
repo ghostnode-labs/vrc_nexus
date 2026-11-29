@@ -149,6 +149,9 @@ class NexusApp {
         this.voice2 = opts.mobile ? null : new (require('./voice2').Voice2)(this, { gn: () => (this.plugins ? this.plugins.gn() : null) });   // Voice 2.0: Sprachräume (Mumble, nur PC); Panik-Haken in nsfw.panic()
         this.mobile = !!opts.mobile;
         this.vrc.nativeCookies = this.mobile;
+        this.offline = new (require('./offline').Offline)(this, { enabled: this.mobile || !!opts.offline });   // 9.2 Offline-Modus (Handy)
+        this.vrc.onNet = ok => this.offline.net(ok);
+        this.livepush = this.mobile || opts.push ? new (require('./livepush').LivePush)(this, { timers: !opts.noTimers }) : null;   // 9.2 Push über GhostNode Live (ohne Google)
     }
 
     /** Hauptweg: { method, path, query: URLSearchParams, form: Object, files: { file: {buffer,type,name} } } */
@@ -390,9 +393,11 @@ class NexusApp {
             if (act === 'update_status') return this.updater.status();
             if (act === 'update_check') { const st = await this.updater.check(); return Object.assign(this.updater.status(), { msg: st.available ? '⬆ Version ' + st.version + ' ist verfügbar.' : '✔ Du hast die neueste Version (' + st.current + ').' }); }
             if (act === 'update_install') return await this.updater.install();
+            if (act === 'offline_status' || act === 'offline_sync') return await this.offline.action(act);   // 9.2
+            if (act === 'push_status') return this.livepush ? this.livepush.status() : { enabled: false, connected: false };   // 9.2
             const acc = this.vrc.account();
             if (!acc) throw new VrcAuthError('Kein VRChat-Konto verbunden.');
-            return await this.action(act, input, files, acc, id, user, valid);
+            return await this.offline.run(act, input, inp => this.action(act, inp, files, acc, id, user, valid));
         }
     }
 

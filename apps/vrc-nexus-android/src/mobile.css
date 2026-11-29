@@ -164,3 +164,7 @@ body.m-ui .m-sfoot .i18n-fab { position: static !important; width: 100% !importa
 body.m-ui .m-sfoot .i18n-menu { position: static !important; max-height: 40vh; overflow-y: auto; margin: 0; }
 /* 6.5: Offline-Hinweis */
 body.m-ui .m-offline { position: fixed; left: 8px; right: 8px; top: calc(6px + env(safe-area-inset-top)); z-index: 95; padding: 8px 12px; border-radius: 10px; background: rgba(255, 170, 60, .95); color: #1a1205; font-size: .8rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .4); }
+/* 9.2: Banner ist ein Knopf (Tippen = erneut abgleichen) – Trefferfläche ≥ 44 px, sichtbarer Fokus */
+body.m-ui .m-offline { border: 0; min-height: 44px; font-family: inherit; line-height: 1.35; cursor: pointer; }
+body.m-ui .m-offline:focus-visible { outline: 3px solid #1a1205; outline-offset: -5px; }
+body.m-ui .m-offline[hidden] { display: none; }

@@ -110,6 +110,7 @@ const FIELDS = [
     // ---------- Benachrichtigungen ----------
     ['notify.desktop', 'notify', 'Allgemein', 'bool', true, 'Windows-Benachrichtigungen', ''],
     ['notify.silent', 'notify', 'Allgemein', 'bool', false, 'Ohne Ton', ''],
+    ['notify.push', 'notify', 'Allgemein', 'bool', true, 'Push über GhostNode Live (Handy)', 'Nur in der Android-App mit verbundenem Nexus-Konto: eigene Verbindung zum GhostNode-Server statt Google, solange die App läuft. Benachrichtigungen enthalten nie Inhalte und nie 18+.'],
     ['notify.quiet_from', 'notify', 'Allgemein', 'time', '', 'Nicht stören von', 'leer = aus'],
     ['notify.quiet_to', 'notify', 'Allgemein', 'time', '', 'Nicht stören bis', ''],
     ['notify.vip', 'notify', 'Regeln', 'text', '', 'Immer melden (auch in der Nicht-stören-Zeit)', 'Namen, mit Komma getrennt – z. B. deine engsten Freunde.'],

@@ -24,7 +24,8 @@ const status = t => { const el = document.getElementById('bootMsg'); if (el) el.
 let notifId = 1;
 async function notify(title, body) {
     if (!native) { console.log('[Benachrichtigung]', title, body); return; }
-    try { await LocalNotifications.schedule({ notifications: [{ id: notifId++, title: String(title).slice(0, 120), body: String(body || '').slice(0, 300) }] }); } catch (e) { /* keine Berechtigung */ }
+    const tr = s => (typeof window.t === 'function' ? window.t(String(s)) : String(s));   // 9.2: feste Texte (z. B. Push) in der gewählten Sprache
+    try { await LocalNotifications.schedule({ notifications: [{ id: notifId++, title: tr(title).slice(0, 120), body: (body ? tr(body) : '').slice(0, 300) }] }); } catch (e) { /* keine Berechtigung */ }
 }
 if (native) {
     // Die Oberfläche benutzt die Browser-Notification-API – auf Android gibt es sie im WebView nicht
