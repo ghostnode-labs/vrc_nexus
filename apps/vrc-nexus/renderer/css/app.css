@@ -1971,3 +1971,29 @@ html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
 .cv-pl { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; min-height: var(--nx-hit, 28px); text-align: left; padding: 0 4px; }
 .cv-pl:hover { text-decoration: underline; }
 @media (max-width: 560px) { .cv-form { grid-template-columns: minmax(0, 1fr); } .cv-meter { grid-template-columns: minmax(80px, 1fr) minmax(0, 1.4fr) 40px; } }
+
+/* 9.3 – Stream-Studio (nexus-studio.js) */
+.ss-panic { margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--accent-red, #ff5c7a); color: var(--text-strong); font-weight: 600; }
+.ss-lbl { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; color: var(--text-muted); }
+.ss-lbl select { max-width: 100%; }
+.ss-scenes { margin: 6px 0; }
+.ss-presets { display: flex; flex-direction: column; margin-bottom: 12px; }
+.ss-pr { display: flex; gap: 8px 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
+.ss-pr.on { border-left: 3px solid var(--accent-gold); padding-left: 8px; }
+.ss-prn { min-width: 0; flex: 1 1 220px; overflow-wrap: anywhere; }
+.ss-prb { display: flex; gap: 6px; flex-wrap: wrap; }
+.ss-form h4 { margin: 4px 0 8px; }
+.ss-fg { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 12px; margin-bottom: 10px; }
+.ss-fg label { display: flex; flex-direction: column; gap: 3px; color: var(--text-muted); min-width: 0; }
+.ss-fg input, .ss-fg select { min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
+.ss-fg .ss-wide { grid-column: 1 / -1; }
+.ss-ov { padding: 8px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
+.ss-ovh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ss-ov .nx-row input { flex: 1 1 140px; min-width: 0; }
+.ss-frame { margin: 8px 0; border: 1px solid var(--border-color); height: 280px; overflow: hidden;
+    background: repeating-conic-gradient(rgba(var(--ink-rgb), 0.10) 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+.ss-frame iframe { color-scheme: normal; display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+.ss-frame.ss-obs { height: 160px; } .ss-frame.ss-chat { height: 340px; }
+.ss-hist { max-height: 220px; overflow: auto; }
+.ss-hr { padding: 3px 0; overflow-wrap: anywhere; }
+.ss-alerts .chip { min-height: var(--nx-hit, 28px); }
