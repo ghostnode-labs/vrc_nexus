@@ -1878,3 +1878,26 @@ html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
 .pe-foot .muted { margin-right: auto; }
 .pe-modal :focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
 @media (max-width: 899px) { #profEditModal .pe-box { max-width: 860px; } }
+
+/* 9.2 Sprachräume (Voice 2.0, Etappe 5): Karten im 4er-Raster; Farben nur aus den Theme-Variablen (Kontrast je Theme geprüft) */
+#v2Box .small { font-size: 0.8rem; margin: 0; } #v2Box .muted { color: var(--text-muted); } #v2Box .warn { color: var(--accent-gold); }
+#v2Box .v2-card { min-width: 0; } #v2Box .v2-card h5 { margin: 6px 0 4px; font-size: 0.8rem; color: var(--text-strong); overflow-wrap: anywhere; }
+#v2Box .v2-state { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.86rem; color: var(--text-main); overflow-wrap: anywhere; }
+#v2Box .v2-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--text-muted); box-sizing: border-box; } #v2Box .v2-dot.on { background: var(--accent-green, #4ade80); border-color: var(--accent-green, #4ade80); }
+#v2Box .v2-self { margin: 0; min-height: 1.4em; } #v2Box .v2-tx { color: var(--accent-gold); }
+#v2Box .v2-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+#v2Box .v2-ch, #v2Box .v2-u { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 8px; border: 1px solid var(--border-color); min-width: 0; }
+#v2Box .v2-ch { padding-left: calc(8px + var(--v2-d, 0) * 14px); justify-content: space-between; } #v2Box .v2-ch.here { border-color: var(--accent-cyan); background: rgba(var(--accent-rgb), 0.08); }
+#v2Box .v2-chn, #v2Box .v2-un { min-width: 0; overflow-wrap: anywhere; flex: 1 1 140px; font-size: 0.86rem; color: var(--text-main); } #v2Box .v2-here { color: var(--accent-cyan); font-size: 0.8rem; }
+#v2Box .v2-vol { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 150px; min-width: 0; } #v2Box .v2-vol input { flex: 1; min-width: 70px; } #v2Box .v2-vol output { min-width: 3.6em; text-align: right; color: var(--text-muted); }
+#v2Box input[type=range] { min-height: 24px; accent-color: var(--accent-cyan); } #v2Box .v2-chk, #v2Box .v2-panic label { display: flex; gap: 8px; align-items: center; min-height: 28px; }
+#v2Box .v2-panic { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; } #v2Box .v2-panic legend { padding: 0; margin-bottom: 4px; }
+#v2Box .v2-set { display: flex; flex-direction: column; gap: 6px; } #v2Box .v2-key { padding: 3px 10px; border: 1px solid var(--border-color); color: var(--text-strong); font-size: 0.86rem; }
+#v2Box .v2-tk { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--text-muted); box-sizing: border-box; } #v2Box .v2-tk.on { background: var(--accent-gold); border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.3); }
+#v2Box .v2-meter { position: relative; height: 12px; border: 1px solid var(--border-color); background: rgba(var(--shade-rgb), calc(0.35 * var(--shade-k))); overflow: hidden; }
+#v2Box .v2-meter i { display: block; height: 100%; width: 0; background: var(--accent-cyan); } #v2Box .v2-meter i.hot { background: var(--accent-gold); }
+#v2Box .v2-meter b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--text-strong); }
+#v2Box .v2-hold { min-height: 44px; flex: 1; } #v2Box :focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+#v2Box button[aria-pressed="true"]:not(.chip) { border-color: var(--accent-gold); color: var(--accent-gold); }
+@media (prefers-reduced-motion: no-preference) { #v2Box .v2-tk.on { animation: v2pulse 1s ease-in-out infinite; } #v2Box .v2-meter i { transition: width 0.06s linear; } }
+@keyframes v2pulse { 50% { box-shadow: 0 0 0 6px rgba(var(--gold-rgb), 0); } }

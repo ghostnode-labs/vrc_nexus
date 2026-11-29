@@ -197,6 +197,7 @@
         if (name === 'community' && window.NexusCommunity) window.NexusCommunity.open(sub);
         if (window.NexusClubs) window.NexusClubs.open(name, sub);   // 7.0
         if (name === 'together' && window.NexusTogether) window.NexusTogether.open();   // 7.1
+        if (name === 'voice2' && window.NexusVoice2) window.NexusVoice2.open();   // 9.2 Sprachräume
         if (name === 'perf' && window.NexusPerf) window.NexusPerf.open();   // 7.3.4
         if (name === 'diary' && window.NexusDiary) window.NexusDiary.open();   // 8.0
         if (name === 'smarthome' && window.NexusSmartHome) window.NexusSmartHome.open();   // 8.0.1
