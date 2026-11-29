@@ -21,6 +21,13 @@
  *   Push-Verbindungen bekommen nur {"t":"notify","kind"} (nie Fernsteuerungs-Nachrichten, nie Arten, die nach 18+ aussehen)
  *   und dürfen nichts senden. Inhalte überträgt der Dienst nie – nur die Art.
  *
+ * 9.5 Chaträume: {"t":"hello","token":…,"scope":"rooms"} meldet eine Raum-Verbindung an. Die Webseite (nexuscomm.php?a=live_rooms, nur mit
+ *   LIVE_SECRET) nennt den Briefkasten und die Räume, die das Konto lesen darf. {"t":"sub","room":<ID>} / {"t":"unsub","room":<ID>}
+ *   abonnieren (nur erlaubte Räume, höchstens 50 je Verbindung). Die Webseite meldet Änderungen über POST /room {"room","ev","id"}
+ *   (nur 127.0.0.1 + LIVE_SECRET) → {"t":"room","room","ev","id"} an genau die Abonnenten DIESES Raums. Inhalte gehen nie durch den
+ *   Dienst – die App holt sie mit ihrem eigenen Konto bei der Webseite (die prüft Rechte, zurückgehaltene Nachrichten usw.).
+ *   {"revoke":<Briefkasten>} (z. B. Ausschluss aus dem Raum) entfernt das Abo dieses Kontos sofort ({"ev":"revoked"}).
+ *   Raum-Verbindungen dürfen nichts senden.
  * Umgebung: PORT (18093), HOST (127.0.0.1), LIVE_SECRET (gemeinsam mit der Webseite), SITE_BACKEND (http://127.0.0.1:18080),
  *           SITE_HOST (Domain der Webseite, für den Host-Kopf), SITE_PUSH_WHO (Prüfweg für Push, /nexusacct.php?a=live_who)
  */
@@ -31,6 +38,8 @@ const TTL = 90 * 1000, MAX_QUEUE = 50, MAX_LEN = 6000, MAX_FRAME = 64 * 1024, RE
 const ADULT = /nsfw|toy|adult|lewd|18/;   // solche Arten gehen nie an Push-Verbindungen (Benachrichtigungen am Handy)
 const RATE = 20;   // Nachrichten pro Sekunde und Verbindung (Regler schickt höchstens ein paar pro Sekunde)
 const BOX_RATE = 40, BOX_CONNS = 8, HELLO_RATE = 6;   // 9.4: je Konto (Briefkasten) und Anmeldeversuche je Verbindung und Minute
+const ROOM_SUBS = 50, ROOM_REFRESH = 30 * 1000;   // 9.5: Räume je Verbindung, frühestens alle 30 s die erlaubten Räume neu fragen
+const EVRE = /^[a-z]{2,10}$/;
 const UIDRE = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/i;
 const boxOf = uid => crypto.createHash('sha256').update('vrcnx-toy|' + String(uid).toLowerCase()).digest('hex');
 /** Antwort der Webseite → { box, uid } (uid nur, wenn sie zum Briefkasten passt) */
@@ -62,11 +71,25 @@ function createLive(opts = {}) {
         return d.box;
     };
     const pushAuthFn = opts.pushAuth || (token => who(pushWho, token));
+    // 9.5: Prüfweg für Raum-Verbindungen → { box, rooms:[IDs] }
+    const roomsAuthFn = opts.roomsAuth || (async token => {
+        const r = await fetch(backend + '/nexuscomm.php?a=live_rooms', { method: 'POST', signal: AbortSignal.timeout(8000),
+            headers: Object.assign({ 'Content-Type': 'application/json', 'X-GhostNode-Live': secret }, siteHost ? { Host: siteHost } : {}),
+            body: JSON.stringify({ token }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !/^[0-9a-f]{64}$/.test(String(d.box || ''))) throw new Error(d.error || 'Anmeldung abgelehnt (' + r.status + ')');
+        return { box: d.box, rooms: Array.isArray(d.rooms) ? d.rooms : [] };
+    });
+    const roomBoxes = new Map(); // 9.5: box → Set(conn) – Raum-Verbindungen (für die Grenze je Konto)
+    const roomSubs = new Map();  // 9.5: Raum-ID → Set(conn)
+    const roomIds = list => new Set((list || []).map(Number).filter(n => Number.isInteger(n) && n > 0));
+    const unsubAll = c => { for (const r of c.subs || []) { const set = roomSubs.get(r); if (set) { set.delete(c); if (!set.size) roomSubs.delete(r); } } if (c.subs) c.subs.clear(); };
+    const unsub = (c, r) => { c.subs.delete(r); const set = roomSubs.get(r); if (set) { set.delete(c); if (!set.size) roomSubs.delete(r); } };
     const boxes = new Map();     // box → Set(conn)
     const pushBoxes = new Map(); // 9.2: box → Set(conn) – reine Empfangs-Verbindungen (Push), getrennt von der Fernsteuerung
     const queue = new Map();     // box → [{msg, exp}]
     const boxRate = new Map();   // 9.4: box → {s, n} Nachrichten je Sekunde und Konto
-    const stats = { started: Date.now(), conns: 0, sent: 0, queued: 0, pushed: 0 };
+    const stats = { started: Date.now(), conns: 0, sent: 0, queued: 0, pushed: 0, room: 0 };
 
     // ---------- WebSocket (RFC 6455, nur was wir brauchen) ----------
     function frame(op, payload) {
@@ -106,7 +129,7 @@ function createLive(opts = {}) {
                 return c.close(1003, 'nur Text');
             }
         });
-        const gone = () => { const m = c.push ? pushBoxes : boxes; if (c.box && m.has(c.box)) { m.get(c.box).delete(c); if (!m.get(c.box).size) m.delete(c.box); } stats.conns--; c.box = ''; c.gone = true; };
+        const gone = () => { if (c.roomsScope) unsubAll(c); const m = c.roomsScope ? roomBoxes : c.push ? pushBoxes : boxes; if (c.box && m.has(c.box)) { m.get(c.box).delete(c); if (!m.get(c.box).size) m.delete(c.box); } stats.conns--; c.box = ''; c.gone = true; };
         sock.on('close', gone); sock.on('error', () => sock.destroy());
         const hello = setTimeout(() => { if (!c.authed) c.close(4001, 'Anmeldung fehlt'); }, 15000); hello.unref?.();
         return c;
@@ -126,11 +149,26 @@ function createLive(opts = {}) {
         if (++c.rate.n > RATE) return c.send({ t: 'error', error: 'Zu viele Nachrichten' });
         if (m.t === 'ping') return c.send({ t: 'pong', id: m.id });
         if (m.t === 'hello') {
-            const token = String(m.token || ''), push = m.scope === 'push', min = Math.floor(Date.now() / 60000);
+            const token = String(m.token || ''), push = m.scope === 'push', rooms = m.scope === 'rooms', min = Math.floor(Date.now() / 60000);
             if (c.hello.m !== min) c.hello = { m: min, n: 0 };
             if (++c.hello.n > HELLO_RATE) return c.close(4029, 'Zu viele Anmeldungen');
             if (!/^[0-9a-f]{64}$/.test(token)) return c.close(4003, 'Konto fehlt');
-            if (c.authed && !!c.push !== push) return c.close(4003, 'Art der Verbindung fest');
+            if (c.authed && (!!c.push !== push || !!c.roomsScope !== rooms)) return c.close(4003, 'Art der Verbindung fest');
+            if (rooms) {   // 9.5 Chaträume: nur Empfang, nur erlaubte Räume
+                try {
+                    const d = await roomsAuthFn(token);
+                    if (c.gone) return;
+                    const box = String(d.box || '');
+                    if (!/^[0-9a-f]{64}$/.test(box)) throw new Error('Anmeldung abgelehnt');
+                    if (c.box && c.box !== box) { roomBoxes.get(c.box)?.delete(c); unsubAll(c); }
+                    if (!roomBoxes.has(box)) roomBoxes.set(box, new Set());
+                    if (!roomBoxes.get(box).has(c) && roomBoxes.get(box).size >= BOX_CONNS) throw new Error('Zu viele Verbindungen für dieses Konto');
+                    c.box = box; c.token = token; c.authed = true; c.roomsScope = true; c.authAt = Date.now(); c.allowed = roomIds(d.rooms); c.allowedAt = Date.now(); c.subs = c.subs || new Set();
+                    roomBoxes.get(box).add(c);
+                    c.send({ t: 'ready', box, rooms: true });
+                } catch (e) { c.send({ t: 'error', error: String(e.message || e) }); c.close(4003, 'abgelehnt'); }
+                return;
+            }
             if (push) {
                 try {
                     const box = await pushAuthFn(token);
@@ -160,6 +198,24 @@ function createLive(opts = {}) {
         }
         if (!c.authed) return c.send({ t: 'error', error: 'Erst anmelden (hello)' });
         if (c.push) return c.send({ t: 'error', id: m.id, error: 'Push-Verbindung: nur Empfang' });
+        if (c.roomsScope) {   // 9.5: abonnieren / abbestellen
+            const room = Number(m.room);
+            if (!Number.isInteger(room) || room <= 0) return c.send({ t: 'error', id: m.id, error: 'Raum ungültig' });
+            if (m.t === 'unsub') { unsub(c, room); return c.send({ t: 'unsubbed', room }); }
+            if (m.t !== 'sub') return c.send({ t: 'error', id: m.id, error: 'Raum-Verbindung: nur sub/unsub' });
+            if (c.subs.has(room)) return c.send({ t: 'subbed', room });
+            if (c.subs.size >= ROOM_SUBS) return c.send({ t: 'error', id: m.id, room, error: 'Zu viele Räume' });
+            if (!c.allowed.has(room) && Date.now() - c.allowedAt > ROOM_REFRESH) {   // vielleicht gerade beigetreten → Webseite neu fragen
+                c.allowedAt = Date.now();
+                try { const d = await roomsAuthFn(c.token); if (String(d.box) !== c.box) return c.close(4003, 'Konto geändert'); c.allowed = roomIds(d.rooms); } catch (e) { return c.close(4003, 'Freigabe entzogen'); }
+                if (c.gone) return;
+            }
+            if (!c.allowed.has(room)) return c.send({ t: 'error', id: m.id, room, error: 'Kein Zugriff auf diesen Raum' });
+            c.subs.add(room);
+            if (!roomSubs.has(room)) roomSubs.set(room, new Set());
+            roomSubs.get(room).add(c);
+            return c.send({ t: 'subbed', room });
+        }
         if (m.t === 'send') {
             const to = String(m.to || '').toLowerCase(), raw = String(m.msg ?? '');
             if (!c.uid) return c.send({ t: 'error', id: m.id, error: 'Absender nicht prüfbar – die Webseite muss aktualisiert werden.' });
@@ -182,11 +238,15 @@ function createLive(opts = {}) {
     }
     // Lebenszeichen + Freigabe regelmäßig neu prüfen
     const timer = setInterval(async () => {
-        for (const set of [...boxes.values(), ...pushBoxes.values()]) for (const c of set) {
+        for (const set of [...boxes.values(), ...pushBoxes.values(), ...roomBoxes.values()]) for (const c of set) {
             if (!c.alive) { c.sock.destroy(); continue; }
             c.alive = false; if (!c.sock.destroyed) c.sock.write(frame(9, ''));
             if (Date.now() - c.authAt > REAUTH) {
                 c.authAt = Date.now();
+                if (c.roomsScope) {   // 9.5: erlaubte Räume neu – entzogene Räume sofort abbestellen
+                    roomsAuthFn(c.token).then(d => { if (String(d.box) !== c.box) return c.close(4003, 'Konto geändert'); c.allowed = roomIds(d.rooms); c.allowedAt = Date.now(); for (const r of [...c.subs]) if (!c.allowed.has(r)) { unsub(c, r); c.send({ t: 'room', room: r, ev: 'revoked', id: 0 }); } }).catch(() => c.close(4003, 'Freigabe entzogen'));
+                    continue;
+                }
                 (c.push ? pushAuthFn : authFn)(c.token).then(b => { const id = c.push ? { box: b } : identity(b); if (id.box !== c.box || (!c.push && id.uid !== c.uid)) c.close(4003, 'Konto geändert'); }).catch(() => c.close(4003, 'Freigabe entzogen'));
             }
         }
@@ -197,7 +257,27 @@ function createLive(opts = {}) {
 
     const server = http.createServer((req, res) => {
         const path = req.url.split('?')[0].replace(/^\/live/, '') || '/';
-        if (path === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, service: 'ghostnode-live', conns: stats.conns, boxes: boxes.size, push: pushBoxes.size, pushed: stats.pushed, sent: stats.sent, queued: stats.queued, uptime_s: Math.round((Date.now() - stats.started) / 1000) })); }
+        if (path === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, service: 'ghostnode-live', conns: stats.conns, boxes: boxes.size, push: pushBoxes.size, rooms: roomSubs.size, room_events: stats.room, pushed: stats.pushed, sent: stats.sent, queued: stats.queued, uptime_s: Math.round((Date.now() - stats.started) / 1000) })); }
+        if (path === '/room' && req.method === 'POST') {   // 9.5: Webseite meldet eine Änderung in einem Chatraum (nur IDs)
+            const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['x-forwarded-for'];
+            const ok = local && secret.length >= 32 && crypto.timingSafeEqual(Buffer.from(sha(String(req.headers['x-ghostnode-live'] || ''))), Buffer.from(sha(secret)));
+            if (!ok) { res.writeHead(403); return res.end(); }
+            let b = ''; req.on('data', d => { b += d; if (b.length > 4096) req.destroy(); });
+            req.on('end', () => {
+                let o = {}; try { o = JSON.parse(b); } catch (e) { /* leer */ }
+                const room = Number(o.room), id = Number(o.id) || 0, ev = String(o.ev || ''), revoke = String(o.revoke || '');
+                if (!Number.isInteger(room) || room <= 0 || !EVRE.test(ev) || !Number.isInteger(id) || id < 0 || (revoke && !/^[0-9a-f]{64}$/.test(revoke))) { res.writeHead(400); return res.end(); }
+                let n = 0;
+                if (revoke) for (const c of roomBoxes.get(revoke) || []) c.allowed.delete(room);   // auch andere Verbindungen dieses Kontos
+                for (const c of [...(roomSubs.get(room) || [])]) {
+                    if (revoke) { if (c.box !== revoke) continue; unsub(c, room); c.allowed.delete(room); c.send({ t: 'room', room, ev: 'revoked', id: 0 }); n++; continue; }
+                    c.send({ t: 'room', room, ev, id }); n++;
+                }
+                stats.room++;
+                res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, delivered: n }));
+            });
+            return;
+        }
         if (path === '/notify' && req.method === 'POST') {
             const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['x-forwarded-for'];
             const ok = local && secret.length >= 32 && crypto.timingSafeEqual(Buffer.from(sha(String(req.headers['x-ghostnode-live'] || ''))), Buffer.from(sha(secret)));
@@ -225,7 +305,7 @@ function createLive(opts = {}) {
         attach(sock);
     });
     server.on('close', () => clearInterval(timer));
-    return { server, stats, boxes, pushBoxes, queue, deliver };
+    return { server, stats, boxes, pushBoxes, roomBoxes, roomSubs, queue, deliver };
 }
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 
