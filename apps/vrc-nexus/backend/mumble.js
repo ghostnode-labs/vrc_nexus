@@ -29,7 +29,7 @@ const SCHEMA = {
     ChannelState: { 1: F('channel_id', 'u32'), 2: F('parent', 'u32'), 3: F('name', 'str'), 4: F('links', 'u32', true), 5: F('description', 'str'), 6: F('links_add', 'u32', true),
         7: F('links_remove', 'u32', true), 8: F('temporary', 'bool'), 9: F('position', 'i32'), 10: F('description_hash', 'bytes'), 11: F('max_users', 'u32'),
         12: F('is_enter_restricted', 'bool'), 13: F('can_enter', 'bool') },
-    UserRemove: { 1: F('session', 'u32'), 2: F('actor', 'u32'), 3: F('reason', 'str'), 4: F('ban', 'bool') },
+    UserRemove: { 1: F('session', 'u32'), 2: F('actor', 'u32'), 3: F('reason', 'str'), 4: F('ban', 'bool'), 5: F('ban_certificate', 'bool'), 6: F('ban_ip', 'bool') },
     UserState: { 1: F('session', 'u32'), 2: F('actor', 'u32'), 3: F('name', 'str'), 4: F('user_id', 'u32'), 5: F('channel_id', 'u32'), 6: F('mute', 'bool'), 7: F('deaf', 'bool'),
         8: F('suppress', 'bool'), 9: F('self_mute', 'bool'), 10: F('self_deaf', 'bool'), 11: F('texture', 'bytes'), 12: F('plugin_context', 'bytes'), 13: F('plugin_identity', 'str'),
         14: F('comment', 'str'), 15: F('hash', 'str'), 16: F('comment_hash', 'bytes'), 17: F('texture_hash', 'bytes'), 18: F('priority_speaker', 'bool'), 19: F('recording', 'bool') },
@@ -40,18 +40,23 @@ const SCHEMA = {
     VoiceTarget: { 1: F('id', 'u32'), 2: F('targets', { msg: 'VoiceTargetTarget' }, true) },
     PermissionQuery: { 1: F('channel_id', 'u32'), 2: F('permissions', 'u32'), 3: F('flush', 'bool') },
     CodecVersion: { 1: F('alpha', 'i32'), 2: F('beta', 'i32'), 3: F('prefer_alpha', 'bool'), 4: F('opus', 'bool') },
-    ServerConfig: { 1: F('max_bandwidth', 'u32'), 2: F('welcome_text', 'str'), 3: F('allow_html', 'bool'), 4: F('message_length', 'u32'), 5: F('image_message_length', 'u32'), 6: F('max_users', 'u32') },
+    ServerConfig: { 1: F('max_bandwidth', 'u32'), 2: F('welcome_text', 'str'), 3: F('allow_html', 'bool'), 4: F('message_length', 'u32'), 5: F('image_message_length', 'u32'), 6: F('max_users', 'u32'), 7: F('recording_allowed', 'bool') },
     SuggestConfig: { 1: F('version_v1', 'u32'), 2: F('positional', 'bool'), 3: F('push_to_talk', 'bool'), 4: F('version_v2', 'u64') },
+    // Sprachpakete ab 1.5 (MumbleUDP, proto3) – über UDP bzw. UDPTunnel, mit vorangestelltem Typ-Byte (0 = Audio, 1 = Ping)
+    UdpAudio: { 1: F('target', 'u32'), 2: F('context', 'u32'), 3: F('sender_session', 'u32'), 4: F('frame_number', 'u64'), 5: F('opus_data', 'bytes'),
+        6: F('positional_data', 'float', true), 7: F('volume_adjustment', 'float'), 16: F('is_terminator', 'bool') },
+    UdpPing: { 1: F('timestamp', 'u64'), 2: F('request_extended_information', 'bool'), 3: F('server_version_v2', 'u64'), 4: F('user_count', 'u32'), 5: F('max_user_count', 'u32'),
+        6: F('max_bandwidth_per_user', 'u32') },
 };
 /** Nachrichtentypen der TCP-Rahmen (Nummer → Name); nicht aufgeführte Typen werden ignoriert */
 const TYPES = { 0: 'Version', 1: 'UDPTunnel', 2: 'Authenticate', 3: 'Ping', 4: 'Reject', 5: 'ServerSync', 6: 'ChannelRemove', 7: 'ChannelState', 8: 'UserRemove',
     9: 'UserState', 10: 'BanList', 11: 'TextMessage', 12: 'PermissionDenied', 13: 'ACL', 14: 'QueryUsers', 15: 'CryptSetup', 16: 'ContextActionModify', 17: 'ContextAction',
     18: 'UserList', 19: 'VoiceTarget', 20: 'PermissionQuery', 21: 'CodecVersion', 22: 'UserStats', 23: 'RequestBlob', 24: 'ServerConfig', 25: 'SuggestConfig', 26: 'PluginDataTransmission' };
 const TYPE_ID = Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [v, Number(k)]));
-const REJECT = { 0: 'None', 1: 'WrongVersion', 2: 'InvalidUsername', 3: 'WrongUserPW', 4: 'WrongServerPW', 5: 'UsernameInUse', 6: 'ServerFull', 7: 'NoCertificate', 8: 'AuthenticatorFail' };
+const REJECT = { 0: 'None', 1: 'WrongVersion', 2: 'InvalidUsername', 3: 'WrongUserPW', 4: 'WrongServerPW', 5: 'UsernameInUse', 6: 'ServerFull', 7: 'NoCertificate', 8: 'AuthenticatorFail', 9: 'NoNewConnections' };
 const REJECT_DE = { WrongVersion: 'Die Server-Version passt nicht.', InvalidUsername: 'Ungültiger Benutzername.', WrongUserPW: 'Anmeldung abgelehnt (Zugang ungültig oder abgelaufen).',
     WrongServerPW: 'Falsches Serverpasswort.', UsernameInUse: 'Der Name ist auf dem Server schon angemeldet.', ServerFull: 'Der Sprachserver ist voll.',
-    NoCertificate: 'Der Server verlangt ein Zertifikat.', AuthenticatorFail: 'Die Anmeldung am Server ist gerade gestört.' };
+    NoCertificate: 'Der Server verlangt ein Zertifikat.', AuthenticatorFail: 'Die Anmeldung am Server ist gerade gestört.', NoNewConnections: 'Der Sprachserver nimmt gerade keine neuen Verbindungen an.' };
 
 class ProtoError extends Error {}
 
@@ -367,7 +372,8 @@ class MumbleClient extends EventEmitter {
         }, Math.max(50, Math.min(this.o.pingMs, this.o.timeoutMs / 2)));
         if (this.timers.ping.unref) this.timers.ping.unref();
     }
-    ping() { this.send('Ping', { timestamp: Date.now(), tcp_packets: this.tcpPackets, tcp_ping_avg: this.rtt === null ? undefined : this.rtt }); }
+    /** TCP-Ping; this.pingStats (von der Sprach-Verbindung, Etappe 2) ergänzt good/late/lost/resync/udp_* */
+    ping() { this.send('Ping', { ...(this.pingStats ? this.pingStats() : {}), timestamp: Date.now(), tcp_packets: this.tcpPackets, tcp_ping_avg: this.rtt === null ? undefined : this.rtt }); }
 
     send(name, obj) {
         if (!this.sock || this.sock.destroyed) return false;
