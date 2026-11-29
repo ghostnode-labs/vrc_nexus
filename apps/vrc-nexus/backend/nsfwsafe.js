@@ -121,6 +121,7 @@ class NsfwSafe {
     setPrivate(on) {
         const n = this.app.nsfw; if (!n) return false;
         n.private = !!on;
+        if (on) { try { this.app.captureBlock(false); } catch (e) { /* 9.3: Aufnahme-Puffer verwerfen */ } }
         const c = this.cfg().private2;
         clearTimeout(this.privOffT); this.privOffT = null;
         if (on && c.auto_off_min > 0) { this.privOffT = setTimeout(() => { n.private = false; this.log('privat', 'automatisch aus'); }, c.auto_off_min * 60000); if (this.privOffT.unref) this.privOffT.unref(); }

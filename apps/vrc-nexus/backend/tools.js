@@ -1318,6 +1318,8 @@ class Tools {
                 return { ok: true, msg: 'Trete ' + f.name + ' bei.' };
             }
             case 'overlay': if (!this.host.overlayToggle) throw new UserError('Das SteamVR-Overlay gibt es nur in der Windows-App.'); return Object.assign({ ok: true }, await this.host.overlayToggle(d.on));
+            case 'clip': if (!this.app.clips) throw new UserError('Der Clip-Rückblick gibt es nur in der Windows-App.'); return await this.app.clips.trigger({ secs: d.secs });   // 9.3
+            case 'musicviz': { if (!this.app.musicviz) throw new UserError('Die Musik-Visualisierung gibt es nur in der Windows-App.'); const r = await this.app.musicviz.action('mv_toggle', {}); return { ok: true, value: r.cfg.on, msg: r.cfg.on ? '🎵 Visualisierung an' : '🎵 Visualisierung aus' }; }   // 9.3
             case 'speech': if (!this.app.speech) throw new UserError('Spracheingabe ist nicht verfügbar.'); return Object.assign({ ok: true }, await this.app.speech.ptt(str(d.op || 'toggle')));
             // ---- seit 2.3: Medien, Schnelltexte, Szenen, Aufnahme, Chatbox-Module, Vorlesen ----
             case 'media': {

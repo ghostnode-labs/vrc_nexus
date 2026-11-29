@@ -7283,3 +7283,5 @@ require('./settingsync2.test')(test);
 require('./i18ncommunity.test')(test);
 // 9.3 Kreativ: Welt-Statistiken für eigene Welten + Welt-Planer (Mocks)
 require('./worldstats.test')(test);
+// 9.3 Clip-Rückblick + Musik-Visualisierung (Attrappen: Aufnahme, Ton, Uhr)
+require('./capture.test')(test);

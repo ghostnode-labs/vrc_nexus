@@ -340,6 +340,7 @@ class Nsfw {
         this.panicAt = Date.now();
         // Voice 2.0 (6.1): ZUERST und synchron – Mikro aus, 18+-Sprachkanal verlassen (Einstellung „trennen“ zusätzlich); darf die Panik nie aufhalten
         let v2 = ''; if (this.app.voice2) { try { v2 = this.app.voice2.onPanic() || ''; } catch (e) { v2 = ''; } }
+        try { this.app.captureBlock(true); } catch (e) { /* Aufnahme-Puffer verwerfen (9.3) – darf die Panik nie aufhalten */ }
         const c = this.cfg(), done = v2 ? [v2] : [];
         if (!opts.remote && this.app.lansync) Promise.resolve().then(() => this.app.lansync.panicOut()).catch(() => {});   // 8.2: andere gekoppelte PCs stoppen mit
         if (opts.remote) done.push('ausgelöst von einem gekoppelten PC');
