@@ -414,6 +414,7 @@
             ['t9:trackers', '📍', 'Tracker & Kalibrierung', 'Tracker-Übersicht mit Zuordnung, Finden und Kalibrier-Hilfe'], ['t9:timer', '⏱', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
             ['t9:fonts', '🔤', 'Schrift-Generator', 'Besondere Unicode-Schriften für Chatbox, Status und Bio'],
             ['cv:viz', '🎵', 'Musik-Visualisierung', 'Musik als Bewegung auf Avatar-Parametern: Tiefen, Mitten, Höhen und Takt per OSC']]],
+        ['Creator', [['cs:studio', '🛠', 'Creator-Studio', 'Avatar-Parameter, Expressions-Menü und OSC-Funktionen planen, prüfen und live am Avatar testen']]],
         ['Verknüpfungen', [['f:photos', '🖼', 'VRChat-Fotos', 'Öffnet deinen VRChat-Fotoordner'], ['f:steam', '🎞', 'Steam-Screenshots', 'Öffnet deinen Steam-Screenshot-Ordner für VRChat'],
             ['f:nexus', '📁', 'VRC-Nexus-Daten', 'Öffnet den Datenordner dieser App'], ['f:vrchat', '📂', 'VRChat-Daten', 'Öffnet den VRChat-Datenordner (LocalLow)'],
             ['f:logs', '📜', 'VRChat-Logs', 'Öffnet den Ordner mit den VRChat-Logdateien'], ['f:crashes', '💥', 'Absturzberichte', 'Öffnet den Ordner mit VRChat-Crash-Dumps']]],
@@ -461,6 +462,7 @@
         if (id.startsWith('f:')) return run('tools_folder', { which: id.slice(2) }).catch(() => {});
         if (id.startsWith('t9:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusTools9) window.NexusTools9.render(id.slice(3), b); return; }   // 9.0
         if (id.startsWith('cv:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); const m = id === 'cv:viz' ? window.NexusMusicViz : window.NexusClips; if (m) m.render(id.slice(3), b); return; }   // 9.3 Clip-Rückblick, Musik-Visualisierung
+        if (id.startsWith('cs:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusCreator) window.NexusCreator.render(id.slice(3), b); return; }   // 9.3 Creator-Studio
         if (id.startsWith('iq:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusQueue) window.NexusQueue.render(id.slice(3), b); return; }   // 9.0 Instanz-Warteschlange
         if (id.startsWith('kit:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusKit) window.NexusKit.render(id.slice(4), b); return; }   // 8.2 Alltag
         if (id === 'x:friends') { dl('nexus.php?export=friends'); return; }
