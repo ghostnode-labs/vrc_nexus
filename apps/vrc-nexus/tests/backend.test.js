@@ -7306,3 +7306,5 @@ require('./photostudio.test')(test);
 require('./audio.test')(test);
 // 9.4 „Mein VRChat-Jahr“: Jahresauswertung aus dem lokalen Spiel-Log
 require('./year.test')(test);
+// 9.4 Offline-Hilfe: Volltextsuche und Hilfe-Artikel
+require('./help.test')(test);

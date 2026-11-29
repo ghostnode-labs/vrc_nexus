@@ -1,0 +1,32 @@
+/* VRC Nexus 9.4 – Mein VRChat-Jahr (Heatmap, Teilen-Karte) und Offline-Hilfe. Nur Theme-Variablen, Text ≥ 12 px, Ziele ≥ 28 px. */
+.yr-hide { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font-size: 0.85rem; cursor: pointer; }
+.yr-d { display: block; font-size: 0.75rem; opacity: 0.85; }
+.yr-nm { min-width: 0; overflow-wrap: anywhere; }
+.yr-hl { margin: 0 0 6px; }
+.yr-heatwrap { overflow-x: auto; padding-bottom: 4px; }
+.yr-heat { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
+.yr-heat th { font-size: 0.75rem; font-weight: 600; text-align: center; padding: 0 0 2px; color: var(--text-muted); }
+.yr-heat tbody th { text-align: right; padding-right: 6px; width: 34px; }
+.yr-heat td { height: 22px; min-width: 10px; padding: 0; }
+.yr-h0 { background: rgba(var(--ink-rgb), 0.06); }
+.yr-h1 { background: rgba(var(--accent-rgb), 0.28); }
+.yr-h2 { background: rgba(var(--accent-rgb), 0.5); }
+.yr-h3 { background: rgba(var(--accent-rgb), 0.75); }
+.yr-h4 { background: rgba(var(--accent-rgb), 1); }
+.yr-legend { display: flex; align-items: center; gap: 4px; margin: 6px 0; }
+.yr-legend small { font-size: 0.75rem; color: var(--text-muted); }
+.yr-legend i { display: inline-block; width: 16px; height: 16px; }
+.yr-card { display: block; width: 100%; max-width: 420px; height: auto; margin: 8px auto 0; border: 1px solid var(--border-color); }
+/* Hilfe */
+.hl-q { width: 100%; min-height: 36px; font-size: 1rem; }
+.hl-cats { margin-top: 8px; }
+.hl-card h3 { margin-top: 0; }
+.hl-snip mark, .hl-body mark { background: rgba(var(--gold-rgb), 0.35); color: inherit; padding: 0 2px; }
+.hl-body { max-width: 80ch; }
+.hl-body .md-h { font-weight: 700; margin: 14px 0 6px; }
+.hl-body .md-h2 { font-size: 1.1rem; }
+.hl-body ul, .hl-body ol { margin: 6px 0 6px 1.2em; padding: 0; }
+.hl-body li { margin: 3px 0; }
+.hl-art h2 { margin: 12px 0 2px; }
+.hl-art h2:focus { outline: none; }
+@media (max-width: 640px) { .yr-heat tbody th { width: 28px; padding-right: 3px; } }

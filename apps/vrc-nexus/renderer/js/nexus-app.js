@@ -411,7 +411,7 @@
             ['kit:tz', '🕐', 'Ortszeit von Freunden', 'Wie spät ist es gerade bei deinen Freunden?'], ['kit:notes', '📝', 'Notizblock', 'Notizen und Checklisten, nur auf diesem Gerät'],
             ['kit:calendar', '📆', 'Geburtstags-Kalender', 'Geburtstage und Freundschaftstage als Kalender (ICS)'], ['kit:budget', '⏳', 'Spielzeit-Budget', 'Tages- und Wochenbudget mit freundlichem Hinweis'],
             ['kit:vrcstatus', '🚦', 'VRChat-Serverstatus', 'Störungen bei VRChat auf einen Blick'], ['kit:care', '💬', 'Kontakt-Pflege', 'Erinnert dich, dich bei wichtigen Menschen zu melden'],
-            ['tab:diary', '📔', 'Tagebuch & Pausen', 'Tagebuch zu deinen Sessions und Pausen-Erinnerungen'], ['iq:queue', '⏳', 'Instanz-Warteschlange', 'Tritt per Selbst-Einladung bei, sobald in einer vollen Instanz ein Platz frei wird']]],
+            ['tab:diary', '📔', 'Tagebuch & Pausen', 'Tagebuch zu deinen Sessions und Pausen-Erinnerungen'], ['tab:year', '🎉', 'Mein VRChat-Jahr', 'Dein Jahresrückblick: Spielzeit, Welten, Freunde, Heatmap und Teilen-Karte – nur aus lokalen Daten'], ['iq:queue', '⏳', 'Instanz-Warteschlange', 'Tritt per Selbst-Einladung bei, sobald in einer vollen Instanz ein Platz frei wird']]],
         ['VR & Extras', [['t9:steamvr', '🥽', 'SteamVR', 'Geräte & Akkus, Controller wiederfinden, Render-Auflösung, Spielbereich'],
             ['t9:vrprofiles', '📐', 'Spielbereich & Auflösung je Welt', 'Spielbereich-Profile speichern und anwenden, Render-Auflösung automatisch je Welt'],
             ['t9:trackers', '📍', 'Tracker & Kalibrierung', 'Tracker-Übersicht mit Zuordnung, Finden und Kalibrier-Hilfe'], ['t9:timer', '⏱', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
