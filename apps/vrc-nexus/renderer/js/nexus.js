@@ -635,7 +635,9 @@
     });
     document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.vx-friend[data-user]')) openUser(e.target.dataset.user); });
 
-    function openUser(id) {
+    let pendingUTab = '';
+    function openUser(id, tab) {
+        pendingUTab = tab || '';   // 9.5.2: z. B. 'chat' → Profilfenster direkt auf dem Reiter „💬 Chat“
         const f = friendById(id);
         openModal('<div class="vx-loading">' + (f ? esc(f.name) + ' – ' : '') + 'lade Profil …</div>');
         api('user', { id }).then(d => { remember('user', d.user.id, d.user.name); renderUser(d.user); }).catch(fail($('#userBody')));
@@ -757,6 +759,7 @@
         loadUserMod(u);
         loadUserMutual(u);
         if (window.NexusApp && window.NexusApp.userExtra) window.NexusApp.userExtra(u);
+        if (pendingUTab && window.NexusApp && window.NexusApp.uTab) { const pt = pendingUTab; pendingUTab = ''; window.NexusApp.uTab(u, pt); }
         api('feed', { friend: u.id }).then(d => { $('#uFeed').innerHTML = d.items.length ? d.items.slice(0, 30).map(feedRow).join('') : '<div class="vx-empty">Noch nichts aufgezeichnet.</div>'; })
             .catch(() => { $('#uFeed').textContent = '–'; });
     }
