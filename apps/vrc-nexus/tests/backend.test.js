@@ -7460,3 +7460,5 @@ require('./vmd.test')(test);
 require('./dance.test')(test);
 // 9.5.1 Tanz-Studio: Modus Avatar-Tanz (NexusDance-Parameter, Stopp/Panik senden 0; Attrappen)
 require('./dance-avatar.test')(test);
+// 9.5.x Tanz-Studio: Unity-Werkzeuge (Avatar-Tanz, Tanz-Import, Station) – Text-Prüfungen der C#-Dateien
+require('./unitydance.test')(test);

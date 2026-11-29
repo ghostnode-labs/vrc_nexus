@@ -5,7 +5,7 @@ Own implementation; only Unity and the official VRChat SDK are required.
 
 | Folder | Project type | What it does |
 | --- | --- | --- |
-| `Editor/` | Avatar project (VRChat SDK 3 – Avatars) | **Tools ▸ VRC Nexus ▸ Avatar-Setup** window |
+| `Editor/` | Avatar project (VRChat SDK 3 – Avatars) | **Tools ▸ VRC Nexus ▸ Avatar-Setup** window, **Tools ▸ VRC Nexus ▸ Avatar-Tanz einrichten** (dance clips in the Action layer) |
 | `World/` | World project (VRChat SDK 3 – Worlds + UdonSharp) | `NexusToyBridge` behaviour for world triggers |
 | `World/` + `World/Editor/` | World project (Unity 2022.3.22f1, VRChat Worlds SDK via VCC, TextMeshPro) | **GhostNode VIP board** (`NexusVipBoard` + **Tools ▸ GhostNode ▸ VIP-Tafel erstellen**), shipped as `GhostNode-VIP-Board.unitypackage` |
 | `Tools/Editor/` | Avatar- **oder** Welt-Projekt (Unity 2022.3) | **Tools ▸ GhostNode ▸ Nexus-Werkzeuge** (2.0): Prüfliste, Avatar-Parameter mit Budget-Check, Welt-Bausteine per Klick – in `GhostNode-VIP-Board.unitypackage` enthalten |
@@ -46,6 +46,25 @@ Select an avatar with a *VRC Avatar Descriptor* in the scene, then open **Tools 
   green/yellow/red indicator objects (Write Defaults off, clips saved next to the controller).
 
 Nothing is uploaded or sent anywhere; the window only edits your local assets.
+
+## Avatar dance (`Editor/NexusAvatarDance.cs`)
+
+**Tools ▸ VRC Nexus ▸ Avatar-Tanz einrichten** puts one or more humanoid dance clips you already have into your avatar's
+**Action** playable layer, so the whole body – including head and hands – follows the dance in VR and on desktop
+(OSC trackers alone cannot move head and hands).
+
+- Adds a layer `NexusDance` to the Action controller (a new controller is created if the descriptor still uses the
+  default one; an existing controller keeps its other layers, and re-running replaces only this layer).
+- One state per clip (`Tanz 1` … `Tanz n`). Entering a dance: VRChat tracking control → *Animation* for head, hands,
+  fingers, hip and feet (eyes and mouth unchanged, so blinking and visemes keep working) and the Action layer is blended in.
+  Leaving it – parameter changed, **stop (0)**, or the clip has ended – goes through `Ende n`, which sets everything back
+  to *Tracking* and blends the Action layer out. The idle state `Warten` also returns tracking after loading.
+- Parameter (exact name): **`NexusDance`** – Int, 0 = stop, 1..n = dance n; network-synced (8 bits, so others see the
+  dance), not saved, default 0. The tool refuses to add it when the 256-bit budget would be exceeded.
+- Optional Expressions submenu **Tanz** with one toggle per dance (max. 8; more dances can still be started via OSC).
+- VRC Nexus starts a dance in time with the music by sending `/avatar/parameters/NexusDance` over OSC and sets it back to 0
+  at the end or on stop.
+- Write Defaults on/off and blend times are selectable; everything uses Undo. No Gesture-layer control is added.
 
 ## World bridge (`World/NexusToyBridge.cs`)
 
