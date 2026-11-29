@@ -432,7 +432,7 @@ span.vx-card-img { display: flex; align-items: center; justify-content: center; 
 @media (max-width: 820px) {
     .vx-favwrap { grid-template-columns: 1fr; }
     .vx-favside { position: static; max-height: none; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
-    .vx-favside .vx-fghead { display: none; }
+    .vx-favside .vx-fghead, .vx-favside .vx-fgnone { display: none; }   /* waagerechte Leiste: nur Karten, Überschriften und Leer-Hinweis entfallen */
     .vx-fgcard, .vx-fgnew { flex: 0 0 170px; }
     .vx-fgrid { grid-template-columns: 1fr !important; }
     .vx-gstack-b.grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }

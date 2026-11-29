@@ -195,7 +195,7 @@
         api('stream_status', { since: seq }).then(d => {
             st = d;
             if (d.feed.length) { feed = feed.concat(d.feed).slice(-300); seq = d.feed[d.feed.length - 1].i; }
-            if (!box.firstChild) shell();
+            if (!$('#stBody') || !$('#stState')) { box.innerHTML = ''; shell(); }   // 9.1: nach einer Fehlermeldung (oder leerem Kasten) Gerüst neu bauen – sonst bleibt die Seite im Fehler hängen
             const a = document.activeElement;
             const busy = a && box.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
             if (view === 'chat' || !$('#stBody').firstChild || (view === 'extras' && !busy && (d.poll || d.giveaway))) render(); else $('#stState').innerHTML = stateHtml();

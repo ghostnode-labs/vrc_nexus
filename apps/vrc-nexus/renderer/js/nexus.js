@@ -1133,7 +1133,7 @@
         const card = l => '<button type="button" class="vx-fgcard' + (l.key === fv.sel ? ' on' : '') + (l.remote ? ' remote' : '') + '" data-fsel="' + esc(l.key) + '"><span class="vx-fgtop"><b>' + esc(l.title) + '</b><em>' + l.count + (l.max ? '/' + l.max : '') + '</em></span>'
             + '<span class="vx-fgbot"><small>' + (l.remote ? esc(VIS[l.vis] || l.vis) : l.history ? 'angesehene ' + FAVK[fv.kind][1] : (window.VRCX.app ? 'nur lokal' : 'nur im Dashboard')) + '</small>' + (l.history || l.local || l.remote ? '<i data-fgmenu="' + esc(l.key) + '" title="Optionen">⋯</i>' : '') + '</span></button>';
         $('#favSide').innerHTML = '<div class="vx-fghead"><b>VRChat-Favoriten</b><button type="button" class="vx-icbtn" data-freload title="Neu laden">⟳</button></div>' + lists.filter(l => l.remote).map(card).join('')
-            + (lists.some(l => l.remote) ? '' : '<div class="vx-small">Keine VRChat-Gruppen.</div>')
+            + (lists.some(l => l.remote) ? '' : '<div class="vx-small vx-fgnone">Keine VRChat-Gruppen.</div>')
             + '<div class="vx-fghead"><b>Lokale Favoriten</b></div>' + lists.filter(l => l.local).map(card).join('')
             + '<button type="button" class="vx-fgnew" data-fgnew>＋ Neue Gruppe</button>'
             + (fv.kind !== 'friend' ? '<div class="vx-fghead"><b>Lokaler Verlauf</b></div>' + lists.filter(l => l.history).map(card).join('') : '');
