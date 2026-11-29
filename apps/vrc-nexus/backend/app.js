@@ -401,6 +401,7 @@ class NexusApp {
             if (act === 'about_supporters') return await this.liveSupporters();
             if (act.startsWith('clip_')) { if (!this.clips) throw new UserError('Der Clip-Rückblick gibt es nur in der Windows-App.'); return await this.clips.action(act, input, files); }   // 9.3
             if (act.startsWith('ps_')) { if (!this.photo) throw new UserError('Das Foto-Studio gibt es nur in der Windows-App.'); return await this.photo.action(act, input, files); }   // 9.3
+            if (act.startsWith('dance_')) { if (!this.dance) throw new UserError('Das Tanz-Studio gibt es nur in der Windows-App.'); return await this.dance.handle(act, input); }   // 9.5.1
             if (act.startsWith('mv_')) { if (!this.musicviz) throw new UserError('Die Musik-Visualisierung gibt es nur in der Windows-App.'); return await this.musicviz.action(act, input); }   // 9.3
             if (act.startsWith('tts_')) { if (!this.tts) throw new UserError('Die Sprachausgabe gibt es nur in der Windows-App.'); return await this.tts.action(act, input); }
             if (act.startsWith('acct_')) return await this.account.action(act, input);

@@ -15,6 +15,7 @@
     { "id": "voice", "cat": "game", "icon": "🎙", "open": [{ "tab": "voice2", "label": "Sprachräume", "pc": true }] },
     { "id": "audio", "cat": "game", "icon": "🔊", "open": [{ "tab": "settings", "set": "audio", "label": "Einstellungen" }] },
     { "id": "tools", "cat": "tools", "icon": "🧰", "open": [{ "tab": "tools", "label": "Werkzeuge" }] },
+    { "id": "dance", "cat": "tools", "icon": "💃", "open": [{ "tab": "tools", "label": "Werkzeuge", "pc": true }] },
     { "id": "year", "cat": "tools", "icon": "🎉", "open": [{ "tab": "year", "label": "Mein VRChat-Jahr" }] },
     { "id": "timeline", "cat": "tools", "icon": "🗓", "open": [{ "tab": "timeline", "label": "Zeitleiste" }] },
     { "id": "assistant", "cat": "start", "icon": "💡", "open": [{ "tab": "assist", "label": "Assistent" }] },

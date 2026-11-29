@@ -7449,3 +7449,5 @@ require('./layouts.test')(test);
 require('./timeline.test')(test);
 // 9.4 🔞 18+-Zentrale: Sperren, Einverständnis, gemeinsame Grenzen, Abgleich nur senken, Ein-Klick-Privat, Export/Löschen (Mocks)
 require('./nsfw94.test')(test);
+// 9.5.1 Tanz-Studio (Oberfläche, Attrappe)
+require('./dance-ui.test')(test);
