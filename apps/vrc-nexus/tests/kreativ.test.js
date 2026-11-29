@@ -82,6 +82,13 @@ module.exports = test => {
             assert.ok(by('NX/Toy').drive && by('Lewd_Toggle').drive && by('MyContact_Proximity').read);
             assert.ok(!by('Tail_Wag') && !by('IsLocal'), 'VRChat-eigene und harmlose fehlen');
             assert.ok(c.systems.some(s => s.id === 'contact-pair') && c.systems.some(s => s.id === 'nexus-out'));
+            // Zonen über spszone.js (dasselbe Modell wie toys.track): neues SPS mit Abstand, TPS daneben wird ignoriert
+            osc.params = Object.assign({}, osc.params, { 'OGB/Socket/b/DepthOthers': 0.3, 'OGB/Socket/b/TouchOthers': 0.4, 'TPS_Internal/Orf/c/Depth_In': 0.5 });
+            const z = await app.post({ act: 'nsfwk_check' }, {});
+            const zb = z.zones.find(x => x.id === 'b'), zc = z.zones.find(x => x.id === 'c');
+            assert.ok(zb && zb.sys === 'sps' && zb.kind === 'sockets' && zb.advanced && zb.reads.includes('penothers') && zb.contacts.includes('DepthOthers'), 'SPS-Buchse: Tiefe aus Abstand');
+            assert.ok(zc && zc.ignored && !z.hits.find(h => h.name === 'TPS_Internal/Orf/c/Depth_In').read, 'TPS neben SPS ignoriert');
+            assert.ok(z.ogb_auto, 'OGB/Enabled erkannt');
             let r = await app.post({ act: 'nsfwk_compat_note', id: 'contact-pair', status: 'ok', note: 'geht mit Stecker\nund Buchse' }, {});
             const e = r.compat.systems.find(s => s.id === 'contact-pair');
             assert.ok(e.status === 'ok' && e.note === 'geht mit Stecker und Buchse' && e.found && !('detect' in e && e.detect), 'Notiz gespeichert, am Avatar erkannt');

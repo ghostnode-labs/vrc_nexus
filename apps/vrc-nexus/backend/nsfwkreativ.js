@@ -21,6 +21,7 @@ const crypto = require('crypto');
 const { str, int, cut, arr, UserError } = require('./util');
 const H = require('./haptics');
 const { BUILTIN } = require('./avatarparams');
+const { split: zoneSplit, ZoneModel } = require('./spszone');   // 9.3: dasselbe Zonen-Modell wie toys.track() – Check zeigt, was Nexus wirklich daraus liest
 
 const COMPAT = require('./kreativ-compat.json');
 const clamp = x => Math.max(0, Math.min(1, Number(x) || 0));
@@ -218,10 +219,21 @@ class NsfwKreativ {
             hits.push({ name: p.name, type: p.type, cat: c.cat, cat_label: CAT_LABEL[c.cat] || c.cat, sys: c.sys, read: !!read, drive: !!drive, value: typeof p.value === 'number' ? Math.round(p.value * 100) / 100 : p.value === undefined ? null : p.value });
             sys[c.sys] = (sys[c.sys] || 0) + 1;
         }
+        // Zonen wie beim Spielzeug deuten (spszone.js): je Zone Art, Kontakte und die Werte, die Nexus daraus liest (Tiefe, Berührung …)
+        const zm = new ZoneModel(), zc = new Map();
+        for (const p of map.values()) {
+            const z = zoneSplit(p.name); if (!z) continue;
+            zm.feed(p.name, typeof p.value === 'number' || typeof p.value === 'boolean' ? p.value : 0);
+            const k = z.sys + '|' + z.kind + '|' + z.id + '|' + (z.advanced ? 1 : 0);   // gleicher Schlüssel wie ZoneModel.feed()
+            if (!zc.has(k)) zc.set(k, new Set()); zc.get(k).add(z.contact);
+        }
+        const zones = [...zm.zones.entries()].slice(0, 60).map(([k, z]) => ({ sys: z.sys, kind: z.kind, id: cut(z.id, 40), advanced: !!z.advanced, contacts: [...(zc.get(k) || [])].slice(0, 20),
+            reads: Object.keys(z.values()), ignored: zm.ignored(z) }));
+        for (const h of hits) { const z = zoneSplit(h.name); if (z && z.sys === 'tps' && zones.some(x => x.sys !== 'tps')) { h.read = false; h.note = 'TPS ignoriert (Avatar hat SPS/OGB)'; } }
         hits.sort((a, b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name));
         const systems = COMPAT.systems.filter(s => s.detect.some(d => sys[d])).map(s => ({ id: s.id, label: s.label, count: s.detect.reduce((n, d) => n + (sys[d] || 0), 0), hint: s.hint }));
-        return { avatar: l && l.avatar ? l.avatar : null, src: l ? l.src : '', live: !!(osc.active || (oq && oq.vrchat)), total: map.size, hits: hits.slice(0, 400), systems,
-            can_read: hits.filter(h => h.read).length, can_drive: hits.filter(h => h.drive).length };
+        return { avatar: l && l.avatar ? l.avatar : null, src: l ? l.src : '', live: !!(osc.active || (oq && oq.vrchat)), total: map.size, hits: hits.slice(0, 400), systems, zones,
+            can_read: hits.filter(h => h.read).length, can_drive: hits.filter(h => h.drive).length, ogb_auto: map.has('OGB/Enabled') };
     }
 
     // ---------- 2. Kompatibilitäts-Liste ----------
