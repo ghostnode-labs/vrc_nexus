@@ -1287,7 +1287,7 @@
         // 3.1.1: 🔞 18+-Profil aus der Nexus Community – Reiter direkt nach „Info“, nur wenn der Server es für mich freigibt
         if (window.NexusProfile18 && window.VRCX && !window.VRCX.mobile_lite) api('comm_profile', { id: u.id }).then(d => {
             const p = d.profile, P = window.NexusProfile18;
-            const st = comm.querySelector('.u-comm-st'); if (st) st.textContent = p ? '✔ ' + T('ist in der Nexus Community') : T('noch nicht in der Nexus Community');
+            const st = comm.querySelector('.u-comm-st'); if (st) st.textContent = p ? '✔ ' + T('ist in der Nexus Community') : T('noch nicht in der Nexus Community'); if (!p) comm.querySelectorAll('[data-uc]').forEach(x => { x.hidden = true; });   // 9.3: ohne Konto keine (zusammengequetschten) toten Knöpfe
             if (p && document.contains(bar) && !bar.querySelector('[data-ut="nexus"]')) {   // 3.8.3: Reiter „Nexus-Profil“
                 u._np = p;
                 if (p.theme && window.NexusPride && window.NexusPride.list[p.theme]) { const box = $('#userBody'); if (box && !box.querySelector(':scope > .nx-pride')) box.insertAdjacentHTML('afterbegin', window.NexusPride.stripe(p.theme)); }   // 4.0 Pride-Streifen oben im Profil
@@ -1303,7 +1303,7 @@
             first.after(b);
         }).catch(e => {
             // Person ohne Nexus-Konto: Bereich bleibt (Hinweis), Chat/Profil aus; ich selbst ohne Nexus-Konto: Bereich weg
-            if (/kein Nexus-Konto/i.test(e.message)) { const st = comm.querySelector('.u-comm-st'); if (st) st.textContent = T('noch nicht in der Nexus Community'); comm.querySelectorAll('[data-uc]').forEach(b => { b.disabled = true; }); }
+            if (/kein Nexus-Konto/i.test(e.message)) { const st = comm.querySelector('.u-comm-st'); if (st) st.textContent = T('noch nicht in der Nexus Community'); comm.querySelectorAll('[data-uc]').forEach(b => { b.hidden = true; }); }
             else comm.hidden = true;
         });
     }

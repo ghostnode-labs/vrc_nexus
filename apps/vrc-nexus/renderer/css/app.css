@@ -1723,8 +1723,9 @@ select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: va
 }
 .u-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .u-left > .vx-u-head { position: static !important; }
-.u-left > .u-comm { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; padding: 10px; }
+.u-left > .u-comm { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; padding: 10px; }
 .u-left > .u-comm > b, .u-left > .u-comm > .u-comm-st { grid-column: 1 / -1; }
+.u-left > .u-comm > .btn[hidden] { display: none; }
 .u-left > .u-comm > .btn { width: 100%; padding-left: 4px; padding-right: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .u-left > .u-kpis { display: flex !important; flex-direction: column; gap: 6px; margin: 0; }
 .u-left > .u-kpis > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; text-align: left; padding: 8px 12px; }
@@ -1784,6 +1785,11 @@ select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: va
    Menü links und Freundesleiste rechts bleiben sichtbar und bedienbar (Werte setzt fitModal() in nexus.js). */
 .pm, .modal-overlay, .u-gpop, .nx-bgpick, .nx-lb { left: var(--side-l, 0px) !important; right: var(--side-r, 0px) !important; }
 #userModal { padding-left: 12px; padding-right: 12px; }
+/* 9.3: Profil-Fenster nutzt die volle Höhe zwischen Titelleiste und unterem Rand (nicht nur 92 %) */
+@media (min-width: 861px) {
+    #userModal { top: var(--tb0, 0px) !important; padding-top: 8px; padding-bottom: 8px; }
+    #userModal .pm-box:has(.u-left) { height: calc(100vh - var(--tb0, 0px) - 16px); margin: 0; }
+}
 
 /* 9.0 Werkzeuge: SteamVR, Stoppuhr & Timer, Schrift-Generator */
 .t9-devs { display: flex; flex-direction: column; gap: 4px; }

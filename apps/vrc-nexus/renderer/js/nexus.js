@@ -2030,11 +2030,15 @@
             // 8.6: jede Gruppe aufklappbar – zugeklappt nur Bild, Name, Mitglied seit + Rollen-Kurzinfo; Knöpfe erst nach dem Aufklappen
             const open = new Set([...box.querySelectorAll('details.vx-umod[open]')].map(x => x.dataset.g));
             const cnt = $('#uModSec .vx-umod-n'); if (cnt) cnt.textContent = d.groups.length;
-            box.innerHTML = d.groups.map(g => {
+            // 9.3: nur EINE Gruppe zeigen (bevorzugt eine, in der die Person Mitglied ist); die anderen über die Auswahl darüber
+            const cur = d.groups.some(g => g.id === box.dataset.cur) ? box.dataset.cur : ((d.groups.find(g => g.member) || d.groups[0]).id);
+            box.dataset.cur = cur;
+            const pick = d.groups.length > 1 ? '<label class="vx-umod-pick"><span class="vx-small">' + 'Gruppe' + '</span><select data-umodpick="1">' + d.groups.map(g => '<option value="' + esc(g.id) + '"' + (g.id === cur ? ' selected' : '') + '>' + esc(g.name) + (g.member ? ' ✅' : '') + '</option>').join('') + '</select></label>' : '';
+            box.innerHTML = pick + d.groups.map(g => {
                 const m = g.member, roleName = id => (g.roles.find(r => r.id === id) || {}).name || '';
                 const b = (act, label, cls, extra) => '<button type="button" class="btn btn-sm ' + (cls || '') + '" data-umod="' + act + '" data-g="' + esc(g.id) + '"' + (extra || '') + '>' + label + '</button>';
                 const rn = m ? m.roles.map(roleName).filter(Boolean) : [];
-                return '<details class="vx-umod" data-g="' + esc(g.id) + '"' + (open.has(g.id) ? ' open' : '') + '><summary>' + img(g.icon, 'vx-g-icon sm', '') + '<span class="vx-umod-t"><b>' + esc(g.name) + '</b><small>'
+                return '<details class="vx-umod" data-g="' + esc(g.id) + '"' + (open.has(g.id) ? ' open' : '') + (g.id === cur ? '' : ' hidden') + '><summary>' + img(g.icon, 'vx-g-icon sm', '') + '<span class="vx-umod-t"><b>' + esc(g.name) + '</b><small>'
                     + (m ? '✅ Mitglied seit ' + esc(isoDate(m.joined)) + (m.rep ? ' · ★' : '') : '— kein Mitglied') + (rn.length ? ' · 🎭 ' + esc(rn.slice(0, 3).join(', ')) + (rn.length > 3 ? ' +' + (rn.length - 3) : '') : '') + '</small></span><span class="vx-umod-c" aria-hidden="true">▾</span></summary><div class="vx-umod-b">'
                     + (m && m.roles.length ? '<div>' + m.roles.filter(roleName).map(r => '<span class="vx-pill vx-role">' + esc(roleName(r)) + (gcan(g, 'group-roles-assign') ? '<button type="button" data-umod="unrole" data-g="' + esc(g.id) + '" data-role="' + esc(r) + '" title="Rolle entziehen">×</button>' : '') + '</span>').join('') + '</div>' : '')
                     + '<span class="vx-u-btns">'
@@ -2046,6 +2050,12 @@
             }).join('');
         }).catch(x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
     }
+    document.addEventListener('change', e => {
+        const s = e.target.closest && e.target.closest('[data-umodpick]'); if (!s) return;
+        const box = $('#uMod'); if (!box) return;
+        box.dataset.cur = s.value;
+        box.querySelectorAll('details.vx-umod').forEach(d => { d.hidden = d.dataset.g !== s.value; });
+    });
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-umod]');
         if (!b) return;
