@@ -149,6 +149,7 @@ class Nsfw {
         // 3.4.1 Multiaccount: Schlüssel aus einem anderen Konto dieser App, wenn er (auch) für dieses VRChat-Konto gilt
         const uid = this.myId(), dir = this.app.tools && this.app.tools.userData;
         if (!uid || !dir) return '';
+        if (this.app.profiles && this.app.profiles.restricted()) return '';   // 9.4: Kinder-/Jugendprofil bekommt keine geteilten Schlüssel
         for (const enc of require('./profiles').sharedKeys(dir)) {
             let t = ''; try { t = this.crypt.decrypt(enc) || ''; } catch (e) { continue; }
             if (t && !this.check(t, uid).error) return t;
@@ -183,8 +184,9 @@ class Nsfw {
         if (!uid) return { owner: false, unlocked: false, features: [], roles: [], tags: [], reason: 'Nicht bei VRChat angemeldet.' };
         const owner = this.isOwner(uid), k = this.roles();
         const age = this.app.account ? this.app.account.age() : { connected: false, verified: false, nsfw_on: false, age_until: 0 };
-        const unlocked = age.verified && age.nsfw_on;
-        const reason = unlocked ? '' : !age.connected ? 'Nexus-Konto nicht verbunden.' : !age.verified ? 'Kein gültiger „Verified 18+“-Status – 18+ wird nur auf deinem GhostNode-Profil bestätigt.' : 'NSFW ist ausgeschaltet.';
+        const kids = !!(this.app.profiles && this.app.profiles.restricted());   // 9.4: im Kinder-/Jugendprofil ist 18+ unmöglich – unabhängig von Verified 18+
+        const unlocked = age.verified && age.nsfw_on && !kids;
+        const reason = unlocked ? '' : kids ? 'Kinder-/Jugendprofil – 18+ ist hier nicht möglich.' : !age.connected ? 'Nexus-Konto nicht verbunden.' : !age.verified ? 'Kein gültiger „Verified 18+“-Status – 18+ wird nur auf deinem GhostNode-Profil bestätigt.' : 'NSFW ist ausgeschaltet.';
         return { owner, unlocked, features: unlocked ? Object.keys(FEATURES) : [], roles: k.roles, tags: (k.tags || []).slice(), key: k.key, mod: k.roles.includes('mod'), supporter: k.roles.includes('supporter'),
             verified18: age.verified, nsfw_on: age.nsfw_on, connected: age.connected, exp: age.age_until, reason, key_reason: k.reason || '' };
     }

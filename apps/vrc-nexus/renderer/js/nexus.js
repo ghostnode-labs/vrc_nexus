@@ -430,10 +430,13 @@
         e.preventDefault(); e.stopPropagation();
         api('prof_list').then(d => {
             const go = (act, data) => api(act, data).then(r => { if (r.msg) toast(r.msg); if (r.restart && !(window.VRCX && window.VRCX.app)) setTimeout(() => location.reload(), 600); }).catch(x => toast(x.message, true));
-            const items = [{ head: 'Konten' }].concat(d.items.map(p => ({ label: (p.current ? '✔ ' : '👤 ') + (p.name || 'Neues Konto (noch nicht angemeldet)'), fn: p.current ? () => {} : () => go('prof_switch', { id: p.id }) })));
-            if (d.items.length < d.max) items.push({ label: '＋ Weiteres VRChat-Konto anmelden', fn: () => { if (confirm('Weiteres Konto hinzufügen? VRC Nexus startet dafür neu und zeigt die Anmeldung. Deine bisherigen Daten bleiben beim jetzigen Konto.')) go('prof_add'); } });
+            const items = [{ head: 'Konten' }].concat(d.items.map(p => ({ label: (p.current ? '✔ ' : p.kids ? '🧒 ' : '👤 ') + (p.label || p.name || 'Neues Konto (noch nicht angemeldet)') + (p.pin ? ' 🔒' : ''), fn: p.current ? () => {} : () => go('prof_switch', { id: p.id }) })));
+            if (d.items.length < d.max && d.role !== 'guest') items.push({ label: '＋ Weiteres VRChat-Konto anmelden', fn: () => { if (confirm('Weiteres Konto hinzufügen? VRC Nexus startet dafür neu und zeigt die Anmeldung. Deine bisherigen Daten bleiben beim jetzigen Konto.')) go('prof_add'); } });
             const others = d.items.filter(p => !p.current && p.id !== 'main');
-            if (others.length) { items.push({ head: 'Entfernen' }); others.forEach(p => items.push({ label: '🗑 ' + (p.name || p.id), fn: () => { if (confirm('Konto „' + (p.name || p.id) + '“ und alle seine Daten auf diesem Gerät entfernen?')) go('prof_remove', { id: p.id }); } })); }
+            // 9.4 Familien-Profile: verwalten und sofort sperren
+            items.push({ label: '👪 Familie & Profile verwalten', fn: () => { if (window.NexusOpenTool) window.NexusOpenTool('fam:profiles'); } });
+            if (d.pin) items.push({ label: '🔒 Jetzt sperren', fn: () => api('prof_lock').then(() => location.reload()).catch(x => toast(x.message, true)) });
+            if (others.length && d.role === 'owner') { items.push({ head: 'Entfernen' }); others.forEach(p => items.push({ label: '🗑 ' + (p.name || p.id), fn: () => { if (confirm('Konto „' + (p.name || p.id) + '“ und alle seine Daten auf diesem Gerät entfernen?')) go('prof_remove', { id: p.id }); } })); }
             popMenu(b, items);
         }).catch(x => toast(x.message, true));
     }, true);

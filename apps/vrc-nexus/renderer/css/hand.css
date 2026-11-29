@@ -1,0 +1,51 @@
+/* 9.4 Nexus-Begleiter (Handmenü): gemeinsam für die VR-Seite hand.html (1024 × 640, Laser) und das Werkzeug „✋ VR-Handmenü“ am Desktop.
+ * Große Trefferflächen (Desktop ≥ 44 px, VR ≥ 64 px), sichtbarer Fokus, Panik immer zuerst und rot (#b3141f + Weiß ≈ 6,9 : 1 in jedem Theme). */
+.vh-card h4 { margin-top: 0; }
+.vh-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.vh-b { min-height: 44px; min-width: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border-color, rgba(var(--accent-rgb, 56, 213, 230), 0.35));
+    background: rgba(var(--panel2-rgb, 18, 28, 42), 0.95); color: var(--text-main, #e8eef5); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.vh-b:hover { border-color: var(--accent-cyan, #38d5e6); }
+.vh-b:focus-visible { outline: 3px solid var(--accent-gold, #f3c262); outline-offset: 2px; }
+.vh-b.on { border-color: var(--accent-cyan, #38d5e6); box-shadow: inset 0 0 0 2px var(--accent-cyan, #38d5e6); font-weight: 700; }
+.vh-b.gold { color: var(--accent-gold, #f3c262); }
+.vh-b.sm { min-height: 44px; font-size: 0.875rem; padding: 6px 10px; }
+.vh-b[disabled] { opacity: .6; cursor: progress; }
+.vh-sos { align-items: stretch; }
+.vh-b.vh-panic { flex: 2 1 260px; min-height: 64px; background: #b3141f; color: #fff; border: 2px solid #ffffff; font-size: 1.25rem; font-weight: 800; letter-spacing: .04em; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.vh-b.vh-panic small { font-size: 0.75rem; font-weight: 600; letter-spacing: 0; opacity: 1; }
+.vh-b.vh-panic:hover, .vh-b.vh-panic:focus-visible { background: #8f0f18; }
+.vh-b.vh-stop { flex: 1 1 160px; min-height: 64px; border: 2px solid var(--accent-red, #ff5c6c); font-weight: 700; }
+.vh-sos > .vh-b:not(.vh-panic):not(.vh-stop) { flex: 1 1 140px; min-height: 64px; }
+.vh-meta { color: var(--text-muted, #8b98a8); font-size: 0.8125rem; margin: 4px 0; }
+.vh-kids { font-weight: 600; }
+.vh-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; }
+.vh-fr { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border-color, rgba(var(--accent-rgb, 56, 213, 230), 0.25)); border-radius: 12px; min-width: 0; }
+.vh-fr > div { flex: 1; min-width: 0; }
+.vh-fr b, .vh-fr small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vh-fr small { color: var(--text-muted, #8b98a8); font-size: 0.75rem; }
+.vh-text { min-height: 44px; padding: 8px 10px; border-radius: 10px; background: rgba(var(--bg-rgb, 4, 6, 9), 0.5); word-break: break-word; }
+.vh-in { width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 6px; }
+.vh-b.vh-go { border-color: var(--accent-cyan, #38d5e6); font-weight: 700; }
+
+/* ---------- eigene VR-Seite (hand.html): feste Größe 1024 × 640, eigenes 4-Spalten-Raster ---------- */
+body.vh-vr { margin: 0; width: 1024px; height: 640px; overflow: hidden; color: var(--text-main, #e8eef5); background: rgb(var(--bg-rgb, 4, 6, 9)); font: 22px/1.3 "Segoe UI", system-ui, sans-serif; user-select: none; }
+.vh-vr * { box-sizing: border-box; }
+.vh-top { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 18px; border-bottom: 1px solid rgba(var(--accent-rgb, 56, 213, 230), 0.3); }
+.vh-logo { color: var(--accent-cyan, #38d5e6); letter-spacing: .12em; }
+.vh-sub { color: var(--text-muted, #8b98a8); font-size: 18px; }
+.vh-main { height: 588px; overflow-y: auto; padding: 10px 14px 14px; }
+.vh-main::-webkit-scrollbar { width: 14px; } .vh-main::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb, 56, 213, 230), 0.4); border-radius: 7px; }
+.vh-vr .vh-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; grid-auto-flow: row dense; }
+.vh-vr .nc-card { background: rgba(var(--panel-rgb, 10, 16, 24), 0.92); border: 1px solid rgba(var(--accent-rgb, 56, 213, 230), 0.22); border-radius: 16px; padding: 10px 12px; min-width: 0; }
+.vh-vr .nc-card h4 { font-size: 20px; margin: 0 0 6px; color: var(--text-strong, var(--text-main, #fff)); }
+.vh-vr .sz-s { grid-column: span 1; } .vh-vr .sz-m { grid-column: span 2; } .vh-vr .sz-l { grid-column: span 3; } .vh-vr .sz-xl { grid-column: 1 / -1; }
+.vh-vr .vh-b { min-height: 64px; font-size: 21px; padding: 10px 16px; }
+.vh-vr .vh-b.sm { min-height: 56px; font-size: 18px; }
+.vh-vr .vh-b.vh-panic { min-height: 84px; font-size: 30px; }
+.vh-vr .vh-b.vh-panic small { font-size: 16px; }
+.vh-vr .vh-meta, .vh-vr .vh-fr small { font-size: 17px; }
+.vh-vr .vh-list { grid-template-columns: 1fr 1fr; }
+.vh-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 90%; padding: 12px 20px; border-radius: 14px; background: rgba(var(--panel2-rgb, 18, 28, 42), 0.97); border: 2px solid var(--accent-cyan, #38d5e6); font-size: 20px; }
+.vh-toast.bad { border-color: var(--accent-red, #ff5c6c); }
+@media (prefers-reduced-motion: reduce) { .vh-b { transition: none; } }
+@media (prefers-contrast: more) { .vh-b { border-width: 2px; } .vh-meta { color: var(--text-main, #e8eef5); } }

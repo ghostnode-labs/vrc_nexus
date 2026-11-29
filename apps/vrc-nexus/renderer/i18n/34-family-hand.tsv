@@ -1,0 +1,72 @@
+// 9.4: Familien-Profile (renderer/js/nexus-family.js) und VR-Handmenü (renderer/js/nexus-handmenu.js, hand.html)
+Neues Profil (noch nicht angemeldet)	New profile (not signed in yet)	Nouveau profil (pas encore connecté)	新しいプロフィール（未ログイン）
+Kinder/Jugend	Kids/teens	Enfants/ados	子ども/ティーン
+Profil gesperrt	Profile locked	Profil verrouillé	プロフィールはロック中
+Alles stoppen · Privat-Modus	Stop everything · private mode	Tout arrêter · mode privé	すべて停止・プライベートモード
+PIN eingeben	Enter PIN	Saisir le code PIN	PINを入力
+PIN	PIN	Code PIN	PIN
+Ziffern	Digits	Chiffres	数字
+Entsperren	Unlock	Déverrouiller	ロック解除
+Zu viele falsche Versuche – bitte warten	Too many wrong attempts – please wait	Trop de tentatives erronées – veuillez patienter	間違いが多すぎます。お待ちください
+Die PIN gilt nur auf diesem PC.	The PIN only applies on this PC.	Le code PIN ne vaut que sur ce PC.	PINはこのPCでのみ有効です。
+Anderes Profil	Other profile	Autre profil	別のプロフィール
+Keine weiteren Profile auf diesem PC.	No other profiles on this PC.	Aucun autre profil sur ce PC.	このPCに他のプロフィールはありません。
+Dieses Profil	This profile	Ce profil	このプロフィール
+Bisherige PIN	Current PIN	Code PIN actuel	現在のPIN
+Neue PIN (4–12 Ziffern)	New PIN (4–12 digits)	Nouveau code PIN (4 à 12 chiffres)	新しいPIN（4〜12桁）
+PIN festlegen (4–12 Ziffern)	Set PIN (4–12 digits)	Définir un code PIN (4 à 12 chiffres)	PINを設定（4〜12桁）
+PIN wiederholen	Repeat PIN	Répéter le code PIN	PINをもう一度
+PIN ändern	Change PIN	Modifier le code PIN	PINを変更
+PIN speichern	Save PIN	Enregistrer le code PIN	PINを保存
+PIN entfernen	Remove PIN	Supprimer le code PIN	PINを削除
+Jetzt sperren	Lock now	Verrouiller maintenant	今すぐロック
+Die PIN wird nur als sicherer Hash (scrypt mit Salz) auf diesem PC gespeichert – nie im Klartext und nie hochgeladen.	The PIN is only stored on this PC as a secure hash (salted scrypt) – never in plain text and never uploaded.	Le code PIN est stocké uniquement sur ce PC sous forme de hachage sécurisé (scrypt salé) – jamais en clair ni envoyé en ligne.	PINはこのPCに安全なハッシュ（ソルト付きscrypt）としてのみ保存されます。平文やアップロードは一切ありません。
+Profile auf diesem PC	Profiles on this PC	Profils sur ce PC	このPCのプロフィール
+Rollen und Einschränkungen legt ein Verwalter-Profil fest.	Roles and restrictions are set by a manager profile.	Les rôles et restrictions sont définis par un profil gestionnaire.	役割と制限は管理者プロフィールが設定します。
+Neues Profil	New profile	Nouveau profil	新しいプロフィール
+Name auf diesem PC	Name on this PC	Nom sur ce PC	このPCでの名前
+Erwachsene Person	Adult	Adulte	大人
+Kinder/Jugend (ohne 18+)	Kids/teens (no 18+)	Enfants/ados (sans 18+)	子ども/ティーン（18+なし）
+Gast	Guest	Invité	ゲスト
+Profil anlegen	Create profile	Créer le profil	プロフィールを作成
+VRC Nexus startet danach neu und zeigt die VRChat-Anmeldung für das neue Profil.	VRC Nexus then restarts and shows the VRChat sign-in for the new profile.	VRC Nexus redémarre ensuite et affiche la connexion VRChat pour le nouveau profil.	VRC Nexusが再起動し、新しいプロフィールのVRChatログインを表示します。
+Jedes Profil hat eigene Daten und Einstellungen (eigene Datenbank).	Each profile has its own data and settings (its own database).	Chaque profil a ses propres données et réglages (sa propre base de données).	各プロフィールに専用のデータと設定（専用データベース）があります。
+Verified 18+ und die 18+-Freischaltung gelten nur für die eigene Person – sie werden nie zwischen Profilen geteilt.	Verified 18+ and the 18+ unlock only apply to the person themselves – they are never shared between profiles.	Verified 18+ et le déverrouillage 18+ ne valent que pour la personne elle-même – jamais partagés entre profils.	Verified 18+と18+の解除は本人だけに有効で、プロフィール間で共有されることはありません。
+Im Kinder-/Jugendprofil ist 18+ unmöglich, auch mit Verified 18+.	In a kids/teens profile 18+ is impossible, even with Verified 18+.	Dans un profil enfants/ados, le 18+ est impossible, même avec Verified 18+.	子ども/ティーン用プロフィールでは、Verified 18+があっても18+は使えません。
+Panik und Stopp funktionieren immer – auch im gesperrten Profil.	Panic and stop always work – even in a locked profile.	Panique et arrêt fonctionnent toujours – même dans un profil verrouillé.	パニックと停止は、ロック中のプロフィールでも常に使えます。
+Kinder- und Gast-Profile brauchen ein Verwalter-Profil mit PIN.	Kids and guest profiles need a manager profile with a PIN.	Les profils enfants et invités nécessitent un profil gestionnaire avec code PIN.	子どもとゲストのプロフィールには、PIN付きの管理者プロフィールが必要です。
+Wechseln	Switch	Changer	切り替え
+PIN zurücksetzen	Reset PIN	Réinitialiser le code PIN	PINをリセット
+Kinder/Jugend (18+ immer aus)	Kids/teens (18+ always off)	Enfants/ados (18+ toujours désactivé)	子ども/ティーン（18+は常にオフ）
+Ausgeblendete Werkzeuge	Hidden tools	Outils masqués	非表示のツール
+Die beiden PINs sind verschieden.	The two PINs do not match.	Les deux codes PIN sont différents.	2つのPINが一致しません。
+PIN dieses Profils zurücksetzen?	Reset this profile's PIN?	Réinitialiser le code PIN de ce profil ?	このプロフィールのPINをリセットしますか？
+Profil und alle seine Daten auf diesem PC entfernen?	Remove the profile and all its data from this PC?	Supprimer le profil et toutes ses données de ce PC ?	このPCからプロフィールとすべてのデータを削除しますか？
+Neues Profil anlegen? VRC Nexus startet dafür neu.	Create a new profile? VRC Nexus restarts for this.	Créer un nouveau profil ? VRC Nexus va redémarrer.	新しいプロフィールを作成しますか？VRC Nexusが再起動します。
+Spielzeug stopp	Stop toys	Arrêter les jouets	トイ停止
+Privat aus	Private off	Privé désactivé	プライベート解除
+In keiner Instanz	Not in an instance	Dans aucune instance	インスタンス外
+Neu beitreten	Rejoin	Rejoindre à nouveau	再参加
+Stimme & Kamera	Voice & camera	Voix et caméra	音声とカメラ
+Gerade ist kein Freund im Spiel.	No friend is in the game right now.	Aucun ami n'est en jeu pour le moment.	いまゲーム中のフレンドはいません。
+Sätze und Emojis antippen …	Tap phrases and emojis …	Touchez des phrases et des émojis …	フレーズや絵文字をタップ…
+Letztes Zeichen löschen	Delete last character	Supprimer le dernier caractère	最後の文字を削除
+OSC-Schalter	OSC toggles	Interrupteurs OSC	OSCスイッチ
+Lieblings-Parameter in „Spiel & OSC“ mit ⭐ markieren.	Mark favourite parameters with ⭐ in “Game & OSC”.	Marquez vos paramètres favoris avec ⭐ dans « Jeu & OSC ».	「ゲーム & OSC」でお気に入りのパラメーターに⭐を付けてください。
+Keine Presets für diesen Avatar.	No presets for this avatar.	Aucun préréglage pour cet avatar.	このアバターのプリセットはありません。
+Kinder-/Jugendprofil	Kids/teens profile	Profil enfants/ados	子ども/ティーン用プロフィール
+Kein Text.	No text.	Aucun texte.	テキストがありません。
+Familie & Profile	Family & profiles	Famille et profils	家族とプロフィール
+Mehrere Personen an einem PC: eigene Profile mit PIN, Kinder-/Jugendprofil ohne 18+, Gast-Rechte	Several people on one PC: own profiles with PIN, kids/teens profile without 18+, guest rights	Plusieurs personnes sur un PC : profils avec code PIN, profil enfants/ados sans 18+, droits d'invité	1台のPCを複数人で：PIN付きの個別プロフィール、18+なしの子ども/ティーン用プロフィール、ゲスト権限
+VR-Handmenü	VR hand menu	Menu de main VR	VRハンドメニュー
+Nexus-Begleiter: alle Hauptfunktionen mit großen Knöpfen – in VR an der Hand, hier als Vorschau	Nexus companion: all main functions with big buttons – on your hand in VR, preview here	Compagnon Nexus : toutes les fonctions principales en gros boutons – sur la main en VR, aperçu ici	Nexusコンパニオン：主要機能を大きなボタンで。VRでは手元に、ここではプレビュー
+Verwalter	Manager	Gestionnaire	管理者
+Nexus-Begleiter: großes Handmenü an der Hand	Nexus companion: big hand menu on your hand	Compagnon Nexus : grand menu sur la main	Nexusコンパニオン：手元の大きなハンドメニュー
+Handmenü an der Hand	Hand for the hand menu	Main du menu de main	ハンドメニューを表示する手
+Die Controller-Taste „Handmenü öffnen“ (SteamVR → Controller-Belegung → VRC Nexus) zeigt alle Hauptfunktionen mit großen Knöpfen; nochmal drücken schließt es. Aus: Reiter „✋ Hand“ im Overlay wie bisher. Vorschau am PC: Werkzeuge → ✋ VR-Handmenü.	The controller button “Open hand menu” (SteamVR → Controller bindings → VRC Nexus) shows all main functions with big buttons; press again to close. Off: “✋ Hand” tab in the overlay as before. Preview on PC: Tools → ✋ VR hand menu.	Le bouton de manette « Ouvrir le menu de main » (SteamVR → Assignation des manettes → VRC Nexus) affiche toutes les fonctions principales en gros boutons ; appuyez à nouveau pour fermer. Désactivé : onglet « ✋ Main » de l'overlay comme avant. Aperçu sur PC : Outils → ✋ Menu de main VR.	コントローラーの「ハンドメニューを開く」（SteamVR → コントローラーの割り当て → VRC Nexus）で主要機能を大きなボタンで表示し、もう一度押すと閉じます。オフ：これまで通りオーバーレイの「✋ ハンド」タブ。PCでのプレビュー：ツール → ✋ VRハンドメニュー。
+👪 Familie & Profile verwalten	👪 Manage family & profiles	👪 Gérer famille et profils	👪 家族とプロフィールを管理
+🔒 Jetzt sperren	🔒 Lock now	🔒 Verrouiller maintenant	🔒 今すぐロック
+Chat & Sprachräume	Chat & voice rooms	Chat et salons vocaux	チャットとボイスルーム
+Community, Clubs & Steckbriefe	Community, clubs & profiles	Communauté, clubs et fiches	コミュニティ、クラブ、プロフィール
+Stream-Bot, Stream-Studio & OBS	Stream bot, stream studio & OBS	Bot de stream, studio de stream et OBS	配信ボット、配信スタジオ、OBS
+Fernsteuerung & gekoppelte Geräte	Remote control & paired devices	Télécommande et appareils couplés	リモート操作とペアリング済みデバイス

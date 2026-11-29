@@ -416,7 +416,8 @@
             ['t9:vrprofiles', '📐', 'Spielbereich & Auflösung je Welt', 'Spielbereich-Profile speichern und anwenden, Render-Auflösung automatisch je Welt'],
             ['t9:trackers', '📍', 'Tracker & Kalibrierung', 'Tracker-Übersicht mit Zuordnung, Finden und Kalibrier-Hilfe'], ['t9:timer', '⏱', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
             ['t9:fonts', '🔤', 'Schrift-Generator', 'Besondere Unicode-Schriften für Chatbox, Status und Bio'],
-            ['cv:viz', '🎵', 'Musik-Visualisierung', 'Musik als Bewegung auf Avatar-Parametern: Tiefen, Mitten, Höhen und Takt per OSC']]],
+            ['cv:viz', '🎵', 'Musik-Visualisierung', 'Musik als Bewegung auf Avatar-Parametern: Tiefen, Mitten, Höhen und Takt per OSC'],
+            ['hm:hand', '✋', 'VR-Handmenü', 'Nexus-Begleiter: alle Hauptfunktionen mit großen Knöpfen – in VR an der Hand, hier als Vorschau']]],
         ['Creator', [['cs:studio', '🛠', 'Creator-Studio', 'Avatar-Parameter, Expressions-Menü und OSC-Funktionen planen, prüfen und live am Avatar testen']]],
         ['Verknüpfungen', [['f:photos', '🖼', 'VRChat-Fotos', 'Öffnet deinen VRChat-Fotoordner'], ['f:steam', '🎞', 'Steam-Screenshots', 'Öffnet deinen Steam-Screenshot-Ordner für VRChat'],
             ['f:nexus', '📁', 'VRC-Nexus-Daten', 'Öffnet den Datenordner dieser App'], ['f:vrchat', '📂', 'VRChat-Daten', 'Öffnet den VRChat-Datenordner (LocalLow)'],
@@ -424,7 +425,7 @@
         ['Gruppe', [['calendar', '📅', 'Kalender', 'Gruppen-Events'], ['tab:mod', '🛡', 'Mod-Zentrale (Gruppen)', 'Beitrittsanfragen, Warnliste, geplante Beiträge und Export für deine Gruppen'],
             ['tab:warn', '⚠', 'Warnliste', 'Gemeinsame Warnliste: Crasher, Ripper und Trolle melden und ansehen'], ['blocked', '⛔', 'Blockierte Gruppen', 'Blockierte Gruppen ansehen und freigeben'],
             ['ginvites', '✉', 'Gruppen-Einladungen', 'Offene Gruppen-Einladungen annehmen, ablehnen oder blockieren']]],
-        ['Systemwerkzeuge', [['tab:perf', '📈', 'Leistung & Diagnose', 'FPS, Speicher und Netz im Blick, Probleme finden'], ['config', '⚙', 'VRChat-Konfiguration', 'config.json bearbeiten (Cache, Kamera, Fotos …)'], ['launch', '🚀', 'Startoptionen', 'VRChat mit eigenen Startoptionen starten'],
+        ['Systemwerkzeuge', [['fam:profiles', '👪', 'Familie & Profile', 'Mehrere Personen an einem PC: eigene Profile mit PIN, Kinder-/Jugendprofil ohne 18+, Gast-Rechte'], ['tab:perf', '📈', 'Leistung & Diagnose', 'FPS, Speicher und Netz im Blick, Probleme finden'], ['config', '⚙', 'VRChat-Konfiguration', 'config.json bearbeiten (Cache, Kamera, Fotos …)'], ['launch', '🚀', 'Startoptionen', 'VRChat mit eigenen Startoptionen starten'],
             ['registry', '🗄', 'VRChat-Registry-Sicherung', 'Einstellungen von VRChat sichern und wiederherstellen'], ['auto', '🤖', 'Auto-Status & Einladungen', 'Status automatisch ändern, Einladungs-Anfragen automatisch beantworten']]],
         ['Geräte', [['tab:smarthome', '💡', 'Smart-Home & Energie', 'Licht und Geräte zu Welt, Puls oder Panik, Energiesparen'], ['watch', '📡', 'Geräte', 'Uhr, Handy und Laptop im Heimnetz koppeln: Puls vom Handgelenk, Fernbedienung, Notfall-Knöpfe, Abgleich, Design der Uhr'], ['pc', '🖥', 'Mit PC verbinden', 'Handy mit VRC Nexus am PC koppeln: Chatbox, Presets, Makros, Notfall-Knöpfe']]],
         ['Marktplatz', [['shop', '🛒', 'VRChat-Store', 'Shops von Creators ansehen'], ['purchases', '🧾', 'Kaufverlauf', 'Deine Käufe im Store und Marktplatz']]],
@@ -470,6 +471,8 @@
         if (id.startsWith('cs:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusCreator) window.NexusCreator.render(id.slice(3), b); return; }   // 9.3 Creator-Studio
         if (id.startsWith('ps:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusPhotoStudio) window.NexusPhotoStudio.render(id.slice(3), b); return; }   // 9.3 Foto-Studio
         if (id.startsWith('iq:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusQueue) window.NexusQueue.render(id.slice(3), b); return; }   // 9.0 Instanz-Warteschlange
+        if (id === 'fam:profiles') { const b = toolView('👪 Familie & Profile'); if (window.NexusFamily) window.NexusFamily.render(b); return; }   // 9.4 Familien-Profile
+        if (id === 'hm:hand') { const b = toolView('✋ VR-Handmenü'); if (window.NexusHandMenu) window.NexusHandMenu.mount(b, { vr: false }); return; }   // 9.4 Nexus-Begleiter (Desktop-Vorschau)
         if (id.startsWith('kit:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusKit) window.NexusKit.render(id.slice(4), b); return; }   // 8.2 Alltag
         if (id === 'x:friends') { dl('nexus.php?export=friends'); return; }
         if (id === 'x:avatars') { toast('Avatare werden abgefragt …'); dl('nexus.php?tools_export=avatars'); return; }

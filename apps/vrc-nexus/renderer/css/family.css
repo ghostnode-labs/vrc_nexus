@@ -1,0 +1,23 @@
+/* 9.4 Familien-/Gruppen-Freigaben (nexus-family.js): Sperr-Bildschirm (Fenster zwischen den Seitenleisten, .pm) und Werkzeug „👪 Familie & Profile“ */
+#famLock { z-index: 1300; }
+#famLock .fam-lockbox { max-width: none; width: 100%; }
+#famLock h3 { margin: 0 0 12px; font-size: 1.15rem; color: var(--text-strong, var(--text-main)); }
+.fam-pinform label, .fam-form label { display: block; margin: 8px 0 4px; }
+.fam-pinform input, .fam-form input[type=text], .fam-form input[type=password], .fam-form select { width: 100%; box-sizing: border-box; min-height: 44px; }
+.fam-pad { display: grid; grid-template-columns: repeat(3, minmax(44px, 1fr)); gap: 8px; margin: 10px 0; max-width: 320px; }
+.fam-pad .vh-b { min-height: 52px; font-size: 1.15rem; }
+.fam-list { display: flex; flex-direction: column; gap: 8px; }
+.fam-sw { text-align: left; }
+.fam-badge { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-color); font-size: 0.75rem; color: var(--text-main); }
+.fam-badge.fam-kids { border-color: var(--accent-green); }
+.fam-plist { display: flex; flex-direction: column; gap: 10px; }
+.fam-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
+.fam-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fam-who small { font-size: 0.75rem; }
+.fam-edit { padding: 8px 12px; border-left: 3px solid var(--accent-gold); margin: 4px 0 8px; }
+.fam-chk { display: flex !important; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.fam-chk input { width: 20px; height: 20px; }
+.fam-fs { border: 1px solid var(--border-color); border-radius: 8px; margin: 8px 0; padding: 6px 10px; }
+.fam-fs legend { font-size: 0.8125rem; color: var(--text-muted); padding: 0 4px; }
+.fam-ul { margin: 0; padding-left: 18px; font-size: 0.875rem; }
+.fam-ul li { margin: 4px 0; }
