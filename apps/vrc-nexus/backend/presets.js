@@ -51,7 +51,10 @@ class Presets {
         const cur = this.current();
         if (!cur.id) throw new UserError('Kein getragener Avatar erkannt.');
         const p = this.find(ref, cur.id);
-        if (!p) throw new UserError('Preset „' + str(ref) + '“ gibt es für diesen Avatar nicht.');
+        if (!p) {   // 9.3: gespeicherte Gesichtsausdrücke laufen über dieselben Namen (Makro „preset Name“, Uhr, Stream Deck)
+            if (this.app.exprec && this.app.exprec.find(ref)) { const r = await this.app.exprec.play(ref); return { ok: true, sent: 0, msg: r.msg }; }
+            throw new UserError('Preset „' + str(ref) + '“ gibt es für diesen Avatar nicht.');
+        }
         const osc = this.app.game.osc, sent = [];
         for (const [name, { v, t }] of Object.entries(p.values)) {
             if (osc.params[name] === v) continue;   // schon so

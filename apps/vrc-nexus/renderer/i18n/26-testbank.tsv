@@ -1,0 +1,24 @@
+Test-Bank	Test bench	Banc d'essai	テストベンチ
+Geht die Parameter dieses Avatars und seine Presets nacheinander durch (An/Aus, Stufen, 0 bis 1), meldet Parameter ohne Reaktion und stellt am Ende alles zurück. VRChat-eigene Parameter bleiben unberührt; Stopp und Panik beenden sofort.	Steps through this avatar's parameters and its presets one after another (on/off, steps, 0 to 1), reports parameters that do not respond and restores everything at the end. VRChat's own parameters are left alone; Stop and panic end it immediately.	Parcourt les paramètres de cet avatar et ses préréglages un par un (on/off, paliers, 0 à 1), signale les paramètres sans réaction et remet tout en état à la fin. Les paramètres propres à VRChat ne sont pas touchés ; Stop et panique l'arrêtent immédiatement.	このアバターのパラメーターとプリセットを順番に試し（オン/オフ、段階、0〜1）、反応のないパラメーターを報告して、最後にすべて元に戻します。VRChat標準のパラメーターには触れません。停止とパニックで即座に終了します。
+Pause je Schritt	Pause per step	Pause par étape	ステップごとの待機
+angehalten	stopped	arrêté	停止しました
+fertig	done	terminé	完了
+ohne Rücklesen	no read-back	sans relecture	読み戻しなし
+Werte zurückgesetzt	values restored	valeurs rétablies	件の値を元に戻しました
+ohne Reaktion	without response	sans réaction	反応なし
+nicht prüfbar	not verifiable	non vérifiable	確認不可
+Preset	Preset	Préréglage	プリセット
+reagiert	responds	réagit	反応あり
+keine Reaktion	no response	aucune réaction	反応なし
+Ausdrucks-Rekorder	Expression recorder	Enregistreur d'expressions	表情レコーダー
+Gesichtsausdrücke als Preset: Parameter wählen, live aufnehmen oder als Momentaufnahme speichern, dann einmal oder in Schleife abspielen – auch als Schnellknopf und im Makro: preset Name	Facial expressions as presets: choose parameters, record live or save a snapshot, then play once or in a loop – also as a quick button and in macros: preset Name	Expressions faciales en préréglage : choisir les paramètres, enregistrer en direct ou prendre un instantané, puis lire une fois ou en boucle – aussi comme bouton rapide et dans les macros : preset Nom	表情をプリセットとして保存：パラメーターを選び、ライブ録画またはスナップショットを保存し、1回またはループで再生。クイックボタンやマクロ（preset 名前）でも使えます。
+Parameter wählen	Choose parameters	Choisir les paramètres	パラメーターを選択
+Keine steuerbaren Parameter bekannt.	No controllable parameters known.	Aucun paramètre contrôlable connu.	操作可能なパラメーターがありません。
+Name, z. B. Zwinkern	Name, e.g. Wink	Nom, p. ex. Clin d'œil	名前（例：ウィンク）
+Aufnahme beenden und speichern	Stop recording and save	Arrêter l'enregistrement et sauvegarder	録画を終了して保存
+Momentaufnahme	Snapshot	Instantané	スナップショット
+Pause in der Schleife	Pause in loop	Pause dans la boucle	ループの間隔
+Wiedergabe stoppen	Stop playback	Arrêter la lecture	再生を停止
+Schleife	Loop	Boucle	ループ
+Als Schnellknopf speichern	Save as quick button	Enregistrer comme bouton rapide	クイックボタンとして保存
+Ausdruck löschen?	Delete expression?	Supprimer l'expression ?	表情を削除しますか？

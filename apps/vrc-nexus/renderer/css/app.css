@@ -207,6 +207,12 @@ body.menu-icons .vx-menu .vx-tabbtn .vx-badge, body.mobile .vx-menu .vx-tabbtn .
 /* ---------- Parameter & Kamera ---------- */
 .nc-pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 6px; margin-top: 8px; }
 .nc-presets5 { margin: 8px 0; } .nc-presets5 .nc-row { gap: 6px; flex-wrap: wrap; margin: 4px 0; } .nc-preset { display: inline-flex; gap: 2px; } .nc-presets5 input[type=text] { flex: 1 1 200px; max-width: 320px; }
+.atb h4 { margin: 0 0 4px; } .atb .nc-row { gap: 8px 12px; flex-wrap: wrap; margin: 6px 0; align-items: center; }
+.atb input[type=number] { width: 80px; } .atb input[type=text] { flex: 1 1 160px; max-width: 280px; }
+.atb-bar { height: 10px; border: 1px solid var(--line); background: rgba(var(--ink-rgb), 0.05); margin: 8px 0 4px; } .atb-bar i { display: block; height: 100%; background: var(--accent-cyan); transition: width 0.2s; }
+.atb-res, .atb-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow: auto; } .atb-res li { padding: 3px 0; } .atb-res li.silent span { color: var(--accent-gold); } .atb-res li.ok span { color: var(--accent-green); }
+.atb-chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 120px; overflow: auto; margin: 6px 0; } .atb-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; cursor: pointer; }
+.atb-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 0; border-top: 1px solid var(--line); }
 .nc-prow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line, var(--line)); background: rgba(var(--ink-rgb), 0.02); }
 .nc-prow.builtin { opacity: 0.6; }
 .nc-pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
