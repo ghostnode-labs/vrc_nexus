@@ -7223,3 +7223,5 @@ require('./offline.test')(test);
 require('./settingsync2.test')(test);
 // 9.2 Öffnung & Föderation: Community-Übersetzungen (Prüfung, CLI, eigene Ersatz-Datei)
 require('./i18ncommunity.test')(test);
+// 9.3 Kreativ: Welt-Statistiken für eigene Welten + Welt-Planer (Mocks)
+require('./worldstats.test')(test);

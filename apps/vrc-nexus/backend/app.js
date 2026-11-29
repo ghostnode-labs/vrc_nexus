@@ -74,6 +74,8 @@ class NexusApp {
         this.insights = new Insights(this);
         this.mod = new ModTools(this);
         this.coll = new Collections(this);
+        this.worldstats = new (require('./worldstats').WorldStats)(this);   // 9.3: Welt-Statistiken + Welt-Planer
+        if (!opts.noTimers && !opts.mobile) this.worldstats.start();
         this.worldauto = new (require('./worldauto').WorldAuto)(this);   // 9.0: Avatar je Welt + Merkliste mit Update-Hinweis
         if (!opts.noTimers && !opts.mobile) this.worldauto.start();
         this.osclog = new OscLog(this);
@@ -334,6 +336,7 @@ class NexusApp {
             if (act.startsWith('diary_')) return await this.diary.action(act, input);   // 8.0
             if (act.startsWith('health_')) return await this.health.action(act, input);   // 8.0.5
             if (act.startsWith('theme_')) return await this.themes.action(act, input);   // 8.0.5
+            if (act.startsWith('ws_')) return await this.worldstats.action(act, input);   // 9.3
             if (act.startsWith('iq_')) return await this.iq.action(act, input);   // 9.0 Instanz-Warteschlange
             if (act.startsWith('coach_')) return await this.coach.action(act, input);   // 8.0
             if (act.startsWith('diag_')) return await this.diag.action(act, input);   // 8.0
