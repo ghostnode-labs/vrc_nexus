@@ -41,10 +41,12 @@
             + (on ? '<div class="fs-list">' + (list.length ? list.slice(0, max).map(row).join('') : '<div class="fs-empty">–</div>')
                 + (list.length > max ? '<button type="button" class="nc-link fs-more" data-more="' + key + '">＋ ' + (list.length - max) + ' ' + esc(T('weitere')) + '</button>' : '') + '</div>' : '') + '</div>';
     }
+    const chatBadge = () => { const n = window.NexusChat ? window.NexusChat.unread() : 0; return n ? ' <span class="vx-badge sm fs-chatn" aria-label="' + esc(T('ungelesen')) + '">' + (n > 99 ? '99+' : n) + '</span>' : ''; };
     function renderList() {
         const el = box && box.querySelector('#fsBody');
         if (!el || !st) return;
         if (tab === 'groups') return renderGroups(el);
+        if (tab === 'chat') { el.innerHTML = window.NexusChat ? window.NexusChat.listHtml({ q }) : ''; return; }
         const fr = (st.friends || []).filter(f => !q || f.name.toLowerCase().includes(q));
         const me = st.me || {};
         // 3.4: „Ich“ entfällt – die Profil-Box oben rechts führt jetzt zu „Mein Profil“
@@ -79,7 +81,8 @@
         const inGame = (st.friends || []).filter(f => f.state === 'online').length;
         const gCount = groups ? new Set(groups.map(i => i.group_id)).size : null;
         box.innerHTML = '<div class="vx-grip" data-grip="fside" title="Breite ziehen"></div><div class="fs-tabs"><button type="button" class="vx-fstoggle" data-fsmini title="Leiste ein-/ausklappen">' + (document.body.classList.contains('fside-mini') ? '« Freunde' : '»') + '</button><button type="button" class="' + (tab === 'friends' ? 'on' : '') + '" data-fstab="friends">Freunde <small>(' + inGame + '/' + (st.friends || []).length + ')</small></button>'
-            + '<button type="button" class="' + (tab === 'groups' ? 'on' : '') + '" data-fstab="groups">Gruppen' + (gCount !== null ? ' <small>(' + gCount + ')</small>' : '') + '</button></div>'
+            + '<button type="button" class="' + (tab === 'groups' ? 'on' : '') + '" data-fstab="groups">Gruppen' + (gCount !== null ? ' <small>(' + gCount + ')</small>' : '') + '</button>'
+            + (window.NexusChat ? '<button type="button" class="fs-chattab' + (tab === 'chat' ? ' on' : '') + '" data-fstab="chat" title="' + esc(T('Zuletzt im Chat')) + '">' + esc(T('Zuletzt im Chat')) + chatBadge() + '</button>' : '') + '</div>'
             + '<div class="fs-bar"><input type="search" id="fsQ" class="fs-q" placeholder="Suchen …" value="' + esc(q) + '">'
             + (tab === 'friends' ? '<select id="fsSort" title="' + esc(T('Sortierung')) + '">' + [['name', 'A–Z'], ['recent', T('zuletzt aktiv')], ['world', T('nach Welt')]].map(([k, l]) => '<option value="' + k + '"' + (k === sort ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' : '')
             + '</div><div id="fsBody"></div>';
@@ -88,7 +91,8 @@
     function onClick(e) {
         if (e.target.closest('[data-fsmini]')) { const on = !document.body.classList.contains('fside-mini'); document.body.classList.toggle('fside-mini', on); set('fsideMini', on); return render(); }
         const t = e.target.closest('[data-fstab]');
-        if (t) { tab = t.dataset.fstab; set('sideTab', tab); if (tab === 'groups' && (!groups || Date.now() - gAt > 120000)) loadGroups(); return render(); }
+        if (t) { tab = t.dataset.fstab; set('sideTab', tab); if (tab === 'chat' && window.NexusChat) window.NexusChat.load();
+        if (tab === 'groups' && (!groups || Date.now() - gAt > 120000)) loadGroups(); return render(); }
         const s = e.target.closest('[data-sec]');
         if (s) { open[s.dataset.sec] = !open[s.dataset.sec]; set('sideOpen', open); return renderList(); }
         if (e.target.closest('[data-greload]')) { groups = null; return loadGroups(); }
@@ -97,7 +101,7 @@
         const j = e.target.closest('[data-join]');
         if (j) { e.stopPropagation(); return join(j.dataset.join); }
         const u = e.target.closest('[data-user]');
-        if (u) { e.preventDefault(); e.stopPropagation(); return UI.openUser(u.dataset.user); }
+        if (u) { e.preventDefault(); e.stopPropagation(); return window.NexusChat ? window.NexusChat.openWith(u.dataset.user) : UI.openUser(u.dataset.user); }   // 9.5.2: Klick auf eine Person = Profilfenster auf dem Reiter „Chat“
         const i = e.target.closest('[data-inst]');
         if (i) return UI.openInstance(i.dataset.inst);
         const g = e.target.closest('[data-tab-go]');
@@ -108,7 +112,7 @@
     /** Rechtsklick auf einen Freund */
     function friendMenu(el, f) {
         const loc = f.loc && f.loc.kind === 'world' ? f.loc.location : '';
-        const items = [{ head: f.name }, { label: '👤 ' + T('Profil öffnen'), fn: () => UI.openUser(f.id) }];
+        const items = [{ head: f.name }, { label: '👤 ' + T('Profil öffnen'), fn: () => UI.openUser(f.id) }, ...(window.NexusChat ? [{ label: '💬 ' + T('Chat öffnen'), fn: () => window.NexusChat.openWith(f.id) }] : [])];
         if (loc) items.push({ label: '🚪 ' + T('Beitreten') + (f.loc.world_name ? ' – ' + f.loc.world_name : ''), fn: () => join(loc) }, { label: '🔎 ' + T('Instanz ansehen'), fn: () => UI.openInstance(loc) });
         if (f.state !== 'offline') items.push({ label: '🙋 ' + T('Einladung anfragen'), fn: () => act('request_invite', { id: f.id }) });
         items.push({ label: '📨 ' + T('In meine Instanz einladen'), fn: () => act('invite', { id: f.id }) }, '-', { label: '⧉ ' + T('ID kopieren'), fn: () => UI.copy(f.id) });
@@ -160,6 +164,14 @@
     document.addEventListener('dblclick', e => { const g = e.target.closest('.vx-grip'); if (!g) return; set(g.dataset.grip === 'nav' ? 'navW' : 'fsideW', 0); layout(); });
     layout();
     window.addEventListener('nexus-colors', () => renderList());
-    window.NexusSide = { update(state) { st = state; const a = document.activeElement; if (box && a && a.id === 'fsQ') { renderList(); return; } render(); }, render };
+    function chatChanged() {
+        if (!box) return;
+        const t = box.querySelector('.fs-chattab');
+        if (t) t.innerHTML = esc(T('Zuletzt im Chat')) + chatBadge();
+        const a = document.activeElement;
+        if (tab === 'chat' && !(a && box.contains(a) && a.matches('input, textarea, select'))) renderList();
+    }
+    if (window.NexusChat) { window.NexusChat.onChange(chatChanged); window.NexusChat.watch(() => tab === 'chat' && document.body.classList.contains('fside-on') && !document.body.classList.contains('fside-mini')); }
+    window.NexusSide = { showChat() { tab = 'chat'; set('sideTab', tab); if (window.NexusChat) window.NexusChat.load(); render(); }, update(state) { st = state; const a = document.activeElement; if (box && a && a.id === 'fsQ') { renderList(); return; } if (box && a && box.contains(a) && a.matches('input, textarea')) return; render(); }, render };
     void store;
 })();

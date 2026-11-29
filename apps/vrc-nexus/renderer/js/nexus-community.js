@@ -11,9 +11,8 @@
     const md = t => (window.NexusMD ? window.NexusMD.render(t) : esc(t).replace(/\n/g, '<br>'));   // 3.2: Markdown (sicher, ohne HTML)
     const card = (t, html, cls) => '<div class="nc-card ' + (cls || '') + '">' + (t ? '<h4>' + t + '</h4>' : '') + html + '</div>';
     const MOBILE = document.body.classList.contains('mobile');
-    let chat = { list: null, uid: '', open: null, timer: null };
     const FEEDS = ['feed', 'nsfw', 'following', 'saved'];
-    const subs = () => [['feed', '🫂 ' + T('Feed')], ['following', '⭐ ' + T('Folge ich')], ['saved', '🔖 ' + T('Gemerkt')], ['discover', '🔥 ' + T('Entdecken') + (disc && disc.unread ? ' •' : '')], ...(me && me.nsfw ? [['nsfw', '🔞 ' + T('NSFW-Feed')], ['links18', '💌 ' + T('18+-Anfragen') + (links18 && links18.incoming.length ? ' •' : '')]] : []), ['chat', '💬 ' + T('Chat') + (chat.list && chat.list.some(c => c.unread) ? ' •' : '')], ['profile', '👤 ' + T('Mein Profil')], ...(me && me.mod ? [['mod', '🛡 ' + T('Moderation')]] : [])];
+    const subs = () => [['feed', '🫂 ' + T('Feed')], ['following', '⭐ ' + T('Folge ich')], ['saved', '🔖 ' + T('Gemerkt')], ['discover', '🔥 ' + T('Entdecken') + (disc && disc.unread ? ' •' : '')], ...(me && me.nsfw ? [['nsfw', '🔞 ' + T('NSFW-Feed')], ['links18', '💌 ' + T('18+-Anfragen') + (links18 && links18.incoming.length ? ' •' : '')]] : []), ['chat', '💬 ' + T('Chat') + (window.NexusChat && window.NexusChat.unread() ? ' •' : '')], ['profile', '👤 ' + T('Mein Profil')], ...(me && me.mod ? [['mod', '🛡 ' + T('Moderation')]] : [])];
 
     function nav() {
         const n = document.getElementById('cmtSub');
@@ -79,104 +78,8 @@
         }
         if (sub === 'profile') { box.innerHTML = profileHtml(); const slot = box.querySelector('#cmAcctSlot'), c = document.getElementById('acctCards'); if (slot && c) slot.appendChild(c); return; }
         if (sub === 'mod') { box.innerHTML = modHtml(); return; }
-        if (sub === 'chat') { box.innerHTML = chatHtml(); const l = box.querySelector('.ch-msgs'); if (l) l.scrollTop = l.scrollHeight; return; }
+        if (sub === 'chat') { box.innerHTML = window.NexusChat ? window.NexusChat.pageHtml() : ''; return; }
     }
-    // ---------- 💬 Privat-Chat (Ende-zu-Ende-verschlüsselt) ----------
-    const chSnip = m => m.deleted ? T('gelöscht') : m.img ? '🖼 ' + (m.text || T('Bild')) : m.hr ? '💓 ' + m.hr + ' bpm' : String(m.text || '').replace(/\s+/g, ' ').slice(0, 80);
-    /** eine Nachricht (3.4: Antwort, Bild, Puls, Reaktionen, bearbeitet/gelöscht, Häkchen, Aktionen) */
-    function chMsg(m, o, plain) {
-        const when = new Date(m.at).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-        const conv = o ? o.uid : '';
-        let body = m.deleted ? '<i class="muted">🗑 ' + esc(T('Nachricht gelöscht')) + '</i>' : '';
-        if (!m.deleted) {
-            if (o && o.group && !m.me && !m.sys && m.from) body += '<b class="ch-from">' + esc((o.names || {})[m.from] || m.from.slice(0, 13) + '…') + '</b>';
-            if (m.reply) body += '<div class="ch-quote">↩ ' + esc(m.reply.text || T('gelöscht')) + '</div>';
-            if (m.img) body += '<a class="ch-img" href="nexus.php?chimg=' + esc(conv + ':' + m.id) + '" target="_blank" rel="noopener"><img src="nexus.php?chimg=' + esc(conv + ':' + m.id) + '" alt="" loading="lazy"></a>';
-            if (m.hr) body += '<div class="ch-hr">💓 <b>' + m.hr + '</b> bpm</div>';
-            if (m.text) body += '<div class="md">' + md(m.text) + '</div>' + (window.NexusCards && !plain ? window.NexusCards.html(m.text) : '');   // 3.9 Info-Karten
-        }
-        const reacts = Object.entries(m.reacts || {}).map(([e, who]) => '<button type="button" class="ch-react' + (who.includes('me') ? ' on' : '') + '"' + (o ? ' data-chreact="' + esc(e) + '" data-ref="' + esc(m.id) + '"' : '') + '>' + e + (who.length > 1 ? ' ' + who.length : '') + '</button>').join('');
-        const fav = o && (o.favs || []).includes(m.id), pin = o && (o.pins || []).includes(m.id);
-        const acts = !o || m.sys || m.deleted ? '' : '<span class="ch-acts"><button type="button" data-chact="react" data-ref="' + esc(m.id) + '" title="' + esc(T('Reagieren')) + '">😀</button><button type="button" data-chact="reply" data-ref="' + esc(m.id) + '" title="' + esc(T('Antworten')) + '">↩</button>'
-            + (m.me && !m.img && !m.hr ? '<button type="button" data-chact="edit" data-ref="' + esc(m.id) + '" title="' + esc(T('Bearbeiten')) + '">✎</button>' : '')
-            + '<button type="button" data-chact="pin" data-ref="' + esc(m.id) + '" title="' + esc(T('Anheften')) + '"' + (pin ? ' class="on"' : '') + '>📌</button><button type="button" data-chact="fav" data-ref="' + esc(m.id) + '" title="' + esc(T('Merken')) + '"' + (fav ? ' class="on"' : '') + '>★</button>'
-            + (m.me ? '<button type="button" data-chact="del" data-ref="' + esc(m.id) + '" title="' + esc(T('Löschen')) + '">🗑</button>' : '') + '</span>';
-        return '<div class="ch-msg' + (m.me ? ' me' : '') + (m.sys ? ' sys' : '') + (plain ? ' plain' : '') + '" data-mid="' + esc(m.id || '') + '">' + acts + body + (reacts ? '<div class="ch-reacts">' + reacts + '</div>' : '')
-            + '<small>' + esc(when) + (m.edited && !m.deleted ? ' · ' + esc(T('bearbeitet')) : '') + (m.me && !m.sys ? ' <span class="ch-tick' + (m.read ? ' read' : '') + '" title="' + esc(T(m.read ? 'gelesen' : 'gesendet')) + '">' + (m.read ? '✓✓' : '✓') + '</span>' : '') + '</small></div>';
-    }
-    /** 3.7.3: Freunde zum Anschreiben – online zuerst (im Spiel, dann Web), Offline-Freunde per Knopf; Tippen filtert nach Namen */
-    function chFriendPick(friends) {
-        const rank = { online: 0, active: 1 }, st = (window.VRCX && window.VRCX.status) || {};
-        const on = friends.filter(f => f.state === 'online' || f.state === 'active').sort((a, b) => (rank[a.state] - rank[b.state]) || String(a.name).localeCompare(String(b.name)));
-        const off = friends.filter(f => f.state !== 'online' && f.state !== 'active');
-        const row = f => '<button type="button" class="ch-fr" data-chopen="' + esc(f.id) + '" data-fname="' + esc(String(f.name || '').toLowerCase()) + '">' + UI.img(f.image, 'ch-fr-img', f.name)
-            + '<span class="ch-fr-n">' + esc(f.name) + '</span><i class="ch-fr-dot" style="background:' + esc(f.state === 'offline' || !f.state ? '#6b7280' : ((st[f.status] || {}).color || '#51e57e')) + '" title="' + esc(f.state === 'online' ? T('im Spiel') : f.state === 'active' ? T('online (Web/App)') : T('offline')) + '"></i></button>';
-        if (!friends.length) return '';
-        return '<div class="ch-pick"><div class="ch-pick-h small muted">👥 ' + esc(T('Freunde online')) + ' (' + on.length + ')</div>'
-            + '<div class="ch-pick-l">' + (on.length ? on.map(row).join('') : '<p class="small muted ch-pick-none">' + esc(T('Gerade niemand online.')) + '</p>')
-            + (chat.showOff ? '<div class="ch-pick-h small muted">⚪ ' + esc(T('Offline')) + ' (' + off.length + ')</div>' + off.map(row).join('') : '') + '</div>'
-            + (off.length ? '<button type="button" class="btn btn-sm ch-pick-off" data-choff="1">' + (chat.showOff ? '▴ ' + esc(T('Offline-Freunde ausblenden')) : '⚪ ' + esc(T('Offline-Freunde zeigen')) + ' (' + off.length + ')') + '</button>' : '') + '</div>';
-    }
-    function chatHtml() {
-        const names = {}, friends = (UI.state && UI.state() && UI.state().friends) || [];
-        friends.forEach(f => { names[f.id] = f.name; });
-        const list = chat.list || [];
-        const o = chat.open;
-        const left = '<div class="nc-card ch-list"><h4>💬 ' + esc(T('Unterhaltungen')) + '</h4>'
-            + '<form class="nc-row ch-new"><input type="text" name="uid" placeholder="' + esc(T('VRChat-User-ID, Profil-Link oder Name suchen')) + '" autocomplete="off" style="flex:1"><button class="btn btn-sm btn-gold" title="' + esc(T('Unterhaltung mit dieser ID starten')) + '">＋</button></form>'
-            + chFriendPick(friends)
-            + (list.length ? list.map(c => '<button type="button" class="ch-item' + (c.uid === chat.uid ? ' on' : '') + '" data-chopen="' + esc(c.uid) + '"><b>' + (c.group ? '👥 ' : '') + esc(c.name || names[c.uid] || c.uid.slice(0, 13) + '…') + '</b>' + (c.group ? ' <small class="muted" style="display:inline">· ' + c.members + '</small>' : '')
-                + (c.changed ? ' <span title="' + esc(T('Schlüssel geändert')) + '">⚠</span>' : c.verified ? ' <span title="' + esc(T('verifiziert')) + '">✔</span>' : '') + (c.unread ? ' <span class="vx-badge sm">' + c.unread + '</span>' : '')
-                + '<small>' + esc(c.last ? (c.last.me ? T('Du') + ': ' : '') + String(c.last.text).slice(0, 60) : '') + '</small></button>').join('') : '<p class="small muted">' + esc(T('Noch keine Unterhaltungen.')) + '</p>')
-            + '<div class="nc-row ch-tools"><button type="button" class="btn btn-sm' + (chat.view === 'favs' ? ' btn-gold' : '') + '" data-chview="favs">★ ' + esc(T('Gemerkt')) + '</button><button type="button" class="btn btn-sm' + (chat.view === 'newgroup' ? ' btn-gold' : '') + '" data-chview="newgroup">👥 ' + esc(T('Neue Gruppe')) + '</button><button type="button" class="btn btn-sm' + (chat.view === 'devices' ? ' btn-gold' : '') + '" data-chview="devices">📱 ' + esc(T('Geräte')) + '</button>' + (window.NexusVoice ? '<button type="button" class="btn btn-sm' + (chat.view === 'voice' ? ' btn-gold' : '') + '" data-chview="voice">📞 ' + esc(T('Anrufe')) + '</button>' : '') + '</div>'
-            + '<p class="small muted">🔒 ' + esc(T('Ende-zu-Ende-verschlüsselt: Nur du und dein Gegenüber können die Nachrichten lesen – auch die GhostNode-Webseite nicht.')) + '</p></div>';
-        if (chat.view === 'favs') return '<div class="ch-wrap' + (chat.uid || chat.view ? ' has-open' : '') + '">' + left + '<div class="nc-card ch-conv"><h4><button type="button" class="btn btn-sm ch-back" data-chback="1">←</button> ★ ' + esc(T('Gemerkte Nachrichten')) + '</h4>'
-            + (chat.favs ? (chat.favs.length ? chat.favs.map(f => '<div class="ch-fav"><button type="button" class="nc-link" data-chopen="' + esc(f.conv) + '">' + esc(f.name || f.conv.slice(0, 13) + '…') + '</button>' + chMsg(f.msg, null, true) + '</div>').join('') : '<p class="vx-empty">' + esc(T('Noch nichts gemerkt – bei einer Nachricht auf ★ tippen.')) + '</p>') : '<div class="vx-loading">…</div>') + '</div></div>';
-        if (chat.view === 'newgroup') return '<div class="ch-wrap has-open">' + left + '<div class="nc-card ch-conv"><h4><button type="button" class="btn btn-sm ch-back" data-chback="1">←</button> 👥 ' + esc(T('Neue Gruppe')) + '</h4>'
-            + '<form class="ch-gnew"><label>' + esc(T('Gruppenname')) + '<input type="text" name="name" maxlength="40" required></label>'
-            + '<label>' + esc(T('Mitglieder (VRChat-User-IDs oder Profil-Links, mit Komma getrennt)')) + '<textarea name="members" rows="2"></textarea></label>'
-            + (Object.keys(names).length ? '<div class="ch-gpick">' + Object.entries(names).sort((x, y) => String(x[1]).localeCompare(String(y[1]))).map(([id, n]) => '<label class="check small"><input type="checkbox" name="pick" value="' + esc(id) + '"> ' + esc(n) + '</label>').join('') + '</div>' : '')
-            + '<p class="small muted">🔒 ' + esc(T('Gruppen sind Ende-zu-Ende-verschlüsselt: Jedes Mitglied bekommt die Schlüssel nur über die verschlüsselten 1:1-Verbindungen. Wird jemand entfernt, entstehen neue Schlüssel – ab dann liest die Person nichts mehr mit. Höchstens 50 Mitglieder.')) + '</p>'
-            + '<button class="btn btn-gold">' + esc(T('Gruppe erstellen')) + '</button></form></div></div>';
-        if (chat.view === 'voice') return '<div class="ch-wrap has-open">' + left + '<div class="nc-card ch-conv"><h4><button type="button" class="btn btn-sm ch-back" data-chback="1">←</button> 📞 ' + esc(T('Sprachanrufe')) + '</h4><div id="chVoiceSet"><div class="vx-loading">…</div></div></div></div>';
-        if (chat.view === 'devices') return '<div class="ch-wrap' + (chat.uid || chat.view ? ' has-open' : '') + '">' + left + '<div class="nc-card ch-conv"><h4><button type="button" class="btn btn-sm ch-back" data-chback="1">←</button> 📱 ' + esc(T('Meine Chat-Geräte')) + '</h4>'
-            + '<p class="small muted">' + esc(T('Jedes Gerät hat eigene Schlüssel. Nachrichten gehen an alle aktiven Geräte. Entferne Geräte, die du nicht mehr nutzt.')) + '</p>'
-            + (chat.devs ? chat.devs.items.map(d => '<div class="nc-row ch-dev"><span>' + (d.current ? '💻 <b>' + esc(T('Dieses Gerät')) + '</b>' : '📱 ' + esc(T('Gerät')) + ' <code>' + esc(d.device.slice(0, 10)) + '</code>') + '<small> · ' + esc(T('eingerichtet')) + ' ' + esc(new Date(d.created * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE'))
-                + (d.last_seen ? ' · ' + esc(T('zuletzt aktiv')) + ' ' + esc(new Date(d.last_seen * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE')) : '') + '</small></span>' + (d.current ? '' : '<button type="button" class="btn btn-sm btn-danger" data-chdevrm="' + esc(d.device) + '" style="margin-left:auto">🗑 ' + esc(T('Entfernen')) + '</button>') + '</div>').join('') : '<div class="vx-loading">…</div>')
-            + '<label class="check small" style="margin-top:12px"><input type="checkbox" data-chreceipts="1"' + (!chat.prefs || chat.prefs.receipts ? ' checked' : '') + '> ' + esc(T('Gelesen-Häkchen senden (die andere Seite sieht ✓✓, wenn du gelesen hast)')) + '</label></div></div>';
-        if (!o) return '<div class="ch-wrap' + (chat.uid || chat.view ? ' has-open' : '') + '">' + left + '<div class="nc-card ch-conv"><p class="vx-empty">' + esc(T('Unterhaltung wählen oder neu starten.')) + '</p></div></div>';
-        const g = o.group;
-        const nm = g ? '👥 ' + g.name : names[o.uid] || (list.find(c => c.uid === o.uid) || {}).name || o.uid;
-        const gname = x => x.me ? T('Du') : (o.names || {})[x.uid] || names[x.uid] || x.uid.slice(0, 13) + '…';
-        const ghead = !g ? '' : '<button type="button" class="nc-link" data-chgmem="1" style="margin-left:auto">👥 ' + g.members.length + ' ' + esc(T('Mitglieder')) + '</button></div>'
-            + (g.left ? '<p class="small bad">' + esc(T('Du bist nicht mehr in dieser Gruppe.')) + ' <button type="button" class="nc-link" data-chgleave="1">' + esc(T('Aus der Liste entfernen')) + '</button></p>' : '')
-            + (chat.showMembers && !g.left ? '<div class="tts-help ch-gmem">' + g.members.map(x => '<div class="nc-row"><span>' + esc(gname(x)) + (x.admin ? ' <small class="muted">(' + esc(T('Admin')) + ')</small>' : '') + '</span>'
-                + (g.is_admin && !x.me ? '<button type="button" class="nc-x" data-chgrm="' + esc(x.uid) + '" title="' + esc(T('Entfernen')) + '" style="margin-left:auto">✕</button>' : '') + '</div>').join('')
-                + (g.is_admin ? '<form class="nc-row ch-gadd"><input type="text" name="add" placeholder="' + esc(T('VRChat-User-ID oder Profil-Link')) + '" style="flex:1"><button class="btn btn-sm">＋</button></form>'
-                    + '<form class="nc-row ch-gren"><input type="text" name="name" maxlength="40" value="' + esc(g.name) + '" style="flex:1"><button class="btn btn-sm">' + esc(T('Umbenennen')) + '</button></form>' : '')
-                + '<div class="nc-row"><button type="button" class="btn btn-sm btn-danger" data-chgleave="1">🚪 ' + esc(T('Gruppe verlassen')) + '</button></div></div>' : '');
-        return '<div class="ch-wrap' + (chat.uid || chat.view ? ' has-open' : '') + '">' + left + '<div class="nc-card ch-conv"><div class="nc-row"><button type="button" class="btn btn-sm ch-back" data-chback="1">←</button><h4 style="margin:0">' + esc(nm) + '</h4>'
-            + (g ? ghead : (o.verified ? '<span class="vx-pill" style="--pc:#51e57e">✔ ' + esc(T('verifiziert')) + '</span>' : '') + (window.NexusVoice && o.ready ? '<button type="button" class="btn btn-sm" data-chcall="1" title="' + esc(T('Sprachanruf (Ende-zu-Ende-verschlüsselt)')) + '" style="margin-left:auto">📞</button>' : '') + '<button type="button" class="nc-link" data-chsafety="1"' + (window.NexusVoice && o.ready ? '' : ' style="margin-left:auto"') + '>🔐 ' + esc(T('Sicherheitsnummer')) + '</button></div>')
-            + (o.changed ? '<div class="tts-help">⚠ ' + esc(T('Die Schlüssel dieser Person haben sich geändert (neues Gerät oder neu eingerichtet). Vergleiche die Sicherheitsnummer, bevor du Vertrauliches schreibst.')) + '</div>' : '')
-            + (chat.showSafety ? '<div class="tts-help">'
-                // 8.3 Signal-Sicherheitsnummer (libsignal-Fingerprint) je Gerätepaar, darunter die Nexus-Nummer über alle Geräte
-                + ((o.signal || []).length ? '<b>🔐 ' + esc(T('Signal-Sicherheitsnummer')) + '</b><br>' + o.signal.map(x => '<span class="small muted">' + esc(T('Dieses Gerät ↔ Gerät')) + ' ' + esc(x.device.slice(0, 6)) + (x.active ? ' · ' + esc(T('Signal-Protokoll aktiv')) : '') + '</span><br><code class="ch-sn">' + esc(x.number) + '</code><br>').join('')
-                    + '<span class="small">' + esc(T('Diese Nummer berechnet die Signal-Bibliothek (libsignal) – die Gegenseite sieht für dieses Gerätepaar dieselbe.')) + '</span><br><br><b>' + esc(T('Alle Geräte')) + '</b><br>' : '<b>' + esc(T('Sicherheitsnummer')) + '</b><br>')
-                + '<code class="ch-sn">' + esc(o.safety || '–') + '</code><br><span class="small">' + esc(T('Vergleicht die Nummer persönlich (z. B. in VRChat). Stimmt sie überein, liest niemand mit.')) + '</span>'
-                + ((o.devices || []).length ? '<br><span class="small muted">' + (o.devices || []).map(x => esc(x.device.slice(0, 6)) + ': ' + esc(x.proto === 'signal-v1' ? T('Signal-Protokoll (libsignal)') : T('Nexus-Protokoll'))).join(' · ') + '</span>' : '')
-                + '<div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-chverify="1">✔ ' + esc(T('Stimmt überein')) + '</button></div></div>' : '')
-            + (!o.ready && !g ? '<p class="small bad">' + esc(T('Diese Person hat den Chat noch nicht eingerichtet (muss Community → Chat einmal öffnen).')) + '</p>' : '')
-            + ((o.pins || []).length ? '<div class="ch-pins">' + o.pins.map(id => (o.messages || []).find(m => m.id === id)).filter(Boolean).map(m => '<button type="button" class="ch-pin" data-chjump="' + esc(m.id) + '">📌 ' + esc(chSnip(m)) + '</button>').join('') + '</div>' : '')
-            + '<div class="ch-msgs">' + (o.messages || []).map(m => chMsg(m, o)).join('') + '</div>'
-            + (chat.reply ? '<div class="ch-replying">↩ ' + esc(T('Antwort auf')) + ': <i>' + esc(chSnip(chat.reply)) + '</i><button type="button" class="nc-x" data-chreplyx="1">✕</button></div>' : '')
-            + (chat.editing ? '<div class="ch-replying">✎ ' + esc(T('Nachricht bearbeiten')) + '<button type="button" class="nc-x" data-cheditx="1">✕</button></div>' : '')
-            + '<form class="ch-comp nc-row">' + (window.NexusMD ? window.NexusMD.toolbar() : '') + '<textarea name="text" rows="2" maxlength="4000" placeholder="' + esc(T('Verschlüsselte Nachricht …')) + '" style="flex:1"' + (o.ready ? '' : ' disabled') + '>' + esc(chat.editing ? chat.editing.text : '') + '</textarea>'
-            + '<label class="btn btn-sm" title="' + esc(T('Bild oder GIF senden (verschlüsselt)')) + '">🖼<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-chimg="1" hidden' + (o.ready ? '' : ' disabled') + '></label>'
-            + '<button type="button" class="btn btn-sm" data-chhr="1" title="' + esc(T('Aktuellen Puls teilen')) + '"' + (o.ready ? '' : ' disabled') + '>💓</button>'
-            + '<button class="btn btn-sm btn-gold"' + (o.ready ? '' : ' disabled') + '>' + esc(T(chat.editing ? 'Speichern' : 'Senden')) + '</button></form></div></div>';
-    }
-    function chatLoad(poll) { return api('chat_list', poll ? { poll: '1' } : {}).then(d => { chat.list = d.items; nav(); if (sub === 'chat') render(); }).catch(e => { toast('⚠ ' + e.message, true); }); }
-    function chatOpen(uid) { chat.uid = uid; chat.showSafety = false; chat.showMembers = false; chat.view = ''; chat.reply = null; chat.editing = null; return api('chat_open', { uid }).then(d => { chat.open = d; render(); chatLoad(); }).catch(e => toast('⚠ ' + e.message, true)); }
     /** Feed alle 10 s auffrischen (neue Beiträge, Reaktionen) – nicht beim Tippen */
     /** Chat-Feed füllt genau den sichtbaren Bereich (Eingabe immer unten sichtbar) */
     function fitFeed() {
@@ -197,15 +100,6 @@
                 if (JSON.stringify(items.slice(0, d.items.length)) !== before) render();
             }).catch(() => {});
         }, 10000);
-    }
-    function chatTimer() {
-        clearInterval(chat.timer);
-        chat.timer = setInterval(() => {
-            if (!box || !box.offsetParent || sub !== 'chat') { clearInterval(chat.timer); api('chat_blur').catch(() => {}); return; }
-            if (document.hidden) return;
-            if (chat.uid && !chat.view) api('chat_open', { uid: chat.uid }).then(d => { const old = JSON.stringify(chat.open && chat.open.messages); chat.open = d; if (JSON.stringify(d.messages) !== old) render(); }).catch(() => {});
-            else chatLoad(true);
-        }, 4000);
     }
     // 4.0: Pride-Profilthemen (Farbstreifen im Profil; gespeichert als „theme“ im Community-Profil)
     const PRIDE = {
@@ -416,7 +310,7 @@
         else if (sub === 'links18') { if (!(me && me.nsfw)) { sub = 'feed'; return go('feed'); } compatOf = null; render(); loadLinks18(); }
         else if (sub === 'profile') { profEdit = false; p18Edit = false; loadProfile(arg); }
         else if (sub === 'mod') { modData = null; render(); loadMod(); }
-        else if (sub === 'chat') { render(); chatLoad(true).then(() => { if (arg) chatOpen(arg); }); chatTimer(); }
+        else if (sub === 'chat') { render(); if (window.NexusChat) window.NexusChat.load().then(() => { if (sub === 'chat') render(); }); if (arg && window.NexusChat) window.NexusChat.openWith(arg); }
         else render();
     }
     const replace = p => { items = items.map(x => x.id === p.id ? Object.assign(x, p) : x); Object.values(openThread).forEach(t => { t.replies = (t.replies || []).map(x => x.id === p.id ? p : x); }); };
@@ -426,14 +320,10 @@
     }
 
     function bind() {
-        // 3.7.3: Freundesliste im Chat beim Tippen filtern (ohne neu zu zeichnen)
+        // Eingabe im Feed-Suchfeld
         let qTimer;
         box.addEventListener('input', e => {
             if (e.target.matches('[data-cq]')) { clearTimeout(qTimer); qTimer = setTimeout(() => { filt.q = e.target.value.trim(); filt.focus = true; loadFeed(); }, 400); return; }   // 5.3: Suche im Feed
-            if (!e.target.matches('.ch-new [name=uid]')) return;
-            const q = e.target.value.trim().toLowerCase(), isId = /^usr_|vrchat\.com/.test(q);
-            if (q && !isId && !chat.showOff && box.querySelectorAll('.ch-pick .ch-fr').length && ![...box.querySelectorAll('.ch-pick .ch-fr')].some(b => b.dataset.fname.includes(q))) { chat.showOff = true; render(); const inp = box.querySelector('.ch-new [name=uid]'); if (inp) { inp.value = e.target.value; inp.focus(); } }
-            box.querySelectorAll('.ch-pick .ch-fr').forEach(b => { b.hidden = !!q && !isId && !b.dataset.fname.includes(q); });
         });
         const top = document.getElementById('cmtSub');
         if (top) top.addEventListener('click', e => { const b = e.target.closest('[data-csub]'); if (b) go(b.dataset.csub); });
@@ -461,46 +351,6 @@
             const del = t.closest('[data-cdel]'); if (del) { if (!confirm(T('Beitrag löschen?'))) return; return api('comm_delete', { id: del.dataset.cdel }).then(() => { items = items.filter(x => x.id !== +del.dataset.cdel); Object.values(openThread).forEach(x => { x.replies = x.replies.filter(r => r.id !== +del.dataset.cdel); }); render(); }).catch(x => toast(x.message, true)); }
             const rp = t.closest('[data-crep]'); if (rp) { const r = prompt(T('Warum meldest du diesen Beitrag?')); if (!r) return; return api('comm_report', { id: rp.dataset.crep, reason: r }).then(d => toast(d.msg)).catch(x => toast(x.message, true)); }
             const more = t.closest('[data-cmore]'); if (more) return loadFeed(true);
-            const co = t.closest('[data-chopen]'); if (co) return chatOpen(co.dataset.chopen);
-            if (t.closest('[data-choff]')) { chat.showOff = !chat.showOff; return render(); }
-            if (t.closest('[data-chback]')) { chat.uid = ''; chat.open = null; chat.view = ''; chat.reply = null; chat.editing = null; api('chat_blur').catch(() => {}); return render(); }   // 3.5 Handy: zurück zur Liste
-            // ---- 3.4 Chat ----
-            const cv = t.closest('[data-chview]');
-            if (cv) {
-                chat.view = chat.view === cv.dataset.chview ? '' : cv.dataset.chview; render();
-                if (chat.view === 'voice' && window.NexusVoice) setTimeout(() => { const el = box.querySelector('#chVoiceSet'); if (el) window.NexusVoice.settings(el); }, 0);
-                if (chat.view === 'favs') api('chat_favs').then(d => { chat.favs = d.items; render(); }).catch(x => toast(x.message, true));
-                if (chat.view === 'devices') api('chat_devices').then(d => { chat.devs = d; return api('chat_prefs'); }).then(d => { chat.prefs = d.prefs; render(); }).catch(x => toast(x.message, true));
-                return;
-            }
-            const rm = t.closest('[data-chdevrm]');
-            if (rm) { if (!confirm(T('Dieses Gerät aus dem Chat entfernen? Es bekommt dann keine Nachrichten mehr.'))) return; return api('chat_device_remove', { device: rm.dataset.chdevrm }).then(d => { chat.devs = d; toast(d.msg); render(); }).catch(x => toast(x.message, true)); }
-            const chOk = d => { chat.open = d; render(); chatLoad(); };
-            const cr = t.closest('[data-chreact]'); if (cr) return api('chat_react', { uid: chat.uid, ref: cr.dataset.ref, emoji: cr.dataset.chreact }).then(chOk).catch(x => toast(x.message, true));
-            const ca = t.closest('[data-chact]');
-            if (ca && chat.open) {
-                const ref = ca.dataset.ref, a = ca.dataset.chact, m = (chat.open.messages || []).find(x => x.id === ref);
-                if (a === 'react') return UI.popMenu(ca, (chat.open.emoji || ['❤️', '👍']).map(e => ({ label: e, fn: () => api('chat_react', { uid: chat.uid, ref, emoji: e }).then(chOk).catch(x => toast(x.message, true)) })));
-                if (a === 'reply') { chat.reply = m; chat.editing = null; render(); const ta = box.querySelector('.ch-comp textarea'); if (ta) ta.focus(); return; }
-                if (a === 'edit') { chat.editing = m; chat.reply = null; render(); const ta = box.querySelector('.ch-comp textarea'); if (ta) ta.focus(); return; }
-                if (a === 'del') { if (!confirm(T('Nachricht für beide löschen?'))) return; return api('chat_delete', { uid: chat.uid, ref }).then(chOk).catch(x => toast(x.message, true)); }
-                if (a === 'pin') return api('chat_pin', { uid: chat.uid, ref }).then(chOk).catch(x => toast(x.message, true));
-                if (a === 'fav') return api('chat_fav', { uid: chat.uid, ref }).then(chOk).catch(x => toast(x.message, true));
-            }
-            if (t.closest('[data-chreplyx]')) { chat.reply = null; return render(); }
-            if (t.closest('[data-cheditx]')) { chat.editing = null; return render(); }
-            const cj = t.closest('[data-chjump]'); if (cj) { const el = box.querySelector('.ch-msg[data-mid="' + CSS.escape(cj.dataset.chjump) + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200); } return; }
-            if (t.closest('[data-chhr]')) return api('chat_hr', { uid: chat.uid }).then(chOk).catch(x => toast(x.message, true));
-            if (t.closest('[data-chgmem]')) { chat.showMembers = !chat.showMembers; return render(); }
-            const grm = t.closest('[data-chgrm]');
-            if (grm) { if (!confirm(T('Diese Person aus der Gruppe entfernen? Danach gibt es neue Schlüssel.'))) return; return api('chat_group_members', { uid: chat.uid, remove: grm.dataset.chgrm }).then(chOk).catch(x => toast(x.message, true)); }
-            if (t.closest('[data-chgleave]')) {
-                if (!confirm(T('Gruppe verlassen? Der Verlauf wird auf diesem Gerät gelöscht.'))) return;
-                return api('chat_group_leave', { uid: chat.uid }).then(d => { chat.uid = ''; chat.open = null; chat.list = d.items; toast(T(d.msg)); render(); }).catch(x => toast(x.message, true));
-            }
-            if (t.closest('[data-chcall]') && window.NexusVoice && chat.open) { const o2 = chat.open; return window.NexusVoice.call(o2.uid, (o2.names || {})[o2.uid] || ((chat.list || []).find(c => c.uid === o2.uid) || {}).name || ''); }
-            if (t.closest('[data-chsafety]')) { chat.showSafety = !chat.showSafety; return render(); }
-            if (t.closest('[data-chverify]')) return api('chat_verify', { uid: chat.uid }).then(d => { chat.open = d; chat.showSafety = false; render(); chatLoad(); toast(T('Als verifiziert markiert.')); }).catch(x => toast(x.message, true));
             const pe = t.closest('[data-cpedit]'); if (pe) { profEdit = pe.dataset.cpedit === '1'; return render(); }
             if (t.closest('[data-p18e]')) { p18Edit = true; return render(); }
             const pt = t.closest('[data-cptab]'); if (pt) { profTab = pt.dataset.cptab; if (profTab === 'main') vrcMe = null; return render(); }
@@ -515,15 +365,6 @@
             }
         });
         box.addEventListener('change', e => {
-            // 3.4 Chat: Gelesen-Häkchen an/aus, Bild/GIF senden (wird in der App verschlüsselt)
-            if (e.target.closest('[data-chreceipts]')) return api('chat_prefs', { receipts: e.target.checked ? '1' : '0' }).then(d => { chat.prefs = d.prefs; toast(d.msg); }).catch(x => toast(x.message, true));
-            if (e.target.closest('[data-chimg]') && e.target.files && e.target.files[0]) {
-                const file = e.target.files[0], ta = box.querySelector('.ch-comp textarea'), body = new FormData();
-                body.append('act', 'chat_img'); body.append('uid', chat.uid); body.append('text', ta ? ta.value : ''); body.append('file', file);
-                busy = true; toast('🖼 ' + T('Bild wird verschlüsselt und gesendet …'));
-                return fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body }).then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); chat.open = d; if (ta) ta.value = ''; })
-                    .catch(x => toast(x.message, true)).finally(() => { busy = false; render(); chatLoad(); });
-            }
             const up = e.target.closest('[data-cup]'), av = e.target.closest('[data-cav]');
             const f = e.target.files && e.target.files[0];
             if (!f) return;
@@ -546,33 +387,16 @@
             if (f.matches('.cm-pform')) return api('comm_profile_save', Object.assign(profBody(prof), { theme: f.theme ? f.theme.value : (prof.theme || ''), bio: f.bio.value, pronouns: f.pronouns.value, languages: f.languages.value, interests: f.interests.value, links: f.links.value.split(',').map(x => x.trim()).filter(Boolean) },
                 window.NexusProfile18 ? { facts: JSON.stringify(window.NexusProfile18.readFacts(f)) } : {}))
                 .then(d => { toast(d.msg); const feed = prof.feed; prof = d.profile; prof.feed = feed; profEdit = false; render(); }).catch(x => toast(x.message, true));
-            if (f.matches('.ch-new')) {
-                const v = f.uid.value.trim().replace(/^.*\/(usr_[0-9a-f-]{36}).*$/i, '$1');
-                if (!/^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/i.test(v)) {   // 3.7.3: kein ID → genau ein passender Freund? dann den nehmen
-                    const hits = [...box.querySelectorAll('.ch-pick .ch-fr')].filter(b => !b.hidden);
-                    if (v && hits.length === 1) { f.reset(); return chatOpen(hits[0].dataset.chopen); }
-                    return toast(T('Bitte eine VRChat-User-ID (usr_…), einen Profil-Link oder einen Freund aus der Liste wählen.'), true);
-                }
-                f.reset(); return chatOpen(v.toLowerCase());
-            }
-            if (f.matches('.ch-gnew')) {
-                const picks = [...f.querySelectorAll('input[name="pick"]:checked')].map(x => x.value);
-                const members = [f.members.value].concat(picks).filter(Boolean).join(',');
-                busy = true;
-                return api('chat_group_create', { name: f.name.value, members }).then(d => { chat.view = ''; chat.uid = d.uid; chat.open = d; toast(T(d.msg)); chatLoad(); }).catch(x => toast(x.message, true)).finally(() => { busy = false; render(); });
-            }
-            if (f.matches('.ch-gadd')) return api('chat_group_members', { uid: chat.uid, add: f.add.value }).then(d => { chat.open = d; render(); chatLoad(); }).catch(x => toast(x.message, true));
-            if (f.matches('.ch-gren')) return api('chat_group_members', { uid: chat.uid, name: f.name.value }).then(d => { chat.open = d; render(); chatLoad(); toast(T('Gespeichert.')); }).catch(x => toast(x.message, true));
-            if (f.matches('.ch-comp')) {
-                const text = f.text.value; if (!text.trim()) return; busy = true;
-                const req = chat.editing ? api('chat_edit', { uid: chat.uid, ref: chat.editing.id, text }) : chat.reply ? api('chat_reply', { uid: chat.uid, ref: chat.reply.id, text }) : api('chat_send', { uid: chat.uid, text });
-                return req.then(d => { chat.open = d; chat.reply = null; chat.editing = null; f.reset(); }).catch(x => toast(x.message, true)).finally(() => { busy = false; render(); chatLoad(); });
-            }
             if (f.matches('.cm-sform')) return api('comm_mod', { do: 'mute', vrc_id: f.vrc.value.trim(), hours: f.hours.value }).then(d => { toast(d.msg); loadMod(); }).catch(x => toast(x.message, true));
         });
     }
 
     let pendingArg = null;
+    // 9.5.2: Chat-Oberfläche liegt in nexus-chat2.js – hier nur der Hinweis-/Werkzeug-Seite „Chat“ und der Punkt am Menüeintrag
+    if (window.NexusChat) {
+        window.NexusChat.onChange(() => { nav(); const a = document.activeElement; if (box && sub === 'chat' && box.offsetParent && !(a && box.contains(a) && a.matches('input, textarea'))) render(); });
+        window.NexusChat.watch(() => !!(box && sub === 'chat' && box.offsetParent));
+    }
     window.NexusCommunity = {
         open(s) {
             const el = document.getElementById('cmtBox');
@@ -582,8 +406,8 @@
             loadMe().then(() => go(s && subs().some(x => x[0] === s) ? s : sub, arg));
         },
         /** 3.8.1: aus einem VRChat-Profil direkt in den Chat / ins Community-Profil dieser Person springen */
-        openTo(s, arg) { pendingArg = arg; window.NexusUI.tab('community', s); },
+        openTo(s, arg) { if (s === 'chat' && arg && window.NexusChat) return window.NexusChat.openWith(arg); pendingArg = arg; window.NexusUI.tab('community', s); },
         /** 3.7: nach einem Anruf den Verlauf neu laden (Anruf-Eintrag) */
-        refreshChat() { if (box && sub === 'chat' && chat.uid) api('chat_open', { uid: chat.uid }).then(d => { chat.open = d; render(); }).catch(() => {}); },
+        refreshChat() { if (window.NexusChat) window.NexusChat.refresh(); },
     };
 })();

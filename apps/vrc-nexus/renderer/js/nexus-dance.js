@@ -11,6 +11,9 @@
  * Modus „Avatar-Tanz (ganzer Körper)“ (cfg.mode = 'avatar'): Start setzt im Hauptprogramm den Avatar-Parameter NexusDance auf die
  *   Tanz-Nummer (der Avatar braucht die Nexus-Tanz-Ebene aus dem Unity-Werkzeug), Stopp/Panik setzen 0. Geht ohne SteamVR; Pause = Stopp.
  *   Negativer Versatz: die Musik startet hier entsprechend später (state.avatar.music_delay_ms).
+ * 9.5.2: Kachel „Export für Unity / MMD-Station“ – dance_morphs (Morph-Zuordnung), dance_export (*.nexusdance.json, Format in
+ *   docs/nexusdance-format.md; Download → Speichern-Dialog von Electron), dance_campath (Kamera-VMD als Fahrt ins Foto-Studio).
+ *   Kamera-/Requisiten-VMD bleiben nur im Speicher dieser Seite; Credits und Optionen merkt sich die Seite (UI.store).
  * Gesehen (nur zum Verstehen, nichts übernommen): Aufbau der Foto-Studio-Seite dieser App (nexus-photostudio.js).
  */
 (function () {
@@ -209,7 +212,7 @@
 
     // ---------- Oberfläche ----------
     const opt = (list, cur) => list.map(([v, l]) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
-    const field = (label, inner) => '<label class="dn-f"><span>' + esc(T(label)) + '</span>' + inner + '</label>';
+    const field = (label, inner, cls) => '<label class="dn-f' + (cls ? ' ' + cls : '') + '"><span>' + esc(T(label)) + '</span>' + inner + '</label>';
     const numIn = (key, v, min, max, step, label) => '<input type="number" inputmode="decimal" data-dn-cfg="' + key + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + esc(v) + '" aria-label="' + esc(T(label)) + '">';
     const rangeIn = (attr, v, min, max, step, label) => '<input type="range" ' + attr + ' min="' + min + '" max="' + max + '" step="' + step + '" value="' + esc(v) + '" aria-label="' + esc(T(label)) + '">';
 
@@ -286,12 +289,101 @@
                 + '<p class="small muted">' + esc(T('Dein Avatar braucht die Nexus-Tanz-Ebene aus dem Unity-Werkzeug (derselbe Tanz exportiert). Kopf und Hände tanzen mit, SteamVR ist nicht nötig. Pause beendet den Avatar-Tanz.')) + '</p>'
                 : '<p class="small muted">' + esc(T('Hüfte, Beine und Ellbogen als OSC-Tracker – Kopf und Hände bleiben bei dir.')) + '</p>'), 's', 'mode');
     }
+    // ---------- 9.5.2 Export für Unity / MMD-Station ----------
+    const DEF_EX = { credits: { motion: '', camera: '', music: '', stage: '', note: '' }, opts: { write_defaults: true, drop_eye_jaw: true, no_gesture_control: true }, lang: 'jp', blend: '',
+        path: { name: '', origin_x: 0, origin_y: 0, origin_z: 0, yaw_deg: 0, split: false } };
+    const ex = Object.assign({ camera: null, prop: null, morphs: null, warnings: [], overrides: {}, busy: false }, JSON.parse(JSON.stringify(DEF_EX)), store.get('danceExport', {}) || {});
+    const saveEx = () => store.set('danceExport', { credits: ex.credits, opts: ex.opts, lang: ex.lang, blend: ex.blend, path: ex.path });
+    const CREDITS = [['motion', 'Motion'], ['camera', 'Kamera'], ['music', 'Musik'], ['stage', 'Bühne'], ['note', 'Hinweis']];
+    const EX_OPTS = [['write_defaults', 'Write Defaults an'], ['drop_eye_jaw', 'Augen/Kiefer weglassen'], ['no_gesture_control', 'Keine Gesten-Steuerung']];
+    const txtIn = (attr, v, label, ph) => '<input type="text" ' + attr + ' value="' + esc(v || '') + '" aria-label="' + esc(T(label)) + '"' + (ph ? ' placeholder="' + esc(T(ph)) + '"' : '') + ' maxlength="300">';
+    function morphTable() {
+        if (!ex.morphs) return '<p class="small muted">' + esc(T('„Morphs prüfen“ zeigt die Gesichts-Spuren der Tanzdatei und ihre Ziel-Blendshapes.')) + '</p>';
+        if (!ex.morphs.length) return '<p class="small muted">' + esc(T('Diese Tanzdatei hat keine Morphs.')) + '</p>';
+        const rows = ex.morphs.map((m, i) => {
+            const cur = Object.prototype.hasOwnProperty.call(ex.overrides, m.name) ? ex.overrides[m.name] : m.target;
+            const note = m.dup_of ? T('doppelt zu') + ' „' + m.dup_of + '“' : !m.used ? T('nie benutzt') : m.clamped ? T('Werte begrenzt') : !m.known ? T('unbekannt – Name bleibt') : '';
+            return '<tr' + (m.used ? '' : ' class="muted"') + '><td>' + esc(m.name) + '</td><td>' + esc(m.group ? T({ mouth: 'Mund', eyes: 'Augen', brows: 'Brauen', other: 'Sonstiges' }[m.group] || m.group) : '–') + '</td>'
+                + '<td><input type="text" data-dx-morph="' + i + '" value="' + esc(cur) + '" aria-label="' + esc(T('Ziel-Blendshape für') + ' ' + m.name) + '" placeholder="' + esc(T('weglassen')) + '" maxlength="120"></td>'
+                + '<td class="small">' + (note ? (m.dup_of || m.clamped ? '⚠ ' : '') + esc(note) : '') + '</td></tr>';
+        }).join('');
+        return '<div class="dx-tbl"><table><thead><tr><th scope="col">' + esc(T('Morph (VMD)')) + '</th><th scope="col">' + esc(T('Gruppe')) + '</th><th scope="col">' + esc(T('Ziel-Blendshape')) + '</th><th scope="col">' + esc(T('Hinweis')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+    function exWarnings() { return ex.warnings.length ? '<ul class="dn-hints">' + ex.warnings.slice(0, 12).map(w => '<li>⚠ ' + esc(T(w)) + '</li>').join('') + '</ul>' : ''; }
+    function cardExport() {
+        const l = st && st.loaded;
+        const fileRow = (k, label) => '<div class="dn-file"><button type="button" class="btn" data-dx="pick-' + k + '">' + (k === 'camera' ? '🎥 ' : '🪑 ') + esc(T(label)) + '</button>'
+            + '<span class="dn-name">' + (ex[k] ? esc(ex[k].name) + ' <button type="button" class="btn btn-sm" data-dx="clr-' + k + '" aria-label="' + esc(T('Datei entfernen')) + '">✕</button>' : esc(T('keine'))) + '</span>'
+            + '<input type="file" class="dn-hide" accept=".vmd" data-dx-in="' + k + '" aria-label="' + esc(T(label)) + '" tabindex="-1"></div>';
+        return card('📦 ' + esc(T('Export für Unity / MMD-Station')),
+            '<p class="small muted">' + esc(T('Macht aus der Tanzdatei eine Austausch-Datei (.nexusdance.json) für das GhostNode-Unity-Werkzeug: Humanoid-Clip mit Fingern und eingebackener Bein-IK, Gesicht, Kamera und Requisite.')) + '</p>'
+            + '<div class="dx-cols"><div>'
+            + '<p class="small"><b>' + esc(T('Tanz')) + ':</b> ' + (l ? esc(l.name || '') : esc(T('Noch keine Datei geladen.'))) + (music ? ' · 🎵 ' + esc(music.name) : '') + '</p>'
+            + fileRow('camera', 'Kamera-Datei (.vmd)') + fileRow('prop', 'Requisiten-Datei (.vmd)')
+            + '<div class="dn-grid">' + CREDITS.map(([k, label]) => field('Credits: ' + label, txtIn('data-dx-credit="' + k + '"', ex.credits[k], 'Credits: ' + label, k === 'note' ? 'z. B. Nutzungsbedingungen' : 'Name / Link'))).join('') + '</div>'
+            + '<div class="dn-trk">' + EX_OPTS.map(([k, label]) => '<label class="dn-chk"><input type="checkbox" data-dx-opt="' + k + '"' + (ex.opts[k] ? ' checked' : '') + '> ' + esc(T(label)) + '</label>').join('') + '</div>'
+            + '</div><div>'
+            + '<div class="dn-row">' + field('Sprache der Blendshapes', '<select data-dx-lang aria-label="' + esc(T('Sprache der Blendshapes')) + '">' + opt([['jp', T('Japanisch (MMD)')], ['en', T('Englisch')], ['vrc', 'VRChat (vrc.v_…)']], ex.lang) + '</select>', 'dx-lang')
+            + '<button type="button" class="btn btn-sm" data-dx="morphs"' + (l ? '' : ' disabled') + '>🙂 ' + esc(T('Morphs prüfen')) + '</button></div>'
+            + '<label class="dn-f"><span>' + esc(T('Blendshapes des Gesichts (optional, eine pro Zeile)')) + '</span><textarea rows="2" data-dx-blend aria-label="' + esc(T('Blendshapes des Gesichts (optional, eine pro Zeile)')) + '">' + esc(ex.blend) + '</textarea></label>'
+            + '<div data-dx-morphs>' + morphTable() + '</div>'
+            + '</div></div>'
+            + '<div data-dx-warn>' + exWarnings() + '</div>'
+            + '<div class="dn-row"><button type="button" class="btn" data-dx="export"' + (l && !ex.busy ? '' : ' disabled') + '>💾 ' + esc(T('Export speichern …')) + '</button>'
+            + '<span class="small muted" role="status" aria-live="polite" data-dx-status></span></div>'
+            + '<details class="dx-path"><summary>📸 ' + esc(T('Kamerafahrt ins Foto-Studio')) + '</summary>'
+            + '<p class="small muted">' + esc(T('Die Kamera-Datei wird als Fahrt für die VRChat-Kamera gespeichert (Foto-Studio → Kamera-Fahrten). Ursprung = Stelle in der Welt, an der du tanzt; die Größe kommt aus „Körper & Ausrichtung“.')) + '</p>'
+            + '<div class="dn-grid">' + field('Name der Fahrt', txtIn('data-dx-path="name"', ex.path.name, 'Name der Fahrt', 'MMD-Kamera'))
+            + [['origin_x', 'Ursprung X (m)'], ['origin_y', 'Ursprung Y (m)'], ['origin_z', 'Ursprung Z (m)'], ['yaw_deg', 'Drehung (°)']].map(([k, label]) => field(label, '<input type="number" inputmode="decimal" step="0.1" data-dx-path="' + k + '" value="' + esc(ex.path[k]) + '" aria-label="' + esc(T(label)) + '">')).join('') + '</div>'
+            + '<label class="dn-chk"><input type="checkbox" data-dx-path="split"' + (ex.path.split ? ' checked' : '') + '> ' + esc(T('In Teile aufteilen (je höchstens 60 Punkte)')) + '</label>'
+            + '<div class="dn-row"><button type="button" class="btn" data-dx="campath"' + (ex.camera ? '' : ' disabled') + '>📸 ' + esc(T('Kamerafahrt ins Foto-Studio')) + '</button></div></details>'
+            + '<p class="small muted">⚖ ' + esc(T('Bitte die Nutzungsbedingungen der Motion-, Kamera- und Musik-Autor:innen beachten (viele verbieten Weitergabe oder bestimmte Nutzungen) und die Credits nennen. MMD4Mecanim wird nicht benutzt – VRC Nexus wandelt selbst um.')) + '</p>', 'xl', 'export');
+    }
+    function exPayload() {
+        const o = { credits: JSON.stringify(ex.credits), options: JSON.stringify(Object.assign({ morph_lang: ex.lang }, ex.opts)), morph_overrides: JSON.stringify(ex.overrides), music_name: music ? music.name : '' };
+        if (ex.blend.trim()) o.blendshapes = ex.blend;
+        if (ex.camera) { o.camera_base64 = ex.camera.b64; o.camera_name = ex.camera.name; }
+        if (ex.prop) { o.prop_base64 = ex.prop.b64; o.prop_name = ex.prop.name; }
+        return o;
+    }
+    const exStatus = t => { const e = box && box.querySelector('[data-dx-status]'); if (e) e.textContent = t || ''; };
+    const exRedraw = () => { if (!box) return; const m = box.querySelector('[data-dx-morphs]'); if (m) m.innerHTML = morphTable(); const w = box.querySelector('[data-dx-warn]'); if (w) w.innerHTML = exWarnings(); };
+    function exMorphs() {
+        exStatus(T('Prüfe …'));
+        return api('dance_morphs', { morph_lang: ex.lang, morph_overrides: JSON.stringify(ex.overrides), blendshapes: ex.blend }).then(r => {
+            ex.morphs = (Array.isArray(r.morphs) ? r.morphs : []).slice().sort((x, y) => (y.used && !!y.target) - (x.used && !!x.target) || (y.used - x.used));   // übernommene zuerst ex.warnings = Array.isArray(r.warnings) ? r.warnings : [];
+            exStatus(ex.morphs.length + ' ' + T('Morphs') + ' · ' + num(r.used, 0) + ' ' + T('werden übernommen')); exRedraw();
+        }).catch(e => { exStatus(''); toast(e.message, true); });
+    }
+    function exExport() {
+        if (ex.busy) return;
+        ex.busy = true; exStatus(T('Rechne …'));
+        const b = box && box.querySelector('[data-dx="export"]'); if (b) b.disabled = true;
+        api('dance_export', exPayload()).then(r => {
+            ex.warnings = Array.isArray(r.warnings) ? r.warnings : []; exRedraw();
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.text], { type: 'application/json' })); a.download = r.file || 'tanz.nexusdance.json';
+            document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            exStatus('✔ ' + (r.file || '') + ' · ' + Math.max(1, Math.round(num(r.bytes, 0) / 1024)) + ' KB · ' + num(r.bones, 0) + ' ' + T('Knochen') + ' · ' + num(r.morphs, 0) + ' ' + T('Morphs'));
+            toast('💾 ' + T('Export erstellt – Speicherort wählen.'));
+        }).catch(e => { exStatus(''); toast(e.message, true); }).finally(() => { ex.busy = false; const b2 = box && box.querySelector('[data-dx="export"]'); if (b2) b2.disabled = !(st && st.loaded); });
+    }
+    function exCampath() {
+        if (!ex.camera) { toast(T('Bitte zuerst eine Kamera-Datei (.vmd) wählen.'), true); return; }
+        const p = ex.path;
+        api('dance_campath', { camera_base64: ex.camera.b64, camera_name: ex.camera.name, path_name: p.name || ex.camera.name.replace(/\.vmd$/i, ''), origin_x: p.origin_x, origin_y: p.origin_y, origin_z: p.origin_z, yaw_deg: p.yaw_deg, split: yes(p.split), save: '1' })
+            .then(r => { ex.warnings = Array.isArray(r.warnings) ? r.warnings : []; exRedraw(); toast(r.msg || T('Gespeichert.')); }).catch(e => toast(e.message, true));
+    }
+    async function exPick(k, file) {
+        if (!file) return;
+        if (file.size > 64 * 1024 * 1024) { toast(T('Die Datei ist zu groß (höchstens 64 MB).'), true); return; }
+        try { ex[k] = { name: file.name, b64: await readB64(file) }; view(); } catch (e) { toast(e.message, true); }
+    }
     function cardStatus() { return card('📡 ' + esc(T('Status')), '<div data-dn-status></div>', 'm', 'status'); }
 
     function view() {
         if (!box) return;
         if (st && st.available === false) { box.innerHTML = '<div class="nc-grid">' + card('💃 ' + esc(T('Tanz-Studio')), '<p>' + esc(T('Das Tanz-Studio gibt es nur in der Windows-App.')) + '</p>', 'xl', 'na') + '</div>'; return; }
-        box.innerHTML = '<div class="dn-bar" data-dn-bar></div><div class="nc-grid dn">' + cardTimeline() + cardFiles() + cardPreview() + cardBody() + cardTrackers() + cardMode() + cardMusic() + cardStatus() + '</div>';
+        box.innerHTML = '<div class="dn-bar" data-dn-bar></div><div class="nc-grid dn">' + cardTimeline() + cardFiles() + cardPreview() + cardBody() + cardTrackers() + cardMode() + cardMusic() + cardStatus() + cardExport() + '</div>';
         figure = box.querySelector('#dnCanvas'); sizeCanvas(); prevDirty = true;
         if (ro) ro.disconnect();
         if ('ResizeObserver' in window && figure) { ro = new ResizeObserver(() => { sizeCanvas(); prevDirty = true; }); ro.observe(figure.parentNode); }
@@ -388,6 +480,16 @@
         box.addEventListener('click', e => {
             const b = e.target.closest('[data-dn]'), v = e.target.closest('[data-dn-view]');
             if (v) { prevView = v.dataset.dnView; store.set('danceView', prevView); box.querySelectorAll('[data-dn-view]').forEach(x => { const on = x.dataset.dnView === prevView; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); prevDirty = true; if (lastPrev) drawFigure(lastPrev.j); return; }
+            const x = e.target.closest('[data-dx]');
+            if (x) {
+                const a = x.dataset.dx;
+                if (a === 'pick-camera' || a === 'pick-prop') box.querySelector('[data-dx-in="' + a.slice(5) + '"]').click();
+                else if (a === 'clr-camera' || a === 'clr-prop') { ex[a.slice(4)] = null; view(); }
+                else if (a === 'morphs') exMorphs();
+                else if (a === 'export') exExport();
+                else if (a === 'campath') exCampath();
+                return;
+            }
             if (!b) return;
             const k = b.dataset.dn;
             if (k === 'pick-vmd') box.querySelector('[data-dn-in="vmd"]').click();
@@ -402,11 +504,19 @@
         });
         box.addEventListener('input', e => {
             const x = e.target;
+            if (x.dataset.dxCredit) { ex.credits[x.dataset.dxCredit] = x.value.slice(0, 1000); saveEx(); return; }
+            if (x.dataset.dxBlend !== undefined) { ex.blend = x.value.slice(0, 20000); saveEx(); return; }
+            if (x.dataset.dxPath && x.dataset.dxPath !== 'split') { const k = x.dataset.dxPath; ex.path[k] = k === 'name' ? x.value.slice(0, 40) : num(x.value, 0); saveEx(); return; }
+            if (x.dataset.dxMorph !== undefined) { const m = ex.morphs && ex.morphs[Number(x.dataset.dxMorph)]; if (m) { if (x.value === m.target) delete ex.overrides[m.name]; else ex.overrides[m.name] = x.value.trim(); } return; }
             if (x.dataset.dnSeek !== undefined) { dragging = true; t0 = num(x.value, 0); tAt = performance.now(); const tm = box.querySelector('[data-dn-time]'); if (tm) tm.textContent = fmtT(t0) + ' / ' + fmtT(duration()); }
             if (x.dataset.dnAud && x.type === 'range') { aud[x.dataset.dnAud] = num(x.value, 0); pushAudio(x.dataset.dnAud); const o = box.querySelector('[data-dn-off]'); if (o && x.dataset.dnAud === 'offset') o.textContent = (aud.offset > 0 ? '+' : '') + aud.offset + ' ms'; }
         });
         box.addEventListener('change', e => {
             const x = e.target;
+            if (x.dataset.dxIn) { const f = x.files && x.files[0]; x.value = ''; exPick(x.dataset.dxIn, f); return; }
+            if (x.dataset.dxOpt) { ex.opts[x.dataset.dxOpt] = x.checked; saveEx(); return; }
+            if (x.dataset.dxLang !== undefined) { ex.lang = x.value; ex.overrides = {}; saveEx(); if (ex.morphs) exMorphs(); return; }
+            if (x.dataset.dxPath === 'split') { ex.path.split = x.checked; saveEx(); return; }
             if (x.dataset.dnIn) { const f = x.files && x.files[0]; x.value = ''; if (x.dataset.dnIn === 'vmd') loadVmd(f); else loadMusic(f); return; }
             if (x.dataset.dnSeek !== undefined) { dragging = false; seek(num(x.value, 0)); return; }
             if (x.dataset.dnTrk) { const s = new Set(cfg.trackers); if (x.checked) s.add(x.dataset.dnTrk); else s.delete(x.dataset.dnTrk); postCfg({ trackers: TRACKERS.map(t => t[0]).filter(k => s.has(k)) }); return; }

@@ -1296,7 +1296,7 @@
         document.body.appendChild(box);
     }
     // ======================= Profil: Reiter + Menü =======================
-    const U_TABS = [['info', 'Info'], ['mutuals', 'Gemeinsame Freunde'], ['groups', 'Gruppen'], ['worlds', 'Welten'], ['favworlds', 'Lieblingswelten'], ['avatars', 'Avatare'], ['activity', 'Aktivität'], ['instances', 'Frühere Instanzen'], ['json', 'JSON']];
+    const U_TABS = [['info', 'Info'], ['chat', '💬 Chat'], ['mutuals', 'Gemeinsame Freunde'], ['groups', 'Gruppen'], ['worlds', 'Welten'], ['favworlds', 'Lieblingswelten'], ['avatars', 'Avatare'], ['activity', 'Aktivität'], ['instances', 'Frühere Instanzen'], ['json', 'JSON']];
     function userExtra(u) {
         const body = $('#userBody'), head = body.querySelector('.vx-u-head');
         if (!head || body.querySelector('.u-tabs')) return;
@@ -1305,7 +1305,7 @@
         while (head.nextSibling) info.append(head.nextSibling);
         const bar = document.createElement('div');
         bar.className = 'u-tabs';
-        bar.innerHTML = U_TABS.map(([k, l], i) => '<button type="button" data-ut="' + k + '" class="' + (i ? '' : 'on') + '">' + esc(l) + '</button>').join('');
+        bar.innerHTML = U_TABS.filter(x => x[0] !== 'chat' || window.NexusChat).map(([k, l], i) => '<button type="button" data-ut="' + k + '" class="' + (i ? '' : 'on') + '">' + esc(l) + '</button>').join('');
         const more = document.createElement('button');
         more.type = 'button'; more.className = 'btn btn-sm u-more'; more.textContent = '⋯'; more.title = 'Mehr';
         head.append(more);
@@ -1318,7 +1318,7 @@
         body.append(right);
         // 3.8.1: Community direkt aus dem Profil – Chat, Anruf, Community-Profil
         const closeM = () => { const m = document.getElementById('userModal'); if (m) { m.hidden = true; document.body.style.overflow = ''; } };
-        const toChat = () => { closeM(); if (window.NexusCommunity && window.NexusCommunity.openTo) window.NexusCommunity.openTo('chat', u.id); };
+        const toChat = () => uTab(u, 'chat');   // 9.5.2: Chat ist ein Reiter im Profilfenster
         const toProf = () => { closeM(); if (window.NexusCommunity && window.NexusCommunity.openTo) window.NexusCommunity.openTo('profile', u.id); };
         const toCall = () => { if (window.NexusVoice) window.NexusVoice.call(u.id, u.name); };
         const clickIn = sel => { const b = body.querySelector(sel); if (b) b.click(); else UI.toast('Gerade nicht möglich.', true); };
@@ -1385,6 +1385,12 @@
         $$('.u-tabs [data-ut]', body).forEach(b => b.classList.toggle('on', b.dataset.ut === t));
         $$('.u-pane', body).forEach(p => { p.hidden = p.dataset.up !== t; });
         let pane = body.querySelector('.u-pane[data-up="' + t + '"]');
+        if (t === 'chat') {   // 9.5.2: Unterhaltung im Profilfenster (Freunde und Nicht-Freunde)
+            if (!pane) { pane = document.createElement('div'); pane.className = 'u-pane'; pane.dataset.up = 'chat'; (body.querySelector('.u-right') || body).append(pane); }
+            pane.hidden = false;
+            if (window.NexusChat) window.NexusChat.mountPane(pane, u);
+            return;
+        }
         if (pane && t !== 'json') return;
         if (!pane) { pane = document.createElement('div'); pane.className = 'u-pane'; pane.dataset.up = t; (body.querySelector('.u-right') || body).append(pane); }
         loading(pane);
@@ -1642,7 +1648,7 @@
     setTimeout(() => api('update_status').then(updBanner).catch(() => {}), 1500);
     setInterval(() => api('update_status').then(updBanner).catch(() => {}), 10 * 60 * 1000);
 
-    window.NexusApp = { THEMES, open, applyUi, userExtra, entityTabs, groupExtra, menu };
+    window.NexusApp = { THEMES, open, applyUi, userExtra, uTab, entityTabs, groupExtra, menu };
     // Seite war vor dem Laden dieses Skripts schon offen?
     const vis = $$('.vx-tab').find(p => !p.hidden);
     if (vis) open(vis.dataset.pane, UI.store.get('tabSub', ''));

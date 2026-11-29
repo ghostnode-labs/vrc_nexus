@@ -30,3 +30,18 @@
 .dn-st.off > span:first-child { color: var(--text-muted); }
 .dn-hints li { margin: 4px 0; color: var(--text-main); }
 @media (max-width: 480px) { .dn-big { flex: 1 1 auto; } .dn-grid { grid-template-columns: minmax(0, 1fr); } }
+/* 9.5.2: Export für Unity / MMD-Station */
+.dx-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px 24px; }
+.dx-cols > div { min-width: 0; }
+.dn-f input[type=text], .dn-f textarea { width: 100%; min-width: 0; box-sizing: border-box; min-height: var(--nx-hit, 28px); font-size: 0.8125rem; }
+.dn-f textarea { resize: vertical; }
+.dx-tbl { max-height: 320px; overflow: auto; margin: 6px 0; border: 1px solid var(--border-color); }
+.dx-tbl table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.dx-tbl th, .dx-tbl td { padding: 4px 8px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border-color); overflow-wrap: anywhere; }
+.dx-tbl th, .dx-tbl td:nth-child(2) { white-space: nowrap; overflow-wrap: normal; }
+.dx-tbl th { position: sticky; top: 0; background: var(--bg-color); color: var(--text-main); font-weight: 600; }
+.dx-tbl tr.muted td { color: var(--text-muted); }
+.dx-tbl input[type=text] { width: 100%; min-width: 90px; box-sizing: border-box; min-height: var(--nx-hit, 28px); }
+.dx-path { margin: 8px 0; }
+.dx-path > summary { cursor: pointer; min-height: var(--nx-hit, 28px); display: flex; align-items: center; color: var(--text-main); font-weight: 600; }
+.dn-row .dn-f.dx-lang { flex: 1 1 200px; }

@@ -79,8 +79,21 @@ t('kein Prefab/Asset mit fremden GUIDs im Paket (Prefab baut das Editor-Skript)'
 if (!file) t('reproduzierbar: zweimal gebaut = gleiche Bytes', () => assert.ok(build().equals(pkg)));
 
 // ---- UdonSharp-Regeln (das Laufzeit-Skript läuft in Udon: keine Generics, LINQ, Lambdas, Ausnahmen, List<T>) ----
+const stripCode = (s) => s.split('\n').filter((l) => !/^\s*\/\//.test(l)).map((l) => l.replace(/\/\/.*$/, '').replace(/"(?:[^"\\]|\\.)*"/g, '""')).join('\n');
+const UDON_RULES = [[/\bList\s*</, 'List<T>'], [/System\.Linq|\.Select\(|\.Where\(/, 'LINQ'], [/=>/, 'Lambda/=>'], [/\btry\b|\bcatch\b|\bthrow\b/, 'Ausnahmen'],
+  [/\byield\b|\basync\b|\bawait\b/, 'yield/async'], [/\w<\w+>\s*\(/, 'generische Aufrufe'], [/\bDictionary\b|\bHashSet\b/, 'Collections'], [/\$"/, 'interpolierte Strings'],
+  [/\bstatic\s+\w+\s+\w+\s*;/, 'statische Felder'], [/\bnew\s+VRCUrl\s*\(/, 'VRCUrl zur Laufzeit']];
+for (const f of ['Dance/NexusDanceStation.cs', 'Dance/NexusDanceSeat.cs']) {
+  t('Udon-Skript ' + f + ': kein UDONSHARP-Schalter, nur Udon-taugliche Sprachmittel', () => {
+    const s = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    assert.ok(!s.includes('#if'), 'kein Compile-Schalter in Udon-Skripten');
+    const c = stripCode(s);
+    for (const [re, what] of UDON_RULES) assert.ok(!re.test(c), what + ' gefunden');
+    assert.ok(/: UdonSharpBehaviour/.test(s) && /\[UdonBehaviourSyncMode\(BehaviourSyncMode\.(Manual|None)\)\]/.test(s));
+  });
+}
 const src = fs.readFileSync(path.join(__dirname, '..', 'World', 'NexusVipBoard.cs'), 'utf8');
-const code = src.split('\n').filter((l) => !/^\s*\/\//.test(l)).map((l) => l.replace(/\/\/.*$/, '').replace(/"(?:[^"\\]|\\.)*"/g, '""')).join('\n');
+const code = stripCode(src);
 t('Laufzeit-Skript: nur Udon-taugliche Sprachmittel', () => {
   assert.ok(!src.includes('#if UDONSHARP'), 'kein UDONSHARP-Schalter (wird in VRChat-Projekten nicht gesetzt – Skript wäre sonst leer)');
   for (const [re, what] of [[/\bList\s*</, 'List<T>'], [/System\.Linq|\.Select\(|\.Where\(/, 'LINQ'], [/=>/, 'Lambda/=>'], [/\btry\b|\bcatch\b|\bthrow\b/, 'Ausnahmen'],

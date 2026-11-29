@@ -1,0 +1,50 @@
+// 9.5.2: Tanz-Studio – Export für Unity / MMD-Station (renderer/js/nexus-dance.js)
+Bitte die Nutzungsbedingungen der Motion-, Kamera- und Musik-Autor:innen beachten (viele verbieten Weitergabe oder bestimmte Nutzungen) und die Credits nennen. MMD4Mecanim wird nicht benutzt – VRC Nexus wandelt selbst um.	Please respect the terms of the motion, camera and music authors (many forbid redistribution or certain uses) and give credits. MMD4Mecanim is not used – VRC Nexus converts on its own.	Merci de respecter les conditions des auteur·ices de la motion, de la caméra et de la musique (beaucoup interdisent la redistribution ou certains usages) et de les créditer. MMD4Mecanim n'est pas utilisé – VRC Nexus convertit lui-même.	モーション・カメラ・音楽の作者の利用規約を守り（再配布や特定の利用を禁止していることが多いです）、クレジットを記載してください。MMD4Mecanimは使用しません。VRC Nexusが自分で変換します。
+Bitte zuerst eine Kamera-Datei (.vmd) wählen.	Please choose a camera file (.vmd) first.	Choisis d'abord un fichier caméra (.vmd).	先にカメラファイル（.vmd）を選んでください。
+Blendshapes des Gesichts (optional, eine pro Zeile)	Face blendshapes (optional, one per line)	Blendshapes du visage (facultatif, une par ligne)	顔のブレンドシェイプ（任意、1行に1つ）
+Datei entfernen	Remove file	Retirer le fichier	ファイルを外す
+Die Kamera-Datei wird als Fahrt für die VRChat-Kamera gespeichert (Foto-Studio → Kamera-Fahrten). Ursprung = Stelle in der Welt, an der du tanzt; die Größe kommt aus „Körper & Ausrichtung“.	The camera file is saved as a path for the VRChat camera (Photo studio → Camera paths). Origin = the spot in the world where you dance; the size comes from “Body & alignment”.	Le fichier caméra est enregistré comme trajet pour la caméra VRChat (Studio photo → Trajets caméra). Origine = l'endroit du monde où tu danses ; la taille vient de « Corps et alignement ».	カメラファイルをVRChatカメラ用の移動として保存します（フォトスタジオ → カメラ移動）。原点＝ワールドで踊る場所。サイズは「体と向き」から取ります。
+Diese Tanzdatei hat keine Morphs.	This dance file has no morphs.	Ce fichier de danse n'a pas de morphs.	このダンスファイルにはモーフがありません。
+Export erstellt – Speicherort wählen.	Export created – choose where to save it.	Export créé – choisis l'emplacement.	書き出しを作成しました。保存先を選んでください。
+Export für Unity / MMD-Station	Export for Unity / MMD station	Export pour Unity / station MMD	Unity／MMDステーション用に書き出し
+Export speichern …	Save export …	Enregistrer l'export …	書き出しを保存 …
+In Teile aufteilen (je höchstens 60 Punkte)	Split into parts (max. 60 points each)	Diviser en parties (60 points max. chacune)	分割する（各最大60ポイント）
+Japanisch (MMD)	Japanese (MMD)	Japonais (MMD)	日本語（MMD）
+Kamerafahrt ins Foto-Studio	Camera path to the photo studio	Trajet caméra vers le studio photo	カメラ移動をフォトスタジオへ
+Knochen	Bones	Os	ボーン
+Macht aus der Tanzdatei eine Austausch-Datei (.nexusdance.json) für das GhostNode-Unity-Werkzeug: Humanoid-Clip mit Fingern und eingebackener Bein-IK, Gesicht, Kamera und Requisite.	Turns the dance file into an exchange file (.nexusdance.json) for the GhostNode Unity tool: humanoid clip with fingers and baked leg IK, face, camera and prop.	Transforme le fichier de danse en fichier d'échange (.nexusdance.json) pour l'outil Unity de GhostNode : clip humanoïde avec doigts et IK des jambes intégrée, visage, caméra et accessoire.	ダンスファイルをGhostNodeのUnityツール用の交換ファイル（.nexusdance.json）に変換します：指と脚IKを焼き込んだヒューマノイドクリップ、表情、カメラ、小道具。
+Morph (VMD)	Morph (VMD)	Morph (VMD)	モーフ（VMD）
+Morphs	Morphs	Morphs	モーフ
+Morphs prüfen	Check morphs	Vérifier les morphs	モーフを確認
+Rechne …	Calculating …	Calcul …	計算中 …
+Sprache der Blendshapes	Blendshape language	Langue des blendshapes	ブレンドシェイプの言語
+Tanz	Dance	Danse	ダンス
+Werte begrenzt	Values clamped	Valeurs limitées	値を制限しました
+Ziel-Blendshape	Target blendshape	Blendshape cible	対象ブレンドシェイプ
+Ziel-Blendshape für	Target blendshape for	Blendshape cible pour	対象ブレンドシェイプ：
+doppelt zu	duplicate of	doublon de	重複：
+nie benutzt	never used	jamais utilisé	未使用
+unbekannt – Name bleibt	unknown – name kept	inconnu – nom conservé	不明 – 名前をそのまま使用
+weglassen	leave out	omettre	使わない
+werden übernommen	will be exported	seront exportés	件を書き出します
+„Morphs prüfen“ zeigt die Gesichts-Spuren der Tanzdatei und ihre Ziel-Blendshapes.	“Check morphs” shows the face tracks of the dance file and their target blendshapes.	« Vérifier les morphs » affiche les pistes du visage du fichier de danse et leurs blendshapes cibles.	「モーフを確認」でダンスファイルの表情トラックと対象ブレンドシェイプを表示します。
+Credits: Motion	Credits: motion	Crédits : motion	クレジット：モーション
+Credits: Kamera	Credits: camera	Crédits : caméra	クレジット：カメラ
+Credits: Musik	Credits: music	Crédits : musique	クレジット：音楽
+Credits: Bühne	Credits: stage	Crédits : scène	クレジット：ステージ
+Credits: Hinweis	Credits: note	Crédits : remarque	クレジット：備考
+Write Defaults an	Write Defaults on	Write Defaults activé	Write Defaultsをオン
+Augen/Kiefer weglassen	Leave out eyes/jaw	Omettre yeux/mâchoire	目／あごを除外
+Keine Gesten-Steuerung	No gesture control	Pas de contrôle des gestes	ジェスチャー制御なし
+Kamera-Datei (.vmd)	Camera file (.vmd)	Fichier caméra (.vmd)	カメラファイル（.vmd）
+Requisiten-Datei (.vmd)	Prop file (.vmd)	Fichier accessoire (.vmd)	小道具ファイル（.vmd）
+Name der Fahrt	Path name	Nom du trajet	移動の名前
+Ursprung X (m)	Origin X (m)	Origine X (m)	原点 X（m）
+Ursprung Y (m)	Origin Y (m)	Origine Y (m)	原点 Y（m）
+Ursprung Z (m)	Origin Z (m)	Origine Z (m)	原点 Z（m）
+Mund	Mouth	Bouche	口
+Augen	Eyes	Yeux	目
+Brauen	Brows	Sourcils	眉
+Name / Link	Name / link	Nom / lien	名前／リンク
+z. B. Nutzungsbedingungen	e.g. terms of use	p. ex. conditions d'utilisation	例：利用規約
+MMD-Kamera	MMD camera	Caméra MMD	MMDカメラ
