@@ -90,7 +90,7 @@
             const i = TABS.findIndex(x => x[0] === tab), n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length][0];
             setTab(n); const b = $('#hmTabs [data-htab="' + n + '"]'); if (b) b.focus();
         });
-        $('#hmEdit').addEventListener('click', () => { editing = !editing; render(); });
+        $('#hmEdit').addEventListener('click', () => { if (window.nxLayout) window.nxLayout.toggle(); else { editing = !editing; render(); } });   // 9.2: derselbe Schalter wie „🧩 Layout“ (Leiste unten, Größen aller Karten)
         $('#hmRef').addEventListener('click', load);
         $('#hmAdd').addEventListener('click', e => {
             if (e.target.closest('#hmReset')) { if (confirm('Standard-Anordnung wiederherstellen?')) { layout = defLayout(); save(); render(); } return; }
@@ -398,7 +398,7 @@
         if (!data) return;
         const h = new Date().getHours();
         $('#hmHi').textContent = (h < 5 ? '🌙 Gute Nacht' : h < 11 ? '☀️ Guten Morgen' : h < 18 ? '👋 Hallo' : '🌆 Guten Abend') + (data.me ? ', ' + data.me.name : '') + '!';
-        $('#hmEdit').textContent = editing ? '✔ Fertig' : '✏️ Anpassen';
+        $('#hmEdit').textContent = editing ? '✔ Fertig' : '✏️ Anpassen'; $('#hmEdit').setAttribute('aria-pressed', editing ? 'true' : 'false');
         const add = $('#hmAdd');
         add.hidden = !editing;
         $('#hmTabs').innerHTML = TABS.map(([k, ic, l]) => '<button type="button" role="tab" class="hm-tab' + (k === tab ? ' on' : '') + '" aria-selected="' + (k === tab) + '" tabindex="' + (k === tab ? 0 : -1) + '" data-htab="' + k + '"><span>' + ic + '</span><em>' + esc(T(l)) + '</em><small>' + all[k].length + '</small></button>').join('');

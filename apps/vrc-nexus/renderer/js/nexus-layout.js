@@ -21,9 +21,10 @@
     /** Navigationsleisten mit Unterseiten innerhalb eines Reiters (aktiver Eintrag = Teil des Seiten-Schlüssels) */
     var NAVS = ['#ncSub', '#nfView', '#galKinds', '#hmTabs', '.pl-tabs', '#worldKinds', '#avatarKinds', '#searchKinds', '#favKinds', '.tg-sub', '#cmtSub', '.ns-sub', '.rc-bar > .chips:first-child'];
     function viewOf(pane) {
-        var r = [], i, n, on, k;
+        var r = [], i, n, on, k, sb = pane.hidden ? null : document.getElementById('subNav');
         for (i = 0; i < NAVS.length; i++) {
-            n = pane.querySelector(NAVS[i]); if (!n) continue;
+            if (NAVS[i] === '#cmtSub') continue;   // 9.2: Community-Unterseite kommt aus cmtSub (siehe pageOf) – die Leiste selbst wandert je nach Menü (links/oben)
+            n = pane.querySelector(NAVS[i]) || (sb && sb.querySelector(NAVS[i])); if (!n) continue;   // 9.2: Menü links holt Unterreiter in die Leiste oben – gleicher Schlüssel wie bei Menü oben
             on = n.querySelector('.on, .active, [aria-pressed="true"]'); if (!on) continue;
             var d = on.dataset; k = d.sub || d.view || d.gk || d.htab || d.pltab || d.kind || d.csub || d.fk || d.nsub || d.k || slug(on.textContent);
             if (k) r.push(slug(k));
@@ -36,7 +37,25 @@
         var pane = c.closest && c.closest('.vx-tab');
         if (!pane || !pane.dataset.pane) return '';
         var sub = UI.store.get('tabSub', ''), v = viewOf(pane);
+        if (pane.dataset.pane === 'community') sub = UI.store.get('cmtSub', '') || sub;   // 9.2: Menü oben ändert nur cmtSub (Reiter-Knöpfe), Menü links auch tabSub → eine Quelle
         return slug(pane.dataset.pane) + (sub ? ':' + slug(sub) : '') + (pane.dataset.pane === 'settings' ? ':' + slug(UI.store.get('setTab', '')) : '') + (v ? '#' + v : '');
+    }
+    /** 9.2: ältere Schlüssel auf den einheitlichen abbilden (nichts geht verloren, vorhandene Wahl der neuen Seite gewinnt):
+     *  Community mit Menü oben hieß „community:<Menü-Unterseite>#<Reiter>“ → „community:<Reiter>“. */
+    function migrate() {
+        var ch = false;
+        Object.keys(sizes).forEach(function (k) {
+            var m = /^community:[^#]*#([a-z0-9-]+)$/.exec(k); if (!m) return;
+            var nk = 'community:' + m[1], tgt = sizes[nk] = sizes[nk] || {};
+            Object.keys(sizes[k]).forEach(function (x) { if (!(x in tgt)) { tgt[x] = sizes[k][x]; ch = true; } });
+        });
+        return ch;
+    }
+    /** Menü links: Spiel/Benachrichtigungen hatten keinen Ansichts-Teil im Schlüssel („client“ statt „client#sub“) → beim ersten Besuch der Ansicht übernehmen */
+    function legacy(page) {
+        var i = page.indexOf('#'); if (sizes[page] || i < 0) return;
+        var base = page.slice(0, i); if (!/^(client|notifs)(:|$)/.test(base) || !sizes[base]) return;
+        sizes[page] = Object.assign({}, sizes[base]); persist();
     }
     function orig(el) { return window.NexusI18n && window.NexusI18n.orig ? window.NexusI18n.orig(el) : el.textContent; }
     function heading(card) { return card.querySelector('h1,h2,h3,h4,h5,legend,summary'); }
@@ -105,7 +124,8 @@
     }
     /** vom Mauerwerk aufgerufen, bevor es die Größen liest */
     M.decorate = function (c) {
-        var page = pageOf(c), mine = (page && sizes[page]) || {}, l = cards(c), i;
+        var page = pageOf(c), l = cards(c), i; if (page) legacy(page);
+        var mine = (page && sizes[page]) || {};
         if (M.isList && M.isList(c)) {   // 9.1: Liste → eine Spaltenwahl, keine Schalter an den Einträgen
             var v = mine['@cols:' + contKey(c)];
             if (v && /^[1-4]$/.test(v)) { if (c.dataset.ucols !== v) c.dataset.ucols = v; } else if (c.dataset.ucols) delete c.dataset.ucols;
@@ -141,6 +161,7 @@
             }).catch(function (e) { UI.toast(e.message, true); });
         }, 250);
     }
+    if (migrate()) persist();
     function activePane() { return document.querySelector('.vx-tab:not([hidden])'); }
     function activePage() { var p = activePane(); return p ? pageOf(p) : ''; }
     function set(card, v) {
