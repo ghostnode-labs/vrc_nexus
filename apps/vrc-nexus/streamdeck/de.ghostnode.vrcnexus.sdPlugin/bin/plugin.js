@@ -402,6 +402,8 @@ async function keyDown(ctx, action, s) {
         case 'instance': return act('instance_create', { world: worldId(s.world) || 'current', type: s.type || 'friends+', region: s.region || 'eu', invite_me: s.invite === false ? '' : '1', group: (s.group || '').trim(), access: s.access || 'members' });
         case 'friend': return null;      // kurz/halten wird in keyDown/keyUp unten unterschieden
         case 'overlay': return act('overlay', {});
+        case 'clip': return act('clip', { secs: s.secs });
+        case 'musicviz': { const r = await act('musicviz', {}); setState(ctx, r && r.value ? 1 : 0); return r; }
         case 'speech': return act('speech', { op: s.mode === 'hold' ? 'start' : 'toggle' });
         case 'dial': return dialPress(ctx, s);
         case 'media': return act('media', { cmd: s.cmd || 'toggle' });
