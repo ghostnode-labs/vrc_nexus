@@ -2,6 +2,7 @@
 /*
  * Auto-Update über GitHub-Releases (Tag „vrc-nexus-v<Version>“).
  * Windows: Installer still ausführen bzw. portable EXE ersetzen (macht main.js über host.installUpdate).
+ * 9.4: nur nach erfolgreicher Prüfung der Ed25519-Signatur („<Datei>.sig“, backend/updsig.js).
  * Android: APK-Download öffnen – installieren muss man selbst bestätigen.
  */
 const { str, now, cut, UserError } = require('./util');
@@ -46,17 +47,21 @@ class Updater {
             if (!r || r.draft || r.prerelease || !str(r.tag_name).startsWith(TAG_PREFIX)) continue;
             const v = str(r.tag_name).slice(TAG_PREFIX.length);
             if (!/^\d+\.\d+\.\d+$/.test(v)) continue;
-            if (!(r.assets || []).some(x => need.test(str(x.name)) && (x.state === undefined || x.state === 'uploaded'))) continue;
+            const up = x => x && (x.state === undefined || x.state === 'uploaded');
+            // 9.4: am PC nur Releases, deren Datei auch schon signiert ist („<Datei>.sig“, siehe backend/updsig.js) – das Handy prüft Android selbst (APK-Signatur)
+            if (!(r.assets || []).some(x => need.test(str(x.name)) && up(x) && (this.app.mobile || (r.assets || []).some(y => str(y.name) === str(x.name) + '.sig' && up(y))))) continue;
             if (!best || newer(v, best.v)) best = { v, r };
         }
         const out = { available: false, current: VERSION, version: VERSION, notes: '', published: '', page: '', assets: {}, checked: now() };
         if (best) {
             const a = {};
+            const sigs = {};   // 9.4: „<Datei>.sig“ → Adresse
+            for (const x of best.r.assets || []) { const n = str(x.name), u = str(x.browser_download_url); if (/\.sig$/i.test(n) && /^https:\/\//.test(u)) sigs[n.slice(0, -4)] = u; }
             for (const x of best.r.assets || []) {
                 const n = str(x.name), u = str(x.browser_download_url);
                 if (!/^https:\/\//.test(u) && !(process.env.NEXUS_UPDATE_API && /^http:\/\/127\.0\.0\.1:/.test(u))) continue;   // http nur im lokalen Test
-                if (/-Setup\.exe$/i.test(n)) a.setup = { name: n, url: u, size: x.size };
-                else if (/-portable\.exe$/i.test(n)) a.portable = { name: n, url: u, size: x.size };
+                if (/-Setup\.exe$/i.test(n)) a.setup = { name: n, url: u, size: x.size, sig: sigs[n] || '' };
+                else if (/-portable\.exe$/i.test(n)) a.portable = { name: n, url: u, size: x.size, sig: sigs[n] || '' };
                 else if (PHONE_APK.test(n) && (!a.apk || /-android\.apk$/i.test(n))) a.apk = { name: n, url: u, size: x.size };   // nie die Wear-OS-App der Uhr
             }
             Object.assign(out, { available: newer(best.v, VERSION), version: best.v, notes: cut(str(best.r.body), 4000), published: str(best.r.published_at), page: str(best.r.html_url), assets: a });
@@ -97,6 +102,11 @@ class Updater {
         }
         if (!host.installUpdate) throw new UserError('Automatisches Installieren geht nur in der Windows-App – Download: ' + (st.page || 'GitHub-Releases'));
         if (this.busy) throw new UserError('Update läuft schon …');
+        // 9.4: gespeicherter Stand von vor 9.4 kennt die Signatur noch nicht → einmal neu suchen
+        const pick = () => (process.env.PORTABLE_EXECUTABLE_FILE ? st.assets.portable : st.assets.setup) || {};
+        if (!pick().sig) { await this.check(); st = this.status(); }
+        if (!st.available) throw new UserError('Du hast schon die neueste Version (' + VERSION + ').');
+        if (!pick().sig) throw new UserError('Dieses Update ist (noch) nicht signiert und wird darum nicht automatisch installiert – später erneut versuchen oder selbst laden: ' + (st.page || 'GitHub-Releases'));
         this.busy = true;
         try {
             this.progress = 'lade herunter …';
@@ -105,7 +115,7 @@ class Updater {
             await host.installUpdate(st.assets, (p, total) => {
                 if (typeof p === 'number') this.setProg('download', p, total || a.size || 0);
                 else this.progress = p;
-            });
+            }, st.version);   // 9.4: Version gehört zur Signaturprüfung (keine Rückstufung auf alte signierte Dateien)
             this.setProg('install', 1, 1);
             this.progress = 'wird installiert – die App startet gleich neu';
             return { msg: 'Update auf ' + st.version + ' wird installiert – VRC Nexus startet gleich neu.' };
