@@ -7286,3 +7286,5 @@ require('./worldstats.test')(test);
 // 9.3 Clip-Rückblick + Musik-Visualisierung (Attrappen: Aufnahme, Ton, Uhr)
 require('./capture.test')(test);
 require('./avatartest.test')(test);
+// 9.3 OSC-Szenen teilen: Schema, Signatur, 18+-Sperre, Drosselung, Vorschau == Senden (Mocks)
+require('./oscshare.test')(test);
