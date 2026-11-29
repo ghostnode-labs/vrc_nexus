@@ -40,6 +40,8 @@ class SdAdult {
         if (!this.allowed()) return { ok: false, why: 'right', text: 'In VRC Nexus ist „🔞 Stream Deck“ nicht erlaubt (Werkzeuge → Stream Deck).' };
         const u = this.unlocked();
         if (!u.ok) return { ok: false, why: 'nsfw', text: '18+ ist in VRC Nexus nicht freigeschaltet' + (u.reason ? ' – ' + u.reason : '.') };
+        const hg = this.app.nsfwhub ? this.app.nsfwhub.gate('streamdeck') : { ok: true };   // 9.4: gemeinsame Grenzen, Einverständnis, nie im Privat-Modus
+        if (!hg.ok) return { ok: false, why: hg.why === 'private' ? 'private' : 'hub', text: hg.text };
         return { ok: true, why: '', text: '' };
     }
     isSafe(op, d) { return SAFE.has(op) || (op === 'consent' && str(d && d.light) === 'red'); }

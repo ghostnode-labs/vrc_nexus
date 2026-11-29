@@ -446,7 +446,11 @@ class Toys {
         if (!this.ws || this.ws.readyState !== 1) return;
         if (this.testMode) return;   // 9.3: 🧪 Test-Modus – echte Geräte bekommen keine Befehle (Stopps gehen über stopAll/stopDevice weiter raus)
         this.norm(d);
-        const dc = this.devCfg(d.name), want = this.shaped(d), t = Date.now();
+        const dc = this.devCfg(d.name), t = Date.now();
+        // 9.4: gemeinsame 18+-Grenzen – Höchst-Stärke gilt für jede Quelle; ohne Einverständnis bzw. „Spielzeug aus“ in der 18+-Zentrale → 0
+        const hub = this.app.nsfwhub, hg = hub ? hub.gate('toys') : null;
+        const hcap = !hub ? 1 : hg.ok ? hub.cap() : (hg.why === 'consent' || hg.why === 'limit') ? 0 : hub.cap();
+        const want = Math.min(this.shaped(d), hcap);
         let cur = this.cur.has(d.index) ? this.cur.get(d.index) : 0;
         if (dc.smooth > 0 && !now) { const step = 50 / dc.smooth; cur = Math.abs(want - cur) <= step ? want : cur + Math.sign(want - cur) * step; }
         else cur = want;
@@ -455,7 +459,7 @@ class Toys {
         if (d.gap && t - d.lastSend < d.gap && !now) return;   // T10: DeviceMessageTimingGap
         const msgs = [];
         if (d.motors.length) {
-            const sc = d.motors.map(m => { const ov = this.motorOv.get(d.index + ':' + m.index); const v = ov !== undefined ? ov : cur * (dc.types[m.type] !== undefined ? dc.types[m.type] : 100) / 100;
+            const sc = d.motors.map(m => { const ov = this.motorOv.get(d.index + ':' + m.index); const v = Math.min(hcap, ov !== undefined ? ov : cur * (dc.types[m.type] !== undefined ? dc.types[m.type] : 100) / 100);
                 return { Index: m.index, Scalar: Math.round(clamp(v) * m.steps) / m.steps, ActuatorType: m.type }; });
             const key = JSON.stringify(sc.map(s => s.Scalar));
             if (key !== d.sentKey || now) { d.sentKey = key; msgs.push({ ScalarCmd: { DeviceIndex: d.index, Scalars: sc } }); }

@@ -134,7 +134,7 @@ class Voice2 {
     adultAllowed() {
         let ok = false;
         const n = this.app.nsfw;
-        try { const a = n && n.access(); ok = !!(a && a.unlocked) && !n.private; } catch (e) { ok = false; }
+        try { const a = n && n.access(); ok = !!(a && a.unlocked) && !n.private && (!this.app.nsfwhub || this.app.nsfwhub.allowed('voice')); } catch (e) { ok = false; }   // 9.4: Einverständnis + gemeinsame Grenzen
         if (this.panicLock) {
             // aufgehoben durch Entwarnung (nsfw.allClear setzt panicAt = 0) oder bewusstes Wieder-Einschalten von NSFW nach der Panik
             if (!ok) this.lockSawOff = true;

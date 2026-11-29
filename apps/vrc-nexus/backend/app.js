@@ -145,6 +145,8 @@ class NexusApp {
         this.toyremote = opts.mobile ? null : new (require('./toyremote').ToyRemote)(this);
         this.nsfwkreativ = new (require('./nsfwkreativ').NsfwKreativ)(this, opts.crypt);   // 9.3: 🔞 Kreativ-Werkzeuge (Avatar-Check, Test-Modus, Packs, Partner-Profile, Aufnahme)
         this.noKreativTimer = !!opts.noTimers;
+        this.nsfwhub = new (require('./nsfwhub').NsfwHub)(this, opts.crypt);   // 9.4: 🔞 18+-Zentrale (gemeinsame Grenzen, Einverständnis, Ein-Klick-Privat, Export/Löschen)
+        if (!opts.noTimers) this.nsfwhub.start();
         this.game.isPrivate = () => this.nsfw.private;
         this.admin = new (require('./admin').Admin)(this);
         this.tts = opts.mobile ? null : new Tts(this, opts.crypt);
@@ -324,9 +326,11 @@ class NexusApp {
             if (act === 'media_ctl') { if (!this.media) throw new UserError('Nur in der Windows-App.'); return this.media.control(str(input.cmd), str(input.id)); }
             if (act.startsWith('auto_')) return await this.auto.action(act, input);
             if (act.startsWith('ctools_')) return await this.ctools.action(act, input);
+            if (/^(nsfw|toys|tremote_|remote_|sdadult_)/.test(act)) this.nsfwhub.guard(act);   // 9.4: Einverständnis + gemeinsame Grenzen vor jeder 18+-Aktion (Sicherheits-Aktionen nie gesperrt)
             if (act.startsWith('sdadult_')) return await this.sdadult.action(act, input);
             if (act === 'hud_state') return this.hudState();
             if (act.startsWith('lic_')) return await this.license.action(act, input);
+            if (act.startsWith('n18_')) return await this.nsfwhub.action(act, input);   // 9.4 18+-Zentrale
             if (act.startsWith('nsfw_')) return await this.nsfw.action(act, input);
             if (act.startsWith('nsfwc_')) return await this.nsfwcol.action(act, input);
             if (act.startsWith('nsfwx_')) return await this.nsfwsafe.action(act, input);

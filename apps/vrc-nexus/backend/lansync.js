@@ -97,8 +97,18 @@ class LanSync {
     /** Zentrale merkt sich den letzten Panik-Zeitpunkt; gekoppelte PCs fragen alle 10 s nach (nur im Heimnetz, winzige Anfrage). */
     panicAt() { return int(this.app.db.setting('lansync_panic', '0')); }
     panicServe(b) {
-        if (str(b.op) === 'fire') { this.markPanic(); if (this.app.nsfw) Promise.resolve(this.app.nsfw.panic({ remote: true })).catch(() => {}); return { ok: true, panic_at: this.panicAt() }; }
-        return { ok: true, panic_at: this.panicAt() };
+        if (str(b.op) === 'fire') { this.markPanic(); if (this.app.nsfw) Promise.resolve(this.app.nsfw.panic({ remote: true })).catch(() => {}); return { ok: true, panic_at: this.panicAt(), private_at: this.privAt() }; }
+        if (str(b.op) === 'private') { this.markPriv(); if (this.app.nsfwhub) Promise.resolve(this.app.nsfwhub.privateAll(true, { remote: 'lan' })).catch(() => {}); return { ok: true, panic_at: this.panicAt(), private_at: this.privAt() }; }   // 9.4: Ein-Klick-Privat (nur einschalten)
+        return { ok: true, panic_at: this.panicAt(), private_at: this.privAt() };
+    }
+    // ---------- 9.4: Ein-Klick-Privat auf allen gekoppelten PCs (wie die Panik: nur einschalten, nie ausschalten) ----------
+    privAt() { return int(this.app.db.setting('lansync_private', '0')); }
+    markPriv() { const t = Date.now(); this.app.db.setSetting('lansync_private', String(t)); this.seenPriv = t; return t; }
+    async privateOut() {
+        const role = this.role();
+        if (role === 'hub') { this.markPriv(); return 'hub'; }
+        if (role === 'peer') { const r = await this.http('/watch/panic', { op: 'private' }); this.seenPriv = int(r.private_at) || Date.now(); return 'peer'; }
+        return '';
     }
     markPanic() { const t = Date.now(); this.app.db.setSetting('lansync_panic', String(t)); this.seenPanic = t; return t; }
     /** Nach einer Panik hier: Zentrale bzw. Kopplungs-Partner sofort informieren. */
@@ -111,7 +121,9 @@ class LanSync {
     async panicCheck() {
         if (this.role() !== 'peer') return false;
         const r = await this.http('/watch/panic', { op: 'check' });
-        const at = int(r.panic_at);
+        const at = int(r.panic_at), pa = int(r.private_at);
+        if (this.seenPriv === undefined) this.seenPriv = pa;
+        else if (pa > this.seenPriv) { this.seenPriv = pa; if (this.app.nsfwhub) await this.app.nsfwhub.privateAll(true, { remote: 'lan' }).catch(() => {}); }   // 9.4
         if (this.seenPanic === undefined) { this.seenPanic = at; return false; }   // erster Blick: alte Paniken nicht nachholen
         if (at > this.seenPanic) { this.seenPanic = at; if (this.app.nsfw) await this.app.nsfw.panic({ remote: true }); return true; }
         return false;

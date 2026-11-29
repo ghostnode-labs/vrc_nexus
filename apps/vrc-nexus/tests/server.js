@@ -34,6 +34,8 @@ const crypt = { encrypt: s => 'plain:' + Buffer.from(s).toString('base64'), decr
     if (process.env.NEXUS_FAKE_ADULT) {
         const until = () => Math.floor(Date.now() / 1000) + 86400;
         nexus.account.age = () => ({ connected: true, verified: true, nsfw_on: true, age_until: until(), age_status: '18+', name: 'Test' });
+        // 9.4: Einverständnis in der 18+-Zentrale gegeben, damit die Oberflächen-Tests die echten Seiten sehen (NEXUS_FAKE_CONSENT=0 → Einverständnis-Karten)
+        if (process.env.NEXUS_FAKE_CONSENT !== '0' && nexus.nsfwhub) nexus.nsfwhub.consent(Object.keys(require('../backend/nsfwhub').FEATS), true);
         if (process.env.NEXUS_FAKE_ADULT === 'owner') process.env.NEXUS_OWNER_HASH = require('crypto').createHash('sha256').update('usr_00000000-0000-4000-8000-000000000001').digest('hex');
     }
     // Nur Test: Sprachräume ohne Mumble-Server (NEXUS_VOICE2_MOCK=1 | adult | guest) – siehe tests/voice2-ui-mock.js

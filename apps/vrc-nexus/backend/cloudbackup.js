@@ -57,7 +57,9 @@ class CloudBackup {
         this.busy = { kind: 'upload', done: 0, total: 0 };
         try {
             if (this.app.db.timer) this.app.db.save();
-            const blob = CloudBackup.seal(Buffer.from(this.app.db.raw.export()), pass);
+            let bytes = this.app.db.raw.export();
+            if (this.app.nsfwhub) bytes = this.app.nsfwhub.backupBytes(bytes);   // 9.4: „streng lokal“ → Sicherung ohne 18+-Einträge
+            const blob = CloudBackup.seal(Buffer.from(bytes), pass);
             this.busy.total = blob.length;
             const b = await this.link.req('POST', 'backup_begin', { size: blob.length, sha256: crypto.createHash('sha256').update(blob).digest('hex'), version: VERSION, note: str(note).slice(0, 80) });
             for (let off = 0; off < blob.length; off += CHUNK) {
