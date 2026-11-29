@@ -19,6 +19,11 @@
     let lab = null, labLoading = false, rerender = null;
     let ed = { id: '', name: '', loop: true, pts: [{ t: 0, v: 0, s: 'lin' }, { t: 4, v: 70, s: 'ease' }, { t: 8, v: 20, s: 'lin' }, { t: 12, v: 0, s: 'lin' }], sel: 1, snap: true, dirty: false };
     let undo = [], play = null;
+    // 9.3: 🎵 Takt – BPM, Versatz, Unterteilung; „am Takt einrasten“ ersetzt das Raster (nur in diesem Fenster gemerkt)
+    const KC = window.NexusKreaCore;
+    let beat = { on: false, bpm: 120, off: 0, div: 1 }, taps = [], beatMsg = '';
+    try { beat = Object.assign(beat, JSON.parse(localStorage.getItem('nx_x8_beat') || '{}')); } catch (e) { /* ohne Speicher */ }
+    const beatSave = () => { try { localStorage.setItem('nx_x8_beat', JSON.stringify(beat)); } catch (e) { /* egal */ } };
     const loadLab = () => { if (labLoading) return; labLoading = true; api('toys_lab_state').then(d => { lab = d; }).catch(() => { lab = lab || { cfg: { timelines: [] } }; }).finally(() => { labLoading = false; if (rerender) rerender(); }); };
     const dur = () => Math.max(1, ...ed.pts.map(p => p.t));
     const push = () => { undo.push(JSON.stringify(ed.pts)); if (undo.length > 40) undo.shift(); ed.dirty = true; };
@@ -52,6 +57,7 @@
         for (let v = 0; v <= 100; v += 25) g += '<line x1="' + PAD + '" x2="' + (W - PAD) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="x8-grid"/><text x="4" y="' + (Y(v) + 4) + '" class="x8-lbl">' + v + '</text>';
         const step = D > 120 ? 30 : D > 40 ? 10 : D > 12 ? 2 : 1;
         for (let t = 0; t <= D + 0.001; t += step) g += '<line y1="' + PAD + '" y2="' + (H - PAD) + '" x1="' + X(t) + '" x2="' + X(t) + '" class="x8-grid"/><text y="' + (H - 6) + '" x="' + (X(t) - 6) + '" class="x8-lbl">' + Math.round(t) + 's</text>';
+        if (beat.on && KC) for (const bt of KC.beatGrid(beat.bpm, beat.off, D, beat.div)) g += '<line y1="' + PAD + '" y2="' + (H - PAD) + '" x1="' + X(bt).toFixed(1) + '" x2="' + X(bt).toFixed(1) + '" class="x8-beat"/>';
         const line = []; for (let i = 0; i <= 240; i++) { const t = D * i / 240; line.push(X(t).toFixed(1) + ',' + Y(valAt(ed.pts, t)).toFixed(1)); }
         const area = 'M' + X(0) + ',' + Y(0) + ' L' + line.join(' L') + ' L' + X(D) + ',' + Y(0) + ' Z';
         return '<svg class="x8-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" data-x8svg="1" tabindex="0" role="img" aria-label="' + esc(T('Muster-Editor')) + '">' + g
@@ -66,7 +72,7 @@
             + '<input type="text" data-x8c="name" maxlength="30" value="' + esc(ed.name) + '" placeholder="' + esc(T('Name des Musters')) + '" style="flex:1">'
             + '<label class="check small"><input type="checkbox" data-x8c="loop"' + (ed.loop ? ' checked' : '') + '> 🔁 ' + esc(T('wiederholen')) + '</label>'
             + '<label class="check small"><input type="checkbox" data-x8c="snap"' + (ed.snap ? ' checked' : '') + '> ' + esc(T('am Raster einrasten')) + '</label></div>'
-            + '<div class="x8-canvas">' + svgEd() + '</div>'
+            + '<div class="x8-canvas">' + svgEd() + '</div>' + beatHtml()
             + '<div class="nc-row x8-pt-row"><b class="small">' + esc(T('Punkt')) + ' ' + (ed.sel + 1) + '/' + ed.pts.length + '</b>'
             + '<label class="small">⏱ <input type="number" step="0.5" min="0" max="600" data-x8c="pt_t" value="' + p.t + '" style="width:72px"> s</label>'
             + '<label class="small">💪 <input type="number" step="5" min="0" max="100" data-x8c="pt_v" value="' + p.v + '" style="width:64px"> %</label>'
@@ -82,9 +88,40 @@
             + '<button type="button" class="chip" data-x8="tool" data-k="soft">− ' + esc(T('schwächer')) + '</button><button type="button" class="chip" data-x8="tool" data-k="hard">＋ ' + esc(T('stärker')) + '</button>'
             + '<button type="button" class="chip" data-x8="tool" data-k="double">⧉ ' + esc(T('verdoppeln')) + '</button><button type="button" class="chip" data-x8="tool" data-k="smooth">〰 ' + esc(T('alles weich')) + '</button></div></details>'
             + '<div class="nc-row"><span class="small muted">' + ed.pts.length + '/60 ' + esc(T('Punkte')) + ' · ' + Math.round(dur() * 10) / 10 + ' s' + (ed.dirty ? ' · ' + esc(T('nicht gespeichert')) : '') + '</span><span style="flex:1"></span>'
-            + '<button type="button" class="btn btn-sm" data-x8="test">▶ ' + esc(T('Am Spielzeug testen')) + '</button><button type="button" class="btn btn-sm" data-x8="stop">⏹ ' + esc(T('Stopp')) + '</button>'
+            + '<button type="button" class="btn btn-sm" data-x8="test">▶ ' + esc(T('Am Spielzeug testen')) + '</button>'
+            + (window.NexusKreativ ? '<button type="button" class="btn btn-sm" data-x8="virt" title="' + esc(T('Im Test-Modus: nur das virtuelle Spielzeug, echte Geräte bekommen keine Befehle')) + '">🧪 ' + esc(T('Virtuell testen')) + '</button>' : '')
+            + '<button type="button" class="btn btn-sm" data-x8="stop">⏹ ' + esc(T('Stopp')) + '</button>'
             + (ed.id ? '<button type="button" class="btn btn-sm" data-x8="del">🗑 ' + esc(T('Löschen')) + '</button>' : '')
             + '<button type="button" class="btn btn-sm btn-gold" data-x8="save">💾 ' + esc(T('Speichern')) + '</button></div></div>';
+    }
+    function beatHtml() {
+        if (!KC) return '';
+        return '<details class="x8-fold"' + (beat.on ? ' open' : '') + '><summary>🎵 ' + esc(T('Am Musik-Takt ausrichten')) + (beat.on ? ' · ' + beat.bpm + ' BPM' : '') + '</summary>'
+            + '<div class="nc-row"><label class="check small"><input type="checkbox" data-x8b="on"' + (beat.on ? ' checked' : '') + '> ' + esc(T('am Takt einrasten')) + '</label>'
+            + '<label class="small">BPM <input type="number" min="30" max="300" step="0.1" data-x8b="bpm" value="' + beat.bpm + '" style="width:76px"></label>'
+            + '<button type="button" class="btn btn-sm" data-x8="tap" title="' + esc(T('Im Takt mehrmals tippen')) + '">👆 ' + esc(T('Tippen')) + '</button>'
+            + '<label class="small">' + esc(T('Versatz')) + ' <input type="number" min="0" max="5" step="0.01" data-x8b="off" value="' + beat.off + '" style="width:72px"> s</label>'
+            + '<select data-x8b="div" aria-label="' + esc(T('Unterteilung')) + '">' + [[1, '♩ ' + T('Schläge')], [2, '♪ ' + T('Halbe Schläge')], [4, '♬ ' + T('Viertel-Schläge')]].map(([k, l]) => '<option value="' + k + '"' + (+beat.div === k ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></div>'
+            + '<div class="nc-row"><button type="button" class="btn btn-sm" data-x8="beat_all">⇥ ' + esc(T('Alle Punkte auf den Takt ziehen')) + '</button>'
+            + '<label class="btn btn-sm">🎧 ' + esc(T('Takt aus Audiodatei')) + '<input type="file" accept="audio/*" data-x8f="audio" hidden></label>'
+            + '<span class="small muted" aria-live="polite">' + esc(beatMsg || T('Die Datei bleibt auf diesem PC – sie wird nur hier ausgewertet.')) + '</span></div></details>';
+    }
+    /** 🎧 Takt aus einer lokalen Datei: Tiefen (Tiefpass 150 Hz) → Energie → Einsätze (Takt-Detektor der Musik-Visualisierung) → Tempo */
+    async function detectBeat(file) {
+        if (!file || file.size > 80 * 1024 * 1024) throw new Error(T('Datei zu groß (höchstens 80 MB).'));
+        const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!AC || !OAC) throw new Error(T('Audio wird hier nicht unterstützt.'));
+        const ctx = new AC();
+        let buf; try { buf = await ctx.decodeAudioData(await file.arrayBuffer()); } finally { try { ctx.close(); } catch (e) { /* egal */ } }
+        const secs = Math.min(buf.duration, 90), sr = buf.sampleRate, off = new OAC(1, Math.ceil(secs * sr), sr);
+        const src = off.createBufferSource(); src.buffer = buf;
+        const lp = off.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 150;
+        src.connect(lp); lp.connect(off.destination); src.start(0);
+        const out = await off.startRendering(), frame = 1024;
+        const on = KC.onsetsFromEnergy(KC.frameEnergy(out.getChannelData(0), frame), frame / sr, window.NexusCapCore && window.NexusCapCore.BeatDetector);
+        const r = KC.estimateBpm(on);
+        if (!r) throw new Error(T('Kein klarer Takt gefunden – BPM von Hand eintragen oder tippen.'));
+        return { bpm: r.bpm, off: KC.beatPhase(on, r.bpm), conf: r.confidence };
     }
     // ---------------- Lust-Editor ----------------
     let lx = null;   // Entwurf; null = aus der Einstellung
@@ -151,7 +188,8 @@
         const r = svg.getBoundingClientRect(), D = dur();
         const fx = (ev.clientX - r.left) / r.width * W, fy = (ev.clientY - r.top) / r.height * H;
         let t = (fx - PAD) / (W - PAD * 2) * D, v = (H - PAD - fy) / (H - PAD * 2) * 100;
-        if (ed.snap) { t = Math.round(t * 2) / 2; v = Math.round(v / 5) * 5; }
+        if (beat.on && KC) t = KC.snapToBeat(t, beat.bpm, beat.off, beat.div); else if (ed.snap) t = Math.round(t * 2) / 2;
+        if (ed.snap) v = Math.round(v / 5) * 5;
         return { t: Math.max(0, Math.min(600, t)), v: Math.max(0, Math.min(100, v)) };
     }
     function bindSvg() {
@@ -217,6 +255,9 @@
         const a = b.dataset.x8;
         if (a === 'undo') { doUndo(); return true; }
         if (a === 'pt_del') { delPoint(ed.sel); return true; }
+        if (a === 'tap' && KC) { const n = Date.now(); if (taps.length && n - taps[taps.length - 1] > 2000) taps = []; taps.push(n); const b2 = KC.tapBpm(taps); if (b2) { beat.bpm = b2; beat.on = true; beatSave(); const i = document.querySelector('#x8Toy [data-x8b="bpm"]'); if (i) i.value = b2; redrawSvg(); } return true; }
+        if (a === 'beat_all' && KC) { push(); ed.pts = ed.pts.map((p, i) => ({ t: i === 0 ? 0 : KC.snapToBeat(p.t, beat.bpm, beat.off, beat.div), v: p.v, s: p.s })); clampPts(); render(); return true; }
+        if (a === 'virt') { api('nsfwk_virt_play', { kind: 'points', name: ed.name, loop: ed.loop ? '1' : '0', points: JSON.stringify(ed.pts.map(p => [p.t, p.v, p.s])) }).then(d => { toast(d.msg || T('Test läuft.')); startHead(Math.min(300, Math.max(10, Math.round(dur() * (ed.loop ? 3 : 1))))); }).catch(fail); return true; }
         if (a === 'gen') {
             const L = Math.max(2, Math.min(600, Number(document.getElementById('x8GL').value) || 16)), lo = Number(document.getElementById('x8GLo').value) || 0, hi = Number(document.getElementById('x8GHi').value) || 90, n = Math.max(1, Math.min(12, Number(document.getElementById('x8GN').value) || 4));
             push(); ed.pts = GEN[b.dataset.g](L, Math.min(lo, hi), Math.max(lo, hi), n); ed.sel = 0; clampPts(); render(); return true;
@@ -257,6 +298,8 @@
     function onChange(e, render) {
         const el = e.target; rerender = render;
         const c = el.dataset.x8c;
+        if (el.dataset.x8b) { const k = el.dataset.x8b; if (k === 'on') beat.on = el.checked; else if (k === 'div') beat.div = +el.value || 1; else if (k === 'bpm') beat.bpm = KC ? KC.clampBpm(el.value) : 120; else beat.off = Math.max(0, Math.min(5, Number(el.value) || 0)); beatSave(); redrawSvg(); return true; }
+        if (el.dataset.x8f === 'audio' && el.files && el.files[0]) { beatMsg = T('Werte aus …'); render(); detectBeat(el.files[0]).then(r => { beat = Object.assign(beat, { bpm: r.bpm, off: r.off, on: true }); beatSave(); beatMsg = '🎵 ' + r.bpm + ' BPM (' + Math.round(r.conf * 100) + ' %)'; render(); }).catch(x => { beatMsg = ''; fail(x); render(); }); return true; }
         if (c) {
             const p = ed.pts[ed.sel];
             if (c === 'load') {
@@ -275,5 +318,11 @@
         if (el.dataset.x8s) { const s = lx.stages[+el.dataset.i]; if (!s) return true; const k = el.dataset.x8s; s[k] = el.type === 'checkbox' ? el.checked : (k === 'at' || k === 'cap') ? Number(el.value) || 0 : el.value; if (k === 'at') { const g = document.querySelector('#x8Lust .x8-lsvg'); if (g) g.outerHTML = lustSvg(lx); } return true; }
         return false;
     }
-    window.NexusNsfw8 = { html, onClick, onChange, reload: () => { lab = null; lx = null; } };
+    /** 9.3: ein Zeitleisten-Muster (z. B. aus einer Aufnahme) zum Nachbearbeiten öffnen */
+    function open(tl) {
+        if (!tl || !Array.isArray(tl.points)) return;
+        ed = Object.assign(ed, { id: tl.id || '', name: tl.name || '', loop: tl.loop !== false, pts: tl.points.map(q => ({ t: q.t, v: q.v, s: q.s || 'lin' })), sel: 0, dirty: false });
+        undo = []; lab = null;
+    }
+    window.NexusNsfw8 = { html, onClick, onChange, onInput: () => false, open, reload: () => { lab = null; lx = null; } };
 })();

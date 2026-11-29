@@ -163,3 +163,4 @@ html[data-scheme="light"] .vx-friend.fc.fc-ban .fc-name b[style*="color"] { filt
 html[data-scheme="light"] .ab-tier { color: var(--accent-red); }
 html[data-scheme="light"] .n2-amp .n2-green.on { color: var(--accent-green); }
 html[data-scheme="light"] :is(.n2-lust b, .x8-lnow b) { color: #b3205a; }
+html[data-scheme="light"] .kx-lv { color: var(--text-main, #1a1a1a); }   /* 9.3: Kreativ – Zahl nach Hintergrund */

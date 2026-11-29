@@ -432,13 +432,14 @@ class Toys {
         let x = this.level.get(d.index) || 0;
         if (!dc.on) return 0;
         if (this.paused && Date.now() < this.paused.until) return 0;   // 8.2: automatische Pause
-        x *= this.consentFactor() * this.edgeFactor(x) * this.stageFactor(x) * (this.lab ? this.lab.factor(d, x) : 1);   // 8.2: Labor kann nur senken · 8.6: Lust-Stufe auch
+        x *= this.consentFactor() * this.edgeFactor(x) * this.stageFactor(x) * (this.lab ? this.lab.factor(d, x) : 1) * (this.app.nsfwkreativ ? this.app.nsfwkreativ.partnerFactor() : 1);   // 9.3: Partner-Profil kann nur senken   // 8.2: Labor kann nur senken · 8.6: Lust-Stufe auch
         if (x <= 0.001) return 0;
         x = Math.pow(x, dc.curve);
         return dc.min / 100 + (dc.max - dc.min) / 100 * x;
     }
     async drive(d, now) {
         if (!this.ws || this.ws.readyState !== 1) return;
+        if (this.testMode) return;   // 9.3: 🧪 Test-Modus – echte Geräte bekommen keine Befehle (Stopps gehen über stopAll/stopDevice weiter raus)
         this.norm(d);
         const dc = this.devCfg(d.name), want = this.shaped(d), t = Date.now();
         let cur = this.cur.has(d.index) ? this.cur.get(d.index) : 0;
@@ -487,7 +488,7 @@ class Toys {
         d.lastSend = t;
         const wait = this.syncDelay(dc);
         if (wait > 0 && cur > 0.001) {   // 8.2: Latenz-Ausgleich – schnellere Geräte warten auf das langsamste; Stopp geht immer sofort
-            setTimeout(() => { if ((this.cur.get(d.index) || 0) <= 0.001 || !this.ws || this.ws.readyState !== 1) return; for (const m of msgs) this.req(m).catch(() => {}); }, wait);
+            setTimeout(() => { if (this.testMode || (this.cur.get(d.index) || 0) <= 0.001 || !this.ws || this.ws.readyState !== 1) return; for (const m of msgs) this.req(m).catch(() => {}); }, wait);
             return;
         }
         for (const m of msgs) await this.req(m).catch(() => {});
@@ -510,6 +511,7 @@ class Toys {
         return this.status();
     }
     async stopAll() {
+        if (this.app.nsfwkreativ) { try { this.app.nsfwkreativ.halt('stop'); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.3: Test-Modus/Aufnahme enden mit jedem Stopp
         if (this.lab) this.lab.halt();   // 8.2: Ausklingen-Timer & Sanftanlauf enden mit jedem Stopp
         this.linDepth.clear(); this.linkInfo.clear(); this.smoothSt.clear();   // 8.3
         this.level.clear(); this.cur.clear(); this.rule = {}; this.linkSent.clear(); this.pat = null; this.motorOv.clear(); this.manual.clear(); this.scene = null;
@@ -826,7 +828,7 @@ class Toys {
         const t = Date.now(), dt = Math.min(2, (t - this.lust.at) / 1000); this.lust.at = t;
         const L = this.lust, pcsLive = this.pcs.lust >= 0 && t - this.pcs.at < 10000;
         const usePcs = c.lust.source === 'pcs' || (c.lust.source === 'auto' && pcsLive);
-        const out = Math.max(0, ...[...this.cur.values()]), X = c.lustx;
+        const K = this.app.nsfwkreativ, out = Math.max(0, ...[...this.cur.values()], K && K.virt.on ? K.virt.level : 0), X = K ? K.lustCurve(c.lustx) : c.lustx;   // 9.3: Test-Spielzeug zählt mit, Lust-Kurve des aktiven Partner-Profils
         if (usePcs) { L.v = Math.max(0, this.pcs.lust); L.ext = true; }
         else {
             L.ext = false;

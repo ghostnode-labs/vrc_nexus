@@ -7286,5 +7286,6 @@ require('./worldstats.test')(test);
 // 9.3 Clip-Rückblick + Musik-Visualisierung (Attrappen: Aufnahme, Ton, Uhr)
 require('./capture.test')(test);
 require('./avatartest.test')(test);
+require('./kreativ.test')(test);   // 9.3 🔞 Kreativ-Werkzeuge
 // 9.3 Stream-Studio (Mock-OBS)
 require('./studio.test')(test);

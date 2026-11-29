@@ -87,6 +87,7 @@ class NsfwSafe {
         if (Date.now() - this.lastSw < 3000) return { ok: true, msg: '🛑 Safeword läuft schon', dup: true };   // doppelte Auslöser (Geste + Wort) zusammenfassen
         this.lastSw = Date.now();
         const c = this.cfg().safeword, a = this.app, done = [];
+        try { if (a.nsfwkreativ) a.nsfwkreativ.halt('safeword'); } catch (e) { /* darf das Safeword nie aufhalten */ }   // 9.3: Test-Modus & Aufnahme aus
         if (c.toys && a.toys) { if (a.toys.scenes) a.toys.scenes.stop(); await a.toys.stopAll().catch(() => {}); done.push('Spielzeug aus'); }
         if (c.consent_red && a.toys) { await a.toys.setConsent('red').catch(() => {}); done.push('Ampel rot'); }
         if (c.scenes && a.toys && a.toys.scene) { a.toys.scene = null; done.push('Szene beendet'); }

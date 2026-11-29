@@ -138,6 +138,8 @@ class NexusApp {
         this.toys = opts.mobile ? null : new (require('./toys').Toys)(this);
         this.remote = opts.mobile ? null : new (require('./remote').Remote)(this);
         this.toyremote = opts.mobile ? null : new (require('./toyremote').ToyRemote)(this);
+        this.nsfwkreativ = new (require('./nsfwkreativ').NsfwKreativ)(this, opts.crypt);   // 9.3: 🔞 Kreativ-Werkzeuge (Avatar-Check, Test-Modus, Packs, Partner-Profile, Aufnahme)
+        this.noKreativTimer = !!opts.noTimers;
         this.game.isPrivate = () => this.nsfw.private;
         this.admin = new (require('./admin').Admin)(this);
         this.tts = opts.mobile ? null : new Tts(this, opts.crypt);
@@ -316,6 +318,7 @@ class NexusApp {
             if (act.startsWith('nsfwc_')) return await this.nsfwcol.action(act, input);
             if (act.startsWith('nsfwx_')) return await this.nsfwsafe.action(act, input);
             if (act.startsWith('nsfwt_')) return await this.nsfwcare.action(act, input);   // 7.3 Vertrauen & Fürsorge (8.0.21: eigenes Präfix – vorher landete alles bei der Sammlung)
+            if (act.startsWith('nsfwk_')) return await this.nsfwkreativ.action(act, input);   // 9.3 Kreativ-Werkzeuge (eigenes Präfix)
             if (act.startsWith('admin_')) return await this.admin.action(act, input);
             if (act.startsWith('toys_') || act.startsWith('toys3_')) { if (!this.toys) throw new UserError('Nur in der Windows-App.'); return await this.toys.action(act, input); }
             if (act.startsWith('tremote_')) { if (!this.toyremote) throw new UserError('Nur in der Windows-App.'); return await this.toyremote.action(act, input); }
