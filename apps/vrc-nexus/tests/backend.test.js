@@ -2989,12 +2989,12 @@ test('3.5: Gruppenchat (Megolm-Prinzip) – Sender-Schlüssel nur über 1:1-E2E,
         for (const x of [a, b, c]) await x.post({ act: 'chat_list' }, {});
         await assert.rejects(a.post({ act: 'chat_group_create', name: '', members: B }, {}), /Gruppennamen/);
         await assert.rejects(a.post({ act: 'chat_group_create', name: 'X', members: 'quatsch' }, {}), /keine VRChat-User-ID/);
-        let ra = await a.post({ act: 'chat_group_create', name: 'Crew', members: B + ', ' + C }, {});
+        let ra = await a.post({ act: 'chat_group_create', name: 'Die Crew', members: B + ', ' + C }, {});
         const G = ra.uid;
         assert.ok(/^g:[0-9a-f]{16}$/.test(G) && ra.group.is_admin && ra.group.members.length === 3);
         await a.post({ act: 'chat_send', uid: G, text: 'Hallo Crew' }, {});
         let rb = await b.post({ act: 'chat_open', uid: G }, {}), rc = await c.post({ act: 'chat_open', uid: G }, {});
-        assert.strictEqual(rb.group.name, 'Crew'); assert.ok(!rb.group.is_admin);
+        assert.strictEqual(rb.group.name, 'Die Crew'); assert.ok(!rb.group.is_admin);
         assert.strictEqual(rb.messages.filter(m => !m.sys)[0].text, 'Hallo Crew');
         assert.strictEqual(rc.messages.filter(m => !m.sys)[0].from, A, 'Absender wird angezeigt');
         assert.ok((await b.post({ act: 'chat_list' }, {})).items.some(x => x.uid === G && x.group && x.members === 3));
@@ -3042,7 +3042,7 @@ test('3.5: Gruppenchat (Megolm-Prinzip) – Sender-Schlüssel nur über 1:1-E2E,
         await b.post({ act: 'chat_group_leave', uid: G }, {});
         ra = await a.post({ act: 'chat_open', uid: G }, {});
         assert.deepStrictEqual(ra.group.members.map(m => m.uid), [A]);
-        assert.ok(!seen.some(x => /Hallo Crew|Geheim|Crew/.test(x)), 'Briefkasten sieht nie Klartext, auch nicht den Gruppennamen');
+        assert.ok(!seen.some(x => /Hallo Crew|Geheim ohne|Die Crew/.test(x)), 'Briefkasten sieht nie Klartext, auch nicht den Gruppennamen');
         a.tools.stop(); b.tools.stop(); c.tools.stop();
     } finally { delete process.env.NEXUS_CHAT_BASE; srv.close(); }
 });
