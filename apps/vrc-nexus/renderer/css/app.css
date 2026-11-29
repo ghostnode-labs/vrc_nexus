@@ -1581,6 +1581,8 @@ body.reduce-motion.g-left .vx-tab, body.reduce-motion.g-right .vx-tab { animatio
 html { color-scheme: var(--scheme, dark); }
 select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: var(--text-strong); }
 .t2-root { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.t2-root.nx-masonry { display: grid; }   /* 9.3: als 4er-Mauerwerk (Masonry setzt die Plätze), nicht als schrumpfende Spalte */
+.t2-root > .t2-card { min-width: 0; }
 .t2-card h4 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .t2-hrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .t2-conn { display: flex; align-items: center; gap: 12px; flex: 1 1 240px; min-width: 0; }
@@ -2128,3 +2130,30 @@ html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
 .btn.btn-on { border-color: var(--accent-gold); color: var(--accent-gold); }
 @media (max-width: 560px) { .ps-kb { margin-left: 0; } .ps-f { flex-basis: 70px; } }
 .cv-form label.ps-chk { flex-direction: row; align-items: center; color: var(--text-main); }
+
+/* 9.3: Menü links mit zwei Ebenen – Untermenü ersetzt das Hauptmenü (← Hauptmenü), Fuß bleibt */
+.vx-sidesub[hidden] { display: none !important; }
+body.nav-side .vx-sidesub { display: flex; flex-direction: column; gap: 2px; }
+body.nav-side.side-sub #tabs > .vx-tabbtn, body.nav-side.side-sub #tabs > .vx-mgroup, body.nav-side.side-sub #tabs > .vx-msec { display: none !important; }
+body.nav-side:not(.side-sub) .vx-sidesub { display: none !important; }
+body.nav-side .vx-sideback { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 8px 12px; background: none; border: 1px solid var(--border-color); color: var(--text-muted); font: inherit; font-size: 0.82rem; cursor: pointer; border-radius: 4px; margin-bottom: 6px; }
+body.nav-side .vx-sideback:hover, body.nav-side .vx-sideback:focus-visible { color: var(--text-strong); border-color: var(--accent-cyan); }
+body.nav-side .vx-sideback em { font-style: normal; }
+body.nav-side .vx-sidesub-t { display: flex; align-items: center; gap: 10px; padding: 6px 12px 8px; font-weight: 700; font-size: 0.95rem; color: var(--accent-gold); }
+body.nav-side .vx-sidesub-t em { font-style: normal; }
+body.nav-side .vx-sidesub-t > span:first-child { width: 22px; text-align: center; }
+body.nav-side .vx-sidesub-items { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.nav-side .vx-sidesub-items .vx-msec:first-child { margin-top: 4px; }
+/* verschobene Reiter-Leisten der Seiten (Einstellungen, Spiel & OSC, Benachrichtigungen, Admin, Community-Schalter) senkrecht */
+body.nav-side .vx-sidesub-items > :not(.vx-tabbtn):not(.vx-msec) { display: flex !important; flex-direction: column; align-items: stretch; gap: 2px; margin: 0; padding: 0; border: 0; background: none; flex-wrap: nowrap; overflow: visible; }
+body.nav-side .vx-sidesub-items > :not(.vx-tabbtn):not(.vx-msec) :is(button, .chip, a) { width: 100%; justify-content: flex-start; text-align: left; min-height: 32px; padding: 8px 12px; font-size: 0.86rem; border-radius: 4px; }
+body.nav-side #nsfwBox .ns-sub { display: none; }   /* Unterpunkte stehen links */
+body.nav-side:not(.side-sub) #nsfwBox .ns-sub { display: flex; }
+
+/* 9.3: die vier Knöpfe unten (Design, Besitzer, Schutz, Sprache) immer gleich breit */
+@media (min-width: 901px) {
+    body.nav-side:not(.nav-mini) .i18n-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+    body.nav-side:not(.nav-mini) .i18n-btns > * { width: 100%; min-width: 0; flex: none; }
+    body.nav-side:not(.nav-mini) .i18n-fab.i18n-admin { flex: none; }
+}
+body.nav-side.side-sub .vx-sidesub { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }   /* lange Untermenüs scrollen, der Fuß bleibt frei */

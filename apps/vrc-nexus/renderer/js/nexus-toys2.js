@@ -48,7 +48,8 @@
     const pct = (v, lo, hi) => Math.round((v - lo) / (hi - lo) * 100);
     const bar = (v, live, cls) => '<span class="t2-bar ' + (cls || '') + '"><i ' + live + ' style="width:' + Math.max(0, Math.min(100, v || 0)) + '%"></i></span>';
     const help = txt => '<span class="t2-q" tabindex="0" role="note" title="' + esc(T(txt)) + '" aria-label="' + esc(T(txt)) + '">?</span>';
-    const card = (title, body, cls) => '<div class="nc-card ns-wide t2-card ' + (cls || '') + '"><h4>' + title + '</h4>' + body + '</div>';
+    // 9.3: Karten im 4er-Raster – Kopf über die ganze Breite (XL), die anderen M nebeneinander (vorher schrumpften sie auf Inhaltsbreite)
+    const card = (title, body, cls) => '<div class="nc-card t2-card ' + (/\bt2-head\b/.test(cls || '') ? 'ns-wide sz-xl ' : 'sz-m ') + (cls || '') + '"><h4>' + title + '</h4>' + body + '</div>';
     const linkDef = type => Object.assign({ type, include: [], exclude: [], src: Object.assign({}, SRC_DEF), value: type === 'constant' ? 20 : 100, param: '', mut: [] }, LDEF);
     const lv = l => Object.assign({}, LDEF, l);
 

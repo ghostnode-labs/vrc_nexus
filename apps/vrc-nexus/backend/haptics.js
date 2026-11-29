@@ -24,15 +24,18 @@ function normKey(field, kind) {
 }
 const TPS_RE = /^TPS_Internal\/(Pen|Orf)\/([^/]+)\/([A-Za-z0-9_]+)$/;
 const SPS_RE = /^(OGB|VFH)\/(?:Zone\/)?(Pen|Orf|Touch|Plug|Socket)\/([^/]+)\/([A-Za-z0-9_]+)$/;
+/** 9.3: Hilfswerte einer Zone – Abstand, Länge, Tempo, Close-Schalter, Kollisions-Kennung, Root/Tip – sind keine Berührung */
+const AUX_RE = /(_PointSeparation|_SenderLossyScaleZ|_SenderVelocityMagnitude|_CollisionTag_.*|Close|NewRoot|NewTip)$/;
+const SPS_RE2 = /^(OGB|VFH)\/(?:Zone\/)?(Pen|Orf|Touch|Plug|Socket)\/([^/]+)\/(.+)$/;
 /** Einen Parameter-Namen deuten → { sys, kind, id, field, key, meta } oder null */
 function parse(name) {
     const n = String(name || '');
-    const m = SPS_RE.exec(n);
+    const m = SPS_RE.exec(n) || SPS_RE2.exec(n);
     if (m) {
         const k = m[2].toLowerCase(), kind = KIND[k];
         const sys = m[1] === 'VFH' ? 'vfh' : (k === 'pen' || k === 'orf') ? 'ogb' : 'sps';
         const field = m[4], lf = field.toLowerCase();
-        return { sys, kind, id: m[3], field, key: normKey(field, kind), meta: META.has(lf) || /^lengthmult/.test(lf) };
+        return { sys, kind, id: m[3], field, key: normKey(field, kind), meta: META.has(lf) || /^lengthmult/.test(lf) || AUX_RE.test(field) || field.includes('/') };
     }
     const t = TPS_RE.exec(n);   // 8.3: TPS – RootRoot (Plug) bzw. Depth_In (Socket) = Tiefe von anderen, Rest nur intern
     if (t) { const kind = KIND[t[1].toLowerCase()], f = t[3]; const depth = (kind === 'plugs' && f === 'RootRoot') || (kind === 'sockets' && f === 'Depth_In');

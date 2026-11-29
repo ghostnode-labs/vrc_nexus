@@ -31,6 +31,7 @@ function patDecrypt(code, pass) {
     } catch (e) { throw new UserError('Falsches Passwort oder beschädigter Code.'); }
 }
 const H = require('./haptics');
+const { ZoneModel } = require('./spszone');   // 9.3: SPS/OGB/TPS-Zonen richtig deuten (Tiefe aus Abstand/Länge, Root/Tip, Close)
 const TS = require('./toysrc');   // 8.3: Quellen-Logik (Modus, Bereich, Glättung, Stroker-Positionen, Vorlagen)
 
 const DEF = { sync_extra: 0, url: 'ws://127.0.0.1:12345', auto: false, max: 100, rules: [], idle_stop: 3, ogb: false, ogb_self: false, ogb_device: 'all', ogb_min: 0.05, links: {}, links_on: false,
@@ -95,7 +96,7 @@ class Toys {
         this.lab = new (require('./toylab').ToyLab)(app, this);   // 8.2: Spielzeug-Labor (Zeitleiste, Mixer, Puls-Deckel, Sanft an & aus, Gruppen, Statistik)
         this.app = app; this.ws = null; this.id = 1; this.wait = new Map(); this.devices = new Map(); this.state = 'aus'; this.error = '';
         this.level = new Map(); this.sentAt = 0; this.pending = null; this.lastParam = 0;
-        this.zones = { plugs: {}, sockets: {}, touch: {} }; this.pvals = {}; this.linkSent = new Map(); this.linkLevel = new Map();
+        this.zones = { plugs: {}, sockets: {}, touch: {} }; this.zm = new ZoneModel(); this.pvals = {}; this.linkSent = new Map(); this.linkLevel = new Map();
         this.target = new Map(); this.cur = new Map(); this.manual = new Map(); this.motorOv = new Map();
         this.pcs = { at: 0, depth: 0, vel: 0, slide_in: 0, slide_out: 0, lust: -1, event: 0, quick: false, zones: new Set(), imp: null, seen: new Set() };
         this.lust = { v: 0, at: Date.now(), hist: [], ext: false, climaxAt: 0, climaxes: 0, edgeHold: false, releaseUntil: 0 };
@@ -530,28 +531,32 @@ class Toys {
 
     // ---------- Avatar-Parameter (OSC) ----------
     onOsc(address, args) {
-        if (address === '/avatar/change' && args && args.length) { this.play3.onAvatar(String(args[0])); this.zones = { plugs: {}, sockets: {}, touch: {} }; this.smoothSt.clear(); }   // 8.3: Zonen nur vom aktuellen Avatar   // NSFW 3.0: Profil je Avatar
+        if (address === '/avatar/change' && args && args.length) { this.play3.onAvatar(String(args[0])); this.zones = { plugs: {}, sockets: {}, touch: {} }; this.zm.clear(); this.smoothSt.clear(); }   // 8.3: Zonen nur vom aktuellen Avatar   // NSFW 3.0: Profil je Avatar
         const c = this.cfg();
         if (!address.startsWith('/avatar/parameters/')) return;
         const name = address.slice(19), v = args[0];
         if (/^pcs\//i.test(name)) this.onPcs(name, v);
-        if (c.links_on) this.track(name, v);
+        // 9.3: Zonen immer mitschreiben (nicht nur mit Verknüpfungen) – sonst blieb „Zonen deines Avatars“ leer
+        const allowed = !this.app.nsfw || this.app.nsfw.access().features.includes('toys');
+        const zone = allowed ? this.track(name, v, c.links_on) : null;
         if (!(c.auto && c.rules.length) && !c.ogb) return;
-        if (!this.devices.size) return;
-        if (this.app.nsfw && !this.app.nsfw.access().features.includes('toys')) return;
+        if (!this.devices.size || !allowed) return;
         const val = typeof v === 'boolean' ? (v ? 1 : 0) : Number(v);
         if (!Number.isFinite(val)) return;
         this.rule = this.rule || {};
-        // OGB/SPS: stärkste Berührung zählt (Self optional) – 4.2: SPS (OGB/Plug|Socket|Touch), altes OGB (Pen/Orf) und VFH
-        const hp = c.ogb ? H.parse(name) : null;
-        if (hp && hp.kind && !hp.meta) {
+        // OGB/SPS: stärkste Berührung/Tiefe der Zone zählt (Self optional) – 9.3: aus dem Zonen-Modell statt Rohwert
+        if (c.ogb && zone) {
             this.ogbSeen = this.ogbSeen || new Set(); this.ogbSeen.add(name);
-            if (/self/.test(hp.key) && !c.ogb_self) return;
-            const x = clamp(val);
-            this.rule['ogb|' + name] = { device: c.ogb_device || 'all', lv: x < 0.01 ? 0 : c.ogb_min + (1 - c.ogb_min) * x };
+            const vals = zone.values();
+            let x = 0;
+            for (const [k, y] of Object.entries(vals)) if (!/self/.test(k) || c.ogb_self) x = Math.max(x, y);
+            const rk = 'ogb|' + zone.sys + '|' + zone.kind + '|' + zone.id, lv = x < 0.01 ? 0 : c.ogb_min + (1 - c.ogb_min) * x, prev = this.rule[rk];
+            if (prev ? prev.lv === lv : lv === 0) return;   // nur bei Änderung (z. B. eigene Berührung bei „Self aus“ sendet nichts)
+            this.rule[rk] = { device: c.ogb_device || 'all', lv };
             this.lastParam = Date.now();
             return this.flush();
         }
+        if (c.ogb && H.parse(name) && H.parse(name).kind) return;   // Hilfswerte einer Zone (Abstand, Länge …) nie als Regel
         if (!c.auto) return;
         for (const r of c.rules) {
             if (r.param !== name) continue;
@@ -597,21 +602,27 @@ class Toys {
         return clamp(x);
     }
     /** SPS-Zonen und Parameter für die Geräte-Verknüpfungen merken (inkl. Bewegung = Änderung pro Sekunde) */
-    track(name, v) {
+    track(name, v, keepParam = true) {
         const val = typeof v === 'boolean' ? (v ? 1 : 0) : Number(v);
-        if (!Number.isFinite(val)) return;
+        if (!Number.isFinite(val)) return null;
         const x = clamp(val), t = Date.now();
-        const z = H.parse(name);
-        if (z && z.kind && !z.meta) {
-            const kind = z.kind, zone = this.zones[kind][z.id] = this.zones[kind][z.id] || {};
-            if (!zone.sys) Object.defineProperty(zone, 'sys', { value: z.sys, enumerable: false, writable: true });   // 8.3: SPS/OGB/TPS/VFH (nicht als Wert zählen)
+        // 9.3: über das Zonen-Modell – Tiefe aus Abstand/Länge (neues SPS), Root/Tip (altes OGB), Close-Schalter, TPS nur ohne SPS
+        const zm = this.zm.feed(name, v);
+        if (zm && !this.zm.ignored(zm)) {
+            const zone = this.zones[zm.kind][zm.id] = this.zones[zm.kind][zm.id] || {};
+            if (!zone.sys) Object.defineProperty(zone, 'sys', { value: zm.sys, enumerable: false, writable: true });   // 8.3: SPS/OGB/TPS/VFH (nicht als Wert zählen)
             this.avatarAt = t;
-            const key = z.key, old = zone[key];
-            const speed = old ? Math.abs(x - old.v) / Math.max(0.02, (t - old.at) / 1000) : 0;
-            zone[key] = { v: x, at: t, speed: old ? Math.max(speed, old.speed * 0.6) : 0 };
+            for (const [key, y] of Object.entries(zm.values())) {
+                const old = zone[key];
+                if (old && old.v === y) { old.at = t; continue; }
+                const speed = old ? Math.abs(y - old.v) / Math.max(0.02, (t - old.at) / 1000) : 0;
+                zone[key] = { v: y, at: t, speed: old ? Math.max(speed, old.speed * 0.6) : 0 };
+            }
         }
+        if (!keepParam) return zm;
         const o = this.pvals[name];
         this.pvals[name] = { v: x, at: t, speed: o ? Math.abs(x - o.v) / Math.max(0.02, (t - o.at) / 1000) : 0 };
+        return zm;
     }
     /** Mutatoren: Totzone → Bewegung → Skalieren */
     mutate(raw, speed, mut) {
@@ -960,9 +971,12 @@ class Toys {
     /** 4.2: VRCFury-Haptik braucht OGB/Enabled = true, sonst liefern die SPS-Kontakte nichts (sonst macht das OscGoesBrrr) */
     ogbEnable(c) {
         const g = this.app.game; if (!g || !g.osc) return;
-        const osc = g.osc, hasParam = !!((osc.known || {})['OGB/Enabled'] || Object.keys(osc.params || {}).some(k => /^OGB\/(Version\/|Plug\/|Socket\/|Touch\/|Enabled$)/.test(k)));
+        const osc = g.osc, isSps = k => /^(OGB\/(Version\/|Plug\/|Socket\/|Touch\/|Pen\/|Orf\/|Enabled$)|VFH\/)/.test(k);
+        const hasParam = !!((osc.known || {})['OGB/Enabled'] || Object.keys(osc.known || {}).some(isSps) || Object.keys(osc.params || {}).some(isSps));
         const allowed = !this.app.nsfw || this.app.nsfw.access().features.includes('toys');
-        const want = allowed && c.sps_enable !== false && (c.ogb || c.links_on) && hasParam;
+        // 9.3: wie OscGoesBrrr – sobald der Avatar SPS hat (oder ein Spielzeug/eine Steuerung aktiv ist) OGB/Enabled senden,
+        // auch ohne „Avatar-Steuerung“; sonst liefert VRCFury gar keine Werte und die Zonen bleiben leer. Unbekannt = harmlos.
+        const want = allowed && c.sps_enable !== false && (hasParam || c.ogb || c.links_on || this.devices.size > 0);
         const t = Date.now();
         if (want && (!this.ogbOn || t - this.ogbAt > 10000 || osc.avatarId !== this.ogbAv)) { this.ogbOn = true; this.ogbAt = t; this.ogbAv = osc.avatarId; osc.sendParam('OGB/Enabled', true, 'bool').catch(() => {}); }
         else if (!want && this.ogbOn) { this.ogbOn = false; osc.sendParam('OGB/Enabled', false, 'bool').catch(() => {}); }

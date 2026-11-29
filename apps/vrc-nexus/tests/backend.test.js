@@ -3907,8 +3907,12 @@ test('4.2: OSC – typrichtig senden & bündeln, mehr OSC-Typen, OSCQuery (mDNS 
     app.game.osc.known = { 'OGB/Enabled': 'bool' };
     t.idle(); await U.sleep(10);
     assert.ok(osc.some(([a, v]) => a === '/avatar/parameters/OGB/Enabled' && v === true), 'OGB/Enabled eingeschaltet');
+    // 9.3: wie OscGoesBrrr – bleibt an, solange der Avatar SPS hat (auch ohne Avatar-Steuerung); aus nur über den Schalter oder ohne Freigabe
     await app.post({ act: 'toys_cfg', ogb: '0' }, {}); t.idle(); await U.sleep(60);
-    assert.ok(osc.some(([a, v]) => a === '/avatar/parameters/OGB/Enabled' && v === false), 'und wieder aus');
+    assert.ok(!osc.some(([a, v]) => a === '/avatar/parameters/OGB/Enabled' && v === false), 'ohne Avatar-Steuerung bleibt OGB/Enabled an');
+    await app.post({ act: 'toys_cfg', sps_enable: '0' }, {}); t.idle(); await U.sleep(60);
+    assert.ok(osc.some(([a, v]) => a === '/avatar/parameters/OGB/Enabled' && v === false), 'und mit dem Schalter wieder aus');
+    await app.post({ act: 'toys_cfg', sps_enable: '1' }, {});
     app.game.osc.known = { 'NX/Lust': 'float' }; t.lust.v = 0.5; t.pcs.lust = -1; t.cur.set(0, 0.5); t.tickLust(t.cfg()); await U.sleep(10);
     assert.ok(osc.some(([a, v]) => a === '/avatar/parameters/NX/Lust' && v && v.float > 0.4), 'Rückkanal NX/Lust');
     app.game.osc.known = { 'OGB/Enabled': 'bool' };
@@ -7293,5 +7297,7 @@ require('./studio.test')(test);
 require('./creator.test')(test);
 // 9.3 OSC-Szenen teilen: Schema, Signatur, 18+-Sperre, Drosselung, Vorschau == Senden (Mocks)
 require('./oscshare.test')(test);
+// 9.3: SPS/OGB/TPS-Zonen-Modell (Tiefe aus Abstand/Länge, Root/Tip, Close, TPS nur ohne SPS)
+require('./spszone.test')(test);
 // 9.3 Foto-Studio: Kamera-Fahrten, Serien, Bearbeitung (Attrappen)
 require('./photostudio.test')(test);
