@@ -587,6 +587,10 @@ class GameLog {
     // ---- OSC-Befehle (sofort ausgeführt, Verlauf in osc_queue) ----
     async oscSend(kind, input) {
         let payload;
+        if (kind === 'expr') {   // 9.3: gespeicherter Gesichtsausdruck als Schnellknopf
+            if (!this.exprHook) throw new UserError('Ausdrücke gibt es hier nicht.');
+            await this.exprHook(str(input.name), {}); return 0;
+        }
         switch (kind) {
             case 'chatbox': {
                 const on = v => !!v && v !== '0' && v !== 'false';
@@ -643,7 +647,7 @@ class GameLog {
     presetSave(label, kind, input) {
         label = cut(str(label).trim(), 30);
         if (!label) throw new UserError('Bitte eine Beschriftung angeben.');
-        if (!['chatbox', 'param', 'input'].includes(kind)) throw new UserError('Unbekannte Art.');
+        if (!['chatbox', 'param', 'input', 'expr'].includes(kind)) throw new UserError('Unbekannte Art.');
         if (int(this.db.prepare('SELECT COUNT(*) FROM osc_presets WHERE user_id = ?').value(UID)) >= 40) throw new UserError('Maximal 40 Schnellknöpfe.');
         const payload = {};
         for (const k of ['text', 'name', 'type', 'value', 'sound', 'pulse']) if (input[k] !== undefined) payload[k] = input[k];

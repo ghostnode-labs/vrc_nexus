@@ -338,6 +338,7 @@ class Nsfw {
     /** Panik: sicherer Avatar, Chatbox aus, Privat-Modus, Spielzeug stopp */
     async panic(opts = {}) {
         this.panicAt = Date.now();
+        try { if (this.app.avatartest) this.app.avatartest.stop('panic'); if (this.app.exprec) this.app.exprec.stopAll(); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.3: Test-Bank/Ausdrücke sofort aus
         // Voice 2.0 (6.1): ZUERST und synchron – Mikro aus, 18+-Sprachkanal verlassen (Einstellung „trennen“ zusätzlich); darf die Panik nie aufhalten
         let v2 = ''; if (this.app.voice2) { try { v2 = this.app.voice2.onPanic() || ''; } catch (e) { v2 = ''; } }
         const c = this.cfg(), done = v2 ? [v2] : [];

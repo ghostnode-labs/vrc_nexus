@@ -7283,3 +7283,4 @@ require('./settingsync2.test')(test);
 require('./i18ncommunity.test')(test);
 // 9.3 Kreativ: Welt-Statistiken für eigene Welten + Welt-Planer (Mocks)
 require('./worldstats.test')(test);
+require('./avatartest.test')(test);
