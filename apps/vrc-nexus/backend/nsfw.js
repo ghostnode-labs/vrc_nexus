@@ -338,7 +338,9 @@ class Nsfw {
     /** Panik: sicherer Avatar, Chatbox aus, Privat-Modus, Spielzeug stopp */
     async panic(opts = {}) {
         this.panicAt = Date.now();
-        const c = this.cfg(), done = [];
+        // Voice 2.0 (6.1): ZUERST und synchron – Mikro aus, 18+-Sprachkanal verlassen (Einstellung „trennen“ zusätzlich); darf die Panik nie aufhalten
+        let v2 = ''; if (this.app.voice2) { try { v2 = this.app.voice2.onPanic() || ''; } catch (e) { v2 = ''; } }
+        const c = this.cfg(), done = v2 ? [v2] : [];
         if (!opts.remote && this.app.lansync) Promise.resolve().then(() => this.app.lansync.panicOut()).catch(() => {});   // 8.2: andere gekoppelte PCs stoppen mit
         if (opts.remote) done.push('ausgelöst von einem gekoppelten PC');
         if (this.app.nsfwsafe) this.app.nsfwsafe.log('panik', 'ausgelöst');   // 6.7: lokales Protokoll
