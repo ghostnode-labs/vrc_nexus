@@ -29,6 +29,11 @@ Plan: docs/update-9.3.md
 ## 🗺 9.4 – geplant
 Plan: docs/update-9.4.md
 
+## 🗺 9.6 – geplant (Notizen)
+
+- [ ] **Webseite – Instagram-Anbindung** (Besitzerin, 29.11.2026) – über die offizielle Instagram Graph API (Business-/Creator-Konto mit Facebook-Seite, Meta-App): automatische Posts bei Releases (Bild + „New in …“), Poster/Events von der Webseite posten, Kommentare/DMs im Admin anzeigen. Zugriffs-Token nur als Server-Secret (`/etc/ghostnode`), nie in Git/Chat; Meta-Grenzen beachten (Tageslimit, Bilder per öffentlicher URL, Reels/Stories eingeschränkt). Nie 18+-Inhalte.
+  - **Eigenes privates Repo** für diese Teile (Name legt die Besitzerin fest; anlegen macht sie selbst). Nur der Server braucht Zugriff: `ghostnode update` klont/aktualisiert es mit einem **schreibgeschützten Deploy-Key** (privater Schlüssel root-only unter `/etc/ghostnode`, öffentlicher Teil als Deploy-Key im Repo), die Webseite bindet es als optionales Modul ein (fehlt es, läuft die Seite normal weiter). Für die Arbeit daran muss das Repo der Sitzung per add_repo hinzugefügt werden.
+
 ## 🛠 9.1 – Bugfix (9.1.0)
 
 Von dir gemeldet (29.11.2026, mit Screenshots):
