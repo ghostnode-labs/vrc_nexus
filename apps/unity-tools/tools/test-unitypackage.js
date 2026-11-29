@@ -58,10 +58,10 @@ t('Meta-Dateien tragen dieselbe GUID und einen passenden Importer', () => {
     assert.ok(pn.endsWith('.cs') ? m.includes('MonoImporter:') : m.includes('TextScriptImporter:'), 'Importer für ' + pn);
   }
 });
-t('alle Pfade unter Assets/GhostNode/VipBoard/, keine doppelten, Editor-Skript in einem Editor-Ordner', () => {
+t('alle Pfade unter Assets/GhostNode/(VipBoard|NexusTools)/, keine doppelten, Editor-Skript in einem Editor-Ordner', () => {
   const paths = Object.values(byGuid).map((p) => p.pathname.toString('utf8'));
   assert.strictEqual(new Set(paths).size, paths.length);
-  for (const p of paths) { assert.match(p, /^Assets\/GhostNode\/VipBoard\/[A-Za-z0-9_./-]+$/); assert.ok(!p.includes('..') && !p.includes('\n')); }
+  for (const p of paths) { assert.match(p, /^Assets\/GhostNode\/(VipBoard|NexusTools)\/[A-Za-z0-9_./-]+$/); assert.ok(!p.includes('..') && !p.includes('\n')); }
   assert.ok(paths.includes('Assets/GhostNode/VipBoard/Editor/NexusVipBoardBuilder.cs'));
   assert.ok(paths.includes('Assets/GhostNode/VipBoard/NexusVipBoard.cs'));
 });
@@ -97,6 +97,29 @@ t('Editor-Skript: nur im Editor, offizielle UdonSharp-API, Prefab-Pfad', () => {
   assert.ok(ed.includes('#if UNITY_EDITOR') && !ed.includes('UDONSHARP\n'), 'nur UNITY_EDITOR als Schalter');
   assert.ok(ed.includes('UdonSharpUndo.AddComponent<NexusVipBoard>') && ed.includes('PrefabUtility.SaveAsPrefabAsset') && ed.includes('Assets/GhostNode/VipBoard/VipBoard.prefab'));
   assert.ok(ed.includes('[MenuItem("Tools/GhostNode/VIP-Tafel erstellen"') && ed.includes('[MenuItem("Tools/GhostNode/VIP-Tafel in Szene einfügen"'));
+});
+
+// ---- Nexus-Werkzeuge 2.0: Fenster-Skript ----
+const win = fs.readFileSync(path.join(__dirname, '..', 'Tools', 'Editor', 'NexusToolsWindow.cs'), 'utf8');
+t('Nexus-Werkzeuge: Menü, Compile-Schalter, Undo, Editor-Ordner', () => {
+  assert.ok(win.includes('[MenuItem("Tools/GhostNode/Nexus-Werkzeuge"'));
+  assert.ok(win.startsWith('//') && win.includes('#if UNITY_EDITOR') && win.includes('#if VRC_SDK_VRCSDK3 && !UDON') && win.includes('#define NX_AVATARS') && win.includes('#define NX_WORLD'));
+  assert.ok(/Undo\.RegisterCreatedObjectUndo/.test(win) && /Undo\.RecordObject/.test(win) && /Undo\.CollapseUndoOperations/.test(win));
+  assert.ok(FILES.some((f) => f.src === 'Tools/Editor/NexusToolsWindow.cs' && /\/Editor\//.test(f.dst)));
+  assert.strictEqual((win.match(/#if /g) || []).length, (win.match(/#endif/g) || []).length, '#if/#endif ungleich');
+  assert.strictEqual((win.match(/\{/g) || []).length, (win.match(/\}/g) || []).length, 'Klammern ungleich');
+});
+t('Nexus-Werkzeuge: Parameternamen stammen aus dem Backend (heart.js) und sind keine 18+-Namen', () => {
+  const heart = fs.readFileSync(path.join(__dirname, '..', '..', 'vrc-nexus', 'backend', 'heart.js'), 'utf8');
+  const names = [...win.matchAll(/new NxParam\("(\w+)", "(int|float|bool)"/g)].map((m) => m[1]);
+  assert.ok(names.length >= 4);
+  for (const n of names) {
+    assert.ok(heart.includes("p('" + n + "')"), n + ' wird von heart.js nicht gesendet');
+    assert.ok(!/^(OGB|VFH|pcs|SPS|TPS|DPS|Nsfw|NX\/(Lust|Toy|Consent))/i.test(n), n + ' ist ein 18+-Name');
+  }
+  assert.strictEqual(new Set(names).size, names.length, 'doppelte Namen');
+  assert.ok(!/NX\/(Lust|Toy|Consent)|NexusToyBridge/.test(win), 'Fenster darf keine 18+-Bausteine anlegen');
+  assert.ok(win.includes('const int BudgetBits = 256'));
 });
 
 console.log(fails ? '\n✖ ' + fails + ' von ' + n + ' fehlgeschlagen' : '\n✔ ' + n + ' Tests bestanden');
