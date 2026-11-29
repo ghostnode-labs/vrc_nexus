@@ -1,9 +1,10 @@
-/* VRC Nexus – 📞 Sprachanrufe 1:1 (3.7, nur PC-App): WebRTC (Opus, DTLS-SRTP), Signalisierung E2E über den Chat-Briefkasten.
+/* VRC Nexus – 📞 Sprachanrufe 1:1 (3.7; seit 9.2 auch in der Android-App): WebRTC (Opus, DTLS-SRTP), Signalisierung E2E über den Chat-Briefkasten.
  * Anruf-Leiste unten rechts: Klingeln (annehmen/ablehnen), Dauer, Mikro aus, Push-to-Talk, Lautstärke, Auflegen.
  * Einstellungen (Mikrofon, Rausch-/Echo-Unterdrückung, PTT-Taste, eigener STUN/TURN-Server) im Chat unter „📞 Anrufe“. */
 (function () {
     const UI = window.NexusUI;
-    if (!UI || !window.RTCPeerConnection || (window.VRCX && window.VRCX.mobile)) return;
+    if (!UI || !window.RTCPeerConnection || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;   // 9.2: auch am Handy (Android-WebView, Mikrofon-Berechtigung fragt Android)
+    const mobile = !!(window.VRCX && window.VRCX.mobile);
     const esc = UI.esc, api = (a, d) => UI.api(a, d), toast = (m, bad) => UI.toast(m, bad);
     const T = s => (window.t ? window.t(s) : s);
     const ls = { get(k, d) { try { const v = localStorage.getItem('nxv:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('nxv:' + k, JSON.stringify(v)); } catch (e) { /* egal */ } } };
@@ -200,7 +201,7 @@
             + '<label class="check small"><input type="checkbox" data-nvs="echo"' + (ls.get('echo', true) ? ' checked' : '') + '> ' + esc(T('Echo-Unterdrückung')) + '</label>'
             + '<label class="check small"><input type="checkbox" data-nvs="agc"' + (ls.get('agc', true) ? ' checked' : '') + '> ' + esc(T('Automatische Lautstärke')) + '</label>'
             + '<label class="check small"><input type="checkbox" data-nvs="ptt"' + (ls.get('ptt', false) ? ' checked' : '') + '> ' + esc(T('Push-to-Talk standardmäßig an')) + '</label>'
-            + '<label>' + esc(T('Push-to-Talk-Taste')) + ' <button type="button" class="btn btn-sm" data-nvs="key">' + esc(keyName(ls.get('ptt_key', 'KeyV'))) + '</button> <small class="muted">' + esc(T('wirkt, solange VRC Nexus im Vordergrund ist')) + '</small></label>'
+            + (mobile ? '' : '<label>' + esc(T('Push-to-Talk-Taste')) + ' <button type="button" class="btn btn-sm" data-nvs="key">' + esc(keyName(ls.get('ptt_key', 'KeyV'))) + '</button> <small class="muted">' + esc(T('wirkt, solange VRC Nexus im Vordergrund ist')) + '</small></label>')
             + '<h4>🛰 ' + esc(T('STUN/TURN-Server')) + '</h4>'
             + '<p class="small muted">' + esc(ice.ice && ice.ice.length ? T('Aktiv:') + ' ' + ice.ice.map(x => [].concat(x.urls).join(', ')).join(' · ') : T('Noch kein Server – Anrufe klappen so nur im selben Netz. Die Webseite liefert den Server, sobald er dort eingerichtet ist; oder hier einen eigenen eintragen.')) + '</p>'
             + '<form class="nv-ice"><input type="text" name="urls" value="' + esc(c.urls || '') + '" placeholder="turn:mein-server.de:3478 stun:mein-server.de:3478">'

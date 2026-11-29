@@ -145,7 +145,7 @@ class NexusApp {
         };
         this.notify = opts.notify || null;
         this.plugins = opts.mobile ? null : new (require('./plugins').Plugins)(this);
-        this.voice = opts.mobile ? null : new (require('./voice').Voice)(this, opts.crypt);   // 3.7 Sprachanrufe 1:1 (Signalisierung über den Chat)   // 3.6 Plugin-Lader (nur PC)
+        this.voice = new (require('./voice').Voice)(this, opts.crypt);   // 3.7 Sprachanrufe 1:1 (Signalisierung über den Chat); 9.2 auch am Handy (WebRTC im WebView)   // 3.6 Plugin-Lader (nur PC)
         this.voice2 = opts.mobile ? null : new (require('./voice2').Voice2)(this, { gn: () => (this.plugins ? this.plugins.gn() : null) });   // Voice 2.0: Sprachräume (Mumble, nur PC); Panik-Haken in nsfw.panic()
         this.mobile = !!opts.mobile;
         this.vrc.nativeCookies = this.mobile;
