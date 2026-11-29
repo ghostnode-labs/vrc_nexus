@@ -2216,3 +2216,20 @@ body.tab-nsfw:not(.nx-priv) .vx-head h1 {
 html[data-scheme="light"] body.tab-nsfw:not(.nx-priv) .hud-tag { color: #b0124f; }
 html[data-scheme="light"] body.tab-nsfw:not(.nx-priv) .vx-head h1 { background: linear-gradient(100deg, #c2185b, #9c1458 55%, #6a1b9a); -webkit-background-clip: text; background-clip: text; filter: none; animation: none; }
 html[data-scheme="light"] .vx-head h1 .hud-ad-t { color: #9c1458; -webkit-text-fill-color: #9c1458; }
+
+/* 9.4 Plugins 2.0: Abzeichen, Einstellungs-Seite, abgeschottetes Panel */
+.pl-v2 { border-color: var(--accent-cyan); color: var(--text-strong); }
+.pl-page { margin-top: 10px; }
+.pl-page > .pl-card { margin-top: 0; }
+.pl-setform { display: grid; gap: 12px; margin: 8px 0 12px; }
+.pl-setf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pl-setf > label { font-size: max(12px, .9em); }
+.pl-setf input[type=text], .pl-setf input[type=number], .pl-setf select, .pl-setf textarea { width: 100%; min-height: 32px; }
+.pl-setf .check { min-height: 28px; display: inline-flex; align-items: center; gap: 6px; }
+.pl-setf.bad input, .pl-setf.bad select, .pl-setf.bad textarea { border-color: var(--accent-red); }
+.pl-setf small { font-size: 12px; }
+.pl-setcol { display: inline-flex; align-items: center; gap: 8px; }
+.pl-setcol input[type=color] { width: 44px; height: 32px; padding: 2px; border-radius: 6px; cursor: pointer; }
+.pl-panehost { margin-top: 12px; }
+.pl-frame { display: block; width: 100%; border: 1px solid var(--border-color); border-radius: 8px; background: var(--panel-bg, transparent); }
+.pl-frame:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }

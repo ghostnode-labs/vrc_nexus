@@ -340,6 +340,7 @@ class Nsfw {
         this.panicAt = Date.now();
         try { if (this.app.avatartest) this.app.avatartest.stop('panic'); if (this.app.exprec) this.app.exprec.stopAll(); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.3: Test-Bank/Ausdrücke sofort aus
         try { if (this.app.nsfwkreativ) this.app.nsfwkreativ.halt('panic'); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.3: Test-Modus, Kompatibilitäts-Test, Aufnahme sofort aus
+        try { if (this.app.plugins) this.app.plugins.onPanic(); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.4: Plugins verlieren das Recht 🔞 sofort
         // Voice 2.0 (6.1): ZUERST und synchron – Mikro aus, 18+-Sprachkanal verlassen (Einstellung „trennen“ zusätzlich); darf die Panik nie aufhalten
         let v2 = ''; if (this.app.voice2) { try { v2 = this.app.voice2.onPanic() || ''; } catch (e) { v2 = ''; } }
         try { if (this.app.oscshare) this.app.oscshare.stop('panic'); if (this.app.osctools) this.app.osctools.stopPlay(); } catch (e) { /* 9.3: geteilte Szenen und OSC-Wiedergabe sofort aus – darf die Panik nie aufhalten */ }

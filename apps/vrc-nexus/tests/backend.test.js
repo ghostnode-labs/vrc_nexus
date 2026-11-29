@@ -7436,3 +7436,5 @@ require('./year.test')(test);
 require('./help.test')(test);
 // 9.4 Sicherheit: Update-Signaturen, Adressen nach draußen, CSP + Schlüssel für nexus.php (Wegwerf-Schlüssel, Mocks)
 require('./security94.test')(test);
+// 9.4 Plugins 2.0: Manifest v2, Einstellungs-Schema, abgeschottetes Panel, Wächter, 🔞-Tor, Format-1-Kompatibilität (Mocks)
+require('./plugins2.test')(test);

@@ -518,6 +518,7 @@ class Toys {
     async stopAll() {
         if (this.app.nsfwkreativ) { try { this.app.nsfwkreativ.halt('stop'); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.3: Test-Modus/Aufnahme enden mit jedem Stopp
         if (this.lab) this.lab.halt();   // 8.2: Ausklingen-Timer & Sanftanlauf enden mit jedem Stopp
+        if (this.app.plugins) { try { this.app.plugins.onToysStop(); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.4: Plugin-Impulse enden, 🔞-Plugins angehalten
         this.linDepth.clear(); this.linkInfo.clear(); this.smoothSt.clear();   // 8.3
         this.level.clear(); this.cur.clear(); this.rule = {}; this.linkSent.clear(); this.pat = null; this.motorOv.clear(); this.manual.clear(); this.scene = null;
         if (this.play3) this.play3.stopAll();   // NSFW 3.0: Funscript/Spiel/Wiedergabe/Welt aus

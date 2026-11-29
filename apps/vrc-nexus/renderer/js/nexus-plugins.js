@@ -1,11 +1,16 @@
 /* VRC Nexus – 🧩 Plugins (3.6, nur PC): Lader für .nxp-Pakete. Prüfen → Rechte bestätigen → installieren, an/aus, neu starten,
- * Protokoll, entfernen. Die Oberfläche eines Plugins besteht nur aus Bausteinen, die hier gezeichnet werden (alles escaped). */
+ * Protokoll, entfernen. Die Oberfläche eines Plugins besteht nur aus Bausteinen, die hier gezeichnet werden (alles escaped).
+ * 9.4 Plugins 2.0: Rechte vor der Installation einzeln wählbar, Einstellungs-Seite aus dem Schema (hier gezeichnet, im Backend
+ * geprüft) und eigenes Panel in einem abgeschotteten Rahmen (sandbox="allow-scripts", eigene CSP) – das Panel spricht nur per
+ * postMessage mit SEINEM Plugin; dieser Code reicht nur geprüfte Nachrichten weiter. */
 (function () {
     const UI = window.NexusUI;
     if (!UI) return;
     const esc = UI.esc, api = (a, d) => UI.api(a, d), toast = (m, bad) => UI.toast(m, bad);
     const T = s => (window.t ? window.t(s) : s);
-    let box = null, d = null, check = null, logs = {}, timer = null, busy = false, mk = null, mkQ = '', gn = null, mkTag = '';
+    let box = null, main = null, phost = null, d = null, check = null, logs = {}, timer = null, busy = false, mk = null, mkQ = '', gn = null, mkTag = '';
+    const sets = {};          // 9.4: Einstellungs-Seite je Plugin { schema, values, errors, draft }
+    let frame = null, frameKey = '', framePoll = null, frameIn = { sec: 0, n: 0 };   // 9.4: Panel-Rahmen (bleibt über render() hinweg bestehen)
     // 8.0.6: Tabs – ⚙ Einstellungen | 🛒 Marktplatz | je Plugin ein eigener Tab
     let ptab = (() => { try { return localStorage.getItem('nx_pltab') || 'settings'; } catch (e) { return 'settings'; } })();
     const setTab = t => { ptab = t; try { localStorage.setItem('nx_pltab', t); } catch (e) { /* egal */ } if (t === 'market' && !mk) loadMarket(false); render(); };
@@ -29,18 +34,29 @@
             default: return '';
         }
     }
+    /** 9.4: Abzeichen „Plugins 2.0“, Einstellungs-Seite, eigenes Panel */
+    function badges(x) {
+        const n = typeof x.settings === 'number' ? x.settings : (x.settings || []).length;
+        return (x.v2 || x.format === 2 ? '<span class="vx-pill pl-v2" title="' + esc(T('Neues Plugin-Format mit Einstellungs-Seite, eigenem Panel und einzeln wählbaren Rechten')) + '">✦ ' + esc(T('Plugins 2.0')) + '</span>' : '')
+            + (n ? '<span class="vx-pill">⚙ ' + esc(T('Einstellungs-Seite')) + '</span>' : '')
+            + (x.panel ? '<span class="vx-pill">🪟 ' + esc(T('Eigenes Panel')) + '</span>' : '');
+    }
     function card(p, page) {
         const st = ST[p.status] || ST.stopped;
-        return '<section class="panel pl-card' + (p.enabled ? '' : ' off') + '" data-plid="' + esc(p.id) + '" data-card="p-' + esc(p.id) + '">'
+        const sz = page ? ((p.settings || []).length ? ' sz-m' : ' sz-xl') : '';
+        return '<section class="panel pl-card' + sz + (p.enabled ? '' : ' off') + '" data-plid="' + esc(p.id) + '" data-card="p-' + esc(p.id) + '">'
             + '<div class="pl-top"><span class="pl-ic">' + esc(p.icon || '🧩') + '</span><div class="pl-meta"><b>' + esc(p.name) + '</b> <small class="muted">' + esc(p.version) + (p.author ? ' · ' + esc(p.author) : '') + '</small>'
+            + (badges(p) ? '<div class="pl-perms">' + badges(p) + '</div>' : '')
             + '<div class="small">' + st[0] + ' ' + esc(T(st[1])) + (p.error ? ' – <span class="bad">' + esc(p.error) + '</span>' : '') + '</div>'
             + (p.description ? '<div class="small muted">' + esc(p.description) + '</div>' : '')
+            + (p.adult && p.adult.granted && !p.adult.open ? '<div class="small muted">🔞 ' + esc(T('Recht erteilt, aber gerade gesperrt:')) + ' ' + esc(T(p.adult.reason || '')) + '</div>' : '')
+            + (p.adult && p.adult.held ? '<div class="small warn">⏹ ' + esc(T('Nach „Stopp“ angehalten – Recht 🔞 aus- und wieder einschalten, um es neu zu erlauben.')) + '</div>' : '')
             + '<div class="pl-perms">' + ((p.rights || []).length ? p.rights.map(x => '<label class="vx-pill pl-right' + (x.on ? '' : ' off') + '" title="' + esc(T(x.label)) + (x.n ? ' · ' + x.n + '× ' + esc(T('genutzt')) + (x.last ? ', ' + esc(UI.ago(x.last / 1000)) : '') : '') + '"><input type="checkbox" data-plperm="' + esc(x.id) + '"' + (x.on ? ' checked' : '') + '> ' + x.icon + ' ' + esc(T(x.label)) + (x.n ? ' <small>' + x.n + '×</small>' : '') + '</label>').join('') : '<span class="small muted">' + esc(T('keine besonderen Rechte')) + '</span>') + '</div></div>'
             + '<div class="pl-ctl"><label class="switch" title="' + esc(T('an/aus')) + '"><input type="checkbox" data-pltoggle="1"' + (p.enabled ? ' checked' : '') + '><i></i></label>'
             + '<button type="button" class="btn btn-sm" data-plact="restart" title="' + esc(T('Neu starten')) + '">⟳</button>'
             + '<button type="button" class="btn btn-sm" data-plact="log">📜 ' + esc(T('Protokoll')) + '</button>'
             + '<button type="button" class="btn btn-sm btn-danger" data-plact="remove">🗑</button></div></div>'
-            + (page ? (p.enabled ? (p.ui && p.ui.length ? '<div class="pl-ui">' + p.ui.map(w => widget(p, w)).join('') + '</div>' : '<p class="small muted">' + esc(T('Dieses Plugin hat keine eigene Oberfläche.')) + '</p>')
+            + (page ? (p.enabled ? (p.ui && p.ui.length ? '<div class="pl-ui">' + p.ui.map(w => widget(p, w)).join('') + '</div>' : p.panel || (p.settings || []).length ? '' : '<p class="small muted">' + esc(T('Dieses Plugin hat keine eigene Oberfläche.')) + '</p>')
                 : '<p class="small muted">' + esc(T('Plugin ist aus – oben einschalten, dann erscheint hier seine Oberfläche.')) + '</p>')
                 : (p.ui && p.ui.length ? '<div class="nc-row"><button type="button" class="btn btn-sm" data-pltab="' + esc(p.id) + '">→ ' + esc(T('Zum Plugin')) + '</button></div>' : ''))
             + (logs[p.id] ? '<pre class="pl-log">' + (logs[p.id].length ? logs[p.id].map(l => '<span class="' + (l.level === 'error' ? 'bad' : l.level === 'warn' ? 'warn' : '') + '">' + esc(new Date(l.at).toLocaleTimeString(window.nxLoc ? nxLoc() : 'de-DE') + '  ' + l.text) + '</span>').join('\n') : esc(T('Noch keine Einträge.'))) + '</pre>' : '')
@@ -48,13 +64,14 @@
     }
     function render() {
         if (!box || !d) return;
-        if (box.contains(document.activeElement) && document.activeElement.matches('input[type=text], input[type=password], textarea, select')) return;   // nicht beim Tippen neu zeichnen
+        if (box.contains(document.activeElement) && document.activeElement.matches('input[type=text], input[type=password], input[type=number], textarea, select')) return;   // nicht beim Tippen neu zeichnen
+        captureDraft();
         if (ptab !== 'settings' && ptab !== 'market' && !d.items.some(p => p.id === ptab)) ptab = 'settings';   // Plugin entfernt
         const tabs = '<div class="set-tabs pl-tabs" role="tablist">'
             + [['settings', '⚙ ' + T('Einstellungen')], ['market', '🛒 ' + T('Marktplatz') + (mk && mk.updates ? ' (' + mk.updates + ')' : '')]]
                 .concat(d.items.map(p => [p.id, (ST[p.status] || ST.stopped)[0] + ' ' + (p.icon || '🧩') + ' ' + p.name]))
                 .map(([k, l]) => '<button type="button" role="tab" aria-selected="' + (ptab === k) + '" data-pltab="' + esc(k) + '" class="' + (ptab === k ? 'on' : '') + '">' + esc(l) + '</button>').join('') + '</div>';
-        box.innerHTML = '<div class="panel pl-head sz-xl" data-card="kopf"><h2>🧩 ' + esc(T('Plugins')) + '</h2>' + tabs + (ptab === 'settings' ? (''
+        main.innerHTML = '<div class="panel pl-head sz-xl" data-card="kopf"><h2>🧩 ' + esc(T('Plugins')) + '</h2>' + tabs + (ptab === 'settings' ? (''
             + '<p class="small muted">' + esc(T('Erweiterungen für VRC Nexus im Format .nxp. Jedes Plugin läuft abgeschottet in einem eigenen Prozess und darf nur das, was du bei der Installation erlaubst. Installiere trotzdem nur Plugins aus Quellen, denen du vertraust.')) + '</p>'
             + '<div class="nc-row"><label class="btn btn-gold">📦 ' + esc(T('Plugin installieren (.nxp)')) + '<input type="file" accept=".nxp" data-plfile="1" hidden></label>'
             + (d.example ? '<button type="button" class="btn" data-plexample="1">📝 ' + esc(T('Beispiel: Text-Plugin')) + '</button>' : '')
@@ -65,16 +82,116 @@
                 + '<p class="small">' + (check.manifest.author ? esc(T('von')) + ' <b>' + esc(check.manifest.author) + '</b> · ' : '') + check.files + ' ' + esc(T('Dateien')) + ' · ' + Math.ceil(check.size / 1024) + ' KB'
                 + (check.update ? ' · ' + esc(T('ersetzt Version')) + ' ' + esc(check.update) : '') + '</p>'
                 + (check.manifest.description ? '<p>' + esc(check.manifest.description) + '</p>' : '')
-                + '<p><b>' + esc(T('Das Plugin möchte:')) + '</b></p><ul class="pl-plist">' + (check.perms.length ? check.perms.map(x => '<li>' + x.icon + ' ' + esc(T(x.label)) + '</li>').join('') : '<li class="muted">' + esc(T('keine besonderen Rechte (nur eigene Oberfläche und eigener Speicher)')) + '</li>') + '</ul>'
+                + (badges(check) ? '<div class="pl-perms">' + badges(check) + '</div>' : '')
+                + '<p><b>' + esc(T('Das Plugin möchte:')) + '</b></p><ul class="pl-plist">' + (check.perms.length ? check.perms.map(x => '<li><label class="check"><input type="checkbox" data-plchk="' + esc(x.id) + '"' + (x.suggest === false ? '' : ' checked') + '> ' + x.icon + ' ' + esc(T(x.label)) + '</label>'
+                    + (x.gate ? ' <small class="muted">(' + esc(T('gerade gesperrt:')) + ' ' + esc(T(x.gate)) + ')</small>' : '') + '</li>').join('') : '<li class="muted">' + esc(T('keine besonderen Rechte (nur eigene Oberfläche und eigener Speicher)')) + '</li>') + '</ul>'
+                + (check.perms.length ? '<p class="small muted">' + esc(T('Nimm Haken weg, um einzelne Rechte nicht zu erlauben. Du kannst sie später jederzeit an der Plugin-Karte ändern.')) + '</p>' : '')
                 + (check.foreign && check.foreign.length ? '<p class="small muted">' + esc(T('Nur in D2 Nexus (hier nicht erteilt):')) + ' ' + esc(check.foreign.map(f => f.id).join(', ')) + '</p>' : '')
                 + '<div class="nc-row"><button type="button" class="btn btn-gold" data-plinstall="1">✔ ' + esc(T('Erlauben & installieren')) + '</button><button type="button" class="btn" data-plcancel="1">' + esc(T('Abbrechen')) + '</button></div></div>' : '')
             + (ptab === 'market' ? market()
                 : ptab === 'settings' ? (d.items.length ? d.items.map(p => card(p, false)).join('') : '<div class="vx-empty">' + esc(T('Noch keine Plugins installiert.')) + '</div>')
                     + '<p class="small muted">📘 ' + esc(T('Eigene Plugins schreiben: siehe docs/PLUGINS.md im Repository.')) + '</p>'
-                : card(d.items.find(p => p.id === ptab), true));
+                : (() => { const p = d.items.find(x => x.id === ptab); return '<div class="nc-grid pl-page">' + card(p, true) + setCard(p) + '</div>'; })());
+        renderPanel();
+    }
+    // ---------------- 9.4: Einstellungs-Seite (Schema → Formular; geprüft wird im Backend) ----------------
+    const setsBusy = new Set();
+    function loadSets(id) {
+        if (setsBusy.has(id)) return;
+        setsBusy.add(id);
+        api('plug_settings', { id }).then(r => { sets[id] = { schema: r.schema || [], values: r.values || {}, errors: {}, draft: null, ver: r.version || '' }; render(); }).catch(x => toast(x.message, true)).finally(() => setsBusy.delete(id));
+    }
+    function field(id, f, v, err) {
+        const fid = 'plset-' + id + '-' + f.id, help = f.help ? '<small class="muted pl-sethelp" id="' + esc(fid) + '-h">' + esc(f.help) + '</small>' : '';
+        const aria = (f.help ? ' aria-describedby="' + esc(fid) + '-h"' : '') + (err ? ' aria-invalid="true"' : '');
+        const lab = '<label for="' + esc(fid) + '">' + esc(f.label) + '</label>';
+        let ctl = '';
+        switch (f.type) {
+            case 'toggle': return '<div class="pl-setf pl-setf-tg' + (err ? ' bad' : '') + '"><label class="check"><input type="checkbox" id="' + esc(fid) + '" data-plset="' + esc(f.id) + '"' + (v === true ? ' checked' : '') + aria + '> ' + esc(f.label) + '</label>' + help + (err ? '<small class="bad" role="alert">' + esc(err) + '</small>' : '') + '</div>';
+            case 'number': ctl = '<input type="number" id="' + esc(fid) + '" data-plset="' + esc(f.id) + '" value="' + esc(String(v)) + '"' + (f.min !== undefined ? ' min="' + f.min + '"' : '') + (f.max !== undefined ? ' max="' + f.max + '"' : '') + (f.step !== undefined ? ' step="' + f.step + '"' : ' step="any"') + aria + '>'; break;
+            case 'text': ctl = f.multiline ? '<textarea rows="3" id="' + esc(fid) + '" data-plset="' + esc(f.id) + '" maxlength="' + f.maxLength + '" placeholder="' + esc(f.placeholder || '') + '"' + aria + '>' + esc(String(v)) + '</textarea>'
+                : '<input type="text" id="' + esc(fid) + '" data-plset="' + esc(f.id) + '" value="' + esc(String(v)) + '" maxlength="' + f.maxLength + '" placeholder="' + esc(f.placeholder || '') + '"' + aria + '>'; break;
+            case 'select': ctl = '<select id="' + esc(fid) + '" data-plset="' + esc(f.id) + '"' + aria + '>' + (f.options || []).map(o => '<option value="' + esc(o[0]) + '"' + (String(v) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>'; break;
+            case 'color': ctl = '<span class="pl-setcol"><input type="color" id="' + esc(fid) + '" data-plset="' + esc(f.id) + '" value="' + esc(String(v)) + '"' + aria + '><code>' + esc(String(v)) + '</code></span>'; break;
+            case 'list': ctl = '<textarea rows="4" id="' + esc(fid) + '" data-plset="' + esc(f.id) + '" data-pllist="1"' + aria + '>' + esc((Array.isArray(v) ? v : []).join('\n')) + '</textarea><small class="muted">' + esc(T('Ein Eintrag pro Zeile')) + ' · ' + esc(T('höchstens')) + ' ' + f.maxItems + '</small>'; break;
+            default: return '';
+        }
+        return '<div class="pl-setf' + (err ? ' bad' : '') + '">' + lab + ctl + help + (err ? '<small class="bad" role="alert">' + esc(err) + '</small>' : '') + '</div>';
+    }
+    function setCard(p) {
+        if (!p || !(p.settings || []).length) return '';
+        const st = sets[p.id] && JSON.stringify(sets[p.id].schema) === JSON.stringify(p.settings) ? sets[p.id] : null;   // nach einem Update neu laden
+        if (!st) { loadSets(p.id); return '<section class="panel pl-set sz-m" data-card="einstellungen"><h3>⚙ ' + esc(T('Einstellungen')) + '</h3><div class="vx-loading">…</div></section>'; }
+        const vals = Object.assign({}, st.values, st.draft || {});
+        return '<section class="panel pl-set sz-m" data-card="einstellungen" data-plsetid="' + esc(p.id) + '"><h3>⚙ ' + esc(T('Einstellungen')) + '</h3>'
+            + '<p class="small muted">' + esc(T('Diese Seite beschreibt das Plugin, gezeichnet und geprüft wird sie von VRC Nexus. Werte gelten nur für dieses Plugin.')) + '</p>'
+            + '<form class="pl-setform" data-plsetform="' + esc(p.id) + '" novalidate>' + st.schema.map(f => field(p.id, f, vals[f.id], st.errors[f.id])).join('') + '</form>'
+            + '<div class="nc-row"><button type="button" class="btn btn-gold" data-plsetsave="' + esc(p.id) + '">✔ ' + esc(T('Speichern')) + '</button><button type="button" class="btn" data-plsetreset="' + esc(p.id) + '">↺ ' + esc(T('Standardwerte')) + '</button></div></section>';
+    }
+    function formValues(form) {
+        const v = {};
+        form.querySelectorAll('[data-plset]').forEach(el => { v[el.dataset.plset] = el.type === 'checkbox' ? el.checked : el.dataset.pllist ? el.value.split('\n') : el.type === 'number' ? (el.value === '' ? '' : Number(el.value)) : el.value; });
+        return v;
+    }
+    /** ungespeicherte Eingaben über ein Neuzeichnen retten */
+    function captureDraft() { if (!main) return; main.querySelectorAll('[data-plsetform]').forEach(f => { const st = sets[f.dataset.plsetform]; if (st) st.draft = formValues(f); }); }
+    // ---------------- 9.4: Panel (abgeschotteter Rahmen) ----------------
+    function renderPanel() {
+        const p = ptab !== 'settings' && ptab !== 'market' ? d.items.find(x => x.id === ptab) : null;
+        const show = !!(p && p.panel && p.enabled), key = show ? p.id + '|' + p.version : '';
+        if (key === frameKey) return;
+        frameKey = key; stopFramePoll(); frame = null;
+        if (!show) { phost.innerHTML = ''; phost.hidden = true; return; }
+        phost.hidden = false;
+        phost.innerHTML = '<section class="panel pl-pane sz-xl" data-card="panel"><h3>🪟 ' + esc(p.panel.title || T('Panel')) + '</h3>'
+            + '<p class="small muted">' + esc(T('Eigene Oberfläche des Plugins – läuft abgeschottet: kein Zugriff auf die App, dein Konto oder das Internet. Es spricht nur mit seinem eigenen Plugin.')) + '</p></section>';
+        const f = document.createElement('iframe');
+        f.className = 'pl-frame';
+        f.setAttribute('sandbox', 'allow-scripts');      // ohne allow-same-origin: undurchsichtige Herkunft, kein Zugriff auf die App-Seite
+        f.setAttribute('referrerpolicy', 'no-referrer');
+        f.setAttribute('allow', '');
+        f.title = (p.panel.title || p.name) + ' – ' + T('Plugin-Panel');
+        f.style.height = Math.max(120, Math.min(1200, p.panel.height || 360)) + 'px';
+        f.dataset.plframe = p.id;
+        f.src = 'plugin-panel/' + encodeURIComponent(p.id);
+        f.addEventListener('load', () => hello(f, p));
+        phost.querySelector('.pl-pane').appendChild(f);
+        frame = f;
+        framePoll = setInterval(() => {
+            if (!frame || !frame.isConnected) return stopFramePoll();
+            if (document.hidden || !frame.offsetParent) return;
+            api('plug_panel_out', { id: frame.dataset.plframe }).then(r => { (r.items || []).forEach(x => post({ nexus: 'panel', type: 'message', data: x })); }).catch(() => {});
+        }, 700);
+    }
+    function stopFramePoll() { clearInterval(framePoll); framePoll = null; }
+    function post(msg) { try { if (frame && frame.contentWindow) frame.contentWindow.postMessage(msg, '*'); } catch (e) { /* Rahmen weg */ } }   // '*': der Rahmen hat absichtlich keine eigene Herkunft
+    function hello(f, p) {
+        if (f !== frame) return;
+        const cs = getComputedStyle(document.body), v = n => cs.getPropertyValue(n).trim();
+        const mq = q => !!(window.matchMedia && window.matchMedia(q).matches);
+        post({ nexus: 'panel', type: 'hello', plugin: { id: p.id, name: p.name, version: p.version }, lang: document.documentElement.lang || 'de',
+            theme: { bg: v('--panel-bg') || cs.backgroundColor, fg: v('--text-strong') || cs.color, text: v('--text-main') || cs.color, muted: v('--text-muted'), accent: v('--accent-cyan'), accent2: v('--accent-gold'), danger: v('--accent-red'), border: v('--border-color'), font: cs.fontFamily },
+            reducedMotion: mq('(prefers-reduced-motion: reduce)'), contrast: mq('(prefers-contrast: more)') });
+    }
+    /** Nachrichten aus dem Panel: nur vom eigenen Rahmen, nur bekannte Formen, gedrosselt; weiter nur an SEIN Plugin */
+    function onFrameMessage(e) {
+        if (!frame || e.source !== frame.contentWindow || e.origin !== 'null') return;
+        const m = e.data;
+        if (!m || typeof m !== 'object' || m.nexus !== 'panel') return;
+        const sec = Math.floor(Date.now() / 1000);
+        if (frameIn.sec !== sec) frameIn = { sec, n: 0 };
+        if (++frameIn.n > 20) return;
+        const id = frame.dataset.plframe;
+        if (m.type === 'ready') { const p = d && d.items.find(x => x.id === id); if (p) hello(frame, p); return; }
+        if (m.type === 'resize') { const h = Number(m.height); if (Number.isFinite(h)) frame.style.height = Math.max(120, Math.min(1200, Math.round(h))) + 'px'; return; }
+        if (m.type === 'send') {
+            let data; try { data = JSON.stringify(m.data === undefined ? null : m.data); } catch (x) { return; }
+            if (!data || data.length > 32768) return;
+            api('plug_panel_in', { id, data }).catch(x => toast(x.message, true));
+        }
     }
     /** 4.4: Marktplatz – geprüfte Plugins von der GhostNode-Website */
-    const PL = { chatbox: '💬', osc: '🎛', notify: '🔔', game: '🎮', net: '🌐', vrchat: '🟦', ghostnode: '◈', destiny: '💠' };
+    const PL = { chatbox: '💬', osc: '🎛', notify: '🔔', game: '🎮', net: '🌐', vrchat: '🟦', ghostnode: '◈', destiny: '💠', adult: '🔞' };
     /** 8.1: GhostNode-Konto (gemeinsam mit D2 Nexus) + mitgelieferte Plugins */
     function gnBox() {
         const g = gn || {};
@@ -99,7 +216,7 @@
             + '<p class="small muted">' + esc(T('Alle Plugins hier wurden vor der Veröffentlichung geprüft. Der Katalog ist signiert, jedes Paket wird vor der Installation auf Echtheit geprüft – die Rechte bestätigst du trotzdem selbst.')) + '</p>'
             + (Object.keys(tags).length ? '<div class="pl-perms">' + Object.keys(tags).sort().map(t => '<button type="button" class="vx-pill' + (mkTag === t ? ' on' : '') + '" data-plmktag="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</div>' : '')
             + (list.length ? '<div class="pl-mkgrid">' + list.map(i => '<div class="pl-mkcard"><div class="pl-top"><span class="pl-ic">' + esc(i.icon) + '</span><div class="pl-meta"><b>' + esc(i.name) + '</b> <small class="muted">' + esc(i.version) + (i.author ? ' · ' + esc(i.author) : '') + '</small>'
-                + '<div class="small muted">' + esc(i.description) + '</div><div class="pl-perms">' + (i.apps || ['vrc']).map(a => '<span class="vx-pill">' + (a === 'd2' ? '💠 Destiny 2' : '🥽 VRChat') + '</span>').join('') + (i.tags || []).map(t => '<span class="vx-pill small">#' + esc(t) + '</span>').join('') + (i.permissions.length ? i.permissions.map(p => '<span class="vx-pill">' + (PL[p] || '?') + ' ' + esc(p) + '</span>').join('') : '<span class="small muted">' + esc(T('keine besonderen Rechte')) + '</span>') + '</div>'
+                + '<div class="small muted">' + esc(i.description) + '</div><div class="pl-perms">' + badges(i) + (i.apps || ['vrc']).map(a => '<span class="vx-pill">' + (a === 'd2' ? '💠 Destiny 2' : '🥽 VRChat') + '</span>').join('') + (i.tags || []).map(t => '<span class="vx-pill small">#' + esc(t) + '</span>').join('') + (i.permissions.length ? i.permissions.map(p => '<span class="vx-pill">' + (PL[p] || '?') + ' ' + esc(p) + '</span>').join('') : '<span class="small muted">' + esc(T('keine besonderen Rechte')) + '</span>') + '</div>'
                 + '<div class="small muted">⬇ ' + i.downloads + ' · ' + Math.max(1, Math.round(i.size / 1024)) + ' KB' + (i.fits ? '' : ' · ⚠ ' + esc(T('braucht')) + ' Nexus ' + esc(i.nexus)) + '</div></div></div>'
                 + '<div class="nc-row">' + (i.installed && !i.update ? '<span class="small">✔ ' + esc(T('installiert')) + '</span>'
                     : '<button type="button" class="btn btn-sm' + (i.update ? ' btn-gold' : '') + '" data-plmkget="' + esc(i.id) + '"' + (i.fits ? '' : ' disabled') + '>' + (i.update ? '⬆ ' + esc(T('Update auf')) + ' ' + esc(i.version) : '⬇ ' + esc(T('Installieren'))) + '</button>')
@@ -108,13 +225,15 @@
             + '<p class="small muted">🔑 ' + esc(T('Katalog-Schlüssel')) + ' ' + esc(mk.key || '–') + '… · <a href="#" data-plmkkey="1">' + esc(T('Schlüssel neu lernen')) + '</a></p></div>';
     }
     function loadMarket(force) { return api('plug_market', { refresh: force ? '1' : '' }).then(r => { mk = r; render(); }).catch(e => { mk = { error: e.message, items: [] }; render(); }); }
-    function load() { if (!gn) loadGn(); return api('plug_list').then(r => { d = r; render(); }).catch(e => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; }); }
+    function load() { if (!gn) loadGn(); return api('plug_list').then(r => { d = r; render(); }).catch(e => { main.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; }); }
     const upd = r => { if (r.items) d.items = r.items; if (r.msg) toast(T(r.msg)); render(); };
     function values(card) { const v = {}; card.querySelectorAll('[data-plval]').forEach(el => { v[el.dataset.plval] = el.type === 'checkbox' ? el.checked : el.value; }); return v; }
     function inspect(fd) {
         return fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body: fd }).then(r => r.json()).then(r => { if (r.error) throw new Error(r.error); check = r; render(); }).catch(e => toast('⚠ ' + e.message, true));
     }
     function bind() {
+        window.addEventListener('message', onFrameMessage);   // 9.4: Panel-Brücke
+        box.addEventListener('input', e => { const t = e.target; if (t.matches('input[type=color][data-plset]') && t.nextElementSibling) t.nextElementSibling.textContent = t.value; });
         box.addEventListener('change', e => {
             const t = e.target, c = t.closest('[data-plid]');
             if (t.matches('[data-plfile]') && t.files && t.files[0]) { const fd = new FormData(); fd.append('act', 'plug_inspect'); fd.append('file', t.files[0]); t.value = ''; return inspect(fd); }
@@ -143,7 +262,24 @@
             if (t.closest('[data-plmkkey]')) { e.preventDefault(); if (!confirm(T('Nur tun, wenn der Schlüsselwechsel angekündigt war. Neu lernen?'))) return; return api('plug_market_relearn').then(r => { toast(T(r.msg)); mk = null; loadMarket(true); }).catch(x => toast(x.message, true)); }
             const g = t.closest('[data-plmkget]');
             if (g && !busy) { busy = true; g.disabled = true; return api('plug_market_get', { id: g.dataset.plmkget }).then(r => { check = r; render(); box.scrollIntoView({ behavior: 'smooth' }); }).catch(x => toast(x.message, true)).finally(() => { busy = false; }); }
-            if (t.closest('[data-plinstall]') && check && !busy) { busy = true; const fromMk = check.market; const newId = check.manifest && check.manifest.id; return api('plug_install', { token: check.token }).then(r => { check = null; if (newId) { ptab = newId; try { localStorage.setItem('nx_pltab', newId); } catch (e) { /* egal */ } } upd(r); if (fromMk) loadMarket(true); }).catch(x => toast(x.message, true)).finally(() => { busy = false; }); }
+            const ss = t.closest('[data-plsetsave]');
+            if (ss) {
+                const id = ss.dataset.plsetsave, form = main.querySelector('[data-plsetform="' + id + '"]'), st = sets[id];
+                if (!form || !st) return;
+                st.draft = formValues(form);
+                return api('plug_settings_save', { id, values: JSON.stringify(st.draft) }).then(r => {
+                    if (r.ok) { st.values = r.values; st.errors = {}; st.draft = null; toast(T(r.msg || 'Gespeichert.')); }
+                    else { st.errors = r.errors || {}; toast('⚠ ' + T('Bitte die markierten Felder prüfen.'), true); }
+                    render();
+                    if (!r.ok) { const b = main.querySelector('.pl-setf.bad input, .pl-setf.bad select, .pl-setf.bad textarea'); if (b) b.focus(); }
+                }).catch(x => toast(x.message, true));
+            }
+            const sr = t.closest('[data-plsetreset]');
+            if (sr) { if (!confirm(T('Alle Einstellungen dieses Plugins auf die Standardwerte zurücksetzen?'))) return; const id = sr.dataset.plsetreset; return api('plug_settings_reset', { id }).then(r => { sets[id] = Object.assign(sets[id] || {}, { values: r.values || {}, errors: {}, draft: null }); toast(T(r.msg || '')); render(); }).catch(x => toast(x.message, true)); }
+            if (t.closest('[data-plinstall]') && check && !busy) {
+                busy = true; const fromMk = check.market; const newId = check.manifest && check.manifest.id;
+                const perms = [...main.querySelectorAll('[data-plchk]')].filter(x => x.checked).map(x => x.dataset.plchk).join(',');   // 9.4: nur die angehakten Rechte
+                return api('plug_install', { token: check.token, perms }).then(r => { check = null; if (newId) { ptab = newId; try { localStorage.setItem('nx_pltab', newId); } catch (e) { /* egal */ } } upd(r); if (fromMk) loadMarket(true); }).catch(x => toast(x.message, true)).finally(() => { busy = false; }); }
             const b = t.closest('[data-plbtn]');
             if (b && c) return api('plug_ui', { id: c.dataset.plid, type: 'click', el: b.dataset.plbtn, values: JSON.stringify(values(c)) }).then(r => { if (document.activeElement && c.contains(document.activeElement)) document.activeElement.blur(); upd(r); }).catch(x => toast(x.message, true));
             const a = t.closest('[data-plact]');
@@ -158,12 +294,17 @@
         open() {
             const el = document.getElementById('plugBox');
             if (!el) return;
-            if (box !== el) { box = el; bind(); }
-            if (!d) box.innerHTML = '<div class="vx-loading">…</div>';
+            if (box !== el) {
+                box = el;
+                box.innerHTML = '<div data-plmain></div><div class="nc-grid pl-panehost" data-plpanel hidden></div>';   // 9.4: Panel-Rahmen bleibt beim Neuzeichnen stehen
+                main = box.querySelector('[data-plmain]'); phost = box.querySelector('[data-plpanel]'); frameKey = '';
+                bind();
+            }
+            if (!d) main.innerHTML = '<div class="vx-loading">…</div>';
             load();
             clearInterval(timer);
             timer = setInterval(() => {
-                if (!box.offsetParent) return clearInterval(timer);
+                if (!box.offsetParent) { stopFramePoll(); frameKey = ''; frame = null; if (phost) { phost.innerHTML = ''; phost.hidden = true; } return clearInterval(timer); }
                 if (document.hidden) return;
                 api('plug_list').then(r => { const old = JSON.stringify(d && d.items); d = r; if (JSON.stringify(r.items) !== old) render(); }).catch(() => {});
                 for (const id of Object.keys(logs)) api('plug_log', { id }).then(r => { if (JSON.stringify(r.logs) !== JSON.stringify(logs[id])) { logs[id] = r.logs; render(); } }).catch(() => {});

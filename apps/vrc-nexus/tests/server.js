@@ -52,6 +52,11 @@ const crypt = { encrypt: s => 'plain:' + Buffer.from(s).toString('base64'), decr
             res.writeHead(r.status, r.headers);
             return res.end(r.body);
         }
+        if (url.pathname.startsWith('/plugin-panel/') && nexus.plugins) {   // 9.4: Plugin-Panel wie in main.js
+            const r = nexus.plugins.panelPage(url.pathname.slice('/plugin-panel/'.length));
+            res.writeHead(r.status, r.headers);
+            return res.end(r.body);
+        }
         const file = path.normalize(path.join(RENDERER, url.pathname));
         if (!file.startsWith(RENDERER) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
         res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });

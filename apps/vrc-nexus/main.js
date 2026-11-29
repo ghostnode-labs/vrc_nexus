@@ -416,6 +416,11 @@ app.whenReady().then(async () => {
             const h = r.headers || {}, type = h['Content-Type'] || h['content-type'];
             return new Response(isHtml(type) && typeof r.body === 'string' ? CSP.injectKey(r.body, PAGE_KEY) : r.body, { status: r.status, headers: withCsp(h, type) });
         }
+        if (url.pathname.startsWith('/plugin-panel/')) {   // 9.4 Plugins 2.0: Panel eines Plugins – eigene, abgeschottete CSP, kein Seiten-Schlüssel
+            if (request.method !== 'GET' || !nexus.plugins) return new Response('Nicht gefunden', { status: 404 });
+            const r = nexus.plugins.panelPage(url.pathname.slice('/plugin-panel/'.length));
+            return new Response(r.body, { status: r.status, headers: r.headers });
+        }
         const file = path.normalize(path.join(RENDERER, decodeURIComponent(url.pathname)));
         if (!file.startsWith(RENDERER + path.sep) || !fs.existsSync(file) || path.basename(file) === 'page.html') return new Response('Nicht gefunden', { status: 404 });
         const type = MIME[path.extname(file)] || 'application/octet-stream';

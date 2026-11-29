@@ -1,0 +1,20 @@
+Alle Einstellungen dieses Plugins auf die Standardwerte zurücksetzen?	Reset all settings of this plugin to the defaults?	Réinitialiser tous les réglages de ce plugin aux valeurs par défaut ?	このプラグインのすべての設定を初期値に戻しますか？
+Bitte die markierten Felder prüfen.	Please check the marked fields.	Vérifie les champs marqués.	マークされた項目を確認してください。
+Diese Seite beschreibt das Plugin, gezeichnet und geprüft wird sie von VRC Nexus. Werte gelten nur für dieses Plugin.	The plugin describes this page; VRC Nexus draws and checks it. Values apply to this plugin only.	Le plugin décrit cette page ; VRC Nexus l’affiche et la vérifie. Les valeurs ne s’appliquent qu’à ce plugin.	このページはプラグインが定義し、VRC Nexusが表示・検証します。値はこのプラグインだけに適用されます。
+Eigene Oberfläche des Plugins – läuft abgeschottet: kein Zugriff auf die App, dein Konto oder das Internet. Es spricht nur mit seinem eigenen Plugin.	The plugin’s own interface – runs sandboxed: no access to the app, your account or the internet. It only talks to its own plugin.	Interface propre du plugin – isolée : aucun accès à l’app, à ton compte ni à Internet. Elle ne parle qu’à son propre plugin.	プラグイン独自の画面です。隔離して動作し、アプリ・アカウント・インターネットにはアクセスできません。自分のプラグインとだけ通信します。
+Eigenes Panel	Own panel	Panneau propre	専用パネル
+Ein Eintrag pro Zeile	One entry per line	Une entrée par ligne	1行に1項目
+Einstellungs-Seite	Settings page	Page de réglages	設定ページ
+Nach „Stopp“ angehalten – Recht 🔞 aus- und wieder einschalten, um es neu zu erlauben.	Held after “Stop” – switch the 🔞 permission off and on again to allow it again.	Suspendu après « Stop » – désactive puis réactive l’autorisation 🔞 pour l’autoriser à nouveau.	「停止」後に保留中です。再び許可するには🔞の権限をオフにしてからオンにしてください。
+Neues Plugin-Format mit Einstellungs-Seite, eigenem Panel und einzeln wählbaren Rechten	New plugin format with a settings page, its own panel and individually selectable permissions	Nouveau format de plugin avec page de réglages, panneau propre et autorisations au choix	設定ページ・専用パネル・個別に選べる権限を備えた新しいプラグイン形式
+Nimm Haken weg, um einzelne Rechte nicht zu erlauben. Du kannst sie später jederzeit an der Plugin-Karte ändern.	Untick a box to not allow that permission. You can change it at any time later on the plugin card.	Décoche une case pour ne pas accorder cette autorisation. Tu peux la modifier à tout moment sur la carte du plugin.	チェックを外すとその権限は許可されません。後からプラグインカードでいつでも変更できます。
+Panel	Panel	Panneau	パネル
+Plugin-Panel	Plugin panel	Panneau du plugin	プラグインパネル
+Plugins 2.0	Plugins 2.0	Plugins 2.0	Plugins 2.0
+Recht erteilt, aber gerade gesperrt:	Permission granted, but currently locked:	Autorisation accordée, mais actuellement verrouillée :	権限は許可済みですが、現在ロック中です：
+Standardwerte	Defaults	Valeurs par défaut	初期値
+gerade gesperrt:	currently locked:	actuellement verrouillé :	現在ロック中：
+Einstellungen gespeichert.	Settings saved.	Réglages enregistrés.	設定を保存しました。
+Standardwerte wiederhergestellt.	Defaults restored.	Valeurs par défaut restaurées.	初期値に戻しました。
+18+-Funktionen – nur mit Verified 18+ und Freischaltung, Panik entzieht das Recht	18+ features – only with Verified 18+ and unlock; panic revokes the permission	Fonctions 18+ – uniquement avec Verified 18+ et déverrouillage ; la panique retire l’autorisation	18+機能（Verified 18+とロック解除が必要。パニックで権限は取り消されます）
+Panik aktiv.	Panic active.	Panique active.	パニック中です。
