@@ -10,6 +10,8 @@ Shown in the app under “About” only when NSFW is unlocked. README, GitHub re
 - 💞 **Per-partner profiles** (trust list): own arousal curve and limits per partner – limits can only lower strength.
 - ⏺ **Patterns from a recording** (slider, toy, heart rate or virtual toy) → edit in the toy editor.
 - 🎯 **SPS/OGB zone detection reworked:** depth from distance/length, OGB root/tip, close switches, OGB/Enabled is sent automatically.
+- 🎚 **Sliders match the device:** shown percentages are what the toy really gets (its own steps, e.g. 5 % with 20 steps), per-device sliders snap to those steps, every number next to a slider follows the slider, and “All” shows the highest device level.
+- 🧭 **18+ sub-pages in the left menu** with sections (toys, profile & content, safety & care), and the toys page uses the 4-column grid.
 - 🌙 **"After Dark" header** in the 18+ area (never in private mode).
 - Safety: everything only with Verified 18+ and the unlock, never in private mode; panic, stop, safeword and red light end test mode, tests and recordings immediately. Locked users only see a neutral preview card.
 

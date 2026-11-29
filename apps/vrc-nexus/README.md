@@ -26,6 +26,24 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.3.0 – creative studio
+- 🛠 **Creator studio (Tools → Creator):** plan avatar parameters and the Expressions menu, see the sync budget (256 bits) and checks (duplicate names, more than 8 entries, wrong types …), test every entry live on your avatar over OSC, export as JSON or as a Unity snippet.
+- 📸 **Photo studio (PC):** camera paths with smooth movement and previews from above and the side, photo series with patterns and camera moves (orbit, zoom, raise), and a non-destructive photo editor (crop incl. 4:5 / 1:1 / 9:16, light and colour, text and stickers). Saved as a new file; metadata is always removed.
+- 🎬 **Stream studio:** Nexus scenes that switch OBS, chatbox, timers and overlays together, overlays on/off, alert tests and a live preview; panic locks and clears everything.
+- ⏪ **Clip replay & 🎵 music visualisation:** save the last minutes of VRChat as a video at the press of a button (kept in memory only, off until you start it), and turn music into avatar movement over OSC (bass, mids, treble, beat).
+- 🧪 **Avatar test bench & expression recorder:** play through presets, expressions and parameters automatically (stop restores everything), record facial expressions as presets.
+- 🖼 **Avatar gallery & performance check:** previews, tags and notes for your avatars, performance rating per platform.
+- 🌍 **World statistics & world planner:** visits, favourites, trends and peak times for your own worlds, and planned meetings in them.
+- 📤 **Share OSC scenes:** export scenes and recordings as signed files, strictly checked import with a timeline preview before anything is sent; publish your own scenes to the GhostNode marketplace and browse the signed scene catalogue.
+- 🔊 **Audio settings for everything:** one microphone, output device, volume and mic options (echo, noise, gain) used by speech, subtitles, TTS, calls, voice rooms and the music visualisation – a module's own choice still wins. Level meter and test tone included.
+- 🧭 **Two-level left menu:** opening an entry with sub-pages turns the menu into its sub-menu (“← Main menu” goes back); the footer always stays. The four buttons at the bottom have equal width. Tools no longer have a sub-tab bar – former sub-pages are tiles.
+- 🕸 **Shared network:** communities are now separate islands (no more overlapping circles), labels stay readable.
+- 🪟 **Windows:** profile, world, avatar and group windows use the full height (groups also the full width); the “⋯” button sits next to the avatar; group moderation shows one group with a picker.
+- 🧩 **Unity tools 2.0:** Nexus tools window with checklist, avatar parameters and world blocks.
+- 🌐 **Server address:** the app now starts with ghostnode-labs.dev and shows a clear message while the website is in maintenance.
+- 🌐 **Website (GhostNode):** creator pages with portfolio, waiting list, shop links and statistics, commission board, marketplace 2.0 (plugins, widgets, themes, automations, scenes) and asset collection with licence notes, posters 2.0 and VIP board 2.0, contests and game jams, weekly showcase, tutorials, collaboration search, creator newsletter (opt-in), club moderation dashboard, arrangeable profile cards and new error pages.
+- 🔞 ***
+
 ### New in 9.2.0 – voice rooms, own profile, Android 2.0
 - 🎙 **Voice rooms (Voice 2.0):** Nexus is now its own client for the GhostNode voice server (Mumble protocol, own implementation) – no extra program needed. Sign in with your GhostNode account (guests have no access), see only your own channels (one per club, VRChat group and website role, plus admin channels), push-to-talk or voice activation, mute/deafen, volume per person and a talking indicator. Honest notice: the connection is encrypted (TLS + OCB-AES) but not end-to-end – for private talks use the 1:1 call. Panic always mutes your mic at once; whether it also disconnects voice you choose yourself.
 - 👤 **Edit your own profile:** “⋯ → Edit profile” in your own profile – status and status text (with history and templates), profile picture and banner from your gallery, pronouns, bio with counter, bio links, languages (up to 3) and, with VRC+, icon frame and effects. Only changed fields are sent.
