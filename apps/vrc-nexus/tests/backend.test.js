@@ -7143,3 +7143,6 @@ require('./mumble-udp.test')(test);
 
 // Voice 2.0 (Etappe 3): Audio-Logik im Renderer (Attrappen, kein Gerät)
 require('./voice2-audio.test')(test);
+
+// Voice 2.0 (Etappe 4): App-Einbindung backend/voice2.js (Mock-Mumble + gemockte Webseite), Panik/NSFW-Haken, Renderer-Brücke
+require('./voice2.test')(test);
