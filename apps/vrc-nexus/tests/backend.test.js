@@ -7140,3 +7140,6 @@ test('9.0: SteamVR-Helfer – Anfrage/Antwort mit id (Spielbereich), Prüfung vo
 // Voice 2.0 (Etappe 1): Mumble-Protokoll-Kern gegen Mock-Server
 require('./mumble.test')(test);
 require('./mumble-udp.test')(test);
+
+// Voice 2.0 (Etappe 3): Audio-Logik im Renderer (Attrappen, kein Gerät)
+require('./voice2-audio.test')(test);
