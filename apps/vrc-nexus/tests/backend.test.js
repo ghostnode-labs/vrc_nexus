@@ -7451,3 +7451,5 @@ require('./timeline.test')(test);
 require('./nsfw94.test')(test);
 // 9.5.1 Tanz-Studio: Musik-Modul (Attrappen) + Einstellungen dance.audio.*
 require('./danceaudio.test')(test);
+// 9.5.1 Tanz-Studio: VMD-Leser + Bézier-Sampler (erzeugte Dateien; echte Beispiel-Dateien nur wenn vorhanden)
+require('./vmd.test')(test);
