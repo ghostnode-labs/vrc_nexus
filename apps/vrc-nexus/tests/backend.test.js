@@ -7136,3 +7136,7 @@ test('9.0: SteamVR-Helfer – Anfrage/Antwort mit id (Spielbereich), Prüfung vo
     vo.vrTools('find', { index: '99', ms: '1' }); assert.deepStrictEqual(sent.pop(), { cmd: 'find', index: 63, ms: 1000 });
     vo.proc = null;
 });
+
+// Voice 2.0 (Etappe 1): Mumble-Protokoll-Kern gegen Mock-Server
+require('./mumble.test')(test);
+require('./mumble-udp.test')(test);
