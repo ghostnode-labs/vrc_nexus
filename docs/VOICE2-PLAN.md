@@ -41,6 +41,8 @@ Zusätzliche Wünsche:
 
 - **Normale Mumble-Programme (Nachtrag 29.11.2026):** Nur du (Besitzerin) nutzt den normalen Mumble-Client; alle anderen nutzen Nexus. Folge: Dass der Server den ganzen Kanalbaum schickt, betrifft praktisch nur dich. Zusätzlich lässt der Authenticator fremde Clients (Release-/OS-Kennung ≠ Nexus) nur für Konten mit Besitzer-/Admin-Recht zu; alle anderen müssen sich über Nexus anmelden (Kennung ist fälschbar – Schutz vor Versehen, nicht vor Angriffen; die eigentliche Grenze bleiben Token + ACL).
 
+- **Bestätigt (29.11.2026):** Admin-Sichten bis „alle Kanäle sichtbar“ – ja. „Je Gruppe“ = VRChat-Gruppen **und** Webseiten-Rollen (je mit eigenem Schalter). Authenticator-Skript unter **GPL-2.0-or-later** (wegen Ice).
+
 ## 1. Überblick
 
 ```
