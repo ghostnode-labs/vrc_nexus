@@ -1872,7 +1872,7 @@ test('2.9.0: Besitzer-Sperre, Freischalt-Schlüssel (an User-ID gebunden), NSFW-
     await assert.rejects(ot.post({ act: 'nsfw_unlock', token: iss.token }, {}), /anderen VRChat-Konto/, 'weitergeben bringt nichts');
     const forged = iss.token.replace(/\.([\w-]+)\./, (m, b) => '.' + Buffer.from(JSON.stringify(Object.assign(JSON.parse(Buffer.from(b.replace(/-/g, '+').replace(/_/g, '/'), 'base64')), { uid: OTHER }))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + '.');
     await assert.rejects(ot.post({ act: 'nsfw_unlock', token: forged }, {}), /Unterschrift/, 'umschreiben geht nicht');
-    await assert.rejects(fr.post({ act: 'nsfw_panic' }, {}), /Nicht freigeschaltet/);
+    { const pr = await fr.post({ act: 'nsfw_panic' }, {}); assert.ok(pr && !(pr.access && pr.access.unlocked), '9.4: Panik geht immer, schaltet aber nichts frei'); }
     st = await fr.post({ act: 'nsfw_unlock', token: iss.token }, {});
     assert.ok(st.access.key && st.access.mod && !st.access.unlocked, 'NXK1 schaltet kein NSFW mehr frei');
     grant18(fr, false);
@@ -4921,7 +4921,7 @@ test('5.2.3: Handy ↔ PC über die Uhr-Kopplung (feste Aktionsliste), Themen & 
     await assert.rejects(m('pclink_act', { pc_act: 'client_osc', data: JSON.stringify({ kind: 'input', name: 'Exit', value: '1' }) }), /nicht erlaubt/);
     await assert.rejects(m('pclink_act', { pc_act: 'watch_cfg', data: '{}' }), /nicht erlaubt/, 'keine Einstellungen am PC vom Handy');
     await assert.rejects(m('pclink_act', { pc_act: 'tools_config_save', data: '{}' }), /nicht erlaubt/);
-    await assert.rejects(m('pclink_act', { pc_act: 'nsfw_panic' }), /Nicht freigeschaltet/, '🔞 nur mit Freigabe am PC');
+    { const pr = await m('pclink_act', { pc_act: 'nsfw_panic' }); assert.ok(pr && !(pr.state && pr.state.access && pr.state.access.unlocked), '9.4: Panik vom Handy geht immer, schaltet am PC nichts frei'); }
     grant18(pc);
     r = await m('pclink_act', { pc_act: 'nsfw_panic' }); assert.ok(pc.nsfw.private && r.state.private && r.state.nsfw);
     await m('pclink_act', { pc_act: 'nsfw_allclear' }); assert.ok(!pc.nsfw.private);

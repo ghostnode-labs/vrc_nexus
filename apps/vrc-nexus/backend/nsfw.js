@@ -447,6 +447,9 @@ class Nsfw {
                 case 'nsfw_admin_check': { const r = this.check(input.token, str(input.uid)); return r.error ? { ok: false, msg: r.error } : { ok: true, msg: '✔ gültig für ' + r.payload.uid, payload: r.payload }; }
             }
         }
+        // 9.4: Panik geht IMMER – auch ohne Freischaltung (Verstärkung, nie Schwächung: stoppt Spielzeug, schaltet NSFW aus)
+        if (act === 'nsfw_panic') return await this.panic();
+        if (act === 'nsfw_panic_full') return await this.panicFull();
         this.need('nsfw');
         switch (act) {
             case 'nsfw_cfg': return Object.assign(this.state(), { cfg: this.saveCfg(input), msg: 'Gespeichert.' });
