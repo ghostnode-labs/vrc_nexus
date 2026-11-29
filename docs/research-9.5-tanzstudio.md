@@ -238,3 +238,13 @@ Für unser Tanz-Studio heißt das: Export-Profil „MMD-Station“ liefert Clip 
 - **Timeline-Hinweis:** Beim Abspielen über die Timeline „Remove Start Offset“ ausschalten, sonst verrutscht die Kamera.
 - **Morphs:** Kurven direkt auf das Gesichts-Mesh mit den Blendshapes (Ziel-Objekt wählbar), Gewicht 0–1 → 0–100.
 - Für uns: Kamera-Rig-Vorlage + Timeline-Vorlage im Export mitliefern; Morph-Ziel-Mesh im Konverter auswählbar (statt fester Pfad).
+
+## Ergänzung 4: SAFullBodyIK und MMD4Mecanim (29.11.2026)
+
+**Stereoarts/SAFullBodyIK** (Unity-Komponente für Ganzkörper-IK, „Reconstructs & TestBuilds“, laut eigener Aussage instabil):
+- Bedingungen (Readme): kostenlos nutzbar, aber jede Nutzung muss das Copyright und „Using SAFullBodyIK“ in Hinweis/Readme nennen. Keine Standard-Lizenzdatei.
+- Für uns: **Referenz für die IK-Rechnung** (Bein-IK mit Knie-Winkelgrenzen, Hüfte, Hand-Twist), weil MMD-Tänze Bein-IK-Knochen (足ＩＫ/つま先ＩＫ) nutzen, die wir für Humanoid-Clips in normale Knochenrotationen „einbacken“ müssen. Unsere Umsetzung schreiben wir selbst (Zwei-Knochen-IK + Winkelgrenzen); falls wir je den Code selbst nutzen, Hinweis „Using SAFullBodyIK“ + Copyright in die Doku.
+
+**MMD4Mecanim (Beta 2020-01-05)** – nur die Readme gelesen, Download danach wieder gelöscht:
+- **Ausdrücklich verboten:** umgewandelte Modelle/Bewegungen **für VRChat** zu verwenden; Veröffentlichen ohne Erlaubnis aller Autoren; Ändern/Zerlegen der exe/dll; Hochladen (GitHub usw.); erotische Inhalte.
+- **Folge für uns:** MMD4Mecanim wird **nicht** benutzt, nicht empfohlen und nicht als Zwischenschritt eingeplant – auch nicht „nur zum Umwandeln“. Unser Tanz-Studio wandelt selbst um (eigener VMD-Leser, eigene Humanoid-Zuordnung, eigenes IK-Einbacken). Im Programm ein Hinweis: Nutzungsbedingungen der Motion-/Kamera-/Musik-Autor:innen beachten (viele verbieten Weitergabe oder bestimmte Nutzungen).
