@@ -929,7 +929,7 @@ button.avt:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset
 .avgal-card .vx-card-acts { margin-top: auto; padding-top: 6px; }
 @media (max-width: 1100px) { .avgal { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .avgal { grid-template-columns: minmax(0, 1fr); } }
-#avGalToggle[aria-pressed="true"] { border-color: var(--accent-cyan); background: rgba(var(--accent-rgb), 0.18); }
+#avGalToggle[aria-pressed="true"] { border-color: var(--accent-cyan); background: rgba(var(--accent-rgb), 0.18); color: var(--text-strong, var(--text-main)); }
 .avperf { background: var(--panel-bg); border: 1px solid var(--border-color); padding: 14px 16px; margin: 0 0 14px; }
 .avperf h3 { margin: 0 0 4px; font-size: 1rem; }
 .avperf-t { border-collapse: collapse; width: 100%; max-width: 640px; font-size: 0.85rem; margin: 8px 0; }
@@ -950,3 +950,7 @@ button.avt:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset
 .avedit label small { color: var(--text-muted); font-size: 0.75rem; }
 .avedit input, .avedit textarea { background: rgba(var(--shade-rgb), calc(0.35 * var(--shade-k))); border: 1px solid var(--border-color); color: var(--text-main); padding: 7px 9px; font: inherit; font-size: 0.9rem; width: 100%; box-sizing: border-box; }
 .avedit textarea { resize: vertical; }
+.avperf-tw { overflow-x: auto; max-width: 100%; }
+.avperf-t th, .avperf-t td { overflow-wrap: anywhere; }
+@media (max-width: 560px) { .avperf-t th, .avperf-t td { padding: 5px 4px; font-size: 0.78rem; } .avperf { padding: 12px; } }
+.avp { white-space: nowrap; } .avperf-1 td:nth-child(2) { white-space: nowrap; }

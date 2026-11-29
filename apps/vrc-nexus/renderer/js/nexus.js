@@ -954,7 +954,7 @@
         const cur = rated.find(([a]) => a.current);
         if (cur && ['Poor', 'VeryPoor'].some(r => Object.values(cur[1]).includes(r))) warn.push('<li class="warn"><span>Dein aktueller Avatar</span> <b class="avname">' + esc(cur[0].name) + '</b> <span>hat eine schlechte Bewertung – wähle für volle Instanzen einen leichteren.</span></li>');
         box.innerHTML = '<h3 id="avPerfH">⚡ Leistungs-Check</h3><p class="vx-small">Bewertung, die VRChat jedem Avatar je Plattform gibt – gezählt über die angezeigte Liste.</p>'
-            + '<table class="avperf-t"><thead><tr><th scope="col">Plattform</th>' + RATES.map(r => '<th scope="col">' + esc(RATE_DE[r]) + '</th>').join('') + '<th scope="col">bewertet</th></tr></thead><tbody>' + rows + '</tbody></table>'
+            + '<div class="avperf-tw"><table class="avperf-t"><thead><tr><th scope="col">Plattform</th>' + RATES.map(r => '<th scope="col">' + esc(RATE_DE[r]) + '</th>').join('') + '<th scope="col">bewertet</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
             + (warn.length ? '<ul class="avperf-w">' + warn.join('') + '</ul>' : '<p class="vx-small avperf-ok">✓ Keine auffälligen Bewertungen in dieser Liste.</p>')
             + '<details class="avperf-d"><summary>Was bedeuten die Stufen?</summary><dl>' + RATES.map(r => '<dt>' + ratePill('', r).replace('<em></em>', '') + '</dt><dd>' + esc(RATE_TXT[r]) + '</dd>').join('')
             + '</dl><p class="vx-small">„Nicht bewertet“ heißt: VRChat hat für diese Plattform keine Stufe geliefert (oft gibt es dort keine Version). Die Stufe errechnet VRChat aus dem Aufbau des Avatars; die einzelnen Zahlen dahinter (z. B. Dreiecke, Materialien) liefert die VRChat-API nicht – sie siehst du nur in Unity oder im Spiel.</p></details>';
