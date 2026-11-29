@@ -7436,3 +7436,5 @@ require('./year.test')(test);
 require('./help.test')(test);
 // 9.4 Sicherheit: Update-Signaturen, Adressen nach draußen, CSP + Schlüssel für nexus.php (Wegwerf-Schlüssel, Mocks)
 require('./security94.test')(test);
+// 9.4 Arbeitsbereiche & Layouts teilen: Speichern, strenge Prüfung beim Import, Export ohne Kennungen/18+ (Mocks)
+require('./layouts.test')(test);

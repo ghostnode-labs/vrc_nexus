@@ -415,6 +415,7 @@ class NexusApp {
             if (act.startsWith('studio_')) { if (!this.studio) throw new UserError('Das Stream-Studio gibt es nur in der Windows-App.'); return await this.studio.action(act, input); }   // 9.3
             if (act.startsWith('stream_')) { if (!this.stream) throw new UserError('Der Stream-Bot läuft nur in der Windows-App.'); return await this.stream.action(act, input); }
             if (act === 'osclog' || act === 'osclog_clear') return this.osclog.action(act, input);
+            if (act.startsWith('layout_')) { if (!this.layouts) this.layouts = new (require('./layouts').Layouts)(this); return await this.layouts.action(act, input); }   // 9.4 Layouts & Arbeitsbereiche
             if (act === 'home_data') return this.home.data();
             if (act === 'home_summary') return this.home.summary();
             if (act.startsWith('tools_')) return await this.toolAction(act, input);
