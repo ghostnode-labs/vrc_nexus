@@ -44,7 +44,7 @@ const GROUPS = {
 /** Kinder/Jugend: Standard-Auswahl der ausgeblendeten Gruppen */
 const KIDS_HIDE = ['chat', 'stream', 'plugins', 'remote'];
 /** Panik, Safeword, Stopp: dürfen NIE gesperrt werden */
-const NEVER_BLOCK = /^(nsfw_panic|nsfw_panic_full|nsfwx_safeword|toys_stop|toys_stop_dev|hm_panic|hm_stop)$/;
+const NEVER_BLOCK = /^(nsfw_panic|nsfw_panic_full|nsfwx_safeword|toys_stop|toys_stop_dev|hm_panic|hm_stop|dance_stop)$/;
 /** Im gesperrten Zustand erlaubt: entsperren, wechseln, Liste (für den Sperr-Bildschirm) */
 const LOCKED_OK = /^(prof_list|prof_unlock|prof_switch)$/;
 /** 18+-Aktionen (im Kinder-/Jugendprofil immer gesperrt; nsfw_state bleibt lesbar – meldet dort „nicht freigeschaltet“) */

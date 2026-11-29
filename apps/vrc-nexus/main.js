@@ -435,5 +435,5 @@ app.whenReady().then(async () => {
     setInterval(sample, 15 * 60 * 1000);
 });
 
-app.on('before-quit', () => { quitting = true; try { if (vr) vr.stop(); if (nexus) { nexus.game.stop(); nexus.tools.stop(); } if (db) db.close(); } catch (e) { /* egal */ } });
+app.on('before-quit', () => { quitting = true; try { if (nexus && nexus.dance) nexus.dance.stop('quit'); } catch (e) { /* egal */ } try { if (vr) vr.stop(); if (nexus) { nexus.game.stop(); nexus.tools.stop(); } if (db) db.close(); } catch (e) { /* egal */ } });
 app.on('window-all-closed', () => { /* läuft im Infobereich weiter */ });
