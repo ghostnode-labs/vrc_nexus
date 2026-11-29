@@ -141,7 +141,7 @@
                         <button class="btn btn-sm btn-gold" form="ncCfg">💾 Speichern</button>
                     </div>
                 </section></div>
-            <div class="nc-pane" data-p="osctools" hidden><div id="otBox"></div></div>
+            <div class="nc-pane" data-p="osctools" hidden><div id="otBox"></div><div id="osBox" class="os-box"></div></div>
             <div class="nc-pane" data-p="tts" hidden><div id="ttsBox"></div></div>
             <div class="nc-pane" data-p="debug" hidden><div id="odBox"></div></div>
             <div class="nc-pane" data-p="subs" hidden><div id="subsBox"></div></div>
@@ -372,6 +372,7 @@
         if (name === 'osclog') loadOscLog();
         if (name === 'live' && window.NexusOscTools) window.NexusOscTools.chat();
         if (name === 'osctools' && window.NexusOscTools) window.NexusOscTools.open();
+        if (name === 'osctools' && window.NexusOscShare) window.NexusOscShare.open();   // 9.3: Szenen teilen
         if (name === 'space' && window.NexusSpace) window.NexusSpace.open(document.getElementById('spBox'));
         if (name === 'heart' && window.NexusHeart) window.NexusHeart.open(document.getElementById('hrBox'));
         if (name === 'comfort' && window.NexusComfort) window.NexusComfort.open(document.getElementById('cfBox'));

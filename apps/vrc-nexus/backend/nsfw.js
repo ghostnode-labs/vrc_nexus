@@ -341,6 +341,7 @@ class Nsfw {
         try { if (this.app.avatartest) this.app.avatartest.stop('panic'); if (this.app.exprec) this.app.exprec.stopAll(); } catch (e) { /* darf die Panik nie aufhalten */ }   // 9.3: Test-Bank/Ausdrücke sofort aus
         // Voice 2.0 (6.1): ZUERST und synchron – Mikro aus, 18+-Sprachkanal verlassen (Einstellung „trennen“ zusätzlich); darf die Panik nie aufhalten
         let v2 = ''; if (this.app.voice2) { try { v2 = this.app.voice2.onPanic() || ''; } catch (e) { v2 = ''; } }
+        try { if (this.app.oscshare) this.app.oscshare.stop('panic'); if (this.app.osctools) this.app.osctools.stopPlay(); } catch (e) { /* 9.3: geteilte Szenen und OSC-Wiedergabe sofort aus – darf die Panik nie aufhalten */ }
         try { this.app.captureBlock(true); } catch (e) { /* Aufnahme-Puffer verwerfen (9.3) – darf die Panik nie aufhalten */ }
         const c = this.cfg(), done = v2 ? [v2] : [];
         if (!opts.remote && this.app.lansync) Promise.resolve().then(() => this.app.lansync.panicOut()).catch(() => {});   // 8.2: andere gekoppelte PCs stoppen mit

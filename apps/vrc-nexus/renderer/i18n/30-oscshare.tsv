@@ -1,0 +1,54 @@
+// 9.3: OSC-Szenen teilen (renderer/js/nexus-oscshare.js, backend/oscshare.js)
+Szenen teilen	Share scenes	Partager des scènes	シーンを共有
+Teile Parameter-Szenen und Aufnahmen als Datei oder Text. Geteilt werden nur Parameternamen, Werte und Zeiten – keine Makros, Adressen oder Schlüssel. Vor dem Anwenden siehst du genau, was gesendet wird.	Share parameter scenes and recordings as a file or text. Only parameter names, values and timings are shared – no macros, addresses or keys. Before applying you see exactly what will be sent.	Partage des scènes de paramètres et des enregistrements sous forme de fichier ou de texte. Seuls les noms de paramètres, les valeurs et les temps sont partagés – pas de macros, d'adresses ni de clés. Avant d'appliquer, tu vois exactement ce qui sera envoyé.	パラメーターのシーンや録画をファイルまたはテキストで共有します。共有されるのはパラメーター名・値・タイミングだけで、マクロ・アドレス・キーは含まれません。適用する前に、送信内容を正確に確認できます。
+Erst oben eine Parameter-Szene speichern oder eine Aufnahme machen.	First save a parameter scene or make a recording above.	Enregistre d'abord une scène de paramètres ou fais un enregistrement ci-dessus.	先に上でパラメーターのシーンを保存するか、録画してください。
+Was	What	Quoi	対象
+wie gespeichert	as saved	tel qu'enregistré	保存時の名前
+z. B. für welchen Avatar	e.g. which avatar it is for	p. ex. pour quel avatar	例：対象のアバター
+Signieren (empfohlen)	Sign (recommended)	Signer (recommandé)	署名する（推奨）
+18+-Parameter mitnehmen (Datei wird als 18+ gekennzeichnet)	Include 18+ parameters (file is marked as 18+)	Inclure les paramètres 18+ (le fichier est marqué 18+)	18+パラメーターを含める（ファイルは18+として表示されます）
+Als Datei	As file	En fichier	ファイルとして
+Dein Schlüssel:	Your key:	Ta clé :	あなたのキー：
+Beim ersten signierten Teilen wird dein eigener Schlüssel erzeugt (bleibt verschlüsselt auf diesem Gerät).	Your own key is created the first time you share with a signature (it stays encrypted on this device).	Ta propre clé est créée lors du premier partage signé (elle reste chiffrée sur cet appareil).	初めて署名付きで共有するときに自分のキーが作成されます（この端末に暗号化して保存されます）。
+Datei öffnen …	Open file …	Ouvrir un fichier …	ファイルを開く …
+… oder Text einfügen	… or paste text	… ou colle le texte	… またはテキストを貼り付け
+Geteilte Szenen	Shared scenes	Scènes partagées	共有されたシーン
+Noch keine geteilten Szenen – Datei öffnen oder Text einfügen.	No shared scenes yet – open a file or paste text.	Pas encore de scènes partagées – ouvre un fichier ou colle un texte.	共有されたシーンはまだありません。ファイルを開くかテキストを貼り付けてください。
+Werte für	values for	valeurs pour	個の値、対象
+Unsigniert	Unsigned	Non signé	署名なし
+Signiert	Signed	Signé	署名あり
+Von dir signiert	Signed by you	Signé par toi	あなたの署名
+Signiert von	Signed by	Signé par	署名者
+(bekannt)	(known)	(connu)	（既知）
+(neuer Absender)	(new sender)	(nouvel expéditeur)	（新しい送信者）
+Bekannter Schlüssel, aber neuer Name:	Known key, but new name:	Clé connue, mais nouveau nom :	既知のキーですが、名前が変わっています：
+(vorher	(previously	(avant	（以前：
+Achtung: Name bekannt, Schlüssel fremd –	Warning: known name, unknown key –	Attention : nom connu, clé inconnue –	注意：名前は既知ですが、キーが不明です –
+Unsigniert – Herkunft unbekannt	Unsigned – origin unknown	Non signé – origine inconnue	署名なし – 出所不明
+Zwischenwerte gedrosselt	intermediate values throttled	valeurs intermédiaires limitées	個の中間値を間引き
+Kein Avatar erkannt – VRChat mit OSC starten, dann sieht die Vorschau, welche Parameter passen.	No avatar detected – start VRChat with OSC, then the preview shows which parameters match.	Aucun avatar détecté – lance VRChat avec OSC, l'aperçu montrera alors quels paramètres correspondent.	アバターが検出されません。OSCを有効にしてVRChatを起動すると、一致するパラメーターがプレビューに表示されます。
+Übersprungen (fehlt am getragenen Avatar oder anderer Typ):	Skipped (missing on the worn avatar or different type):	Ignorés (absents de l'avatar porté ou type différent) :	スキップ（着用中のアバターにない、または型が異なる）：
+Nichts zu senden.	Nothing to send.	Rien à envoyer.	送信するものはありません。
+Vorschau abspielen	Play preview	Lire l'aperçu	プレビューを再生
+Probelauf stoppen	Stop dry run	Arrêter l'essai	試運転を停止
+Auf Avatar anwenden	Apply to avatar	Appliquer à l'avatar	アバターに適用
+In Sammlung übernehmen	Add to collection	Ajouter à la collection	コレクションに追加
+Absender vertrauen	Trust sender	Faire confiance à l'expéditeur	送信者を信頼
+„Vorschau abspielen“ sendet nichts – nur „Auf Avatar anwenden“ schickt die Werte an VRChat (gedrosselt). Panik stoppt sofort.	“Play preview” sends nothing – only “Apply to avatar” sends the values to VRChat (throttled). Panic stops it immediately.	« Lire l'aperçu » n'envoie rien – seul « Appliquer à l'avatar » envoie les valeurs à VRChat (limité). La panique arrête immédiatement.	「プレビューを再生」は何も送信しません。「アバターに適用」だけが値をVRChatに送信します（間引きあり）。パニックで即座に停止します。
+Die Datei ist zu groß.	The file is too large.	Le fichier est trop volumineux.	ファイルが大きすぎます。
+Datei erstellt	File created	Fichier créé	ファイルを作成しました
+signiert	signed	signé	署名あり
+unsigniert	unsigned	non signé	署名なし
+Erst einen Szenen-Text einfügen.	Paste a scene text first.	Colle d'abord un texte de scène.	先にシーンのテキストを貼り付けてください。
+Geteilte Szene löschen?	Delete shared scene?	Supprimer la scène partagée ?	共有シーンを削除しますか？
+Diesem Schlüssel künftig vertrauen? Prüfe den Fingerabdruck am besten direkt mit der Person.	Trust this key from now on? Best check the fingerprint directly with the person.	Faire confiance à cette clé à l'avenir ? Vérifie de préférence l'empreinte directement avec la personne.	今後このキーを信頼しますか？指紋は相手と直接確認するのがおすすめです。
+In deine geteilten Szenen übernommen.	Added to your shared scenes.	Ajouté à tes scènes partagées.	共有シーンに追加しました。
+Wiedergabe gestoppt.	Playback stopped.	Lecture arrêtée.	再生を停止しました。
+Diese Szene ist als 🔞 gekennzeichnet und lässt sich nur mit 18+-Freigabe öffnen (nicht im Privat-Modus oder nach einer Panik).	This scene is marked 🔞 and can only be opened with 18+ access (not in private mode or after a panic).	Cette scène est marquée 🔞 et ne peut être ouverte qu'avec l'accès 18+ (pas en mode privé ni après une panique).	このシーンは🔞としてマークされており、18+の許可がある場合のみ開けます（プライベートモード中やパニック後は不可）。
+Die Vorschau ist abgelaufen – Datei bitte noch einmal öffnen.	The preview has expired – please open the file again.	L'aperçu a expiré – rouvre le fichier.	プレビューの有効期限が切れました。もう一度ファイルを開いてください。
+Diese Szene ist schon in deiner Sammlung.	This scene is already in your collection.	Cette scène est déjà dans ta collection.	このシーンはすでにコレクションにあります。
+Keiner der Parameter passt zum getragenen Avatar – nichts gesendet.	None of the parameters match the worn avatar – nothing sent.	Aucun paramètre ne correspond à l'avatar porté – rien n'a été envoyé.	着用中のアバターに一致するパラメーターがありません。何も送信していません。
+Kein Avatar erkannt – VRChat mit OSC starten und kurz warten.	No avatar detected – start VRChat with OSC and wait a moment.	Aucun avatar détecté – lance VRChat avec OSC et patiente un instant.	アバターが検出されません。OSCを有効にしてVRChatを起動し、少し待ってください。
+Bitte kurz warten – höchstens alle 2 Sekunden anwenden.	Please wait a moment – apply at most every 2 seconds.	Patiente un instant – au plus une application toutes les 2 secondes.	少し待ってください。適用は2秒に1回までです。
+Zu oft angewendet – höchstens 6× pro Minute.	Applied too often – at most 6× per minute.	Appliqué trop souvent – au plus 6× par minute.	適用回数が多すぎます。1分に6回までです。
+Unsignierten Dateien kann man nicht vertrauen.	Unsigned files cannot be trusted.	On ne peut pas faire confiance aux fichiers non signés.	署名のないファイルは信頼できません。

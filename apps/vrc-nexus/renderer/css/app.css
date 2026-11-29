@@ -2036,3 +2036,45 @@ html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
 .cs-prow > input.cs-pname { flex: 1 1 180px; width: auto; } .cs-prow > select { flex: 0 0 96px; width: 96px; } .cs-def select, .cs-def input { width: 96px; }
 .cs-crow > input.cs-cname { flex: 1 1 150px; width: auto; } .cs-crow > input.cs-ico { width: 44px; } .cs-crow > select { width: auto; } .cs-sub select { width: 100%; }
 @media (max-width: 560px) { .cs-form { grid-template-columns: minmax(0, 1fr); } .cs-acts { margin-left: 0; } .cs-crow > select, .cs-sub { flex: 1 1 140px; } }
+/* 9.3: OSC-Szenen teilen (Spiel & OSC → OSC-Werkzeuge) */
+.os-box { margin-top: 12px; }
+.os-card h5 { margin: 0 0 8px; font-size: 0.85rem; letter-spacing: 0.5px; }
+.os-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.os-col { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.os-col h5 + .cbx-list, .os-col h5:not(:first-child) { margin-top: 6px; }
+.os-f { display: flex; flex-direction: column; gap: 3px; color: var(--text-muted); font-size: 0.82rem; min-width: 0; }
+.os-f input, .os-f select, .os-f textarea { width: 100%; max-width: 100%; box-sizing: border-box; min-width: 0; }
+.os-f textarea { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 0.75rem; resize: vertical; word-break: break-all; }
+.os-lib { max-height: 260px; overflow: auto; }
+.os-row { gap: 8px; }
+.os-rt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.os-rt .muted { overflow: hidden; text-overflow: ellipsis; }
+.os-row .btn { white-space: nowrap; flex: none; }
+.os-row .cbx-x, .os-ph .cbx-x { min-width: 28px; min-height: 28px; flex: none; }
+.os-18 { display: inline-block; font-size: 0.75rem; padding: 0 6px; border: 1px solid var(--accent-red); color: var(--accent-red); white-space: nowrap; }
+.os-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--text-muted); }
+.os-dot.ok { background: var(--accent-green); } .os-dot.warn { background: var(--accent-gold); }
+.os-tr { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+.os-tr.ok { color: var(--accent-green); } .os-tr.warn { color: var(--accent-gold); } .os-tr.bad { color: var(--accent-red); font-weight: 600; }
+.os-tr b, .os-tr .mono { color: var(--text-main); }
+.os-prev { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 6px; }
+.os-prev p { margin: 0; }
+.os-ph { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.os-ph h5 { margin: 0; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.os-note { color: var(--text-muted); font-style: italic; overflow-wrap: anywhere; }
+.os-warn { padding: 6px 10px; border: 1px solid var(--accent-gold); color: var(--text-main); }
+.os-skip ul { margin: 4px 0 0; padding-left: 18px; columns: 3 180px; }
+.os-time { border: 1px solid var(--border-color); }
+.os-lanes { --os-pos: 0%; max-height: 300px; overflow: auto; position: relative; }
+.os-lane { display: grid; grid-template-columns: minmax(80px, 200px) 44px minmax(0, 1fr) 56px; align-items: center; gap: 8px; padding: 3px 8px; font-size: 0.8rem; }
+.os-lane:nth-child(odd) { background: rgba(var(--accent-rgb), 0.04); }
+.os-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-track { position: relative; height: 14px; background: rgba(var(--ink-rgb), 0.08); }
+.os-track i { position: absolute; top: 2px; width: 3px; height: 10px; margin-left: -1px; background: var(--accent-cyan); }
+.os-run .os-track::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: var(--os-pos); width: 2px; background: var(--accent-gold); }
+.os-v { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.os-v.on { color: var(--text-main); font-weight: 600; }
+.os-axis { display: flex; justify-content: space-between; padding: 2px 8px; border-top: 1px solid var(--border-color); font-variant-numeric: tabular-nums; }
+.os-acts { flex-wrap: wrap; }
+@media (max-width: 720px) { .os-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .os-lane { grid-template-columns: minmax(0, 1fr) 40px; } .os-track { grid-column: 1 / -1; grid-row: 2; } .os-ty { display: none; } }
