@@ -489,6 +489,9 @@ class Plugins {
         let a; try { a = n.access(); } catch (e) { return { open: false, reason: 'Nicht verfügbar.' }; }
         if (!a.unlocked) return { open: false, reason: a.reason || 'Nicht freigeschaltet.' };
         if (n.panicActive && n.panicActive()) return { open: false, reason: 'Panik aktiv.' };
+        // 9.4: dieselben gemeinsamen Grenzen wie alles andere (18+-Zentrale: Funktion „Plugins“ an, Einverständnis, kein Privat-Modus)
+        const hub = this.app.nsfwhub;
+        if (hub && typeof hub.gate === 'function') { let g; try { g = hub.gate('plugins'); } catch (e) { g = { ok: false, text: 'Nicht verfügbar.' }; } if (!g.ok) return { open: false, reason: g.text }; }
         return { open: true, reason: '' };
     }
     adultOk(id) { return this.has(id, 'adult') && this.adultGate().open; }
