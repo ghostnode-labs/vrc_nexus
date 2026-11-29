@@ -147,6 +147,7 @@ module.exports = test => {
         assert.strictEqual(C.pngAddText(s, 'bad\nkey', 'x'), null);
         const nm = C.exportName('2026-11\\VRChat 2026-11-29 <x>.png', new Date(2026, 10, 29, 9, 5, 7), 'jpeg', 2);
         assert.strictEqual(nm, 'VRChat 2026-11-29 _x_-studio-20261129-090507-2.jpg');
+        assert.strictEqual(C.exportName('a/b-studio-20261129-090507-1.png', new Date(2026, 10, 29, 9, 5, 8), 'png'), 'b-studio-20261129-090508.png', 'Kopie einer Kopie: kein doppeltes -studio-');
     });
     // ---------------------------------------------------------------- Gegenstelle
     test('9.3 Foto-Studio: Fahrt abspielen (Posen + Zoom per OSC, Fotos an Punkten), speichern/laden, Panik stoppt sofort', async () => {

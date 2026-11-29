@@ -29,7 +29,7 @@
 
     function cleanPose(p) {
         let a = p;
-        if (typeof a === 'string') a = a.trim().split(/[\s,;]+/);
+        if (typeof a === 'string') a = a.replace(/[[\]]/g, ' ').trim().split(/[\s,;]+/);   // auch „[1, 2, …]“
         a = (Array.isArray(a) ? a : []).slice(0, 6).map(Number);
         if (a.length !== 6 || a.some(n => !Number.isFinite(n))) return null;
         return a.map((n, i) => i < 3 ? clamp(n, -100000, 100000) : wrap180(n));
@@ -284,7 +284,7 @@
             const c = cleanOverlay(it), b = overlayBox(c, w, h);
             if (!c.text) continue;
             ctx.save();
-            ctx.font = (c.kind === 'text' ? '600 ' : '') + b.px + 'px ' + (font || 'system-ui, "Segoe UI", sans-serif');
+            ctx.font = (c.kind === 'text' ? '600 ' : '') + b.px + 'px ' + (font || 'system-ui, "Segoe UI", sans-serif') + ', "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji"';   // Sticker brauchen eine Emoji-Schrift
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.color;
             if (c.shadow) { ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = Math.max(2, b.px / 8); ctx.shadowOffsetY = Math.max(1, b.px / 24); }
             const lines = c.text.split('\n').slice(0, 6);
@@ -379,7 +379,7 @@
     }
     /** Dateiname der Kopie: <Original>-studio-JJJJMMTT-hhmmss[-n].<ext> */
     function exportName(src, d, ext, n) {
-        const base = String(src || 'bild').split(/[\\/]/).pop().replace(/\.(png|jpe?g)$/i, '').replace(/[^\w.\- ]+/g, '_').trim().slice(0, 60) || 'bild';
+        const base = String(src || 'bild').split(/[\\/]/).pop().replace(/\.(png|jpe?g)$/i, '').replace(/-studio-\d{8}-\d{6}(-\d+)?$/, '').replace(/[^\w.\- ]+/g, '_').trim().slice(0, 60) || 'bild';
         const p = x => String(x).padStart(2, '0');
         return base + '-studio-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + (n ? '-' + n : '') + '.' + (ext === 'jpeg' || ext === 'jpg' ? 'jpg' : 'png');
     }
