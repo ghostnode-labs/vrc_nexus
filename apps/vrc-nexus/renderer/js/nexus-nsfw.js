@@ -139,7 +139,7 @@
             const tc = t.cfg;
             h += sec('🎮 Spielzeug (Intiface / Buttplug.io)', '<p class="small">' + (t.connected ? '✔ ' + esc(t.state) : '⚪ ' + esc(t.state)) + (t.error ? ' <span class="bad">' + esc(t.error) + '</span>' : '') + '</p>'
                 + '<div class="nc-row"><input type="text" id="nsUrl" value="' + esc(tc.url) + '" style="flex:1"><button type="button" class="btn btn-sm ' + (t.connected ? '' : 'btn-gold') + '" data-ns="' + (t.connected ? 'tdisc' : 'tconn') + '">' + (t.connected ? 'Trennen' : '🔌 Verbinden') + '</button><button type="button" class="btn btn-sm" data-ns="tscan"' + (t.connected ? '' : ' disabled') + '>🔎 Geräte suchen</button></div>'
-                + (t.devices.length ? '<div class="ns-devs"><div class="ns-dev"><b>Alle</b><input type="range" min="0" max="100" value="0" data-dev="all"></div>' + t.devices.map(d => '<div class="ns-dev"><b>' + esc(d.name) + '</b><input type="range" min="0" max="100" value="' + d.level + '" data-dev="' + d.index + '"><span class="small">' + d.level + ' %</span></div>').join('') + '</div>' : t.connected ? '<p class="muted small">Keine Geräte – „Geräte suchen“ und das Spielzeug einschalten.</p>' : '<p class="muted small">Intiface Central starten und dort „Start Server“ drücken. Läuft Intiface auf dem <b>Handy</b>: dort Settings → Server → „Listen on all network interfaces“ an, Server neu starten, dann oben <code>ws://&lt;Handy-IP&gt;:12345</code> eintragen.</p>')
+                + (t.devices.length ? '<div class="ns-devs"><div class="ns-dev"><b>Alle</b><input type="range" min="0" max="100" value="' + Math.max(0, ...t.devices.map(d => d.level)) + '" data-dev="all"><span class="small">' + Math.max(0, ...t.devices.map(d => d.level)) + ' %</span></div>' + t.devices.map(d => '<div class="ns-dev"><b>' + esc(d.name) + '</b><input type="range" min="0" max="100" step="' + (d.step || 1) + '" value="' + d.level + '" data-dev="' + d.index + '"><span class="small">' + d.level + ' %</span></div>').join('') + '</div>' : t.connected ? '<p class="muted small">Keine Geräte – „Geräte suchen“ und das Spielzeug einschalten.</p>' : '<p class="muted small">Intiface Central starten und dort „Start Server“ drücken. Läuft Intiface auf dem <b>Handy</b>: dort Settings → Server → „Listen on all network interfaces“ an, Server neu starten, dann oben <code>ws://&lt;Handy-IP&gt;:12345</code> eintragen.</p>')
                 + '<button type="button" class="btn ns-stop" data-ns="tstop">⏹ Alles stoppen</button>'
                 + '<div class="nc-row"><span class="small">Höchststärke</span><input type="range" min="5" max="100" value="' + tc.max + '" data-nk="max"><span class="small">' + tc.max + ' %</span><span class="small">Aus nach</span><input type="number" min="0" max="60" value="' + tc.idle_stop + '" data-nk="idle_stop" style="width:60px"><span class="small">s ohne Signal</span></div>'
                 + '<h4 style="margin-top:12px">🔗 Geräte verknüpfen</h4>' + chk('links_on', tc.links_on, '<b>Verknüpfungen aktiv</b> (Not-Aus und Panik schalten das wieder aus)')
@@ -161,6 +161,7 @@
                 + '<p class="muted small">Panik, Privat-Modus, Avatar-Paare, Grenzen-Karte und Spielzeug-Regler. Nur mit dem Schlüssel im Link erreichbar – Link nicht teilen. Windows fragt beim ersten Start evtl. nach der Firewall (privates Netz erlauben).</p>');
         }
         box.innerHTML = h + '</div>';
+        syncRanges(box);   // 9.3: Zahl neben jedem Regler = tatsächliche Reglerstellung (Regler rasten auf ihr Raster)
         if (UI.subnavRefresh) UI.subnavRefresh();   // 9.3: Unterpunkte links mitziehen
     }
     const fmtDur = s => s >= 3600 ? Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min' : s >= 60 ? Math.floor(s / 60) + ' min ' + (s % 60) + ' s' : s + ' s';
@@ -338,9 +339,19 @@
         if (pe) { const b = pe.parentNode.querySelector('b'); if (b) b.textContent = pe.dataset.pc === 'speed' ? pe.value + '×' : pe.value + ' %'; return; }
         const r = e.target.closest('input[type=range][data-dev]');
         if (!r) return;
-        const s = r.parentNode.querySelector('span'); if (s) s.textContent = r.value + ' %';
+        const s = r.parentNode.querySelector('span'); if (s) s.textContent = Math.round(+r.value) + ' %';   // 9.3: gerasteter Wert, ohne Nachkommastellen
         clearTimeout(slideT);
         slideT = setTimeout(() => api('toys_set', { device: r.dataset.dev, level: r.value / 100 }).catch(x => toast(x.message, true)), 60);
+    }
+    /** 9.3: Regler rasten auf ihr Raster ein (step) – gespeicherte Werte dazwischen zeigten sonst eine andere Zahl als die Reglerstellung */
+    function syncRanges(root) {
+        root.querySelectorAll('input[type=range]').forEach(r => {
+            if (r.classList.contains('lo') || r.classList.contains('hi')) return;   // Doppelregler pflegen ihre Anzeige selbst
+            const lab = r.nextElementSibling && /^(B|SPAN)$/.test(r.nextElementSibling.tagName) ? r.nextElementSibling : null;
+            if (!lab || !/^\s*-?[\d.,]+\s*(%|×|ms|s)?\s*$/.test(lab.textContent)) return;   // nur reine Zahlen-Anzeigen anfassen
+            const unit = (lab.textContent.match(/(%|×|ms|s)\s*$/) || ['', ''])[1], v = +r.value;
+            lab.textContent = (unit === '%' ? Math.round(v) : v) + (unit ? (unit === '×' ? '×' : ' ' + unit) : '');
+        });
     }
     function open() {
         box = document.getElementById('nsfwBox');

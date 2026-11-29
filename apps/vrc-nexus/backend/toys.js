@@ -31,6 +31,8 @@ function patDecrypt(code, pass) {
     } catch (e) { throw new UserError('Falsches Passwort oder beschädigter Code.'); }
 }
 const H = require('./haptics');
+/** 9.3: Wert auf die Stufen eines Geräts runden (wie beim Senden) */
+const stepQ = (v, steps) => { const n = steps > 0 ? steps : 100; return Math.round(Math.max(0, Math.min(1, v)) * n) / n; };
 const { ZoneModel } = require('./spszone');   // 9.3: SPS/OGB/TPS-Zonen richtig deuten (Tiefe aus Abstand/Länge, Root/Tip, Close)
 const TS = require('./toysrc');   // 8.3: Quellen-Logik (Modus, Bereich, Glättung, Stroker-Positionen, Vorlagen)
 
@@ -244,7 +246,9 @@ class Toys {
             sources: this.sources(), link_info: Object.fromEntries(this.linkInfo), presets: Object.entries(TS.PRESETS).map(([id, p]) => ({ id, name: p.name, desc: p.desc })),   // 8.3
             paused: this.paused && Date.now() < this.paused.until ? { left: Math.round((this.paused.until - Date.now()) / 1000), why: this.paused.why, msg: this.pauseMsg || '' } : null,
             devices: [...this.devices.values()].map(d => this.norm(d)).map(d => { const dc = this.devCfg(d.name); return { index: d.index, name: d.name, alias: dc.alias, label: dc.alias || d.name, on: dc.on, motors: d.motors.length,
-                level: Math.round((this.level.get(d.index) || 0) * 100), out: Math.round((this.cur.get(d.index) || 0) * 100),
+                // 9.3: Anzeige = was das Gerät wirklich bekommt (es arbeitet in Stufen, z. B. 20 = 5-%-Schritte) – sonst passten Regler und % nicht zusammen
+                level: Math.round((this.level.get(d.index) || 0) * 100), out: Math.round(stepQ(this.cur.get(d.index) || 0, d.motors[0] ? d.motors[0].steps : (d.rot[0] ? d.rot[0].steps : 100)) * 100),
+                step: d.motors[0] && d.motors[0].steps > 0 && d.motors[0].steps < 100 ? Math.round(10000 / d.motors[0].steps) / 100 : 1,
                 scalars: d.motors.map(m => ({ index: m.index, type: m.type, steps: m.steps, desc: m.desc, override: this.motorOv.has(d.index + ':' + m.index) ? Math.round(this.motorOv.get(d.index + ':' + m.index) * 100) : null })),
                 rotate: d.rot.length, linear: d.lin.length, sensors: d.sensors.map(s => s.type), battery: d.battery, rssi: d.rssi, pressure: d.pressure, gap: d.gap, secs: Math.round(d.secs), cfg: dc,
                 src_mode: this.srcMode(d.name, c), lin_pos: d.linSt && d.linSt.pos !== undefined ? Math.round(d.linSt.pos * 100) : null }; }) };
