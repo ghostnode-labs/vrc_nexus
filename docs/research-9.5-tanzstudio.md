@@ -215,3 +215,17 @@ Bekannte Stolperfallen (aus der Anleitung):
 - Objekte, die die MMD-Kamera nicht sehen soll, liegen auf einer eigenen Ebene (dort: „Water“); der Boden muss auf der Standard-Ebene bleiben.
 
 Folgerung für unser Tanz-Studio (Weg 2): Export-Profil „MMD-Station (Welt)“ = Ordner mit je Position `Motion_<n>.anim` + Controller-Vorlage, `Camera.anim` + Kamera-Controller, Musik-Platzhalter, `credits.txt`, Optionen: Write Defaults an/aus, Augen/Kiefer weglassen, ohne Gesture-Layer-Steuerung. Eigene Udon-Seite (Station, Sync, Höhe) bauen wir in `apps/unity-tools` selbst, falls gewünscht – nicht das Fremd-Asset nachbauen.
+
+## Ergänzung 2: Unitypackage der Station als Referenz gelesen (Besitzerin erlaubt, 29.11.2026)
+
+Nur gelesen (ausgepackt im Scratchpad, nichts ausgeführt, nichts in ein Projekt kopiert). Fremdprodukt („Aparche Laboratory“), kommerziell – **kein Code wird übernommen**, nur Konzepte. Inhalt: ~150 Dateien, Udon-Skripte (UdonSharp), Animator-Controller-Vorlagen, Prefabs, Editor-Menüs.
+
+Konzepte, die wir für unsere eigene Umsetzung mitnehmen:
+- **Start-Sync über Serverzeit:** Wer startet, setzt eine synchronisierte Startzeit (Server-Millisekunden). Alle anderen starten lokal mit einer kleinen Toleranz (dort 0,5 s) nach dieser Zeit; wer später kommt oder hängt, springt zur bereits vergangenen Zeit (Startzeit → verstrichene Sekunden → Animation und Musik an derselben Stelle starten). Ausgleich der halben Laufzeit-Differenz zum Master.
+- **Station + Tracking:** Im Controller-State „Motion“ liegt der Tanz-Clip; eine Tracking-Steuerung stellt Kopf, Hände, Füße, Finger auf „Animation“ (der Clip bewegt den ganzen Körper), am Ende wieder auf „Tracking“ (eigener Reset-Controller). Write Defaults dort an.
+- **Höhe:** Vor dem Tanz wird die Augenhöhe der Spieler:in auf eine Normgröße gesetzt (damit Tanz und Kamera passen) und danach auf den gemerkten Wert zurückgestellt.
+- **NPC-Vorschau:** Leere Positionen tanzen als NPC (Vorschau-Figur) mit; sobald jemand die Station betritt, wird der NPC ausgeblendet.
+- **Kamera:** eigener Controller nur für die Kamerafahrt, Kamera hoch/runter per Taste, Auflösung umschaltbar, Bild auf eine Leinwand bzw. Vollbild.
+- **Editor-Helfer:** Write Defaults umschalten, Gesten-Steuerung entfernen, Augen-/Kiefer-Kurven entfernen, lokale Tanz-Controller automatisch anlegen.
+
+Für unser Tanz-Studio heißt das: Export-Profil „MMD-Station“ liefert Clip + Controller-Vorlage je Position (State „Motion“, Tracking-Steuerung an/aus), Kamera-Controller, Musik und Credits. Eine eigene, schlanke Station-Logik (Start-Sync über Serverzeit mit Nachstarten, Höhe setzen/zurücksetzen, Tracking zurückgeben) schreiben wir selbst in `apps/unity-tools` (UdonSharp), mit eigenem Aufbau – nicht dem Fremd-Asset nachgebaut.
