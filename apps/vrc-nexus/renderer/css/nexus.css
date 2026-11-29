@@ -906,3 +906,47 @@ html[data-theme] .nxm-editbar { background: rgb(var(--panel-rgb)); }
 body.nxm-editing { padding-bottom: calc(var(--nxm-bar-h, 56px) + 16px) !important; }
 @media (prefers-reduced-motion: reduce) { .nxm-dragging { box-shadow: none; } }
 .nc-card .mono { overflow-wrap: anywhere; white-space: normal; }   /* 9.1: lange Pfade brechen um */
+
+/* ---- 9.3 Avatar-Galerie (Tags, Notizen) und Leistungs-Check ---- */
+.avt { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 9px; font: inherit; font-size: 0.75rem; color: var(--text-main); border: 1px solid var(--tc); border-left-width: 3px; background: color-mix(in srgb, var(--tc) 14%, transparent); border-radius: 4px; }
+button.avt { min-height: 28px; cursor: pointer; }
+button.avt.on { background: color-mix(in srgb, var(--tc) 38%, transparent); box-shadow: 0 0 0 1px var(--tc); font-weight: 700; }
+button.avt:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.avt small { color: var(--text-muted); }
+.avt-0 { --tc: var(--accent-cyan); } .avt-1 { --tc: var(--accent-gold); } .avt-2 { --tc: var(--accent-purple, #bd93f9); }
+.avtagbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+.avtagbar[hidden], .avperf[hidden] { display: none; }
+.avt-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.avnote { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.78rem; color: var(--text-main); line-height: 1.4; min-height: 2.8em; }
+.avp-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.avp { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; color: var(--text-main); border: 1px solid var(--border-color); padding: 1px 7px; border-radius: 4px; }
+.avp::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--rc, var(--text-muted)); flex: none; }
+.avp em { font-style: normal; color: var(--text-muted); }
+.avp-excellent { --rc: var(--accent-green); } .avp-good { --rc: #a3e635; } .avp-medium { --rc: var(--accent-gold); } .avp-poor { --rc: #fb923c; } .avp-verypoor { --rc: var(--accent-red, #ff5555); }
+.avgal { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.avgal .vx-card-img { aspect-ratio: 4 / 3; }
+.avgal-card .vx-card-body { flex: 1; }
+.avgal-card .vx-card-acts { margin-top: auto; padding-top: 6px; }
+@media (max-width: 1100px) { .avgal { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .avgal { grid-template-columns: minmax(0, 1fr); } }
+#avGalToggle[aria-pressed="true"] { border-color: var(--accent-cyan); background: rgba(var(--accent-rgb), 0.18); }
+.avperf { background: var(--panel-bg); border: 1px solid var(--border-color); padding: 14px 16px; margin: 0 0 14px; }
+.avperf h3 { margin: 0 0 4px; font-size: 1rem; }
+.avperf-t { border-collapse: collapse; width: 100%; max-width: 640px; font-size: 0.85rem; margin: 8px 0; }
+.avperf-t th, .avperf-t td { padding: 5px 8px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }
+.avperf-t thead th { color: var(--text-muted); font-weight: 600; font-size: 0.78rem; }
+.avperf-t td.has { font-weight: 700; }
+.avperf-w { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.avperf-w li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; padding: 6px 10px; border-left: 3px solid var(--accent-cyan); background: rgba(var(--accent-rgb), 0.06); font-size: 0.85rem; color: var(--text-main); }
+.avperf-w li.warn { border-left-color: #fb923c; } .avperf-w li.bad { border-left-color: var(--accent-red, #ff5555); }
+.avperf-w li small { flex-basis: 100%; color: var(--text-muted); font-size: 0.75rem; }
+.avperf-w-1 { margin: 4px 0; padding: 6px 10px; border-left: 3px solid #fb923c; font-size: 0.85rem; }
+.avperf-d summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; color: var(--text-main); }
+.avperf-d dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 8px 0; font-size: 0.85rem; }
+.avperf-d dd { margin: 0; color: var(--text-main); }
+@media (max-width: 560px) { .avperf-d dl { grid-template-columns: 1fr; } }
+.avedit { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.avedit label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--text-main); }
+.avedit label small { color: var(--text-muted); font-size: 0.75rem; }
+.avedit input, .avedit textarea { background: rgba(var(--shade-rgb), calc(0.35 * var(--shade-k))); border: 1px solid var(--border-color); color: var(--text-main); padding: 7px 9px; font: inherit; font-size: 0.9rem; width: 100%; box-sizing: border-box; }
+.avedit textarea { resize: vertical; }

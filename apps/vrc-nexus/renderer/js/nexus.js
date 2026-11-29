@@ -824,6 +824,7 @@
     function loadAvatars(kind) {
         loaded.avatars = true;
         avatarKind = kind;
+        api('avgal_get').then(d => { avUser = d.entries || {}; avUserLoaded = true; if (avatarList.length) renderAvatars(); }).catch(() => {});
         $$('#avatarKinds .chip').forEach(c => c.classList.toggle('on', c.dataset.kind === kind));
         $('#avatarSort').querySelector('[value=group]').disabled = kind !== 'favorites';
         if (kind === 'favorites' && !store.get('avSortSet', false)) $('#avatarSort').value = 'group';
@@ -899,33 +900,135 @@
         if (list === null) return;
         api('avatar_providers', { save: 1, list }).then(d => { avProviders = d.providers; fillProviders(); toast('Provider gespeichert.'); }).catch(x => toast(x.message, true));
     });
+    // ---- 9.3 Galerie: eigene Tags/Notizen (nur lokal) und Leistungs-Check (nur Daten, die die VRChat-API liefert) ----
+    let avUser = {}, avTagSel = new Set(), avGal = !!store.get('avGal', false);
+    const RATE_DE = { Excellent: 'Ausgezeichnet', Good: 'Gut', Medium: 'Mittel', Poor: 'Schlecht', VeryPoor: 'Sehr schlecht' };
+    const RATE_TXT = {
+        Excellent: 'Sehr leichter Avatar. Läuft auch in vollen Instanzen und auf schwacher Hardware flüssig.',
+        Good: 'Unproblematisch. Belastet die Bildrate nur wenig, auch wenn mehrere solcher Avatare im Raum sind.',
+        Medium: 'Okay für normale Instanzen. In großen, vollen Welten kann er die Bildrate spürbar drücken.',
+        Poor: 'Schwer. Viele Besucher blenden Avatare mit dieser Bewertung über ihren eigenen Leistungsfilter aus – dann sehen sie nur einen Ersatz.',
+        VeryPoor: 'Sehr schwer. Wird häufig ausgeblendet und kann schwächere Rechner oder Quest-Brillen stark ausbremsen.',
+    };
+    const RATES = Object.keys(RATE_DE), PF_KEYS = ['PC', 'Quest', 'iOS'];
+    const rateKey = r => { r = String(r || '').replace(/\s+/g, ''); return RATE_DE[r] ? r : ''; };
+    const avUserOf = a => avUser[a.id] || { tags: [], note: '' };
+    const avPerfOf = a => { const o = {}; Object.entries(a.perf || {}).forEach(([k, v]) => { const r = rateKey(v); if (r) o[/^quest/i.test(k) ? 'Quest' : k] = r; }); return o; };
+    const ratePill = (pf, r) => '<span class="avp avp-' + r.toLowerCase() + '" title="' + esc(RATE_TXT[r]) + '"><em>' + esc(pf) + '</em><span>' + esc(RATE_DE[r]) + '</span></span>';
+    const tagCls = t => 'avt-' + ([...t].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % 3);
+    const tagChip = t => '<span class="avt ' + tagCls(t) + '">' + esc(t) + '</span>';
+    const avText = a => { const u = avUserOf(a); return (a.name + ' ' + a.author + ' ' + a.desc + ' ' + u.tags.join(' ') + ' ' + u.note).toLowerCase(); };
+    const avMatch = (a, q, pf) => (!q || avText(a).includes(q)) && (!pf || (pf === 'cross' ? a.platforms.length > 1 : a.platforms.includes(pf)))
+        && [...avTagSel].every(t => avUserOf(a).tags.includes(t));
+    const perfRank = a => { const p = avPerfOf(a), v = PF_KEYS.map(k => RATES.indexOf(p[k])).filter(i => i >= 0); return v.length ? Math.min(...v) * 10 + Math.max(...v) / 10 : 99; };
+    function renderTagBar() {
+        const bar = $('#avTagBar'), cnt = {};
+        avatarList.forEach(a => avUserOf(a).tags.forEach(t => { cnt[t] = (cnt[t] || 0) + 1; }));
+        avTagSel.forEach(t => { if (!cnt[t]) avTagSel.delete(t); });
+        const tags = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b, 'de'));
+        bar.hidden = !tags.length;
+        bar.innerHTML = tags.length ? '<span class="vx-small">Tags</span>' + tags.map(t => '<button type="button" class="avt ' + tagCls(t) + (avTagSel.has(t) ? ' on' : '') + '" data-avtag="' + esc(t) + '" aria-pressed="' + avTagSel.has(t) + '">' + esc(t) + ' <small>' + cnt[t] + '</small></button>').join('')
+            + (avTagSel.size ? '<button type="button" class="btn btn-sm" data-avtag-clear="1">✕ Filter löschen</button>' : '') : '';
+    }
+    function renderPerf() {
+        const box = $('#avPerf');
+        const rated = avatarList.map(a => [a, avPerfOf(a)]);
+        const any = rated.some(([, p]) => Object.keys(p).length);
+        box.hidden = !avatarList.length || avatarKind === 'search' && !any;
+        if (box.hidden) return;
+        const rows = ['PC', 'Quest'].map(pf => {
+            const c = {}; let n = 0;
+            rated.forEach(([, p]) => { if (p[pf]) { c[p[pf]] = (c[p[pf]] || 0) + 1; n++; } });
+            return '<tr><th scope="row">' + (pf === 'PC' ? '💻 PC' : '📱 Quest') + '</th>' + RATES.map(r => '<td class="' + (c[r] ? 'has avc-' + r.toLowerCase() : '') + '">' + (c[r] || 0) + '</td>').join('') + '<td>' + n + '</td></tr>';
+        }).join('');
+        const warn = [];
+        const cnt = (pf, ...rs) => rated.filter(([, p]) => rs.includes(p[pf])).length;
+        const worst = (pf, ...rs) => rated.filter(([, p]) => rs.includes(p[pf])).slice(0, 4).map(([a]) => '<a href="#" data-avatar-open="' + esc(a.id) + '">' + esc(a.name) + '</a>').join(', ');
+        const q1 = cnt('Quest', 'VeryPoor'), q2 = cnt('Quest', 'Poor'), p1 = cnt('PC', 'VeryPoor'), p2 = cnt('PC', 'Poor');
+        if (q1) warn.push('<li class="bad"><b>' + q1 + '</b> <span>Avatare sind für Quest „Sehr schlecht“ bewertet – sie werden dort oft gar nicht angezeigt.</span> <small>' + worst('Quest', 'VeryPoor') + '</small></li>');
+        if (q2) warn.push('<li class="warn"><b>' + q2 + '</b> <span>Avatare sind für Quest „Schlecht“ bewertet – viele Besucher blenden sie aus.</span> <small>' + worst('Quest', 'Poor') + '</small></li>');
+        if (p1) warn.push('<li class="bad"><b>' + p1 + '</b> <span>Avatare sind für PC „Sehr schlecht“ bewertet – in vollen Instanzen wirst du oft ausgeblendet.</span> <small>' + worst('PC', 'VeryPoor') + '</small></li>');
+        if (p2) warn.push('<li class="warn"><b>' + p2 + '</b> <span>Avatare sind für PC „Schlecht“ bewertet.</span> <small>' + worst('PC', 'Poor') + '</small></li>');
+        const noQ = rated.filter(([a, p]) => a.platforms.includes('PC') && a.platforms.length === 1 && !p.Quest).length;
+        if (noQ) warn.push('<li class="info"><b>' + noQ + '</b> <span>Avatare gibt es nur für PC – Quest-Besucher sehen dich dort nur als Ersatz-Avatar.</span></li>');
+        const cur = rated.find(([a]) => a.current);
+        if (cur && ['Poor', 'VeryPoor'].some(r => Object.values(cur[1]).includes(r))) warn.push('<li class="warn"><span>Dein aktueller Avatar</span> <b class="avname">' + esc(cur[0].name) + '</b> <span>hat eine schlechte Bewertung – wähle für volle Instanzen einen leichteren.</span></li>');
+        box.innerHTML = '<h3 id="avPerfH">⚡ Leistungs-Check</h3><p class="vx-small">Bewertung, die VRChat jedem Avatar je Plattform gibt – gezählt über die angezeigte Liste.</p>'
+            + '<table class="avperf-t"><thead><tr><th scope="col">Plattform</th>' + RATES.map(r => '<th scope="col">' + esc(RATE_DE[r]) + '</th>').join('') + '<th scope="col">bewertet</th></tr></thead><tbody>' + rows + '</tbody></table>'
+            + (warn.length ? '<ul class="avperf-w">' + warn.join('') + '</ul>' : '<p class="vx-small avperf-ok">✓ Keine auffälligen Bewertungen in dieser Liste.</p>')
+            + '<details class="avperf-d"><summary>Was bedeuten die Stufen?</summary><dl>' + RATES.map(r => '<dt>' + ratePill('', r).replace('<em></em>', '') + '</dt><dd>' + esc(RATE_TXT[r]) + '</dd>').join('')
+            + '</dl><p class="vx-small">„Nicht bewertet“ heißt: VRChat hat für diese Plattform keine Stufe geliefert (oft gibt es dort keine Version). Die Stufe errechnet VRChat aus dem Aufbau des Avatars; die einzelnen Zahlen dahinter (z. B. Dreiecke, Materialien) liefert die VRChat-API nicht – sie siehst du nur in Unity oder im Spiel.</p></details>';
+    }
+    /** Leistungs-Bewertung im Avatar-Fenster: je Plattform Stufe + Erklärung + was die API sonst noch liefert */
+    function avPerfDetail(a) {
+        const p = avPerfOf(a), d = a.perf_detail || {};
+        const rows = PF_KEYS.filter(k => p[k] || d[k]).map(k => '<tr><th scope="row">' + (k === 'PC' ? '💻 PC' : k === 'Quest' ? '📱 Quest' : '🍏 iOS') + '</th><td>' + (p[k] ? ratePill('', p[k]).replace('<em></em>', '') : '<span class="vx-small">Nicht bewertet</span>') + '</td><td class="vx-small">'
+            + (p[k] ? esc(RATE_TXT[p[k]]) : '') + (d[k] && d[k].unity ? '<br>Unity ' + esc(d[k].unity) + (d[k].updated ? ' · ' + esc(isoDate(d[k].updated)) : '') : '') + '</td></tr>').join('');
+        if (!rows) return '<h4>Leistung</h4><p class="vx-small">VRChat liefert für diesen Avatar keine Bewertung (oft bei fremden oder privaten Avataren).</p>';
+        const bad = PF_KEYS.filter(k => ['Poor', 'VeryPoor'].includes(p[k]));
+        return '<h4>⚡ Leistungs-Check</h4><table class="avperf-t avperf-1"><tbody>' + rows + '</tbody></table>'
+            + (bad.length ? '<p class="avperf-w-1">⚠ Schlechte Bewertung – viele Besucher blenden solche Avatare aus.</p>' : '')
+            + '<p class="vx-small">Mehr als die Stufe liefert die VRChat-API nicht (keine Dreiecks- oder Materialzahlen).</p>';
+    }
+    let avUserLoaded = false;
+    const avUserLoad = () => avUserLoaded ? Promise.resolve() : api('avgal_get').then(d => { avUser = d.entries || {}; avUserLoaded = true; });
+    function avEditor(id, name, adult) {
+        avUserLoad().catch(() => {}).then(() => avEditorOpen(id, name, adult));
+    }
+    function avEditorOpen(id, name, adult) {
+        const a = avatarList.find(x => x.id === id) || { id, name: name || id, adult: !!adult };
+        const u = avUserOf(a);
+        openModal('<h2>🏷️ Tags &amp; Notiz</h2><div class="vx-u-sub">' + esc(a.name) + '</div>'
+            + '<form class="avedit" id="avEditForm"><label>Tags <small>mit Komma trennen, höchstens 12</small><input name="tags" maxlength="400" value="' + esc(u.tags.join(', ')) + '" list="avTagList" autocomplete="off"></label>'
+            + '<datalist id="avTagList">' + [...new Set(Object.values(avUser).flatMap(x => x.tags))].map(t => '<option value="' + esc(t) + '">').join('') + '</datalist>'
+            + '<label>Private Notiz <small>bleibt nur auf diesem Gerät</small><textarea name="note" rows="5" maxlength="2000">' + esc(u.note) + '</textarea></label>'
+            + '<div class="vx-u-actions"><button class="btn btn-gold">Speichern</button><button type="button" class="btn btn-sm" id="avEditCancel">Abbrechen</button></div></form>');
+        $('#avEditCancel').onclick = closeModal;
+        $('#avEditForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const f = e.target, b = f.querySelector('.btn-gold'); b.disabled = true;
+            api('avgal_set', { id, tags: f.tags.value, note: f.note.value, adult: a.adult ? 1 : '' }).then(r => {
+                if (r.tags.length || r.note) avUser[id] = { tags: r.tags, note: r.note }; else delete avUser[id];
+                toast(r.msg); closeModal(); renderAvatars();
+            }).catch(x => { toast(x.message, true); b.disabled = false; });
+        });
+    }
     const groupName = k => avatarGroups[k] || (k ? 'Gruppe ' + k.replace(/\D/g, '') : 'Ohne Gruppe');
     function avatarCard(a) {
         const groups = Object.keys(avatarGroups).length ? Object.keys(avatarGroups) : ['avatars1', 'avatars2', 'avatars3', 'avatars4'];
-        return '<div class="vx-card' + (a.current ? ' current' : '') + '" data-avatar-open="' + esc(a.id) + '" role="button" tabindex="0">' + img(a.thumb, 'vx-card-img', a.name) + '<span class="vx-card-body"><b>' + esc(a.name) + (a.current ? ' <span class="vx-pill rep">trägst du</span>' : '') + '</b>'
+        const u = avUserOf(a), pf = avPerfOf(a), pfs = PF_KEYS.filter(k => pf[k]);
+        const imgSrc = avGal ? (a.image || a.thumb) : a.thumb;
+        return '<div class="vx-card' + (a.current ? ' current' : '') + (avGal ? ' avgal-card' : '') + '" data-avatar-open="' + esc(a.id) + '" role="button" tabindex="0">' + img(imgSrc, 'vx-card-img', a.name) + '<span class="vx-card-body"><b>' + esc(a.name) + (a.current ? ' <span class="vx-pill rep">trägst du</span>' : '') + '</b>'
             + '<small>' + esc(a.author ? 'von ' + a.author : '') + (a.status ? ' · ' + esc(a.status) : '') + (a.updated ? ' · ' + esc(isoDate(a.updated)) : '') + '</small><span class="vx-card-meta">' + a.platforms.map(p => '<span>' + esc(p) + '</span>').join('') + '</span>'
-            + (a.perf && Object.keys(a.perf).length ? '<span class="vx-card-meta avdb-perf">' + Object.entries(a.perf).map(([p, r]) => '<span class="perf-' + esc(String(r).toLowerCase().replace(/\s+/g, '')) + '" title="Leistung ' + esc(p) + '">' + esc(p + ': ' + r) + '</span>').join('') + '</span>' : '')
+            + (pfs.length ? '<span class="vx-card-meta avp-row">' + pfs.map(k => ratePill(k, pf[k])).join('') + '</span>' : '')
+            + (u.tags.length ? '<span class="vx-card-meta avt-row">' + u.tags.map(tagChip).join('') + '</span>' : '')
+            + (u.note ? '<span class="avnote" title="' + esc(u.note) + '">📝 ' + esc(u.note) + '</span>' : '')
             + '<span class="vx-card-acts">' + (a.current ? '' : '<button type="button" class="btn btn-sm btn-gold" data-avatar="' + esc(a.id) + '">Anziehen</button>')
+            + '<button type="button" class="btn btn-sm" data-avedit="' + esc(a.id) + '" title="Eigene Tags und private Notiz bearbeiten" aria-label="Tags und Notiz bearbeiten">🏷️</button>'
             + (avatarKind === 'search' ? '<button type="button" class="btn btn-sm" data-avfav="' + esc(a.id) + '" title="Zu den VRChat-Favoriten">⭐</button>' + (a.author_id ? '<button type="button" class="btn btn-sm" data-avauthor="' + esc(a.author_id) + '" title="Weitere Avatare dieses Autors suchen">👤</button>' : '') : '')
             + (avatarKind === 'favorites' ? '<select class="vx-avgrp" data-avmove="' + esc(a.id) + '" data-favid="' + esc(a.fav_id || '') + '" title="In Favoritengruppe verschieben">' + groups.map(g => '<option value="' + esc(g) + '"' + (g === a.fav_group ? ' selected' : '') + '>' + esc(groupName(g)) + '</option>').join('') + '</select>' : '')
             + '</span></span></div>';
     }
     function renderAvatars() {
         const q = $('#avatarSearch').value.trim().toLowerCase(), sort = $('#avatarSort').value, pf = $('#avatarPf').value;
-        let list = avatarList.filter(a => (!q || (a.name + ' ' + a.author + ' ' + a.desc).toLowerCase().includes(q)) && (!pf || (pf === 'cross' ? a.platforms.length > 1 : a.platforms.includes(pf))));
+        let list = avatarList.filter(a => avMatch(a, q, pf));
         const by = {
             updated: (a, b) => String(b.updated).localeCompare(String(a.updated)), name: (a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }),
             author: (a, b) => a.author.localeCompare(b.author, 'de') || a.name.localeCompare(b.name, 'de'), created: (a, b) => String(b.created).localeCompare(String(a.created)),
             platform: (a, b) => (b.platforms.length - a.platforms.length) || ((PF_ORDER[a.platforms[0]] ?? 9) - (PF_ORDER[b.platforms[0]] ?? 9)) || a.name.localeCompare(b.name, 'de'),
+            perf: (a, b) => perfRank(a) - perfRank(b) || a.name.localeCompare(b.name, 'de'),
             vrchat: (a, b) => a._i - b._i, group: (a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }),
         };
         list.sort(by[sort] || by.updated);
-        if (!list.length) { $('#avatarsBox').innerHTML = '<div class="vx-empty">Keine Avatare.</div>'; return; }
+        renderTagBar(); renderPerf();
+        $('#avGalToggle').setAttribute('aria-pressed', String(avGal));
+        const gc = 'vx-cards' + (avGal ? ' avgal' : '');
+        if (!list.length) { $('#avatarsBox').innerHTML = '<div class="vx-empty">Keine Avatare.</div>'; $('#avatarCount').textContent = '0 von ' + avatarList.length; return; }
         if (sort === 'group' && avatarKind === 'favorites') {
             const g = {};
             list.forEach(a => { (g[a.fav_group] = g[a.fav_group] || []).push(a); });
-            $('#avatarsBox').innerHTML = Object.keys(g).sort().map(k => '<div class="vx-avsec"><h3>⭐ ' + esc(groupName(k)) + ' <small>' + g[k].length + '</small></h3><div class="vx-cards">' + g[k].map(avatarCard).join('') + '</div></div>').join('');
-        } else $('#avatarsBox').innerHTML = '<div class="vx-cards">' + list.map(avatarCard).join('') + '</div>';
+            $('#avatarsBox').innerHTML = Object.keys(g).sort().map(k => '<div class="vx-avsec"><h3>⭐ ' + esc(groupName(k)) + ' <small>' + g[k].length + '</small></h3><div class="' + gc + '">' + g[k].map(avatarCard).join('') + '</div></div>').join('');
+        } else $('#avatarsBox').innerHTML = '<div class="' + gc + '">' + list.map(avatarCard).join('') + '</div>';
         $('#avatarCount').textContent = list.length + ' von ' + avatarList.length;
     }
     $('#avatarKinds').addEventListener('click', e => { const c = e.target.closest('[data-kind]'); if (c) loadAvatars(c.dataset.kind); });
@@ -933,6 +1036,13 @@
     $('#avatarSort').value = store.get('avSort', 'updated');
     $('#avatarSort').addEventListener('change', e => { store.set('avSort', e.target.value); store.set('avSortSet', true); renderAvatars(); });
     $('#avatarPf').addEventListener('change', renderAvatars);
+    $('#avGalToggle').addEventListener('click', () => { avGal = !avGal; store.set('avGal', avGal); renderAvatars(); });
+    $('#avTagBar').addEventListener('click', e => {
+        const t = e.target.closest('[data-avtag]');
+        if (t) { const k = t.dataset.avtag; if (avTagSel.has(k)) avTagSel.delete(k); else avTagSel.add(k); renderAvatars(); return; }
+        if (e.target.closest('[data-avtag-clear]')) { avTagSel.clear(); renderAvatars(); }
+    });
+    $('#avPerf').addEventListener('click', e => { const l = e.target.closest('a[data-avatar-open]'); if (l) { e.preventDefault(); openAvatar(l.dataset.avatarOpen); } });
     $('#avatarsBox').addEventListener('change', e => {
         const s = e.target.closest('[data-avmove]');
         if (!s) return;
@@ -940,7 +1050,7 @@
     });
     $('#avatarRandom').addEventListener('click', () => {
         const q = $('#avatarSearch').value.trim().toLowerCase(), pf = $('#avatarPf').value;
-        const pool = avatarList.filter(a => !a.current && (!q || (a.name + ' ' + a.author + ' ' + a.desc).toLowerCase().includes(q)) && (!pf || (pf === 'cross' ? a.platforms.length > 1 : a.platforms.includes(pf))));
+        const pool = avatarList.filter(a => !a.current && avMatch(a, q, pf));
         if (!pool.length) { toast('Keine passenden Avatare zum Auswürfeln.', true); return; }
         const a = pool[Math.floor(Math.random() * pool.length)];
         const card = $('[data-avatar-open="' + CSS.escape(a.id) + '"]');
@@ -951,6 +1061,8 @@
         }, 450);
     });
     $('#avatarsBox').addEventListener('click', e => {
+        const ed = e.target.closest('[data-avedit]');
+        if (ed) { e.stopImmediatePropagation(); avEditor(ed.dataset.avedit); return; }
         const fv = e.target.closest('[data-avfav]');
         if (fv) { e.stopImmediatePropagation(); fv.disabled = true; api('avatar_fav', { id: fv.dataset.avfav, on: 1 }).then(r => { toast(r.msg); fv.textContent = '★'; }).catch(x => { toast(x.message, true); fv.disabled = false; }); return; }
         const au = e.target.closest('[data-avauthor]');
@@ -2331,8 +2443,9 @@
             $('#userBody').classList.remove('u-prof'); $('#userBody').innerHTML = (pic(a.image) ? '<div class="vx-w-hero" style="background-image:url(\'' + esc(pic(a.image).replace(/['"()\\\s]/g, encodeURIComponent)) + '\')"></div>' : '')
                 + '<div class="vx-w-head"><div><h2>' + esc(a.name) + (a.current ? ' <span class="vx-pill rep">trägst du</span>' : '') + '</h2><div class="vx-u-sub">von <a href="#" data-user="' + esc(a.author_id) + '">' + esc(a.author) + '</a> · ' + esc(a.status) + (a.version ? ' · Version ' + a.version : '') + '</div>'
                 + '<div class="vx-u-tags">' + a.platforms.map(p => '<span class="vx-pill">' + esc(p) + '</span>').join('') + a.performance.map(p => '<span class="vx-pill" style="--pc:#ffb86c">' + esc(p) + '</span>').join('') + a.tags.slice(0, 8).map(t => '<span class="vx-pill" style="--pc:#bd93f9">#' + esc(t) + '</span>').join('') + '</div></div>'
-                + '<span class="vx-u-btns">' + (a.current ? '' : '<button type="button" class="btn btn-sm btn-gold" id="avSel">🎭 Anziehen</button>') + '<button type="button" class="btn btn-sm" id="avFav">☆ Favorisieren</button><button type="button" class="btn btn-sm" id="avUnfav">Favorit entfernen</button>'
+                + '<span class="vx-u-btns">' + (a.current ? '' : '<button type="button" class="btn btn-sm btn-gold" id="avSel">🎭 Anziehen</button>') + '<button type="button" class="btn btn-sm" id="avTagEdit">🏷️ Tags &amp; Notiz</button><button type="button" class="btn btn-sm" id="avFav">☆ Favorisieren</button><button type="button" class="btn btn-sm" id="avUnfav">Favorit entfernen</button>'
                 + '<a class="btn btn-sm" href="https://vrchat.com/home/avatar/' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener noreferrer">↗ vrchat.com</a></span></div>'
+                + avPerfDetail(a)
                 + (a.desc_html ? '<h4>Beschreibung</h4><div class="fmt vx-u-bio">' + a.desc_html + '</div>' : '')
                 + '<dl class="vx-u-facts">' + (a.created ? '<dt>Erstellt</dt><dd>' + esc(isoDate(a.created)) + '</dd>' : '') + (a.updated ? '<dt>Aktualisiert</dt><dd>' + esc(isoDate(a.updated)) + '</dd>' : '')
                 + '<dt>Avatar-ID</dt><dd><code class="vx-id">' + esc(a.id) + '</code> <button type="button" class="vx-copy" data-copy="' + esc(a.id) + '">⧉</button></dd></dl>'
@@ -2342,6 +2455,7 @@
             if (window.NexusColl) window.NexusColl.decorate(a.id);
             const sel = $('#avSel');
             if (sel) sel.onclick = () => api('avatar_select', { id: a.id }).then(r => { toast(r.msg); load(false); openAvatar(a.id); }).catch(x => toast(x.message, true));
+            $('#avTagEdit').onclick = () => avEditor(a.id, a.name, a.adult);
             $('#avFav').onclick = () => api('avatar_fav', { id: a.id, on: 1 }).then(r => toast(r.msg)).catch(x => toast(x.message, true));
             $('#avUnfav').onclick = () => api('avatar_fav', { id: a.id, on: '' }).then(r => toast(r.msg)).catch(x => toast(x.message, true));
         }).catch(fail($('#userBody')));

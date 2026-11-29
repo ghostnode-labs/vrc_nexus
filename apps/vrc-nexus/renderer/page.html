@@ -205,9 +205,10 @@
             <input type="search" id="avatarSearch" placeholder="Avatare filtern (Name, Autor) …" aria-label="Avatare filtern">
             <select id="avatarSort" aria-label="Sortierung">
                 <option value="group">Nach Favoritengruppe</option><option value="updated">Zuletzt aktualisiert</option><option value="created">Neueste zuerst</option>
-                <option value="name">Name A–Z</option><option value="author">Nach Autor</option><option value="platform">PC + Quest zuerst</option><option value="vrchat">Reihenfolge wie in VRChat</option>
+                <option value="name">Name A–Z</option><option value="author">Nach Autor</option><option value="platform">PC + Quest zuerst</option><option value="perf">Beste Leistung zuerst</option><option value="vrchat">Reihenfolge wie in VRChat</option>
             </select>
             <select id="avatarPf" aria-label="Plattform"><option value="">Alle Plattformen</option><option value="cross">💻+📱 PC &amp; Quest</option><option value="PC">💻 PC</option><option value="Quest / Android">📱 Quest</option></select>
+            <button type="button" class="btn btn-sm" id="avGalToggle" aria-pressed="false" title="Große Vorschaubilder mit Tags und Notizen">🖼️ Galerie</button>
             <button type="button" class="btn btn-sm" id="avatarRandom" title="Zufälligen Avatar aus der (gefilterten) Liste anziehen">🎲 Zufall</button>
             <span class="vx-small" id="avatarCount"></span>
         </div>
@@ -217,6 +218,8 @@
             <button class="btn btn-sm btn-gold">🔎 Suchen</button>
             <button type="button" class="btn btn-sm" id="avDbEdit" hidden title="Provider verwalten">⚙</button>
         </form>
+        <div class="avtagbar" id="avTagBar" role="group" aria-label="Nach Tag filtern" hidden></div>
+        <section class="avperf" id="avPerf" aria-labelledby="avPerfH" hidden></section>
         <div id="avatarsBox"></div>
     </section>
 

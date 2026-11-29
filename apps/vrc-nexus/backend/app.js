@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const U = require('./util');
 const PE = require('./profedit');
+const AG = require('./avatargallery');
 const { VrcAuthError, UserError, now, str, int, cut, arr } = U;
 const { Vrc, UID, SYNC_MIN, OFFLINE_SYNC, FEED_KEEP_DAYS, VERSION } = require('./vrchat');
 const { Extra, NOTIF_TYPES, NOTIF_RESPONSES } = require('./extra');
@@ -107,6 +108,7 @@ class NexusApp {
             worldInfo: async wid => { const acc = this.vrc.account(); if (!acc) throw new VrcAuthError('Kein VRChat-Konto verbunden.'); await this.vrc.fetchWorlds(acc, [wid], 1); return this.vrc.worlds([wid])[wid] || null; },
             notify: (title, body) => { if (this.tools) this.tools.alert(title, body); },
         });
+        this.avgal = new (require('./avatargallery').AvatarGallery)(this);   // 9.3 Avatar-Galerie (Tags, Notizen)
         this.kit = new (require('./kit').Kit)(this);   // 8.2: 🧰 Alltag (Status-Timer, Erinnerungen, Ortszeit, Notizblock, Kalender, Budget, Serverstatus, Kontakt-Pflege)
         if (!opts.noTimers) this.kit.start();
         this.buttons = new (require('./buttons').Buttons)(this);
@@ -334,6 +336,7 @@ class NexusApp {
             if (act.startsWith('diary_')) return await this.diary.action(act, input);   // 8.0
             if (act.startsWith('health_')) return await this.health.action(act, input);   // 8.0.5
             if (act.startsWith('theme_')) return await this.themes.action(act, input);   // 8.0.5
+            if (act.startsWith('avgal_')) return await this.avgal.action(act, input);   // 9.3
             if (act.startsWith('iq_')) return await this.iq.action(act, input);   // 9.0 Instanz-Warteschlange
             if (act.startsWith('coach_')) return await this.coach.action(act, input);   // 8.0
             if (act.startsWith('diag_')) return await this.diag.action(act, input);   // 8.0
@@ -1014,7 +1017,8 @@ class NexusApp {
                 return { avatar: { id: a.id, name: str(a.name), author: str(a.authorName), author_id: str(a.authorId), image: str(a.imageUrl || a.thumbnailImageUrl), desc_html: U.formatText(a.description),
                     status: str(a.releaseStatus), created: str(a.created_at), updated: str(a.updated_at), version: int(a.version), featured: !!a.featured, current: str(acc.me.currentAvatar) === a.id,
                     tags: arr(a.tags).filter(t => /^(author_tag_|content_)/.test(t)).map(t => t.replace(/^(author_tag_|content_)/, '')), platforms: platforms(a.unityPackages),
-                    performance: arr(a.unityPackages).filter(p => p.performanceRating).map(p => (U.VRC_PLATFORM[p.platform] || '') + ': ' + p.performanceRating) } };
+                    performance: arr(a.unityPackages).filter(p => p.performanceRating).map(p => (U.VRC_PLATFORM[p.platform] || '') + ': ' + p.performanceRating),
+                    perf: AG.perfOf(a.unityPackages), perf_detail: AG.perfDetail(a.unityPackages), adult: AG.isAdult(a.tags) } };
             }
             case 'avatars': {
                 const kind = str(input.kind || 'mine');
@@ -1027,9 +1031,11 @@ class NexusApp {
                         for (const g of arr(await call('GET', '/favorite/groups', { type: 'avatar', n: 50 }))) if (g.name) fnames[g.name] = str(g.displayName || g.name);
                     } catch (e) { if (e instanceof VrcAuthError) throw e; }
                 }
-                return { current, fav_groups: fnames, avatars: arr(res).filter(a => a && typeof a === 'object').map(a => ({ fav_group: (fgroup[a.id] || [])[0] || '', fav_id: (fgroup[a.id] || [])[1] || '',
+                const vis = this.nsfwVisible();
+                return { current, fav_groups: fnames, avatars: arr(res).filter(a => a && typeof a === 'object' && (vis || !AG.isAdult(a.tags))).map(a => ({ fav_group: (fgroup[a.id] || [])[0] || '', fav_id: (fgroup[a.id] || [])[1] || '',
                     created: str(a.created_at), id: str(a.id), name: str(a.name), author: str(a.authorName), thumb: str(a.thumbnailImageUrl), status: str(a.releaseStatus), desc: cut(a.description, 300),
-                    updated: str(a.updated_at), current: a.id === current, platforms: platforms(a.unityPackages) })) };
+                    updated: str(a.updated_at), current: a.id === current, platforms: platforms(a.unityPackages),
+                    image: str(a.imageUrl), perf: AG.perfOf(a.unityPackages), adult: AG.isAdult(a.tags) })) };
             }
             case 'avatar_db': {
                 const out = { avatars: await x.avatarDbSearch(int(input.provider), str(input.q)), current: str(acc.me.currentAvatar) };
