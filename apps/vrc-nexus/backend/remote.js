@@ -82,6 +82,10 @@ class Remote {
         if (req.method === 'POST' && url.pathname === '/act') {
             let d; try { d = JSON.parse(body || '{}'); } catch (e) { throw new UserError('Ungültig.'); }
             if (!ALLOWED.includes(str(d.act))) throw new UserError('Nicht erlaubt.');
+            if (this.app.nsfwhub && !/^(nsfw_panic|nsfw_panic_full|nsfw_private|toys_stop|toys_consent|toys_status|toys_scene_stop|toys_pattern_stop)$/.test(str(d.act))) {
+                const hg = this.app.nsfwhub.gate('phone');   // 9.4: gemeinsame Grenzen + Einverständnis „Handy-Fernbedienung“
+                if (!hg.ok && hg.why !== 'locked') return this.json(res, 403, { error: hg.text });
+            }
             return this.json(res, 200, await this.app.post(Object.assign({}, d, { act: str(d.act) }), {}));
         }
         return this.json(res, 404, { error: 'Nicht gefunden.' });

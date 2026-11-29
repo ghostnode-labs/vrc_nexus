@@ -35,7 +35,7 @@ const FACES = { classic: 'Klassisch (Puls + Kacheln)', big: 'Große Uhrzeit', an
 const PHONE_ACTS = new Set(['nsfw_panic', 'nsfw_panic_full', 'nsfwx_safeword', 'nsfw_allclear', 'nsfw_private', 'nsfw_avatar', 'nsfw_boundaries', 'nsfw_consent', 'toys_set', 'toys_stop', 'toys_status', 'toys_surprise',
     'toys_pattern', 'toys_pattern_stop', 'toys_consent', 'toys_edge_release', 'toys_climax', 'toys_scene_stop', 'toys3_get', 'toys3_game', 'toys3_hold', 'toys3_game_stop',
     'comfort_get', 'comfort_sleep', 'preset_list', 'preset_apply', 'client_macros', 'client_macro_run', 'client_osc', 'hr_get',
-    'toys_lab_fade_now', 'toys_lab_group_stop']);   // 8.2: sanft ausklingen, Gerätegruppe stoppen (Spielzeug-Labor)
+    'toys_lab_fade_now', 'toys_lab_group_stop', 'n18_private_all']);   // 8.2 · 9.4: Ein-Klick-Privat vom Handy (an alle Geräte): sanft ausklingen, Gerätegruppe stoppen (Spielzeug-Labor)
 /** 8.2: Sicherheits-Aktionen gehen immer – auch wenn 18+ auf dem Gerät ausgeblendet ist */
 const SAFETY_ACTS = new Set(['nsfw_panic', 'nsfw_panic_full', 'nsfwx_safeword', 'toys_stop', 'toys_lab_group_stop']);
 const NSFW_WATCH = new Set(['allclear', 'private', 'consent', 'toy_level', 'toy_pattern', 'toy_pattern_stop', 'toy_surprise', 'toy_fade']);   // Uhr-Aktionen, die 🔞 sind (Panik, Safeword, Stopp gehören nicht dazu)
@@ -369,6 +369,8 @@ class Watch {
         if (dev && (dev.kind || 'watch') === 'watch' && NSFW_WATCH.has(a) && !(a === 'consent' && str(b.light) === 'red')) {   // 8.2: 🔞 nur mit Freigabe dieser Uhr (Ampel Rot = Stopp geht immer)
             const acc = this.adultAccess(dev);
             if (!acc.unlocked) throw new UserError('Nicht freigeschaltet.' + (acc.reason ? ' ' + acc.reason : ''));
+            const hg = this.app.nsfwhub && a !== 'private' && a !== 'allclear' ? this.app.nsfwhub.gate('watch') : { ok: true };   // 9.4: gemeinsame Grenzen + Einverständnis „Uhr“
+            if (!hg.ok) throw new UserError(hg.text);
         }
         switch (a) {
             case 'unpair': this.remove(dev.id); return { ok: true, msg: 'Entkoppelt.' };   // 8.2: Uhr meldet sich selbst ab
@@ -381,7 +383,7 @@ class Watch {
                 break;
             }
             case 'allclear': r = await post('nsfw_allclear'); break;
-            case 'private': r = await post('nsfw_private', { on: b.on === false || b.on === '0' ? '0' : '1' }); break;
+            case 'private': r = b.on === false || b.on === '0' ? await post('nsfw_private', { on: '0' }) : await post('n18_private_all', { on: '1' }); break;   // 9.4: Privat an = Ein-Klick-Privat für alle Geräte, aus nur hier
             case 'consent': if (!['green', 'yellow', 'red'].includes(str(b.light))) throw new UserError('Ampel: green, yellow oder red.'); r = await post('toys_consent', { light: str(b.light) }); break;
             case 'toys_stop': r = await post('toys_stop', { device: 'all' }); break;
             // 8.2: Spielzeug von der Uhr (Drehkrone/Wischen, Muster, Überraschung) – prüft zusätzlich die Freigabe im Spielzeug-Modul
@@ -425,6 +427,10 @@ class Watch {
         const act = str(b.act), input = b.data && typeof b.data === 'object' && !Array.isArray(b.data) ? b.data : {};
         if (!PHONE_ACTS.has(act)) throw new UserError('Diese Aktion ist vom Handy aus nicht erlaubt.');
         if (dev.nsfw === false && /^(nsfw|nsfwx|toys|toys3)_/.test(act) && !SAFETY_ACTS.has(act)) throw new UserError('🔞 ist auf diesem Gerät ausgeblendet – nur Panik, Safeword und Stopp.');   // 8.2
+        if (this.app.nsfwhub && /^(nsfw|toys|toys3)_/.test(act) && !SAFETY_ACTS.has(act) && !['nsfw_private', 'nsfw_allclear', 'toys_consent', 'toys_status', 'toys_scene_stop', 'toys_pattern_stop', 'toys_lab_fade_now'].includes(act)) {
+            const hg = this.app.nsfwhub.gate('phone');   // 9.4: gemeinsame Grenzen + Einverständnis „Handy“
+            if (!hg.ok && hg.why !== 'locked') throw new UserError(hg.text);
+        }
         if (act === 'client_osc' && !['chatbox', 'typing', 'input'].includes(str(input.kind))) throw new UserError('Vom Handy nur Chatbox-Text und einfache Eingaben.');
         if (act === 'client_osc' && str(input.kind) === 'input' && !PHONE_INPUTS.includes(str(input.name))) throw new UserError('Diese Eingabe ist vom Handy aus nicht erlaubt.');   // 8.0.8
         const clean = {};

@@ -10,7 +10,8 @@ const U = require('../backend/util');
 
 const OWNER = 'usr_' + 'c'.repeat(8) + '-1111-2222-3333-444444444444';
 const PARTNER = 'usr_' + 'a'.repeat(8) + '-2222-3333-4444-555555555555';
-const grant18 = (app, on = true) => app.account.store({ token: 'a'.repeat(64), at: Date.now(), account: { vrc_id: app.account.myId(), name: 'Test', verified18: true, age_status: '18+', age_until: Math.floor(Date.now() / 1000) + 86400, nsfw_on: on } });
+// 9.4: Test-Person hat in der 18+-Zentrale allen 18+-Funktionen zugestimmt (Einverständnis selbst wird in nsfw94.test.js geprüft)
+const grant18 = (app, on = true) => { app.account.store({ token: 'a'.repeat(64), at: Date.now(), account: { vrc_id: app.account.myId(), name: 'Test', verified18: true, age_status: '18+', age_until: Math.floor(Date.now() / 1000) + 86400, nsfw_on: on } }); if (app.nsfwhub) app.nsfwhub.consent(Object.keys(require('../backend/nsfwhub').FEATS), true); };
 
 async function setup() {
     const { NexusApp } = require('../backend/app');

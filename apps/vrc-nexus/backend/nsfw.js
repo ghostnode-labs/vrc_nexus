@@ -200,6 +200,16 @@ class Nsfw {
         const t = this.myToken();
         return t && !this.check(t, uid).error ? t : '';
     }
+    /**
+     * 9.4 Plugin-Schnittstelle (für Plugins 2.0): darf Plugin `pluginId` das 18+-Recht `perm` jetzt nutzen?
+     * Rechte: 'nsfw.state' | 'nsfw.toys' | 'nsfw.events' (backend/nsfwhub.js PLUGIN_PERMS). Prüft: Plugin geprüft (plugins.reviewed),
+     * Recht beim Plugin erteilt (plugins.has), Verified 18+ + NSFW, kein Privat-Modus, keine Panik, gemeinsame Grenzen „Plugins“ an,
+     * Einverständnis „Plugins“ und die Erlaubnis je Plugin in der 18+-Zentrale. Vor JEDEM 18+-Aufruf eines Plugins fragen (nicht zwischenspeichern).
+     * Spielzeug-Befehle eines Plugins laufen danach über die normalen Wege – Höchst-Stärke, Stopp und Panik gelten dort.
+     */
+    pluginAllowed(pluginId, perm) { return !!(this.app.nsfwhub && this.app.nsfwhub.pluginAllowed(pluginId, perm)); }
+    /** wie pluginAllowed, mit Grund → { ok, why, text } */
+    pluginGate(pluginId, perm) { return this.app.nsfwhub ? this.app.nsfwhub.pluginGate(pluginId, perm) : { ok: false, why: 'hub', text: 'Nicht verfügbar.' }; }
     need(f) { const a = this.access(); if (!a.unlocked || (f && !a.features.includes(f))) throw new UserError('Nicht freigeschaltet.'); return a; }
 
     // ---------- Admin: Schlüssel erzeugen, Liste, sperren ----------
@@ -413,6 +423,7 @@ class Nsfw {
         const out = { access: a, private: this.private, features: FEATURES, roles: ROLES, tags: TAGS, priv_hide: this.app.nsfwsafe ? !!this.app.nsfwsafe.cfg().private2.hide_ui : false };
         if (a.owner) { const k = this.ownerKey(); Object.assign(out, { owner_key: k ? k.pub : '', key_known: !!(k && TRUSTED.includes(k.pub)), issued: this.issuedPublic(), permlog: this.permLog().slice(0, 50), lic_synced: int(this.app.db.setting('lic_synced', '0')), server_key: this.serverKeyInfo() }); }
         if (!a.unlocked) return out;
+        if (this.app.nsfwhub) { const h = this.app.nsfwhub, o = h.load(); out.hub = { consent: Object.fromEntries(Object.keys(require('./nsfwhub').FEATS).map(f => [f, h.consentOk(f, o)])), pending: o.pending.length, allow: o.limits.allow }; }   // 9.4: Einverständnis-Abfrage vor der ersten Nutzung
         Object.assign(out, { cfg: c, current_avatar: str(this.acc() && this.acc().me && this.acc().me.currentAvatar), toys: this.app.toys ? this.app.toys.status() : null, tremote: this.app.toyremote ? this.app.toyremote.status() : null, remote: this.app.remote ? this.app.remote.status() : null });
         return out;
     }

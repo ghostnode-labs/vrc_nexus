@@ -14,7 +14,8 @@ const { formToObject } = require('../backend/app');
 
 const tests = [];
 /** Test: Nexus-Konto mit „Verified 18+“ und NSFW-Schalter (wie vom Server bestätigt) */
-const grant18 = (app, on = true) => app.account.store({ token: 'a'.repeat(64), at: Date.now(), account: { vrc_id: app.account.myId(), name: 'Test', verified18: true, age_status: '18+', age_until: Math.floor(Date.now() / 1000) + 86400, nsfw_on: on } });
+// 9.4: Test-Person hat in der 18+-Zentrale allen 18+-Funktionen zugestimmt (Einverständnis selbst wird in nsfw94.test.js geprüft)
+const grant18 = (app, on = true) => { app.account.store({ token: 'a'.repeat(64), at: Date.now(), account: { vrc_id: app.account.myId(), name: 'Test', verified18: true, age_status: '18+', age_until: Math.floor(Date.now() / 1000) + 86400, nsfw_on: on } }); if (app.nsfwhub) app.nsfwhub.consent(Object.keys(require('../backend/nsfwhub').FEATS), true); };
 const test = (name, fn) => tests.push([name, fn]);
 /** 9.4: Test-Gerät für watch.js (NXL1) – pair mit {pin} liefert j.token = {id, key}; sonst signiert + versiegelt wie Uhr/Handy */
 function nxlClient(B) {

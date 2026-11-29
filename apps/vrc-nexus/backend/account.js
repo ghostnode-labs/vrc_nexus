@@ -82,6 +82,7 @@ class Account {
             try {
                 const d = await this.call('me', {}, o.token);   // 9.4: 18+ nur vom Server (bestätigt auf dem GhostNode-Profil)
                 this.save(d.account); this.devices = d.devices || this.devices || []; this.error = '';
+                if (this.app.nsfwhub && d.account) this.app.nsfwhub.fromWeb(d.account);   // 9.4: Ein-Klick-Privat von der Webseite / einem anderen Gerät
                 if (before && !d.account.verified18) this.warnLost(d.account);
             }
             catch (e) { this.error = e.message; }
@@ -147,6 +148,14 @@ class Account {
         try { await t.call('PUT', '/users/' + enc, {}, { bio: old }); } catch (e) { restored = false; }
         if (err) throw new UserError(err.message + (restored ? '' : ' (Bio bitte selbst zurücksetzen.)'));
         return Object.assign(r, { msg: restored ? '🪪 Nexus-Konto verbunden – deine Bio ist wieder wie vorher.' : '🪪 Nexus-Konto verbunden – bitte den Code selbst wieder aus der Bio löschen.' });
+    }
+    /** 9.4 Ein-Klick-Privat: Konto-Schalter „privat“ auf der Webseite (blendet dort 18+ aus; andere Geräte übernehmen ihn) */
+    async setPrivate(on) {
+        const o = this.current();
+        if (!o) return null;
+        const d = await this.call('private', { on: !!on }, o.token);
+        if (d.account) this.save(d.account);
+        return d.account || null;
     }
     /** 9.4: 18+ nur auf dem GhostNode-Profil bestätigen */
     agePage() { return BASE() + '/me.php#age'; }
