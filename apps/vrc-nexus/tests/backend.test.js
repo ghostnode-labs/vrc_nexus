@@ -7288,3 +7288,4 @@ require('./capture.test')(test);
 require('./avatartest.test')(test);
 // 9.3 Stream-Studio (Mock-OBS)
 require('./studio.test')(test);
+require('./creator.test')(test);

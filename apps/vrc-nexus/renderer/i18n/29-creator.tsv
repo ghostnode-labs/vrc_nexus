@@ -1,0 +1,121 @@
+Neuer Plan	New plan	Nouveau plan	新しいプラン
+Gespeicherte Pläne	Saved plans	Plans enregistrés	保存済みプラン
+– ungespeicherter Plan –	– unsaved plan –	– plan non enregistré –	– 未保存のプラン –
+Name des Plans	Plan name	Nom du plan	プラン名
+Plan speichern	Save plan	Enregistrer le plan	プランを保存
+Vom getragenen Avatar	From worn avatar	Depuis l'avatar porté	着用中のアバターから
+Ungespeicherte Änderungen.	Unsaved changes.	Modifications non enregistrées.	未保存の変更があります。
+Noch nicht gespeichert.	Not saved yet.	Pas encore enregistré.	まだ保存されていません。
+Plane hier, was dein Avatar können soll: Parameter mit Budget und Namensprüfung, das Expressions-Menü als Baum, dann live am Avatar testen und nach Unity mitnehmen. Der Plan bleibt auf diesem Gerät.	Plan what your avatar should be able to do: parameters with budget and name checks, the Expressions menu as a tree, then test live on the avatar and take it to Unity. The plan stays on this device.	Planifie ce que ton avatar doit savoir faire : paramètres avec budget et contrôle des noms, le menu Expressions en arbre, puis teste en direct sur l'avatar et emporte-le dans Unity. Le plan reste sur cet appareil.	アバターにできることを計画します：予算と名前チェック付きのパラメーター、ツリー表示のExpressionsメニュー。その後アバターでライブテストし、Unityへ持ち込めます。プランはこの端末に保存されます。
+Bit	bits	bits	ビット
+frei	free	libre	空き
+Sync-Budget	Sync budget	Budget de synchro	同期予算
+Bool	Bool	Bool	Bool
+Int	Int	Int	Int
+Float	Float	Float	Float
+synchron	synced	synchronisé	同期
+lokal	local	local	ローカル
+Menü-Einträge	menu entries	entrées de menu	メニュー項目
+Synchrone Parameter kosten Budget: Bool 1 Bit, Int und Float je 8 Bit. Lokale sind kostenlos, andere sehen sie aber nicht.	Synced parameters cost budget: Bool 1 bit, Int and Float 8 bits each. Local ones are free, but others can't see them.	Les paramètres synchronisés coûtent du budget : Bool 1 bit, Int et Float 8 bits chacun. Les locaux sont gratuits, mais les autres ne les voient pas.	同期パラメーターは予算を消費します：Boolは1ビット、IntとFloatは各8ビット。ローカルは無料ですが、他の人には見えません。
+Keine Fehler gefunden.	No errors found.	Aucune erreur trouvée.	エラーは見つかりませんでした。
+Nach oben	Move up	Monter	上へ
+Noch keine Parameter. Mit „＋ Parameter“ anlegen oder vom getragenen Avatar übernehmen.	No parameters yet. Add them with “＋ Parameter” or take them from the worn avatar.	Pas encore de paramètres. Ajoute-les avec « ＋ Paramètre » ou reprends-les de l'avatar porté.	まだパラメーターがありません。「＋ パラメーター」で追加するか、着用中のアバターから取り込みます。
+Schrägstriche gruppieren (z. B. Kleidung/Hut). „Gespeichert“ behält den Wert beim Avatar-Wechsel. VRChat-eigene Namen wie Viseme oder GestureLeft sind belegt.	Slashes group names (e.g. Clothing/Hat). “Saved” keeps the value when switching avatars. VRChat's own names such as Viseme or GestureLeft are taken.	Les barres obliques regroupent (p. ex. Vêtements/Chapeau). « Enregistré » garde la valeur au changement d'avatar. Les noms propres à VRChat comme Viseme ou GestureLeft sont réservés.	スラッシュでグループ化できます（例：Clothing/Hat）。「保存」はアバター切り替え時に値を保持します。VisemeやGestureLeftなどVRChat標準の名前は使用済みです。
+– Parameter –	– parameter –	– paramètre –	– パラメーター –
+Symbol (Platzhalter)	Icon (placeholder)	Icône (espace réservé)	アイコン（仮）
+Name im Menü	Name in menu	Nom dans le menu	メニューでの名前
+Testwert	Test value	Valeur de test	テスト値
+Am Avatar testen	Test on avatar	Tester sur l'avatar	アバターでテスト
+Nach unten	Move down	Descendre	下へ
+Menü voll	menu full	menu plein	メニューが満杯
+Das Expressions-Menü als Baum: Schalter und Knöpfe setzen einen Parameter, Radial und Achsen steuern Float-Parameter, Untermenüs fassen bis zu 8 Einträge zusammen. Symbole sind Platzhalter (z. B. ein Emoji) für die spätere Grafik.	The Expressions menu as a tree: toggles and buttons set a parameter, radial and axis puppets drive float parameters, submenus group up to 8 entries. Icons are placeholders (e.g. an emoji) for the final graphic.	Le menu Expressions en arbre : interrupteurs et boutons règlent un paramètre, radial et axes pilotent des paramètres Float, les sous-menus regroupent jusqu'à 8 entrées. Les icônes sont des espaces réservés (p. ex. un emoji) pour le graphisme final.	ツリー表示のExpressionsメニュー：トグルとボタンはパラメーターを設定し、ラジアルと軸はFloatパラメーターを操作します。サブメニューには最大8項目まで入ります。アイコンは後の画像用の仮置き（例：絵文字）です。
+Der Live-Test geht nur in der Windows-App mit VRChat. Planen, prüfen und exportieren klappt auch hier.	The live test only works in the Windows app with VRChat. Planning, checking and exporting work here too.	Le test en direct ne fonctionne que dans l'app Windows avec VRChat. Planifier, vérifier et exporter fonctionnent aussi ici.	ライブテストはVRChatと一緒にWindowsアプリでのみ使えます。計画・チェック・書き出しはここでもできます。
+Gesperrt: Panik oder Privat-Modus – erst nach der Entwarnung wieder senden.	Locked: panic or private mode – sending resumes only after the all-clear.	Bloqué : panique ou mode privé – l'envoi reprend seulement après la levée de l'alerte.	ロック中：パニックまたはプライベートモード – 解除後に再び送信できます。
+OSCQuery	OSCQuery	OSCQuery	OSCQuery
+OSC-Datei	OSC file	Fichier OSC	OSCファイル
+Mit Avatar vergleichen	Compare with avatar	Comparer avec l'avatar	アバターと比較
+Plan und Avatar passen zusammen.	Plan and avatar match.	Le plan et l'avatar correspondent.	プランとアバターは一致しています。
+Plan und Avatar unterscheiden sich:	Plan and avatar differ:	Le plan et l'avatar diffèrent :	プランとアバターに違いがあります：
+gleich	same	identiques	一致
+fehlen am Avatar	missing on avatar	absents de l'avatar	アバターに無い
+nur am Avatar	only on avatar	seulement sur l'avatar	アバターのみ
+anderer Typ	different type	type différent	型が異なる
+nur im Plan	only in plan	seulement dans le plan	プランのみ
+Synchron, Standardwert und Gespeichert kann OSC nicht auslesen – diese Spalten prüft nur Unity.	OSC can't read synced, default value and saved – only Unity checks those columns.	OSC ne peut pas lire synchronisé, valeur par défaut et enregistré – seul Unity vérifie ces colonnes.	同期・既定値・保存はOSCでは読み取れません。これらはUnityでのみ確認できます。
+Parameter senden	Send parameter	Envoyer un paramètre	パラメーターを送信
+Senden und zurücklesen	Send and read back	Envoyer et relire	送信して読み戻す
+Gesendet wird über die OSC-Verbindung der App, zurückgelesen über OSC oder OSCQuery. VRChat-eigene Parameter bleiben unberührt, 18+-Parameter nur mit Freischaltung, Panik sperrt sofort.	Values are sent over the app's OSC connection and read back via OSC or OSCQuery. VRChat's own parameters are left alone, 18+ parameters only when unlocked, panic locks immediately.	L'envoi passe par la connexion OSC de l'app, la relecture par OSC ou OSCQuery. Les paramètres propres à VRChat ne sont pas touchés, les paramètres 18+ seulement si déverrouillés, la panique bloque immédiatement.	アプリのOSC接続で送信し、OSCまたはOSCQueryで読み戻します。VRChat標準のパラメーターには触れず、18+パラメーターはロック解除時のみ。パニックで即座にロックされます。
+Plan als JSON sichern oder weitergeben. Das Unity-Schnipsel (Format ghostnode-unity-plan, Version 1) nutzt die Feldnamen des VRChat-SDK und ist für die Nexus-Werkzeuge in Unity gedacht.	Back up or share the plan as JSON. The Unity snippet (format ghostnode-unity-plan, version 1) uses the VRChat SDK field names and is meant for the Nexus tools in Unity.	Sauvegarde ou partage le plan en JSON. L'extrait Unity (format ghostnode-unity-plan, version 1) utilise les noms de champs du SDK VRChat et est destiné aux outils Nexus dans Unity.	プランをJSONで保存・共有できます。Unityスニペット（形式 ghostnode-unity-plan、バージョン1）はVRChat SDKのフィールド名を使い、UnityのNexusツール向けです。
+Plan-JSON	Plan JSON	JSON du plan	プランJSON
+Unity-Schnipsel	Unity snippet	Extrait Unity	Unityスニペット
+Unity-Schnipsel kopieren	Copy Unity snippet	Copier l'extrait Unity	Unityスニペットをコピー
+Importieren: JSON einfügen	Import: paste JSON	Importer : coller le JSON	インポート：JSONを貼り付け
+Plan	Plan	Plan	プラン
+Sync-Budget und Prüfung	Sync budget and check	Budget de synchro et vérification	同期予算とチェック
+Expressions-Menü	Expressions menu	Menu Expressions	Expressionsメニュー
+Live-Test am Avatar	Live test on avatar	Test en direct sur l'avatar	アバターでライブテスト
+Austausch	Exchange	Échange	共有
+nicht zurückgelesen	not read back	non relu	読み戻しなし
+zurückgesetzt	reset	réinitialisé	リセット済み
+Ungespeicherte Änderungen verwerfen?	Discard unsaved changes?	Abandonner les modifications non enregistrées ?	未保存の変更を破棄しますか？
+Die Datei ist zu groß.	The file is too large.	Le fichier est trop volumineux.	ファイルが大きすぎます。
+Plan wirklich löschen?	Really delete plan?	Vraiment supprimer le plan ?	プランを本当に削除しますか？
+Höchstens 512 Parameter.	At most 512 parameters.	512 paramètres au maximum.	パラメーターは最大512個です。
+Untermenü mit allen Einträgen entfernen?	Remove submenu with all entries?	Supprimer le sous-menu avec toutes ses entrées ?	サブメニューをすべての項目ごと削除しますか？
+18+-Parameter ohne Freischaltung weggelassen:	18+ parameters left out without unlock:	Paramètres 18+ omis sans déverrouillage :	ロック解除なしのため18+パラメーターを省略：
+Kein Inhalt zum Importieren.	Nothing to import.	Rien à importer.	インポートする内容がありません。
+Parameter ohne Namen	Parameter without a name	Paramètre sans nom	名前のないパラメーター
+Leerzeichen am Anfang oder Ende	Space at the start or end	Espace au début ou à la fin	先頭または末尾に空白
+Unerlaubte Zeichen (z. B. Leerzeichen, Stern, Komma, Fragezeichen, Klammern)	Invalid characters (e.g. spaces, asterisk, comma, question mark, brackets)	Caractères interdits (p. ex. espaces, astérisque, virgule, point d'interrogation, crochets)	使用できない文字（例：空白、アスタリスク、カンマ、疑問符、括弧）
+Schrägstrich am Anfang, am Ende oder doppelt	Slash at the start, at the end or doubled	Barre oblique au début, à la fin ou doublée	先頭・末尾・連続したスラッシュ
+Name ist schon von VRChat belegt	Name is already used by VRChat	Nom déjà utilisé par VRChat	VRChatが既に使用している名前
+Sehr langer Name (über 64 Zeichen)	Very long name (over 64 characters)	Nom très long (plus de 64 caractères)	とても長い名前（64文字超）
+Umlaute oder Sonderzeichen – manche OSC-Werkzeuge kommen damit nicht klar	Accented or special characters – some OSC tools can't handle them	Accents ou caractères spéciaux – certains outils OSC ne les gèrent pas	ウムラウトや特殊文字 – 一部のOSCツールは扱えません
+Doppelter Name	Duplicate name	Nom en double	重複した名前
+Gleicher Name in anderer Schreibweise (groß/klein)	Same name with different capitalisation	Même nom avec une autre casse	大文字・小文字だけが異なる同じ名前
+Standardwert muss zwischen 0 und 255 liegen	Default value must be between 0 and 255	La valeur par défaut doit être entre 0 et 255	既定値は0〜255にしてください
+Standardwert muss zwischen -1 und 1 liegen	Default value must be between -1 and 1	La valeur par défaut doit être entre -1 et 1	既定値は-1〜1にしてください
+18+-Parameter – Live-Test und Unity-Export nur mit Freischaltung	18+ parameter – live test and Unity export only when unlocked	Paramètre 18+ – test en direct et export Unity seulement si déverrouillé	18+パラメーター – ライブテストとUnity書き出しはロック解除時のみ
+Sync-Budget überschritten	Sync budget exceeded	Budget de synchro dépassé	同期予算を超過
+Sync-Budget fast voll	Sync budget almost full	Budget de synchro presque plein	同期予算がほぼ満杯
+Mehr als 8 Einträge in einem Menü	More than 8 entries in one menu	Plus de 8 entrées dans un menu	1つのメニューに8項目超
+Menü-Eintrag ohne Namen	Menu entry without a name	Entrée de menu sans nom	名前のないメニュー項目
+Verweist auf einen Parameter, der nicht im Plan steht	Refers to a parameter that is not in the plan	Renvoie à un paramètre absent du plan	プランに無いパラメーターを参照しています
+Radial und Achsen brauchen Float-Parameter	Radial and axis puppets need float parameters	Radial et axes nécessitent des paramètres Float	ラジアルと軸にはFloatパラメーターが必要です
+Menü-Eintrag ohne Parameter	Menu entry without a parameter	Entrée de menu sans paramètre	パラメーターのないメニュー項目
+Wert für Int muss eine ganze Zahl von 0 bis 255 sein	Int value must be a whole number from 0 to 255	La valeur Int doit être un entier de 0 à 255	Intの値は0〜255の整数にしてください
+Wert für Float muss zwischen -1 und 1 liegen	Float value must be between -1 and 1	La valeur Float doit être entre -1 et 1	Floatの値は-1〜1にしてください
+Knopf auf gespeichertem Parameter – Knöpfe springen ohnehin zurück	Button on a saved parameter – buttons spring back anyway	Bouton sur un paramètre enregistré – les boutons reviennent de toute façon	保存パラメーター上のボタン – ボタンはどのみち元に戻ります
+Leeres Untermenü	Empty submenu	Sous-menu vide	空のサブメニュー
+Sehr tief verschachtelt	Very deeply nested	Imbrication très profonde	入れ子が深すぎます
+Nicht im Menü (nur per OSC oder Animator gesteuert)	Not in the menu (driven only by OSC or the animator)	Absent du menu (piloté seulement par OSC ou l'animator)	メニューに無し（OSCまたはAnimatorのみで制御）
+Untermenü	Submenu	Sous-menu	サブメニュー
+Radial	Radial	Radial	ラジアル
+Zwei Achsen	Two axes	Deux axes	2軸
+Vier Achsen	Four axes	Quatre axes	4軸
+Drehung	Rotation	Rotation	回転
+Waagerecht	Horizontal	Horizontal	水平
+Senkrecht	Vertical	Vertical	垂直
+Oben	Up	Haut	上
+Unten	Down	Bas	下
+Das ist kein gültiges JSON.	That is not valid JSON.	Ce n'est pas un JSON valide.	有効なJSONではありません。
+Unbekanntes Format.	Unknown format.	Format inconnu.	不明な形式です。
+Unbekanntes Format – erwartet wird ein Creator-Studio-Plan.	Unknown format – a Creator Studio plan is expected.	Format inconnu – un plan Creator Studio est attendu.	不明な形式です – Creator Studioのプランが必要です。
+Dieser Plan stammt aus einer neueren Version.	This plan comes from a newer version.	Ce plan provient d'une version plus récente.	このプランは新しいバージョンのものです。
+Diesen Plan gibt es nicht mehr.	This plan no longer exists.	Ce plan n'existe plus.	このプランはもう存在しません。
+Zu viele Daten – Plan kürzen.	Too much data – shorten the plan.	Trop de données – raccourcis le plan.	データが多すぎます – プランを短くしてください。
+Der Plan ist zu groß.	The plan is too large.	Le plan est trop volumineux.	プランが大きすぎます。
+Der Plan ist beschädigt.	The plan is damaged.	Le plan est endommagé.	プランが壊れています。
+Der Live-Test geht nur in der Windows-App mit VRChat.	The live test only works in the Windows app with VRChat.	Le test en direct ne fonctionne que dans l'app Windows avec VRChat.	ライブテストはVRChatと一緒にWindowsアプリでのみ使えます。
+Kein Parameter gewählt.	No parameter selected.	Aucun paramètre choisi.	パラメーターが選択されていません。
+VRChat-eigene Parameter werden nicht gesendet.	VRChat's own parameters are not sent.	Les paramètres propres à VRChat ne sont pas envoyés.	VRChat標準のパラメーターは送信しません。
+Von VRChat kommt kein OSC an – in VRChat OSC einschalten.	No OSC is arriving from VRChat – turn on OSC in VRChat.	Aucun OSC n'arrive de VRChat – active OSC dans VRChat.	VRChatからOSCが届いていません – VRChatでOSCをオンにしてください。
+Diesen Menü-Eintrag gibt es nicht.	This menu entry does not exist.	Cette entrée de menu n'existe pas.	このメニュー項目はありません。
+Ein Untermenü sendet nichts – öffne es und teste die Einträge darin.	A submenu sends nothing – open it and test the entries inside.	Un sous-menu n'envoie rien – ouvre-le et teste ses entrées.	サブメニューは何も送信しません – 中の項目をテストしてください。
+Für diesen Avatar sind keine eigenen Parameter bekannt.	No custom parameters are known for this avatar.	Aucun paramètre personnalisé connu pour cet avatar.	このアバターの独自パラメーターは見つかりません。
+Plan gespeichert.	Plan saved.	Plan enregistré.	プランを保存しました。
+Plan gelöscht.	Plan deleted.	Plan supprimé.	プランを削除しました。
+Parameter vom Avatar übernommen – Synchron, Standardwert und Gespeichert bitte prüfen.	Parameters taken from the avatar – please check synced, default value and saved.	Paramètres repris de l'avatar – vérifie synchronisé, valeur par défaut et enregistré.	アバターからパラメーターを取り込みました – 同期・既定値・保存を確認してください。
+Plan importiert – zum Behalten speichern.	Plan imported – save it to keep it.	Plan importé – enregistre-le pour le garder.	プランをインポートしました – 残すには保存してください。
+Creator-Studio	Creator Studio	Creator Studio	クリエイタースタジオ
+Avatar-Parameter, Expressions-Menü und OSC-Funktionen planen, prüfen und live am Avatar testen	Plan and check avatar parameters, the Expressions menu and OSC functions, and test them live on the avatar	Planifier et vérifier les paramètres d'avatar, le menu Expressions et les fonctions OSC, et les tester en direct sur l'avatar	アバターのパラメーター、Expressionsメニュー、OSC機能を計画・チェックし、アバターでライブテスト

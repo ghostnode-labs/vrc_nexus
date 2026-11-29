@@ -65,6 +65,7 @@ class NexusApp {
         this.macros = new Macros(this);
         this.presets = new (require('./presets').Presets)(this);   // 5.0
         { const { AvatarTest, ExprRec } = require('./avatartest'); this.avatartest = new AvatarTest(this); this.exprec = new ExprRec(this); this.game.exprHook = (name, o) => this.exprec.play(name, o); }   // 9.3: Test-Bank, Ausdrucks-Rekorder
+        this.creator = new (require('./creator').CreatorStudio)(this);   // 9.3: Creator-Studio (Parameter, Menü, OSC planen und testen)
         this.comfort = new (require('./comfort').Comfort)(this);   // 5.0: Schlafmodus, Pausen, Puls-Warnungen
         this.obs = opts.mobile ? null : new (require('./obs').Obs)(this, opts.crypt);   // 5.0: OBS-Anbindung
         this.vrtools = new (require('./vrtools').VrTools)(this);   // 9.0: Spielbereich-Profile, Render-Auflösung je Welt, Tracker
@@ -395,6 +396,7 @@ class NexusApp {
             if (act.startsWith('preset_')) return await this.presets.action(act, input);
             if (act.startsWith('atest_')) return await this.avatartest.action(act, input);
             if (act.startsWith('expr_')) return await this.exprec.action(act, input);
+            if (act.startsWith('cs_')) return await this.creator.action(act, input);
             if (act.startsWith('comfort_')) return await this.comfort.action(act, input);
             if (act.startsWith('pclink_')) { if (!this.pclink) throw new UserError('Nur in der Handy-App.'); return await this.pclink.action(act, input); }
             if (act.startsWith('watch_adb_')) { if (this.mobile) throw new UserError('Der Uhren-Installer läuft nur am PC.'); if (!this.watchInstall) this.watchInstall = new (require('./watchinstall').WatchInstall)(this); return await this.watchInstall.action(act, input); }   // 8.0.19 Uhr per ADB

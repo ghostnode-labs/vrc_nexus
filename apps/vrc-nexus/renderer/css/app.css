@@ -1997,3 +1997,42 @@ html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
 .ss-hist { max-height: 220px; overflow: auto; }
 .ss-hr { padding: 3px 0; overflow-wrap: anywhere; }
 .ss-alerts .chip { min-height: var(--nx-hit, 28px); }
+/* ---------- 9.3 Creator-Studio ---------- */
+.cs-card { min-width: 0; } .cs-card h4 { margin: 0 0 6px; }
+.cs-card input, .cs-card select, .cs-card textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.cs-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 4px 0 6px; }
+.cs-form label, .cs-imp, .cs-def, .cs-val, .cs-sub, .cs-tv { display: flex; flex-direction: column; gap: 3px; color: var(--text-muted); min-width: 0; }
+.cs-form input, .cs-form select, .cs-imp textarea { width: 100%; }
+.cs-form .cs-wide { grid-column: 1 / -1; }
+.cs-row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 6px 0; }
+.cs-bnum { font-variant-numeric: tabular-nums; } .cs-bnum b { font-size: 1.25rem; }
+.cs-bar { margin: 6px 0; } .cs-budget.near .cs-bar i { background: var(--accent-gold); } .cs-budget.over .cs-bar i { background: var(--accent-red); } .cs-budget.over .cs-bnum b { color: var(--accent-red); }
+.cs-issues, .cs-diff, .cs-tree { list-style: none; margin: 6px 0 0; padding: 0; }
+.cs-issues li, .cs-diff li { display: flex; gap: 6px; padding: 3px 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+.cs-is.error > span:first-child, .cs-bad { color: var(--accent-red); } .cs-is.warn > span:first-child, .cs-d.type > span:first-child, .cs-d.miss > span:first-child { color: var(--accent-gold); }
+.cs-ok, .cs-d.ok > span:first-child { color: var(--accent-green); } .cs-is.info > span:first-child, .cs-d.extra > span:first-child { color: var(--text-muted); }
+.cs-diff { max-height: 260px; overflow: auto; }
+.cs-more summary { cursor: pointer; min-height: var(--nx-hit, 28px); display: flex; align-items: center; }
+.cs-plist { display: flex; flex-direction: column; gap: 4px; }
+.cs-prow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; padding: 6px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
+.cs-pname { flex: 1 1 200px; } .cs-def { flex: 0 0 96px; } .cs-def input, .cs-def select, .cs-val input, .cs-tv input { width: 100%; }
+.cs-prow .check, .cs-bits { min-height: var(--nx-hit, 28px); display: inline-flex; align-items: center; } .cs-bits { min-width: 44px; font-variant-numeric: tabular-nums; }
+.cs-acts { display: inline-flex; gap: 4px; margin-left: auto; }
+.cs-menu { border: 1px solid var(--line); padding: 8px; }
+.cs-tree.sub { margin: 4px 0 4px 10px; padding-left: 10px; border-left: 2px solid rgba(var(--accent-rgb, 56, 213, 230), 0.45); }
+.cs-ctl { padding: 4px 0; border-top: 1px solid rgba(var(--ink-rgb), 0.06); }
+.cs-crow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; }
+.cs-ico { width: 40px; flex: 0 0 40px; text-align: center; font-size: 1rem; min-height: var(--nx-hit, 28px); }
+.cs-cname { flex: 1 1 160px; } .cs-crow > select { flex: 0 1 170px; } .cs-val, .cs-tv { flex: 0 0 90px; } .cs-sub { flex: 0 1 170px; }
+.cs-cnt { min-height: var(--nx-hit, 28px); display: inline-flex; align-items: center; } .cs-cnt.bad { color: var(--accent-red); font-weight: 700; }
+.cs-addrow { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.cs-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.cs-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--line); font-size: 0.8rem; color: var(--text-muted); }
+.cs-pill.on { color: var(--text-main); border-color: var(--accent-green); }
+.cs-res { overflow-wrap: anywhere; }
+.cs-imp textarea { font-family: var(--font-mono, monospace); font-size: 0.8rem; resize: vertical; }
+.cs-file { position: relative; overflow: hidden; cursor: pointer; } .cs-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cs-file:focus-within { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.cs-prow > input.cs-pname { flex: 1 1 180px; width: auto; } .cs-prow > select { flex: 0 0 96px; width: 96px; } .cs-def select, .cs-def input { width: 96px; }
+.cs-crow > input.cs-cname { flex: 1 1 150px; width: auto; } .cs-crow > input.cs-ico { width: 44px; } .cs-crow > select { width: auto; } .cs-sub select { width: 100%; }
+@media (max-width: 560px) { .cs-form { grid-template-columns: minmax(0, 1fr); } .cs-acts { margin-left: 0; } .cs-crow > select, .cs-sub { flex: 1 1 140px; } }
