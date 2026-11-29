@@ -2207,7 +2207,7 @@ test('2.12.0 / 9.4: Spielzeug-Fernsteuerung über User-ID – Schlüssel je Part
     assert.strictEqual((await P.post({ act: 'tremote_state' }, {})).t_key, 'none');
     // auf die Liste → Schlüssel geht automatisch über den E2E-Chat an genau diese Person
     await O.post({ act: 'tremote_cfg', allow: PART + ' | Partner' }, {});
-    await U.sleep(50);
+    for (let i = 0; i < 60 && !chatLog.some(x => x[0] === OWN && x[1] === PART && x[2].t === 'toykey'); i++) await U.sleep(50);   // Schlüsselversand läuft asynchron (unter Last langsamer)
     const grant = chatLog.find(x => x[0] === OWN && x[1] === PART && x[2].t === 'toykey' && x[2].op === 'grant');
     assert.ok(grant, 'chat: ' + JSON.stringify(chatLog) + ' keys ' + JSON.stringify(O.toyremote.keys()) + ' acc ' + !!O.account.current() + ' ' + O.toyremote.allowed());
     assert.ok(grant && O.toyremote.hostKey(PART) && P.toyremote.ctlKey(OWN).equals(O.toyremote.hostKey(PART)), 'Schlüssel übergeben');
@@ -6174,13 +6174,13 @@ test('8.0.18: Antwort der Webseite kein JSON – verständliche Meldung mit Serv
     const Account = require('../backend/account');
     const acc = new (Account.Account || Account)({ db: { setting: () => '', setSetting() {} }, vrc: { account: () => null } }, { decrypt: () => '{}', encrypt: s => s });
     const realFetch = global.fetch; let n = 0;
-    global.fetch = async () => (++n === 1 ? mk(500, '') : mk(200, '{"token":"t","account":{"vrc_id":"usr_x"}}'));
+    global.fetch = async (u) => (!/nexusacct/.test(String(u)) ? mk(503, '') : ++n === 1 ? mk(500, '') : mk(200, '{"token":"t","account":{"vrc_id":"usr_x"}}'));   // nur Konto-Aufrufe zählen (Hintergrund-Abrufe anderer Tests nicht)
     try {
         const d = await acc.call('register', { vrc_id: 'usr_x' });
         assert.strictEqual(d.token, 't'); assert.strictEqual(n, 2, 'genau einmal wiederholt');
-        n = 0; global.fetch = async () => { n++; return mk(500, ''); };
+        n = 0; global.fetch = async (u) => { if (!/nexusacct/.test(String(u))) return mk(503, ''); n++; return mk(500, ''); };
         await assert.rejects(acc.call('register', {}), /Serverfehler auf der Webseite/); assert.strictEqual(n, 2, 'nicht endlos');
-        n = 0; global.fetch = async () => { n++; return mk(400, '{"error":"Ungültige VRChat-User-ID."}'); };
+        n = 0; global.fetch = async (u) => { if (!/nexusacct/.test(String(u))) return mk(503, ''); n++; return mk(400, '{"error":"Ungültige VRChat-User-ID."}'); };
         await assert.rejects(acc.call('register', {}), /Ungültige VRChat-User-ID/); assert.strictEqual(n, 1, 'echte Fehler nicht wiederholen');
     } finally { global.fetch = realFetch; }
 });

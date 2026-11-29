@@ -36,7 +36,8 @@ module.exports = function (test) {
         const forged = Object.assign(JSON.parse(sig), { sha256: sha('evil') });
         assert.throws(() => S.verify(JSON.stringify(forged), Object.assign({}, f, { sha256: sha('evil') }), k.pub), /Signatur ist ungültig/, 'Prüfsumme in der .sig geändert');
         assert.throws(() => S.verify('kein json', f, k.pub), /ungültig/);
-        assert.throws(() => S.verify(sig, f), /kein Prüfschlüssel/, 'Platzhalter im Build → nie installieren');
+        assert.throws(() => S.verify(sig, f, S.PLACEHOLDER), /kein Prüfschlüssel/, 'Platzhalter im Build → nie installieren');
+        if (S.pinned()) assert.throws(() => S.verify(sig, f), /Signatur ist ungültig/, 'eingebauter Schlüssel lehnt Test-Signaturen ab');
         assert.throws(() => S.message(Object.assign({}, f, { file: '../x.exe' })), /Dateiname/);
     });
 
@@ -60,7 +61,8 @@ module.exports = function (test) {
         await assert.rejects(S.download({ asset: Object.assign({}, asset, { sig: '' }), version: '9.4.0', dir, fetch: mockFetch({ [url]: body }), publicKey: k.pub }), /keine Signatur/);
         await assert.rejects(S.download({ asset: Object.assign({}, asset, { url: 'http://example.com/' + name }), version: '9.4.0', dir, fetch: mockFetch({}), publicKey: k.pub }), /nicht https/);
         await assert.rejects(S.download({ asset, version: '9.4.0', dir, fetch: mockFetch({ [url]: body, [sigUrl]: sig }), publicKey: pair().pub }), /Signatur ist ungültig/);
-        await assert.rejects(S.download({ asset, version: '9.4.0', dir, fetch: mockFetch({ [url]: body, [sigUrl]: sig }) }), /kein Prüfschlüssel/);
+        await assert.rejects(S.download({ asset, version: '9.4.0', dir, fetch: mockFetch({ [url]: body, [sigUrl]: sig }), publicKey: S.PLACEHOLDER }), /kein Prüfschlüssel/);
+        await assert.rejects(S.download({ asset, version: '9.4.0', dir, fetch: mockFetch({ [url]: body, [sigUrl]: sig }) }), S.pinned() ? /Signatur ist ungültig/ : /kein Prüfschlüssel/, 'eingebauter Schlüssel: Test-Signatur passt nicht');
         await assert.rejects(S.download({ asset, version: '9.4.0', dir, fetch: mockFetch({ [url]: body, [sigUrl]: 'x'.repeat(S.SIG_MAX + 1) }), publicKey: k.pub }), /zu groß/);
         assert.deepStrictEqual(fs.readdirSync(dir), []);
         fs.rmSync(dir, { recursive: true, force: true });
