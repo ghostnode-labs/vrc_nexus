@@ -226,7 +226,7 @@
             '<div class="dn-main"><span data-dn-btns></span><span class="dn-time" data-dn-time aria-live="off">0:00.0 / ' + esc(fmtT(d)) + '</span></div>'
             + '<div class="dn-seek">' + rangeIn('data-dn-seek', 0, 0, Math.max(1, Math.round(d * 10) / 10), 0.1, 'Position') + '</div>'
             + '<div class="dn-row">'
-            + field('Tempo (%)', numIn('tempo', cfg.tempo, 50, 150, 5, 'Tempo in Prozent'))
+            + field('Tempo (%)', numIn('tempo', cfg.tempo, 50, 150, 5, 'Tempo in Prozent')) + (A() && A().tempoHint ? '<p class="small muted">' + esc(T(A().tempoHint)) + '</p>' : '')
             + '<label class="dn-chk"><input type="checkbox" data-dn-cfg="loop"' + (cfg.loop ? ' checked' : '') + '> 🔁 ' + esc(T('Schleife')) + '</label>'
             + field('Abschnitt von (s)', '<input type="number" inputmode="decimal" data-dn-cfg="a" min="0" step="0.1" value="' + esc(cfg.a === null || cfg.a === undefined ? '' : cfg.a) + '" aria-label="' + esc(T('Abschnitt von (s)')) + '">')
             + field('bis (s)', '<input type="number" inputmode="decimal" data-dn-cfg="b" min="0" step="0.1" value="' + esc(cfg.b === null || cfg.b === undefined ? '' : cfg.b) + '" aria-label="' + esc(T('bis (s)')) + '">')

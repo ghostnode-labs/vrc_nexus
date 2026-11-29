@@ -164,6 +164,7 @@ const host = {
         try { return await win.webContents.executeJavaScript(js); } catch (e) { return { ok: false, error: String(e.message || e).slice(0, 200) }; }
     },
     /** 9.3: Musik-Visualisierung im Fenster beenden (Panik/Privat-Modus) */
+    danceCmd: op => { if (win && !win.isDestroyed() && op === 'stop') return win.webContents.executeJavaScript('window.NexusDance && NexusDance.stop && NexusDance.stop("Panik oder Stopp")').catch(() => {}); },   // 9.5.1
     vizCmd: op => { if (win && !win.isDestroyed() && op === 'stop') return win.webContents.executeJavaScript('window.NexusMusicViz && NexusMusicViz.stop && NexusMusicViz.stop("Panik oder Privat-Modus")').catch(() => {}); },
     /** Spracheingabe: Aufnahme in der Oberfläche starten/stoppen */
     speechCmd: op => { if (win) win.webContents.executeJavaScript('window.NexusSpeech && NexusSpeech.cmd(' + JSON.stringify(op) + ')').catch(() => {}); },

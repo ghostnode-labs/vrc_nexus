@@ -590,6 +590,8 @@ class Dance {
         if (was !== 'idle') {
             this.lastStop = { panic: '🚨 Tanz durch Panik gestoppt.', vr: '⚠ SteamVR ist weg – Tanz gestoppt.', end: 'Tanz zu Ende.', toys: '⏹ Tanz gestoppt.', handmenu: '⏹ Tanz gestoppt.', quit: '', calib_timeout: 'Kalibrier-Haltung nach 2 Minuten beendet.' }[str(why)] || '⏹ Tanz gestoppt.';
             try { this.emit(this.restJoints(this.cfg().trackers)); } catch (e) { /* Loslassen darf den Stopp nie aufhalten */ }
+            // 9.5.1: Stopp von außen (Panik, Spielzeug-Stopp, Handmenü, VR weg) → Musik und virtuelles Mikro in der Oberfläche sofort aus
+            if (str(why) !== 'stop') { try { const h = this.app && this.app.tools && this.app.tools.host; if (h && h.danceCmd) Promise.resolve(h.danceCmd('stop')).catch(() => {}); } catch (e) { /* Fenster zu */ } }
         }
         this.last = null; this.lastTick = 0;
         return was !== 'idle';
