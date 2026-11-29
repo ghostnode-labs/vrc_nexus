@@ -67,3 +67,5 @@ Takt-Impuls	Beat pulse	Impulsion de rythme	ビートパルス
 Die Speichergrenze ist für dieses Zeitfenster zu klein – bitte Grenze erhöhen oder Zeitfenster verkürzen.	The memory limit is too small for this time window – raise the limit or shorten the window.	La limite de mémoire est trop faible pour cette fenêtre – augmentez la limite ou réduisez la fenêtre.	この時間枠にはメモリ上限が小さすぎます。上限を上げるか時間枠を短くしてください。
 🎬 Clip der letzten Minuten speichern	🎬 Save clip of the last minutes	🎬 Enregistrer un clip des dernières minutes	🎬 直近数分のクリップを保存
 🎵 Musik-Visualisierung an/aus	🎵 Music visualization on/off	🎵 Visualisation musicale activée/désactivée	🎵 音楽ビジュアライザー オン/オフ
+Visualisierung starten	Start visualization	Démarrer la visualisation	ビジュアライザーを開始
+Visualisierung stoppen	Stop visualization	Arrêter la visualisation	ビジュアライザーを停止
