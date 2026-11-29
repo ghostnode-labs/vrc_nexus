@@ -7137,6 +7137,75 @@ test('9.0: SteamVR-Helfer – Anfrage/Antwort mit id (Spielbereich), Prüfung vo
     vo.proc = null;
 });
 
+test('9.2: Profil bearbeiten – nur geänderte Felder, Prüfung (Bio, Sprachen, Links, Status), VRC+-Felder nur mit Fähigkeit, Fehler', async () => {
+    const PE = require('../backend/profedit');
+    const { NexusApp } = require('../backend/app');
+    const API = 'https://api.test/api/1', FILE = 'file_00000000-0000-4000-8000-000000000001';
+    const user = { id: 'usr_me', displayName: 'Ich', status: 'active', statusDescription: 'hallo', bio: 'alt', pronouns: 'sie/ihr', bioLinks: ['https://a.test'], tags: ['system_trust_known', 'language_deu', 'show_social_rank'], userIcon: '' };
+    const cur = PE.normalize(user), caps = PE.capabilities(user), ctx = { apiBase: API };
+    assert.deepStrictEqual(cur.languages, ['deu']);
+    assert.ok(!caps.vrcPlus && !caps.userIcon && !caps.iconFrame, 'ohne VRC+ keine Zusatzfelder');
+    // nichts geändert → leere Nutzlast
+    assert.deepStrictEqual(PE.buildUpdate(cur, { status: 'active', statusDescription: 'hallo', bio: 'alt', pronouns: 'sie/ihr', bioLinks: ['https://a.test'], languages: ['deu'] }, caps, ctx), { payload: {}, changed: [] });
+    // nur das Geänderte
+    let r = PE.buildUpdate(cur, { status: 'busy', statusDescription: 'hallo', bio: 'neu' }, caps, ctx);
+    assert.deepStrictEqual(r.payload, { status: 'busy', bio: 'neu' }); assert.deepStrictEqual(r.changed, ['status', 'bio']);
+    r = PE.buildUpdate(cur, { statusDescription: '  ' }, caps, ctx); assert.deepStrictEqual(r.payload, { statusDescription: '' }, 'Text leeren ist eine Änderung');
+    r = PE.buildUpdate(cur, { languages: ['eng', 'deu'] }, caps, ctx);
+    assert.deepStrictEqual(r.payload, { tags: ['show_social_rank', 'language_eng', 'language_deu'] }, 'system_-Tags gehören VRChat, übrige bleiben');
+    r = PE.buildUpdate(cur, { bioLinks: ['https://b.test', 'https://b.test', ''] }, caps, ctx); assert.deepStrictEqual(r.payload, { bioLinks: ['https://b.test'] }, 'Duplikate/Leere raus');
+    // Prüfungen
+    const bad = (ch, re) => assert.throws(() => PE.buildUpdate(cur, ch, caps, ctx), re);
+    bad({ status: 'weg' }, /Ungültiger Status/);
+    bad({ statusDescription: 'x'.repeat(33) }, /Status-Text/);
+    bad({ pronouns: 'y'.repeat(33) }, /Pronomen/);
+    bad({ bio: '🦊'.repeat(513) }, /Bio: höchstens 512/);
+    assert.deepStrictEqual(PE.buildUpdate(cur, { bio: '🦊'.repeat(512) }, caps, ctx).changed, ['bio'], '512 Zeichen (nicht Bytes) sind erlaubt');
+    bad({ languages: ['eng', 'fra', 'jpn', 'kor'] }, /höchstens 3/);
+    bad({ languages: ['xx'] }, /Ungültige Sprache/);
+    bad({ bioLinks: ['https://1.test', 'https://2.test', 'https://3.test', 'https://4.test'] }, /höchstens 3/);
+    bad({ bioLinks: ['javascript:alert(1)'] }, /Ungültiger Link/);
+    bad({ userIcon: FILE + ':1' }, /nicht verfügbar/);
+    bad({ iconFrame: 'invt_x' }, /nicht verfügbar/);
+    // VRC+: Bilder und Dekoration
+    const plus = Object.assign({}, user, { tags: user.tags.concat('system_supporter'), userIcon: API + '/file/' + FILE + '/1' });
+    const pc = PE.capabilities(plus), pcur = PE.normalize(plus);
+    assert.ok(pc.vrcPlus && pc.userIcon && pc.profilePicOverride && pc.iconFrame && pc.nameplateEffect && pc.profileEffect);
+    assert.deepStrictEqual(PE.buildUpdate(pcur, { userIcon: FILE + ':3', iconFrame: 'invt_f1' }, pc, ctx).payload, { userIcon: API + '/file/' + FILE + '/3', iconFrame: 'invt_f1' });
+    assert.deepStrictEqual(PE.buildUpdate(pcur, { userIcon: '' }, pc, ctx).payload, { userIcon: '' }, 'Entfernen');
+    assert.throws(() => PE.buildUpdate(pcur, { userIcon: 'file_kaputt' }, pc, ctx), /ungültiges Bild/);
+    assert.throws(() => PE.buildUpdate(pcur, { profileEffect: 'a b' }, pc, ctx), /Ungültiger Wert/);
+
+    // über die App: Abruf, Speichern (nur Änderungen an VRChat), Fehler von VRChat kommen als Meldung an
+    const app = new NexusApp({ db: await openDatabase(null), crypt: { encrypt: s => s, decrypt: s => s }, host: { userData: os.tmpdir() } });
+    app.game.osc.stopListen();
+    app.vrc.account = () => ({ vrc_id: 'usr_me', cookie_jar: {}, display_name: 'Ich' });
+    const calls = []; let live = Object.assign({}, user), fail = null;
+    app.vrc.call = async (acc, m, p, q, b) => {
+        calls.push([m, p, b]);
+        if (p === '/users/usr_me' && m === 'GET') return live;
+        if (p === '/users/usr_me' && m === 'PUT') { if (fail) throw new U.UserError(fail); live = Object.assign({}, live, b); return live; }
+        if (p.startsWith('/cosmetics/index/')) return [];
+        throw new U.UserError('unerwartet ' + m + ' ' + p);
+    };
+    const g = await app.post({ act: 'profedit_get' }, {});
+    assert.strictEqual(g.cur.bio, 'alt'); assert.deepStrictEqual(g.cur.languages, ['deu']); assert.strictEqual(g.limits.bio, 512); assert.ok(!g.caps.vrcPlus && !('tags' in JSON.parse(JSON.stringify(g.cur))));
+    calls.length = 0;
+    const s1 = await app.post({ act: 'profedit_save', data: JSON.stringify({ status: 'active', bio: 'neu', pronouns: 'sie/ihr' }) }, {});
+    assert.deepStrictEqual(s1.changed, ['bio']);
+    assert.deepStrictEqual(calls.filter(c => c[0] === 'PUT').map(c => c[2]), [{ bio: 'neu' }], 'nur das geänderte Feld geht an VRChat');
+    calls.length = 0;
+    assert.strictEqual((await app.post({ act: 'profedit_save', data: JSON.stringify({ bio: 'neu' }) }, {})).msg, 'Keine Änderungen.');
+    assert.ok(!calls.some(c => c[0] === 'PUT'), 'ohne Änderung kein PUT');
+    await assert.rejects(app.post({ act: 'profedit_save', data: JSON.stringify({ bio: 'x'.repeat(600) }) }, {}), /Bio: höchstens 512/);
+    await assert.rejects(app.post({ act: 'profedit_save', data: 'kaputt{' }, {}), /Ungültige Eingabe/);
+    await assert.rejects(app.post({ act: 'profedit_save', data: JSON.stringify({ iconFrame: 'invt_x' }) }, {}), /nicht verfügbar/);
+    assert.ok(!calls.some(c => c[0] === 'PUT'), 'abgelehnte Eingaben erreichen VRChat nicht');
+    fail = 'VRChat sagt nein.';
+    await assert.rejects(app.post({ act: 'profedit_save', data: JSON.stringify({ status: 'busy' }) }, {}), /VRChat sagt nein/);
+    app.tools.stop();
+});
+
 // Voice 2.0 (Etappe 1): Mumble-Protokoll-Kern gegen Mock-Server
 require('./mumble.test')(test);
 require('./mumble-udp.test')(test);

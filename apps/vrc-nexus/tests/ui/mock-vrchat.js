@@ -76,6 +76,8 @@ if (BIG) {
 const me = { id: ME, displayName: 'Test Nutzerin', username: 'test', status: 'active', statusDescription: 'Testdaten', currentAvatarThumbnailImageUrl: '', userIcon: '', tags: ['system_trust_veteran', 'system_trust_trusted'],
     friends: friends.map(f => f.id), onlineFriends: friends.slice(0, 3).map(f => f.id), activeFriends: [], offlineFriends: friends.slice(3).map(f => f.id), bio: '', bioLinks: [], location: 'offline', presence: {} };
 
+if (process.env.MOCK_PLUS) me.tags.push('system_supporter', 'language_deu');   // 9.2: Konto mit VRC+ (Profil-Dekoration, Bilder)
+
 /** Testzustand: POST /__mock/set {"id","bio","age"} setzt Bio und ageVerificationStatus eines Profils */
 if (BIG) {   // Online-Status aus den Orten ableiten (wie VRChat: online = im Spiel, active = Website/App)
     me.onlineFriends = friends.filter(f => f.location !== 'offline').map(f => f.id);
@@ -94,6 +96,11 @@ function route(req, url, body) {
     }
     // Altersstatus des angemeldeten Kontos (wie VRChat: nur das eigene)
     if (p === '/ageVerification/status') return /auth=mock/.test(req.headers.cookie || '') ? [200, { status: (extra[ME] || {}).age || '' }] : [401, { error: { message: 'Missing Credentials' } }];
+    if (p === '/files') {   // Galerie (Testdaten): je Tag zwei Bilder
+        const tag = url.searchParams.get('tag') || 'gallery';
+        return [200, [1, 2].map(n => ({ id: 'file_00000000-0000-4000-8000-00000000' + (tag === 'icon' ? '1' : '2') + '00' + n, name: tag + ' ' + n, tags: [tag], versions: [{ version: 0 }, { version: 1, status: 'complete', file: { url: 'x' }, created_at: '2026-01-01T00:00:00Z' }] }))];
+    }
+    if (p === '/__mock/puts') return [200, route.puts || []];
     if ((m0 = /^\/cosmetics\/index\/(\w+)$/.exec(p))) return [200, COSMETICS[m0[1]] || []];
     if (p === '/auth/user/friends') {
         const off = url.searchParams.get('offline') === 'true';
@@ -112,7 +119,18 @@ function route(req, url, body) {
     if ((m = /^\/users\/(usr_[\w-]+)$/.exec(p))) {
         const u = friends.find(f => f.id === m[1]) || (m[1] === ME ? me : null);
         if (!u) return [404, { error: { message: 'Not found' } }];
-        if (req.method === 'PUT') { const j = JSON.parse(body || '{}'); if (j.bio !== undefined) { u.bio = j.bio; (extra[u.id] = extra[u.id] || {}).bio = j.bio; } return [200, u]; }
+        if (req.method === 'PUT') {
+            if (u.id !== ME) return [403, { error: { message: 'Forbidden' } }];
+            const j = JSON.parse(body || '{}');
+            // 9.2 Profil bearbeiten: wie VRChat nur eigene Felder; zu lange Texte werden abgelehnt (nur Testdaten)
+            if (typeof j.bio === 'string' && [...j.bio].length > 512) return [400, { error: { message: 'Bio too long' } }];
+            if (Array.isArray(j.bioLinks) && j.bioLinks.length > 3) return [400, { error: { message: 'Too many links' } }];
+            for (const k of ['bio', 'status', 'statusDescription', 'pronouns', 'bioLinks', 'userIcon', 'profilePicOverride', 'iconFrame', 'nameplateEffect', 'profileEffect']) if (j[k] !== undefined) u[k] = j[k];
+            if (Array.isArray(j.tags)) u.tags = (u.tags || []).filter(t => /^(system_|admin_)/.test(t)).concat(j.tags.filter(t => !/^(system_|admin_)/.test(t)));   // VRChat behält system_-Tags
+            if (j.bio !== undefined) (extra[u.id] = extra[u.id] || {}).bio = j.bio;
+            (route.puts = route.puts || []).push(j);
+            return [200, u];
+        }
         const x = extra[u.id] || {};
         return [200, Object.assign({}, u, x.bio !== undefined ? { bio: x.bio } : {}, x.age !== undefined ? { ageVerificationStatus: x.age, ageVerified: x.age === '18+' } : {})];
     }
