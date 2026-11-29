@@ -1,0 +1,40 @@
+/* 9.5.2 – Chat-System neu: Tab „Zuletzt im Chat“ in der rechten Leiste, Reiter „💬 Chat“ im Profilfenster, Chat-Fenster für Gruppen.
+ * Nur Oberfläche. Text ≥ 12 px, Trefferflächen ≥ 28 px, Kontrast über die Theme-Variablen. */
+.fs-tabs button { min-width: 0; }
+.fs-tabs [data-fstab] { white-space: normal; line-height: 1.15; font-size: 0.8rem; padding-left: 3px; padding-right: 3px; }
+.fs-tabs [data-fstab] small { display: block; }
+.fs-tabs .fs-chattab { flex: 1.35; white-space: normal; line-height: 1.15; font-size: 0.8rem; min-height: 40px; padding-left: 3px; padding-right: 3px; }
+.fs-chatn { margin-left: 2px; }
+.ch-tools2 { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 2px; }
+.ch-tools2 .btn, .ch-new .btn { min-height: 28px; }
+.vx-fside .ch-new { margin: 6px 2px; gap: 6px; flex-wrap: nowrap; }
+.vx-fside .ch-new .btn span { display: none; }
+.vx-fside .ch-new input { min-width: 0; }
+.vx-fside .ch-tools2 .btn span { font-size: 0.78rem; }
+.ch-rows { display: flex; flex-direction: column; }
+.ch-row .vx-badge { margin-left: auto; flex: 0 0 auto; }
+.ch-row.unread .fs-txt small { color: var(--text-main); font-weight: 600; }
+.ch-gav { background: rgba(var(--accent-rgb), 0.15); }
+.ch-page .ch-tools2 { margin: 8px 0; }
+.ch-page .ch-new { max-width: 520px; }
+/* Unterhaltung im Wirt (Profil-Reiter / Fenster) */
+.ch-host .ch-conv-card { min-width: 0; }
+.ch-host .ch-msgs { min-height: 240px; max-height: calc(100vh - 380px); overflow-y: auto; }
+.ch-host .ch-head { gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
+.ch-host .ch-comp { align-items: flex-end; margin-top: 8px; }
+.ch-host .ch-e2e { margin: 6px 0 0; font-size: 0.78rem; line-height: 1.35; }
+.ch-win { min-width: 0; }
+@media (min-width: 861px) {
+    #userBody.u-prof > .u-right:has(> .u-pane[data-up="chat"]:not([hidden])) { display: flex; flex-direction: column; overflow: hidden; align-self: stretch; }
+    .u-right > .u-pane[data-up="chat"]:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .u-pane[data-up="chat"] > .ch-conv-card, .ch-win > .ch-conv-card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .u-pane[data-up="chat"] .ch-msgs, .ch-win .ch-msgs { flex: 1 1 auto; min-height: 120px; max-height: none; }
+    #userModal .pm-box:has(.ch-win) { height: 92vh; display: flex; flex-direction: column; }
+    #userModal .pm-box:has(.ch-win) > #userBody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .ch-win { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+}
+@media (max-width: 860px) {
+    .ch-host .ch-msg { max-width: 92%; }
+    .ch-host .ch-comp textarea { flex: 1 1 100% !important; }
+}
+@media (pointer: coarse) { .ch-tools2 .btn, .ch-new .btn, .ch-row { min-height: 44px; } }

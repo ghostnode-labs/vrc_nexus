@@ -510,6 +510,11 @@ class Chat {
             case 'chat_send': { const m = await this.send(input.uid, input.text); return Object.assign(await this.open(input.uid), { sent: m.id }); }
             case 'chat_verify': { const uid = str(input.uid).toLowerCase(); const k = this.known(); if (!k[uid]) throw new UserError('Noch keine Schlüssel bekannt.'); k[uid].verified = input.on !== '0'; k[uid].changed = false; this.put(this.key('chat_known'), k); return await this.open(uid); }
             case 'chat_blur': this.focus = false; return { ok: true };
+            // 9.5.2: kleine Statusabfrage für die rechte Leiste – richtet nichts ein, fragt nicht den Server (nur lokale Daten)
+            case 'chat_state': {
+                try { const u = this.get(this.key('chat_unread'), {}); let n = 0; for (const v of Object.values(u)) n += Math.max(0, int(v)); return { setup: !!this.get(this.key('chat_dev'), null), unread: n, error: this.error }; }
+                catch (e) { return { setup: false, unread: 0, error: '' }; }
+            }
             // ---- 3.5 Gruppen ----
             case 'chat_group_create': {
                 const mine = this.me().account.vrc_id; await this.device();

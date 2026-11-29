@@ -222,6 +222,6 @@
         el.onsubmit = e => { e.preventDefault(); const f = e.target; api('voice_cfg', { urls: f.urls.value, user: f.user.value, pass: f.pass.value }).then(r => { toast(T(r.msg)); settings(el); }).catch(x => toast(x.message, true)); };
     }
 
-    window.NexusVoice = { call, settings, busy: () => !!(st || ring) };
+    window.NexusVoice = { call, settings, busy: () => !!(st || ring), peer: () => (st && st.uid) || (ring && ring.from) || '' };
     if (window.VRCX && window.VRCX.connected) schedule();
 })();
