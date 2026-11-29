@@ -65,6 +65,7 @@ function notify(title, body, silent) {
 }
 
 /** Hilfsfunktionen für backend/tools.js */
+let capturePending = null;   // 9.3: einmalige Freigabe einer Aufnahmequelle (host.captureArm)
 const host = {
     userData: app.getPath('userData'),
     pluginFile: app.isPackaged ? path.join(process.resourcesPath, 'VRC-Nexus.streamDeckPlugin') : path.join(__dirname, 'streamdeck', 'VRC-Nexus.streamDeckPlugin'),
@@ -153,6 +154,19 @@ const host = {
     },
     /** 5.3: Panik von Uhr/Handy → Oberfläche verlässt NSFW sofort */
     nsfwOffUi: () => { if (win) win.webContents.executeJavaScript('window.NexusNsfw && NexusNsfw.offUi && NexusNsfw.offUi()').catch(() => {}); },
+    /** 9.3 Clip-Rückblick / Musik-Visualisierung: welche Fenster und Bildschirme gibt es (nur Name + Kennung, keine Bilder) */
+    captureSources: async () => (await desktopCapturer.getSources({ types: ['window', 'screen'], thumbnailSize: { width: 0, height: 0 }, fetchWindowIcons: false }))
+        .map(s => ({ id: s.id, name: s.name, kind: /^screen:/.test(s.id) ? 'screen' : 'window' })),
+    /** 9.3: das Fenster darf EINE Quelle für 20 s aufnehmen (siehe setDisplayMediaRequestHandler unten); { purpose, kind, id, audio } */
+    captureArm: spec => { capturePending = { spec: spec || {}, until: Date.now() + 20000 }; },
+    /** 9.3: Befehl an den Clip-Rückblick im Fenster ('save', Sekunden | 'discard'); Antwort { ok, msg | error } */
+    clipCmd: async (op, secs) => {
+        if (!win || win.isDestroyed()) return { ok: false, error: 'Das Fenster ist nicht bereit.' };
+        const js = op === 'discard' ? 'window.NexusClips && NexusClips.discard && NexusClips.discard()' : 'window.NexusClips && NexusClips.saveNow ? NexusClips.saveNow(' + (Number(secs) || 60) + ') : ({ ok: false, error: "Der Rückblick läuft nicht." })';
+        try { return await win.webContents.executeJavaScript(js); } catch (e) { return { ok: false, error: String(e.message || e).slice(0, 200) }; }
+    },
+    /** 9.3: Musik-Visualisierung im Fenster beenden (Panik/Privat-Modus) */
+    vizCmd: op => { if (win && !win.isDestroyed() && op === 'stop') return win.webContents.executeJavaScript('window.NexusMusicViz && NexusMusicViz.stop && NexusMusicViz.stop("Panik oder Privat-Modus")').catch(() => {}); },
     /** Spracheingabe: Aufnahme in der Oberfläche starten/stoppen */
     speechCmd: op => { if (win) win.webContents.executeJavaScript('window.NexusSpeech && NexusSpeech.cmd(' + JSON.stringify(op) + ')').catch(() => {}); },
     /** globale Taste für die Spracheingabe (auch wenn VRChat im Vordergrund ist) */
@@ -339,6 +353,20 @@ app.whenReady().then(async () => {
     // Übersetzer „VRChat → Text“: getDisplayMedia liefert den Windows-Systemton (Loopback) – das Bild wird in der Seite sofort verworfen
     try {
         session.defaultSession.setDisplayMediaRequestHandler((req, cb) => {
+            // 9.3: gezielte Freigabe (Clip-Rückblick / Musik-Visualisierung) – gilt einmal, 20 s, nur für die App-Seite; sonst wie bisher
+            const p = capturePending; capturePending = null;
+            if (p && Date.now() < p.until && req.frame && /^app:\/\/nexus\//.test(String(req.frame.url || ''))) {
+                desktopCapturer.getSources({ types: ['window', 'screen'], thumbnailSize: { width: 0, height: 0 }, fetchWindowIcons: false }).then(src => {
+                    const sp = p.spec || {};
+                    const screens = src.filter(x => /^screen:/.test(x.id));
+                    const pick = sp.purpose === 'audio' ? screens[0]
+                        : sp.id ? src.find(x => x.id === sp.id)
+                        : sp.kind === 'screen' ? screens[0] : src.find(x => /^screen:/.test(x.id) ? false : /^VRChat$/i.test(String(x.name).trim()));
+                    cb(pick ? Object.assign({ video: pick }, sp.audio ? { audio: sp.audio } : {}) : {});
+                }).catch(() => cb({}));
+                return;
+            }
+            // Übersetzer „VRChat → Text“: getDisplayMedia liefert den Windows-Systemton (Loopback) – das Bild wird in der Seite sofort verworfen
             desktopCapturer.getSources({ types: ['screen'] }).then(src => cb(src[0] ? { video: src[0], audio: 'loopback' } : {})).catch(() => cb({}));
         });
     } catch (e) { /* ältere Electron-Version */ }

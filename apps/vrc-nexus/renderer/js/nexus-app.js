@@ -402,7 +402,8 @@
 
     // ======================= Werkzeuge =======================
     const TOOLS = [
-        ['Bilder', [['shots', '📷', 'Screenshot-Manager', 'Screenshots ansehen, Welt & Mitspieler anzeigen und eintragen'], ['inventory', '🎒', 'Inventar', 'Bilder, Emojis, Sticker und Inventar (Galerie)']]],
+        ['Bilder', [['shots', '📷', 'Screenshot-Manager', 'Screenshots ansehen, Welt & Mitspieler anzeigen und eintragen'], ['inventory', '🎒', 'Inventar', 'Bilder, Emojis, Sticker und Inventar (Galerie)'],
+            ['cv:clips', '🎬', 'Clip-Rückblick', 'Die letzten Minuten von VRChat auf Knopfdruck als Video speichern (nur im Arbeitsspeicher, aus bis du startest)']]],
         ['Alltag', [['kit:status', '⏰', 'Status-Timer', 'Status für eine Weile setzen, danach automatisch zurück'], ['kit:remind', '🔔', 'Online-Erinnerung', 'Erinnert dich an etwas, sobald ein Freund online kommt'],
             ['kit:tz', '🕐', 'Ortszeit von Freunden', 'Wie spät ist es gerade bei deinen Freunden?'], ['kit:notes', '📝', 'Notizblock', 'Notizen und Checklisten, nur auf diesem Gerät'],
             ['kit:calendar', '📆', 'Geburtstags-Kalender', 'Geburtstage und Freundschaftstage als Kalender (ICS)'], ['kit:budget', '⏳', 'Spielzeit-Budget', 'Tages- und Wochenbudget mit freundlichem Hinweis'],
@@ -411,7 +412,8 @@
         ['VR & Extras', [['t9:steamvr', '🥽', 'SteamVR', 'Geräte & Akkus, Controller wiederfinden, Render-Auflösung, Spielbereich'],
             ['t9:vrprofiles', '📐', 'Spielbereich & Auflösung je Welt', 'Spielbereich-Profile speichern und anwenden, Render-Auflösung automatisch je Welt'],
             ['t9:trackers', '📍', 'Tracker & Kalibrierung', 'Tracker-Übersicht mit Zuordnung, Finden und Kalibrier-Hilfe'], ['t9:timer', '⏱', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
-            ['t9:fonts', '🔤', 'Schrift-Generator', 'Besondere Unicode-Schriften für Chatbox, Status und Bio']]],
+            ['t9:fonts', '🔤', 'Schrift-Generator', 'Besondere Unicode-Schriften für Chatbox, Status und Bio'],
+            ['cv:viz', '🎵', 'Musik-Visualisierung', 'Musik als Bewegung auf Avatar-Parametern: Tiefen, Mitten, Höhen und Takt per OSC']]],
         ['Verknüpfungen', [['f:photos', '🖼', 'VRChat-Fotos', 'Öffnet deinen VRChat-Fotoordner'], ['f:steam', '🎞', 'Steam-Screenshots', 'Öffnet deinen Steam-Screenshot-Ordner für VRChat'],
             ['f:nexus', '📁', 'VRC-Nexus-Daten', 'Öffnet den Datenordner dieser App'], ['f:vrchat', '📂', 'VRChat-Daten', 'Öffnet den VRChat-Datenordner (LocalLow)'],
             ['f:logs', '📜', 'VRChat-Logs', 'Öffnet den Ordner mit den VRChat-Logdateien'], ['f:crashes', '💥', 'Absturzberichte', 'Öffnet den Ordner mit VRChat-Crash-Dumps']]],
@@ -427,7 +429,7 @@
             ['x:friends', '📋', 'Freundesliste exportieren', 'Freundesliste als CSV'], ['x:avatars', '🎭', 'Eigene Avatare exportieren', 'Deine Avatare als CSV']]],
     ];
     // Auf Android: nur, was ohne PC funktioniert
-    const PC_ONLY = new Set(['t9:steamvr', 't9:vrprofiles', 't9:trackers', 'watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
+    const PC_ONLY = new Set(['cv:clips', 'cv:viz', 't9:steamvr', 't9:vrprofiles', 't9:trackers', 'watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
     if (MOBILE) TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => !PC_ONLY.has(t[0])); });
     else TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => t[0] !== 'pc'); });   // „Mit PC verbinden“ nur in der Handy-App
     for (let i = TOOLS.length - 1; i >= 0; i--) if (!TOOLS[i][1].length) TOOLS.splice(i, 1);
@@ -458,6 +460,7 @@
         curTool = id;
         if (id.startsWith('f:')) return run('tools_folder', { which: id.slice(2) }).catch(() => {});
         if (id.startsWith('t9:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusTools9) window.NexusTools9.render(id.slice(3), b); return; }   // 9.0
+        if (id.startsWith('cv:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); const m = id === 'cv:viz' ? window.NexusMusicViz : window.NexusClips; if (m) m.render(id.slice(3), b); return; }   // 9.3 Clip-Rückblick, Musik-Visualisierung
         if (id.startsWith('iq:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusQueue) window.NexusQueue.render(id.slice(3), b); return; }   // 9.0 Instanz-Warteschlange
         if (id.startsWith('kit:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusKit) window.NexusKit.render(id.slice(4), b); return; }   // 8.2 Alltag
         if (id === 'x:friends') { dl('nexus.php?export=friends'); return; }

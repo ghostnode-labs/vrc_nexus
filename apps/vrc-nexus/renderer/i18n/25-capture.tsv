@@ -1,0 +1,71 @@
+Clip-Rückblick läuft	Clip replay is running	Le replay de clips est actif	クリップのリプレイバッファが動作中
+Die Aufnahme konnte nicht gestartet werden – läuft VRChat? (Oder anderen Bildschirm wählen.)	Recording could not be started – is VRChat running? (Or choose another screen.)	L'enregistrement n'a pas pu démarrer – VRChat est-il lancé ? (Ou choisissez un autre écran.)	録画を開始できませんでした。VRChatは起動していますか？（別の画面を選ぶこともできます。）
+Es wird schon gespeichert.	Already saving.	Enregistrement déjà en cours.	すでに保存中です。
+Gesperrt: Panik oder Privat-Modus – es wird nichts aufgenommen, bis du Entwarnung gibst.	Locked: panic or private mode – nothing is recorded until you give the all-clear.	Verrouillé : panique ou mode privé – rien n'est enregistré avant la fin d'alerte.	ロック中：パニックまたはプライベートモードのため、解除するまで録画しません。
+Die Aufnahme gibt es nur in der Windows-App.	Recording is only available in the Windows app.	L'enregistrement n'existe que dans l'application Windows.	録画はWindowsアプリでのみ利用できます。
+Der Rückblick bleibt aus, bis du ihn startest – auch nach einem Neustart der App. Die Aufnahme liegt nur im Arbeitsspeicher und wird nie hochgeladen. Bei Panik und im Privat-Modus wird sie sofort verworfen.	The replay stays off until you start it – even after restarting the app. The recording exists only in memory and is never uploaded. On panic and in private mode it is discarded immediately.	Le replay reste désactivé jusqu'à son démarrage, même après un redémarrage de l'application. L'enregistrement n'existe qu'en mémoire et n'est jamais envoyé. En cas de panique ou en mode privé, il est supprimé immédiatement.	リプレイはあなたが開始するまでオフのままです（アプリ再起動後も）。録画はメモリ上にのみ存在し、アップロードされません。パニック時とプライベートモードでは即座に破棄されます。
+Rückblick stoppen	Stop replay	Arrêter le replay	リプレイを停止
+Rückblick starten	Start replay	Démarrer le replay	リプレイを開始
+Letzte	Last	Derniers	直近
+Sek.	sec.	s	秒
+Auch per Tastenkürzel (Einstellungen → System → Tastenkürzel) und Stream Deck.	Also via hotkey (Settings → System → Hotkeys) and Stream Deck.	Aussi via raccourci clavier (Paramètres → Système → Raccourcis) et Stream Deck.	ショートカットキー（設定 → システム → ショートカット）とStream Deckでも保存できます。
+Der Clip ist mindestens so lang wie gewünscht, ist weniger im Puffer, wird er kürzer.	The clip is at least as long as requested; if the buffer holds less, it is shorter.	Le clip dure au moins la durée demandée ; si le tampon en contient moins, il est plus court.	クリップは指定した長さ以上になります。バッファに足りない場合は短くなります。
+Zeitfenster	Time window	Fenêtre de temps	時間枠
+VRChat-Fenster	VRChat window	Fenêtre VRChat	VRChatウィンドウ
+Hauptbildschirm	Main screen	Écran principal	メイン画面
+Qualität	Quality	Qualité	画質
+sparsam	economical	économique	節約
+normal	normal	normale	標準
+hoch	high	haute	高
+Speichergrenze (MB)	Memory limit (MB)	Limite de mémoire (Mo)	メモリ上限（MB）
+Systemton mit aufnehmen (standardmäßig aus)	Also record system sound (off by default)	Enregistrer aussi le son système (désactivé par défaut)	システム音も録音する（初期はオフ）
+Meldung nach dem Speichern	Notify after saving	Notification après l'enregistrement	保存後に通知する
+Höchstens etwa	At most about	Au maximum environ	最大で約
+im Arbeitsspeicher	in memory	en mémoire	メモリ上
+Qualität wird wegen der Speichergrenze verringert	quality is reduced because of the memory limit	la qualité est réduite à cause de la limite de mémoire	メモリ上限のため画質を下げています
+Fenster und Bildschirme neu einlesen	Reload windows and screens	Recharger les fenêtres et écrans	ウィンドウと画面を再読み込み
+Noch keine Clips gespeichert.	No clips saved yet.	Aucun clip enregistré pour l'instant.	保存されたクリップはまだありません。
+Clip-Rückblick	Clip replay	Replay de clips	クリップリプレイ
+Letzte Clips	Latest clips	Derniers clips	最近のクリップ
+Rückblick läuft.	Replay is running.	Le replay est actif.	リプレイが動作中です。
+Musik-Visualisierung läuft	Music visualization is running	La visualisation musicale est active	音楽ビジュアライザーが動作中
+Der Ton konnte nicht abgegriffen werden – Mikrofon erlaubt? Läuft Musik?	The sound could not be captured – microphone allowed? Is music playing?	Le son n'a pas pu être capturé – micro autorisé ? De la musique est-elle lue ?	音声を取得できませんでした。マイクは許可されていますか？音楽は再生中ですか？
+Band	Band	Bande	帯域
+Noch keine Zuordnung. Mit „＋ Zuordnung“ ein Band einem Avatar-Parameter zuweisen.	No mapping yet. Use “＋ Mapping” to assign a band to an avatar parameter.	Aucune association. Avec « ＋ Association », reliez une bande à un paramètre d'avatar.	割り当てはまだありません。「＋ 割り当て」で帯域をアバターのパラメーターに割り当てます。
+Gesperrt: Panik oder Privat-Modus – die Visualisierung startet erst nach der Entwarnung.	Locked: panic or private mode – the visualization starts only after the all-clear.	Verrouillé : panique ou mode privé – la visualisation ne démarre qu'après la fin d'alerte.	ロック中：パニックまたはプライベートモードのため、解除後に開始できます。
+Die Musik-Visualisierung gibt es nur in der Windows-App.	Music visualization is only available in the Windows app.	La visualisation musicale n'existe que dans l'application Windows.	音楽ビジュアライザーはWindowsアプリでのみ利用できます。
+Visualisierung läuft	Visualization running	Visualisation active	ビジュアライザー動作中
+Tonquelle	Sound source	Source sonore	音声ソース
+Systemton (was der PC abspielt)	System sound (what the PC plays)	Son système (ce que le PC joue)	システム音（PCで再生中の音）
+Der Ton wird nur ausgewertet – nicht abgespielt, gespeichert oder verschickt. Die Visualisierung bleibt aus, bis du sie startest. Bei Panik und im Privat-Modus endet sie sofort.	The sound is only analysed – not played, stored or sent. The visualization stays off until you start it. On panic and in private mode it ends immediately.	Le son est uniquement analysé – ni lu, ni enregistré, ni envoyé. La visualisation reste désactivée jusqu'à son démarrage. En cas de panique ou en mode privé, elle s'arrête immédiatement.	音声は解析されるだけで、再生・保存・送信されません。ビジュアライザーは開始するまでオフのままです。パニック時とプライベートモードでは即座に終了します。
+Senderate	Send rate	Fréquence d'envoi	送信レート
+Mehr Glättung = ruhigere Bewegung. Die Senderate ist auf 20 Hz begrenzt, damit VRChat nicht überlastet wird.	More smoothing = calmer movement. The send rate is capped at 20 Hz so VRChat is not overloaded.	Plus de lissage = mouvement plus calme. La fréquence d'envoi est limitée à 20 Hz pour ne pas surcharger VRChat.	スムージングを強めると動きが穏やかになります。VRChatに負荷をかけないよう送信レートは20Hzまでです。
+Die Werte gehen von 0 bis 1. Zahl-Parameter (int) bekommen 0–255, Schalter (bool) schalten ab 50 %. Die Liste kommt vom aktuell getragenen Avatar; 18+-Parameter bleiben ohne Freischaltung gesperrt.	Values range from 0 to 1. Number parameters (int) get 0–255, switches (bool) turn on at 50 %. The list comes from the avatar you are wearing; 18+ parameters stay locked without unlock.	Les valeurs vont de 0 à 1. Les paramètres numériques (int) reçoivent 0–255, les interrupteurs (bool) s'activent à 50 %. La liste vient de l'avatar actuel ; les paramètres 18+ restent verrouillés sans déverrouillage.	値は0〜1です。数値パラメーター（int）は0〜255、スイッチ（bool）は50%以上でオンになります。リストは現在のアバターのものです。18+パラメーターは解除しない限りロックされます。
+Zuordnung	Mapping	Association	割り当て
+Zuordnung speichern	Save mapping	Enregistrer l'association	割り当てを保存
+Parameter neu einlesen	Reload parameters	Recharger les paramètres	パラメーターを再読み込み
+Keine Parameter erkannt – du kannst Namen auch von Hand eintragen (OSC muss in VRChat an sein).	No parameters detected – you can also type names by hand (OSC must be on in VRChat).	Aucun paramètre détecté – vous pouvez aussi saisir les noms à la main (l'OSC doit être activé dans VRChat).	パラメーターが検出されません。名前を手入力することもできます（VRChatでOSCをオンにしてください）。
+Musik-Visualisierung	Music visualization	Visualisation musicale	音楽ビジュアライザー
+Regler	Controls	Réglages	調整
+Zuordnung gespeichert.	Mapping saved.	Association enregistrée.	割り当てを保存しました。
+Visualisierung läuft.	Visualization is running.	La visualisation est active.	ビジュアライザーが動作中です。
+Höchstens 12 Zuordnungen.	At most 12 mappings.	12 associations au maximum.	割り当ては最大12件です。
+Die letzten Minuten von VRChat auf Knopfdruck als Video speichern (nur im Arbeitsspeicher, aus bis du startest)	Save the last minutes of VRChat as a video at the press of a button (memory only, off until you start it)	Enregistrer en vidéo les dernières minutes de VRChat d'un clic (en mémoire uniquement, désactivé jusqu'au démarrage)	ボタン一つでVRChatの直近数分を動画として保存（メモリ上のみ、開始するまでオフ）
+Musik als Bewegung auf Avatar-Parametern: Tiefen, Mitten, Höhen und Takt per OSC	Music as movement on avatar parameters: bass, mids, treble and beat via OSC	La musique en mouvement sur les paramètres d'avatar : graves, médiums, aigus et rythme via OSC	音楽をアバターのパラメーターの動きに：低音・中音・高音・ビートをOSCで送信
+Panik oder Privat-Modus – der Puffer wurde verworfen.	Panic or private mode – the buffer was discarded.	Panique ou mode privé – le tampon a été supprimé.	パニックまたはプライベートモード：バッファを破棄しました。
+Panik oder Privat-Modus	Panic or private mode	Panique ou mode privé	パニックまたはプライベートモード
+Die Quelle wurde beendet (Fenster geschlossen?).	The source ended (window closed?).	La source s'est arrêtée (fenêtre fermée ?).	ソースが終了しました（ウィンドウを閉じましたか？）。
+Kein Systemton verfügbar.	No system sound available.	Aucun son système disponible.	システム音を利用できません。
+Der Rückblick läuft nicht.	The replay is not running.	Le replay n'est pas actif.	リプレイは動作していません。
+Es ist noch nichts aufgenommen.	Nothing has been recorded yet.	Rien n'a encore été enregistré.	まだ何も録画されていません。
+Gesperrt (Panik oder Privat-Modus).	Locked (panic or private mode).	Verrouillé (panique ou mode privé).	ロック中（パニックまたはプライベートモード）。
+Tiefen (Bass)	Bass	Graves (basses)	低音（ベース）
+Mitten	Mids	Médiums	中音
+Höhen	Treble	Aigus	高音
+Gesamtpegel	Overall level	Niveau global	全体レベル
+Takt-Impuls	Beat pulse	Impulsion de rythme	ビートパルス
+Die Speichergrenze ist für dieses Zeitfenster zu klein – bitte Grenze erhöhen oder Zeitfenster verkürzen.	The memory limit is too small for this time window – raise the limit or shorten the window.	La limite de mémoire est trop faible pour cette fenêtre – augmentez la limite ou réduisez la fenêtre.	この時間枠にはメモリ上限が小さすぎます。上限を上げるか時間枠を短くしてください。
+🎬 Clip der letzten Minuten speichern	🎬 Save clip of the last minutes	🎬 Enregistrer un clip des dernières minutes	🎬 直近数分のクリップを保存
+🎵 Musik-Visualisierung an/aus	🎵 Music visualization on/off	🎵 Visualisation musicale activée/désactivée	🎵 音楽ビジュアライザー オン/オフ
+Visualisierung starten	Start visualization	Démarrer la visualisation	ビジュアライザーを開始
+Visualisierung stoppen	Stop visualization	Arrêter la visualisation	ビジュアライザーを停止

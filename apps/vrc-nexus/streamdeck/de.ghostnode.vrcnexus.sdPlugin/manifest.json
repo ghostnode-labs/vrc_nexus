@@ -332,6 +332,43 @@
       ]
     },
     {
+      "UUID": "de.ghostnode.vrcnexus.clip",
+      "Name": "Clip speichern",
+      "Tooltip": "Speichert die letzten Sekunden des Clip-Rückblicks als Video (der Rückblick muss in VRC Nexus laufen)",
+      "Icon": "imgs/camera_icon",
+      "States": [
+        {
+          "Image": "imgs/camera_key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "de.ghostnode.vrcnexus.musicviz",
+      "Name": "Musik-Visualisierung",
+      "Tooltip": "Schaltet die Musik-Visualisierung für Avatare an/aus",
+      "Icon": "imgs/media_icon",
+      "States": [
+        {
+          "Image": "imgs/media_key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/media_key_on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
       "UUID": "de.ghostnode.vrcnexus.speech",
       "Name": "Spracheingabe",
       "Tooltip": "Sprache → Chatbox (Whisper): drücken bzw. halten",

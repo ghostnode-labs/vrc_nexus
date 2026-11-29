@@ -35,6 +35,8 @@ const HOTKEYS = [
     ['keys.overlay', '🥽 VR-Overlay ein/aus', 'overlay'],
     ['keys.show', '🪟 VRC Nexus nach vorne holen', 'show'],
     ['keys.mini', '🪟 Mini-Modus ein/aus', 'mini'],
+    ['keys.clip', '🎬 Clip der letzten Minuten speichern', 'clip'],
+    ['keys.musicviz', '🎵 Musik-Visualisierung an/aus', 'musicviz'],
 ];
 /** nie aus einer Datei übernehmen: Server-Adressen und Webhooks (eine fremde Sicherung könnte sonst Daten umleiten) */
 const IMPORT_DENY = /(api_base|webhook|_url$|relay|server|endpoint|\.host$)/i;
