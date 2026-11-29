@@ -177,6 +177,9 @@
         const hs = $('#hdSettings'); if (hs) hs.classList.toggle('active', name === 'settings');
         $$('.vx-tab').forEach(p => { p.hidden = p.dataset.pane !== name; });
         store.set('tab', name);
+        // 9.3: im 🔞-Bereich wird der Kopf „After Dark“ (nie im Privat-Modus oder ohne Freigabe – siehe CSS body.nx-priv)
+        document.body.classList.toggle('tab-nsfw', name === 'nsfw');
+        $$('.vx-head .hud-ad').forEach(x => { x.hidden = name !== 'nsfw'; });
         store.set('tabSub', sub);
         // 3.1: zuletzt benutzten Eintrag je Menügruppe merken (für Strg+1…9)
         const gb = $$('#tabs .vx-mgroup [data-tab="' + name + '"]').find(b => (b.dataset.msub || '') === sub);

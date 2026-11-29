@@ -59,6 +59,7 @@
             // 6.7 Privat-Modus 2.0: 18+ in der Oberfläche ausblenden – ein kleiner Knopf bleibt zum Beenden
             const hide = !!(d.private && d.priv_hide && d.access.unlocked);
             document.body.classList.toggle('nx-priv-hide', hide);
+            document.body.classList.toggle('nx-priv', !!d.private || !d.access.unlocked);   // 9.3: kein „After Dark“-Kopf im Privat-Modus / ohne Freigabe
             let pv = document.getElementById('nxPrivOff');
             if (hide && !pv) { pv = document.createElement('button'); pv.id = 'nxPrivOff'; pv.type = 'button'; pv.className = 'nx-priv-off'; pv.textContent = '🕶'; pv.title = T('Privat-Modus beenden');
                 pv.addEventListener('click', () => api('nsfwx_private', { on: '0' }).then(() => refreshAccess()).catch(x => toast(x.message, true))); document.body.appendChild(pv); }
