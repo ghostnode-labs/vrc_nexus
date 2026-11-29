@@ -1,0 +1,126 @@
+Fahrt läuft	Camera path running	Trajet en cours	カメラパス再生中
+Fortschritt	Progress	Progression	進行状況
+Zuletzt gestoppt	Last stopped	Dernier arrêt	最後の停止
+OSC aktiv	OSC active	OSC actif	OSC有効
+Noch nichts von VRChat empfangen – OSC einschalten und die Kamera öffnen.	Nothing received from VRChat yet – turn on OSC and open the camera.	Rien reçu de VRChat pour l'instant – activez l'OSC et ouvrez la caméra.	まだVRChatから何も受信していません。OSCをオンにしてカメラを開いてください。
+Zeit (s)	Time (s)	Temps (s)	時間（秒）
+Pose (X Y Z, Drehung X Y Z)	Pose (X Y Z, rotation X Y Z)	Pose (X Y Z, rotation X Y Z)	ポーズ（X Y Z、回転 X Y Z）
+Aktuelle Kamera-Pose übernehmen	Use current camera pose	Reprendre la pose actuelle de la caméra	現在のカメラポーズを使用
+Kamera hierhin setzen	Move camera here	Placer la caméra ici	カメラをここへ移動
+Punkt entfernen	Remove point	Supprimer le point	ポイントを削除
+Jeder Punkt ist eine Kamera-Stellung zu einer Zeit. Am einfachsten: Kamera in VRChat hinstellen und „＋ Aktuelle Kamera-Pose“ drücken. Leere Felder bleiben unverändert.	Each point is a camera position at a given time. Easiest way: place the camera in VRChat and press “＋ Current camera pose”. Empty fields stay unchanged.	Chaque point est une position de caméra à un instant donné. Le plus simple : placez la caméra dans VRChat et appuyez sur « ＋ Pose actuelle de la caméra ». Les champs vides restent inchangés.	各ポイントは、ある時刻のカメラ位置です。VRChatでカメラを置いて「＋ 現在のカメラポーズ」を押すのが一番簡単です。空欄の項目は変更されません。
+Noch keine Punkte.	No points yet.	Aucun point pour l'instant.	ポイントはまだありません。
+Aktuelle Kamera-Pose	Current camera pose	Pose actuelle de la caméra	現在のカメラポーズ
+Gesamtdauer (s)	Total duration (s)	Durée totale (s)	合計時間（秒）
+Alle Punkte löschen	Delete all points	Supprimer tous les points	すべてのポイントを削除
+z. B. Runde um die Bühne	e.g. lap around the stage	p. ex. tour de la scène	例：ステージを一周
+Übergang	Transition	Transition	補間
+Linear	Linear	Linéaire	リニア
+Weich (langsam an und aus)	Smooth (ease in and out)	Doux (départ et arrivée lents)	なめらか（ゆっくり加速・減速）
+Glatte Kurve durch alle Punkte	Smooth curve through all points	Courbe lisse passant par tous les points	全ポイントを通る滑らかな曲線
+Endlos wiederholen	Repeat endlessly	Répéter sans fin	無限に繰り返す
+Fahrt speichern	Save camera path	Enregistrer le trajet	カメラパスを保存
+Die VRChat-Kamera muss offen sein (Foto- oder Drohnen-Modus). Für weiche Fahrten in VRChat „Weiche Bewegung“ ausschalten. Panik und Privat-Modus stoppen sofort.	The VRChat camera must be open (photo or drone mode). For smooth paths, turn off “Smooth movement” in VRChat. Panic and private mode stop immediately.	La caméra VRChat doit être ouverte (mode photo ou drone). Pour des trajets fluides, désactivez « Mouvement doux » dans VRChat. La panique et le mode privé arrêtent immédiatement.	VRChatのカメラを開いておく必要があります（写真モードまたはドローンモード）。滑らかに動かすにはVRChatの「スムーズ移動」をオフにしてください。パニックとプライベートモードで即座に停止します。
+Von oben (X/Z)	From above (X/Z)	Vue de dessus (X/Z)	上から（X/Z）
+Weg von oben	Path seen from above	Trajet vu de dessus	上から見た経路
+Von der Seite (X/Y)	From the side (X/Y)	Vue de côté (X/Y)	横から（X/Y）
+Weg von der Seite	Path seen from the side	Trajet vu de côté	横から見た経路
+Noch keine gespeicherten Fahrten.	No saved camera paths yet.	Aucun trajet enregistré pour l'instant.	保存済みのカメラパスはまだありません。
+Ablauf	Playback	Lecture	再生
+Gespeicherte Fahrten	Saved camera paths	Trajets enregistrés	保存済みカメラパス
+Mindestens zwei Punkte	At least two points	Au moins deux points	2つ以上のポイントが必要
+Eine Pose braucht 6 Zahlen (Position X Y Z, Drehung X Y Z).	A pose needs 6 numbers (position X Y Z, rotation X Y Z).	Une pose nécessite 6 nombres (position X Y Z, rotation X Y Z).	ポーズには6つの数値が必要です（位置 X Y Z、回転 X Y Z）。
+Noch keine Kamera-Pose von VRChat – Kamera öffnen und OSC einschalten.	No camera pose from VRChat yet – open the camera and turn on OSC.	Pas encore de pose de caméra de VRChat – ouvrez la caméra et activez l'OSC.	VRChatからのカメラポーズがまだありません。カメラを開いてOSCをオンにしてください。
+Alle Punkte dieser Fahrt löschen?	Delete all points of this camera path?	Supprimer tous les points de ce trajet ?	このカメラパスのポイントをすべて削除しますか？
+Fahrt löschen?	Delete camera path?	Supprimer le trajet ?	カメラパスを削除しますか？
+Gleichmäßig	Even	Régulier	等間隔
+Immer schneller	Faster and faster	De plus en plus vite	だんだん速く
+Immer langsamer	Slower and slower	De plus en plus lent	だんだん遅く
+Gruppen mit Pause	Groups with pause	Groupes avec pause	グループ＋休止
+Eigene Abstände	Custom intervals	Intervalles personnalisés	カスタム間隔
+Abstände in Sekunden (werden wiederholt)	Intervals in seconds (repeated)	Intervalles en secondes (répétés)	間隔（秒、繰り返し）
+Mindestens 0,3 s zwischen zwei Fotos. Panik und Privat-Modus stoppen die Serie sofort.	At least 0.3 s between two photos. Panic and private mode stop the series immediately.	Au moins 0,3 s entre deux photos. La panique et le mode privé arrêtent la série immédiatement.	写真の間隔は最低0.3秒です。パニックとプライベートモードで連写は即座に停止します。
+Bewegung je Foto	Movement per photo	Mouvement par photo	写真ごとの動き
+Umkreisen (ums Motiv vor der Kamera)	Orbit (around the subject in front of the camera)	Orbite (autour du sujet devant la caméra)	周回（カメラ前の被写体の周り）
+Zoom-Fahrt	Zoom ramp	Zoom progressif	ズーム移動
+Heben / Senken	Raise / lower	Monter / descendre	上昇 / 下降
+Heranfahren / Zurückfahren	Move in / move out	Avancer / reculer	前進 / 後退
+Ausgangs-Pose (leer = aktuelle Kamera)	Start pose (empty = current camera)	Pose de départ (vide = caméra actuelle)	開始ポーズ（空欄＝現在のカメラ）
+Beim Umkreisen liegt das Motiv in der eingestellten Entfernung vor der Kamera; die Kamera dreht sich mit und schaut immer darauf.	When orbiting, the subject is at the set distance in front of the camera; the camera turns with it and always faces it.	En orbite, le sujet se trouve à la distance réglée devant la caméra ; la caméra tourne avec et le regarde toujours.	周回では、被写体は設定した距離だけカメラの前にあります。カメラは一緒に回転し、常に被写体の方を向きます。
+Zeitleiste der Fotos	Photo timeline	Chronologie des photos	写真のタイムライン
+Kamera-Stellungen von oben	Camera positions from above	Positions de la caméra vues de dessus	上から見たカメラ位置
+Kamera je Foto	Camera per photo	Caméra par photo	写真ごとのカメラ
+Ablauf-Vorschau	Sequence preview	Aperçu de la séquence	シーケンスのプレビュー
+Kamera bleibt stehen	Camera stays in place	La caméra reste immobile	カメラは動きません
+Beispiel-Pose (noch keine Kamera-Pose von VRChat)	Example pose (no camera pose from VRChat yet)	Pose d'exemple (pas encore de pose de caméra de VRChat)	サンプルのポーズ（VRChatからのカメラポーズはまだありません）
+Keine Screenshots gefunden – Foto-Ordner unter Einstellungen → Medien prüfen.	No screenshots found – check the photo folder under Settings → Media.	Aucune capture trouvée – vérifiez le dossier photo dans Paramètres → Médias.	スクリーンショットが見つかりません。設定 → メディアで写真フォルダーを確認してください。
+Die neuesten 24 Bilder. Weitere findest du im Screenshot-Manager („🎨 Bearbeiten“).	The 24 newest images. You'll find more in the screenshot manager (“🎨 Edit”).	Les 24 images les plus récentes. Vous en trouverez d'autres dans le gestionnaire de captures (« 🎨 Modifier »).	最新の24枚です。ほかの画像はスクリーンショットマネージャー（「🎨 編集」）にあります。
+Bild wählen	Choose image	Choisir une image	画像を選択
+Vorschau. Im Zuschnitt-Modus mit den Pfeiltasten verschieben, mit Umschalt + Pfeiltasten die Größe ändern.	Preview. In crop mode, move with the arrow keys and resize with Shift + arrow keys.	Aperçu. En mode recadrage, déplacez avec les flèches et redimensionnez avec Maj + flèches.	プレビュー。切り抜きモードでは矢印キーで移動、Shift＋矢印キーでサイズを変更します。
+Zuschnitt: Rahmen ziehen zum Verschieben, Ecke unten rechts zum Vergrößern.	Crop: drag the frame to move it, drag the bottom-right corner to resize.	Recadrage : faites glisser le cadre pour le déplacer, le coin inférieur droit pour le redimensionner.	切り抜き：枠をドラッグで移動、右下の角をドラッグでサイズ変更。
+Klick ins Bild setzt den gewählten Text oder Sticker an diese Stelle.	Clicking the image places the selected text or sticker there.	Un clic dans l'image place le texte ou l'autocollant choisi à cet endroit.	画像をクリックすると、選択中のテキストやステッカーをその位置に置きます。
+Farben zurücksetzen	Reset colours	Réinitialiser les couleurs	色をリセット
+Seitenverhältnis	Aspect ratio	Format	アスペクト比
+Frei	Free	Libre	自由
+Zuschnitt fertig	Done cropping	Recadrage terminé	切り抜き完了
+Zuschnitt bearbeiten	Edit crop	Modifier le recadrage	切り抜きを編集
+Nach links drehen	Rotate left	Pivoter à gauche	左に回転
+Nach rechts drehen	Rotate right	Pivoter à droite	右に回転
+Spiegeln	Mirror	Miroir	反転
+Ganzes Bild	Whole image	Image entière	画像全体
+Ebenen	Layers	Calques	レイヤー
+Waagerecht	Horizontal	Horizontal	水平位置
+Senkrecht	Vertical	Vertical	垂直位置
+Schatten	Shadow	Ombre	影
+Ebene entfernen	Remove layer	Supprimer le calque	レイヤーを削除
+Welt- und Spieler-Infos des Originals übernehmen (nur PNG)	Keep the original's world and player info (PNG only)	Reprendre les infos de monde et de joueurs de l'original (PNG uniquement)	元画像のワールド・プレイヤー情報を引き継ぐ（PNGのみ）
+Als neue Datei speichern	Save as new file	Enregistrer comme nouveau fichier	新しいファイルとして保存
+Das Original bleibt unverändert. GPS-, Kamera- und andere Metadaten werden immer entfernt; gespeichert wird im Unterordner „VRC Nexus Studio“ deines Foto-Ordners.	The original stays unchanged. GPS, camera and other metadata are always removed; the file is saved in the “VRC Nexus Studio” subfolder of your photo folder.	L'original reste inchangé. Les métadonnées GPS, appareil et autres sont toujours supprimées ; le fichier est enregistré dans le sous-dossier « VRC Nexus Studio » de votre dossier photo.	元画像は変更されません。GPS・カメラなどのメタデータは常に削除されます。写真フォルダー内のサブフォルダー「VRC Nexus Studio」に保存されます。
+Farbe & Licht	Colour & light	Couleur et lumière	色と明るさ
+Zuschnitt & Drehen	Crop & rotate	Recadrer et pivoter	切り抜きと回転
+Text & Sticker	Text & stickers	Texte et autocollants	テキストとステッカー
+Anderes Bild	Other image	Autre image	別の画像
+Das Bild konnte nicht geladen werden.	The image could not be loaded.	L'image n'a pas pu être chargée.	画像を読み込めませんでした。
+Alle Änderungen an diesem Bild verwerfen?	Discard all changes to this image?	Annuler toutes les modifications de cette image ?	この画像への変更をすべて破棄しますか？
+Dein Text	Your text	Votre texte	テキストを入力
+Das Bild konnte nicht erzeugt werden.	The image could not be created.	L'image n'a pas pu être générée.	画像を生成できませんでした。
+Wird gespeichert …	Saving …	Enregistrement …	保存中…
+Gespeichert als neue Datei:	Saved as new file:	Enregistré comme nouveau fichier :	新しいファイルとして保存しました：
+Anzahl Fotos	Number of photos	Nombre de photos	写真の枚数
+Abstand (s)	Interval (s)	Intervalle (s)	間隔（秒）
+Start nach (s)	Start after (s)	Démarrer après (s)	開始まで（秒）
+Fotos je Gruppe	Photos per group	Photos par groupe	グループごとの枚数
+Pause zwischen Gruppen (s)	Pause between groups (s)	Pause entre les groupes (s)	グループ間の休止（秒）
+Abstand zum Motiv (m)	Distance to subject (m)	Distance au sujet (m)	被写体までの距離（m）
+Winkel gesamt (°)	Total angle (°)	Angle total (°)	合計角度（°）
+Ziel-Zoom	Target zoom	Zoom cible	目標ズーム
+Höhe gesamt (m)	Total height (m)	Hauteur totale (m)	合計の高さ（m）
+Strecke gesamt (m)	Total distance (m)	Distance totale (m)	合計距離（m）
+Warten nach der Bewegung (ms)	Wait after moving (ms)	Attente après le mouvement (ms)	移動後の待機（ms）
+Fahrt abspielen	Play camera path	Lire le trajet	カメラパスを再生
+Serie starten	Start series	Lancer la série	連写を開始
+Kontrast	Contrast	Contraste	コントラスト
+Temperatur	Temperature	Température	色温度
+Vignette	Vignette	Vignettage	周辺減光
+Foto-Studio	Photo studio	Studio photo	フォトスタジオ
+Kamera-Fahrten	Camera paths	Trajets de caméra	カメラパス
+Kamera-Punkte setzen, weich dazwischen fahren, Vorschau von oben und von der Seite	Set camera points, glide smoothly between them, preview from above and from the side	Placer des points de caméra, glisser en douceur entre eux, aperçu de dessus et de côté	カメラのポイントを置き、その間を滑らかに移動。上と横からプレビュー
+Serienbilder	Photo series	Rafales de photos	連写
+Fotos nach Muster, auf Wunsch mit Umkreisen, Zoom oder Heben je Foto	Photos by pattern, optionally with orbit, zoom or raise per photo	Photos selon un motif, avec orbite, zoom ou élévation par photo si souhaité	パターンで撮影。写真ごとに周回・ズーム・上昇も可能
+Bildbearbeitung	Photo editing	Retouche photo	画像編集
+Zuschneiden (auch 4:5, 1:1, 9:16), Licht und Farbe, Text und Sticker – als neue Datei ohne Metadaten	Crop (incl. 4:5, 1:1, 9:16), light and colour, text and stickers – as a new file without metadata	Recadrer (aussi 4:5, 1:1, 9:16), lumière et couleur, texte et autocollants – en nouveau fichier sans métadonnées	切り抜き（4:5・1:1・9:16も）、明るさと色、テキストとステッカー。メタデータなしの新しいファイルとして保存
+Kamera-Fahrten & Serien mit Bewegung (Foto-Studio)	Camera paths & series with movement (photo studio)	Trajets de caméra et séries avec mouvement (studio photo)	カメラパスと動きのある連写（フォトスタジオ）
+Fahrt gespeichert.	Camera path saved.	Trajet enregistré.	カメラパスを保存しました。
+Eine Fahrt braucht mindestens zwei Punkte.	A camera path needs at least two points.	Un trajet nécessite au moins deux points.	カメラパスには2つ以上のポイントが必要です。
+Bitte der Fahrt einen Namen geben.	Please give the camera path a name.	Veuillez donner un nom au trajet.	カメラパスに名前を付けてください。
+Es läuft schon eine Fahrt oder Serie.	A camera path or series is already running.	Un trajet ou une série est déjà en cours.	すでにカメラパスか連写が実行中です。
+Fahrt nicht gefunden.	Camera path not found.	Trajet introuvable.	カメラパスが見つかりません。
+Das Foto-Studio gibt es nur in der Windows-App.	The photo studio is only available in the Windows app.	Le studio photo n'existe que dans l'application Windows.	フォトスタジオはWindowsアプリでのみ利用できます。
+Für diese Bewegung brauche ich die Kamera-Pose – Kamera in VRChat öffnen (OSC an) oder eine Pose eintragen.	This movement needs the camera pose – open the camera in VRChat (OSC on) or enter a pose.	Ce mouvement nécessite la pose de la caméra – ouvrez la caméra dans VRChat (OSC activé) ou saisissez une pose.	この動きにはカメラポーズが必要です。VRChatでカメラを開く（OSCオン）か、ポーズを入力してください。
+Kein Bild empfangen.	No image received.	Aucune image reçue.	画像を受信していません。
+Nur PNG oder JPEG.	PNG or JPEG only.	PNG ou JPEG uniquement.	PNGまたはJPEGのみ。
+Das Bild ist beschädigt.	The image is damaged.	L'image est endommagée.	画像が破損しています。
+Das Bild ist zu groß.	The image is too large.	L'image est trop grande.	画像が大きすぎます。
+Kein freier Dateiname gefunden.	No free file name found.	Aucun nom de fichier libre trouvé.	空いているファイル名が見つかりません。
+Die Fahrt ist unlesbar.	The camera path is unreadable.	Le trajet est illisible.	カメラパスを読み取れません。
+OSC-Fehler	OSC error	Erreur OSC	OSCエラー

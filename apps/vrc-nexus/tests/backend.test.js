@@ -7291,3 +7291,5 @@ require('./studio.test')(test);
 require('./creator.test')(test);
 // 9.3 OSC-Szenen teilen: Schema, Signatur, 18+-Sperre, Drosselung, Vorschau == Senden (Mocks)
 require('./oscshare.test')(test);
+// 9.3 Foto-Studio: Kamera-Fahrten, Serien, Bearbeitung (Attrappen)
+require('./photostudio.test')(test);
