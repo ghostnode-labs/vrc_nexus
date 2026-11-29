@@ -7451,3 +7451,5 @@ require('./timeline.test')(test);
 require('./nsfw94.test')(test);
 // 9.5.1 Tanz-Studio (Oberfläche, Attrappe)
 require('./dance-ui.test')(test);
+// 9.5.1 Tanz-Studio: Musik-Modul (Attrappen) + Einstellungen dance.audio.*
+require('./danceaudio.test')(test);

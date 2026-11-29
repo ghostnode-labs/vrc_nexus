@@ -42,6 +42,20 @@ const FIELDS = [
     ['audio.echo', 'audio', 'Mikrofon-Optionen', 'select', '', 'Echo-Unterdrückung', 'Gilt als Vorgabe für alle Funktionen mit Mikrofon.', [['', 'wie in der Funktion'], ['on', 'an'], ['off', 'aus']]],
     ['audio.noise', 'audio', 'Mikrofon-Optionen', 'select', '', 'Rauschunterdrückung', '', [['', 'wie in der Funktion'], ['on', 'an'], ['off', 'aus']]],
     ['audio.agc', 'audio', 'Mikrofon-Optionen', 'select', '', 'Automatische Verstärkung', '', [['', 'wie in der Funktion'], ['on', 'an'], ['off', 'aus']]],
+    // ---------- 9.5.1 Tanz-Studio: Musik (renderer/js/nexus-dance-audio.js). Leere Geräte-ID = Wahl aus den Audio-Einstellungen bzw. Systemstandard ----------
+    ['dance.audio.mon_id', 'audio', 'Tanz-Studio', 'hidden', '', 'Mithören: Gerät (ID)', ''],
+    ['dance.audio.mon_label', 'audio', 'Tanz-Studio', 'hidden', '', 'Mithören: Gerät (Name)', ''],
+    ['dance.audio.out_id', 'audio', 'Tanz-Studio', 'hidden', '', 'Zweiter Ausgang: Gerät (ID)', ''],
+    ['dance.audio.out_label', 'audio', 'Tanz-Studio', 'hidden', '', 'Zweiter Ausgang: Gerät (Name)', ''],
+    ['dance.audio.mic_id', 'audio', 'Tanz-Studio', 'hidden', '', 'Eigene Stimme: Mikrofon (ID)', ''],
+    ['dance.audio.mic_label', 'audio', 'Tanz-Studio', 'hidden', '', 'Eigene Stimme: Mikrofon (Name)', ''],
+    ['dance.audio.mon_volume', 'audio', 'Tanz-Studio', 'range', 70, 'Mithören: Lautstärke (%)', 'Was du selbst hörst.', [0, 100]],
+    ['dance.audio.out_volume', 'audio', 'Tanz-Studio', 'range', 100, 'Zweiter Ausgang: Lautstärke (%)', 'Was andere über das virtuelle Mikrofon hören (z. B. VB-CABLE). VRChat-Mikrofone sind auf Sprache optimiert – Musik klingt dort dünner.', [0, 100]],
+    ['dance.audio.offset_ms', 'audio', 'Tanz-Studio', 'range', 0, 'Versatz zweiter Ausgang (ms)', 'Plus = zweiter Ausgang später, minus = Mithören später (−500 bis +500).', [-500, 500]],
+    ['dance.audio.voice_on', 'audio', 'Tanz-Studio', 'bool', false, 'Eigene Stimme zur Musik mischen', 'Nur auf den zweiten Ausgang; das Mikrofon läuft nur während die Musik spielt.'],
+    ['dance.audio.voice_volume', 'audio', 'Tanz-Studio', 'range', 100, 'Eigene Stimme: Lautstärke (%)', '', [0, 100]],
+    ['dance.audio.echo', 'audio', 'Tanz-Studio', 'select', 'on', 'Eigene Stimme: Echo-Unterdrückung', '', [['on', 'an'], ['off', 'aus']]],
+    ['dance.audio.noise', 'audio', 'Tanz-Studio', 'select', 'on', 'Eigene Stimme: Rauschunterdrückung', '', [['on', 'an'], ['off', 'aus']]],
     // ---------- Oberfläche ----------
     ['ui.lang', 'ui', 'Aussehen', 'select', 'auto', 'Sprache / Language', 'Auch über die Flagge umschaltbar. „Automatisch“ nimmt die Sprache von Windows/Android (sonst Englisch).', [['auto', '🌐 Automatisch (Systemsprache)'], ['de', 'Deutsch'], ['en', 'English'], ['fr', 'Français'], ['ja', '日本語']]],
     ['ui.theme', 'ui', 'Aussehen', 'select', 'neon', 'Theme', 'Auch über 🎨 unten rechts umschaltbar.', [['neon', '🌃 Neon (dunkel, Standard)'], ['midnight', '🌌 Mitternacht (dunkel)'], ['snow', '❄️ Schnee (hell)'], ['sakura', '🌸 Sakura (hell)'], ['warm', '🍂 Warm (hell, ruhig)'], ['beach', '🌴 Neon Beach (dunkel, Sonnenuntergang)'], ['auto', '🌗 Automatisch (wie Windows/Android)']]],
@@ -361,7 +375,7 @@ class Settings {
     /** Für die Oberfläche: Schema ohne Funktionen */
     schema() { return { tabs: TABS, fields: FIELDS.map(([key, tab, section, type, def, label, hint, opts]) => ({ key, tab, section, type, def, label, hint, opts: opts || null })) }; }
     /** Teil für das Rendern der Seite (Aussehen sofort anwenden) */
-    ui() { const s = this.all(); return Object.fromEntries(Object.entries(s).filter(([k]) => k.startsWith('ui.') || k.startsWith('audio.') || k === 'vrc.self_invite' || k.startsWith('social.show') || k === 'social.sort')); }
+    ui() { const s = this.all(); return Object.fromEntries(Object.entries(s).filter(([k]) => k.startsWith('ui.') || k.startsWith('audio.') || k.startsWith('dance.audio.') || k === 'vrc.self_invite' || k.startsWith('social.show') || k === 'social.sort')); }
 }
 
 module.exports = { Settings, FIELDS, STATUS, TABS, cleanCardSizes };

@@ -33,7 +33,7 @@
     const DEF_CFG = { height_cm: 170, mirror: false, yaw_deg: 0, offset_x: 0, offset_z: 0, floor_y: 0, trackers: TRACKERS.map(t => t[0]), rate_hz: 60, tempo: 100, loop: false, a: '', b: '' };
     const DEF_AUDIO = { monitor: 80, mic: '', micVol: 100, offset: 0, voice: false, voiceVol: 80 };
 
-    let box = null, st = null, cfg = Object.assign({}, DEF_CFG), aud = Object.assign({}, DEF_AUDIO, store.get('danceAudio', {}));
+    let box = null, st = null, cfg = Object.assign({}, DEF_CFG), aud = Object.assign({}, DEF_AUDIO);
     let busy = false, pollT = null, prevT = null, prevBusy = false, lastPrev = null, prevDirty = true, prevView = store.get('danceView', 'front');
     let t0 = 0, tAt = 0, rate = 1, playing = false, dragging = false, expectUntil = 0, music = null, cal = null, calT = null, cfgT = null, cfgPatch = {}, ro = null;
     let kbBound = false, tickBound = false, outputs = [], figure = null;
@@ -122,11 +122,23 @@
     function bindTicks() {
         const a = A(); if (tickBound || !a || !a.onTick) return;
         tickBound = true;
-        a.onTick(arg => {   // ~10 Hz von der Musik; nur senden, solange wir spielen
-            if (!playing) return;
-            const t = arg && typeof arg === 'object' && Number.isFinite(arg.t) ? arg.t : (Number.isFinite(a.time) ? a.time : now());
-            api('dance_clock', { t, playing: '1', rate }).catch(() => {});
+        a.onTick(arg => {   // ~10 Hz und bei Play/Pause/Seek/Stopp/Ende von der Musik → dance_clock
+            if (!a.loaded) return;
+            const t = arg && Number.isFinite(arg.t) ? arg.t : a.time;
+            api('dance_clock', { t, playing: yes(arg ? arg.playing : playing), rate: arg && arg.rate ? arg.rate : rate }).catch(() => {});
+            if (arg && arg.ended && playing) musicEnded();
         });
+        if (a.onError) a.onError(m => toast(String(m), true));
+    }
+    // Musik zu Ende: das Hauptprogramm entscheidet (Schleife/Abschnitt) – läuft der Tanz weiter, Musik an die Tanz-Zeit setzen und neu starten
+    function musicEnded() {
+        expectUntil = 0;
+        load().then(() => {
+            const a = A();
+            if (st && st.playing && a) { a.seek(num(st.t, 0)); Promise.resolve(a.play()).catch(() => {}); }
+            else { playing = false; if (a) { try { a.stop(); } catch (e) { /* egal */ } } ind(); }
+            refresh();
+        }).catch(() => {});
     }
 
     // ---------- Kalibrieren ----------
@@ -165,16 +177,24 @@
     }
     async function loadMusic(file) {
         const a = A(); if (!file || !a) return;
-        try { stopAll(); await a.load(file); music = { name: file.name }; toast('🎵 ' + file.name); applyAudio(); view(); } catch (e) { music = null; toast(e.message || T('Die Musik konnte nicht geladen werden.'), true); view(); }
+        try { stopAll(); await a.load(file); music = { name: file.name }; toast('🎵 ' + file.name); applyAudio(); readAudio(); view(); } catch (e) { music = null; toast(e.message || T('Die Musik konnte nicht geladen werden.'), true); view(); }
     }
-    function applyAudio() {
+    // Einstellungen speichert das Musik-Modul selbst (dance.audio.*); hier nur lesen und Änderungen weiterreichen
+    function readAudio() {
+        const a = A(); if (!a || !a.settings) return;
+        const x = a.settings();
+        aud = { monitor: num(x.monVol, 70), outVol: num(x.outVol, 100), mic: String(x.outId || ''), micLabel: String(x.outLabel || ''), offset: num(x.offsetMs, 0), voice: !!x.voiceOn, voiceVol: num(x.micVol, 100) };
+    }
+    function applyAudio() { const a = A(); if (a && a.setRate) { try { a.setRate(cfg.tempo / 100); } catch (e) { /* egal */ } } }
+    function pushAudio(k) {
         const a = A(); if (!a) return;
-        try {
-            a.setMonitorVolume(aud.monitor / 100); a.setMicDevice(aud.mic); a.setMicVolume(aud.micVol / 100); a.setOffsetMs(aud.offset); a.setVoiceMix(!!aud.voice, aud.voiceVol / 100);
-            if (a.setRate) a.setRate(cfg.tempo / 100);
-        } catch (e) { /* egal */ }
+        const run = r => { if (r && r.catch) r.catch(e => toast((e && e.message) || T('Die Musik konnte nicht geladen werden.'), true)); };
+        if (k === 'monitor') a.setMonitorVolume(aud.monitor);
+        else if (k === 'outVol') a.setOutVolume(aud.outVol);
+        else if (k === 'offset') a.setOffsetMs(aud.offset);
+        else if (k === 'mic') { const o = outputs.find(d => d.id === aud.mic); run(a.setOutputDevice(aud.mic, o ? o.label : '')); }
+        else run(a.setVoiceMix(!!aud.voice, aud.voiceVol));
     }
-    const saveAudio = () => store.set('danceAudio', aud);
 
     // ---------- Oberfläche ----------
     const opt = (list, cur) => list.map(([v, l]) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
@@ -236,11 +256,11 @@
         const a = A();
         if (!a) return card('🎧 ' + esc(T('Musik & virtuelles Mikro')), '<p class="small muted">' + esc(T('Die Musik-Ausgabe ist nicht verfügbar.')) + '</p>', 'l', 'music');
         return card('🎧 ' + esc(T('Musik & virtuelles Mikro')),
-            '<p class="small muted">' + esc(T('Damit andere die Musik hören: ein virtuelles Audiokabel (z. B. VB-CABLE) wählen und in VRChat als Mikrofon einstellen. VRChat-Mikrofone sind auf Sprache getrimmt.')) + '</p>'
+            '<p class="small muted">' + esc(T(a.hints && a.hints.cable || 'Damit andere die Musik hören: ein virtuelles Audiokabel (z. B. VB-CABLE) wählen und in VRChat als Mikrofon einstellen. VRChat-Mikrofone sind auf Sprache getrimmt.')) + ' ' + esc(T(a.hints && a.hints.speech || '')) + '</p>'
             + '<div class="dn-grid">'
             + field('Mithören (%)', rangeIn('data-dn-aud="monitor"', aud.monitor, 0, 100, 1, 'Mithör-Lautstärke'))
             + field('Zweiter Ausgang (Gerät)', '<select data-dn-aud="mic" aria-label="' + esc(T('Zweiter Ausgang (Gerät)')) + '">' + opt([['', T('Aus (kein zweiter Ausgang)')]].concat(outputs.map(o => [o.id, o.label || T('Gerät')])), aud.mic) + '</select>')
-            + field('Lautstärke zweiter Ausgang (%)', rangeIn('data-dn-aud="micVol"', aud.micVol, 0, 100, 1, 'Lautstärke des zweiten Ausgangs'))
+            + field('Lautstärke zweiter Ausgang (%)', rangeIn('data-dn-aud="outVol"', aud.micVol, 0, 100, 1, 'Lautstärke des zweiten Ausgangs'))
             + field('Versatz (ms)', rangeIn('data-dn-aud="offset"', aud.offset, -500, 500, 10, 'Versatz in Millisekunden') + '<output data-dn-off>' + esc((aud.offset > 0 ? '+' : '') + aud.offset) + ' ms</output>') + '</div>'
             + '<div class="dn-row"><label class="dn-chk"><input type="checkbox" data-dn-aud="voice"' + (aud.voice ? ' checked' : '') + '> 🎙 ' + esc(T('Meine Stimme dazumischen')) + '</label>'
             + field('Stimme (%)', rangeIn('data-dn-aud="voiceVol"', aud.voiceVol, 0, 100, 1, 'Lautstärke der Stimme')) + '</div>', 'l', 'music');
@@ -354,7 +374,7 @@
         box.addEventListener('input', e => {
             const x = e.target;
             if (x.dataset.dnSeek !== undefined) { dragging = true; t0 = num(x.value, 0); tAt = performance.now(); const tm = box.querySelector('[data-dn-time]'); if (tm) tm.textContent = fmtT(t0) + ' / ' + fmtT(duration()); }
-            if (x.dataset.dnAud && x.type === 'range') { aud[x.dataset.dnAud] = num(x.value, 0); applyAudio(); saveAudio(); const o = box.querySelector('[data-dn-off]'); if (o && x.dataset.dnAud === 'offset') o.textContent = (aud.offset > 0 ? '+' : '') + aud.offset + ' ms'; }
+            if (x.dataset.dnAud && x.type === 'range') { aud[x.dataset.dnAud] = num(x.value, 0); pushAudio(x.dataset.dnAud); const o = box.querySelector('[data-dn-off]'); if (o && x.dataset.dnAud === 'offset') o.textContent = (aud.offset > 0 ? '+' : '') + aud.offset + ' ms'; }
         });
         box.addEventListener('change', e => {
             const x = e.target;
@@ -371,7 +391,7 @@
                 if (k === 'tempo') applyAudio();
                 return;
             }
-            if (x.dataset.dnAud) { const k = x.dataset.dnAud; aud[k] = x.type === 'checkbox' ? x.checked : x.type === 'range' ? num(x.value, 0) : x.value; applyAudio(); saveAudio(); }
+            if (x.dataset.dnAud) { const k = x.dataset.dnAud; aud[k] = x.type === 'checkbox' ? x.checked : x.type === 'range' ? num(x.value, 0) : x.value; pushAudio(x.dataset.dnAud); }
         });
         box.addEventListener('pointerup', () => { if (dragging) { const sk = box.querySelector('[data-dn-seek]'); if (sk) { dragging = false; seek(num(sk.value, 0)); } } });
     }
@@ -391,9 +411,9 @@
         box = el; busy = false; cfg = Object.assign({}, DEF_CFG);
         box.classList.add('dn-root');
         box.innerHTML = '<div class="vx-loading">' + esc(T('Lade …')) + '</div>';
-        bindTicks(); keys();
+        bindTicks(); keys(); { const a = A(); music = a && a.loaded ? { name: a.fileName || '' } : null; readAudio(); }
         if (!box.__dn) { box.__dn = true; bind(); }
-        const outs = window.NexusAudio && NexusAudio.devices ? NexusAudio.devices('audiooutput').catch(() => []) : Promise.resolve([]);
+        const outs = A() && A().devices ? A().devices(false).then(d => d.outputs).catch(() => []) : Promise.resolve([]);
         Promise.all([load().catch(e => { st = { available: !/nur in der Windows/i.test(e.message), loaded: null, playing: false, t: 0, cfg: DEF_CFG }; if (st.available) toast(e.message, true); }), outs]).then(([, o]) => {
             outputs = Array.isArray(o) ? o : [];
             applyAudio(); view(); poll(); previewLoop();

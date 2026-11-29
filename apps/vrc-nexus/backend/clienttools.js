@@ -40,7 +40,7 @@ const HOTKEYS = [
     ['keys.studio', '🎞 Nächste Nexus-Szene (Stream-Studio)', 'studio_next'],
 ];
 /** nie aus einer Datei übernehmen: Server-Adressen und Webhooks (eine fremde Sicherung könnte sonst Daten umleiten) */
-const IMPORT_DENY = /(api_base|audio\.(mic|out)_id|webhook|_url$|relay|server|endpoint|\.host$)/i;
+const IMPORT_DENY = /(api_base|audio\.(mic|out|mon)_id|webhook|_url$|relay|server|endpoint|\.host$)/i;
 const ACCEL = /^((Ctrl|Control|Alt|Shift|Super|CommandOrControl|CmdOrCtrl)\+){1,3}([A-Z0-9]|F([1-9]|1[0-9]|2[0-4])|Space|Insert|Delete|Home|End|PageUp|PageDown|num[0-9]|Up|Down|Left|Right)$/i;
 
 class ClientTools {
