@@ -445,8 +445,8 @@
         const f = $('#ncCfg'), c = data.cfg || {};
         if ($('#ncRotRow')) { $('#ncRotRow').classList.toggle('on', !!c.rotator_enabled); const n = String(c.rotator_texts || '').split('\n').filter(x => x.trim()).length; $('#ncRotNote').textContent = (n ? n + ' Texte' : c.rotator_text ? '1 Text' : 'kein Text') + ' · alle ' + (c.rotator_seconds || 30) + ' s'; }
         if (!f || (document.activeElement && document.activeElement.form === f)) return;
-        ['log_dir', 'osc_host', 'osc_send_port', 'osc_listen_port', 'osc_mode', 'rotator_text', 'rotator_seconds', 'rotator_texts', 'rotator_mode'].forEach(k => { f[k].value = c[k] ?? (k === 'osc_mode' ? 'auto' : ''); });
-        ['logs', 'osc_listen', 'rotator_enabled', 'rotator_only_game'].forEach(k => { f[k].checked = !!c[k]; });
+        ['log_dir', 'osc_host', 'osc_send_port', 'osc_listen_port', 'osc_mode', 'rotator_text', 'rotator_seconds', 'rotator_texts', 'rotator_mode'].forEach(k => { if (f[k]) f[k].value = c[k] ?? (k === 'osc_mode' ? 'auto' : ''); });   // 9.1: nicht jede Ansicht hat jedes Feld
+        ['logs', 'osc_listen', 'rotator_enabled', 'rotator_only_game'].forEach(k => { if (f[k]) f[k].checked = !!c[k]; });
         if ($('#ncLogDir')) $('#ncLogDir').textContent = data.log_dir || '';
         if ($('#ncOscErr')) $('#ncOscErr').textContent = data.state && data.state.osc_error ? '⚠ ' + data.state.osc_error : '';
         oscInfo();
@@ -837,7 +837,7 @@
             data = d;
             if (!built) build();
             renderLive(); renderOsc(); renderPresets(); renderTokens();
-        }).catch(e => { root.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });
+        }).catch(e => { if (built) return fail(e); root.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });   // 9.1: aufgebaute Seite nicht durch die Meldung ersetzen (sonst hängt sie im Fehler fest)
     }
     function poll() {
         clearTimeout(timer);
