@@ -137,11 +137,11 @@ module.exports = test => {
         const { doc } = B.bake({ motion: vmd([{ name: 'センター', frame: 0 }, { name: '頭', frame: 0 }]), camera: cam, camera_name: 'cam.vmd', prop, prop_name: 'stuhl.vmd' });
         assert.strictEqual(doc.frames, 31, 'Länge = längste Spur');
         const c = doc.camera;
-        assert.deepStrictEqual(c.target_pos[0], [0, 0.8, 0]); near(c.distance[0], 3.6, 1e-9, '45 × 0,08'); near(c.distance[30], 1.6, 1e-9); assert.strictEqual(c.fov[30], 40);
+        assert.deepStrictEqual(c.target_pos[0], [0, 0.8, 0]); near(c.distance[0], -3.6, 1e-9, '−45 × 0,08 (MMD-Vorzeichen)'); near(c.distance[30], -1.6, 1e-9); assert.strictEqual(c.fov[30], 40);
         assert.deepStrictEqual(c.target_rot[0], [0, 0, 0, 1]);
         near(c.target_pos[30][0], -0.4, 1e-9, 'x gespiegelt');
-        // Kamera-Position aus dem Rig: Ziel + Drehung·(0,0,Abstand) – bei rot.x < 0 (MMD) liegt die Kamera ÜBER dem Ziel
-        const camPos = D.qrot(c.target_rot[30], [0, 0, c.distance[30]]).map((v, i) => v + c.target_pos[30][i]);
+        // Kamera-Position aus dem Rig: Ziel + Drehung·(0,0,−Abstand) – bei rot.x < 0 (MMD) liegt die Kamera ÜBER dem Ziel
+        const camPos = D.qrot(c.target_rot[30], [0, 0, -c.distance[30]]).map((v, i) => v + c.target_pos[30][i]);
         assert.ok(camPos[1] > c.target_pos[30][1], 'Kamera über dem Ziel');
         for (let f = 0; f < doc.frames; f++) assert.ok(Math.abs(Math.hypot(...c.target_rot[f]) - 1) < 1e-4);
         assert.strictEqual(doc.source.camera, 'cam.vmd');
@@ -228,12 +228,12 @@ module.exports = test => {
         assert.ok(minFoot > -0.02, 'Fuß unter dem Boden: ' + minFoot);   // −2 % der Körpergröße (≈ 3 cm)
         assert.ok(maxStep < 0.18, 'Fuß-Sprung je Bild: ' + maxStep);       // < 30 cm je 1/30 s bei 1,70 m (9.5.1: < 15 cm je 1/60 s)
         assert.ok(maxRot < 1.2, 'Dreh-Sprung je Bild (rad): ' + maxRot);
-        // Kamera: Abstand 0,5–20 m, FOV 10–120°, Kamera über dem Boden
+        // Kamera: Abstand 0,5–20 m (MMD-Vorzeichen: negativ = vor dem Ziel), FOV 10–120°, Kamera über dem Boden
         const c = doc.camera;
         for (let f = 0; f < doc.frames; f++) {
-            assert.ok(c.distance[f] > 0.5 && c.distance[f] < 20, 'Abstand ' + c.distance[f]);
+            assert.ok(c.distance[f] < -0.5 && c.distance[f] > -20, 'Abstand ' + c.distance[f]);
             assert.ok(c.fov[f] >= 10 && c.fov[f] <= 120);
-            const cp = D.qrot(c.target_rot[f], [0, 0, c.distance[f]]).map((v, i) => v + c.target_pos[f][i]);
+            const cp = D.qrot(c.target_rot[f], [0, 0, -c.distance[f]]).map((v, i) => v + c.target_pos[f][i]);
             assert.ok(cp[1] > 0, 'Kamera unter dem Boden bei Bild ' + f);
         }
         if (pv) {   // Stuhl: 3 Schlüssel (全ての親 0 + 4560, センター 0)

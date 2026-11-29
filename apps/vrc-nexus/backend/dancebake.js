@@ -194,10 +194,13 @@ function camQuatMmd(rot) {
     return D.qnorm(D.qmul(D.qmul(qy, qx), qz));   // erst Rollen (Z), dann Neigen (X), dann Gieren (Y)
 }
 const RY180 = [0, 1, 0, 0];
-/** ein Kamera-Bild in Unity-Achsen: Ziel (m), Drehung des Ziels, Abstand (m, > 0 = Kamera vor dem Ziel), FOV (Grad) + daraus die Kamera selbst */
+/**
+ * ein Kamera-Bild in Unity-Achsen: Ziel (m), Drehung des Ziels, Abstand (m, MMD-Vorzeichen: negativ = Kamera vor dem Ziel,
+ * wie im Rig Ziel → „Distance“ (lokal z = −Abstand, 180° um Y) → Kamera), FOV (Grad) + daraus die Kamera selbst
+ */
 function camUnity(c, scale = MMD_TO_M) {
-    const tr = qU(camQuatMmd(c.rot)), tp = toU(c.pos).map(v => v * scale), dist = -c.distance * scale;
-    const pos = D.qrot(tr, [0, 0, dist]).map((v, i) => v + tp[i]);
+    const tr = qU(camQuatMmd(c.rot)), tp = toU(c.pos).map(v => v * scale), dist = c.distance * scale;
+    const pos = D.qrot(tr, [0, 0, -dist]).map((v, i) => v + tp[i]);
     return { target_pos: tp, target_rot: tr, distance: dist, fov: c.fov, cam_pos: pos, cam_rot: D.qmul(tr, RY180) };
 }
 function frameCount(s) { return s ? Math.max(0, Math.round(s.frames || 0)) + 1 : 0; }
