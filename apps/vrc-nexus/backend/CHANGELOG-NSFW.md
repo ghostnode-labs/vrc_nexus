@@ -2,6 +2,17 @@
 
 Shown in the app under “About” only when NSFW is unlocked. README, GitHub release and Discord show “🔞 ***” instead.
 
+### New in 9.3.0 – Creative tools
+- 🧰 **Creative tools (18+ → 🧰 Creative):** avatar check for 18+ systems (OSCQuery / avatar debugger data, same zone model as the toys) – shows which parameters Nexus can read and drive; curated local compatibility list for avatar systems and devices with your own notes; 18+ avatar menu templates (JSON + readable list to rebuild in Unity); platform-rule hints for creators.
+- 🧪 **Test mode without devices:** a virtual toy in the UI that patterns, editors and scenes can drive, plus a compatibility test – real toys never get commands while test mode is on.
+- 📦 **Pattern & scene packs:** export/import with strict validation (limits, known keys only, strengths clamped to your own maximum) and a preview before import; report and block packs or authors locally.
+- 🎵 **Beat sync in the toy editor:** BPM, tap tempo, snap to beat and optional beat detection from a local audio file (uses the music visualisation's beat detector).
+- 💞 **Per-partner profiles** (trust list): own arousal curve and limits per partner – limits can only lower strength.
+- ⏺ **Patterns from a recording** (slider, toy, heart rate or virtual toy) → edit in the toy editor.
+- 🎯 **SPS/OGB zone detection reworked:** depth from distance/length, OGB root/tip, close switches, OGB/Enabled is sent automatically.
+- 🌙 **"After Dark" header** in the 18+ area (never in private mode).
+- Safety: everything only with Verified 18+ and the unlock, never in private mode; panic, stop, safeword and red light end test mode, tests and recordings immediately. Locked users only see a neutral preview card.
+
 ### New in 9.2.0
 - 🎙 **18+ voice channels:** only visible and joinable in NSFW mode (Verified 18+ and unlock, not in private mode); they disappear and are left immediately when NSFW goes off or panic fires. On the server they have neutral names, and only accounts with the 18+ group may enter.
 - 🚨 **Panic in voice:** always mutes the mic first and leaves 18+ channels; optionally also disconnects voice (your choice).

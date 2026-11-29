@@ -1782,6 +1782,41 @@ select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: va
 .x8-ed .nc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
 .x8-ed .nc-row > select, .x8-ed .nc-row input[type=number], .x8-ed .nc-row label > input[type=number] { width: auto; flex: 0 0 auto; }
 .x8-ed .nc-row > input[type=text] { flex: 1 1 160px; width: auto; }
+.x8-beat { stroke: rgba(243, 194, 98, .35); stroke-width: 1; stroke-dasharray: 2 3; }
+/* 9.3 – 🔞 🧰 Kreativ-Werkzeuge */
+.kx-card .nc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.kx-card .nc-row > select, .kx-card .nc-row input[type=number] { width: auto; flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.kx-card .nc-row > input[type=text], .kx-card .nc-row label > input[type=text] { flex: 1 1 140px; width: auto; min-width: 0; }
+.kx-card h5 { margin: 10px 0 4px; font-size: .85rem; }
+.kx-lv { font-size: 1.4rem; color: var(--accent-cyan, #38d5e6); margin-left: auto; font-variant-numeric: tabular-nums; }
+.kx-bar { height: 12px; margin: 6px 0; flex: none; }
+.kx-spark { display: block; width: 100%; height: 40px; margin: 4px 0; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(0, 0, 0, .2); }
+.kx-spark polyline { fill: none; stroke: var(--accent-cyan, #38d5e6); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.kx-lab { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.kx-lab input[type=range] { flex: 1 1 auto; min-width: 0; }
+.kx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.kx-scroll { max-width: 100%; overflow-x: auto; max-height: 420px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; }
+.kx-tab { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.kx-tab th, .kx-tab td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+.kx-tab code { word-break: break-all; }
+.kx-list { margin: 6px 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
+.kx-list li { overflow-wrap: anywhere; }
+.kx-rules li { line-height: 1.45; }
+.kx-checks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; }
+.kx-out { width: 100%; box-sizing: border-box; font-family: var(--mono, ui-monospace, monospace); font-size: .78rem; margin: 6px 0; resize: vertical; }
+.kx-prev { border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; margin-top: 8px; overflow-wrap: anywhere; }
+.kx-mini { width: 96px; height: 16px; vertical-align: middle; }
+.kx-mini polyline { fill: none; stroke: var(--accent-cyan, #38d5e6); stroke-width: 1.5; }
+.kx-fold { margin: 6px 0; border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 10px; }
+.kx-fold > summary { cursor: pointer; font-weight: 700; font-size: .85rem; min-height: 28px; display: list-item; }
+.kx-crow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(120px, 240px); gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-color); }
+.kx-crow input[type=text] { width: 100%; min-width: 0; box-sizing: border-box; }
+.kx-cname { min-width: 0; overflow-wrap: anywhere; }
+.kx-prow { border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+.kx-prow.on { border-color: var(--accent-gold, #f3c262); }
+.kx-pn { display: inline-flex; align-items: center; gap: 4px; }
+.kx-file { cursor: pointer; }
+@media (max-width: 700px) { .kx-crow { grid-template-columns: minmax(0, 1fr); } }
 
 /* 8.6 GRUNDREGEL: Fenster und Popups liegen immer zwischen den Seitenleisten – Seitenleiste | Inhalt | Seitenleiste.
    Menü links und Freundesleiste rechts bleiben sichtbar und bedienbar (Werte setzt fitModal() in nexus.js). */

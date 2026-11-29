@@ -247,7 +247,7 @@
         return { box, title: box.querySelector('.vx-sidesub-t'), items: box.querySelector('.vx-sidesub-items') };
     }
     /** Hauptmenü zeigen, ohne die Seite zu wechseln: Klick auf eine Gruppe mit Untermenü öffnet es wieder */
-    const NS_SECS = [['', ['main']], ['Spielzeug', ['toys', 'lust', 'lab', 'edit', 'x3', 'fun', 'net']], ['Profil & Inhalte', ['col', 'fantasy', 'couple', 'lib']], ['Sicherheit & Fürsorge', ['safe2', 'safety', 'care']], ['Mehr', ['phone', 'help']]];
+    const NS_SECS = [['', ['main']], ['Spielzeug', ['toys', 'lust', 'lab', 'edit', 'crea', 'x3', 'fun', 'net']], ['Profil & Inhalte', ['col', 'fantasy', 'couple', 'lib']], ['Sicherheit & Fürsorge', ['safe2', 'safety', 'care']], ['Mehr', ['phone', 'help']]];
     function nsfwSideHtml(chips) {
         const by = new Map(chips.map(c => [c.dataset.nsub, c])), used = new Set();
         const row = c => { used.add(c.dataset.nsub); return '<button type="button" class="vx-tabbtn vx-subbtn' + (c.classList.contains('on') ? ' active' : '') + '" data-nsmirror="' + esc(c.dataset.nsub) + '">' + c.innerHTML.replace(/^\s*(\S+)\s+/, '<span>$1</span><em>') + '</em></button>'; };
