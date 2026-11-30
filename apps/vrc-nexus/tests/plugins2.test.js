@@ -237,8 +237,10 @@ module.exports = test => {
         // neu erlauben → geht wieder; „Stopp“ hält an, bis neu erlaubt
         await P.action('plug_perm', { id: 'adult-pl', perm: 'adult', on: '1' }, {});
         P.run['adult-pl'] = run;
+        await wait(300);   // Plugin-Bremse: höchstens ein Impuls je 250 ms (langsame CI)
         await call('adult.toy', 0.2, 200);
         P.onToysStop();
+        await wait(300);
         await assert.rejects(call('adult.toy', 0.2, 200), /angehalten/);
         assert.strictEqual(P.list().find(p => p.id === 'adult-pl').adult.held, true);
         await call('adult.stop');   // Stoppen geht immer
@@ -248,6 +250,7 @@ module.exports = test => {
         await call('adult.toy', 0.2, 200);
         // NSFW aus (Panik voll) → Tor zu, auch mit Recht
         access = { unlocked: false, reason: 'NSFW ist ausgeschaltet.', features: [] };
+        await wait(300);
         await assert.rejects(call('adult.toy', 0.2, 200), /Nicht freigeschaltet/);
         // keine Schnittstelle für Tokens/Passwörter/Chat-Schlüssel
         for (const n of ['vrchat.token', 'account.token', 'chat.keys', 'e2ee.key', 'auth.cookie', 'secrets.all']) await assert.rejects(call(n), /Unbekannte Funktion/, n);
