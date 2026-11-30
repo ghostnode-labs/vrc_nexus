@@ -44,7 +44,7 @@
         const a = b.dataset.x6;
         if (a === 'go') { if (window.NexusOpenTool) window.NexusOpenTool('watch'); return true; }
         if (a === 'add') { api('safety_block', { id: val('x6Id'), name: val('x6Name'), note: val('x6Note') }).then(st).catch(fail); return true; }
-        if (a === 'del') { if (confirm(T('Von der Sperrliste nehmen?'))) api('safety_unblock', { id: b.dataset.id }).then(st).catch(fail); return true; }
+        if (a === 'del') { (async () => { if ((await UI.confirmAsk(T('Von der Sperrliste nehmen?')))) api('safety_unblock', { id: b.dataset.id }).then(st).catch(fail); return true; })(); return true; }
         if (a === 'share') { api('safety_share', { to: val('x6To'), notes: document.getElementById('x6Notes').checked ? '1' : '' }).then(st).catch(fail); return true; }
         if (a === 'import') { api('safety_import', { code: val('x6Code'), from: val('x6From') }).then(st).catch(fail); return true; }
         if (a === 'export') { api('safety_export', {}).then(st).catch(fail); return true; }

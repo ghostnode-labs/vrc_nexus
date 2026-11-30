@@ -139,7 +139,7 @@
         if (view === 'stats') loadStats(body); else loadPlans(body);
     }
     const fail = e => UI.toast(e.message || String(e), true);
-    box.addEventListener('click', e => {
+    box.addEventListener('click', async e => {
         const c = e.target.closest('[data-ws-view],[data-ws-days],[data-ws-world],[data-ws-sample],[data-ws-add],[data-ws-rm],[data-ws-edit],[data-ws-del],[data-ws-start],[data-ws-stats],[data-ws-new]');
         if (!c) return;
         const D = c.dataset;
@@ -151,8 +151,8 @@
         else if (D.wsRm) { inv = inv.filter(f => f.id !== D.wsRm); refreshInv(); }
         else if (D.wsNew) { editing = 0; inv = []; load(); }
         else if (D.wsEdit) { const p = planData && planData.upcoming.concat(planData.past).find(x => x.id === +D.wsEdit); if (p) { editing = p.id; inv = p.invites.slice(); load(); } }
-        else if (D.wsDel) { if (confirm(T('Treffen löschen?'))) api('ws_plan_delete', { id: D.wsDel }).then(() => { if (editing === +D.wsDel) { editing = 0; inv = []; } if (statsFor === +D.wsDel) statsFor = 0; load(); }).catch(fail); }
-        else if (D.wsStart) { if (confirm(T('Instanz jetzt erstellen und alle auf der Liste einladen?'))) { c.disabled = true; api('ws_plan_start', { id: D.wsStart }).then(r => { UI.toast(r.msg); c.disabled = false; }).catch(x => { fail(x); c.disabled = false; }); } }
+        else if (D.wsDel) { if ((await UI.confirmAsk(T('Treffen löschen?')))) api('ws_plan_delete', { id: D.wsDel }).then(() => { if (editing === +D.wsDel) { editing = 0; inv = []; } if (statsFor === +D.wsDel) statsFor = 0; load(); }).catch(fail); }
+        else if (D.wsStart) { if ((await UI.confirmAsk(T('Instanz jetzt erstellen und alle auf der Liste einladen?')))) { c.disabled = true; api('ws_plan_start', { id: D.wsStart }).then(r => { UI.toast(r.msg); c.disabled = false; }).catch(x => { fail(x); c.disabled = false; }); } }
         else if (D.wsStats) { statsFor = +D.wsStats; if (box.querySelector('#wsPlanStats')) showPlanStats(statsFor); else load(); }
     });
     function refreshInv() {

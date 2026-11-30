@@ -235,7 +235,7 @@
 
     // ---------- Klicks ----------
     const after = d => { S.open = d; render(); loadList(); };
-    function onClick(e) {
+    async function onClick(e) {
         const t = e.target;
         const co = t.closest('[data-chopen]');
         if (co) { if (co.disabled) return; e.preventDefault(); return openWith(co.dataset.chopen); }
@@ -247,7 +247,7 @@
         if (t.closest('[data-chsetup]')) { return loadList(true).then(() => { toast('🔐 ' + T('Chat eingerichtet.')); }); }
         if (!t.closest('.ch-host')) return;
         const rm = t.closest('[data-chdevrm]');
-        if (rm) { if (!confirm(T('Dieses Gerät aus dem Chat entfernen? Es bekommt dann keine Nachrichten mehr.'))) return; return api('chat_device_remove', { device: rm.dataset.chdevrm }).then(d => { S.devs = d; toast(d.msg); render(); }).catch(x => toast(x.message, true)); }
+        if (rm) { if (!(await UI.confirmAsk(T('Dieses Gerät aus dem Chat entfernen? Es bekommt dann keine Nachrichten mehr.')))) return; return api('chat_device_remove', { device: rm.dataset.chdevrm }).then(d => { S.devs = d; toast(d.msg); render(); }).catch(x => toast(x.message, true)); }
         const cr = t.closest('[data-chreact]'); if (cr) return api('chat_react', { uid: S.uid, ref: cr.dataset.ref, emoji: cr.dataset.chreact }).then(after).catch(x => toast(x.message, true));
         const ca = t.closest('[data-chact]');
         if (ca && S.open) {
@@ -255,7 +255,7 @@
             if (a === 'react') return UI.popMenu(ca, (S.open.emoji || ['❤️', '👍']).map(em => ({ label: em, fn: () => api('chat_react', { uid: S.uid, ref, emoji: em }).then(after).catch(x => toast(x.message, true)) })));
             if (a === 'reply') { S.reply = m; S.editing = null; render(); const ta = S.host.querySelector('.ch-comp textarea'); if (ta) ta.focus(); return; }
             if (a === 'edit') { S.editing = m; S.reply = null; S.draft = m.text || ''; render(true); const ta = S.host.querySelector('.ch-comp textarea'); if (ta) ta.focus(); return; }
-            if (a === 'del') { if (!confirm(T('Nachricht für beide löschen?'))) return; return api('chat_delete', { uid: S.uid, ref }).then(after).catch(x => toast(x.message, true)); }
+            if (a === 'del') { if (!(await UI.confirmAsk(T('Nachricht für beide löschen?')))) return; return api('chat_delete', { uid: S.uid, ref }).then(after).catch(x => toast(x.message, true)); }
             if (a === 'pin') return api('chat_pin', { uid: S.uid, ref }).then(after).catch(x => toast(x.message, true));
             if (a === 'fav') return api('chat_fav', { uid: S.uid, ref }).then(after).catch(x => toast(x.message, true));
         }
@@ -266,9 +266,9 @@
         if (t.closest('[data-chhr]')) return api('chat_hr', { uid: S.uid }).then(after).catch(x => toast(x.message, true));
         if (t.closest('[data-chgmem]')) { S.showMembers = !S.showMembers; return render(); }
         const grm = t.closest('[data-chgrm]');
-        if (grm) { if (!confirm(T('Diese Person aus der Gruppe entfernen? Danach gibt es neue Schlüssel.'))) return; return api('chat_group_members', { uid: S.uid, remove: grm.dataset.chgrm }).then(after).catch(x => toast(x.message, true)); }
+        if (grm) { if (!(await UI.confirmAsk(T('Diese Person aus der Gruppe entfernen? Danach gibt es neue Schlüssel.')))) return; return api('chat_group_members', { uid: S.uid, remove: grm.dataset.chgrm }).then(after).catch(x => toast(x.message, true)); }
         if (t.closest('[data-chgleave]')) {
-            if (!confirm(T('Gruppe verlassen? Der Verlauf wird auf diesem Gerät gelöscht.'))) return;
+            if (!(await UI.confirmAsk(T('Gruppe verlassen? Der Verlauf wird auf diesem Gerät gelöscht.')))) return;
             return api('chat_group_leave', { uid: S.uid }).then(d => { S.list = d.items; S.uid = ''; S.open = null; toast(T(d.msg)); UI.closeModal(); emit(); }).catch(x => toast(x.message, true));
         }
         if (t.closest('[data-chcall]') && window.NexusVoice && S.open) { const o = S.open; return window.NexusVoice.call(o.uid, (o.names || {})[o.uid] || nameOf(o.uid)); }

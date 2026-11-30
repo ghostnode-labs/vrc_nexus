@@ -331,7 +331,7 @@
             + '<label class="check small"><input type="checkbox" id="spCmdDelMode"' + (cmdDel ? ' checked' : '') + '> Löschen per Doppelklick &amp; „Alle löschen“</label>'
             + (cmdDel && l.length ? '<button type="button" class="btn btn-sm btn-danger" id="spCmdClr">Alle löschen</button>' : '') + '</div></div>';
     }
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         if (!box() || !box().contains(e.target)) return;
         const t = e.target.closest('[data-ct]');
         if (t) return api('speech_cmd_test', { i: t.dataset.ct }).then(d => toast(d.msg)).catch(x => toast('⚠ ' + x.message, true));
@@ -343,7 +343,7 @@
             a.download = 'vrc-nexus-sprachbefehle.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
             return;
         }
-        if (e.target.closest('#spCmdClr') && confirm('Alle Sprachbefehle löschen?')) return api('speech_cmd_clear').then(d => { cmdList = d.items; toast(d.msg); render(); });
+        if (e.target.closest('#spCmdClr') && (await UI.confirmAsk('Alle Sprachbefehle löschen?'))) return api('speech_cmd_clear').then(d => { cmdList = d.items; toast(d.msg); render(); });
     });
     document.addEventListener('dblclick', e => {
         const r = e.target.closest('.sp-cmd');
@@ -361,13 +361,13 @@
         const f = e.target;
         api('speech_cmd_add', { phrase: f.phrase.value, addr: f.addr.value, type: f.type.value, value: f.value.value }).then(d => { cmdList = d.items; toast(d.msg); document.activeElement.blur(); render(); }).catch(x => toast('⚠ ' + x.message, true));
     });
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         if (!box() || !box().contains(e.target)) return;
         if (e.target.closest('#spRec')) return cmd('toggle');
         const md = e.target.closest('[data-mode]');
         if (md) return api('speech_cfg', { mode: md.dataset.mode }).then(x => { st = x; syncListen(); render(); toast(md.dataset.mode === 'voice' ? '👂 Sprachaktivierung an' : '🎙 Taste / Knopf'); }).catch(err => toast('⚠ ' + err.message, true));
         if (e.target.closest('#spPause')) { paused = !paused; return render(); }
-        if (e.target.closest('#spHistClr')) { if (confirm('Den ganzen Sprach-Verlauf löschen?')) api('speech_log_clear').then(d => { toast(d.msg); loadHist(); }); return; }
+        if (e.target.closest('#spHistClr')) { if ((await UI.confirmAsk('Den ganzen Sprach-Verlauf löschen?'))) api('speech_log_clear').then(d => { toast(d.msg); loadHist(); }); return; }
         const h = e.target.closest('.sp-h');
         if (h) {
             const i = h.dataset.i, b = e.target.closest('button');
@@ -381,7 +381,7 @@
         const d = e.target.closest('[data-sp]');
         if (d) return api('speech_install', { what: d.dataset.sp }).then(x => { st = x; toast(x.msg); render(); }).catch(err => toast('⚠ ' + err.message, true));
         const x = e.target.closest('[data-spdel]');
-        if (x && confirm('Modell löschen?')) return api('speech_model_delete', { model: x.dataset.spdel }).then(s => { st = s; render(); }).catch(err => toast('⚠ ' + err.message, true));
+        if (x && (await UI.confirmAsk('Modell löschen?'))) return api('speech_model_delete', { model: x.dataset.spdel }).then(s => { st = s; render(); }).catch(err => toast('⚠ ' + err.message, true));
         if (e.target.closest('#spKeyDel')) api('speech_key', { key: '' }).then(s => { st = s; toast(s.msg); render(); }).catch(err => toast('⚠ ' + err.message, true));
     });
     document.addEventListener('submit', e => {

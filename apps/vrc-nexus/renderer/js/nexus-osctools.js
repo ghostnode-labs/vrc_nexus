@@ -153,7 +153,7 @@
             + ok(t.vrchat.active, 'VRChat sendet (zuletzt vor ' + ago2 + ' s)', ago2 !== null ? 'Von VRChat kam seit ' + ago2 + ' s nichts – ist VRChat offen?' : 'Von VRChat kam noch nichts – VRChat starten und OSC im Action-Menü einschalten')
             + ok(t.send.ok, 'Senden an ' + t.send.host + ':' + t.send.port + ' klappt', 'Senden fehlgeschlagen: ' + t.send.error);
     }
-    function onClick(e) {
+    async function onClick(e) {
         const b = e.target.closest('[data-ot]');
         if (!b) return;
         const op = b.dataset.ot, done = d => { st = d; if (d.msg) toast(d.msg); render(); }, err = x => { b.disabled = false; toast(x.message, true); };
@@ -161,12 +161,12 @@
         if (op === 'test') return api('osct_test').then(t => { b.disabled = false; $('#otTest').innerHTML = testHtml(t); }).catch(err);
         if (op === 'scenesave') return api('osct_scene_save', { name: $('#otScene').value }).then(done).catch(err);
         if (op === 'scene') return api('osct_scene_apply', { id: b.dataset.id }).then(done).catch(err);
-        if (op === 'scenedel') { if (!confirm('Szene löschen?')) { b.disabled = false; return; } return api('osct_scene_del', { id: b.dataset.id }).then(done).catch(err); }
+        if (op === 'scenedel') { if (!(await UI.confirmAsk('Szene löschen?'))) { b.disabled = false; return; } return api('osct_scene_del', { id: b.dataset.id }).then(done).catch(err); }
         if (op === 'rec') return api('osct_rec_start', { name: $('#otRecName').value, max: $('#otRecMax').value }).then(done).catch(err);
         if (op === 'recstop') return api('osct_rec_stop').then(done).catch(err);
         if (op === 'play') { const sp = $('.ot-speed[data-for="' + b.dataset.id + '"]'); return api('osct_rec_play', { id: b.dataset.id, speed: sp ? sp.value : 1 }).then(done).catch(err); }
         if (op === 'playstop') return api('osct_rec_stopplay').then(done).catch(err);
-        if (op === 'recdel') { if (!confirm('Aufnahme löschen?')) { b.disabled = false; return; } return api('osct_rec_del', { id: b.dataset.id }).then(done).catch(err); }
+        if (op === 'recdel') { if (!(await UI.confirmAsk('Aufnahme löschen?'))) { b.disabled = false; return; } return api('osct_rec_del', { id: b.dataset.id }).then(done).catch(err); }
         if (op === 'fwd') return api('osct_fwd', { on: $('#otFwdOn').checked ? '1' : '', targets: $('#otFwd').value }).then(done).catch(err);
         b.disabled = false;
     }

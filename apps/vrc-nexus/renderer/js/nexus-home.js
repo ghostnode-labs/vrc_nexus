@@ -96,8 +96,8 @@
         });
         $('#hmEdit').addEventListener('click', () => { if (window.nxLayout) window.nxLayout.toggle(); else { editing = !editing; render(); } });   // 9.2: derselbe Schalter wie „🧩 Layout“ (Leiste unten, Größen aller Karten)
         $('#hmRef').addEventListener('click', load);
-        $('#hmAdd').addEventListener('click', e => {
-            if (e.target.closest('#hmReset')) { if (confirm('Standard-Anordnung wiederherstellen?')) { layout = defLayout(); save(); render(); } return; }
+        $('#hmAdd').addEventListener('click', async e => {
+            if (e.target.closest('#hmReset')) { if ((await UI.confirmAsk('Standard-Anordnung wiederherstellen?'))) { layout = defLayout(); save(); render(); } return; }
             const rm = e.target.closest('#hmRemember');
             if (rm) { UI.store.set('homeTabRemember', rm.checked); return; }
             const b = e.target.closest('[data-add]'); if (!b) return;

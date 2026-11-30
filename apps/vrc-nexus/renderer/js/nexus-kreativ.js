@@ -236,7 +236,7 @@
             const data = { id }; document.querySelectorAll('#kxPartner [data-kxp][data-id="' + id + '"]').forEach(i => { data[i.dataset.kxp] = i.value; });
             api('nsfwk_partner_save', data).then(d => { st.partners = d.partners; toast(d.msg); render(); }).catch(fail); return true;
         }
-        if (a === 'pdel') { if (!confirm(T('Profil löschen?'))) return true; api('nsfwk_partner_del', { id }).then(d => { st.partners = d.partners; toast(d.msg); render(); }).catch(fail); return true; }
+        if (a === 'pdel') { (async () => { if (!(await UI.confirmAsk(T('Profil löschen?')))) return true; api('nsfwk_partner_del', { id }).then(d => { st.partners = d.partners; toast(d.msg); render(); }).catch(fail); return true; })(); return true; }
         if (a === 'pactive') { const on = b.getAttribute('aria-pressed') === 'true'; api('nsfwk_partner_active', { id: on ? '' : id }).then(d => { st.partners = d.partners; toast(d.msg); load(); }).catch(fail); return true; }
         if (a === 'rstart') { recSecs = Number(val('kxRecS')) || 60; api('nsfwk_rec_start', { src: recSrc, seconds: recSecs }).then(d => { st.rec = d.rec; done(d); }).catch(fail); return true; }
         if (a === 'rstop') { api('nsfwk_rec_stop', {}).then(d => { toast(d.msg); lastTl = d.timeline; st.rec = null; if (window.NexusNsfw8 && window.NexusNsfw8.reload) window.NexusNsfw8.reload(); load(); }).catch(e => { fail(e); st.rec = null; load(); }); return true; }

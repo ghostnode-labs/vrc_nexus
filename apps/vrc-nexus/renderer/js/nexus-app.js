@@ -516,11 +516,11 @@
                 + (/\.png$/i.test(rel) ? '<button type="button" class="btn btn-sm" data-s="meta" title="Schreibt die aktuelle Welt und die Spieler, die gerade da sind, ins Bild">📌 Aktuelle Welt &amp; Spieler eintragen</button>' : '') + '</div>';
             const ub = $('#userBody');
             ub.innerHTML = html();
-            ub.onclick = e => {
+            ub.onclick = async e => {
                 const b = e.target.closest('[data-s]');
                 if (!b) return;
                 if (b.dataset.s === 'edit') { UI.closeModal(); window.NexusPhotoStudio.edit(rel); return; }   // 9.3 Foto-Studio
-                if (b.dataset.s === 'meta') { if (confirm('Die aktuelle Welt und Mitspieler in dieses Bild schreiben?')) run('tools_shot_meta', { rel }, r => { m.source = r.meta.source; Object.assign(m, r.meta); ub.innerHTML = html(); }).catch(() => {}); }
+                if (b.dataset.s === 'meta') { if ((await UI.confirmAsk('Die aktuelle Welt und Mitspieler in dieses Bild schreiben?'))) run('tools_shot_meta', { rel }, r => { m.source = r.meta.source; Object.assign(m, r.meta); ub.innerHTML = html(); }).catch(() => {}); }
                 else run('tools_shot_open', { rel, folder: b.dataset.s === 'folder' ? 1 : '' }).catch(() => {});
             };
         }).catch(x => { $('#userBody').innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
@@ -534,7 +534,7 @@
                 + (kind === 'blocked' ? '<button type="button" class="btn btn-sm" data-g="unblock" data-id="' + esc(g.id) + '">Freigeben</button>'
                     : '<button type="button" class="btn btn-sm btn-gold" data-g="accept" data-id="' + esc(g.id) + '">✔ Beitreten</button> <button type="button" class="btn btn-sm" data-g="decline" data-id="' + esc(g.id) + '">✖ Ablehnen</button> <button type="button" class="btn btn-sm btn-danger" data-g="block" data-id="' + esc(g.id) + '">⛔ Blockieren</button>')
                 + '</td></tr>').join('') + '</tbody></table>' : '<div class="vx-empty">' + (kind === 'blocked' ? 'Du hast keine Gruppen blockiert.' : 'Keine offenen Gruppen-Einladungen.') + '</div>';
-            body.onclick = e => { const b = e.target.closest('[data-g]'); if (b && (b.dataset.g !== 'block' || confirm('Gruppe blockieren?'))) run('tools_group_act', { kind: b.dataset.g, id: b.dataset.id }, () => toolGroups(kind)).catch(() => {}); };
+            body.onclick = async e => { const b = e.target.closest('[data-g]'); if (b && (b.dataset.g !== 'block' || (await UI.confirmAsk('Gruppe blockieren?')))) run('tools_group_act', { kind: b.dataset.g, id: b.dataset.id }, () => toolGroups(kind)).catch(() => {}); };
         }).catch(fail(body));
     }
 
@@ -596,9 +596,9 @@
                     : '<div class="vx-empty">Noch keine Sicherung.</div>');
             $('#regNew').onclick = () => run('tools_reg_backup', { label: $('#regLabel').value }, toolRegistry).catch(() => {});
             $('#regDir').onclick = () => run('tools_folder', { which: 'registry' }).catch(() => {});
-            body.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+            body.querySelectorAll('[data-r]').forEach(b => b.onclick = async () => {
                 const restore = b.dataset.r === 'restore';
-                if (!confirm(restore ? 'VRChat-Einstellungen aus „' + b.dataset.n + '“ wiederherstellen? VRChat muss dafür beendet sein.' : 'Sicherung löschen?')) return;
+                if (!(await UI.confirmAsk(restore ? 'VRChat-Einstellungen aus „' + b.dataset.n + '“ wiederherstellen? VRChat muss dafür beendet sein.' : 'Sicherung löschen?'))) return;
                 run(restore ? 'tools_reg_restore' : 'tools_reg_delete', { name: b.dataset.n }, toolRegistry).catch(() => {});
             });
         }).catch(fail(body));
@@ -662,7 +662,7 @@
         body.innerHTML = '<p>Deine Memos (Notizen in VRC Nexus) lassen sich als CSV sichern oder als <b>VRChat-Notiz</b> ins Profil übertragen (sichtbar nur für dich, max. 256 Zeichen, langsam: etwa 1 pro Sekunde).</p>'
             + '<div class="nx-row"><a class="btn" href="nexus.php?tools_export=memos">⬇ Als CSV</a><button type="button" class="btn btn-gold" id="memoVrc">☁ Als VRChat-Notizen speichern</button>'
             + '<label class="vx-auto"><input type="checkbox" id="memoOw"> vorhandene VRChat-Notizen überschreiben</label></div>';
-        $('#memoVrc').onclick = e => { if (!confirm('Alle Memos zu VRChat übertragen?')) return; e.target.disabled = true; toast('Übertrage … das kann dauern.'); run('tools_memos_to_vrc', { overwrite: $('#memoOw').checked ? 1 : '' }).finally(() => { e.target.disabled = false; }).catch(() => {}); };
+        $('#memoVrc').onclick = async e => { if (!(await UI.confirmAsk('Alle Memos zu VRChat übertragen?'))) return; e.target.disabled = true; toast('Übertrage … das kann dauern.'); run('tools_memos_to_vrc', { overwrite: $('#memoOw').checked ? 1 : '' }).finally(() => { e.target.disabled = false; }).catch(() => {}); };
     }
 
     // --- Stream Deck ---
@@ -700,7 +700,7 @@
             $('#sdOn').onchange = save; $('#sdPort').onchange = save;
             if ($('#sdAdult')) $('#sdAdult').onchange = e => run('sdadult_set', { on: e.target.checked ? '1' : '0' }, () => setTimeout(toolStreamDeck, 300)).catch(() => { e.target.checked = !e.target.checked; });
             $('#sdCopy').onclick = () => navigator.clipboard.writeText($('#sdTok').value).then(() => toast('Kopiert.'));
-            $('#sdNew').onclick = () => { if (confirm('Neuen Schlüssel erzeugen? Das Plugin muss dann neu eingerichtet werden.')) run('tools_token', {}, toolStreamDeck).catch(() => {}); };
+            $('#sdNew').onclick = async () => { if ((await UI.confirmAsk('Neuen Schlüssel erzeugen? Das Plugin muss dann neu eingerichtet werden.'))) run('tools_token', {}, toolStreamDeck).catch(() => {}); };
             appKeys();
         }).catch(fail(body));
     }
@@ -750,7 +750,7 @@
                 + '</ul><button type="button" class="btn btn-sm" id="syncConfClr">' + esc(T('Liste leeren')) + '</button></details>' : '');
         const done = x => { if (x.msg) toast(x.msg); syncCard(x); }, bad = x => toast(x.message, true);
         $('#syncPassF').onsubmit = e => { e.preventDefault(); const v = $('#syncPass').value; if (v.length < 10) { toast(T('Das Abgleich-Passwort braucht mindestens 10 Zeichen.'), true); return; } api('sync_pass', { pass: v }).then(done).catch(bad); };
-        if ($('#syncPassDel')) $('#syncPassDel').onclick = () => confirm(T('Abgleich-Passwort entfernen? Dann gilt wieder das Sicherungs-Passwort.')) && api('sync_pass', { pass: '' }).then(done).catch(bad);
+        if ($('#syncPassDel')) $('#syncPassDel').onclick = async () => (await UI.confirmAsk(T('Abgleich-Passwort entfernen? Dann gilt wieder das Sicherungs-Passwort.'))) && api('sync_pass', { pass: '' }).then(done).catch(bad);
         $('#syncOn').onchange = e => api('sync_on', { on: e.target.checked ? '1' : '0' }).then(done).catch(bad);
         $('#syncEvery').onchange = e => api('sync_every', { every: e.target.value }).then(done).catch(bad);
         $('#syncNow').onclick = () => api('sync_now').then(done).catch(bad);
@@ -772,7 +772,7 @@
         const done = x => { if (x.msg) toast(x.msg); lanCard(x); }, bad = x => toast(x.message, true);
         const b = id => document.getElementById(id);
         if (b('lanPair')) b('lanPair').onclick = () => api('lsync_pair', { addr: b('lanAddr').value, pin: b('lanPin').value }).then(done).catch(bad);
-        if (b('lanUnpair')) b('lanUnpair').onclick = () => confirm(T('Kopplung wirklich lösen?')) && api('lsync_unpair').then(done).catch(bad);
+        if (b('lanUnpair')) b('lanUnpair').onclick = async () => (await UI.confirmAsk(T('Kopplung wirklich lösen?'))) && api('lsync_unpair').then(done).catch(bad);
         if (b('lanOn')) b('lanOn').onchange = e => api('lsync_on', { on: e.target.checked ? '1' : '0' }).then(done).catch(bad);
         if (b('lanNow')) b('lanNow').onclick = () => api('lsync_now').then(done).catch(bad);
     }
@@ -784,7 +784,7 @@
             sec.hidden = false;
             box.innerHTML = p.on_stick ? '<p>✅ ' + esc(T('Alle Daten liegen auf dem Stick')) + ': <code>' + esc(p.dir) + '</code></p>'
                 : '<p class="nx-hint">' + esc(T('Du nutzt die portable Version. Auf Wunsch liegen alle Daten (Konto, Einstellungen, Datenbank) neben der .exe – dann nimmst du VRC Nexus komplett auf dem Stick mit.')) + '</p><button type="button" class="btn btn-sm btn-gold" id="portMove">📦 ' + esc(T('Daten auf den Stick verschieben')) + '</button>';
-            const b = $('#portMove'); if (b) b.onclick = () => confirm(T('Daten jetzt neben die portable Datei kopieren und neu starten?')) && api('portable_move').then(x => toast(x.msg)).catch(x => toast(x.message, true));
+            const b = $('#portMove'); if (b) b.onclick = async () => (await UI.confirmAsk(T('Daten jetzt neben die portable Datei kopieren und neu starten?'))) && api('portable_move').then(x => toast(x.msg)).catch(x => toast(x.message, true));
         }).catch(() => { sec.hidden = true; });
     }
     /** 6.3: Leistungs-Anzeige (Speicher, CPU, Ereignis-Schleife, Datenbank) – aktualisiert alle 3 s, solange sichtbar */
@@ -810,9 +810,9 @@
                 + '<form class="nx-row" id="sdAppNew"><input type="text" name="name" maxlength="40" placeholder="' + esc(T('Name der App, z. B. Mein Overlay')) + '" style="flex:1"><select name="scope">' + opt('read') + '</select><button class="btn btn-sm btn-gold">＋ ' + esc(T('Schlüssel erzeugen')) + '</button></form>'
                 + '<details class="vx-small"><summary>' + esc(T('Was darf welche Stufe?')) + '</summary><ul>' + Object.values(d.scopes).map(v => '<li><b>' + esc(T(v[0])) + '</b> – ' + esc(T(v[1])) + '</li>').join('') + '</ul></details>';
             $('#sdAppNew').onsubmit = e => { e.preventDefault(); const f = e.target; api('ctools_app_create', { name: f.name.value, scope: f.scope.value }).then(r => { toast(r.msg); appKeys(r.key); }).catch(x => toast(x.message, true)); };
-            box.onclick = e => { const b = e.target.closest('[data-ak]'); if (!b) return;
+            box.onclick = async e => { const b = e.target.closest('[data-ak]'); if (!b) return;
                 if (b.dataset.ak === 'copy') navigator.clipboard.writeText(b.dataset.k).then(() => toast(T('Kopiert.')));
-                if (b.dataset.ak === 'revoke' && confirm(T('App-Schlüssel sperren? Die App verliert sofort den Zugriff.'))) api('ctools_app_revoke', { id: b.dataset.id }).then(r => { toast(r.msg); appKeys(); }).catch(x => toast(x.message, true)); };
+                if (b.dataset.ak === 'revoke' && (await UI.confirmAsk(T('App-Schlüssel sperren? Die App verliert sofort den Zugriff.')))) api('ctools_app_revoke', { id: b.dataset.id }).then(r => { toast(r.msg); appKeys(); }).catch(x => toast(x.message, true)); };
             box.onchange = e => { const s = e.target.closest('[data-ak=scope]'); if (s) api('ctools_app_scope', { id: s.dataset.id, scope: s.value }).then(r => toast(r.msg)).catch(x => toast(x.message, true)); };
         }).catch(() => { box.innerHTML = ''; });
     }
@@ -878,12 +878,12 @@
         if (f.id === 'bkPass') { e.preventDefault(); run('backup_pass', { pass: f.pass.value }, d => backupPanel(d.msg)).catch(() => {}); }
         if (f.id === 'bkCfg') { e.preventDefault(); run('backup_cfg', { auto: f.auto.checked ? '1' : '', keep: f.keep.value }, () => backupPanel()).catch(() => {}); }
     });
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const b = e.target.closest('[data-bk]');
         if (!b) return;
         if (b.dataset.bk === 'now') { setTimeout(() => backupPanel(), 300); return run('backup_now', {}, d => backupPanel(d.msg)).catch(() => backupPanel()); }
-        if (b.dataset.bk === 'restore' && confirm('Diese Sicherung wiederherstellen? Die aktuellen App-Daten werden beim nächsten Start ersetzt (die alte Datei bleibt als Reserve „nexus.sqlite.vor-wiederherstellung“).')) return run('backup_restore', { id: b.dataset.id }, d => { backupPanel(d.msg); alert(d.msg); }).catch(() => {});
-        if (b.dataset.bk === 'del' && confirm('Sicherung im Dashboard löschen?')) return run('backup_delete', { id: b.dataset.id }, () => backupPanel()).catch(() => {});
+        if (b.dataset.bk === 'restore' && (await UI.confirmAsk('Diese Sicherung wiederherstellen? Die aktuellen App-Daten werden beim nächsten Start ersetzt (die alte Datei bleibt als Reserve „nexus.sqlite.vor-wiederherstellung“).'))) return run('backup_restore', { id: b.dataset.id }, async d => { backupPanel(d.msg); (await UI.notice(d.msg)); }).catch(() => {});
+        if (b.dataset.bk === 'del' && (await UI.confirmAsk('Sicherung im Dashboard löschen?'))) return run('backup_delete', { id: b.dataset.id }, () => backupPanel()).catch(() => {});
     });
     function obsHtml(s) {
         const base = 'http://127.0.0.1:' + (s['int.api_port'] || 17865) + '/', tok = encodeURIComponent(s['int.api_token'] || '');
@@ -1040,7 +1040,7 @@
     // Reiter oben in der Leiste (Menü links) – gleiche Wirkung wie in der Seite
     // 9.3: Reiter-Leiste kann oben (#subNav) oder im Untermenü links (#sideSub) stehen → am Dokument lauschen
     document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#setTabs [data-st]'); if (t) { setTab = t.dataset.st; UI.store.set('setTab', setTab); renderSettings(); } });
-    $('#setBox').addEventListener('click', e => {
+    $('#setBox').addEventListener('click', async e => {
         const t = e.target.closest('[data-st]');
         if (t) { setTab = t.dataset.st; UI.store.set('setTab', setTab); renderSettings(); return; }
         const a = e.target.closest('[data-act]');
@@ -1049,11 +1049,11 @@
         if (act.startsWith('f:')) return run('tools_folder', { which: act.slice(2) }).catch(() => {});
         if (act === 'bg:off') return saveSet({ 'ui.bg_image': '' });
         if (act === 'font:off') return api('ui_font_clear').then(d => { setData.settings = d.settings; window.VRCX.ui = Object.assign(window.VRCX.ui || {}, d.settings); applyUi(d.settings); toast(d.msg); renderSettings(); }).catch(x => toast(x.message, true));
-        if (act === 'bg:url') { const u = prompt('Bildadresse (https://…):', /^https:/.test(setData.settings['ui.bg_image'] || '') ? setData.settings['ui.bg_image'] : ''); if (u !== null) saveSet({ 'ui.bg_image': u.trim() }); return; }
+        if (act === 'bg:url') { const u = (await UI.ask('Bildadresse (https://…):', { value: /^https:/.test(setData.settings['ui.bg_image'] || '') ? setData.settings['ui.bg_image'] : '' })); if (u !== null) saveSet({ 'ui.bg_image': u.trim() }); return; }
         if (act === 'bg:gal') return bgPicker();
-        if (act === 'cleanup') { if (!confirm('Alte Einträge gemäß den eingestellten Zeiträumen jetzt löschen?')) return; a.disabled = true; return api('tools_cleanup').then(d => { toast(d.msg); dbRender(d); }).catch(x => toast(x.message, true)).finally(() => { a.disabled = false; }); }
-        if (act === 'reset' && !confirm('Alle Einstellungen auf Standard zurücksetzen?')) return;
-        if (act === 'token' && !confirm('Neuen Zugangsschlüssel erzeugen?')) return;
+        if (act === 'cleanup') { if (!(await UI.confirmAsk('Alte Einträge gemäß den eingestellten Zeiträumen jetzt löschen?'))) return; a.disabled = true; return api('tools_cleanup').then(d => { toast(d.msg); dbRender(d); }).catch(x => toast(x.message, true)).finally(() => { a.disabled = false; }); }
+        if (act === 'reset' && !(await UI.confirmAsk('Alle Einstellungen auf Standard zurücksetzen?'))) return;
+        if (act === 'token' && !(await UI.confirmAsk('Neuen Zugangsschlüssel erzeugen?'))) return;
         run({ backup: 'tools_backup', test: 'tools_test_notify', cache: 'tools_cache_clear', vacuum: 'tools_vacuum', reset: 'tools_settings_reset', token: 'tools_token' }[act], {}, () => { if (['reset', 'token'].includes(act)) loadSettings(); }).catch(() => {});
     });
     function saveSet(data, quiet) {
@@ -1162,7 +1162,7 @@
         });
         setTimeout(() => document.addEventListener('click', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', off); } }), 0);
     }
-    const copy = (text, what) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(what + ' kopiert.')).catch(() => prompt(what + ':', text));
+    const copy = (text, what) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(what + ' kopiert.')).catch(async () => (await UI.ask(what + ':', { value: text })));
     const shareItems = (url, name, id) => [{ icon: '⧉', label: 'Link kopieren', fn: () => copy(url, 'Link') }, { icon: '⧉', label: 'Name kopieren', fn: () => copy(name, 'Name') }, { icon: '⧉', label: 'ID kopieren', fn: () => copy(id, 'ID') }];
     const instRows = list => list.length ? '<table class="nx-list"><thead><tr><th>Welt</th><th>Zugang</th><th>Region</th><th>Zuerst</th><th>Zuletzt</th><th></th></tr></thead><tbody>' + list.map(i => '<tr><td><a href="#" data-world="' + esc(i.world_id) + '">' + esc(i.world_name || i.world_id) + '</a></td><td>'
         + esc(i.access) + '</td><td>' + esc(i.region) + '</td><td>' + dt(i.first) + '</td><td>' + dt(i.last) + '</td><td>' + (i.access !== 'Invite' ? '<a class="btn btn-sm" href="' + esc(UI.launch(i.location)) + '" title="Beitreten">▶</a>' : '')
@@ -1197,8 +1197,8 @@
                 + '<button type="button" class="btn btn-sm" data-wc="link">🔗 ' + esc(T('Link kopieren')) + '</button>';
         };
         draw(null);
-        const share = rating => {
-            const note = prompt(T('Kommentar zum Teilen (optional, Markdown möglich):'), '');
+        const share = async rating => {
+            const note = (await UI.ask(T('Kommentar zum Teilen (optional, Markdown möglich):'), { value: '' }));
             if (note === null) return;
             api('comm_post', { text: (note.trim() ? note.trim() + '\n\n' : '') + '🌍 **' + name + '**\n' + url, rating }).then(() => toast(T('Geteilt.'))).catch(e => toast('⚠ ' + e.message, true));
         };
@@ -1233,7 +1233,7 @@
             paint(d);
             const save = text => api('comm_world_note', { world: id, text }).then(x => { paint(x); toast(x.msg || T('Gespeichert.')); tb.textContent = '🔞 ' + T('NSFW-Beschreibung') + (x.count ? ' (' + x.count + ')' : ''); }).catch(er => toast('⚠ ' + er.message, true));
             pane.addEventListener('submit', e => { e.preventDefault(); save(e.target.text.value); });
-            pane.addEventListener('click', e => { if (e.target.closest('[data-wdel]') && confirm(T('Eigene Beschreibung löschen?'))) save(''); });
+            pane.addEventListener('click', async e => { if (e.target.closest('[data-wdel]') && (await UI.confirmAsk(T('Eigene Beschreibung löschen?')))) save(''); });
             bar.addEventListener('click', e => {
                 const b = e.target.closest('[data-et]'); if (!b) return;
                 pane.hidden = b.dataset.et !== 'nsfwdesc';
@@ -1496,7 +1496,7 @@
                 api('tools_group_instances', { id: g.id }).then(d => { pane.innerHTML = '<h3>🕘 Frühere Instanzen dieser Gruppe</h3>' + instRows(d.instances); }).catch(fail(pane));
             } },
             '-',
-            { icon: '⛔', label: 'Gruppe blockieren', bad: true, fn: () => { if (confirm('Gruppe „' + g.name + '“ blockieren? Sie kann dich dann nicht mehr einladen.')) run('tools_group_act', { kind: 'block', id: g.id }).catch(() => {}); } },
+            { icon: '⛔', label: 'Gruppe blockieren', bad: true, fn: async () => { if ((await UI.confirmAsk('Gruppe „' + g.name + '“ blockieren? Sie kann dich dann nicht mehr einladen.'))) run('tools_group_act', { kind: 'block', id: g.id }).catch(() => {}); } },
         ]));
     }
     $('#groupDetail') && $('#groupDetail').addEventListener('click', e => { const i = e.target.closest('#gPane [data-inst]'); if (i) UI.openInstance(i.dataset.inst); const w = e.target.closest('#gPane [data-world]'); if (w) { e.preventDefault(); UI.openWorld(w.dataset.world); } });
@@ -1620,9 +1620,9 @@
             if (!d.busy) { clearInterval(updPoll); updPoll = null; }
         }).catch(() => {}), 500);
     }
-    function updAction(kind, box) {
+    async function updAction(kind, box) {
         if (kind === 'check') return run('update_check', {}, d => { if (box) box.innerHTML = updateHtml(d, true); updBanner(d); }).catch(() => {});
-        if (!confirm(MOBILE ? 'Update jetzt herunterladen? Danach öffnet sich die Installation – „Installieren“ antippen.' : 'Update jetzt installieren? VRC Nexus wird dafür kurz beendet und neu gestartet.')) return;
+        if (!(await UI.confirmAsk(MOBILE ? 'Update jetzt herunterladen? Danach öffnet sich die Installation – „Installieren“ antippen.' : 'Update jetzt installieren? VRC Nexus wird dafür kurz beendet und neu gestartet.'))) return;
         run('update_install', {}).then(() => updWatch()).catch(() => {});
         setTimeout(() => api('update_status').then(d => { if (box) box.innerHTML = updateHtml(d, true); updBanner(d); }).catch(() => {}), 150);
     }

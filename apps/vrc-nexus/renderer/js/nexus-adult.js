@@ -41,7 +41,7 @@
             const inv = $('[data-cinv]', box); if (inv) inv.onclick = () => call('couple_invite', { partner: v('partner').trim(), name: v('name'), bio: v('bio'), looking: v('looking') }).then(r => { toast(r.msg); couple(box); }).catch(fail);
             const y = $('[data-cyes]', box); if (y) y.onclick = () => call('couple_answer', { yes: 1 }).then(r => { toast(r.msg); couple(box); }).catch(fail);
             const n = $('[data-cno]', box); if (n) n.onclick = () => call('couple_answer', { yes: 0 }).then(r => { toast(r.msg); couple(box); }).catch(fail);
-            const e = $('[data-cend]', box); if (e) e.onclick = () => confirm('Paar-Profil wirklich ' + (m.status === 'pending' ? 'zurückziehen' : 'löschen') + '?') && call('couple_end', {}).then(r => { toast(r.msg); couple(box); }).catch(fail);
+            const e = $('[data-cend]', box); if (e) e.onclick = async () => (await UI.confirmAsk('Paar-Profil wirklich ' + (m.status === 'pending' ? 'zurückziehen' : 'löschen') + '?')) && call('couple_end', {}).then(r => { toast(r.msg); couple(box); }).catch(fail);
             const ed = $('[data-cedit]', box); if (ed) ed.onclick = () => { const f = $('[data-cform]', box); f.innerHTML = form(m, '<div class="nw-row"><span class="nw-muted">Dein Gegenüber bestätigt die Änderung.</span><span class="sp"></span><button type="button" class="btn btn-sm btn-gold" data-csave>Vorschlagen</button></div>');
                 $('[data-csave]', f).onclick = () => call('couple_edit', { name: v('name', f), bio: v('bio', f), looking: v('looking', f) }).then(r => { toast(r.msg); couple(box); }).catch(fail); };
             const q = $('[data-cq]', box); q.onkeydown = ev => { if (ev.key === 'Enter') call('couple_list', { q: q.value }).then(r => { d.items = r.items; const l = r.items.filter(x => !x.mine); q.closest('.nw-card').querySelectorAll('.ad-couple').forEach(x => x.remove());
@@ -84,7 +84,7 @@
                 + (APP ? '<button type="button" class="btn btn-sm btn-gold" data-use>📥 Übernehmen</button>' : '') + (t.own ? '<button type="button" class="btn btn-sm btn-danger" data-del>Löschen</button>' : '') + '</div></div>';
             $('[data-back]', box).onclick = () => library(box);
             $$('[data-star]', box).forEach(b => b.onclick = () => call('tpl_rate', { id, stars: +b.dataset.star }).then(r => { toast(r.msg); one(box, id); }).catch(fail));
-            const del = $('[data-del]', box); if (del) del.onclick = () => confirm('Vorlage löschen?') && call('tpl_del', { id }).then(r => { toast(r.msg); library(box); }).catch(fail);
+            const del = $('[data-del]', box); if (del) del.onclick = async () => (await UI.confirmAsk('Vorlage löschen?')) && call('tpl_del', { id }).then(r => { toast(r.msg); library(box); }).catch(fail);
             const use = $('[data-use]', box); if (use) use.onclick = () => call('tpl_get', { id, use: 1 }).then(r => {
                 const b = r.item.body || {};
                 if (t.kind === 'fantasy') return api('nsfwx_fantasy_save', { title: t.title, place: b.place, mood: b.mood, roles: JSON.stringify(b.roles || []), limits: b.limits, safeword: b.safeword });

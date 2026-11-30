@@ -67,7 +67,7 @@
     }
     const run = (p, msg) => p.then(r => { if (r && r.msg) toast(r.msg); else if (msg) toast(msg); return load(); }).catch(e => toast('⚠ ' + e.message, true));
     function bind() {
-        box.addEventListener('click', e => {
+        box.addEventListener('click', async e => {
             const t = e.target;
             const set = t.closest('[data-mset]');
             if (set) { const p = d.params.find(x => x.name === set.dataset.mset); if (p) p.value = set.dataset.mtype === 'bool' ? set.dataset.mval === '1' : +set.dataset.mval; render(); return api('mosc_set', { name: set.dataset.mset, type: set.dataset.mtype, value: set.dataset.mval }).catch(x => toast('⚠ ' + x.message, true)); }
@@ -82,7 +82,7 @@
                 }).then(() => toast(T('Knopf in den Nexus-Knöpfen angelegt.'))).catch(x => toast('⚠ ' + x.message, true));
             }
             if (t.closest('[data-mtest]')) return api('osct_test').then(r => toast(r.send.ok ? '✔ ' + T('Senden an') + ' ' + r.send.host + ':' + r.send.port + (r.vrchat.active ? ' · ' + T('VRChat antwortet') : ' · ' + T('noch nichts von VRChat empfangen')) : '⚠ ' + r.send.error, !r.send.ok)).catch(x => toast('⚠ ' + x.message, true));
-            if (t.closest('[data-mscene]')) { const n = prompt(T('Name der Szene'), ''); if (n === null) return; return run(api('osct_scene_save', { name: n })); }
+            if (t.closest('[data-mscene]')) { const n = (await UI.ask(T('Name der Szene'), { value: '' })); if (n === null) return; return run(api('osct_scene_save', { name: n })); }
             const ap = t.closest('[data-mapply]'); if (ap) return run(api('osct_scene_apply', { id: ap.dataset.mapply }));
             const rec = t.closest('[data-mrec]'); if (rec) return run(api(rec.dataset.mrec === 'start' ? 'osct_rec_start' : 'osct_rec_stop', {}));
             const pl = t.closest('[data-mplay]'); if (pl) return run(api(d.playing && d.playing.id === pl.dataset.mplay ? 'osct_rec_stopplay' : 'osct_rec_play', { id: pl.dataset.mplay }));

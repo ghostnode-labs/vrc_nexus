@@ -205,7 +205,7 @@
             if (pane && !pane.hidden) timer = setTimeout(poll, view === 'chat' || view === 'extras' ? 1500 : 5000);
         });
     }
-    box.addEventListener('click', e => {
+    box.addEventListener('click', async e => {
         const v = e.target.closest('[data-sv]');
         if (v) { view = v.dataset.sv; UI.store.set('streamView', view); box.querySelectorAll('[data-sv]').forEach(x => x.classList.toggle('on', x === v)); $('#stBody').innerHTML = ''; render(); return; }
         const k = e.target.closest('[data-key]');
@@ -214,7 +214,7 @@
         const pa = e.target.closest('[data-padd]');
         if (pa) return api('stream_points_set', { key: pa.dataset.padd, add: pa.dataset.n, q: plQ }).then(() => loadPoints()).catch(fail);
         const ps = e.target.closest('[data-pset]');
-        if (ps) { const n = prompt('Neue Punktzahl:'); if (n !== null) api('stream_points_set', { key: ps.dataset.pset, p: n, q: plQ }).then(() => loadPoints()).catch(fail); return; }
+        if (ps) { const n = (await UI.ask('Neue Punktzahl:')); if (n !== null) api('stream_points_set', { key: ps.dataset.pset, p: n, q: plQ }).then(() => loadPoints()).catch(fail); return; }
         const fillForm = (f, o) => { for (const [kk, vv] of Object.entries(o)) if (f[kk]) { if (f[kk].type === 'checkbox') f[kk].checked = kk === 'on' ? vv !== false : !!vv; else f[kk].value = vv ?? ''; } };
         const ce = e.target.closest('[data-cedit]');
         if (ce) { const x = st.cfg.commands.find(y => y.name === ce.dataset.cedit); return fillForm($('#sbCmd'), Object.assign({ old: x.name, perm: x.mod ? 'mod' : 'all', cost: 0, user_cooldown: 0, aliases: '', usage: '', script: '', on: true }, x)); }
@@ -236,7 +236,7 @@
         const cs = e.target.closest('[data-cstep]');
         if (cs) return api('stream_counter_step', { name: cs.dataset.cstep, step: cs.dataset.n }).then(d => { st = d; render(); }).catch(fail);
         const ctd = e.target.closest('[data-ctdel]');
-        if (ctd && confirm('Zähler löschen?')) return api('stream_counter_delete', { name: ctd.dataset.ctdel }).then(d => { st = d; render(); }).catch(fail);
+        if (ctd && (await UI.confirmAsk('Zähler löschen?'))) return api('stream_counter_delete', { name: ctd.dataset.ctdel }).then(d => { st = d; render(); }).catch(fail);
         const qd = e.target.closest('[data-qdel]');
         if (qd) return api('stream_quote_delete', { index: qd.dataset.qdel }).then(d => { st = d; render(); }).catch(fail);
         const gs = e.target.closest('[data-gstep]');
@@ -245,11 +245,11 @@
         const pe = e.target.closest('[data-poll]');
         if (pe) return api('stream_poll', { op: pe.dataset.poll }).then(d => { st = d; if (d.msg) toast(d.msg); render(); }).catch(fail);
         const gaB = e.target.closest('[data-ga]');
-        if (gaB) return api('stream_giveaway', { op: gaB.dataset.ga }).then(d => { st = d; if (d.msg) { toast(d.msg); if (gaB.dataset.ga === 'draw') alert(d.msg); } render(); }).catch(fail);
+        if (gaB) return api('stream_giveaway', { op: gaB.dataset.ga }).then(async d => { st = d; if (d.msg) { toast(d.msg); if (gaB.dataset.ga === 'draw') (await UI.notice(d.msg)); } render(); }).catch(fail);
         const cd = e.target.closest('[data-cdel]');
-        if (cd && confirm('Befehl löschen?')) return api('stream_cmd_delete', { name: cd.dataset.cdel }).then(d => { st = d; render(); }).catch(fail);
+        if (cd && (await UI.confirmAsk('Befehl löschen?'))) return api('stream_cmd_delete', { name: cd.dataset.cdel }).then(d => { st = d; render(); }).catch(fail);
         const rd = e.target.closest('[data-rdel]');
-        if (rd && confirm('Belohnung löschen?')) return api('stream_reward_delete', { name: rd.dataset.rdel }).then(d => { st = d; render(); }).catch(fail);
+        if (rd && (await UI.confirmAsk('Belohnung löschen?'))) return api('stream_reward_delete', { name: rd.dataset.rdel }).then(d => { st = d; render(); }).catch(fail);
     });
     function formData(f) { const data = {}; for (const el of f.elements) if (el.name) data[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value; return data; }
     box.addEventListener('submit', e => {

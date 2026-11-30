@@ -118,13 +118,13 @@
     }
     function bindAdmin(el) {
         const done = p => p.then(r => { if (r.msg) toast(r.msg); adm = null; loadBadges(); admin(el); }).catch(x => toast(x.message, true));
-        el.addEventListener('click', e => {
+        el.addEventListener('click', async e => {
             const u = e.target.closest('a[data-user]'); if (u) { e.preventDefault(); UI.openUser(u.dataset.user); return; }
             const acc = e.target.closest('[data-acc]');
-            if (acc) { const f = acc.closest('form'); if (acc.dataset.acc === '1' && !confirm(T('Einspruch annehmen und ALLE Meldungen zu dieser Person löschen?'))) return; return done(api('warn_admin_appeal', { id: f.dataset.id, accept: acc.dataset.acc, answer: f.answer.value })); }
+            if (acc) { const f = acc.closest('form'); if (acc.dataset.acc === '1' && !(await UI.confirmAsk(T('Einspruch annehmen und ALLE Meldungen zu dieser Person löschen?')))) return; return done(api('warn_admin_appeal', { id: f.dataset.id, accept: acc.dataset.acc, answer: f.answer.value })); }
             const b = e.target.closest('[data-wa]'); if (!b) return;
-            if (b.dataset.wa === 'delete' && confirm(T('Meldung löschen?'))) return done(api('warn_admin_delete', { id: b.closest('form').dataset.id }));
-            if (b.dataset.wa === 'clear' && confirm(T('Alle Meldungen zu dieser Person löschen?'))) return done(api('warn_admin_clear', { target: b.dataset.target }));
+            if (b.dataset.wa === 'delete' && (await UI.confirmAsk(T('Meldung löschen?')))) return done(api('warn_admin_delete', { id: b.closest('form').dataset.id }));
+            if (b.dataset.wa === 'clear' && (await UI.confirmAsk(T('Alle Meldungen zu dieser Person löschen?')))) return done(api('warn_admin_clear', { target: b.dataset.target }));
         });
         el.addEventListener('submit', e => {
             e.preventDefault();

@@ -119,17 +119,17 @@
         saveDraft(); drawPreview();
     }
     function needPose() { if (!st || !Array.isArray(st.pose)) { toast(T('Noch keine Kamera-Pose von VRChat – Kamera öffnen und OSC einschalten.'), true); return null; } return st.pose.slice(); }
-    function clickPath(b) {
+    async function clickPath(b) {
         const k = b.dataset.ps, i = Number(b.dataset.i);
         if (k === 'kadd') return load().then(() => { const p = needPose(); if (!p) return; const last = cur.keys[cur.keys.length - 1]; cur.keys.push(Object.assign({ t: last ? Number(last.t) + 2 : 0, pose: p }, st.zoom !== null ? { zoom: st.zoom } : {})); saveDraft(); viewPath(); });
         if (k === 'knew') { const last = cur.keys[cur.keys.length - 1]; cur.keys.push(last ? Object.assign({}, last, { t: Number(last.t) + 2, pose: last.pose.slice(), shot: false }) : { t: 0, pose: [0, 1.5, 0, 0, 0, 0] }); saveDraft(); return viewPath(); }
         if (k === 'kdel') { cur.keys.splice(i, 1); saveDraft(); return viewPath(); }
         if (k === 'kgrab') return load().then(() => { const p = needPose(); if (p) { cur.keys[i].pose = p; saveDraft(); viewPath(); } });
         if (k === 'kgo') return api('cam_cmd', { cmd: 'Pose', value: JSON.stringify(cur.keys[i].pose) }).then(r => toast('📷 ' + T(r.msg))).catch(e => toast(e.message, true));
-        if (k === 'clear') { if (cur.keys.length && confirm(T('Alle Punkte dieser Fahrt löschen?'))) { cur.keys = []; saveDraft(); viewPath(); } return; }
+        if (k === 'clear') { if (cur.keys.length && (await UI.confirmAsk(T('Alle Punkte dieser Fahrt löschen?')))) { cur.keys = []; saveDraft(); viewPath(); } return; }
         if (k === 'psave') return api('ps_path_save', { path: JSON.stringify(cur) }).then(r => { st = r; toast('💾 ' + T(r.msg)); viewPath(); }).catch(e => toast(e.message, true));
         if (k === 'pload') { const x = st.paths.find(p => p.name === b.dataset.n); if (x) { cur = JSON.parse(JSON.stringify(x)); saveDraft(); viewPath(); } return; }
-        if (k === 'pdel') { if (confirm(T('Fahrt löschen?') + ' ' + b.dataset.n)) api('ps_path_delete', { name: b.dataset.n }).then(r => { st = r; viewPath(); }).catch(e => toast(e.message, true)); return; }
+        if (k === 'pdel') { if ((await UI.confirmAsk(T('Fahrt löschen?') + ' ' + b.dataset.n))) api('ps_path_delete', { name: b.dataset.n }).then(r => { st = r; viewPath(); }).catch(e => toast(e.message, true)); return; }
         if (k === 'pplay' || k === 'play') {
             const input = k === 'pplay' ? { name: b.dataset.n } : { path: JSON.stringify(cur) };
             return api('ps_play', input).then(r => { st = r; toast('▶ ' + T(r.msg)); status(); poll(); }).catch(e => toast(e.message, true));
@@ -305,7 +305,7 @@
         });
     }
     function syncOverlayInputs() { const o = ed && ed.edit.overlays[ed.sel]; if (!o) return; for (const k of ['x', 'y']) { const i = box.querySelector('[data-po="' + k + '"]'); if (i) i.value = o[k]; } }
-    function clickEdit(b) {
+    async function clickEdit(b) {
         const k = b.dataset.ps, e = ed && ed.edit;
         if (k === 'pick') { b.disabled = true; return openImage(b.dataset.rel).catch(x => { toast(x.message, true); b.disabled = false; }); }
         if (!e) return;
@@ -315,7 +315,7 @@
         else if (k === 'flip') e.flip = !e.flip;
         else if (k === 'cropreset') { e.aspect = 'free'; e.crop = { x: 0, y: 0, w: 1, h: 1 }; }
         else if (k === 'adjreset') e.adjust = C.cleanAdjust({});
-        else if (k === 'reset') { if (!confirm(T('Alle Änderungen an diesem Bild verwerfen?'))) return; ed.edit = newEdit(); ed.sel = -1; ed.cropMode = false; }
+        else if (k === 'reset') { if (!(await UI.confirmAsk(T('Alle Änderungen an diesem Bild verwerfen?')))) return; ed.edit = newEdit(); ed.sel = -1; ed.cropMode = false; }
         else if (k === 'addtext') { e.overlays.push(C.cleanOverlay({ kind: 'text', text: T('Dein Text'), y: 0.88 })); ed.sel = e.overlays.length - 1; }
         else if (k === 'addst') { e.overlays.push(C.cleanOverlay({ kind: 'sticker', text: b.dataset.v, x: 0.85, y: 0.15 })); ed.sel = e.overlays.length - 1; }
         else if (k === 'osel') ed.sel = Number(b.dataset.i) === ed.sel ? -1 : Number(b.dataset.i);

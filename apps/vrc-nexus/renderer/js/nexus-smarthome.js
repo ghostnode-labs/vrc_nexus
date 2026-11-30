@@ -52,7 +52,7 @@
     function render() { box.innerHTML = (E ? energyCard() : '') + (H ? homeCard() : ''); }
     function open() { return Promise.all([api('energy_status').then(r => { E = r; }), api('shome_status').then(r => { H = r; })]).then(render).catch(fail); }
     const v = id => (document.getElementById(id) || {}).value || '';
-    box.addEventListener('click', e => {
+    box.addEventListener('click', async e => {
         const b = e.target.closest('[data-sh]'); if (!b) return;
         const a = b.dataset.sh, st = r => { H = r; if (r.msg) toast(r.msg); render(); };
         if (a === 'ensave') { const m = box.querySelector('input[name=enMode]:checked'); api('energy_cfg', { mode: m ? m.value : 'auto', factor: v('enFactor'), ui_eco: box.querySelector('[data-en=ui_eco]').checked ? '1' : '' }).then(r => { E = r; toast(r.msg); render(); eco(); }).catch(fail); }
@@ -61,7 +61,7 @@
         if (a === 'edit') { edit = Object.assign({}, H.targets.find(t => t.id === b.dataset.id)); render(); }
         if (a === 'tcancel') { edit = null; render(); }
         if (a === 'tsave') api('shome_target_save', { id: edit.id || '', kind: v('shKind'), name: v('shName'), url: v('shUrl'), entity: v('shEntity'), token: v('shToken') }).then(r => { edit = null; st(r); }).catch(fail);
-        if (a === 'del' && confirm(T('Ziel entfernen?'))) api('shome_target_del', { id: b.dataset.id }).then(st).catch(fail);
+        if (a === 'del' && (await UI.confirmAsk(T('Ziel entfernen?')))) api('shome_target_del', { id: b.dataset.id }).then(st).catch(fail);
         if (a === 'test') api('shome_test', { id: b.dataset.id, color: '#38d5e6' }).then(st).catch(fail);
         if (a === 'map') api('shome_map', { world: v('shWorld'), color: v('shColor') }).then(st).catch(fail);
         if (a === 'unmap') api('shome_map', { world: b.dataset.w, color: '' }).then(st).catch(fail);

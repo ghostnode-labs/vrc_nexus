@@ -42,7 +42,7 @@
             const g = d.groups.find(x => x.id === el.dataset.g);
             $('[data-inv]', el).onclick = () => api('tg_group_invite', { id: g.id }).then(r => toast(r.msg)).catch(fail);
             $('[data-edit]', el).onclick = () => { editGroup = { id: g.id, name: g.name, emoji: g.emoji, ids: g.ids.slice() }; render(); };
-            $('[data-del]', el).onclick = () => confirm(T('Gruppe löschen?')) && api('tg_group_delete', { id: g.id }).then(r => { d.groups = r.groups; toast(r.msg); render(); }).catch(fail);
+            $('[data-del]', el).onclick = async () => (await UI.confirmAsk(T('Gruppe löschen?'))) && api('tg_group_delete', { id: g.id }).then(r => { d.groups = r.groups; toast(r.msg); render(); }).catch(fail);
         });
     }
     function groupForm(body) {
@@ -113,8 +113,8 @@
             + '<textarea data-arg rows="2" placeholder="' + esc(T('Für „Wer ist dran?“ und Glücksrad: Namen/Felder, mit Komma oder pro Zeile (leer = alle in der Instanz)')) + '" style="width:100%;margin-top:6px"></textarea></div>'
             + '<div class="tg-games">' + G.map(([k, i, t]) => '<button type="button" class="nw-card tg-game" data-k="' + k + '"><span>' + i + '</span><b>' + esc(T(t)) + '</b></button>').join('') + '</div><div data-out></div>';
         const out = $('[data-out]', body);
-        $$('[data-k]', body).forEach(b => b.onclick = () => {
-            const k = b.dataset.k, arg = k === 'dice' ? (prompt(T('Würfel, z. B. 1d6, 2d6, 1d20'), '2d6') || '') : $('[data-arg]', body).value;
+        $$('[data-k]', body).forEach(b => b.onclick = async () => {
+            const k = b.dataset.k, arg = k === 'dice' ? ((await UI.ask(T('Würfel, z. B. 1d6, 2d6, 1d20'), { value: '2d6' })) || '') : $('[data-arg]', body).value;
             if (k === 'dice' && !arg) return;
             api('tg_game', { kind: k, arg, chatbox: $('[data-cb]', body).checked ? '1' : '0' }).then(r => {
                 if (r.card) { out.innerHTML = '<div class="nw-card"><h3>🎱 Bingo</h3><div class="tg-bingo">' + r.card.map(c => '<button type="button">' + esc(c) + '</button>').join('') + '</div></div>'; $$('.tg-bingo button', out).forEach(x => x.onclick = () => x.classList.toggle('on')); return; }

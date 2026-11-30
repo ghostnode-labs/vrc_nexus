@@ -69,7 +69,7 @@
     }
     const idFrom = (s, kind) => { const m = new RegExp((kind === 'world' ? 'wrld' : 'avtr') + '_[0-9a-f-]{36}', 'i').exec(String(s || '')); return m ? m[0].toLowerCase() : ''; };
 
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const b = e.target.closest && e.target.closest('#n31Box [data-n31]');
         if (!b) return;
         const a = b.dataset.n31, id = b.dataset.id;
@@ -83,13 +83,13 @@
             const f = box().querySelector('.n31-form[data-id="' + CSS.escape(id) + '"]'), g = k => f.querySelector('[data-f="' + k + '"]');
             return run('nsfwc_update', { id, tags: g('tags').value, list: g('list').value, note: g('note').value, profile: g('profile').checked ? '1' : '0' }).then(() => { st.edit = ''; });
         }
-        if (a === 'del') { if (!confirm(T('Aus der Sammlung entfernen?'))) return; st.edit = ''; return run('nsfwc_remove', { id }); }
+        if (a === 'del') { if (!(await UI.confirmAsk(T('Aus der Sammlung entfernen?')))) return; st.edit = ''; return run('nsfwc_remove', { id }); }
         if (a === 'join' || a === 'joing') return run('nsfwc_join', { id, type: a === 'joing' ? 'group' : 'invite' });
         if (a === 'wear') return run('nsfwc_wear', { id });
         if (a === 'random') return run('nsfwc_random', { list: st.list, tag: st.tag, min_rating: st.min }, false).then(r => { if (r.item) (st.kind === 'world' ? UI.openWorld : UI.openAvatar)(r.item.id); }).catch(() => {});
-        if (a === 'newlist') { const n = prompt(T('Name der neuen Liste:')); if (n) return run('nsfwc_list_op', { op: 'create', name: n }).then(() => { st.list = n.trim(); load(); }); return; }
-        if (a === 'renlist') { const n = prompt(T('Neuer Name:'), st.list); if (n && n !== st.list) return run('nsfwc_list_op', { op: 'rename', name: st.list, to: n }).then(() => { st.list = n.trim(); load(); }); return; }
-        if (a === 'dellist') { if (!confirm(T('Liste löschen? Die Einträge wandern in die erste Liste.'))) return; const n = st.list; st.list = ''; return run('nsfwc_list_op', { op: 'delete', name: n }); }
+        if (a === 'newlist') { const n = (await UI.ask(T('Name der neuen Liste:'))); if (n) return run('nsfwc_list_op', { op: 'create', name: n }).then(() => { st.list = n.trim(); load(); }); return; }
+        if (a === 'renlist') { const n = (await UI.ask(T('Neuer Name:'), { value: st.list })); if (n && n !== st.list) return run('nsfwc_list_op', { op: 'rename', name: st.list, to: n }).then(() => { st.list = n.trim(); load(); }); return; }
+        if (a === 'dellist') { if (!(await UI.confirmAsk(T('Liste löschen? Die Einträge wandern in die erste Liste.')))) return; const n = st.list; st.list = ''; return run('nsfwc_list_op', { op: 'delete', name: n }); }
         if (a === 'profile') return run('nsfwc_profile', {}, false).catch(() => {});
         if (a === 'export') return api('nsfwc_export').then(j => { const blob = new Blob([JSON.stringify(j, null, 1)], { type: 'application/json' }), u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'nexus-sammlung.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }).catch(x => toast(x.message, true));
         if (a === 'import') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json'; inp.onchange = () => inp.files[0] && inp.files[0].text().then(txt => run('nsfwc_import', { json: txt })); inp.click(); return; }

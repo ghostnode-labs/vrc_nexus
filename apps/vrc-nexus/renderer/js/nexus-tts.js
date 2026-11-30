@@ -94,7 +94,7 @@
     }
     function refresh() { return api('tts_status').then(d => { st = d; render(); loadVoices(d.cfg.provider); }).catch(() => {}); }
     function bind() {
-        box.addEventListener('click', e => {
+        box.addEventListener('click', async e => {
             const b = e.target.closest('button'); if (!b) return;
             if (b.id === 'ttsGo') {
                 const t = box.querySelector('#ttsSay [name=text]').value.trim();
@@ -108,7 +108,7 @@
             if (b.id === 'ttsKeySave') return api('tts_key', { provider: st.cfg.provider, key: box.querySelector('#ttsKey').value }).then(d => { st = d; toast(d.msg); loadVoices(d.cfg.provider, true); render(); }).catch(er => toast('⚠ ' + er.message, true));
             if (b.id === 'ttsKeyDel') return api('tts_key', { provider: st.cfg.provider, key: '' }).then(d => { st = d; toast(d.msg); render(); });
             if (b.dataset.tin) return api('tts_install', { what: b.dataset.tin }).then(d => { st = d; toast(d.msg); render(); watchDl(); }).catch(er => toast('⚠ ' + er.message, true));
-            if (b.dataset.tdel && confirm('Stimme löschen?')) return api('tts_voice_delete', { voice: b.dataset.tdel }).then(d => { st = d; render(); });
+            if (b.dataset.tdel && (await UI.confirmAsk('Stimme löschen?'))) return api('tts_voice_delete', { voice: b.dataset.tdel }).then(d => { st = d; render(); });
         });
         box.addEventListener('submit', e => {
             e.preventDefault();

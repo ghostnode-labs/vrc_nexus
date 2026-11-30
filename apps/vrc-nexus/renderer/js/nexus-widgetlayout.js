@@ -107,10 +107,10 @@
             const inp = e.target; if (!inp || inp.id !== 'wlxFile' || !inp.files || !inp.files[0] || !H() || !H().layoutSet) return;
             const f = inp.files[0]; inp.value = '';
             if (f.size > MAX_BYTES) return toast(T('Layout-Datei zu groß (höchstens 16 KB).'), true);
-            f.text().then(txt => {
+            f.text().then(async txt => {
                 const r = toApp(parse(txt), H().layoutMeta);
                 if (!r.layout.length) throw new Error(T('Kein Widget der Datei gibt es in der App.'));
-                if (!window.confirm(T('Anordnung dieses Tabs durch die Datei ersetzen?') + ' (' + r.layout.length + ' Widgets' + (r.skipped ? ', ' + r.skipped + ' übersprungen' : '') + ')')) return;
+                if (!(await window.UI.confirmAsk(T('Anordnung dieses Tabs durch die Datei ersetzen?') + ' (' + r.layout.length + ' Widgets' + (r.skipped ? ', ' + r.skipped + ' übersprungen' : '') + ')'))) return;
                 H().layoutSet(r.layout);
                 toast(T('Layout übernommen.') + (r.skipped ? ' ' + r.skipped + ' ' + T('Widgets gibt es nur auf der Webseite oder sie waren ausgeblendet.') : ''));
             }).catch(er => toast('⚠ ' + er.message, true));

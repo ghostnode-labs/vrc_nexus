@@ -79,10 +79,10 @@
             edit.colors[c.dataset.thc] = c.value; setActive(Object.assign({}, edit, { id: '__preview' }));
         });
         box.addEventListener('change', e => { if (e.target.id === 'thScheme' && edit) { edit.scheme = e.target.value; setActive(Object.assign({}, edit, { id: '__preview' })); } });
-        box.addEventListener('click', e => {
+        box.addEventListener('click', async e => {
             const b = e.target.closest('button'); if (!b) return;
             if (b.dataset.thuse !== undefined) return api('theme_use', { id: b.dataset.thuse }).then(r => { done(r); setActive(r.theme); }).catch(bad);
-            if (b.dataset.thdel) return confirm(T('Theme löschen?')) && api('theme_del', { id: b.dataset.thdel }).then(r => { done(r); if (!r.active) setActive(null); }).catch(bad);
+            if (b.dataset.thdel) return (await UI.confirmAsk(T('Theme löschen?'))) && api('theme_del', { id: b.dataset.thdel }).then(r => { done(r); if (!r.active) setActive(null); }).catch(bad);
             if (b.dataset.thcode) return api('theme_code', { id: b.dataset.thcode }).then(r => navigator.clipboard.writeText(r.code)).then(() => toast('🔗 ' + T('Theme-Code kopiert – zum Einreichen auf der Website das JSON aus „Bearbeiten“ nehmen oder den Code teilen.'))).catch(bad);
             if (b.hasAttribute('data-thnew')) { edit = current(); render(box); return; }
             if (b.dataset.thedit) { const t = state.items.find(x => x.id === b.dataset.thedit); edit = JSON.parse(JSON.stringify(t)); KEYS.forEach(k => { if (!edit.colors[k]) edit.colors[k] = current().colors[k]; }); render(box); return; }

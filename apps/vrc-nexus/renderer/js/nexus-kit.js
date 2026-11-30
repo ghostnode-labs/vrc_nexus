@@ -145,7 +145,7 @@
     }
 
     const after = d => { if (d && d.msg) toast(d.msg); draw(); };
-    function onClick(e) {
+    async function onClick(e) {
         const b = e.target.closest('[data-k]'); if (!b || !box.contains(b)) return;
         const k = b.dataset.k, id = b.dataset.id;
         if (b.tagName === 'INPUT' && b.type === 'checkbox' && k !== 'nt_box') return;   // Schalter laufen über „change“
@@ -161,7 +161,7 @@
         if (k === 'nt_box_add') { const t = box.querySelector('#kNX'); if (t) { t.value += (t.value && !t.value.endsWith('\n') ? '\n' : '') + '- [ ] '; t.focus(); } return; }
         if (k === 'nt_new') { editNote = null; return draw(); }
         if (k === 'nt_edit') return api('kit_notes', { q: '' }).then(d => { editNote = d.notes.find(n => n.id === id) || null; draw(); box.scrollTop = 0; }).catch(fail);
-        if (k === 'nt_del') { if (confirm(T('Notiz löschen?'))) api('kit_note_del', { id, q }).then(after).catch(fail); return; }
+        if (k === 'nt_del') { if ((await UI.confirmAsk(T('Notiz löschen?')))) api('kit_note_del', { id, q }).then(after).catch(fail); return; }
         if (k === 'nt_save') return api('kit_note_save', { id: editNote ? editNote.id : '', title: field('kNT'), text: field('kNX'), color: field('kNC'), pin: box.querySelector('#kNP').checked ? '1' : '0' }).then(d => { editNote = null; after(d); }).catch(fail);
         if (k === 'vs_reload') return vVrcStatus(true);
         if (k === 'cr_add') return api('kit_care_set', { uid: resolve('kFr'), days: field('kDays') }).then(after).catch(fail);

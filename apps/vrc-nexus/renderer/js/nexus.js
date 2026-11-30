@@ -434,12 +434,12 @@
         api('prof_list').then(d => {
             const go = (act, data) => api(act, data).then(r => { if (r.msg) toast(r.msg); if (r.restart && !(window.VRCX && window.VRCX.app)) setTimeout(() => location.reload(), 600); }).catch(x => toast(x.message, true));
             const items = [{ head: 'Konten' }].concat(d.items.map(p => ({ label: (p.current ? '✔ ' : p.kids ? '🧒 ' : '👤 ') + (p.label || p.name || 'Neues Konto (noch nicht angemeldet)') + (p.pin ? ' 🔒' : ''), fn: p.current ? () => {} : () => go('prof_switch', { id: p.id }) })));
-            if (d.items.length < d.max && d.role !== 'guest') items.push({ label: '＋ Weiteres VRChat-Konto anmelden', fn: () => { if (confirm('Weiteres Konto hinzufügen? VRC Nexus startet dafür neu und zeigt die Anmeldung. Deine bisherigen Daten bleiben beim jetzigen Konto.')) go('prof_add'); } });
+            if (d.items.length < d.max && d.role !== 'guest') items.push({ label: '＋ Weiteres VRChat-Konto anmelden', fn: async () => { if ((await UI.confirmAsk('Weiteres Konto hinzufügen? VRC Nexus startet dafür neu und zeigt die Anmeldung. Deine bisherigen Daten bleiben beim jetzigen Konto.'))) go('prof_add'); } });
             const others = d.items.filter(p => !p.current && p.id !== 'main');
             // 9.4 Familien-Profile: verwalten und sofort sperren
             items.push({ label: '👪 Familie & Profile verwalten', fn: () => { if (window.NexusOpenTool) window.NexusOpenTool('fam:profiles'); } });
             if (d.pin) items.push({ label: '🔒 Jetzt sperren', fn: () => api('prof_lock').then(() => location.reload()).catch(x => toast(x.message, true)) });
-            if (others.length && d.role === 'owner') { items.push({ head: 'Entfernen' }); others.forEach(p => items.push({ label: '🗑 ' + (p.name || p.id), fn: () => { if (confirm('Konto „' + (p.name || p.id) + '“ und alle seine Daten auf diesem Gerät entfernen?')) go('prof_remove', { id: p.id }); } })); }
+            if (others.length && d.role === 'owner') { items.push({ head: 'Entfernen' }); others.forEach(p => items.push({ label: '🗑 ' + (p.name || p.id), fn: async () => { if ((await UI.confirmAsk('Konto „' + (p.name || p.id) + '“ und alle seine Daten auf diesem Gerät entfernen?'))) go('prof_remove', { id: p.id }); } })); }
             popMenu(b, items);
         }).catch(x => toast(x.message, true));
     }, true);
@@ -598,7 +598,7 @@
         const old = () => { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); let r = false; try { r = document.execCommand('copy'); } catch (e) { /* egal */ } a.remove(); return r; };
         return api('clipboard_write', { text: t }).then(ok)
             .catch(() => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok))
-            .catch(() => (old() ? ok() : prompt('Kopieren:', t)));
+            .catch(async () => (old() ? ok() : (await UI.ask('Kopieren:', { value: t }))));
     }
     // ---------- Dialog (Benutzer / Welt / Instanz / Avatar) ----------
     const modal = $('#userModal');
@@ -730,16 +730,16 @@
                 const fr = friendById(u.id); if (fr) { fr.note = f.note.value; fr.favorite = f.favorite.checked; fr.watch = f.watch.checked; fr.lists = f.lists.value.split(',').map(x => x.trim()).filter(Boolean); renderFriends(); renderFavChips(); }
             }).catch(x => toast(x.message, true));
         });
-        body.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+        body.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', async () => {
             const act = b.dataset.act;
-            if (act === 'unfriend' && !confirm('Freundschaft mit „' + u.name + '“ wirklich beenden? Das lässt sich nur mit einer neuen Anfrage rückgängig machen.')) return;
+            if (act === 'unfriend' && !(await UI.confirmAsk('Freundschaft mit „' + u.name + '“ wirklich beenden? Das lässt sich nur mit einer neuen Anfrage rückgängig machen.'))) return;
             b.disabled = true;
             api(act, { id: u.id, location: b.dataset.loc || '' }).then(d => { toast(d.msg || 'Erledigt.'); if (act === 'unfriend') { closeModal(); load(true, true); } })
                 .catch(x => toast(x.message, true)).finally(() => { b.disabled = false; });
         }));
-        body.querySelectorAll('[data-mod]').forEach(b => b.addEventListener('click', () => {
+        body.querySelectorAll('[data-mod]').forEach(b => b.addEventListener('click', async () => {
             const t = b.dataset.mod, label = { block: 'blockieren', mute: 'stummschalten', hideAvatar: 'den Avatar ausblenden' }[t];
-            if (!confirm('„' + u.name + '“ in VRChat ' + label + '?' + (t === 'block' ? ' Blockieren beendet auch eine Freundschaft.' : ''))) return;
+            if (!(await UI.confirmAsk('„' + u.name + '“ in VRChat ' + label + '?' + (t === 'block' ? ' Blockieren beendet auch eine Freundschaft.' : '')))) return;
             api('moderate', { user: u.id, type: t }).then(d => { toast(d.msg || 'Erledigt.'); loaded.mod = false; }).catch(x => toast(x.message, true));
         }));
         // 3.8.1: Popup „Weitere Gruppen“ (gemeinsame oben, mit Suche)
@@ -978,8 +978,8 @@
             }) };
         });
     }
-    $('#avDbEdit').addEventListener('click', () => {
-        const list = prompt('Avatar-Datenbanken (VRCX-kompatibel), eine https-Adresse pro Zeile bzw. mit Leerzeichen getrennt:', avProviders.join(' '));
+    $('#avDbEdit').addEventListener('click', async () => {
+        const list = (await UI.ask('Avatar-Datenbanken (VRCX-kompatibel), eine https-Adresse pro Zeile bzw. mit Leerzeichen getrennt:', { value: avProviders.join(' ') }));
         if (list === null) return;
         api('avatar_providers', { save: 1, list }).then(d => { avProviders = d.providers; fillProviders(); toast('Provider gespeichert.'); }).catch(x => toast(x.message, true));
     });
@@ -1138,8 +1138,8 @@
         const a = pool[Math.floor(Math.random() * pool.length)];
         const card = $('[data-avatar-open="' + CSS.escape(a.id) + '"]');
         if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.add('vx-pick'); setTimeout(() => card.classList.remove('vx-pick'), 2500); }
-        setTimeout(() => {
-            if (!confirm('🎲 Zufalls-Avatar: „' + a.name + '“' + (a.author ? ' von ' + a.author : '') + ' anziehen?')) return;
+        setTimeout(async () => {
+            if (!(await UI.confirmAsk('🎲 Zufalls-Avatar: „' + a.name + '“' + (a.author ? ' von ' + a.author : '') + ' anziehen?'))) return;
             api('avatar_select', { id: a.id }).then(d => { toast(d.msg); avatarList.forEach(x => { x.current = x.id === a.id; }); renderAvatars(); load(false); }).catch(x => toast(x.message, true));
         }, 450);
     });
@@ -1405,7 +1405,7 @@
     async function bulk(target) {
         const list = ($('#favMain')._list || []).filter(x => favChecked.has(x.id));
         if (!list.length) return toast('Nichts ausgewählt.', true);
-        if (!target && !confirm(list.length + ' Einträge entfernen?')) return;
+        if (!target && !(await UI.confirmAsk(list.length + ' Einträge entfernen?'))) return;
         let ok = 0;
         for (const x of list) { try { await (target ? favMove(x, target) : favDel(x)); ok++; } catch (e) { toast(e.message, true); } }
         toast(ok + ' ' + (target ? 'verschoben' : 'entfernt') + '.');
@@ -1435,20 +1435,20 @@
         const l = favLists().find(x => x.key === key);
         if (!l) return;
         if (l.remote) popMenu(btn, [
-            { label: '✎ Umbenennen', fn: () => { const n = prompt('Neuer Name (max. 30 Zeichen):', l.title); if (n) api('fav_group_rename', { kind: fv.kind, group: l.remote.name, name: n }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)); } },
+            { label: '✎ Umbenennen', fn: async () => { const n = (await UI.ask('Neuer Name (max. 30 Zeichen):', { value: l.title })); if (n) api('fav_group_rename', { kind: fv.kind, group: l.remote.name, name: n }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)); } },
             { head: 'Sichtbarkeit' }, ...['private', 'friends', 'public'].map(v => ({ label: (l.vis === v ? '● ' : '○ ') + VIS[v], fn: () => api('fav_group_rename', { kind: fv.kind, group: l.remote.name, visibility: v }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)) }))]);
         if (l.local) popMenu(btn, [
-            { label: '✎ Umbenennen', fn: () => { const n = prompt('Neuer Name:', l.title); if (n && n !== l.title) api('local_group', { kind: fv.kind, op: 'rename', old: l.title, name: n }).then(r => { toast(r.msg); fv.sel = 'l:' + n; loadFavs(); }).catch(e => toast(e.message, true)); } },
-            { label: '🗑 Gruppe löschen', bad: true, fn: () => { if (confirm('Lokale Gruppe „' + l.title + '“ mit ' + l.count + ' Einträgen löschen?')) api('local_group', { kind: fv.kind, op: 'delete', old: l.title }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)); } }]);
-        if (l.history) popMenu(btn, [{ label: '🗑 Verlauf leeren', bad: true, fn: () => { if (confirm('Verlauf leeren?')) api('history_clear', { kind: fv.kind }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)); } }]);
+            { label: '✎ Umbenennen', fn: async () => { const n = (await UI.ask('Neuer Name:', { value: l.title })); if (n && n !== l.title) api('local_group', { kind: fv.kind, op: 'rename', old: l.title, name: n }).then(r => { toast(r.msg); fv.sel = 'l:' + n; loadFavs(); }).catch(e => toast(e.message, true)); } },
+            { label: '🗑 Gruppe löschen', bad: true, fn: async () => { if ((await UI.confirmAsk('Lokale Gruppe „' + l.title + '“ mit ' + l.count + ' Einträgen löschen?'))) api('local_group', { kind: fv.kind, op: 'delete', old: l.title }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)); } }]);
+        if (l.history) popMenu(btn, [{ label: '🗑 Verlauf leeren', bad: true, fn: async () => { if ((await UI.confirmAsk('Verlauf leeren?'))) api('history_clear', { kind: fv.kind }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)); } }]);
     }
-    const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Kopiert.')).catch(() => prompt('Kopieren:', t));
+    const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Kopiert.')).catch(async () => (await UI.ask('Kopieren:', { value: t })));
     $('#favKinds').addEventListener('click', e => { const b = e.target.closest('[data-fk]'); if (b) loadFavs(b.dataset.fk); });
-    $('#favSide').addEventListener('click', e => {
+    $('#favSide').addEventListener('click', async e => {
         const m = e.target.closest('[data-fgmenu]');
         if (m) { e.stopPropagation(); favGroupMenu(m, m.dataset.fgmenu); return; }
         if (e.target.closest('[data-freload]')) return loadFavs();
-        if (e.target.closest('[data-fgnew]')) { const n = prompt('Name der neuen lokalen Gruppe:'); if (n) api('local_group', { kind: fv.kind, op: 'create', name: n }).then(r => { toast(r.msg); fv.sel = 'l:' + n.trim(); loadFavs(); }).catch(x => toast(x.message, true)); return; }
+        if (e.target.closest('[data-fgnew]')) { const n = (await UI.ask('Name der neuen lokalen Gruppe:')); if (n) api('local_group', { kind: fv.kind, op: 'create', name: n }).then(r => { toast(r.msg); fv.sel = 'l:' + n.trim(); loadFavs(); }).catch(x => toast(x.message, true)); return; }
         const c = e.target.closest('[data-fsel]');
         if (c) { fv.sel = c.dataset.fsel; favSave(); favChecked.clear(); renderFavSide(); renderFavMain(); }
     });
@@ -1480,13 +1480,13 @@
                 const p = sel.value ? api('fav_set', { kind, id, target: 'remote:' + sel.value, fav_id: cur ? cur.fav_id : '' }) : api('fav_remove', { kind, id, fav_id: cur ? cur.fav_id : '' });
                 p.then(r => { toast(r.msg); if (r.fav_id) d.current = { group: sel.value, fav_id: r.fav_id }; if (loaded.favs) loaded.favsDirty = true; }).catch(x => toast(x.message, true));
             });
-            box.addEventListener('click', e => {
+            box.addEventListener('click', async e => {
                 const b = e.target.closest('[data-fplocal]');
                 if (b) {
                     const on = b.classList.contains('on'), g = b.dataset.fplocal;
                     (on ? api('fav_remove', { kind, id, local: g }) : api('fav_set', Object.assign({ kind, id, target: 'local:' + g }, meta))).then(r => { toast(r.msg); b.classList.toggle('on', !on); b.textContent = (!on ? '✓ ' : '＋ ') + g; }).catch(x => toast(x.message, true));
                 }
-                if (e.target.closest('[data-fpnew]')) { const n = prompt('Name der neuen lokalen Gruppe:'); if (n) api('fav_set', Object.assign({ kind, id, target: 'local:' + n.trim() }, meta)).then(r => { toast(r.msg); box.remove(); favPicker(kind, id, meta, isFriend); }).catch(x => toast(x.message, true)); }
+                if (e.target.closest('[data-fpnew]')) { const n = (await UI.ask('Name der neuen lokalen Gruppe:')); if (n) api('fav_set', Object.assign({ kind, id, target: 'local:' + n.trim() }, meta)).then(r => { toast(r.msg); box.remove(); favPicker(kind, id, meta, isFriend); }).catch(x => toast(x.message, true)); }
             });
         }).catch(x => { box.innerHTML = '<span class="vx-small">⭐ ' + esc(x.message) + '</span>'; });
     }
@@ -1561,12 +1561,12 @@
                     + (g.member ? '<button type="button" class="btn btn-sm" id="gCsv" title="Mitgliederliste als CSV">⬇ CSV</button>' : '')
                     + '<a class="btn btn-sm" href="https://vrchat.com/home/group/' + encodeURIComponent(g.id) + '" target="_blank" rel="noopener noreferrer" title="Auf vrchat.com öffnen">↗</a></span></div>'
                 + '<div class="vx-gd-tabs">' + tabs.map((t, i) => '<button type="button" class="chip' + (i ? '' : ' on') + '" data-gt="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><div id="gPane"></div></div>';
-            const act = (b, a, data, reload) => b && b.addEventListener('click', () => { if (a === 'group_leave' && !confirm('Gruppe „' + g.name + '“ wirklich verlassen?')) return; api(a, Object.assign({ id: g.id }, data)).then(r => { toast(r.msg); openGroup(g.id); if (reload) loadGroups(); }).catch(x => toast(x.message, true)); });
+            const act = (b, a, data, reload) => b && b.addEventListener('click', async () => { if (a === 'group_leave' && !(await UI.confirmAsk('Gruppe „' + g.name + '“ wirklich verlassen?'))) return; api(a, Object.assign({ id: g.id }, data)).then(r => { toast(r.msg); openGroup(g.id); if (reload) loadGroups(); }).catch(x => toast(x.message, true)); });
             act($('#gRep'), 'group_represent', { on: g.rep ? '' : 1 }, true);
             act($('#gLeave'), 'group_leave', {}, true);
             act($('#gJoin'), 'group_join', {}, true);
-            $('#gCopy').addEventListener('click', () => { const u = 'https://vrchat.com/home/group/' + g.id; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link kopiert.')).catch(() => prompt('Link:', u)); });
-            if ($('#gShare')) $('#gShare').addEventListener('click', () => { const t = prompt('Text zur Gruppe (optional):', ''); if (t === null) return; api('group_share', { id: g.id, text: t }).then(r => toast(r.msg)).catch(x => toast(x.message, true)); });
+            $('#gCopy').addEventListener('click', () => { const u = 'https://vrchat.com/home/group/' + g.id; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link kopiert.')).catch(async () => (await UI.ask('Link:', { value: u }))); });
+            if ($('#gShare')) $('#gShare').addEventListener('click', async () => { const t = (await UI.ask('Text zur Gruppe (optional):', { value: '' })); if (t === null) return; api('group_share', { id: g.id, text: t }).then(r => toast(r.msg)).catch(x => toast(x.message, true)); });
             if ($('#gCsv')) $('#gCsv').addEventListener('click', async e => {
                 const b = e.currentTarget; b.disabled = true;
                 const rows = [];
@@ -1673,7 +1673,7 @@
             }));
         }).catch(fail(pane));
     }
-    $('#groupDetail').addEventListener('click', e => {
+    $('#groupDetail').addEventListener('click', async e => {
         const b = e.target.closest('[data-gact]');
         if (!b) return;
         e.preventDefault();
@@ -1681,7 +1681,7 @@
         const a = b.dataset.gact, who = b.dataset.name;
         const q = { kick: '„' + who + '“ aus der Gruppe entfernen?', ban: '„' + who + '“ aus der Gruppe bannen?', block: 'Anfrage von „' + who + '“ ablehnen und weitere Anfragen sperren?',
                     post_delete: 'Beitrag „' + who + '“ löschen?', unrole: 'Rolle „' + roleName(b.dataset.role) + '“ von „' + who + '“ entziehen?' }[a];
-        if (q && !confirm(q)) return;
+        if (q && !(await UI.confirmAsk(q))) return;
         const map = { accept: ['group_request', { decision: 'accept' }], reject: ['group_request', { decision: 'reject' }], block: ['group_request', { decision: 'reject', block: 1 }],
                       kick: ['group_kick', {}], ban: ['group_ban', {}], unban: ['group_unban', {}], post_delete: ['group_post_delete', { post: b.dataset.post }], unrole: ['group_role', { role: b.dataset.role, on: '' }] };
         b.disabled = true;
@@ -1745,8 +1745,8 @@
     $('#nfType').addEventListener('change', () => loadNotifs(true));
     $('#nfQ').addEventListener('input', () => { clearTimeout(nfTimer); nfTimer = setTimeout(() => loadNotifs(true), 300); });
     $('#nfReload').addEventListener('click', () => loadNotifs(false));
-    $('#nfClear').addEventListener('click', () => { if (confirm('Alle Einträge aus dem Verlauf löschen, die es bei VRChat nicht mehr gibt?')) api('notif_clear').then(r => { toast(r.msg); loadNotifs(true); }).catch(x => toast(x.message, true)); });
-    $('#notifBox').addEventListener('click', e => {
+    $('#nfClear').addEventListener('click', async () => { if ((await UI.confirmAsk('Alle Einträge aus dem Verlauf löschen, die es bei VRChat nicht mehr gibt?'))) api('notif_clear').then(r => { toast(r.msg); loadNotifs(true); }).catch(x => toast(x.message, true)); });
+    $('#notifBox').addEventListener('click', async e => {
         const g = e.target.closest('[data-ngroup]');
         if (g) { e.preventDefault(); e.stopPropagation(); tab('groups'); openGroup(g.dataset.ngroup); return; }
         const inv = e.target.closest('[data-ninvite]');
@@ -1755,7 +1755,7 @@
         if (!b) return;
         e.stopPropagation();
         const row = b.closest('[data-nid]');
-        if (b.dataset.rtype === 'block' && !confirm('Wirklich blockieren?')) return;
+        if (b.dataset.rtype === 'block' && !(await UI.confirmAsk('Wirklich blockieren?'))) return;
         b.disabled = true;
         api('notif_act', { id: row.dataset.nid, op: b.dataset.nop, rtype: b.dataset.rtype || '' }).then(r => {
             toast(r.msg || 'Erledigt.');
@@ -2085,7 +2085,7 @@
         Notification.requestPermission().then(p => { if (p === 'granted') notify('VRC Nexus', 'So sehen Benachrichtigungen aus 🐾'); else toast('Benachrichtigungen sind im Browser blockiert.', true); });
     });
     /** 🚪 Abmelden – Knopf im Konto-Bereich und ⏻ am eigenen Profil oben rechts */
-    const doLogout = () => { if (confirm('Von VRChat abmelden? Freunde, Verlauf und Notizen bleiben auf diesem Gerät gespeichert.')) api('logout').then(() => location.reload()).catch(x => toast(x.message, true)); };
+    const doLogout = async () => { if ((await UI.confirmAsk('Von VRChat abmelden? Freunde, Verlauf und Notizen bleiben auf diesem Gerät gespeichert.'))) api('logout').then(() => location.reload()).catch(x => toast(x.message, true)); };
     if ($('#logoutBtn')) $('#logoutBtn').addEventListener('click', doLogout);
     document.addEventListener('click', e => { if (e.target.closest('.vx-logout')) { e.preventDefault(); e.stopPropagation(); doLogout(); } }, true);
 
@@ -2137,14 +2137,14 @@
         box.dataset.cur = s.value;
         box.querySelectorAll('details.vx-umod').forEach(d => { d.hidden = d.dataset.g !== s.value; });
     });
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const b = e.target.closest('[data-umod]');
         if (!b) return;
         e.preventDefault();
         e.stopPropagation();
         const uid = $('#uMod').dataset.user, name = $('#uMod').dataset.name, a = b.dataset.umod;
         const ask = { kick: '„' + name + '“ aus der Gruppe entfernen?', ban: '„' + name + '“ in dieser Gruppe bannen?', unrole: 'Rolle entziehen?' }[a];
-        if (ask && !confirm(ask)) return;
+        if (ask && !(await UI.confirmAsk(ask))) return;
         const map = { invite: ['group_invite', {}], kick: ['group_kick', {}], ban: ['group_ban', {}], unban: ['group_unban', {}], unrole: ['group_role', { role: b.dataset.role, on: '' }] };
         b.disabled = true;
         api(map[a][0], Object.assign({ id: b.dataset.g, user: uid }, map[a][1])).then(r => { toast(r.msg || 'Erledigt.'); loadUserMod({ id: uid }); }).catch(x => { toast(x.message, true); b.disabled = false; });
@@ -2176,7 +2176,7 @@
                     + '<p class="vx-small">📱 Abo-Link für Handy / Outlook / Google-Kalender:</p><div class="vx-icsrow"><code>' + esc(d.ics) + '</code><button type="button" class="btn btn-sm" data-copy="' + esc(d.ics) + '">⧉</button><button type="button" class="btn btn-sm btn-danger" id="icsReset" title="Neuen geheimen Link erzeugen">↻</button></div>';
                 const cl = $('#calLink');
                 if (cl) cl.addEventListener('change', () => api('calendar_link', { on: cl.checked ? 1 : '' }).then(r => toast(r.msg)).catch(x => { toast(x.message, true); cl.checked = !cl.checked; }));
-                $('#icsReset').addEventListener('click', () => { if (confirm('Neuen Abo-Link erzeugen? Der alte funktioniert dann nicht mehr.')) api('ics_reset').then(r => { toast(r.msg); loadCalendar(false); }).catch(x => toast(x.message, true)); });
+                $('#icsReset').addEventListener('click', async () => { if ((await UI.confirmAsk('Neuen Abo-Link erzeugen? Der alte funktioniert dann nicht mehr.'))) api('ics_reset').then(r => { toast(r.msg); loadCalendar(false); }).catch(x => toast(x.message, true)); });
             }
             const f = $('#calCreate');
             f.hidden = !d.can_create.length;
@@ -2208,10 +2208,10 @@
     }
     ['#calGroup', '#calFav', '#calCat'].forEach(s => $(s).addEventListener('change', renderCalendar));
     $('#calRefresh').addEventListener('click', () => loadCalendar(true));
-    $('#calList').addEventListener('click', e => {
+    $('#calList').addEventListener('click', async e => {
         const f = e.target.closest('[data-calfollow]'), d = e.target.closest('[data-caldel]');
         if (f) api('cal_follow', { id: f.dataset.calfollow, group: f.dataset.g, on: f.dataset.on }).then(r => { toast(r.msg); const ev = calData.events.find(x => x.id === f.dataset.calfollow); if (ev) { ev.following = !!f.dataset.on; ev.interested += f.dataset.on ? 1 : -1; } renderCalendar(); }).catch(x => toast(x.message, true));
-        if (d && confirm('Event wirklich im VRChat-Kalender löschen?')) api('cal_delete', { id: d.dataset.caldel, group: d.dataset.g }).then(r => { toast(r.msg); loadCalendar(false); }).catch(x => toast(x.message, true));
+        if (d && (await UI.confirmAsk('Event wirklich im VRChat-Kalender löschen?'))) api('cal_delete', { id: d.dataset.caldel, group: d.dataset.g }).then(r => { toast(r.msg); loadCalendar(false); }).catch(x => toast(x.message, true));
     });
     $('#calCreate').addEventListener('submit', e => {
         e.preventDefault();
@@ -2267,12 +2267,12 @@
     }
     $('#galKinds').addEventListener('click', e => { const c = e.target.closest('[data-gk]'); if (!c) return; galKind = c.dataset.gk; renderGalKinds(); renderGallery(); });
     $('#galRefresh').addEventListener('click', () => { invItems = []; loadGallery(true); });
-    $('#galBox').addEventListener('click', e => {
+    $('#galBox').addEventListener('click', async e => {
         const z = e.target.closest('[data-zoom]'), del = e.target.closest('[data-gdel]'), ic = e.target.closest('[data-seticon]');
         const sb = e.target.closest('[data-setbg]');
         if (sb) { if (window.NexusBg) window.NexusBg.set(sb.dataset.setbg); return; }
         if (z) { openModal('<img class="vx-zoom" src="' + esc(z.dataset.zoom) + '" alt="">'); return; }
-        if (del && confirm('Wirklich löschen? Das lässt sich nicht rückgängig machen.')) api(del.dataset.print ? 'print_delete' : 'file_delete', { id: del.dataset.gdel }).then(r => { toast(r.msg); loadGallery(true); }).catch(x => toast(x.message, true));
+        if (del && (await UI.confirmAsk('Wirklich löschen? Das lässt sich nicht rückgängig machen.'))) api(del.dataset.print ? 'print_delete' : 'file_delete', { id: del.dataset.gdel }).then(r => { toast(r.msg); loadGallery(true); }).catch(x => toast(x.message, true));
         if (ic) api('set_icon', { id: ic.dataset.seticon, v: ic.dataset.v }).then(r => toast(r.msg)).catch(x => toast(x.message, true));
     });
     $('#galUpload').addEventListener('submit', e => {
@@ -2361,11 +2361,11 @@
     }
     $('#repType').addEventListener('change', renderReports);
     $('#repRefresh').addEventListener('click', loadReports);
-    $('#repBox').addEventListener('click', e => {
+    $('#repBox').addEventListener('click', async e => {
         const g = e.target.closest('[data-ngroup]');
         if (g) { e.preventDefault(); e.stopPropagation(); tab('groups'); openGroup(g.dataset.ngroup); return; }
         const b = e.target.closest('[data-repdel]');
-        if (!b || !confirm('Meldung zurückziehen/löschen?')) return;
+        if (!b || !(await UI.confirmAsk('Meldung zurückziehen/löschen?'))) return;
         b.disabled = true;
         api('tools_report_delete', { id: b.dataset.repdel }).then(d => { toast(d.msg); repData = d.reports; renderReports(); }).catch(x => { b.disabled = false; toast(x.message, true); });
     });
@@ -2565,15 +2565,15 @@
         toast(i >= 0 ? 'Aus der Merkliste entfernt.' : '🔖 Instanz gemerkt – unter Welten → Gemerkt.');
     }
     const launchUrl = loc => { const [w, ...r] = loc.split(':'); return 'https://vrchat.com/home/launch?worldId=' + encodeURIComponent(w) + '&instanceId=' + encodeURIComponent(r.join(':')); };
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const b = e.target.closest('[data-bm]');
         if (b) { e.preventDefault(); bookmarkToggle(b.dataset.bm, b.dataset.name); if (worldKind === 'bookmarks') loadWorlds('bookmarks'); return; }
         const l = e.target.closest('[data-link]');
-        if (l) { e.preventDefault(); const u = launchUrl(l.dataset.link); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('🔗 Einladungslink kopiert – zum Teilen einfügen.')).catch(() => prompt('Link kopieren:', u)); return; }
+        if (l) { e.preventDefault(); const u = launchUrl(l.dataset.link); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('🔗 Einladungslink kopiert – zum Teilen einfügen.')).catch(async () => (await UI.ask('Link kopieren:', { value: u }))); return; }
         const s = e.target.closest('[data-share]');
         if (s) {
             e.preventDefault();
-            const text = prompt('Text zur Einladung in Discord (optional):', 'Kommt vorbei! 🐾');
+            const text = (await UI.ask('Text zur Einladung in Discord (optional):', { value: 'Kommt vorbei! 🐾' }));
             if (text === null) return;
             api('discord_share', { location: s.dataset.share, text }).then(r => toast(r.msg)).catch(x => toast(x.message, true));
             return;
@@ -2651,6 +2651,7 @@
     window.addEventListener('nexus-colors', () => { try { renderFriends(); } catch (e) { /* noch nicht geladen */ } });
     window.NexusUI = { copy: copyText, ver, tcol, idColor, subnav: () => syncSubNav(), subnavRefresh: () => sideSubRefresh(), statusDot, store, pic, popMenu, renderUser, feedRow, tab, api, toast, esc, img, ago, hm, dur, clock, num, launch, openUser, openWorld, openAvatar, openInstance, openGroup, openModal, closeModal, load, readClipboard,
         state: () => state, statusDot, isoDT, renderFriends, store, prefs };
+    if (window.UI) Object.assign(window.NexusUI, { ask: window.UI.ask, confirmAsk: window.UI.confirmAsk, notice: window.UI.notice });   // 9.5.2: Dialoge (nexus-dialog.js) auch über das lokale „UI = window.NexusUI“ der Module
     { const st = (window.VRCX.ui || {})['ui.start_tab']; if (st && st !== 'last') tab(st); else tab(store.get('tab', 'home'), store.get('tabSub', '')); }
     setInterval(() => { if (state && !$('[data-pane=friends]').hidden) renderFriends(); }, 60000);
 })();

@@ -55,7 +55,7 @@
             if (f.id === 'pcPair') return api('pclink_pair', { addr: f.addr.value, pin: f.pin.value }).then(r => { d = r; render(); toast(r.msg); }).catch(er => toast('⚠ ' + er.message, true));
             if (f.id === 'pcChat') { const tx = f.text.value.trim(); if (!tx) return; act('client_osc', { kind: 'chatbox', text: tx, sound: '1' }).then(() => { f.text.value = ''; toast('💬 ' + T('gesendet')); }).catch(() => {}); }
         });
-        box.addEventListener('click', e => {
+        box.addEventListener('click', async e => {
             const ip = e.target.closest('[data-pcin]'); if (ip) return act('client_osc', { kind: 'input', name: ip.dataset.pcin, value: '1', pulse: '1' }).catch(() => {});   // 8.0.8
             const ty = e.target.closest('[data-pcty]'); if (ty) return act('client_osc', { kind: 'typing', on: '1' }).catch(() => {});
             const l = e.target.closest('[data-pcl]'); if (l) return act('toys_consent', { light: l.dataset.pcl }).catch(() => {});
@@ -63,13 +63,13 @@
             const mc = e.target.closest('[data-pcmac]'); if (mc) return act('client_macro_run', { id: mc.dataset.pcmac }).catch(() => {});
             const b = e.target.closest('[data-pc]'); if (!b) return;
             const k = b.dataset.pc;
-            if (k === 'panic') { if (!confirm(T('Panik auslösen?'))) return; return act('nsfw_panic_full').catch(() => {}); }
+            if (k === 'panic') { if (!(await UI.confirmAsk(T('Panik auslösen?')))) return; return act('nsfw_panic_full').catch(() => {}); }
             if (k === 'allclear') return act('nsfw_allclear').catch(() => {});
             if (k === 'private') return act('nsfw_private', { on: '1' }).catch(() => {});
             if (k === 'toys_stop') return act('toys_stop', { device: 'all' }).catch(() => {});
             if (k === 'sleep_on' || k === 'sleep_off') return act('comfort_sleep', { on: k === 'sleep_on' ? '1' : '0' }).catch(() => {});
             if (k === 'load_extra') return Promise.all([act('preset_list').then(r => { extra.presets = r.result; }), act('client_macros').then(r => { extra.macros = (r.result && r.result.macros) || []; })]).then(render).catch(() => {});
-            if (k === 'unpair') { if (!confirm(T('Verbindung zum PC lösen?'))) return; return api('pclink_unpair').then(r => { d = r; render(); toast(r.msg); }); }
+            if (k === 'unpair') { if (!(await UI.confirmAsk(T('Verbindung zum PC lösen?')))) return; return api('pclink_unpair').then(r => { d = r; render(); toast(r.msg); }); }
         });
     }
     window.NexusPcLink = {

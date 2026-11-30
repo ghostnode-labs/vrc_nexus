@@ -244,7 +244,7 @@
             if (t.matches('[data-plsel]') && c) return api('plug_ui', { id: c.dataset.plid, type: 'change', el: t.dataset.plsel, values: JSON.stringify(values(c)) }).then(upd).catch(x => toast(x.message, true));
             if (t.matches('[data-pltg]') && c) return api('plug_ui', { id: c.dataset.plid, type: 'change', el: t.dataset.pltg, values: JSON.stringify(values(c)) }).then(upd).catch(x => toast(x.message, true));
         });
-        box.addEventListener('click', e => {
+        box.addEventListener('click', async e => {
             const t = e.target, c = t.closest('[data-plid]');
             if (t.closest('[data-plexample]')) { const fd = new FormData(); fd.append('act', 'plug_inspect'); fd.append('example', '1'); return inspect(fd); }
             if (t.closest('[data-plcancel]')) { check = null; return render(); }
@@ -259,7 +259,7 @@
             if (t.closest('[data-plopen]')) return api('plug_open').catch(x => toast(x.message, true));
             const tb = t.closest('[data-pltab]'); if (tb) return setTab(tb.dataset.pltab);   // 8.0.6
             if (t.closest('[data-plmkre]')) { mk = null; render(); return loadMarket(true); }
-            if (t.closest('[data-plmkkey]')) { e.preventDefault(); if (!confirm(T('Nur tun, wenn der Schlüsselwechsel angekündigt war. Neu lernen?'))) return; return api('plug_market_relearn').then(r => { toast(T(r.msg)); mk = null; loadMarket(true); }).catch(x => toast(x.message, true)); }
+            if (t.closest('[data-plmkkey]')) { e.preventDefault(); if (!(await UI.confirmAsk(T('Nur tun, wenn der Schlüsselwechsel angekündigt war. Neu lernen?')))) return; return api('plug_market_relearn').then(r => { toast(T(r.msg)); mk = null; loadMarket(true); }).catch(x => toast(x.message, true)); }
             const g = t.closest('[data-plmkget]');
             if (g && !busy) { busy = true; g.disabled = true; return api('plug_market_get', { id: g.dataset.plmkget }).then(r => { check = r; render(); box.scrollIntoView({ behavior: 'smooth' }); }).catch(x => toast(x.message, true)).finally(() => { busy = false; }); }
             const ss = t.closest('[data-plsetsave]');
@@ -275,7 +275,7 @@
                 }).catch(x => toast(x.message, true));
             }
             const sr = t.closest('[data-plsetreset]');
-            if (sr) { if (!confirm(T('Alle Einstellungen dieses Plugins auf die Standardwerte zurücksetzen?'))) return; const id = sr.dataset.plsetreset; return api('plug_settings_reset', { id }).then(r => { sets[id] = Object.assign(sets[id] || {}, { values: r.values || {}, errors: {}, draft: null }); toast(T(r.msg || '')); render(); }).catch(x => toast(x.message, true)); }
+            if (sr) { if (!(await UI.confirmAsk(T('Alle Einstellungen dieses Plugins auf die Standardwerte zurücksetzen?')))) return; const id = sr.dataset.plsetreset; return api('plug_settings_reset', { id }).then(r => { sets[id] = Object.assign(sets[id] || {}, { values: r.values || {}, errors: {}, draft: null }); toast(T(r.msg || '')); render(); }).catch(x => toast(x.message, true)); }
             if (t.closest('[data-plinstall]') && check && !busy) {
                 busy = true; const fromMk = check.market; const newId = check.manifest && check.manifest.id;
                 const perms = [...main.querySelectorAll('[data-plchk]')].filter(x => x.checked).map(x => x.dataset.plchk).join(',');   // 9.4: nur die angehakten Rechte
@@ -287,7 +287,7 @@
             const id = c.dataset.plid;
             if (a.dataset.plact === 'restart') return api('plug_restart', { id }).then(upd).catch(x => toast(x.message, true));
             if (a.dataset.plact === 'log') { if (logs[id]) { delete logs[id]; return render(); } return api('plug_log', { id }).then(r => { logs[id] = r.logs; render(); }).catch(x => toast(x.message, true)); }
-            if (a.dataset.plact === 'remove') { if (!confirm(T('Plugin entfernen? Seine gespeicherten Daten werden mit gelöscht.'))) return; delete logs[id]; return api('plug_remove', { id }).then(upd).catch(x => toast(x.message, true)); }
+            if (a.dataset.plact === 'remove') { if (!(await UI.confirmAsk(T('Plugin entfernen? Seine gespeicherten Daten werden mit gelöscht.')))) return; delete logs[id]; return api('plug_remove', { id }).then(upd).catch(x => toast(x.message, true)); }
         });
     }
     window.NexusPlugins = {

@@ -61,7 +61,7 @@
     }
     function musicStop() { if (!music) return; clearInterval(musicT); music.stream.getTracks().forEach(t => t.stop()); try { music.ctx.close(); } catch (e) { /* egal */ } music = null; refresh(); }
 
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const b = e.target.closest && e.target.closest('#n3Box [data-n3]');
         if (!b) return;
         const a = b.dataset.n3;
@@ -74,7 +74,7 @@
         if (a === 'recstop') return run('toys3_rec_stop', { name: (document.getElementById('n3RecName') || {}).value || '' });
         if (a === 'play') return run('toys3_play', { id: b.dataset.id });
         if (a === 'playstop') return run('toys3_play_stop');
-        if (a === 'recdel') { if (!confirm(T('Aufnahme löschen?'))) return; return run('toys3_rec_delete', { id: b.dataset.id }); }
+        if (a === 'recdel') { if (!(await UI.confirmAsk(T('Aufnahme löschen?')))) return; return run('toys3_rec_delete', { id: b.dataset.id }); }
         if (a === 'profsave') return run('toys3_profile_save');
         if (a === 'profdel') return run('toys3_profile_delete');
         if (a === 'musicon') return musicStart();

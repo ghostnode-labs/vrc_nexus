@@ -118,12 +118,12 @@
             api('toys_lab_cfg', { timelines: JSON.stringify(list) }).then(d => { tlSel = tlId; tlText = ''; st(d); return api('toys_lab_preview', { id: 't:' + tlId }); }).then(p => { preview = p.preview; if (reRender) reRender(); }).catch(fail);
             return true;
         }
-        if (a === 'tl_del') { if (confirm(T('Zeitleiste löschen?'))) { const list = x.cfg.timelines.filter(z => z.id !== tlSel); tlSel = ''; tlText = ''; tlName = ''; preview = null; save({ timelines: JSON.stringify(list) }); } return true; }
+        if (a === 'tl_del') { (async () => { if ((await UI.confirmAsk(T('Zeitleiste löschen?')))) { const list = x.cfg.timelines.filter(z => z.id !== tlSel); tlSel = ''; tlText = ''; tlName = ''; preview = null; save({ timelines: JSON.stringify(list) }); } return true; })(); return true; }
         if (a === 'tl_play') { api('toys_pattern', { id: 't:' + tlSel, strength: 70, speed: 1, seconds: 300 }).then(d => toast(d.msg)).catch(fail); return true; }
         if (a === 'mx_add') { save({ mixes: JSON.stringify(x.cfg.mixes.concat([{ id: 'x' + Date.now().toString(36).slice(-6), name: val('x7MName'), a: val('x7MA'), b: val('x7MB'), mode: val('x7MMode'), alt_s: 5 }])) }); return true; }
         if (a === 'mx_del') { save({ mixes: JSON.stringify(x.cfg.mixes.filter(m => m.id !== id)) }); return true; }
         if (a === 'mx_play') { api('toys_pattern', { id: 'm:' + id, strength: 70, speed: 1, seconds: 300 }).then(d => toast(d.msg)).catch(fail); return true; }
-        if (a === 'st_clear') { if (confirm(T('Ganze Statistik löschen?'))) api('toys_lab_stats_clear', {}).then(st).catch(fail); return true; }
+        if (a === 'st_clear') { (async () => { if ((await UI.confirmAsk(T('Ganze Statistik löschen?')))) api('toys_lab_stats_clear', {}).then(st).catch(fail); return true; })(); return true; }
         return false;
     }
     function onChange(e, render) {

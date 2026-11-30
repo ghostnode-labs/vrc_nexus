@@ -75,7 +75,7 @@
             .catch(e => { box.innerHTML = '<div class="vx-error">' + esc(e.message) + '</div>'; })
             .finally(() => { if (box.offsetParent !== null) timer = setTimeout(load, 5000); });   // nur solange sichtbar
     }
-    box.addEventListener('click', e => {
+    box.addEventListener('click', async e => {
         const b = e.target.closest('[data-pf]'); if (!b) return;
         const a = b.dataset.pf;
         if (a === 'start') api('perf_start', { label: (document.getElementById('pfLabel') || {}).value || '' }).then(r => { d = r; toast(r.msg); render(); }).catch(fail);
@@ -84,7 +84,7 @@
         if (a === 'diagcopy' && diag) navigator.clipboard.writeText(diag.text).then(() => toast(T('Kopiert.'))).catch(fail);
         if (a === 'open') { open = open === b.dataset.id ? '' : b.dataset.id; render(); }
         if (a === 'copy') api('perf_report', { id: b.dataset.id }).then(r => navigator.clipboard.writeText(r.text)).then(() => toast(T('Kopiert.'))).catch(fail);
-        if (a === 'del' && confirm(T('Messung löschen?'))) api('perf_delete', { id: b.dataset.id }).then(r => { d = r; open = ''; render(); }).catch(fail);
+        if (a === 'del' && (await UI.confirmAsk(T('Messung löschen?')))) api('perf_delete', { id: b.dataset.id }).then(r => { d = r; open = ''; render(); }).catch(fail);
     });
     window.NexusPerf = { open: load };
 })();

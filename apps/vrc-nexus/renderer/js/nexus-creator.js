@@ -224,7 +224,7 @@
         if (x.dataset.cs === 'ssel') { sendSel = x.value; if (e.type === 'change') redraw('csLive'); }
         if (x.dataset.cs === 'sval') sendVal = x.value;
     }
-    function onChange(e) {
+    async function onChange(e) {
         const x = e.target;
         if (x.dataset.pf === 'name' && e.type === 'change') {   // Namen in den Auswahllisten nachziehen – nur die Optionen, damit ein gerade geklickter Knopf erhalten bleibt
             const pr = x.closest('.cs-prow'), p = pr && P.params[Number(pr.dataset.i)]; if (p) p.name = x.value;
@@ -234,7 +234,7 @@
             });
         }
         if (x.dataset.cs === 'pick') {
-            if (dirty && !confirm(T('Ungespeicherte Änderungen verwerfen?'))) { x.value = P.id; return; }
+            if (dirty && !(await UI.confirmAsk(T('Ungespeicherte Änderungen verwerfen?')))) { x.value = P.id; return; }
             if (!x.value) return;
             return api('cs_get', { id: x.value }).then(r => setPlan(r.plan, r.check)).catch(fail);
         }
@@ -246,15 +246,15 @@
         }
         onInput(e);
     }
-    function onClick(e) {
+    async function onClick(e) {
         const b = e.target.closest('[data-cs]');
         if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA' || b.disabled || busy) return;
         const k = b.dataset.cs, pr = b.closest('.cs-prow'), cl = b.closest('.cs-ctl');
         const run = (pr2) => { busy = true; return pr2.catch(fail).then(() => { busy = false; }); };
         if (k === 'save') return run(api('cs_save', { plan: planJson() }).then(r => { plans = r.plans; P = r.plan; chk = r.check; dirty = false; redraw('csPlan'); redraw('csBudget'); toast('✔ ' + T(r.msg)); }));
-        if (k === 'new') { if (dirty && !confirm(T('Ungespeicherte Änderungen verwerfen?'))) return; return setPlan(blank(), null, false); }
-        if (k === 'fromav') { if (dirty && !confirm(T('Ungespeicherte Änderungen verwerfen?'))) return; return run(api('cs_from_avatar').then(r => { setPlan(r.plan, r.check, true); toast(T(r.msg)); })); }
-        if (k === 'del') { if (!confirm(T('Plan wirklich löschen?'))) return; return run(api('cs_delete', { id: P.id }).then(r => { plans = r.plans; toast(T(r.msg)); setPlan(blank(), null, false); })); }
+        if (k === 'new') { if (dirty && !(await UI.confirmAsk(T('Ungespeicherte Änderungen verwerfen?')))) return; return setPlan(blank(), null, false); }
+        if (k === 'fromav') { if (dirty && !(await UI.confirmAsk(T('Ungespeicherte Änderungen verwerfen?')))) return; return run(api('cs_from_avatar').then(r => { setPlan(r.plan, r.check, true); toast(T(r.msg)); })); }
+        if (k === 'del') { if (!(await UI.confirmAsk(T('Plan wirklich löschen?')))) return; return run(api('cs_delete', { id: P.id }).then(r => { plans = r.plans; toast(T(r.msg)); setPlan(blank(), null, false); })); }
         if (k === 'padd') {
             if (P.params.length >= 512) return toast(T('Höchstens 512 Parameter.'), true);
             P.params.push({ name: '', type: 'bool', synced: true, def: 0, saved: false }); touch(); redraw('csParams');
@@ -269,7 +269,7 @@
         }
         if (cl && /^c(up|down|del)$/.test(k)) {
             const path = parsePath(cl.dataset.path), i = path.pop(), l = listAt(path); if (!l) return;
-            if (k === 'cdel') { if (l[i].type === 'submenu' && l[i].menu.length && !confirm(T('Untermenü mit allen Einträgen entfernen?'))) return; l.splice(i, 1); }
+            if (k === 'cdel') { if (l[i].type === 'submenu' && l[i].menu.length && !(await UI.confirmAsk(T('Untermenü mit allen Einträgen entfernen?')))) return; l.splice(i, 1); }
             else { const j = k === 'cup' ? i - 1 : i + 1; if (j < 0 || j >= l.length) return; const t = l[i]; l[i] = l[j]; l[j] = t; }
             touch(); redraw('csMenu'); return;
         }
@@ -291,7 +291,7 @@
         }
         if (k === 'imp') {
             const t = box.querySelector('[data-cs="impt"]'); if (!t || !t.value.trim()) return toast(T('Kein Inhalt zum Importieren.'), true);
-            if (dirty && !confirm(T('Ungespeicherte Änderungen verwerfen?'))) return;
+            if (dirty && !(await UI.confirmAsk(T('Ungespeicherte Änderungen verwerfen?')))) return;
             return run(api('cs_import', { json: t.value }).then(r => { setPlan(r.plan, r.check, true); toast(T(r.msg)); }));
         }
     }

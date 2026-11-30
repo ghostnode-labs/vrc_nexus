@@ -189,7 +189,7 @@
         const home = $$('.nxw-wid [data-wk]', body()).filter(i => i.checked).map(i => i.dataset.wk);
         return { id: draft.id, name, icon, menu: menuKeys, start: document.getElementById('nxwStart').value, home };
     }
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const b = e.target.closest && e.target.closest('[data-nxw]'); if (!b) return;
         const op = b.dataset.nxw, w = b.dataset.id ? find(b.dataset.id) : null;
         const plain = x => ({ id: x.id, name: x.name, icon: x.icon, menu: x.menu.slice(), start: x.start || '', home: (x.home || []).slice() });
@@ -197,7 +197,7 @@
             if (op === 'edit') return openEditor();
             if (op === 'open' && w) return openForm(w);
             if (op === 'dup' && w) { const c = plain(w); c.id = rid(); c.name = (label(w) + ' ' + T('(Kopie)')).slice(0, 40); return saveCustom(custom.concat([c]), T('Dupliziert.')).then(() => openForm(find(c.id))).catch(x => toast(x.message, true)); }
-            if (op === 'del' && w) { if (!confirm(T('Arbeitsbereich löschen?') + ' ' + w.name)) return; return saveCustom(custom.filter(c => c.id !== w.id), T('Gelöscht.')).then(() => UI.openModal(editorHtml())).catch(x => toast(x.message, true)); }
+            if (op === 'del' && w) { if (!(await UI.confirmAsk(T('Arbeitsbereich löschen?') + ' ' + w.name))) return; return saveCustom(custom.filter(c => c.id !== w.id), T('Gelöscht.')).then(() => UI.openModal(editorHtml())).catch(x => toast(x.message, true)); }
             if (op === 'restore' && w) return saveCustom(custom.filter(c => c.id !== w.id), T('Standard wiederhergestellt.')).then(() => UI.openModal(editorHtml())).catch(x => toast(x.message, true));
             if (op === 'back') return openEditor();
             if (op === 'up' || op === 'down') {
@@ -284,18 +284,18 @@
         const n = f.querySelector('input').value.trim();
         UI.api('layout_save', { name: n }).then(r => { toast(r.msg); openLayouts(); }).catch(x => toast(x.message, true));
     });
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const b = e.target.closest && e.target.closest('[data-nxl2]'); if (!b) return;
         const op = b.dataset.nxl2, n = b.dataset.n || '';
         const fail = x => toast(x.message, true);
         if (op === 'back') return openLayouts();
-        if (op === 'del') { if (!confirm(T('Layout löschen?') + ' ' + n)) return; return UI.api('layout_delete', { name: n }).then(r => { toast(r.msg); openLayouts(); }).catch(fail); }
-        if (op === 'apply') { if (!confirm(T('Layout übernehmen? Alle Seiten bekommen dieses Layout (🔞-Seiten bleiben, wie sie sind).'))) return; return applySrc({ name: n, mode: 'replace' }).then(() => UI.closeModal()).catch(fail); }
+        if (op === 'del') { if (!(await UI.confirmAsk(T('Layout löschen?') + ' ' + n))) return; return UI.api('layout_delete', { name: n }).then(r => { toast(r.msg); openLayouts(); }).catch(fail); }
+        if (op === 'apply') { if (!(await UI.confirmAsk(T('Layout übernehmen? Alle Seiten bekommen dieses Layout (🔞-Seiten bleiben, wie sie sind).')))) return; return applySrc({ name: n, mode: 'replace' }).then(() => UI.closeModal()).catch(fail); }
         if (op === 'preview') return UI.api('layout_export', { name: n }).then(r => startPreview(n, JSON.parse(r.text).pages, { name: n, mode: 'replace' })).catch(fail);
         if (op === 'export') return UI.api('layout_export', n ? { name: n } : { title: T('Mein Layout') }).then(r => UI.openModal(exportHtml(r))).catch(fail);
         if (op === 'copy') { const ta = document.querySelector('.nxw-json'); if (ta && UI.copy) UI.copy(ta.value); return; }
         if (op === 'file') { const ta = document.querySelector('.nxw-json'); if (!ta) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ta.value + '\n'], { type: 'application/json' })); a.download = b.dataset.file || 'layout.nxlayout.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(T('Datei erstellt.')); return; }
-        if (op === 'resetall') { if (!confirm(T('Alle Seiten auf das Standard-Layout zurücksetzen? Gespeicherte Layouts bleiben erhalten.'))) return; return UI.api('layout_reset_all').then(r => { if (L()) L().replaceAll(r.card_sizes, false); toast(r.msg); UI.closeModal(); }).catch(fail); }
+        if (op === 'resetall') { if (!(await UI.confirmAsk(T('Alle Seiten auf das Standard-Layout zurücksetzen? Gespeicherte Layouts bleiben erhalten.')))) return; return UI.api('layout_reset_all').then(r => { if (L()) L().replaceAll(r.card_sizes, false); toast(r.msg); UI.closeModal(); }).catch(fail); }
         if (op === 'keep' && pending) return UI.api('layout_import', { text: pending.text }).then(r => { toast(r.msg); openLayouts(); }).catch(fail);
         if (op === 'papply' && pending) { const src = { text: pending.text, mode: mode() }; return applySrc(src).then(() => UI.closeModal()).catch(fail); }
         if (op === 'pview' && pending) return startPreview(pending.name, pending.pages, { text: pending.text, mode: mode() });

@@ -130,7 +130,7 @@
         const a = b.dataset.n18, box = b.closest('#nsfwBox'), v = s => { const el = box.querySelector(s); return el ? el.value : ''; };
         if (a === 'reload') { hs = null; load(render); return true; }
         if (a === 'consent') { const c = box.querySelector('[data-n18c="' + b.dataset.f + '"]'); if (!c || !c.checked) { toast(T('Bitte zuerst bestätigen, dass du es gelesen hast.'), true); return true; } run(b, 'n18_consent', { feat: b.dataset.f, on: '1', confirm: '1' }, render); return true; }
-        if (a === 'revoke') { if (!confirm(T('Einverständnis widerrufen? Die Funktion wird sofort abgeschaltet.'))) return true; run(b, 'n18_consent', { feat: b.dataset.f, on: '0' }, render); return true; }
+        if (a === 'revoke') { (async () => { if (!(await UI.confirmAsk(T('Einverständnis widerrufen? Die Funktion wird sofort abgeschaltet.')))) return true; run(b, 'n18_consent', { feat: b.dataset.f, on: '0' }, render); return true; })(); return true; }
         if (a === 'private_all') { run(b, 'n18_private_all', { on: '1' }, render); return true; }
         if (a === 'private_off') { run(b, 'n18_private_all', { on: '0' }, render); return true; }
         if (a === 'pend_yes' || a === 'pend_no') { run(b, 'n18_pending', { key: b.dataset.k, accept: a === 'pend_yes' ? '1' : '0' }, render); return true; }
@@ -156,12 +156,12 @@
             });
             return true;
         }
-        if (a === 'wipe') {
+        if (a === 'wipe') { (async () => {
             if (v('#n18Wipe').trim().toUpperCase() !== 'LÖSCHEN') { toast(T('Zum Bestätigen LÖSCHEN eintippen.'), true); return true; }
-            if (!confirm(T('Wirklich alle 18+-Daten auf diesem Gerät löschen?'))) return true;
+            if (!(await UI.confirmAsk(T('Wirklich alle 18+-Daten auf diesem Gerät löschen?')))) return true;
             run(b, 'n18_wipe', { confirm: 'LÖSCHEN' }, render, () => { hs = null; checks = null; compat = null; });
             return true;
-        }
+        })(); return true; }
         return false;
     }
     function onChange(e, render) {

@@ -29,7 +29,7 @@
     function tick() { post('ctools_mini_state').then(render).catch(() => {}).finally(() => setTimeout(tick, 2000)); }
     $('#mActs').addEventListener('click', e => {
         const b = e.target.closest('[data-a]'); if (!b) return;
-        if (b.dataset.a === 'panic' && !confirm(T('Panik auslösen? NSFW wird komplett ausgeschaltet.'))) return;
+        // 9.5.2: Panik wirkt sofort – keine Rückfrage (Panik darf nie von einem Dialog aufgehalten werden; Electron zeigt in diesem kleinen Fenster auch kein confirm() brauchbar an)
         post('ctools_hotkey', { key: 'keys.' + b.dataset.a }).then(r => msg((r && r.msg) || '✓')).catch(x => msg('⚠ ' + x.message));
     });
     $('#mClose').addEventListener('click', () => post('ctools_mini').catch(() => window.close()));

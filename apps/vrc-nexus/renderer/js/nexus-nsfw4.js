@@ -105,7 +105,7 @@
         if (a === 'sw') { api('nsfwx_safeword', { source: 'Knopf' }).then(d => toast(d.msg)).catch(fail); return true; }
         if (a === 'priv') { api('nsfwx_private', {}).then(d => { st(d); if (window.NexusNsfw && window.NexusNsfw.refresh) window.NexusNsfw.refresh(); }).catch(fail); return true; }
         if (a === 'log') { api('nsfwx_log').then(d => { logItems = d.items; render(); }).catch(fail); return true; }
-        if (a === 'logclr') { if (!confirm(T('Protokoll komplett löschen?'))) return true; api('nsfwx_log_clear').then(d => { logItems = []; x.log_count = 0; toast(d.msg); render(); }).catch(fail); return true; }
+        if (a === 'logclr') { (async () => { if (!(await UI.confirmAsk(T('Protokoll komplett löschen?')))) return true; api('nsfwx_log_clear').then(d => { logItems = []; x.log_count = 0; toast(d.msg); render(); }).catch(fail); return true; })(); return true; }
         if (a === 'dsave') { const n = (document.getElementById('nx4Dev') || {}).value || ''; api('nsfwx_dev_save', { name: n }).then(st).catch(fail); return true; }
         if (a === 'dload') { api('nsfwx_dev_load', { name: b.dataset.n }).then(d => toast(d.msg)).catch(fail); return true; }
         if (a === 'ddel') { api('nsfwx_dev_del', { name: b.dataset.n }).then(st).catch(fail); return true; }
@@ -115,9 +115,9 @@
         if (a === 'fradd') { fEd.roles.push({ name: '', desc: '' }); render(); return true; }
         if (a === 'frdel') { fEd.roles.splice(i, 1); render(); return true; }
         if (a === 'fsave') { api('nsfwx_fantasy_save', Object.assign({}, fEd, { roles: JSON.stringify(fEd.roles) })).then(d => { fEd = null; st(d); }).catch(fail); return true; }
-        if (a === 'fdel') { if (!confirm(T('Fantasie löschen?'))) return true; api('nsfwx_fantasy_del', { id: b.dataset.id }).then(st).catch(fail); return true; }
-        if (a === 'fshare') { const z = x.fantasies.find(f => f.id === b.dataset.id); if (!z || !window.NexusAdult) return true; const d0 = prompt(T('Kurze Beschreibung für die Vorlagen-Bibliothek (optional):'), ''); if (d0 === null) return true;
-            window.NexusAdult.share('fantasy', z.title, { place: z.place, mood: z.mood, roles: z.roles, limits: z.limits, safeword: z.safeword }, d0).then(d => toast(d.msg)).catch(fail); return true; }   // 7.3.2
+        if (a === 'fdel') { (async () => { if (!(await UI.confirmAsk(T('Fantasie löschen?')))) return true; api('nsfwx_fantasy_del', { id: b.dataset.id }).then(st).catch(fail); return true; })(); return true; }
+        if (a === 'fshare') { (async () => { const z = x.fantasies.find(f => f.id === b.dataset.id); if (!z || !window.NexusAdult) return true; const d0 = (await UI.ask(T('Kurze Beschreibung für die Vorlagen-Bibliothek (optional):'), { value: '' })); if (d0 === null) return true;
+            window.NexusAdult.share('fantasy', z.title, { place: z.place, mood: z.mood, roles: z.roles, limits: z.limits, safeword: z.safeword }, d0).then(d => toast(d.msg)).catch(fail); return true; })(); return true; }   // 7.3.2
         if (a === 'fcopy') { api('nsfwx_fantasy_text', { id: b.dataset.id }).then(d => navigator.clipboard.writeText(d.text)).then(() => toast(T('Kopiert.'))).catch(fail); return true; }
         if (a === 'fchat') { api('nsfwx_fantasy_text', { id: b.dataset.id }).then(d => api('nsfw_chat', { text: d.text.split('\n').slice(0, 3).join(' · ') })).then(d => toast(d.msg)).catch(fail); return true; }
         return false;

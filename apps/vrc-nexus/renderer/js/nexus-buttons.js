@@ -56,7 +56,7 @@
         for (const n of ['text', 'on', 'name', 'mode', 'ptype', 'value', 'status', 'desc', 'tab'].concat(extra)) if (v(n) !== undefined) b[n] = v(n);
     }
     function bind() {
-        box.addEventListener('click', e => {
+        box.addEventListener('click', async e => {
             const t = e.target;
             const pg = t.closest('[data-bpg]'); if (pg) { page = +pg.dataset.bpg; sel = ''; live = {}; render(); return poll(); }
             if (t.closest('[data-bedit]')) { edit = !edit; sel = ''; if (!edit) save(true); return render(); }
@@ -70,10 +70,10 @@
             }
             const p = cur();
             if (t.closest('[data-badd]')) { const nb = { id: '', icon: '🟢', label: T('Neu'), color: '', kind: 'status', status: 'active' }; p.buttons.push(nb); return api('btn_save', { cfg: JSON.stringify(d.cfg), quiet: '1' }).then(r => { d.cfg = r.cfg; sel = cur().buttons[cur().buttons.length - 1].id; render(); }); }
-            if (t.closest('[data-bpadd]')) { const n = prompt(T('Name der neuen Seite'), T('Seite') + ' ' + (d.cfg.pages.length + 1)); if (!n) return; d.cfg.pages.push({ name: n, buttons: [] }); page = d.cfg.pages.length - 1; return save(true); }
-            if (t.closest('[data-bpren]')) { const n = prompt(T('Neuer Name'), p.name); if (!n) return; p.name = n; return save(true); }
-            if (t.closest('[data-bpdel]')) { if (!confirm(T('Seite mit allen Knöpfen löschen?'))) return; d.cfg.pages.splice(page, 1); page = 0; return save(true); }
-            if (t.closest('[data-breset]')) { if (!confirm(T('Alle Knöpfe durch die Beispiel-Knöpfe ersetzen?'))) return; return api('btn_reset').then(r => { d.cfg = r.cfg; page = 0; sel = ''; toast(r.msg); render(); }); }
+            if (t.closest('[data-bpadd]')) { const n = (await UI.ask(T('Name der neuen Seite'), { value: T('Seite') + ' ' + (d.cfg.pages.length + 1) })); if (!n) return; d.cfg.pages.push({ name: n, buttons: [] }); page = d.cfg.pages.length - 1; return save(true); }
+            if (t.closest('[data-bpren]')) { const n = (await UI.ask(T('Neuer Name'), { value: p.name })); if (!n) return; p.name = n; return save(true); }
+            if (t.closest('[data-bpdel]')) { if (!(await UI.confirmAsk(T('Seite mit allen Knöpfen löschen?')))) return; d.cfg.pages.splice(page, 1); page = 0; return save(true); }
+            if (t.closest('[data-breset]')) { if (!(await UI.confirmAsk(T('Alle Knöpfe durch die Beispiel-Knöpfe ersetzen?')))) return; return api('btn_reset').then(r => { d.cfg = r.cfg; page = 0; sel = ''; toast(r.msg); render(); }); }
             const b = sel && p.buttons.find(x => x.id === sel);
             if (!b) return;
             const col = t.closest('[data-bcol]'); if (col) { readForm(box.querySelector('.bt-form'), b); b.color = col.dataset.bcol; return render(); }

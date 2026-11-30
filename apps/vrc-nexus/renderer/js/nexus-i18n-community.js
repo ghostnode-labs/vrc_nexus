@@ -63,7 +63,7 @@
             + '<button type="button" class="btn btn-sm" data-i18c="cancel">' + esc(T('Abbrechen')) + '</button></div></div>';
     }
     function load() { return api('i18n_over_get').then(r => { over = r.over; summary = r.summary || []; render(); }).catch(() => { over = { version: 1, langs: {} }; summary = []; render(); }); }
-    function onClick(e) {
+    async function onClick(e) {
         const b = e.target.closest('[data-i18c]');
         if (!b) return;
         const act = b.dataset.i18c;
@@ -90,7 +90,7 @@
             return;
         }
         if (act === 'reset') {
-            if (!confirm(T('Eigene Übersetzungen für diese Sprache entfernen?'))) return;
+            if (!(await UI.confirmAsk(T('Eigene Übersetzungen für diese Sprache entfernen?')))) return;
             api('i18n_over_reset', { lang: b.dataset.lang }).then(r => { over = r.over; summary = r.summary || []; if (window.NexusI18n && window.NexusI18n.addOverride) window.NexusI18n.addOverride(over); toast(r.msg); render(); }).catch(x => toast(x.message, true));
         }
     }

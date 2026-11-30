@@ -168,7 +168,7 @@
                     const s = $('[data-psend]', pane); if (s) s.onclick = () => call('post', { club: slug, text: $('[data-ptext]', pane).value }).then(r => { toast(r.msg); reload(); }).catch(fail);
                     $$('[data-post]', pane).forEach(el => { const id = +el.dataset.post;
                         const pin = $('[data-pin]', el); if (pin) pin.onclick = () => call('post_mod', { club: slug, id, do: 'pin' }).then(reload).catch(fail);
-                        const del = $('[data-pdel]', el); if (del) del.onclick = () => confirm('Beitrag löschen?') && call('post_mod', { club: slug, id, do: 'delete' }).then(reload).catch(fail); });
+                        const del = $('[data-pdel]', el); if (del) del.onclick = async () => (await UI.confirmAsk('Beitrag löschen?')) && call('post_mod', { club: slug, id, do: 'delete' }).then(reload).catch(fail); });
                 }
                 if (t === 'events' || t === 'archive') {
                     const list = t === 'events' ? d.events : d.archive || [];
@@ -184,7 +184,7 @@
                     if (sv) sv.onclick = () => { const g = k => $('[data-e="' + k + '"]', pane); const ts = s => s ? Math.floor(new Date(s).getTime() / 1000) : 0;
                         call('event_save', { club: slug, title: g('title').value, starts: ts(g('starts').value), ends: ts(g('ends').value), place: g('place').value, capacity: +g('capacity').value || 0, members_only: g('members_only').checked ? 1 : 0, descr: g('descr').value })
                             .then(r => { toast(r.msg); reload(); }).catch(fail); };
-                    $$('[data-evcancel]', pane).forEach(b => b.onclick = () => confirm('Event absagen?') && call('event_cancel', { id: +b.dataset.evcancel }).then(r => { toast(r.msg); reload(); }).catch(fail));
+                    $$('[data-evcancel]', pane).forEach(b => b.onclick = async () => (await UI.confirmAsk('Event absagen?')) && call('event_cancel', { id: +b.dataset.evcancel }).then(r => { toast(r.msg); reload(); }).catch(fail));
                 }
                 if (t === 'gallery') {
                     if (!d.gallery) { pane.innerHTML = '<div class="nw-card nw-muted">Die Galerie ist nur für Mitglieder sichtbar.</div>'; return; }
@@ -201,8 +201,8 @@
                                 + (c.my_role === 'owner' ? '<button type="button" class="btn btn-sm" data-do="transfer" title="Leitung übergeben">👑</button>' : '') : '')
                                 + '<button type="button" class="btn btn-sm" data-do="kick">Entfernen</button><button type="button" class="btn btn-sm" data-do="ban">🚫</button>' : '') + '</div>').join('') + '</div>';
                     const ig = $('[data-invgo]', pane); if (ig) ig.onclick = () => call('manage', { club: slug, do: 'invite', target: $('[data-inv]', pane).value.trim() }).then(r => { toast(r.msg); reload(); }).catch(fail);
-                    $$('[data-m]', pane).forEach(el => $$('[data-do]', el).forEach(b => b.onclick = () => {
-                        if (['ban', 'transfer', 'kick'].includes(b.dataset.do) && !confirm({ ban: 'Ausschließen?', transfer: 'Leitung wirklich übergeben?', kick: 'Entfernen?' }[b.dataset.do])) return;
+                    $$('[data-m]', pane).forEach(el => $$('[data-do]', el).forEach(b => b.onclick = async () => {
+                        if (['ban', 'transfer', 'kick'].includes(b.dataset.do) && !(await UI.confirmAsk({ ban: 'Ausschließen?', transfer: 'Leitung wirklich übergeben?', kick: 'Entfernen?' }[b.dataset.do]))) return;
                         call('manage', { club: slug, do: b.dataset.do, target: el.dataset.m }).then(r => { toast(r.msg); reload(); }).catch(fail); }));
                 }
                 if (t === 'tickets') {   // 7.2: Kontakt zur Club-Leitung
@@ -306,7 +306,7 @@
                     + '</div><div class="nw-row"><span class="nw-muted">Mit der Bewerbung akzeptierst du die Regeln des Clubs.</span><span class="sp"></span><button type="button" class="btn btn-sm btn-gold" data-apply>📨 Bewerbung senden</button></div>';
                 $('[data-apply]', jb).onclick = () => call('join', Object.assign({ club: slug, answers: $$('[data-ans]', jb).map(t => t.value) }, acc)).then(r => { toast(r.msg); reload(); }).catch(fail);
             };
-            const lv = $('[data-leave]', body); if (lv) lv.onclick = () => confirm('Club verlassen?') && call('leave', { club: slug }).then(r => { toast(r.msg); go('mine'); }).catch(fail);
+            const lv = $('[data-leave]', body); if (lv) lv.onclick = async () => (await UI.confirmAsk('Club verlassen?')) && call('leave', { club: slug }).then(r => { toast(r.msg); go('mine'); }).catch(fail);
             const ed = $('[data-edit]', body); if (ed) ed.onclick = () => clubForm(c);
         }).catch(e => { body.innerHTML = '<div class="vx-error">' + esc(e.message) + '</div>'; });
     }

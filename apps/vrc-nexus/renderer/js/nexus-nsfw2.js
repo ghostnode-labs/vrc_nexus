@@ -69,9 +69,9 @@
         if (a === 'bsdel') { sEd.steps.splice(+b.dataset.i, 1); render(); return true; }
         if (a === 'bup') { const i = +b.dataset.i; if (i > 0) { const x = sEd.steps[i]; sEd.steps[i] = sEd.steps[i - 1]; sEd.steps[i - 1] = x; } render(); return true; }
         if (a === 'bsave') { api('toys_scenes_save', { id: sEd.id, name: sEd.name, rounds: sEd.rounds, ramp: sEd.ramp, steps: JSON.stringify(sEd.steps) }).then(d => { sEd = null; done(d); }).catch(fail); return true; }
-        if (a === 'bshare') { const x = built.scenes.find(y => y.id === b.dataset.id); if (!x || !window.NexusAdult) return true; const d0 = prompt(T('Kurze Beschreibung für die Vorlagen-Bibliothek (optional):'), ''); if (d0 === null) return true;
-            window.NexusAdult.share('scene', x.name, { steps: x.steps, rounds: x.rounds, ramp: x.ramp }, d0).then(d => toast(d.msg)).catch(fail); return true; }   // 7.3.2
-        if (a === 'bdel') { if (!confirm(T('Szene löschen?'))) return true; api('toys_scenes_delete', { id: b.dataset.id }).then(done).catch(fail); return true; }
+        if (a === 'bshare') { (async () => { const x = built.scenes.find(y => y.id === b.dataset.id); if (!x || !window.NexusAdult) return true; const d0 = (await UI.ask(T('Kurze Beschreibung für die Vorlagen-Bibliothek (optional):'), { value: '' })); if (d0 === null) return true;
+            window.NexusAdult.share('scene', x.name, { steps: x.steps, rounds: x.rounds, ramp: x.ramp }, d0).then(d => toast(d.msg)).catch(fail); return true; })(); return true; }   // 7.3.2
+        if (a === 'bdel') { (async () => { if (!(await UI.confirmAsk(T('Szene löschen?')))) return true; api('toys_scenes_delete', { id: b.dataset.id }).then(done).catch(fail); return true; })(); return true; }
         if (a === 'bplay') { api('toys_scenes_play', { id: b.dataset.id }).then(d => { done(d); toysDo('toys_status'); }).catch(fail); return true; }
         if (a === 'bskip') { api('toys_scenes_skip').then(done).catch(fail); return true; }
         return false;
@@ -301,20 +301,20 @@
         if (a === 'comptry') { toysDo('comp_try', { kind: 'check' }); return true; }   // 8.2
         if (a === 'wearconn') { toysDo('wear_connect'); return true; }   // 8.2
         if (a === 'weartest') { toysDo('wear_test'); return true; }
-        if (a === 'patshare') {   // 8.2: nur Ende-zu-Ende verschlüsselt
-            const pass = prompt(T('Passwort für dieses Muster (mind. 6 Zeichen) – gib es auf anderem Weg weiter:')); if (!pass) return true;
-            const to = (prompt(T('Optional: direkt an eine VRChat-ID (usr_…) über den verschlüsselten Chat schicken – leer lassen für nur den Code:')) || '').trim();
-            api('toys_pattern_share', { i: b.dataset.i, pass, to }).then(r => { toast(r.msg); if (!to) prompt(T('Muster-Code (kopieren):'), r.code); }).catch(x => toast(x.message, true));
+        if (a === 'patshare') { (async () => {   // 8.2: nur Ende-zu-Ende verschlüsselt
+            const pass = (await UI.ask(T('Passwort für dieses Muster (mind. 6 Zeichen) – gib es auf anderem Weg weiter:'))); if (!pass) return true;
+            const to = ((await UI.ask(T('Optional: direkt an eine VRChat-ID (usr_…) über den verschlüsselten Chat schicken – leer lassen für nur den Code:'))) || '').trim();
+            api('toys_pattern_share', { i: b.dataset.i, pass, to }).then(async r => { toast(r.msg); if (!to) (await UI.ask(T('Muster-Code (kopieren):'), { value: r.code })); }).catch(x => toast(x.message, true));
             return true;
-        }
-        if (a === 'patimport') {
+        })(); return true; }
+        if (a === 'patimport') { (async () => {
             const code = (document.getElementById('n2PatCode') || {}).value || ''; if (!code.trim()) return true;
-            const pass = prompt(T('Passwort für den Muster-Code:')); if (!pass) return true;
+            const pass = (await UI.ask(T('Passwort für den Muster-Code:'))); if (!pass) return true;
             toysDo('toys_pattern_import', { code, pass });
             return true;
-        }
+        })(); return true; }
         if (a === 'patedit') { patEd = Object.assign({}, t.cfg.custom[+b.dataset.i]); render(); return true; }
-        if (a === 'patdel') { if (!confirm(T('Muster löschen?'))) return true; const list = t.cfg.custom.filter((_, i) => i !== +b.dataset.i); setCfg({ custom: JSON.stringify(list) }, toysDo); return true; }
+        if (a === 'patdel') { (async () => { if (!(await UI.confirmAsk(T('Muster löschen?')))) return true; const list = t.cfg.custom.filter((_, i) => i !== +b.dataset.i); setCfg({ custom: JSON.stringify(list) }, toysDo); return true; })(); return true; }
         return false;
     }
     const devData = el => { const box = el.closest('[data-devname]'); return box ? box.dataset.devname : null; };

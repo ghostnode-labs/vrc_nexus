@@ -118,7 +118,7 @@
     }
     const v = id => { const el = box && box.querySelector('#' + id); return el ? el.value : ''; };
     const done = r => { if (r && r.msg) toast(r.msg); render(); };
-    function onClick(e) {
+    async function onClick(e) {
         const b = e.target.closest('[data-fam]'); if (!b) return;
         const a = b.dataset.fam, fail = x => toast(x.message, true);
         if (a === 'pinset') { if (v('famNew') !== v('famNew2')) { toast(T('Die beiden PINs sind verschieden.'), true); return; } api('prof_pin_set', { pin: v('famNew'), old: v('famOld') }).then(done).catch(fail); }
@@ -130,9 +130,9 @@
             const hide = [...box.querySelectorAll('[data-fg]')].filter(x => x.checked).map(x => x.dataset.fg).join(',');
             api('prof_set', { id: b.dataset.id, label: v('famEL'), role: v('famER'), kids: box.querySelector('#famEK').checked ? '1' : '0', hide }).then(r => { editId = ''; done(r); }).catch(fail);
         }
-        if (a === 'pinreset' && confirm(T('PIN dieses Profils zurücksetzen?'))) api('prof_pin_reset', { id: b.dataset.id }).then(done).catch(fail);
-        if (a === 'remove' && confirm(T('Profil und alle seine Daten auf diesem PC entfernen?'))) api('prof_remove', { id: b.dataset.id }).then(done).catch(fail);
-        if (a === 'add' && confirm(T('Neues Profil anlegen? VRC Nexus startet dafür neu.'))) api('prof_add', { label: v('famLabel'), kind: v('famKind') }).then(r => { if (r.msg) toast(r.msg); if (r.restart && !(window.VRCX && window.VRCX.app)) setTimeout(() => location.reload(), 700); }).catch(fail);
+        if (a === 'pinreset' && (await UI.confirmAsk(T('PIN dieses Profils zurücksetzen?')))) api('prof_pin_reset', { id: b.dataset.id }).then(done).catch(fail);
+        if (a === 'remove' && (await UI.confirmAsk(T('Profil und alle seine Daten auf diesem PC entfernen?')))) api('prof_remove', { id: b.dataset.id }).then(done).catch(fail);
+        if (a === 'add' && (await UI.confirmAsk(T('Neues Profil anlegen? VRC Nexus startet dafür neu.')))) api('prof_add', { label: v('famLabel'), kind: v('famKind') }).then(r => { if (r.msg) toast(r.msg); if (r.restart && !(window.VRCX && window.VRCX.app)) setTimeout(() => location.reload(), 700); }).catch(fail);
     }
     window.NexusFamily = { render, applyHide };
 })();

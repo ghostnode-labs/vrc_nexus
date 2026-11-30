@@ -66,12 +66,12 @@
     const save = data => api('hr_save', data).then(r => { d = r; render(); if (r.msg) toast(r.msg); }).catch(e => toast('⚠ ' + e.message, true));
 
     function bind() {
-        box.addEventListener('click', e => {
+        box.addEventListener('click', async e => {
             const b = e.target.closest('[data-src]'); if (b) return save({ source: b.dataset.src });
             if (e.target.closest('[data-nwtool]')) { e.preventDefault(); if (window.NexusOpenTool) window.NexusOpenTool('watch'); return; }
             if (e.target.closest('[data-wnew]')) return api('watch_newpin').then(r => { w = r; render(); }).catch(er => toast('⚠ ' + er.message, true));
             const x = e.target.closest('[data-wdel]');
-            if (x && confirm(t('Diese Uhr entfernen? Sie muss danach neu gekoppelt werden.'))) api('watch_remove', { id: x.dataset.wdel }).then(r => { w = r; render(); toast(r.msg); }).catch(er => toast('⚠ ' + er.message, true));
+            if (x && (await UI.confirmAsk(t('Diese Uhr entfernen? Sie muss danach neu gekoppelt werden.')))) api('watch_remove', { id: x.dataset.wdel }).then(r => { w = r; render(); toast(r.msg); }).catch(er => toast('⚠ ' + er.message, true));
         });
         box.addEventListener('change', e => { const c = e.target.closest('[data-wcfg]'); if (c) api('watch_cfg', { on: c.checked ? '1' : '0' }).then(r => { w = r; render(); }).catch(er => toast('⚠ ' + er.message, true)); });
         box.addEventListener('submit', e => {

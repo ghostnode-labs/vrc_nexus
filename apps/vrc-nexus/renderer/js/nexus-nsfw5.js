@@ -83,7 +83,7 @@
         if (a === 'tcancel') { tEd = null; render(); return true; }
         if (a === 'tlvl') { tEd.level = b.dataset.v; tEd.perms = Object.assign({}, x.level_perms[tEd.level]); render(); return true; }
         if (a === 'tsave') { api('nsfwt_trust_save', { id: tEd.id, name: tEd.name, level: tEd.level, note: tEd.note, perms: JSON.stringify(tEd.perms) }).then(d => { tEd = null; st(d); }).catch(fail); return true; }
-        if (a === 'tdel') { if (!confirm(T('Von der Vertrauensliste entfernen?'))) return true; api('nsfwt_trust_del', { id: b.dataset.id }).then(st).catch(fail); return true; }
+        if (a === 'tdel') { (async () => { if (!(await UI.confirmAsk(T('Von der Vertrauensliste entfernen?')))) return true; api('nsfwt_trust_del', { id: b.dataset.id }).then(st).catch(fail); return true; })(); return true; }
         if (a === 'cstart') {
             const contacts = [...document.querySelectorAll('[data-cc]')].filter(c => c.checked).map(c => c.dataset.cc);
             api('nsfwt_checkin_start', { label: val('nx5Lbl'), minutes: val('nx5Min'), grace: val('nx5Gr'), contacts: JSON.stringify(contacts), share_world: document.getElementById('nx5W').checked ? '1' : '', safeword_on_miss: document.getElementById('nx5Sw').checked ? '1' : '' }).then(st).catch(fail);
@@ -91,7 +91,7 @@
         }
         if (a === 'cok') { api('nsfwt_checkin_ok').then(st).catch(fail); return true; }
         if (a === 'cext') { api('nsfwt_checkin_extend', { minutes: 15 }).then(st).catch(fail); return true; }
-        if (a === 'chelp') { if (!confirm(T('Jetzt deine Check-in-Kontakte um Hilfe bitten?'))) return true; api('nsfwt_checkin_help').then(st).catch(fail); return true; }
+        if (a === 'chelp') { (async () => { if (!(await UI.confirmAsk(T('Jetzt deine Check-in-Kontakte um Hilfe bitten?')))) return true; api('nsfwt_checkin_help').then(st).catch(fail); return true; })(); return true; }
         if (a === 'mood') { api('nsfwt_mood', { mood: b.dataset.v }).then(st).catch(fail); return true; }
         if (a === 'send') { api('nsfwt_session_end').then(st).catch(fail); return true; }
         if (a === 'amp') { api('nsfwt_ampel', { state: b.dataset.v, hours: val('nx5Ah') }).then(st).catch(fail); return true; }

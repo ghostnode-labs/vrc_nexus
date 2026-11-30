@@ -1,0 +1,11 @@
+/* 9.5.2 – eingebaute Dialoge (js/nexus-dialog.js). Liegt zwischen den Seitenleisten, Farben nur über Theme-Variablen (neon/snow/warm). */
+.nx-dlg-overlay { position: fixed; left: 0; right: 0; bottom: 0; top: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(var(--bg-rgb), .86); }
+.nx-dlg { box-sizing: border-box; width: 100%; max-width: 480px; max-height: 92%; overflow-y: auto; background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: var(--ui-radius, 10px); padding: 20px; box-shadow: 0 8px 32px rgba(var(--shade-rgb), .45); }
+.nx-dlg-msg { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.5; color: var(--text-strong); margin-bottom: 14px; }
+.nx-dlg-in { display: block; width: 100%; box-sizing: border-box; min-height: var(--nx-hit, 28px); font-size: .9rem; margin-bottom: 14px; }
+textarea.nx-dlg-in { resize: vertical; min-height: 96px; }
+.nx-dlg-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.nx-dlg-btns .btn { min-width: 96px; }
+.nx-dlg :is(button, input, textarea):focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .nx-dlg { animation: nx-dlg-in .14s ease-out; } @keyframes nx-dlg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } } }
+@media (prefers-reduced-transparency: reduce) { .nx-dlg-overlay { background: rgb(var(--bg-rgb)); } }

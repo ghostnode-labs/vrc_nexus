@@ -279,11 +279,11 @@
             return true;
         }
         if (a === 'stop') { clearInterval(play && play.timer); api('toys_pattern_stop', {}).then(d => toast(d.msg || T('Gestoppt.'))).catch(fail); return true; }
-        if (a === 'del') {
-            if (!confirm(T('Muster löschen?'))) return true;
+        if (a === 'del') { (async () => {
+            if (!(await UI.confirmAsk(T('Muster löschen?')))) return true;
             const list = ((lab && lab.cfg && lab.cfg.timelines) || []).filter(z => z.id !== ed.id);
             api('toys_lab_cfg', { timelines: JSON.stringify(list) }).then(d => { lab = d; ed.id = ''; ed.name = ''; ed.dirty = false; render(); }).catch(fail); return true;
-        }
+        })(); return true; }
         // Lust-Editor
         if (a === 'st_add') { lx.stages.push({ at: Math.min(99, ((lx.stages[lx.stages.length - 1] || {}).at || 20) + 15), name: T('Stufe'), emoji: '', chat: '', param: '', notify: false, cap: 100 }); render(); return true; }
         if (a === 'st_tpl') { lx.stages = STAGE_TPL.map(s => Object.assign({}, s, { name: T(s.name) })); render(); return true; }

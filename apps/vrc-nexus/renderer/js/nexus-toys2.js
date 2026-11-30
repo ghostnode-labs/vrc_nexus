@@ -344,7 +344,7 @@
         if (k === 'linkson') { toysDo('toys_cfg', { links_on: '1' }); return true; }
         if (k === 'dv' && d && el.tagName === 'BUTTON') { devCfg(d.name, { [el.dataset.k]: el.dataset.v }); return true; }
         if (k === 'tplmenu' && d) {
-            openMenu(el, tplItems(last), act => { if ((links[d.name] || []).length && !confirm(T('Die Quellen dieses Geräts durch die Vorlage ersetzen?'))) return; dirty = 0; toysDo('toys_follow', { name: d.name, mode: 'expert', preset: act.preset, reset: '1' }); });
+            openMenu(el, tplItems(last), async act => { if ((links[d.name] || []).length && !(await UI.confirmAsk(T('Die Quellen dieses Geräts durch die Vorlage ersetzen?')))) return; dirty = 0; toysDo('toys_follow', { name: d.name, mode: 'expert', preset: act.preset, reset: '1' }); });
             return true;
         }
         if (k === 'addmenu' && d) {
@@ -367,7 +367,7 @@
             if (!c || !c.value.trim()) return true;
             dirty = 0; toysDo('toys_links_import', { code: c.value.trim(), name: to ? to.value : '' }); return true;
         }
-        if (k === 'orphdel') { if (!confirm(T('Gespeicherte Zuordnung löschen?'))) return true; delete links[el.dataset.n]; save(); render(); return true; }
+        if (k === 'orphdel') { (async () => { if (!(await UI.confirmAsk(T('Gespeicherte Zuordnung löschen?')))) return true; delete links[el.dataset.n]; save(); render(); return true; })(); return true; }
         // Quellen bearbeiten
         const x = linkOf(el);
         if (!x.l && k !== 'lopen') return k.startsWith('l') || ['zcycle', 'src', 'pcsz', 'mutdel'].includes(k);

@@ -297,12 +297,12 @@
         const paramData = () => ({ name: pf.name.value.trim(), type: pf.type.value, value: (pf.querySelector('[name=value]:checked') || pf.querySelector('[name=value]')).value });
         $$('[data-input]').forEach(b => b.addEventListener('click', () => osc('input', { name: b.dataset.input, value: 1, pulse: true })));
         // Schnellknöpfe speichern
-        $$('[data-save]').forEach(b => b.addEventListener('click', () => {
+        $$('[data-save]').forEach(b => b.addEventListener('click', async () => {
             const kind = b.dataset.save;
             const payload = kind === 'chatbox' ? { text: chat.text.value.trim(), sound: chat.sound.checked } : paramData();
             if (kind === 'chatbox' && !payload.text) return toast('Erst einen Text eingeben.', true);
             if (kind === 'param' && !payload.name) return toast('Erst einen Parameternamen eingeben.', true);
-            const label = prompt('Beschriftung für den Schnellknopf:', kind === 'chatbox' ? payload.text.slice(0, 20) : payload.name + ' = ' + payload.value);
+            const label = (await UI.ask('Beschriftung für den Schnellknopf:', { value: kind === 'chatbox' ? payload.text.slice(0, 20) : payload.name + ' = ' + payload.value }));
             if (!label) return;
             api('client_preset_save', Object.assign({ label, kind }, payload)).then(d => { data.presets = d.presets; renderPresets(); toast('Schnellknopf gespeichert.'); }).catch(fail);
         }));
@@ -321,8 +321,8 @@
         ['#ncKind', '#ncDay'].forEach(s => $(s).addEventListener('change', () => loadLog(true)));
         $('#ncQ').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => loadLog(true), 300); });
         $('#ncMore').addEventListener('click', () => loadLog(false));
-        $('#ncClear').addEventListener('click', () => {
-            if (!confirm('Wirklich das komplette Spiel-Log löschen? Das lässt sich nicht rückgängig machen.')) return;
+        $('#ncClear').addEventListener('click', async () => {
+            if (!(await UI.confirmAsk('Wirklich das komplette Spiel-Log löschen? Das lässt sich nicht rückgängig machen.'))) return;
             api('client_log_clear').then(d => { toast(num(d.deleted) + ' Einträge gelöscht.'); loadLog(true); refresh(); }).catch(fail);
         });
         $('#ncPlayerChip').addEventListener('click', e => { if (e.target.closest('[data-unplayer]')) { player = null; loadLog(true); } });
@@ -354,8 +354,8 @@
             const f = cfgForm, lines = f.rotator_texts.value.split('\n').map(x => x.trim()).filter(Boolean);
             api('client_rot_preview', { text: lines[0] || f.rotator_text.value }).then(r => { $('#ncRotOut').textContent = r.text + '  (' + [...r.text].length + '/144)'; }).catch(fail);
         });
-        $('#ncImport').addEventListener('click', () => {
-            if (!confirm('Alle vorhandenen VRChat-Logdateien einlesen? (Doppelte Einträge werden erkannt.)')) return;
+        $('#ncImport').addEventListener('click', async () => {
+            if (!(await UI.confirmAsk('Alle vorhandenen VRChat-Logdateien einlesen? (Doppelte Einträge werden erkannt.)'))) return;
             api('client_import').then(r => { toast(r.msg); refresh(); }).catch(fail);
         });
     }
@@ -548,15 +548,15 @@
             + '<div class="nc-row"><input type="text" id="ncPresetName" maxlength="40" placeholder="' + esc(PT('Name, z. B. Outfit Party')) + '"><button type="button" class="btn btn-sm" data-psave="1"' + (d.savable ? '' : ' disabled') + '>💾 ' + esc(PT('Aktuellen Zustand speichern')) + ' (' + d.savable + ')</button>'
             + '<button type="button" class="btn btn-sm" data-pexp="1">⇪ ' + esc(PT('Export')) + '</button><button type="button" class="btn btn-sm" data-pimp="1">⇩ ' + esc(PT('Import')) + '</button></div>';
     }
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const t = e.target;
         if (!t.closest || !t.closest('#ncPresetBar')) return;
         const a = t.closest('[data-papply]'), dl = t.closest('[data-pdel]');
         if (a) return api('preset_apply', { id: a.dataset.papply }).then(r => toast(r.msg)).catch(fail);
-        if (dl) { if (!confirm(PT('Preset löschen?'))) return; return api('preset_delete', { id: dl.dataset.pdel }).then(d => { pPresets = d; renderAvPresets(); }).catch(fail); }
+        if (dl) { if (!(await UI.confirmAsk(PT('Preset löschen?')))) return; return api('preset_delete', { id: dl.dataset.pdel }).then(d => { pPresets = d; renderAvPresets(); }).catch(fail); }
         if (t.closest('[data-psave]')) return api('preset_save', { name: $('#ncPresetName').value }).then(d => { pPresets = d; renderAvPresets(); toast(d.msg); }).catch(fail);
         if (t.closest('[data-pexp]')) return api('preset_export').then(d => { (window.NexusUI && window.NexusUI.copy ? window.NexusUI.copy(JSON.stringify(d)) : navigator.clipboard.writeText(JSON.stringify(d))); toast(PT('In die Zwischenablage kopiert.')); }).catch(fail);
-        if (t.closest('[data-pimp]')) { const j = prompt(PT('Preset-JSON einfügen:')); if (!j) return; return api('preset_import', { json: j }).then(d => { pPresets = d; renderAvPresets(); toast(d.msg); }).catch(fail); }
+        if (t.closest('[data-pimp]')) { const j = (await UI.ask(PT('Preset-JSON einfügen:'))); if (!j) return; return api('preset_import', { json: j }).then(d => { pPresets = d; renderAvPresets(); toast(d.msg); }).catch(fail); }
     });
 
     // ---------- 🧪 Test-Bank & 😊 Ausdrucks-Rekorder (9.3) ----------
@@ -624,7 +624,7 @@
         else if (t.id === 'exGap') exGap = t.value;
         else if (t.matches && t.matches('[data-ex="loop"]')) api('expr_loop', { id: t.dataset.id, on: t.checked ? '1' : '' }).then(d => { exD = Object.assign(exD, d); renderExpr(); }).catch(fail);
     });
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const t = e.target;
         if (!t.closest) return;
         const at = t.closest('#ncTestBank [data-at]');
@@ -643,7 +643,7 @@
         if (act === 'snap') return api('expr_snapshot', { name, params }).then(d => { if ($('#exName')) $('#exName').value = ''; done(d); }).catch(fail);
         if (act === 'play') return api('expr_play', { id: ex.dataset.id, speed: exSpeed, gap: exGap }).then(done).catch(fail);
         if (act === 'stop') return api('expr_stop').then(done).catch(fail);
-        if (act === 'del') { if (!confirm(PT('Ausdruck löschen?'))) return; return api('expr_delete', { id: ex.dataset.id }).then(done).catch(fail); }
+        if (act === 'del') { if (!(await UI.confirmAsk(PT('Ausdruck löschen?')))) return; return api('expr_delete', { id: ex.dataset.id }).then(done).catch(fail); }
         if (act === 'quick') return api('expr_quick', { id: ex.dataset.id }).then(d => { data.presets = d.presets; if (typeof renderPresets === 'function') renderPresets(); toast(d.msg); }).catch(fail);
     });
     const pVal = p => p.value === null ? '' : p.type === 'float' ? Number(p.value).toFixed(2) : String(p.value);
@@ -748,12 +748,12 @@
                 f.reset(); f.id.value = ''; f.name.value = t[0]; f.trigger.value = t[1]; f.trigger.dispatchEvent(new Event('change')); f.arg.value = t[2]; f.script.value = t[3]; f.cooldown.value = t[4];
                 f.name.focus();
             });
-            $('#ncAList').addEventListener('click', e => {
+            $('#ncAList').addEventListener('click', async e => {
                 const b = e.target.closest('[data-a]');
                 if (!b) return;
                 const r = aData.rules.find(x => x.id === b.dataset.id);
                 if (b.dataset.a === 'edit') { f.id.value = r.id; f.name.value = r.name; f.trigger.value = r.trigger; f.trigger.dispatchEvent(new Event('change')); f.arg.value = r.arg; f.script.value = r.script; f.cooldown.value = r.cooldown; f.only_game.checked = r.only_game; f.window.value = r.window || ''; return; }
-                if (b.dataset.a === 'delete' && !confirm('Regel „' + r.name + '“ löschen?')) return;
+                if (b.dataset.a === 'delete' && !(await UI.confirmAsk('Regel „' + r.name + '“ löschen?'))) return;
                 api('client_auto', { sub: 'auto_' + b.dataset.a, id: r.id })   // test, toggle, delete, run (6.1).then(d => { if (d.rules) { aData.rules = d.rules; renderAuto(); } if (d.msg) toast(d.msg); }).catch(fail);
             });
         }
@@ -794,7 +794,7 @@
                 loadOscLog();
             });
             $('#olCsv').addEventListener('click', e => { e.preventDefault(); const p = new URLSearchParams(Object.assign({ osclog_export: 1 }, olFilter())); location.href = 'nexus.php?' + p.toString(); });
-            $('#olClear').addEventListener('click', () => { if (confirm('Den ganzen OSC-Log löschen (auch die Tagesdateien)?')) api('osclog_clear').then(d => { toast(d.msg); loadOscLog(); }).catch(fail); });
+            $('#olClear').addEventListener('click', async () => { if ((await UI.confirmAsk('Den ganzen OSC-Log löschen (auch die Tagesdateien)?'))) api('osclog_clear').then(d => { toast(d.msg); loadOscLog(); }).catch(fail); });
             $('#olTop').addEventListener('click', e => { const b = e.target.closest('[data-ola]'); if (b) { $('#olQ').value = b.dataset.ola.replace(/^\/avatar\/parameters\//, ''); loadOscLog(); } });
         }
         clearTimeout(olTimer);
@@ -833,13 +833,13 @@
             $('#ncMTry').addEventListener('click', () => api('client_macro_run', { script: f.script.value }).then(d => toast('⚡ ' + d.msg)).catch(fail));
             $('#ncMNew').addEventListener('click', () => { f.reset(); f.id.value = ''; mbRender(); f.name.focus(); });
             $('#ncMStop').addEventListener('click', () => api('client_macro_stop').then(d => toast(d.msg)).catch(fail));
-            $('#ncMList').addEventListener('click', e => {
+            $('#ncMList').addEventListener('click', async e => {
                 const b = e.target.closest('[data-m]');
                 if (!b) return;
                 const m = mList.find(x => x.id === b.dataset.id);
                 if (b.dataset.m === 'run') api('client_macro_run', { id: m.id }).then(d => toast('⚡ ' + m.name + ': ' + d.msg)).catch(fail);
                 if (b.dataset.m === 'edit') { f.id.value = m.id; f.name.value = m.name; f.script.value = m.script; mbRender(); }
-                if (b.dataset.m === 'del' && confirm('Makro „' + m.name + '“ löschen?')) api('client_macro_delete', { id: m.id }).then(d => { mList = d.macros; renderMacros(); }).catch(fail);
+                if (b.dataset.m === 'del' && (await UI.confirmAsk('Makro „' + m.name + '“ löschen?'))) api('client_macro_delete', { id: m.id }).then(d => { mList = d.macros; renderMacros(); }).catch(fail);
             });
         }
         return api('client_macros').then(d => { mList = d.macros; renderMacros(); }).catch(fail);
@@ -896,7 +896,7 @@
         if (cBound) return;
         cBound = true;
         const pane = $('[data-p=cam]');
-        pane.addEventListener('click', e => {
+        pane.addEventListener('click', async e => {
             const b = e.target.closest('[data-cam]');
             if (b) return camCmd(b.dataset.cam, b.dataset.v);
             const t = e.target.closest('[data-ctog]');
@@ -904,7 +904,7 @@
             const l = e.target.closest('[data-cpload]');
             if (l) return api('cam_preset_load', { name: l.dataset.cpload }).then(d => { cData = d; renderCam(); toast('📷 ' + d.msg); }).catch(fail);
             const x = e.target.closest('[data-cpdel]');
-            if (x && confirm('Vorlage „' + x.dataset.cpdel + '“ löschen?')) api('cam_preset_delete', { name: x.dataset.cpdel }).then(d => { cData = d; renderCam(); }).catch(fail);
+            if (x && (await UI.confirmAsk('Vorlage „' + x.dataset.cpdel + '“ löschen?'))) api('cam_preset_delete', { name: x.dataset.cpdel }).then(d => { cData = d; renderCam(); }).catch(fail);
         });
         pane.addEventListener('change', e => { const r = e.target.closest('[data-cslide]'); if (r) camCmd(r.dataset.cslide, r.value); });
         pane.addEventListener('input', e => { const r = e.target.closest('[data-cslide]'); if (r && r.nextElementSibling) r.nextElementSibling.textContent = r.value; });

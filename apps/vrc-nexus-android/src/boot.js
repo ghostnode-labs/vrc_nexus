@@ -232,7 +232,7 @@ function safeNotice() {
     const row = document.createElement('div');
     row.setAttribute('style', 'display:flex;gap:8px;margin-top:10px;justify-content:flex-end');
     const copy = document.createElement('button'); copy.className = 'btn btn-sm'; copy.textContent = '📋 ' + t('Bericht kopieren');
-    copy.onclick = () => { const txt = 'VRC Nexus Start-Bericht ' + JSON.stringify(info); try { navigator.clipboard.writeText(txt); copy.textContent = '✔'; } catch (e) { window.prompt('', txt); } };
+    copy.onclick = () => { const txt = 'VRC Nexus Start-Bericht ' + JSON.stringify(info); try { navigator.clipboard.writeText(txt); copy.textContent = '✔'; } catch (e) { const ta = document.createElement('textarea'); ta.readOnly = true; ta.value = txt; ta.style.cssText = 'width:100%;height:6em;margin-top:8px'; copy.after(ta); ta.focus(); ta.select(); } };   // 9.5.2: Text zum Markieren anzeigen
     const ok = document.createElement('button'); ok.className = 'btn btn-sm btn-gold'; ok.textContent = 'OK';
     ok.onclick = () => box.remove();
     row.append(copy, ok); box.append(p, row); document.body.appendChild(box);
@@ -277,7 +277,7 @@ function imgFix() {
 // ---------- Downloads: auf Android speichern + teilen ----------
 async function download(href) {
     const r = await window.fetch(href);
-    if (!r.ok) { const d = await r.json().catch(() => ({})); alert(d.error || 'Download fehlgeschlagen.'); return; }
+    if (!r.ok) { const d = await r.json().catch(() => ({})); const m = d.error || 'Download fehlgeschlagen.'; if (window.UI && window.UI.notice) window.UI.notice(m); else console.warn(m); return; }   // 9.5.2: eigener Dialog
     const name = (/filename="([^"]+)"/.exec(r.headers.get('content-disposition') || '') || [])[1] || 'vrc-nexus.txt';
     const blob = await r.blob();
     if (!native) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); return; }

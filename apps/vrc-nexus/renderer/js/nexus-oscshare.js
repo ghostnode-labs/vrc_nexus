@@ -167,7 +167,7 @@
         if (f.size > (st ? st.limits.text : 262144)) return toast(T('Die Datei ist zu groß.'), true);
         f.text().then(check).catch(x => toast(x.message, true));
     }
-    function onClick(e) {
+    async function onClick(e) {
         const b = e.target.closest('[data-os]');
         if (!b) return;
         const op = b.dataset.os, err = x => { b.disabled = false; toast(x.message, true); };
@@ -183,11 +183,11 @@
         if (op === 'publish') { const s = source(); if (!s.src) { b.disabled = false; return toast(T('Erst eine Szene oder Aufnahme wählen.'), true); }
             return api('oshare_publish', { src: s.src, id: s.id, name: $('#osName').value, category: $('#osCat').value, tags: $('#osTags').value }).then(d => { pubMsg = { msg: d.msg, id: d.id, url: d.url }; toast(d.msg); render(); }).catch(x => { pubMsg = { msg: x.message, bad: true }; render(); toast(x.message, true); }); }
         if (op === 'view') return api('oshare_preview', { id: b.dataset.id }).then(show).catch(err);
-        if (op === 'del') { if (!confirm(T('Geteilte Szene löschen?'))) { b.disabled = false; return; } return api('oshare_del', { id: b.dataset.id }).then(d => { st = d; if (pv && pv.id === b.dataset.id) pv = null; render(); }).catch(err); }
+        if (op === 'del') { if (!(await UI.confirmAsk(T('Geteilte Szene löschen?')))) { b.disabled = false; return; } return api('oshare_del', { id: b.dataset.id }).then(d => { st = d; if (pv && pv.id === b.dataset.id) pv = null; render(); }).catch(err); }
         if (op === 'apply') { dryStop(); return api('oshare_apply', ref).then(d => { st = d; toast(d.msg); render(); }).catch(err); }
         if (op === 'stop') return api('oshare_stop').then(d => { st = d; toast(d.msg); render(); }).catch(err);
         if (op === 'keep') return api('oshare_keep', ref).then(d => { st = d; toast(d.msg); return api('oshare_preview', { id: d.id }); }).then(show).catch(err);
-        if (op === 'trust') { if (!confirm(T('Diesem Schlüssel künftig vertrauen? Prüfe den Fingerabdruck am besten direkt mit der Person.'))) { b.disabled = false; return; } return api('oshare_trust', ref).then(show).catch(err); }
+        if (op === 'trust') { if (!(await UI.confirmAsk(T('Diesem Schlüssel künftig vertrauen? Prüfe den Fingerabdruck am besten direkt mit der Person.')))) { b.disabled = false; return; } return api('oshare_trust', ref).then(show).catch(err); }
         b.disabled = false;
     }
     // Panik / Privat-Modus: offene 18+-Vorschau sofort schließen

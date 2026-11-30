@@ -148,7 +148,7 @@
             y.forEach((v, i) => { ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 16, v); y[i] = v > c.height && Math.random() > 0.97 ? 0 : v + 16; });
             if (++t < 360) requestAnimationFrame(frame); else c.remove(); })();
     }
-    function onClick(e) {
+    async function onClick(e) {
         const b = e.target.closest('[data-ad]');
         if (!b) return;
         const a = b.dataset.ad;
@@ -174,14 +174,14 @@
             Object.assign(tg, { sel: { uid: k.uid, name: k.name || '', img: '' }, chips: new Set((k.f || []).filter(x => TG && TG.ISSUABLE.includes(x))), note: k.note || '', days: String(left), edit: k.id });
             render(); const f = box.querySelector('#adTags'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); return;
         }
-        if (a === 'tagrevoke') { if (!confirm(T('Tags entziehen? Der Schlüssel wird gesperrt – das gilt nach dem Abgleich in jeder App.'))) return; return api('nsfw_admin_revoke', { id: b.dataset.id, on: '1' }).then(d => { st.issued = d.items; toast(T('Tags entzogen.')); render(); }).catch(x => toast(x.message, true)); }
-        if (a === 'keypair') { if (!confirm('Schlüsselpaar erzeugen? Den öffentlichen Schlüssel danach an Claude geben.')) return; return api('nsfw_admin_keypair').then(d => { st = d; toast(d.msg); render(); }).catch(x => toast(x.message, true)); }
+        if (a === 'tagrevoke') { if (!(await UI.confirmAsk(T('Tags entziehen? Der Schlüssel wird gesperrt – das gilt nach dem Abgleich in jeder App.')))) return; return api('nsfw_admin_revoke', { id: b.dataset.id, on: '1' }).then(d => { st.issued = d.items; toast(T('Tags entzogen.')); render(); }).catch(x => toast(x.message, true)); }
+        if (a === 'keypair') { if (!(await UI.confirmAsk('Schlüsselpaar erzeugen? Den öffentlichen Schlüssel danach an Claude geben.'))) return; return api('nsfw_admin_keypair').then(d => { st = d; toast(d.msg); render(); }).catch(x => toast(x.message, true)); }
         if (a === 'extend') return api('nsfw_admin_extend', { id: b.dataset.id, days: 90 }).then(d => { lastToken = d.token; st.issued = d.items; toast(d.msg); render(); UI.copy(d.token); }).catch(x => toast(x.message, true));
-        if (a === 'srvconfirm') return api('lic_srv_fetch').then(d => {
-            if (!confirm(T('Schlüssel der Webseite bestätigen?') + '\n\n' + T('Fingerabdruck') + ': ' + d.fp + '\n\n' + T('Nur bestätigen, wenn er mit dem Fingerabdruck im Admin-Bereich der Webseite (Lizenzen & Tags) bzw. der Ausgabe von „ghostnode update“ übereinstimmt.'))) return;
+        if (a === 'srvconfirm') return api('lic_srv_fetch').then(async d => {
+            if (!(await UI.confirmAsk(T('Schlüssel der Webseite bestätigen?') + '\n\n' + T('Fingerabdruck') + ': ' + d.fp + '\n\n' + T('Nur bestätigen, wenn er mit dem Fingerabdruck im Admin-Bereich der Webseite (Lizenzen & Tags) bzw. der Ausgabe von „ghostnode update“ übereinstimmt.')))) return;
             return api('lic_srv_confirm', { pub: d.pub, fp: d.fp }).then(r => { toast(r.msg); st.server_key = r.server_key; render(); });
         }).catch(x => toast(x.message, true));
-        if (a === 'srvwithdraw') { if (!confirm(T('Bestätigung zurückziehen? Apps nehmen Schlüssel der Webseite danach nicht mehr an.'))) return; return api('lic_srv_withdraw').then(r => { toast(r.msg); st.server_key = r.server_key; render(); }).catch(x => toast(x.message, true)); }
+        if (a === 'srvwithdraw') { if (!(await UI.confirmAsk(T('Bestätigung zurückziehen? Apps nehmen Schlüssel der Webseite danach nicht mehr an.')))) return; return api('lic_srv_withdraw').then(r => { toast(r.msg); st.server_key = r.server_key; render(); }).catch(x => toast(x.message, true)); }
         if (a === 'licsync') return api('lic_sync').then(d => { toast(d.msg); st.lic_synced = d.at; if (d.items) st.issued = d.items; if (d.server_key) st.server_key = d.server_key; render(); }).catch(x => toast(x.message, true));
         if (a === 'revoke') return api('nsfw_admin_revoke', { id: b.dataset.id, on: b.dataset.on }).then(d => { st.issued = d.items; render(); }).catch(x => toast(x.message, true));
         if (a === 'sim') { const n = box.querySelector('#adSimName'); return api('admin_sim', { kind: b.dataset.k, name: n ? n.value : '' }).then(d => toast(d.msg)).catch(x => toast(x.message, true)); }

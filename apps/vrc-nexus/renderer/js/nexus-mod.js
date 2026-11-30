@@ -61,16 +61,16 @@
     }
     if (mbox) {
         mbox.addEventListener('change', e => { if (e.target.id === 'modGroup') { group = e.target.value; UI.store.set('modGroup', group); modRender(); } });
-        mbox.addEventListener('click', e => {
+        mbox.addEventListener('click', async e => {
             const v = e.target.closest('[data-mv]'); if (v) { mview = v.dataset.mv; UI.store.set('modView', mview); modRender(); return; }
             const r = e.target.closest('[data-req]');
             if (r) return UI.api('group_request', { id: group, user: r.dataset.id, decision: r.dataset.req }).then(d => { toast(d.msg); r.closest('.md-req').remove(); }).catch(fail);
             const wa = e.target.closest('[data-warnadd]');
-            if (wa) { const note = prompt('Notiz zu ' + wa.dataset.name + ':'); if (note) UI.api('mod_warn_add', { user: wa.dataset.warnadd, name: wa.dataset.name, note, level: 'warn', group }).then(d => { toast(d.msg); modRender(); }).catch(fail); return; }
+            if (wa) { const note = (await UI.ask('Notiz zu ' + wa.dataset.name + ':')); if (note) UI.api('mod_warn_add', { user: wa.dataset.warnadd, name: wa.dataset.name, note, level: 'warn', group }).then(d => { toast(d.msg); modRender(); }).catch(fail); return; }
             const wd = e.target.closest('[data-warndel]');
-            if (wd && confirm('Eintrag löschen?')) return UI.api('mod_warn_delete', { id: wd.dataset.warndel }).then(() => modRender()).catch(fail);
+            if (wd && (await UI.confirmAsk('Eintrag löschen?'))) return UI.api('mod_warn_delete', { id: wd.dataset.warndel }).then(() => modRender()).catch(fail);
             const sd = e.target.closest('[data-scheddel]');
-            if (sd && confirm('Geplanten Beitrag löschen?')) return UI.api('mod_sched_delete', { id: sd.dataset.scheddel }).then(() => modRender()).catch(fail);
+            if (sd && (await UI.confirmAsk('Geplanten Beitrag löschen?'))) return UI.api('mod_sched_delete', { id: sd.dataset.scheddel }).then(() => modRender()).catch(fail);
         });
         mbox.addEventListener('submit', e => {
             e.preventDefault();
@@ -103,15 +103,15 @@
         }).catch(e => { cbox.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });
     }
     if (cbox) {
-        cbox.addEventListener('click', e => {
+        cbox.addEventListener('click', async e => {
             const k = e.target.closest('[data-ck]'); if (k) { ckind = k.dataset.ck; ctag = ''; UI.store.set('collKind', ckind); collOpen(); return; }
             const t = e.target.closest('[data-ct]'); if (t) { ctag = t.dataset.ct; collOpen(); return; }
             if (e.target.closest('#collRnd')) return UI.api('coll_random', { kind: ckind, tag: ctag }).then(d => (d.item.kind === 'world' ? UI.openWorld : UI.openAvatar)(d.item.id)).catch(fail);
             const av = e.target.closest('[data-avatar]'); if (av) return UI.openAvatar(av.dataset.avatar);
             const ed = e.target.closest('[data-cedit]');
-            if (ed) return UI.api('coll_has', { id: ed.dataset.cedit }).then(d => { const tags = prompt('Tags (mit Komma):', d.item.tags.join(', ')); if (tags === null) return; const note = prompt('Notiz:', d.item.note || ''); return UI.api('coll_update', { id: d.item.id, tags, note: note ?? d.item.note }).then(() => collOpen()); }).catch(fail);
+            if (ed) return UI.api('coll_has', { id: ed.dataset.cedit }).then(async d => { const tags = (await UI.ask('Tags (mit Komma):', { value: d.item.tags.join(', ') })); if (tags === null) return; const note = (await UI.ask('Notiz:', { value: d.item.note || '' })); return UI.api('coll_update', { id: d.item.id, tags, note: note ?? d.item.note }).then(() => collOpen()); }).catch(fail);
             const del = e.target.closest('[data-cdel]');
-            if (del && confirm('Aus der Sammlung entfernen?')) UI.api('coll_remove', { id: del.dataset.cdel }).then(() => collOpen()).catch(fail);
+            if (del && (await UI.confirmAsk('Aus der Sammlung entfernen?'))) UI.api('coll_remove', { id: del.dataset.cdel }).then(() => collOpen()).catch(fail);
         });
         cbox.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.id === 'collAdd') UI.api('coll_add', { id: f.wid.value, tags: f.tags.value }).then(d => { toast(d.msg); collOpen(); }).catch(fail); });
         let qt = null;
@@ -124,7 +124,7 @@
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'btn btn-sm'; b.id = 'collBtn'; b.textContent = '📚 Sammlung';
         UI.api('coll_has', { id }).then(d => { if (d.item) b.textContent = '📚 in Sammlung' + (d.item.tags.length ? ' (#' + d.item.tags.join(' #') + ')' : ''); }).catch(() => {});
-        b.onclick = () => { const tags = prompt('Zur Sammlung hinzufügen – Tags (mit Komma, optional):', ''); if (tags === null) return; UI.api('coll_add', { id, tags }).then(d => { toast(d.msg); b.textContent = '📚 in Sammlung'; }).catch(fail); };
+        b.onclick = async () => { const tags = (await UI.ask('Zur Sammlung hinzufügen – Tags (mit Komma, optional):', { value: '' })); if (tags === null) return; UI.api('coll_add', { id, tags }).then(d => { toast(d.msg); b.textContent = '📚 in Sammlung'; }).catch(fail); };
         btns.appendChild(b);
     }
     window.NexusColl = { open: collOpen, decorate };

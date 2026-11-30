@@ -246,7 +246,7 @@
     const patStart = (id, extra) => toysDo('toys_pattern', Object.assign({ id, speed: pc.speed, strength: pc.strength, seconds: pc.secs, device: pc.device }, extra || {}));
     const save = data => api('nsfw_cfg', data).then(d => { st = Object.assign(st, d); toast(d.msg); render(); }).catch(x => toast(x.message, true));
     const toysDo = (act, data) => api(act, data).then(d => { if (st) st.toys = d; if (d.msg) toast(d.msg); render(); }).catch(x => toast(x.message, true));
-    function onClick(e) {
+    async function onClick(e) {
         if (window.NexusToys2 && window.NexusToys2.onClick(e, toysDo, render)) return;   // 8.3
         if (window.NexusToyLinks && window.NexusToyLinks.onClick(e, render)) return;
         if (window.NexusNsfw2 && window.NexusNsfw2.onClick(e, toysDo, render)) return;
@@ -307,8 +307,8 @@
             return toysDo('toys_cfg', { rules: JSON.stringify(rules) });
         }
         if (a === 'save_port') return api('remote_cfg', { port: $v('#nsPort') }).then(d => { st.remote = d; toast(d.msg); render(); }).catch(x => toast(x.message, true));
-        if (a === 'new_token') { if (!confirm('Neuen Schlüssel erzeugen? Alte Handy-Links gehen dann nicht mehr.')) return; return api('remote_cfg', { new_token: '1' }).then(d => { st.remote = d; render(); }); }
-        if (a === 'keypair') { if (!confirm('Schlüsselpaar erzeugen? Den öffentlichen Schlüssel danach an Claude geben, damit er in die App eingebaut wird.')) return; return api('nsfw_admin_keypair').then(d => { st = d; toast(d.msg); render(); }).catch(x => toast(x.message, true)); }
+        if (a === 'new_token') { if (!(await UI.confirmAsk('Neuen Schlüssel erzeugen? Alte Handy-Links gehen dann nicht mehr.'))) return; return api('remote_cfg', { new_token: '1' }).then(d => { st.remote = d; render(); }); }
+        if (a === 'keypair') { if (!(await UI.confirmAsk('Schlüsselpaar erzeugen? Den öffentlichen Schlüssel danach an Claude geben, damit er in die App eingebaut wird.'))) return; return api('nsfw_admin_keypair').then(d => { st = d; toast(d.msg); render(); }).catch(x => toast(x.message, true)); }
         if (a === 'revoke') return api('nsfw_admin_revoke', { id: b.dataset.id, on: b.dataset.on }).then(d => { st.issued = d.items; render(); }).catch(x => toast(x.message, true));
     }
     const $v = s => { const el = box.querySelector(s); return el ? el.value : ''; };

@@ -255,15 +255,15 @@
             + (c.conflict.length ? '<div>' + lst(c.conflict, '🚫') + '</div>' : '') + '<p class="small muted">' + esc(T(c.note || '')) + ' ↙ ' + esc(T('du empfängst')) + ' · ↗ ' + esc(T('du gibst')) + '</p></div>';
     }
     function loadLinks18() { return api('comm_req_list').then(d => { links18 = d; render(); }).catch(e => toast('⚠ ' + e.message, true)); }
-    function l18Click(t) {
+    async function l18Click(t) {
         const a = t.dataset.l18, rid = t.dataset.rid, vrc = t.dataset.vrc, sid = t.dataset.sid;
         const done = d => { if (d && d.msg) toast(d.msg); if (sub === 'profile' && prof) loadProfile(prof.vrc_id); else loadLinks18(); };
         const err = x => toast(x.message, true);
-        if (a === 'send') { const m = prompt(T('Kurze Nachricht zur Anfrage (optional):'), ''); if (m === null) return; const wl = confirm(T('Dein Grenzen-Profil als Vorschau mitschicken? (OK = ja, Abbrechen = nein)')); return api('comm_req_send', { id: vrc, message: m, with_limits: wl ? '1' : '' }).then(done).catch(err); }
+        if (a === 'send') { const m = (await UI.ask(T('Kurze Nachricht zur Anfrage (optional):'), { value: '' })); if (m === null) return; const wl = (await UI.confirmAsk(T('Dein Grenzen-Profil als Vorschau mitschicken? (OK = ja, Abbrechen = nein)'))); return api('comm_req_send', { id: vrc, message: m, with_limits: wl ? '1' : '' }).then(done).catch(err); }
         if (a === 'open') return go('links18');
         if (a === 'accept' || a === 'decline') return api('comm_req_answer', { id: rid, accept: a === 'accept' ? '1' : '' }).then(done).catch(err);
         if (a === 'withdraw') return api('comm_req_withdraw', { id: rid }).then(done).catch(err);
-        if (a === 'unlink') { if (!confirm(T('Verbindung lösen? Laufende Consent-Checks enden dann.'))) return; return api('comm_req_withdraw', { id: rid }).then(done).catch(err); }
+        if (a === 'unlink') { if (!(await UI.confirmAsk(T('Verbindung lösen? Laufende Consent-Checks enden dann.')))) return; return api('comm_req_withdraw', { id: rid }).then(done).catch(err); }
         if (a === 'compat') { if (sub !== 'links18') { go('links18'); } return api('comm_compat', { id: vrc }).then(d => { compatOf = { id: vrc, d }; render(); }).catch(err); }
         if (a === 'consent') { consentFor = vrc; if (sub !== 'links18') go('links18'); else render(); return; }
         if (a === 'sdecline') return api('comm_sess_answer', { id: sid, agree: '' }).then(done).catch(err);
@@ -334,15 +334,15 @@
         });
         const top = document.getElementById('cmtSub');
         if (top) top.addEventListener('click', e => { const b = e.target.closest('[data-csub]'); if (b) go(b.dataset.csub); });
-        if (top) top.addEventListener('change', e => {
+        if (top) top.addEventListener('change', async e => {
             const c = e.target.closest('[data-cnsfw]');
             if (!c) return;
-            if (c.checked && !confirm(T('NSFW einschalten? Damit bestätigst du, volljährig zu sein. Inhalte bleiben getrennt und lassen sich jederzeit wieder ausschalten.'))) { c.checked = false; return; }
+            if (c.checked && !(await UI.confirmAsk(T('NSFW einschalten? Damit bestätigst du, volljährig zu sein. Inhalte bleiben getrennt und lassen sich jederzeit wieder ausschalten.')))) { c.checked = false; return; }
             c.disabled = true;
             api('acct_nsfw', { on: c.checked ? '1' : '0' }).then(d => { acct = d; if (d.msg) toast(d.msg); if (window.NexusNsfw) window.NexusNsfw.refresh(); return loadMe(); })
                 .then(() => { if (sub === 'nsfw' && !(me && me.nsfw)) sub = 'feed'; go(sub); }).catch(x => { toast('⚠ ' + x.message, true); c.checked = !c.checked; c.disabled = false; });
         });
-        box.addEventListener('click', e => {
+        box.addEventListener('click', async e => {
             const t = e.target;
             const pf = t.closest('[data-cprof]'); if (pf) { e.preventDefault(); return go('profile', pf.dataset.cprof); }
             const l18 = t.closest('[data-l18]'); if (l18) { e.preventDefault(); return l18Click(l18); }   // 6.0
@@ -354,9 +354,9 @@
             const u = t.closest('[data-user]'); if (u) { e.preventDefault(); return UI.openUser(u.dataset.user); }
             const re = t.closest('[data-cre]'); if (re) return api('comm_react', { id: re.dataset.id, emoji: re.dataset.cre }).then(d => { replace(d.post); if (prof && prof.feed) prof.feed = prof.feed.map(x => x.id === d.post.id ? d.post : x); render(); }).catch(x => toast(x.message, true));
             const th = t.closest('[data-cthread]'); if (th) { const id = +th.dataset.cthread; if (openThread[id]) { delete openThread[id]; return render(); } return api('comm_thread', { id }).then(d => { openThread[id] = d; replace(d.post); render(); }).catch(x => toast(x.message, true)); }
-            const ed = t.closest('[data-cedit]'); if (ed) { const p = items.find(x => x.id === +ed.dataset.cedit) || Object.values(openThread).flatMap(x => x.replies).find(x => x.id === +ed.dataset.cedit); const v = prompt(T('Beitrag bearbeiten'), p ? p.text : ''); if (v === null) return; return api('comm_edit', { id: ed.dataset.cedit, text: v }).then(d => { replace(d.post); render(); }).catch(x => toast(x.message, true)); }
-            const del = t.closest('[data-cdel]'); if (del) { if (!confirm(T('Beitrag löschen?'))) return; return api('comm_delete', { id: del.dataset.cdel }).then(() => { items = items.filter(x => x.id !== +del.dataset.cdel); Object.values(openThread).forEach(x => { x.replies = x.replies.filter(r => r.id !== +del.dataset.cdel); }); render(); }).catch(x => toast(x.message, true)); }
-            const rp = t.closest('[data-crep]'); if (rp) { const r = prompt(T('Warum meldest du diesen Beitrag?')); if (!r) return; return api('comm_report', { id: rp.dataset.crep, reason: r }).then(d => toast(d.msg)).catch(x => toast(x.message, true)); }
+            const ed = t.closest('[data-cedit]'); if (ed) { const p = items.find(x => x.id === +ed.dataset.cedit) || Object.values(openThread).flatMap(x => x.replies).find(x => x.id === +ed.dataset.cedit); const v = (await UI.ask(T('Beitrag bearbeiten'), { value: p ? p.text : '' })); if (v === null) return; return api('comm_edit', { id: ed.dataset.cedit, text: v }).then(d => { replace(d.post); render(); }).catch(x => toast(x.message, true)); }
+            const del = t.closest('[data-cdel]'); if (del) { if (!(await UI.confirmAsk(T('Beitrag löschen?')))) return; return api('comm_delete', { id: del.dataset.cdel }).then(() => { items = items.filter(x => x.id !== +del.dataset.cdel); Object.values(openThread).forEach(x => { x.replies = x.replies.filter(r => r.id !== +del.dataset.cdel); }); render(); }).catch(x => toast(x.message, true)); }
+            const rp = t.closest('[data-crep]'); if (rp) { const r = (await UI.ask(T('Warum meldest du diesen Beitrag?'))); if (!r) return; return api('comm_report', { id: rp.dataset.crep, reason: r }).then(d => toast(d.msg)).catch(x => toast(x.message, true)); }
             const more = t.closest('[data-cmore]'); if (more) return loadFeed(true);
             const pe = t.closest('[data-cpedit]'); if (pe) { profEdit = pe.dataset.cpedit === '1'; return render(); }
             if (t.closest('[data-p18e]')) { p18Edit = true; return render(); }
@@ -365,8 +365,8 @@
             const md = t.closest('[data-cmod]');
             if (md) {
                 const k = md.dataset.cmod;
-                if ((k === 'ban' || k === 'delete') && !confirm(T(k === 'ban' ? 'Konto in der Community sperren?' : 'Beitrag löschen?'))) return;
-                const note = k === 'hide' || k === 'ban' || k === 'mute' ? (prompt(T('Notiz für das Protokoll (optional)')) || '') : '';
+                if ((k === 'ban' || k === 'delete') && !(await UI.confirmAsk(T(k === 'ban' ? 'Konto in der Community sperren?' : 'Beitrag löschen?')))) return;
+                const note = k === 'hide' || k === 'ban' || k === 'mute' ? ((await UI.ask(T('Notiz für das Protokoll (optional)'))) || '') : '';
                 return api('comm_mod', { do: k, id: md.dataset.id || 0, vrc_id: md.dataset.vrc || '', media: md.dataset.media || '', report: md.dataset.report || 0, hours: 24, note })
                     .then(d => { toast(d.msg); if (sub === 'mod') loadMod(); else loadFeed(); }).catch(x => toast(x.message, true));
             }

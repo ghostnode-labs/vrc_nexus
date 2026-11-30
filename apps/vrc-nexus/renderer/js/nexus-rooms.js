@@ -234,8 +234,8 @@
         const run = (d, extra) => api('rooms_mod', Object.assign({ room: c.id, do: d, vrc_id: id }, extra || {})).then(r => { toast(T(r.msg)); loadMembers(); }).catch(e => toast(e.message, true));
         const items = [{ head: nameOf(id) }, { label: '💬 ' + T('Privat-Chat öffnen'), fn: () => person(id) }];
         if (can(c, 'timeout')) items.push('-', { label: '🔇 ' + T('Auszeit 10 Minuten'), fn: () => run('timeout', { minutes: 10 }) }, { label: '🔇 ' + T('Auszeit 1 Stunde'), fn: () => run('timeout', { minutes: 60 }) }, { label: '🔇 ' + T('Auszeit 1 Tag'), fn: () => run('timeout', { minutes: 1440 }) });
-        if (can(c, 'kick') && c.server !== 0) items.push({ label: '🚪 ' + T('Vom Server entfernen'), bad: true, fn: () => { if (confirm(T('Diese Person vom Server entfernen?'))) run('kick'); } });
-        if (can(c, 'ban')) items.push({ label: '⛔ ' + T('Sperren'), bad: true, fn: () => { if (confirm(T('Diese Person auf diesem Server sperren?'))) run('ban'); } });
+        if (can(c, 'kick') && c.server !== 0) items.push({ label: '🚪 ' + T('Vom Server entfernen'), bad: true, fn: async () => { if ((await UI.confirmAsk(T('Diese Person vom Server entfernen?')))) run('kick'); } });
+        if (can(c, 'ban')) items.push({ label: '⛔ ' + T('Sperren'), bad: true, fn: async () => { if ((await UI.confirmAsk(T('Diese Person auf diesem Server sperren?')))) run('ban'); } });
         UI.popMenu ? UI.popMenu(btn, items) : null;
     }
     /** zusätzliche Knöpfe an 🌐-Beiträgen (nexus-community.js) */
@@ -246,14 +246,14 @@
     }
 
     // ---------- Klicks / Formulare (Delegation, CSP-sicher) ----------
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const host = document.getElementById('cmtBox');
         if (!host || !host.contains(e.target) || !active()) return;
         const t = e.target;
         const u = t.closest('[data-rmuser]'); if (u) { e.preventDefault(); return person(u.dataset.rmuser); }
         const sv = t.closest('[data-rmsrv]'); if (sv) { srv = +sv.dataset.rmsrv; const s = curSrv(); info = null; audit = null; if (s && s.channels.length) return select((s.channels.find(c => c.legacy) || s.channels[0]).id); room = 0; store.set('rmSrv', srv); return hooks.render(); }
         const ch = t.closest('[data-rmroom]'); if (ch) return select(ch.dataset.rmroom);
-        if (t.closest('[data-rmjoin]')) { const code = prompt(T('Einladungscode oder -link:')); if (!code) return; const m = String(code).match(/[A-Za-z0-9_-]{8,}$/); return api('rooms_srv', { op: 'join', data: JSON.stringify({ code: m ? m[0] : code.trim() }) }).then(d => { toast(T(d.msg)); srv = d.server; return load(); }).catch(x => toast(x.message, true)); }
+        if (t.closest('[data-rmjoin]')) { const code = (await UI.ask(T('Einladungscode oder -link:'))); if (!code) return; const m = String(code).match(/[A-Za-z0-9_-]{8,}$/); return api('rooms_srv', { op: 'join', data: JSON.stringify({ code: m ? m[0] : code.trim() }) }).then(d => { toast(T(d.msg)); srv = d.server; return load(); }).catch(x => toast(x.message, true)); }
         if (t.closest('[data-rmmembers]')) { showMembers = !showMembers; store.set('rmMembers', showMembers); if (showMembers && !members) loadMembers(); return hooks.render(); }
         const vw = t.closest('[data-rmview]');
         if (vw) { view = vw.dataset.rmview; const c = cur(); if (view === 'pins' && c) { pins = null; api('rooms_pins', { room: c.id }).then(d => { pins = d; paint(); }).catch(x => toast(x.message, true)); } if (view === 'settings') { info = null; api('rooms_srv', { op: 'info', data: JSON.stringify({ server: srv }) }).then(d => { info = d; paint(); }).catch(x => toast(x.message, true)); } return view ? paint() : (c && c.enc ? paint() : hooks.render()); }
@@ -268,13 +268,13 @@
         if (act === 'react') return UI.popMenu && UI.popMenu(a, REACTS.map(x => ({ label: x, fn: () => encSend({ t: 'react', ref: a.dataset.mid, emoji: x }) })));
         if (act === 'reply') { reply = enc.items.find(x => x.mid === a.dataset.mid) || null; paint(); const ta = document.querySelector('#cmtBox .rm-comp textarea'); if (ta) ta.focus(); return; }
         if (act === 'noreply') { reply = null; return paint(); }
-        if (act === 'edit') { const m = enc.items.find(x => x.id === id); const v = prompt(T('Nachricht bearbeiten'), m ? m.text : ''); if (v === null || !m) return; return encSend({ t: 'edit', ref: m.mid, text: v }); }
-        if (act === 'del') { if (!confirm(T('Nachricht löschen?'))) return; return api('rooms_enc_delete', { room: c.id, id }).then(() => loadEnc()).catch(x => toast(x.message, true)); }
-        if (act === 'report') { const r = prompt(T('Warum meldest du diese Nachricht? (Nur diese eine Nachricht geht – mit der Signatur des Absenders – an das Team.)')); if (!r) return; return api('rooms_enc_report', { room: c.id, id, reason: r }).then(d => toast(T(d.msg))).catch(x => toast(x.message, true)); }
+        if (act === 'edit') { const m = enc.items.find(x => x.id === id); const v = (await UI.ask(T('Nachricht bearbeiten'), { value: m ? m.text : '' })); if (v === null || !m) return; return encSend({ t: 'edit', ref: m.mid, text: v }); }
+        if (act === 'del') { if (!(await UI.confirmAsk(T('Nachricht löschen?')))) return; return api('rooms_enc_delete', { room: c.id, id }).then(() => loadEnc()).catch(x => toast(x.message, true)); }
+        if (act === 'report') { const r = (await UI.ask(T('Warum meldest du diese Nachricht? (Nur diese eine Nachricht geht – mit der Signatur des Absenders – an das Team.)'))); if (!r) return; return api('rooms_enc_report', { room: c.id, id, reason: r }).then(d => toast(T(d.msg))).catch(x => toast(x.message, true)); }
         if (act === 'pin') return api('rooms_mod', { room: c.id, do: 'pin', id }).then(d => { toast(T(d.msg)); c.pins = (c.pins || 0) + 1; hooks.render(); }).catch(x => toast(x.message, true));
-        if (act === 'pdel') { if (!confirm(T('Beitrag löschen?'))) return; return api('rooms_mod', { room: c.id, do: 'delete', id }).then(() => hooks.reload()).catch(x => toast(x.message, true)); }
-        if (act === 'chdel') { if (!confirm(T('Diesen Kanal schließen? Die Nachrichten bleiben gespeichert.'))) return; return api('rooms_srv', { op: 'channel', data: JSON.stringify({ id: c.id, delete: 1 }) }).then(d => { toast(T(d.msg)); view = ''; return load(); }).catch(x => toast(x.message, true)); }
-        if (act === 'roledel') { if (!confirm(T('Rolle löschen?'))) return; return srvOp('role', { server: srv, id, delete: 1 }); }
+        if (act === 'pdel') { if (!(await UI.confirmAsk(T('Beitrag löschen?')))) return; return api('rooms_mod', { room: c.id, do: 'delete', id }).then(() => hooks.reload()).catch(x => toast(x.message, true)); }
+        if (act === 'chdel') { if (!(await UI.confirmAsk(T('Diesen Kanal schließen? Die Nachrichten bleiben gespeichert.')))) return; return api('rooms_srv', { op: 'channel', data: JSON.stringify({ id: c.id, delete: 1 }) }).then(d => { toast(T(d.msg)); view = ''; return load(); }).catch(x => toast(x.message, true)); }
+        if (act === 'roledel') { if (!(await UI.confirmAsk(T('Rolle löschen?')))) return; return srvOp('role', { server: srv, id, delete: 1 }); }
         if (act === 'audit') return api('rooms_srv', { op: 'audit', data: JSON.stringify({ server: srv }) }).then(d => { audit = d; paint(); }).catch(x => toast(x.message, true));
     });
     document.addEventListener('change', e => {

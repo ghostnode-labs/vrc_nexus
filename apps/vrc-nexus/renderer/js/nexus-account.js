@@ -36,22 +36,22 @@
     function load(refresh) { return api('acct_get', refresh ? { refresh: '1' } : {}).then(d => { st = d; paint(); }).catch(e => { st = { connected: false, error: e.message }; paint(); }); }
     const run = (act, data, busyEl) => { if (busyEl) busyEl.disabled = true; return api(act, data || {}).then(d => { st = d; paint(); if (d.msg) toast(d.msg); if (window.NexusNsfw) window.NexusNsfw.refresh(); }).catch(e => { toast('⚠ ' + e.message, true); if (busyEl) busyEl.disabled = false; load(); }); };
 
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
         const b = e.target.closest('[data-acct]');
         if (!b || b.type === 'checkbox') return;
         const k = b.dataset.acct;
         if (k === 'auto') { b.textContent = '⏳ ' + T('Prüfe …'); return run('acct_connect', { auto: '1' }, b); }
         if (k === 'manual') return run('acct_connect', {}, b);
         if (k === 'verify') return run('acct_verify', {}, b);
-        if (k === 'bio') { if (!confirm(T('Code jetzt mit deiner VRChat-Anmeldung in die Bio schreiben? Danach wird die alte Bio wiederhergestellt.'))) return; b.textContent = '⏳ ' + T('Prüfe …'); return run('acct_bio_auto', {}, b); }
+        if (k === 'bio') { if (!(await UI.confirmAsk(T('Code jetzt mit deiner VRChat-Anmeldung in die Bio schreiben? Danach wird die alte Bio wiederhergestellt.')))) return; b.textContent = '⏳ ' + T('Prüfe …'); return run('acct_bio_auto', {}, b); }
         if (k === 'recheck') return run('acct_recheck', {}, b);
-        if (k === 'logout' && confirm(T('Nexus-Konto auf diesem Gerät abmelden? NSFW wird dabei gesperrt.'))) return run('acct_logout', {}, b);
+        if (k === 'logout' && (await UI.confirmAsk(T('Nexus-Konto auf diesem Gerät abmelden? NSFW wird dabei gesperrt.')))) return run('acct_logout', {}, b);
         if (k === 'dev') return run('acct_logout', { device: b.dataset.id }, b);
     });
-    document.addEventListener('change', e => {
+    document.addEventListener('change', async e => {
         const c = e.target.closest('[data-acct="nsfw"]');
         if (!c) return;
-        if (c.checked && !confirm(T('NSFW einschalten? Damit bestätigst du, volljährig zu sein. Inhalte bleiben getrennt und lassen sich jederzeit wieder ausschalten.'))) { c.checked = false; return; }
+        if (c.checked && !(await UI.confirmAsk(T('NSFW einschalten? Damit bestätigst du, volljährig zu sein. Inhalte bleiben getrennt und lassen sich jederzeit wieder ausschalten.')))) { c.checked = false; return; }
         run('acct_nsfw', { on: c.checked ? '1' : '0' }, c);
     });
 

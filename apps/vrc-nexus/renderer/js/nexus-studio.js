@@ -97,13 +97,13 @@
         clearInterval(timer); timer = setInterval(() => { const p = document.querySelector('[data-pane=studio]'); if (!p || p.hidden) { clearInterval(timer); timer = null; return; } if (!box.querySelector('form :focus')) live(); }, 4000);
     }
     const act = (a, data, ok) => api(a, data).then(r => { if (r.presets) d = r; if (r.msg) UI.toast(T(r.msg)); if (ok) ok(r); render(); }).catch(e => { fail(e); load(); });
-    box.addEventListener('click', e => {
+    box.addEventListener('click', async e => {
         const c = e.target.closest('button'); if (!c) return;
         const D = c.dataset;
         if (D.ssscene) act('studio_scene', { scene: D.ssscene });
         else if (D.ssrun) act('studio_preset_apply', { id: D.ssrun });
         else if (D.ssedit) { editing = d.presets.find(p => p.id === D.ssedit) || null; render(); const f = box.querySelector('#ssForm'); if (f) f.scrollIntoView({ block: 'nearest' }); }
-        else if (D.ssdel) { if (confirm(T('Nexus-Szene löschen?'))) act('studio_preset_delete', { id: D.ssdel }, () => { if (editing && editing.id === D.ssdel) editing = null; }); }
+        else if (D.ssdel) { if ((await UI.confirmAsk(T('Nexus-Szene löschen?')))) act('studio_preset_delete', { id: D.ssdel }, () => { if (editing && editing.id === D.ssdel) editing = null; }); }
         else if (D.ssalert) act('studio_alert_test', { kind: D.ssalert });
         else if (D.ssprev) { prev = D.ssprev; UI.store.set('ssPrev', prev); render(); }
         else if (D.sscopy) { const o = d.overlays.find(x => x.id === D.sscopy); if (o && navigator.clipboard) navigator.clipboard.writeText(o.url).then(() => UI.toast(T('Kopiert.'))).catch(() => UI.toast('⚠ ' + T('Kopieren nicht möglich'), true)); }

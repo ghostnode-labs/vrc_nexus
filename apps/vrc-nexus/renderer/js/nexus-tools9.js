@@ -190,7 +190,7 @@
         clearInterval(box._svr);
         if (every) box._svr = setInterval(() => { if (!box.isConnected || view !== v || box.closest('[hidden]')) { clearInterval(box._svr); return; } if (!busy() && !renameId) every[0](); }, every[1]);
     }
-    function onClick(e) {
+    async function onClick(e) {
         const b = e.target.closest('[data-t9]'); if (!b) return;
         const a = b.dataset.t9;
         if (a === 'refresh') api('svr_refresh').then(d => { toast(d.msg); setTimeout(vSteamVR, 800); }).catch(fail);
@@ -199,9 +199,9 @@
         // ---- 📐 Spielbereich-Profile ----
         const okP = d => { toast(d.msg); vProfiles(); };
         if (a === 'asave') { const n = (box.querySelector('#t9AreaName') || {}).value || ''; if (!n.trim()) { toast(T('Bitte einen Namen eingeben.'), true); return; } b.disabled = true; api('svr_area_save', { name: n }).then(okP).catch(e => { b.disabled = false; fail(e); }); }
-        if (a === 'aapply' && confirm(T('Spielbereich anwenden?') + ' „' + b.dataset.n + '“\n' + T('Der aktuelle Spielbereich wird vorher gesichert („Rückgängig“).'))) { b.disabled = true; api('svr_area_apply', { id: b.dataset.id }).then(okP).catch(e => { b.disabled = false; fail(e); }); }
+        if (a === 'aapply' && (await UI.confirmAsk(T('Spielbereich anwenden?') + ' „' + b.dataset.n + '“\n' + T('Der aktuelle Spielbereich wird vorher gesichert („Rückgängig“).')))) { b.disabled = true; api('svr_area_apply', { id: b.dataset.id }).then(okP).catch(e => { b.disabled = false; fail(e); }); }
         if (a === 'aundo') { b.disabled = true; api('svr_area_undo').then(okP).catch(e => { b.disabled = false; fail(e); }); }
-        if (a === 'adel' && confirm(T('Profil löschen?') + ' „' + b.dataset.n + '“')) api('svr_area_delete', { id: b.dataset.id }).then(okP).catch(fail);
+        if (a === 'adel' && (await UI.confirmAsk(T('Profil löschen?') + ' „' + b.dataset.n + '“'))) api('svr_area_delete', { id: b.dataset.id }).then(okP).catch(fail);
         if (a === 'arenstart') { renameId = b.dataset.id; vProfiles().then(() => { const i = box.querySelector('#t9Ren'); if (i) i.focus(); }); }
         if (a === 'arencancel') { renameId = ''; vProfiles(); }
         if (a === 'aren') api('svr_area_rename', { id: b.dataset.id, name: (box.querySelector('#t9Ren') || {}).value || '' }).then(d => { renameId = ''; okP(d); }).catch(fail);

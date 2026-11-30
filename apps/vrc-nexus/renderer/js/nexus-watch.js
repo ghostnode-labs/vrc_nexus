@@ -100,7 +100,7 @@
         });
     }
     function bind() {
-        box.addEventListener('click', e => {
+        box.addEventListener('click', async e => {
             const t = e.target.closest('[data-nwt]'); if (t) return run('watch_cfg', { theme: t.dataset.nwt });
             const fc = e.target.closest('[data-nwf]'); if (fc) return run('watch_cfg', { face: fc.dataset.nwf });   // 8.0.5
             const g = e.target.closest('[data-nwbg]'); if (g && !g.disabled) return run('watch_cfg', { bg: g.dataset.nwbg });
@@ -109,15 +109,15 @@
             if (k === 'newpin') return run('watch_newpin');
             if (k === 'find') return run('watch_find', { id: a.dataset.id });
             if (k === 'nsfw') return run('watch_dev_nsfw', { id: a.dataset.id, on: a.dataset.on });   // 8.2
-            if (k === 'adult') { if (a.dataset.on === '1' || confirm(T('18+-Freigabe dieser Uhr entziehen?'))) run('watch_dev_adult', { id: a.dataset.id, on: a.dataset.on }); return; }   // 8.2
+            if (k === 'adult') { if (a.dataset.on === '1' || (await UI.confirmAsk(T('18+-Freigabe dieser Uhr entziehen?')))) run('watch_dev_adult', { id: a.dataset.id, on: a.dataset.on }); return; }   // 8.2
             if (k === 'quick') { const ta = box.querySelector('[data-nwquick]'); return run('watch_cfg', { quick: ta ? ta.value : '' }); }
             if (k === 'adbtiles') return adbRun('watch_adb_tiles', { serial: a.dataset.serial });
-            if (k === 'remove') { if (confirm(T('Diese Uhr entfernen? Sie muss danach neu gekoppelt werden.'))) run('watch_remove', { id: a.dataset.id }); return; }
+            if (k === 'remove') { if ((await UI.confirmAsk(T('Diese Uhr entfernen? Sie muss danach neu gekoppelt werden.')))) run('watch_remove', { id: a.dataset.id }); return; }
             if (k === 'bgclear') return run('watch_bg_clear');
             if (k === 'adbget') return adbRun('watch_adb_get');
             if (k === 'adbpair') return adbRun('watch_adb_pair', { addr: aiv.pair, code: aiv.code });
             if (k === 'adbconn') return adbRun('watch_adb_connect', { addr: aiv.conn });
-            if (k === 'adbinst') { if (confirm(T('Neueste Nexus Watch auf diese Uhr installieren?'))) adbRun('watch_adb_install', { serial: a.dataset.serial }); return; }
+            if (k === 'adbinst') { if ((await UI.confirmAsk(T('Neueste Nexus Watch auf diese Uhr installieren?')))) adbRun('watch_adb_install', { serial: a.dataset.serial }); return; }
             if (k === 'usewatch') return api('hr_save', { source: 'watch' }).then(() => load()).catch(er => toast('⚠ ' + er.message, true));
         });
         box.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.nwadb; if (k) aiv[k] = e.target.value.trim(); });
