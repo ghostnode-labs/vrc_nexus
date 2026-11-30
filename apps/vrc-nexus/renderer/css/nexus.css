@@ -251,7 +251,11 @@ span.vx-card-img { display: flex; align-items: center; justify-content: center; 
 .vx-pill.mutual { --pc: var(--accent-green); }
 .vx-pron { font-size: 0.75rem; color: var(--accent-purple); border: 1px solid rgba(189, 147, 249, 0.4); padding: 0 5px; margin-left: 5px; font-weight: 400; }
 .vx-umods { display: flex; flex-direction: column; gap: 6px; }
-.vx-umod-pick { display: flex; align-items: center; gap: 8px; } .vx-umod-pick select { flex: 1; min-width: 0; min-height: 28px; }
+.vx-umod-sw { display: flex; flex-wrap: wrap; gap: 6px; }
+.vx-umod-opt { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; max-width: 100%; padding: 2px 10px 2px 4px; border: 1px solid var(--border-color); border-radius: 14px; background: transparent; color: var(--text-main); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.vx-umod-opt span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vx-umod-opt[aria-pressed="true"] { border-color: var(--accent-cyan); background: rgba(var(--accent-rgb), 0.12); color: var(--text-strong); font-weight: 700; }
+.vx-umod-opt:hover { border-color: var(--accent-cyan); }
 .vx-umod[hidden] { display: none; }
 .vx-umod { border: 1px solid rgba(80, 250, 123, 0.25); background: rgba(80, 250, 123, 0.03); }
 .vx-umod > summary { display: flex; gap: 10px; align-items: center; padding: 6px 8px; cursor: pointer; list-style: none; }
@@ -265,6 +269,7 @@ span.vx-card-img { display: flex; align-items: center; justify-content: center; 
 .vx-umod-n:empty { display: none; }
 .vx-umod small { color: var(--text-muted); font-size: 0.75rem; }
 .vx-g-icon.sm { width: 34px; height: 34px; }
+.vx-g-icon.xs { width: 22px; height: 22px; }
 .vx-calcols { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
 .vx-cal { display: flex; gap: 12px; align-items: flex-start; padding: 10px; background: var(--panel-bg); border: 1px solid rgba(var(--accent-rgb), 0.16); margin-bottom: 6px; }
 .vx-cal.fav { border-left: 3px solid var(--accent-gold); }

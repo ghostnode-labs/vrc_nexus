@@ -1716,8 +1716,6 @@ select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: va
 
 /* 8.6 Profil-Fenster: linke Spalte fest (Karte, Community-Knöpfe, Werte untereinander), nur rechts scrollt */
 @media (min-width: 861px) {
-    #userModal .pm-box:has(.u-left) { height: 92vh; display: flex; flex-direction: column; }
-    #userModal .pm-box:has(.u-left) > #userBody { flex: 1; min-height: 0; }
     #userBody.u-prof:has(> .u-left) { height: 100%; grid-template-rows: auto minmax(0, 1fr); }
     #userBody.u-prof > .nx-pride { grid-row: 1; grid-column: 1 / -1; }
     #userBody.u-prof > .u-left { grid-row: 2; grid-column: 1; overflow-y: auto; max-height: 100%; padding-right: 4px; }
@@ -1822,13 +1820,20 @@ select option, select optgroup { background-color: rgb(var(--bg-rgb)); color: va
    Menü links und Freundesleiste rechts bleiben sichtbar und bedienbar (Werte setzt fitModal() in nexus.js). */
 .pm, .modal-overlay, .u-gpop, .nx-bgpick, .nx-lb { left: var(--side-l, 0px) !important; right: var(--side-r, 0px) !important; }
 #userModal { padding-left: 12px; padding-right: 12px; }
-/* 9.3: Profil-Fenster nutzt die volle Höhe zwischen Titelleiste und unterem Rand (nicht nur 92 %) */
+/* 9.5.3: Detail-Fenster (Profil, Gruppe, Welt, Avatar, Gruppen-Chat) füllen die volle Höhe des Inhaltsbereichs (Overlay hat feste Ober-/Unterkante,
+   das Fenster nimmt 100 % davon) und können nie breiter werden als der Platz zwischen den Seitenleisten (min-width: 0, max-width: 100 %). */
+#userModal, #groupModal { top: var(--tb0, 0px) !important; bottom: 0 !important; padding: 8px 12px; box-sizing: border-box; align-items: flex-start; }
+#userModal .pm-box, #groupModal .pm-box { min-height: 100%; margin: 0; min-width: 0; max-width: 100%; box-sizing: border-box; }   /* Welt, Gruppe, Avatar … mindestens volle Höhe */
 @media (min-width: 861px) {
-    #userModal, #groupModal { top: var(--tb0, 0px) !important; padding: 8px 12px; }
-    #userModal .pm-box, #groupModal .pm-box { min-height: calc(100vh - var(--tb0, 0px) - 16px); margin: 0; }   /* Welt, Gruppe, Avatar … mindestens volle Höhe */
     #groupModal .pm-box { max-width: none; width: 100%; }   /* Gruppen wie Profil und Welt über die volle Breite zwischen den Seitenleisten */
-    #userModal .pm-box:has(.u-left) { height: calc(100vh - var(--tb0, 0px) - 16px); }
+    #userModal .pm-box:has(.u-left), #userModal .pm-box:has(.ch-win) { height: 100%; display: flex; flex-direction: column; }
+    #userModal .pm-box:has(.u-left) > #userBody, #userModal .pm-box:has(.ch-win) > #userBody { flex: 1; min-height: 0; }
 }
+/* Inhalt darf eine Karte nie überragen: Karten wachsen mit (Gruppen-Block im Info-Reiter, lange Namen umbrechen) */
+.u-left > *, .u-sub { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.u-left > * { flex-shrink: 0; }   /* Karten schrumpfen nicht unter ihren Inhalt (sonst wird z. B. „Vertretene Gruppe“ am Kartenrand abgeschnitten) */
+.u-left .vx-u-head { height: auto; overflow: visible; }
+.u-repg > span { min-width: 0; overflow-wrap: anywhere; }
 
 /* 9.0 Werkzeuge: SteamVR, Stoppuhr & Timer, Schrift-Generator */
 .t9-devs { display: flex; flex-direction: column; gap: 4px; }

@@ -7471,3 +7471,5 @@ require('./chat2.test')(test);
 require('./rooms.test')(test);
 // 9.5.2 Eingebaute Dialoge statt prompt()/confirm(): Electron gibt für window.prompt() nichts zurück
 require('./dialogs.test')(test);
+// 9.5.3 Fenster zwischen den Seitenleisten, volle Höhe, Moderations-Auswahl
+require('./modalfit.test')(test);

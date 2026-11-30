@@ -631,7 +631,8 @@
         const i = e.target.closest('[data-inst]');
         if (i) { e.preventDefault(); openInstance(i.dataset.inst); return; }
         const t = e.target.closest('[data-user]');
-        if (t && !(modal.contains(t) && t.matches('button'))) { e.preventDefault(); openUser(t.dataset.user); }
+        // 9.5.3: #uMod trägt nur die Nutzer-ID für die Moderation – ein Klick darin (Karte auf-/zuklappen) darf das Profil nicht neu laden
+        if (t && t.id !== 'uMod' && !(modal.contains(t) && t.matches('button'))) { e.preventDefault(); openUser(t.dataset.user); }
     });
     document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.vx-friend[data-user]')) openUser(e.target.dataset.user); });
 
@@ -2114,13 +2115,14 @@
             // 9.3: nur EINE Gruppe zeigen (bevorzugt eine, in der die Person Mitglied ist); die anderen über die Auswahl darüber
             const cur = d.groups.some(g => g.id === box.dataset.cur) ? box.dataset.cur : ((d.groups.find(g => g.member) || d.groups[0]).id);
             box.dataset.cur = cur;
-            const pick = d.groups.length > 1 ? '<label class="vx-umod-pick"><span class="vx-small">' + 'Gruppe' + '</span><select data-umodpick="1">' + d.groups.map(g => '<option value="' + esc(g.id) + '"' + (g.id === cur ? ' selected' : '') + '>' + esc(g.name) + (g.member ? ' ✅' : '') + '</option>').join('') + '</select></label>' : '';
-            box.innerHTML = pick + d.groups.map(g => {
+            // 9.5.3: EIN Bedienelement – die Karte zeigt die gewählte Gruppe (Bild, Name, Mitglied seit); aufgeklappt stehen oben die anderen Gruppen zur Wahl und darunter die Moderations-Aktionen (kein zusätzliches Auswahlfeld mehr)
+            const sw = d.groups.length > 1 ? '<div class="vx-umod-sw" role="group" aria-label="Gruppe wählen">' + d.groups.map(g2 => '<button type="button" class="vx-umod-opt" data-umodsel="' + esc(g2.id) + '" aria-pressed="' + (g2.id === cur ? 'true' : 'false') + '">' + img(g2.icon, 'vx-g-icon xs', '') + '<span>' + esc(g2.name) + '</span>' + (g2.member ? '<i title="Mitglied">✅</i>' : '') + '</button>').join('') + '</div>' : '';
+            box.innerHTML = d.groups.map(g => {
                 const m = g.member, roleName = id => (g.roles.find(r => r.id === id) || {}).name || '';
                 const b = (act, label, cls, extra) => '<button type="button" class="btn btn-sm ' + (cls || '') + '" data-umod="' + act + '" data-g="' + esc(g.id) + '"' + (extra || '') + '>' + label + '</button>';
                 const rn = m ? m.roles.map(roleName).filter(Boolean) : [];
                 return '<details class="vx-umod" data-g="' + esc(g.id) + '"' + (open.has(g.id) ? ' open' : '') + (g.id === cur ? '' : ' hidden') + '><summary>' + img(g.icon, 'vx-g-icon sm', '') + '<span class="vx-umod-t"><b>' + esc(g.name) + '</b><small>'
-                    + (m ? '✅ Mitglied seit ' + esc(isoDate(m.joined)) + (m.rep ? ' · ★' : '') : '— kein Mitglied') + (rn.length ? ' · 🎭 ' + esc(rn.slice(0, 3).join(', ')) + (rn.length > 3 ? ' +' + (rn.length - 3) : '') : '') + '</small></span><span class="vx-umod-c" aria-hidden="true">▾</span></summary><div class="vx-umod-b">'
+                    + (m ? '✅ Mitglied seit ' + esc(isoDate(m.joined)) + (m.rep ? ' · ★' : '') : '— kein Mitglied') + (rn.length ? ' · 🎭 ' + esc(rn.slice(0, 3).join(', ')) + (rn.length > 3 ? ' +' + (rn.length - 3) : '') : '') + '</small></span><span class="vx-umod-c" aria-hidden="true">▾</span></summary><div class="vx-umod-b">' + sw
                     + (m && m.roles.length ? '<div>' + m.roles.filter(roleName).map(r => '<span class="vx-pill vx-role">' + esc(roleName(r)) + (gcan(g, 'group-roles-assign') ? '<button type="button" data-umod="unrole" data-g="' + esc(g.id) + '" data-role="' + esc(r) + '" title="Rolle entziehen">×</button>' : '') + '</span>').join('') + '</div>' : '')
                     + '<span class="vx-u-btns">'
                     + (m && gcan(g, 'group-roles-assign') && g.roles.length ? '<select class="vx-rolesel" data-umodrole="' + esc(g.id) + '"><option value="">＋ Rolle</option>' + g.roles.filter(r => !m.roles.includes(r.id)).map(r => '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>').join('') + '</select>' : '')
@@ -2131,11 +2133,13 @@
             }).join('');
         }).catch(x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
     }
-    document.addEventListener('change', e => {
-        const s = e.target.closest && e.target.closest('[data-umodpick]'); if (!s) return;
+    document.addEventListener('click', e => {
+        const o = e.target.closest && e.target.closest('[data-umodsel]'); if (!o) return;
         const box = $('#uMod'); if (!box) return;
-        box.dataset.cur = s.value;
-        box.querySelectorAll('details.vx-umod').forEach(d => { d.hidden = d.dataset.g !== s.value; });
+        e.preventDefault(); e.stopPropagation();
+        box.dataset.cur = o.dataset.umodsel;
+        box.querySelectorAll('details.vx-umod').forEach(d => { const on = d.dataset.g === o.dataset.umodsel; d.hidden = !on; if (on) d.open = true; });
+        box.querySelectorAll('[data-umodsel]').forEach(x => x.setAttribute('aria-pressed', x.dataset.umodsel === o.dataset.umodsel ? 'true' : 'false'));
     });
     document.addEventListener('click', async e => {
         const b = e.target.closest('[data-umod]');
