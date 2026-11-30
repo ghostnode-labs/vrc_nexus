@@ -26,6 +26,14 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.5.2 – chat rooms, new chat, dance converter
+- 💬 **Chat rooms (formerly Feed):** servers with categories and channels – the built-in GhostNode server (#ankündigungen, #allgemein, #hilfe, #welten, #events, #suche-gruppe) and one server per community space. Roles with colour, rank and 16 permissions, per-channel overrides, @mentions, replies, reactions, pins, slow mode, timeouts/kicks/bans, invites, audit log, search, notifications per channel and a member list by role. The old feed lives on as #allgemein – nothing is lost.
+  - 🔒 **Encrypted channels** with our own end-to-end encryption: the website only stores ciphertext, removed members cannot read anything new, reports stay verifiable without breaking the encryption. 🌐 public channels are clearly marked and moderated (automatic moderation only flags or holds – a human decides).
+  - Live updates through GhostNode Live, with polling as fallback.
+- 🗨 **New private chat:** recent conversations live in the right sidebar („Zuletzt im Chat“) with unread badges and search; a conversation opens right inside the profile window (tab „💬 Chat“), group chats in their own window. Clicking a person jumps straight into the chat.
+- 📦 **Dance converter (Weg 2):** the dance studio exports a `.nexusdance.json` (body incl. fingers with baked leg IK, facial morphs mapped to blendshapes, camera rig, props, credits) for the GhostNode Unity tools: **Tanz-Import** records a real humanoid clip for your avatar, the export profile **MMD-Station (Welt)** builds controllers, camera and credits, and our own slim **station** starts everyone in sync via server time, sets and restores eye height and always hands control back. The MMD camera can also be saved as camera paths for the photo studio.
+- 🪟 **In-app dialogs:** text input and confirmations now use the app's own dialog (on the desktop some of these did nothing before, e.g. editing or reporting posts). Panic closes any open dialog.
+
 ### New in 9.5.1 – dance studio (live)
 - 💃 **Dance studio (Tools → VR & extras, PC/VR):** load an MMD dance file (.vmd) and your music – VRC Nexus moves hips, chest, feet, knees and elbows as OSC trackers in VRChat while your head and hands stay yours.
   - Own VMD reader (Shift-JIS names, MMD curves exactly like MMD), own skeleton with leg IK, sized to your height; mirror, rotate, place and calibrate (5-second countdown).
