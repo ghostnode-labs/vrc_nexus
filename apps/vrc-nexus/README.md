@@ -26,6 +26,11 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.5.3 – window fixes
+- 🪟 **Profile, group, world and avatar windows** sit strictly between the sidebars and use the full height; the chat history grows with the window, the composer stays at the bottom.
+- 🧾 **Info column:** cards (e.g. „Vertretene Gruppe“) grow with their content instead of being cut off.
+- 🛡 **Group moderation:** one card instead of a picker plus a card – the groups are chips inside the card; the card can be expanded again (a click inside was treated as "open profile").
+
 ### New in 9.5.2 – chat rooms, new chat, dance converter
 - 💬 **Chat rooms (formerly Feed):** servers with categories and channels – the built-in GhostNode server (#ankündigungen, #allgemein, #hilfe, #welten, #events, #suche-gruppe) and one server per community space. Roles with colour, rank and 16 permissions, per-channel overrides, @mentions, replies, reactions, pins, slow mode, timeouts/kicks/bans, invites, audit log, search, notifications per channel and a member list by role. The old feed lives on as #allgemein – nothing is lost.
   - 🔒 **Encrypted channels** with our own end-to-end encryption: the website only stores ciphertext, removed members cannot read anything new, reports stay verifiable without breaking the encryption. 🌐 public channels are clearly marked and moderated (automatic moderation only flags or holds – a human decides).
