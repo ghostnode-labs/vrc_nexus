@@ -566,8 +566,13 @@ body.sticky-menu .vx-subnav { position: sticky; top: 0; }
 
 /* ---------- Fuß der linken Leiste: Direkt-Zugriff, Einstellungen, Theme & Sprache ---------- */
 .vx-sidefoot { display: none; }
-body.nav-side .vx-menu { padding-bottom: 58px; }
-body.nav-side .vx-sidefoot { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding: 12px 4px 0; border-top: 1px solid var(--border-color); }
+/* 9.6: Der Fuß bleibt unten stehen (sticky) und deckt das Menü ab, statt dass die festen Knöpfe (Design, Admin, Moderation,
+   Sprache – .i18n-corner, position: fixed) über scrollenden Menüeinträgen liegen. Platz für die Knöpfe: --nx-corner-h
+   (misst nexus.js an .i18n-btns; Ersatzwerte unten). Das Menü selbst braucht darum keinen Innenabstand unten mehr. */
+body.nav-side .vx-menu { padding-bottom: 0; }
+body.nav-side .vx-sidefoot { display: flex; flex-direction: column; gap: 6px; margin: auto -8px 0; padding: 12px 12px calc(var(--nx-corner-h, 46px) + 16px);
+    border-top: 1px solid var(--border-color); position: sticky; bottom: 0; z-index: 3; flex: 0 0 auto;
+    background: linear-gradient(rgba(var(--panel-rgb), 0.92), rgba(var(--panel-rgb), 0.92)), var(--bg-color); }
 body.nav-side .vx-sidefoot .vx-hbtn { flex-direction: row; justify-content: flex-start; gap: 10px; width: 100%; padding: 8px 12px; min-width: 0; }
 body.nav-side .vx-sidefoot .vx-hbtn em { font-size: 0.75rem; }
 body.nav-side .vx-sidefoot .vx-hbtn span { font-size: 1.05rem; }
@@ -616,7 +621,6 @@ body.nav-side.fside-on .vx-fside { display: flex; flex-direction: column; positi
 body.nav-side .i18n-btns { width: 100%; gap: 6px; }
 body.nav-side .i18n-fab { flex: 1; width: auto; height: 36px; border-radius: 4px; box-shadow: none; background: rgba(var(--accent-rgb), 0.06); }
 body.nav-side .i18n-fab:hover { transform: none; background: rgba(var(--accent-rgb), 0.14); }
-body.nav-side .vx-sidefoot { padding-bottom: 6px; }
 .vx-navtoggle, .vx-fstoggle { display: none; }
 body.nav-side .vx-navtoggle { display: grid; place-items: center; position: absolute; top: 12px; right: 8px; width: 26px; height: 26px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); cursor: pointer; border-radius: 4px; font: inherit; font-size: 0.8rem; padding: 0; }
 body.nav-side .vx-navtoggle:hover, .vx-fstoggle:hover { color: var(--accent-cyan); border-color: var(--accent-cyan); }
@@ -637,7 +641,7 @@ body.nav-mini .vx-navtoggle { right: 19px; }
 body.nav-mini .vx-sidefoot .vx-hbtn { justify-content: center; padding: 8px 0; }
 body.nav-mini .vx-sidefoot .vx-hbtn em { display: none !important; }
 body.nav-mini .i18n-btns { flex-direction: column; }
-body.nav-mini .vx-menu { padding-bottom: 96px; }
+body.nav-mini { --nx-corner-h: 70px; }   /* Ersatz, bis nexus.js gemessen hat (2 Knöpfe untereinander) */
 body.nav-mini .vx-grip-nav { display: none !important; }
 /* rechte Leiste eingeklappt: schmaler Griff am Rand */
 body.nav-side.fside-on .vx-fstoggle { display: grid; place-items: center; width: 30px; border: 0; border-left: 1px solid var(--border-color); background: transparent; color: var(--text-muted); cursor: pointer; font: inherit; }
@@ -1901,7 +1905,7 @@ html { scroll-padding-top: calc(var(--tb0) + var(--hd-h, 0px) + 8px); }
     body.nav-side { --nav-w: 64px !important; }
     body.nav-side .i18n-btns { flex-direction: column; }
     body.nav-side .i18n-fab, body.nav-side .i18n-fab.i18n-admin { flex: none; width: 100%; height: 32px; }
-    body.nav-side .vx-menu { padding-bottom: 170px; }
+    body.nav-side { --nx-corner-h: 146px; }   /* Ersatz, bis nexus.js gemessen hat (bis zu 4 Knöpfe untereinander) */
     body.nav-side .vx-navtoggle { display: none; }
     body.nav-side .vx-grip-nav { display: none !important; }
 }

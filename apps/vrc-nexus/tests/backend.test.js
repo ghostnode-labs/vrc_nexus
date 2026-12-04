@@ -7475,3 +7475,5 @@ require('./dialogs.test')(test);
 require('./modalfit.test')(test);
 // 9.6 Eine signierte Prüfsummenliste je Release statt vieler .sig-Dateien
 require('./siglist96.test')(test);
+// 9.6 Linke Leiste: Fuß überlappt keine Menüeinträge
+require('./sidefoot96.test')(test);
