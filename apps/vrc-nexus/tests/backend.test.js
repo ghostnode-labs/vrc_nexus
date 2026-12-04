@@ -7473,3 +7473,5 @@ require('./rooms.test')(test);
 require('./dialogs.test')(test);
 // 9.5.3 Fenster zwischen den Seitenleisten, volle Höhe, Moderations-Auswahl
 require('./modalfit.test')(test);
+// 9.6 Eine signierte Prüfsummenliste je Release statt vieler .sig-Dateien
+require('./siglist96.test')(test);

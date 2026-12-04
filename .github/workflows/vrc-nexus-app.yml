@@ -191,12 +191,18 @@ jobs:
           "SIGNED=1" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           "SIGNED_BY=signpath" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
       # 9.4: Ed25519-Signatur je Datei (<Datei>.sig) – über die endgültigen (ggf. Authenticode-signierten) EXE-Dateien
-      - name: Update-Signaturen erstellen
+      # 9.6: alte .sig nur noch bis 9.7 (LEGACY_SIG_UNTIL in backend/updsig.js) – Apps ≤ 9.5 kennen nur die
+      - name: Update-Signaturen erstellen (alt, Übergang)
         working-directory: app
         shell: bash
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-        run: node scripts/update-sign.js --version "$(node -p "require('./package.json').version")" dist/*.exe
+        run: node scripts/update-sign.js --legacy-auto --version "$(node -p "require('./package.json').version")" dist/*.exe
+      # 9.6: Größe + SHA-256 der endgültigen Dateien für die EINE signierte Liste (Job „signaturen“ unten)
+      - name: Teil-Liste für die Signaturliste
+        working-directory: app
+        shell: bash
+        run: node scripts/update-sign.js --piece siglist-piece-windows.json dist/*.exe streamdeck/VRC-Nexus.streamDeckPlugin
       - name: GitHub-Release aktualisieren
         shell: bash
         env:
@@ -222,14 +228,17 @@ jobs:
             "| VRC-Nexus-$VER-linux-x64.tar.gz | Linux (unpack anywhere) |" \
             "| VRC-Nexus-$VER-mac-arm64.dmg / -mac-x64.dmg | macOS Apple Silicon / Intel (unsigned: right-click → Open; no VRChat game log on macOS) |" \
             "| VRC-Nexus-$VER-android.apk | Android (without PC features) |" \
-            "| VRC-Nexus.streamDeckPlugin | Stream Deck plugin (double-click to install) |" "" \
+            "| VRC-Nexus.streamDeckPlugin | Stream Deck plugin (double-click to install) |" \
+            "| VRC-Nexus-$VER-signaturen.json | Signed SHA-256 checksums of all files (checked by the app updater) |" "" \
             "$SIGNTXT" "" \
             "Build: ${GITHUB_SHA:0:7} · $(date -u '+%Y-%m-%d %H:%M') UTC")
           if ! gh release view "$TAG" -R "$REPO" > /dev/null 2>&1; then
             gh release create "$TAG" -R "$REPO" --target "$GITHUB_SHA" --title "VRC Nexus $VER" --notes "$NOTES" || sleep 15
           fi
           FIRST=1; if gh release view "$TAG" -R "$REPO" --json assets -q '.assets[].name' | grep -q 'Setup.exe$'; then FIRST=0; fi
+          shopt -s nullglob
           gh release upload "$TAG" -R "$REPO" --clobber app/dist/*.exe app/dist/*.exe.sig app/streamdeck/VRC-Nexus.streamDeckPlugin
+          shopt -u nullglob
           gh release edit "$TAG" -R "$REPO" --notes "$NOTES"
           # 📣 Discord: einmal pro Version (nur beim ersten Hochladen), nur wenn das Secret DISCORD_WEBHOOK gesetzt ist
           if [ -n "$DISCORD_WEBHOOK" ] && [ "$FIRST" = "1" ]; then
@@ -246,6 +255,12 @@ jobs:
             RELEASE_URL="https://github.com/$REPO/releases/tag/$TAG" node app/scripts/release-notes.js "$VER" --discord-nsfw > discord-nsfw.json
             if [ -s discord-nsfw.json ]; then curl -sS -f -H "Content-Type: application/json" -d @discord-nsfw.json "$DISCORD_WEBHOOK_NSFW" > /dev/null && echo "Discord NSFW: gepostet" || echo "::warning::NSFW-Webhook fehlgeschlagen"; else echo "Discord NSFW: kein NSFW-Teil in $VER"; fi
           fi
+      - name: Teil-Liste weitergeben
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: siglist-piece-windows
+          path: app/siglist-piece-windows.json
+          retention-days: 1
 
   # VIP-Tafel für VRChat-Welten: GhostNode-VIP-Board.unitypackage ohne Unity bauen (Node-Skript), prüfen und ans Release hängen
   unity-package:
@@ -276,6 +291,14 @@ jobs:
           for i in 1 2 3 4 5 6 7 8 9 10; do gh release view "$TAG" -R "$REPO" > /dev/null 2>&1 && break; sleep 60; done
           gh release view "$TAG" -R "$REPO" > /dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --target "$GITHUB_SHA" --title "VRC Nexus $VER" --notes "VRC Nexus $VER" || true
           for i in 1 2 3; do gh release upload "$TAG" -R "$REPO" --clobber apps/unity-tools/dist/GhostNode-VIP-Board.unitypackage && break; [ $i = 3 ] && exit 1; sleep 30; done
+      - name: Teil-Liste für die Signaturliste
+        run: node apps/vrc-nexus/scripts/update-sign.js --piece siglist-piece-unity.json apps/unity-tools/dist/GhostNode-VIP-Board.unitypackage
+      - name: Teil-Liste weitergeben
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: siglist-piece-unity
+          path: siglist-piece-unity.json
+          retention-days: 1
 
   # 8.0.4: Linux (AppImage + tar.gz, auch Steam Deck) und macOS (dmg + zip, Apple Silicon + Intel) – unsigniert
   build-linux:
@@ -316,7 +339,9 @@ jobs:
         working-directory: app
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-        run: node scripts/update-sign.js --version "$(node -p "require('./package.json').version")" dist/*.AppImage dist/*.tar.gz
+        run: |
+          node scripts/update-sign.js --legacy-auto --version "$(node -p "require('./package.json').version")" dist/*.AppImage dist/*.tar.gz
+          node scripts/update-sign.js --piece siglist-piece-linux.json dist/*.AppImage dist/*.tar.gz
       - name: An das GitHub-Release hängen
         shell: bash
         env:
@@ -327,7 +352,14 @@ jobs:
           TAG="vrc-nexus-v$VER"
           for i in 1 2 3 4 5 6 7 8 9 10; do gh release view "$TAG" -R "$REPO" > /dev/null 2>&1 && break; sleep 60; done
           gh release view "$TAG" -R "$REPO" > /dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --target "$GITHUB_SHA" --title "VRC Nexus $VER" --notes "VRC Nexus $VER" || true
+          shopt -s nullglob
           for i in 1 2 3; do gh release upload "$TAG" -R "$REPO" --clobber app/dist/*.AppImage app/dist/*.tar.gz app/dist/*.sig && break; [ $i = 3 ] && exit 1; sleep 30; done
+      - name: Teil-Liste weitergeben
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: siglist-piece-linux
+          path: app/siglist-piece-linux.json
+          retention-days: 1
 
   build-mac:
     needs: test
@@ -369,7 +401,9 @@ jobs:
         working-directory: app
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-        run: node scripts/update-sign.js --version "$(node -p "require('./package.json').version")" dist/*.dmg dist/*-mac-*.zip
+        run: |
+          node scripts/update-sign.js --legacy-auto --version "$(node -p "require('./package.json').version")" dist/*.dmg dist/*-mac-*.zip
+          node scripts/update-sign.js --piece siglist-piece-mac.json dist/*.dmg dist/*-mac-*.zip
       - name: An das GitHub-Release hängen
         shell: bash
         env:
@@ -380,4 +414,44 @@ jobs:
           TAG="vrc-nexus-v$VER"
           for i in 1 2 3 4 5 6 7 8 9 10; do gh release view "$TAG" -R "$REPO" > /dev/null 2>&1 && break; sleep 60; done
           gh release view "$TAG" -R "$REPO" > /dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --target "$GITHUB_SHA" --title "VRC Nexus $VER" --notes "VRC Nexus $VER" || true
+          shopt -s nullglob
           for i in 1 2 3; do gh release upload "$TAG" -R "$REPO" --clobber app/dist/*.dmg app/dist/*-mac-*.zip app/dist/*.sig && break; [ $i = 3 ] && exit 1; sleep 30; done
+      - name: Teil-Liste weitergeben
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: siglist-piece-mac
+          path: app/siglist-piece-mac.json
+          retention-days: 1
+
+  # 9.6: EINE signierte Prüfsummenliste „VRC-Nexus-<Version>-signaturen.json“ für alle Dateien dieses Laufs
+  #   (statt vieler .sig-Dateien; Format: backend/updsig.js, Anleitung: docs/release-signing.md).
+  #   Läuft auch, wenn ein Build-Job scheitert (dann nur mit den Dateien, die wirklich am Release hängen).
+  #   Dieselbe concurrency-Gruppe wie im Android-Workflow: nie zwei Schreiber gleichzeitig.
+  signaturen:
+    needs: [test, build-windows, build-linux, build-mac, unity-package]
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vrc-nexus-signaturen
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
+        with:
+          node-version: '22'
+      - name: Teil-Listen holen
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
+        with:
+          pattern: siglist-piece-*
+          merge-multiple: true
+          path: pieces
+      - name: Signaturliste ergänzen und hochladen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          VER=$(node -p "require('./apps/vrc-nexus/package.json').version")
+          shopt -s nullglob
+          bash apps/vrc-nexus/scripts/siglist-publish.sh "vrc-nexus-v$VER" "$VER" pieces/*.json
