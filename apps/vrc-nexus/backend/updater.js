@@ -3,12 +3,15 @@
  * Auto-Update über GitHub-Releases (Tag „vrc-nexus-v<Version>“).
  * Windows: Installer still ausführen bzw. portable EXE ersetzen (macht main.js über host.installUpdate).
  * 9.4: nur nach erfolgreicher Prüfung der Ed25519-Signatur („<Datei>.sig“, backend/updsig.js).
+ * 9.6: bevorzugt über die EINE signierte Liste „VRC-Nexus-<Version>-signaturen.json“ (Größe + SHA-256 je Datei);
+ *      die alten .sig-Dateien gelten nur noch als Ersatz (werden bis 9.7 mit veröffentlicht).
  * Android: APK-Download öffnen – installieren muss man selbst bestätigen.
  */
 const { str, now, cut, UserError } = require('./util');
 /** Handy-APK: „…-android.apk“ (ältere Releases: jede .apk) – aber nie die Uhr-App „VRC-Nexus-Watch-…-wearos.apk“ und nie „Nexus-Pet-….apk“ (eigene App im selben Release) */
 const PHONE_APK = /^(?!.*(watch|wear|pet)).*\.apk$/i;
 const { VERSION } = require('./vrchat');
+const UPDSIG = require('./updsig');
 
 const REPO = 'ghostnode-labs/vrc_nexus';
 const TAG_PREFIX = 'vrc-nexus-v';
@@ -17,7 +20,7 @@ const TAG_PREFIX = 'vrc-nexus-v';
 const { newer } = require('./version');
 
 class Updater {
-    constructor(app) { this.app = app; this.last = null; this.busy = false; this.timer = null; this.progress = ''; }
+    constructor(app) { this.app = app; this.last = null; this.busy = false; this.timer = null; this.progress = ''; this.fetchImpl = null; this.publicKey = null; /* beide nur Tests */ }
     s(k) { return this.app.settings.get(k); }
     api() { return (process.env.NEXUS_UPDATE_API || 'https://api.github.com').replace(/\/+$/, ''); }
 
@@ -42,26 +45,46 @@ class Updater {
         // Nur Releases, die die Datei für DIESES Gerät schon haben: Android- und Windows-Build laden ihre Dateien
         // nacheinander hoch – sonst meldet die App ein Update, bevor das Setup da ist („Im Release fehlt die passende Datei“).
         const need = this.app.mobile ? PHONE_APK : process.env.PORTABLE_EXECUTABLE_FILE ? /-portable\.exe$/i : /-Setup\.exe$/i;
-        let best = null;
+        const up = x => x && (x.state === undefined || x.state === 'uploaded');
+        const cands = [];
         for (const r of list) {
             if (!r || r.draft || r.prerelease || !str(r.tag_name).startsWith(TAG_PREFIX)) continue;
             const v = str(r.tag_name).slice(TAG_PREFIX.length);
             if (!/^\d+\.\d+\.\d+$/.test(v)) continue;
-            const up = x => x && (x.state === undefined || x.state === 'uploaded');
-            // 9.4: am PC nur Releases, deren Datei auch schon signiert ist („<Datei>.sig“, siehe backend/updsig.js) – das Handy prüft Android selbst (APK-Signatur)
-            if (!(r.assets || []).some(x => need.test(str(x.name)) && up(x) && (this.app.mobile || (r.assets || []).some(y => str(y.name) === str(x.name) + '.sig' && up(y))))) continue;
-            if (!best || newer(v, best.v)) best = { v, r };
+            const assets = r.assets || [];
+            const file = assets.find(x => need.test(str(x.name)) && up(x));
+            if (!file) continue;
+            // 9.4: am PC nur Releases, deren Datei auch schon signiert ist – das Handy prüft Android selbst (APK-Signatur)
+            // 9.6: signiert = alte „<Datei>.sig“ ODER die Signaturliste „VRC-Nexus-<Version>-signaturen.json“
+            const legacy = assets.some(y => str(y.name) === str(file.name) + '.sig' && up(y));
+            const lst = assets.find(y => str(y.name) === UPDSIG.listName(v) && up(y) && /^https:\/\//.test(str(y.browser_download_url)));
+            if (!this.app.mobile && !legacy && !lst) continue;
+            cands.push({ v, r, file, legacy, lst });
+        }
+        cands.sort((a, b) => (newer(a.v, b.v) ? -1 : newer(b.v, a.v) ? 1 : 0));
+        let best = null, tries = 0;
+        for (const c of cands) {
+            if (this.app.mobile || c.legacy) { best = c; break; }
+            // 9.6: nur die Liste → klein laden, Signatur prüfen und nachsehen, ob die Datei schon drinsteht
+            // (die Build-Jobs ergänzen die Liste nacheinander – sonst meldet die App ein Update, das sie nicht prüfen kann)
+            if (++tries > 3) break;
+            try {
+                const l = await UPDSIG.fetchList({ url: str(c.lst.browser_download_url), version: c.v, fetch: this.fetchImpl || undefined, publicKey: this.publicKey || undefined });
+                const e = UPDSIG.listEntry(l, str(c.file.name));
+                if (e && (!c.file.size || e.size === Number(c.file.size))) { best = c; break; }
+            } catch (e) { /* ungültige/fehlende Liste → älteres Release versuchen */ }
         }
         const out = { available: false, current: VERSION, version: VERSION, notes: '', published: '', page: '', assets: {}, checked: now() };
         if (best) {
             const a = {};
             const sigs = {};   // 9.4: „<Datei>.sig“ → Adresse
             for (const x of best.r.assets || []) { const n = str(x.name), u = str(x.browser_download_url); if (/\.sig$/i.test(n) && /^https:\/\//.test(u)) sigs[n.slice(0, -4)] = u; }
+            const listUrl = best.lst ? str(best.lst.browser_download_url) : '';   // 9.6
             for (const x of best.r.assets || []) {
                 const n = str(x.name), u = str(x.browser_download_url);
                 if (!/^https:\/\//.test(u) && !(process.env.NEXUS_UPDATE_API && /^http:\/\/127\.0\.0\.1:/.test(u))) continue;   // http nur im lokalen Test
-                if (/-Setup\.exe$/i.test(n)) a.setup = { name: n, url: u, size: x.size, sig: sigs[n] || '' };
-                else if (/-portable\.exe$/i.test(n)) a.portable = { name: n, url: u, size: x.size, sig: sigs[n] || '' };
+                if (/-Setup\.exe$/i.test(n)) a.setup = { name: n, url: u, size: x.size, sig: sigs[n] || '', list: listUrl };
+                else if (/-portable\.exe$/i.test(n)) a.portable = { name: n, url: u, size: x.size, sig: sigs[n] || '', list: listUrl };
                 else if (PHONE_APK.test(n) && (!a.apk || /-android\.apk$/i.test(n))) a.apk = { name: n, url: u, size: x.size };   // nie die Wear-OS-App der Uhr
             }
             Object.assign(out, { available: newer(best.v, VERSION), version: best.v, notes: cut(str(best.r.body), 4000), published: str(best.r.published_at), page: str(best.r.html_url), assets: a });
@@ -102,11 +125,12 @@ class Updater {
         }
         if (!host.installUpdate) throw new UserError('Automatisches Installieren geht nur in der Windows-App – Download: ' + (st.page || 'GitHub-Releases'));
         if (this.busy) throw new UserError('Update läuft schon …');
-        // 9.4: gespeicherter Stand von vor 9.4 kennt die Signatur noch nicht → einmal neu suchen
+        // 9.4: gespeicherter Stand von vor 9.4 kennt die Signatur noch nicht → einmal neu suchen (9.6: Signatur = .sig oder Liste)
         const pick = () => (process.env.PORTABLE_EXECUTABLE_FILE ? st.assets.portable : st.assets.setup) || {};
-        if (!pick().sig) { await this.check(); st = this.status(); }
+        const signed = () => !!(pick().sig || pick().list);
+        if (!signed()) { await this.check(); st = this.status(); }
         if (!st.available) throw new UserError('Du hast schon die neueste Version (' + VERSION + ').');
-        if (!pick().sig) throw new UserError('Dieses Update ist (noch) nicht signiert und wird darum nicht automatisch installiert – später erneut versuchen oder selbst laden: ' + (st.page || 'GitHub-Releases'));
+        if (!signed()) throw new UserError('Dieses Update ist (noch) nicht signiert und wird darum nicht automatisch installiert – später erneut versuchen oder selbst laden: ' + (st.page || 'GitHub-Releases'));
         this.busy = true;
         try {
             this.progress = 'lade herunter …';

@@ -272,6 +272,22 @@
         const chips = $$('#nsfwBox .ns-sub [data-nsub]'); if (!chips.length) return;
         const h = nsfwSideHtml(chips); if (h !== ss.sig) { ss.items.innerHTML = h; ss.sig = h; }
     }
+    /** 9.6: Höhe der festen Knöpfe unten links (.i18n-btns: Design, Admin, Moderation, Sprache) als --nx-corner-h –
+     *  der Fuß der linken Leiste hält genau so viel Platz frei, damit nichts über Menüeinträgen liegt (css/app.css). */
+    let cornerObs = null, cornerBox = null;
+    function reserveCorner() {
+        const box = document.querySelector('.i18n-corner');
+        if (box && box !== cornerBox && window.ResizeObserver) {
+            if (cornerObs) cornerObs.disconnect();
+            cornerBox = box;
+            cornerObs = new ResizeObserver(() => reserveCorner());
+            cornerObs.observe(box);
+        }
+        const btns = box && box.querySelector('.i18n-btns');
+        const h = btns ? Math.ceil(btns.getBoundingClientRect().height) : 0;
+        if (h > 0) document.body.style.setProperty('--nx-corner-h', h + 'px');
+    }
+    window.addEventListener('resize', () => reserveCorner());
     const SUBNAV = { client: '#ncSub', notifs: '#nfView', settings: '#setTabs', admin: '#adSub' };   // Seiten mit eigenen Unterreitern
     const subHomes = new Map();                                // verschobenes Element → ursprünglicher Platz
     function syncSubNav(name) {
@@ -282,6 +298,7 @@
         const head = $('.vx-head-r'), menu = $('#tabs');
         let foot = $('#sideFoot');
         if (!foot && menu) { foot = document.createElement('div'); foot.className = 'vx-sidefoot'; foot.id = 'sideFoot'; menu.appendChild(foot); }
+        reserveCorner();
         const side = document.body.classList.contains('nav-side');
         const sb = $('#syncBar'), hd = $('.vx-head');
         if (sb && hd && head) {

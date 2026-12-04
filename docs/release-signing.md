@@ -23,6 +23,48 @@ Authenticode) stays as it is – this is an additional check done by the app its
   belong to the pinned public key. A broken setup therefore never produces a release the apps
   would reject.
 
+## Since 9.6: one signed checksum list per release
+
+Instead of one `.sig` per file, every release carries **one** asset
+`VRC-Nexus-<version>-signaturen.json` (same key `UPDATE_SIGNING_KEY` / `UPDATE_PUBKEY`):
+
+```json
+{ "v": 2, "alg": "ed25519", "app": "vrc-nexus", "version": "9.6.0",
+  "files": { "VRC-Nexus-9.6.0-Setup.exe": { "size": 123, "sha256": "<64 hex>" }, "…": {} },
+  "signed_at": "2026-12-04T10:00:00Z", "sig": "<base64, 64-byte Ed25519 signature>" }
+```
+
+The signature covers this exact UTF-8 text (lines joined with `\n`, no trailing newline):
+
+```
+ghostnode-update-list-v2
+<app>
+<version>
+<signed_at>            (UTC, YYYY-MM-DDThh:mm:ssZ)
+<number of files>
+<name>\t<size>\t<sha256>   (one line per file, sorted by name in byte order)
+```
+
+File names match `^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$` (no tab/newline), sizes are positive
+integers, hashes lowercase hex – so the text is unambiguous. JSON key order does not matter.
+
+- The list covers every downloadable file of the release: Windows EXEs, Stream Deck plugin,
+  Linux, macOS, the Unity package, the Android phone APK, watch app, watch face, Nexus Pet and
+  the Twitch ZIP.
+- CI: each build job writes an unsigned "piece" (`update-sign.js --piece`), and one job
+  `signaturen` per workflow merges the pieces into the list on the release
+  (`scripts/siglist-publish.sh`: download the existing list, verify it with the pinned key,
+  merge, sign once, upload, re-download and check). Both workflows use the concurrency group
+  `vrc-nexus-signaturen`, so only one writer runs at a time. A tampered existing list stops the
+  job instead of being overwritten silently.
+- The app (`backend/updater.js`, `backend/updsig.js`) downloads the list, verifies the signature,
+  app id and version, then checks size and SHA-256 of the downloaded file. A list with a bad
+  signature always rejects the update; only if the file is simply missing from a valid list does
+  the app fall back to `<file>.sig`.
+- **Transition:** 9.6 and 9.7 also publish the old `<file>.sig` (installed apps ≤ 9.5.x only know
+  those). From 9.8 on only the list is published: `LEGACY_SIG_UNTIL = '9.7'` in
+  `backend/updsig.js` (CI uses `update-sign.js --legacy-auto`; `LEGACY_SIG=1|0` forces it on/off).
+
 ## One-time setup (owner)
 
 Do this on your own computer, not in CI and not in a shared folder. Never commit the private key.
