@@ -26,6 +26,12 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.6.0 – signed check list, Android release build
+- 🔏 **One signed check list per release:** instead of a `.sig` next to every file there is one signed list `VRC-Nexus-<version>-signaturen.json` with size and SHA-256 of every download. Updates are only installed if the list is valid and the file matches; a tampered list or file is always rejected. The old `.sig` files are still published for 9.6 and 9.7.
+- 📱 **Android:** the phone app is now a real release build signed with the same GhostNode key as the watch, watch face and pet; the build checks the certificate of every APK.
+- 🧭 **Left sidebar:** the buttons at the bottom left (theme, owner, safety, language) no longer cover menu entries – the footer stays at the bottom and reserves exactly the space it needs.
+- 🌐 **Website (GhostNode):** one profile picture for your GhostNode account (crop, re-encoded without metadata, moderation) used everywhere – website, Mastodon, game server panel and „Sign in with GhostNode“; Nexus Pulse with freely chosen subreddits and a public RSS feed; mail system with mail programs (IMAP/SMTP with app passwords), webmail and an optional switch to Mailcow (calendar, contacts, admin mailbox); firewall and per-role limits for the game server panel.
+
 ### New in 9.5.3 – window fixes
 - 🪟 **Profile, group, world and avatar windows** sit strictly between the sidebars and use the full height; the chat history grows with the window, the composer stays at the bottom.
 - 🧾 **Info column:** cards (e.g. „Vertretene Gruppe“) grow with their content instead of being cut off.
