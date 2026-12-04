@@ -62,6 +62,9 @@ jobs:
           sed -i "s/versionCode 1$/versionCode $CODE/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
           npx cap sync android
+      # 9.6: Release-Build (nicht mehr debuggable) mit DEMSELBEN festen Schlüssel wie bisher (Secret ANDROID_KEYSTORE_B64,
+      #   Alias androiddebugkey) – gleiche Signatur, darum installiert sich das Update über die bisherige App.
+      #   Uhr, Zifferblatt und Nexus Pet nutzen denselben Schlüssel (signingConfigs.nexus in ihren build.gradle).
       - name: Festen Signierschlüssel verwenden (Updates über die installierte App)
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -69,39 +72,35 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/nexus.keystore"
             echo "NEXUS_KEYSTORE=$RUNNER_TEMP/nexus.keystore" >> "$GITHUB_ENV"
-            # die Debug-Signatur ausdrücklich auf den festen Schlüssel umstellen
-            cat >> apps/vrc-nexus-android/android/app/build.gradle <<'GRADLE'
+            echo "Fester Schlüssel aus dem Secret ANDROID_KEYSTORE_B64 wird verwendet."
+          else
+            echo "::warning::Secret ANDROID_KEYSTORE_B64 fehlt – die APK bekommt die Debug-Signatur des Runners und lässt sich nicht über eine ältere Version installieren."
+          fi
+          cat >> apps/vrc-nexus-android/android/app/build.gradle <<'GRADLE'
 
           android {
               signingConfigs {
-                  debug {
-                      storeFile file(System.getenv('NEXUS_KEYSTORE'))
-                      storePassword 'android'
-                      keyAlias 'androiddebugkey'
-                      keyPassword 'android'
+                  nexus {
+                      def ks = System.getenv('NEXUS_KEYSTORE')
+                      if (ks) { storeFile file(ks); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
                   }
               }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      signingConfig System.getenv('NEXUS_KEYSTORE') ? signingConfigs.nexus : signingConfigs.debug
+                  }
+              }
+              lint { checkReleaseBuilds false; abortOnError false }
           }
           GRADLE
-            echo "Fester Schlüssel aus dem Secret ANDROID_KEYSTORE_B64 wird verwendet."
-          else
-            echo "::warning::Secret ANDROID_KEYSTORE_B64 fehlt – die APK bekommt einen zufälligen Schlüssel und lässt sich nicht über eine ältere Version installieren."
-          fi
       - name: APK bauen
         working-directory: apps/vrc-nexus-android/android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleRelease --no-daemon
       - name: Signatur prüfen
-        run: |
-          APK=apps/vrc-nexus-android/android/app/build/outputs/apk/debug/app-debug.apk
-          GOT=$(keytool -printcert -jarfile "$APK" | grep -m1 'SHA256:' | awk '{print $2}')
-          echo "APK-Zertifikat: $GOT"
-          if [ -n "$NEXUS_KEYSTORE" ]; then
-            WANT=$(keytool -list -v -keystore "$NEXUS_KEYSTORE" -storepass android -alias androiddebugkey | grep -m1 'SHA256:' | awk '{print $2}')
-            echo "Erwartet:       $WANT"
-            [ "$GOT" = "$WANT" ] || { echo "::error::APK ist nicht mit dem festen Schlüssel signiert"; exit 1; }
-          fi
+        run: bash apps/vrc-nexus-android/tools/check-apk-cert.sh apps/vrc-nexus-android/android/app/build/outputs/apk/release/app-release.apk
       - name: APK umbenennen
-        run: cp apps/vrc-nexus-android/android/app/build/outputs/apk/debug/app-debug.apk "VRC-Nexus-$(node -p "require('./apps/vrc-nexus-android/package.json').version")-android.apk"
+        run: cp apps/vrc-nexus-android/android/app/build/outputs/apk/release/app-release.apk "VRC-Nexus-$(node -p "require('./apps/vrc-nexus-android/package.json').version")-android.apk"
       - name: Artefakt hochladen
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
@@ -129,7 +128,8 @@ jobs:
             "| VRC-Nexus-WatchFace-$VER-wearos.apk | VRC Nexus watch face (Wear OS 4+, set as default watch face) |" \
             "| Nexus-Pet-$(cat apps/nexus-pet/version.txt).apk | Nexus Pet – virtual pet for Android (separate app) |" \
             "| VRC-Nexus-Twitch-Extension.zip | Twitch panel extension (upload in the Twitch developer console) |" \
-            "| VRC-Nexus.streamDeckPlugin | Stream Deck plugin (double-click to install) |" "" \
+            "| VRC-Nexus.streamDeckPlugin | Stream Deck plugin (double-click to install) |" \
+            "| VRC-Nexus-$VER-signaturen.json | Signed SHA-256 checksums of all files (checked by the app updater) |" "" \
             "The Windows files are still being built. Unsigned: Windows SmartScreen → “More info” → “Run anyway”; Android asks to allow installing from unknown sources." "" \
             "Build: ${GITHUB_SHA:0:7} · $(date -u '+%Y-%m-%d %H:%M') UTC")
           # Desktop- und Android-Build laufen gleichzeitig: anlegen, sonst kurz warten, bis der andere es angelegt hat
@@ -141,6 +141,14 @@ jobs:
           for i in 1 2 3; do gh release upload "$TAG" -R "$REPO" --clobber VRC-Nexus-*-android.apk && break; [ $i = 3 ] && exit 1; sleep 30; done
           # Notizen nur übernehmen, solange der Windows-Build sie noch nicht geschrieben hat (der kennt den Signatur-Stand)
           if ! gh release view "$TAG" -R "$REPO" --json assets -q '.assets[].name' | grep -q 'Setup.exe$'; then gh release edit "$TAG" -R "$REPO" --notes "$NOTES"; fi
+      - name: Teil-Liste für die Signaturliste
+        run: node apps/vrc-nexus/scripts/update-sign.js --piece siglist-piece-android.json VRC-Nexus-*-android.apk
+      - name: Teil-Liste weitergeben
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: siglist-piece-android
+          path: siglist-piece-android.json
+          retention-days: 1
 
   # 5.2: Wear-OS-App „Nexus Watch“ (reines Java, keine Bibliotheken) – nach der Handy-APK, damit das Release schon existiert
   watch:
@@ -167,6 +175,8 @@ jobs:
           fi
       - name: Uhr-APK bauen
         run: gradle -p apps/vrc-nexus-watch :app:assembleRelease --no-daemon
+      - name: Signatur prüfen (fester Schlüssel wie die Handy-App)
+        run: bash apps/vrc-nexus-android/tools/check-apk-cert.sh apps/vrc-nexus-watch/app/build/outputs/apk/release/app-release.apk
       - name: Umbenennen
         run: |
           VER=$(node -p "require('./apps/vrc-nexus-android/package.json').version")
@@ -183,6 +193,14 @@ jobs:
         run: |
           VER=$(node -p "require('./apps/vrc-nexus-android/package.json').version")
           for i in 1 2 3 4 5 6; do gh release upload "vrc-nexus-v$VER" -R "$REPO" --clobber VRC-Nexus-Watch-*-wearos.apk && break; [ $i = 6 ] && exit 1; sleep 30; done
+      - name: Teil-Liste für die Signaturliste
+        run: node apps/vrc-nexus/scripts/update-sign.js --piece siglist-piece-watch.json VRC-Nexus-Watch-*-wearos.apk
+      - name: Teil-Liste weitergeben
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: siglist-piece-watch
+          path: siglist-piece-watch.json
+          retention-days: 1
 
   # 8.1.1: Zifferblatt „VRC Nexus“ (Watch Face Format, nur XML) – eigener Job, damit ein Fehler hier nie die Uhr-App aufhält
   watchface:
@@ -221,6 +239,8 @@ jobs:
           python apps/vrc-nexus-watch/watchface/tools/validate_wff.py wff-spec/third_party/wff/specification/documents/1/watchface.xsd
       - name: Zifferblatt bauen
         run: gradle -p apps/vrc-nexus-watch :watchface:assembleRelease --no-daemon
+      - name: Signatur prüfen (fester Schlüssel wie die Handy-App)
+        run: bash apps/vrc-nexus-android/tools/check-apk-cert.sh apps/vrc-nexus-watch/watchface/build/outputs/apk/release/watchface-release.apk
       - name: Umbenennen
         run: |
           VER=$(node -p "require('./apps/vrc-nexus-android/package.json').version")
@@ -237,6 +257,14 @@ jobs:
         run: |
           VER=$(node -p "require('./apps/vrc-nexus-android/package.json').version")
           for i in 1 2 3 4 5 6; do gh release upload "vrc-nexus-v$VER" -R "$REPO" --clobber VRC-Nexus-WatchFace-*-wearos.apk && break; [ $i = 6 ] && exit 1; sleep 30; done
+      - name: Teil-Liste für die Signaturliste
+        run: node apps/vrc-nexus/scripts/update-sign.js --piece siglist-piece-watchface.json VRC-Nexus-WatchFace-*-wearos.apk
+      - name: Teil-Liste weitergeben
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: siglist-piece-watchface
+          path: siglist-piece-watchface.json
+          retention-days: 1
 
   # Nexus Pet (virtuelles Haustier, reines Java) – hängt mit am VRC-Nexus-Release, damit es auf der Webseite (Dashboard, Downloads, Changelog) erscheint
   pet:
@@ -265,6 +293,8 @@ jobs:
           fi
       - name: APK bauen
         run: gradle -p apps/nexus-pet assembleRelease --no-daemon
+      - name: Signatur prüfen (fester Schlüssel wie die Handy-App)
+        run: bash apps/vrc-nexus-android/tools/check-apk-cert.sh apps/nexus-pet/app/build/outputs/apk/release/app-release.apk
       - name: Umbenennen
         run: cp apps/nexus-pet/app/build/outputs/apk/release/app-release.apk "Nexus-Pet-$(cat apps/nexus-pet/version.txt).apk"
       - name: Artefakt hochladen
@@ -279,6 +309,14 @@ jobs:
         run: |
           VER=$(node -p "require('./apps/vrc-nexus-android/package.json').version")
           for i in 1 2 3 4 5 6; do gh release upload "vrc-nexus-v$VER" -R "$REPO" --clobber Nexus-Pet-*.apk && break; [ $i = 6 ] && exit 1; sleep 30; done
+      - name: Teil-Liste für die Signaturliste
+        run: node apps/vrc-nexus/scripts/update-sign.js --piece siglist-piece-pet.json Nexus-Pet-*.apk
+      - name: Teil-Liste weitergeben
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: siglist-piece-pet
+          path: siglist-piece-pet.json
+          retention-days: 1
 
   # 7.2: Twitch-Panel-Erweiterung als ZIP (zum Hochladen in der Twitch-Entwicklerkonsole) am Release
   twitch:
@@ -299,3 +337,42 @@ jobs:
         run: |
           VER=$(node -p "require('./apps/vrc-nexus-android/package.json').version")
           for i in 1 2 3 4 5 6; do gh release upload "vrc-nexus-v$VER" -R "$REPO" --clobber VRC-Nexus-Twitch-Extension.zip && break; [ $i = 6 ] && exit 1; sleep 30; done
+      - name: Teil-Liste für die Signaturliste
+        run: node apps/vrc-nexus/scripts/update-sign.js --piece siglist-piece-twitch.json VRC-Nexus-Twitch-Extension.zip
+      - name: Teil-Liste weitergeben
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: siglist-piece-twitch
+          path: siglist-piece-twitch.json
+          retention-days: 1
+
+  # 9.6: EINE signierte Prüfsummenliste „VRC-Nexus-<Version>-signaturen.json“ – ergänzt die Einträge dieses Laufs
+  #   (Handy-APK, Uhr, Zifferblatt, Nexus Pet, Twitch-ZIP). Dieselbe concurrency-Gruppe wie im Desktop-Workflow.
+  signaturen:
+    needs: [apk, watch, watchface, pet, twitch]
+    if: ${{ !cancelled() && needs.apk.result == 'success' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vrc-nexus-signaturen
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
+        with:
+          node-version: '22'
+      - name: Teil-Listen holen
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
+        with:
+          pattern: siglist-piece-*
+          merge-multiple: true
+          path: pieces
+      - name: Signaturliste ergänzen und hochladen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          VER=$(node -p "require('./apps/vrc-nexus-android/package.json').version")
+          shopt -s nullglob
+          bash apps/vrc-nexus/scripts/siglist-publish.sh "vrc-nexus-v$VER" "$VER" pieces/*.json
