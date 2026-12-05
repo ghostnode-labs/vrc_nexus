@@ -186,6 +186,12 @@ final class VrcNexusAccount
         if ($statement->fetchSingleColumn()) {
             return false;
         }
+        // 1.2.0: also not if another forum account was registered with this GhostNode account ("Mit GhostNode anmelden")
+        $statement = WCF::getDB()->prepare('SELECT userID FROM wcf1_user WHERE authData = ? AND userID <> ?');
+        $statement->execute(['ghostnode:' . (int)$presence['id'], $userID]);
+        if ($statement->fetchSingleColumn()) {
+            return false;
+        }
         $old = self::getLink($userID);
         if ($old) {
             self::revoke(self::decrypt((string)$old['token']));

@@ -20,6 +20,7 @@ Answers are cached (default 60 minutes) in `cache/vrcnexus_*.json`. Without an i
 
 ### New in 1.2.0
 
+- **Login with GhostNode** ("Mit GhostNode anmelden"): log in or register with the GhostNode account (OpenID Connect against the GhostNode website). Off by default – see *Login with GhostNode (1.2.0)* below for setup.
 - **BBCodes in every editor, incl. "About me" and signatures.** `[vrcworld]`, `[vrcavatar]` and `[vrcgroup]` now have editor buttons (icon + label, German and English). The "About me" field and signatures are rendered by WoltLab's normal HTML output (`MessageUserOptionOutput` → `HtmlOutputProcessor`), so the BBCodes work there as soon as the button exists. They are allowed by default; an administrator can still forbid them per user group (*user.message.disallowedBBCodes*, *user.signature.disallowedBBCodes*).
 - **Profile card instead of a bare link.** The VRChat profile field shows a compact card: icon, "VRChat", the shortened user ID and the button "Open profile on VRChat ↗". If the member linked a GhostNode account and released it, the VRChat name and an "in VRChat right now" marker are added from the local cache (`wcf1_vrcnexus_link`). The forum never contacts VRChat.
 - **New optional profile field "VRChat group"** (`grp_…` ID or `https://vrchat.com/home/group/grp_…`, strict validation), shown as a group card; name and image come from the configured info source, otherwise ID and link.
@@ -45,6 +46,27 @@ Members can link their forum account with their GhostNode account (*Account mana
 Setup: on the GhostNode website open *Developer portal → OAuth apps*, create a **confidential** app and enter the forum's callback address as redirect address – `https://<forum>/index.php?vrc-nexus-link/` (or `https://<forum>/vrc-nexus-link/` with URL rewriting; it must match exactly). Then enter website address, client ID (`gnc_…`) and client secret (`gns_…`) in ACP → Configuration → Options → Users → *GhostNode link*.
 
 Tests (mocks only, no WoltLab installation): `php apps/woltlab-plugin/tests/link_test.php`; with `GHOSTNODE_WEB=<checkout of the website>` additionally end-to-end against a throw-away copy of the website. The XML files validate against the WoltLab 6.0 XSDs (`xmllint --schema`).
+
+## Login with GhostNode (1.2.0)
+
+Button **"Mit GhostNode anmelden"** on the login page and the registration page (template events `login` → `3rdpartyButtons`, `register` → `sections`). Off by default.
+
+Setup: in the app you already use for the link (*Developer portal → OAuth apps*, confidential), add the forum's second redirect address `https://<forum>/index.php?vrc-nexus-auth/` (or `https://<forum>/vrc-nexus-auth/` with URL rewriting – must match exactly). Then switch on ACP → Configuration → Options → Users → *GhostNode link* → **Offer "Log in with GhostNode"**. Website address, client ID and secret are the ones of the link. The website address must be exactly the website's issuer (`https://…`, no trailing slash), otherwise every login is refused.
+
+How it works:
+
+- OAuth 2.0 authorization code + PKCE + state (WoltLab's `AbstractOauth2Action`) plus an OpenID Connect nonce. Scopes: `openid profile presence` – never `email`, never 🔞 ***.
+- The id_token is checked in the forum: RS256 signature with the website's key (`oauth.php?r=jwks`, TLS verification on), `iss` = website address, `aud` = client ID, `exp`/`iat` (60 s leeway), `nonce` (single use, bound to the browser session, 10 minutes), `sub`. `alg` other than RS256, unknown keys or keys named inside the token are refused. State, PKCE verifier and nonce are removed after one use.
+- Which forum account: the link table (`wcf1_vrcnexus_link`, made from inside the forum account) or `authData = ghostnode:<id>` (account registered with GhostNode). **Existing forum accounts are never matched by e-mail address or username.** To use GhostNode login with an existing account, log in normally and link it under *Account management → GhostNode account*.
+- Bound account → logged in (banned accounts are refused; accounts with multi-factor authentication must enter their second factor first). An existing link gets the new token (old one revoked).
+- Not bound → WoltLab's registration form with the GhostNode name as suggested username and no password (like WoltLab's GitHub login); the e-mail address must be entered and confirmed as usual. After registering, the account is bound (`authData`) and linked. Registration closed → a clear message. Registration data in the session expires after 30 minutes; the token is kept there only encrypted.
+- Logged in → links the account (same as the 1.1 link). A GhostNode account that belongs to another forum account is refused.
+- Failed logins are written to WoltLab's authentication-failure log (reason code only, never tokens); 10 failures from one IP within 30 minutes block GhostNode login for that IP for the rest of that time. Tokens never appear in URLs or logs; tokens that are not stored are revoked on the website right away.
+- Why linking from inside the account does not set `authData`: WoltLab's account management skips the current-password check for every account with `authData`, and `authData` holds only one provider (it would replace a GitHub/Google login). Accounts registered with GhostNode have no password (WoltLab's rule for third-party accounts) – removing the GhostNode *link* there keeps GhostNode login (`authData`); "Forgot password" sends them to GhostNode login (alias action `GhostnodeAuth`, the controller name WoltLab derives from `authData`). Disconnecting the GhostNode login itself in *Account management* is not supported (the checkbox WoltLab shows there has no effect; the text says so).
+
+Tests: `php apps/woltlab-plugin/tests/login_test.php` (mocks only; with `GHOSTNODE_WEB=<checkout of the website>` additionally checks an id_token issued by a throw-away copy of the website).
+
+Unsure (needs a real WoltLab 6 test installation): the RegisterForm events `registerVia3rdParty`/`saved` and the template events were checked in WoltLab's 6.0 source but not run inside WoltLab; behaviour of the session change during registration.
 
 ## Build & install
 
