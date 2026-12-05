@@ -61,7 +61,7 @@ module.exports = function (test) {
     });
 
     test('9.6 Übergang: alte .sig bis 9.7, ab 9.8 nur die Liste', () => {
-        assert.strictEqual(S.LEGACY_SIG_UNTIL, '9.7');
+        assert.strictEqual(S.LEGACY_SIG_UNTIL, '9.6');
         for (const v of ['9.5.3', '9.6.0', '9.7.0', '9.7.12']) assert.ok(S.legacyWanted(v), v);
         for (const v of ['9.8.0', '9.10.0', '10.0.0', '2026.1204.1', '', 'x']) assert.ok(!S.legacyWanted(v), v);
     });

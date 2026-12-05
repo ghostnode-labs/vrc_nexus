@@ -191,7 +191,7 @@ jobs:
           "SIGNED=1" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           "SIGNED_BY=signpath" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
       # 9.4: Ed25519-Signatur je Datei (<Datei>.sig) – über die endgültigen (ggf. Authenticode-signierten) EXE-Dateien
-      # 9.6: alte .sig nur noch bis 9.7 (LEGACY_SIG_UNTIL in backend/updsig.js) – Apps ≤ 9.5 kennen nur die
+      # 9.6: alte .sig nur noch bis 9.6 (LEGACY_SIG_UNTIL in backend/updsig.js) – Apps ≤ 9.5 kennen nur die
       - name: Update-Signaturen erstellen (alt, Übergang)
         working-directory: app
         shell: bash

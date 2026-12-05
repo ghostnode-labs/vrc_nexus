@@ -9,7 +9,7 @@
  *       zeigt den öffentlichen Schlüssel (für UPDATE_PUBKEY) – aus der Datei oder aus der Umgebungsvariable UPDATE_SIGNING_KEY
  *   UPDATE_SIGNING_KEY=… node scripts/update-sign.js --version 9.4.0 [--legacy-auto] dist/a.exe dist/b.exe …
  *       alt (v1): schreibt zu jeder Datei „<Datei>.sig“; bricht ab, wenn der Schlüssel fehlt oder nicht zum eingebauten öffentlichen passt.
- *       9.6: mit --legacy-auto nur, solange die Version ≤ LEGACY_SIG_UNTIL (backend/updsig.js, „9.7“) ist – ab 9.8 tut der Schritt nichts.
+ *       9.6: mit --legacy-auto nur, solange die Version ≤ LEGACY_SIG_UNTIL (backend/updsig.js, „9.6“) ist – ab 9.7 tut der Schritt nichts.
  *       Umgebungsvariable LEGACY_SIG=1 / 0 erzwingt bzw. unterdrückt die alten .sig unabhängig von der Version.
  *
  * 9.6 – eine signierte Liste je Release („VRC-Nexus-<Version>-signaturen.json“, Format in backend/updsig.js):

@@ -21,7 +21,7 @@
  *     <Dateiname> \t <Größe> \t <SHA-256 hex>      – eine Zeile je Datei, nach Dateiname sortiert (Bytefolge, nur ASCII erlaubt)
  * Dateinamen dürfen weder \t noch \n enthalten (Regex unten), damit ist die Darstellung eindeutig.
  * Übergang: 9.6 und 9.7 veröffentlichen zusätzlich die alten „<Datei>.sig“ (Apps ≤ 9.5.x kennen nur die),
- * ab 9.8 nur noch die Liste – Schalter LEGACY_SIG_UNTIL unten (scripts/update-sign.js wertet ihn aus).
+ * ab 9.7 nur noch die Liste – Schalter LEGACY_SIG_UNTIL unten (scripts/update-sign.js wertet ihn aus).
  */
 const crypto = require('crypto');
 const fs = require('fs');
@@ -40,7 +40,7 @@ const LIST_MAGIC = 'ghostnode-update-list-v2';
 const LIST_MAX = 65536;   // Liste mit ~20 Dateien ist ~3 KB
 const LIST_FILES_MAX = 500;
 /** 9.6 Übergang: bis einschließlich dieser Version (Major.Minor) zusätzlich die alten .sig-Dateien veröffentlichen; ab 9.8 nur die Liste */
-const LEGACY_SIG_UNTIL = '9.7';
+const LEGACY_SIG_UNTIL = '9.6';   // Owner 2026-12-05: ab 9.7 keine einzelnen .sig mehr – Apps ≤ 9.5 holen sich 9.6 (letzte Version mit .sig, kennt die Liste)
 /** Name der Signaturliste eines Releases */
 const listName = version => 'VRC-Nexus-' + version + '-signaturen.json';
 const FILE_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/;

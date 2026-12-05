@@ -62,7 +62,7 @@ integers, hashes lowercase hex – so the text is unambiguous. JSON key order do
   signature always rejects the update; only if the file is simply missing from a valid list does
   the app fall back to `<file>.sig`.
 - **Transition:** 9.6 and 9.7 also publish the old `<file>.sig` (installed apps ≤ 9.5.x only know
-  those). From 9.8 on only the list is published: `LEGACY_SIG_UNTIL = '9.7'` in
+  those). From 9.7 on only the list is published: `LEGACY_SIG_UNTIL = '9.6'` in
   `backend/updsig.js` (CI uses `update-sign.js --legacy-auto`; `LEGACY_SIG=1|0` forces it on/off).
 
 ## One-time setup (owner)
