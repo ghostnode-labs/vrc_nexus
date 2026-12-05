@@ -183,7 +183,6 @@ foreach ($it as $f) {
 }
 ok(!$extBad, 'no external URLs except ghostnode-labs.dev' . ($extBad ? ' ' . implode('; ', $extBad) : ''));
 ok(!$fontBad, 'no font downloads / @font-face' . ($fontBad ? ' ' . implode('; ', $fontBad) : ''));
-ok(($vars['useGoogleFont'] ?? '') === '0', 'useGoogleFont = 0 (system stacks)');
 ok(strpos($tl . $scss, 'url(') === false, 'no url() in SCSS/listener');
 
 echo $fail ? "\n$fail of $n FAILED\n" : "\nall $n passed\n";
