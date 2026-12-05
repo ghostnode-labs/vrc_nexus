@@ -7,6 +7,7 @@ Package `com.ghostnode.vrcnexus` for **WoltLab Suite Core 6.x** (free, no paid a
 | `[vrcworld]` | `[vrcworld]wrld_…[/vrcworld]` or `[vrcworld]https://vrchat.com/home/world/wrld_…[/vrcworld]` |
 | `[vrcavatar]` | `[vrcavatar]avtr_…[/vrcavatar]` |
 | `[vrcgroup]` | `[vrcgroup]grp_…[/vrcgroup]` |
+| `[gnposter]` (1.3.0) | `[gnposter]my-poster[/gnposter]` or `[gnposter=jpg]my-poster[/gnposter]` – GhostNode VRChat poster image |
 
 Renders an info card with link to vrchat.com. Works in every editor of the Core (articles, comments, profiles) and in apps such as the forum.
 
@@ -17,6 +18,16 @@ Renders an info card with link to vrchat.com. Works in every editor of the Core 
 ```
 
 Answers are cached (default 60 minutes) in `cache/vrcnexus_*.json`. Without an info source the cards show ID and link only – no requests to VRChat are made by the forum.
+
+### New in 1.3.0
+
+- **Poster BBCode `[gnposter]slug[/gnposter]`** (own editor button "GhostNode poster"): embeds the VRChat poster image `<website>/p.php/<slug>.png` (`[gnposter=jpg]…` for `.jpg`) as a lazy-loaded `<img>` with alt text, linked to the full image (`rel="nofollow ugc noopener"`). The slug is validated strictly (`^[a-z0-9][a-z0-9_-]{0,63}$`, lower-cased like the website does); anything else is shown as escaped text. The base address is the existing option *Address of the GhostNode website* (fallback `https://ghostnode-labs.dev`). The forum itself never requests the image, the visitor's browser does.
+- **Box "GhostNode events"** (sidebar box, like "In VRChat right now"; place it under ACP → Appearance → Boxes): the next public events of the GhostNode website. A new cronjob (every 15 minutes) calls `GET <website>/api.php?r=calendar&days=N` with a **read-only API key** (`gnk_…`, `Authorization: Bearer`) and writes `cache/vrcnexus_calendar.json`; the box only reads that file – no HTTP on page views. Options under ACP → Configuration → Options → Users → *GhostNode link* → *GhostNode events*: API key, time range (1–60 days, default 14), maximum entries (1–20, default 5).
+  - The key is stored encrypted: you enter `gnk_…`, the next cronjob run replaces it with a `v1:…` value (AES-256-GCM with `SIGNATURE_SECRET`, own key label). Until then it is plain in the option.
+  - Only public events: create the key on the website with only the right "Read", preferably for an account without special calendar rights (the website decides what a key sees – the forum asks for no private scope and additionally drops every entry flagged private or non-public). Responses are re-validated (types, lengths, dates), limited to 20 entries; on timeout, HTTP error or bad JSON the old cache stays.
+- **GhostNode marker in posts**: members with a valid GhostNode link get a small ghost icon "GhostNode" in the post author sidebar (template listener `messageSidebar` / `afterUserTitle`, checked in WoltLab 6.0 and 6.2), plus a green "in VRChat right now" dot if they released their online status and it is fresh. Data comes from one cached map (`VrcNexusMarkerCacheBuilder`, reset by the presence cronjob and on link/unlink), loaded once per request – no query per post, no HTTP.
+- Update from 1.0.x, 1.1.x and 1.2.x (1.2.0 also gets the 1.2.1 login button fix): data stays; only the PIPs that changed are re-imported.
+- Tests: `php apps/woltlab-plugin/tests/extras_test.php` (poster slug/escaping/URLs, calendar parsing/limits/cache/timeouts/private entries, key encryption, marker batching, package blocks, language keys; with `WOLTLAB_XSD=<folder with the XSDs>` also `xmllint` on all XML).
 
 ### New in 1.2.1
 

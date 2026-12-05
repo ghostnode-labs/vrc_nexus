@@ -163,6 +163,15 @@ final class VrcNexusAccount
         }
     }
 
+    /** 1.3.0: forget the cached marker map of the post sidebar (no-op where the cache builder is not loaded, e.g. in tests). */
+    public static function resetMarkers(): void
+    {
+        $builder = '\\wcf\\system\\cache\\builder\\VrcNexusMarkerCacheBuilder';
+        if (\class_exists($builder)) {
+            $builder::getInstance()->reset();
+        }
+    }
+
     // ---------- storage ----------
 
     public static function getLink(int $userID): ?array
@@ -205,6 +214,7 @@ final class VrcNexusAccount
             $userID, $presence['id'], $presence['name'], self::encrypt($token), $presence['online'],
             $presence['vrchatName'], $presence['vrchatURL'], $presence['profileURL'], TIME_NOW, TIME_NOW,
         ]);
+        self::resetMarkers();
 
         return true;
     }
@@ -218,6 +228,7 @@ final class VrcNexusAccount
         self::revoke(self::decrypt((string)$old['token']));
         $statement = WCF::getDB()->prepare('DELETE FROM wcf1_vrcnexus_link WHERE userID = ?');
         $statement->execute([$userID]);
+        self::resetMarkers();
     }
 
     /**
@@ -257,6 +268,7 @@ final class VrcNexusAccount
             }
             WCF::getDB()->commitTransaction();
         }
+        self::resetMarkers();
     }
 
     /**

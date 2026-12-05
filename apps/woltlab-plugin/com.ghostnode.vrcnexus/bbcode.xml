@@ -38,5 +38,18 @@
 				</attribute>
 			</attributes>
 		</bbcode>
+		<!-- 1.3.0: VRChat poster image of the GhostNode website; the content is the slug, the optional attribute the file type (png|jpg) -->
+		<bbcode name="gnposter">
+			<classname>wcf\system\bbcode\GhostnodePosterBBCode</classname>
+			<isBlockElement>1</isBlockElement>
+			<wysiwygicon>image</wysiwygicon>
+			<buttonlabel>wcf.editor.button.gnposter</buttonlabel>
+			<attributes>
+				<attribute name="0">
+					<validationpattern><![CDATA[^(png|jpg)$]]></validationpattern>
+					<required>0</required>
+				</attribute>
+			</attributes>
+		</bbcode>
 	</import>
 </data>

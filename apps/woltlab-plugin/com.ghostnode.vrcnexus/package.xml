@@ -3,9 +3,9 @@
 	<packageinformation>
 		<packagename>VRC Nexus – VRChat for WoltLab</packagename>
 		<packagename language="de">VRC Nexus – VRChat für WoltLab</packagename>
-		<packagedescription>Info cards for VRChat worlds, avatars and groups ([vrcworld], [vrcavatar], [vrcgroup]), VRChat profile cards (user and group), editor buttons, "in VRChat right now" box, linking with GhostNode accounts and login with GhostNode.</packagedescription>
-		<packagedescription language="de">Info-Karten für VRChat-Welten, Avatare und Gruppen ([vrcworld], [vrcavatar], [vrcgroup]), VRChat-Profil- und Gruppenkarten, Editor-Buttons, Box „Gerade in VRChat“, Kopplung mit GhostNode-Konten und „Mit GhostNode anmelden“.</packagedescription>
-		<version>1.2.1</version>
+		<packagedescription>Info cards for VRChat worlds, avatars and groups ([vrcworld], [vrcavatar], [vrcgroup]), VRChat profile cards (user and group), editor buttons, "in VRChat right now" box, poster BBCode [gnposter], box "GhostNode events", GhostNode marker in posts, linking with GhostNode accounts and login with GhostNode.</packagedescription>
+		<packagedescription language="de">Info-Karten für VRChat-Welten, Avatare und Gruppen ([vrcworld], [vrcavatar], [vrcgroup]), VRChat-Profil- und Gruppenkarten, Editor-Buttons, Box „Gerade in VRChat“, Poster-BBCode [gnposter], Box „GhostNode-Termine“, GhostNode-Markierung in Beiträgen, Kopplung mit GhostNode-Konten und „Mit GhostNode anmelden“.</packagedescription>
+		<version>1.3.0</version>
 		<date>2026-12-05</date>
 	</packageinformation>
 	<authorinformation>
@@ -34,6 +34,9 @@
 		<!-- 1.2.0: Mit GhostNode anmelden -->
 		<instruction type="templateListener">templateListenerLogin.xml</instruction>
 		<instruction type="eventListener">eventListenerLogin.xml</instruction>
+		<!-- 1.3.0: poster BBCode, box "GhostNode events", post sidebar marker -->
+		<instruction type="templateListener">templateListenerMarker.xml</instruction>
+		<instruction type="eventListener">eventListenerMarker.xml</instruction>
 	</instructions>
 	<instructions type="update" fromversion="1.0.*">
 		<instruction type="file" />
@@ -51,8 +54,11 @@
 		<!-- 1.2.0: Mit GhostNode anmelden -->
 		<instruction type="templateListener">templateListenerLogin.xml</instruction>
 		<instruction type="eventListener">eventListenerLogin.xml</instruction>
+		<!-- 1.3.0: poster BBCode, box "GhostNode events", post sidebar marker -->
+		<instruction type="templateListener">templateListenerMarker.xml</instruction>
+		<instruction type="eventListener">eventListenerMarker.xml</instruction>
 	</instructions>
-	<!-- 1.1.x → 1.2.0: data stays; code, templates, strings, BBCodes (editor buttons), new profile field, login option, login button + registration listener -->
+	<!-- 1.1.x → 1.3.0: data stays; code, templates, strings, options, BBCodes (editor buttons + [gnposter]), profile field, the new box/controller/cronjob, login button + registration listener, sidebar marker -->
 	<instructions type="update" fromversion="1.1.*">
 		<instruction type="file" />
 		<instruction type="template" />
@@ -60,11 +66,26 @@
 		<instruction type="option" />
 		<instruction type="bbcode" />
 		<instruction type="userOption" />
+		<instruction type="objectType" />
+		<instruction type="box" />
+		<instruction type="cronjob" />
 		<instruction type="templateListener">templateListenerLogin.xml</instruction>
 		<instruction type="eventListener">eventListenerLogin.xml</instruction>
+		<instruction type="templateListener">templateListenerMarker.xml</instruction>
+		<instruction type="eventListener">eventListenerMarker.xml</instruction>
 	</instructions>
-	<!-- 1.2.0 → 1.2.1: login button for WoltLab 6.1+ (template thirdPartySsoButtons) -->
-	<instructions type="update" fromversion="1.2.0">
+	<!-- 1.2.x → 1.3.0 (1.2.0 also gets the 1.2.1 login button listener; the first matching block is used): only what changed -->
+	<instructions type="update" fromversion="1.2.*">
+		<instruction type="file" />
+		<instruction type="template" />
+		<instruction type="language" />
+		<instruction type="option" />
+		<instruction type="bbcode" />
+		<instruction type="objectType" />
+		<instruction type="box" />
+		<instruction type="cronjob" />
 		<instruction type="templateListener">templateListenerLogin.xml</instruction>
+		<instruction type="templateListener">templateListenerMarker.xml</instruction>
+		<instruction type="eventListener">eventListenerMarker.xml</instruction>
 	</instructions>
 </package>

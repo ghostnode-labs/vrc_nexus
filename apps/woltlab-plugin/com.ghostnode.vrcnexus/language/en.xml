@@ -41,6 +41,11 @@
 		<item name="wcf.vrcnexus.login.error.ambiguous"><![CDATA[This GhostNode account is linked with more than one forum account. Please contact the forum staff.]]></item>
 		<item name="wcf.vrcnexus.login.error.registerDisabled"><![CDATA[No forum account is linked with this GhostNode account yet, and registration is currently closed in this forum. If you already have a forum account, log in there and link GhostNode under “Account management → GhostNode account”.]]></item>
 		<item name="wcf.vrcnexus.login.error.expired"><![CDATA[The registration with GhostNode has expired. Please start it again with “Log in with GhostNode”.]]></item>
+		<item name="wcf.vrcnexus.poster.alt"><![CDATA[VRChat poster: %s]]></item>
+		<item name="wcf.vrcnexus.calendar.all"><![CDATA[All events]]></item>
+		<item name="wcf.vrcnexus.calendar.allDay"><![CDATA[all day]]></item>
+		<item name="wcf.vrcnexus.marker.title"><![CDATA[Linked with a GhostNode account]]></item>
+		<item name="wcf.vrcnexus.marker.label"><![CDATA[GhostNode]]></item>
 	</category>
 	<category name="wcf.acp.option">
 		<item name="wcf.acp.option.category.message.vrcnexus"><![CDATA[VRC Nexus]]></item>
@@ -56,11 +61,19 @@
 		<item name="wcf.acp.option.vrcnexus_client_secret.description"><![CDATA[Shown only once when the app is created. Stays in the forum and is never shown to members.]]></item>
 		<item name="wcf.acp.option.vrcnexus_login_enabled"><![CDATA[Offer “Log in with GhostNode”]]></item>
 		<item name="wcf.acp.option.vrcnexus_login_enabled.description"><![CDATA[Shows the button “Log in with GhostNode” on the login and registration pages. Uses the same app as the link; additionally enter the redirect address of the “vrc-nexus-auth” action in the app on the GhostNode website (e.g. https://forum.example/index.php?vrc-nexus-auth/). Existing forum accounts are never matched by e-mail or username – only by a link made from inside the logged-in account.]]></item>
+		<item name="wcf.acp.option.category.user.vrcnexus.calendar"><![CDATA[GhostNode events (VRC Nexus)]]></item>
+		<item name="wcf.acp.option.category.user.vrcnexus.calendar.description"><![CDATA[Box “GhostNode events”: shows the next public events of the GhostNode website (address above). A cronjob fetches them every 15 minutes into a cache; page views make no request. Use a read-only key (website → API keys, only the right “Read”) of an account without special calendar rights, so only public events are delivered.]]></item>
+		<item name="wcf.acp.option.vrcnexus_calendar_key"><![CDATA[API key (gnk_…)]]></item>
+		<item name="wcf.acp.option.vrcnexus_calendar_key.description"><![CDATA[Empty = box off. After saving, the cronjob encrypts the key (AES-256-GCM, SIGNATURE_SECRET) and replaces it here with a “v1:…” value. To change it, just enter a new “gnk_…” key.]]></item>
+		<item name="wcf.acp.option.vrcnexus_calendar_days"><![CDATA[Time range (days)]]></item>
+		<item name="wcf.acp.option.vrcnexus_calendar_days.description"><![CDATA[How many days ahead (1–60).]]></item>
+		<item name="wcf.acp.option.vrcnexus_calendar_max"><![CDATA[At most this many entries]]></item>
 	</category>
 	<category name="wcf.editor.button">
 		<item name="wcf.editor.button.vrcworld"><![CDATA[VRChat world]]></item>
 		<item name="wcf.editor.button.vrcavatar"><![CDATA[VRChat avatar]]></item>
 		<item name="wcf.editor.button.vrcgroup"><![CDATA[VRChat group]]></item>
+		<item name="wcf.editor.button.gnposter"><![CDATA[GhostNode poster]]></item>
 	</category>
 	<category name="wcf.user.menu">
 		<item name="wcf.user.menu.profile.vrcnexus"><![CDATA[GhostNode account]]></item>

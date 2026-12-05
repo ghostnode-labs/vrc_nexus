@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 1.3.0: hands the lazy marker lookup (VrcNexusMarker) to every page, so the post sidebar template can ask it per author without a query per post.
+     Event "assignVariables" of wcf\page\AbstractPage (fired in WoltLab/WCF 6.0 and 6.2 lib/page/AbstractPage.class.php::assignVariables(); inherit = also for forms and subclasses). -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/eventListener.xsd">
+	<import>
+		<eventlistener name="vrcnexusMarkerAssign">
+			<eventclassname>wcf\page\AbstractPage</eventclassname>
+			<eventname>assignVariables</eventname>
+			<listenerclassname>wcf\system\event\listener\VrcNexusMarkerListener</listenerclassname>
+			<inherit>1</inherit>
+			<environment>user</environment>
+		</eventlistener>
+	</import>
+</data>

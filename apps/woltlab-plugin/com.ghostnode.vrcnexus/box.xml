@@ -16,5 +16,21 @@
 				<title>In VRChat right now</title>
 			</content>
 		</box>
+		<!-- 1.3.0: next public events of the GhostNode website (cache only, no request on page view) -->
+		<box identifier="com.ghostnode.vrcnexus.CalendarBox">
+			<name language="de">GhostNode-Termine</name>
+			<name language="en">GhostNode events</name>
+			<boxType>system</boxType>
+			<objectType>com.ghostnode.vrcnexus.calendarBox</objectType>
+			<position>sidebarRight</position>
+			<showHeader>1</showHeader>
+			<visibleEverywhere>0</visibleEverywhere>
+			<content language="de">
+				<title>GhostNode-Termine</title>
+			</content>
+			<content language="en">
+				<title>GhostNode events</title>
+			</content>
+		</box>
 	</import>
 </data>
