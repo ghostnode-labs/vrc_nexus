@@ -30,6 +30,16 @@
 		<item name="wcf.vrcnexus.link.removed"><![CDATA[The link was removed and the access token revoked on the GhostNode website.]]></item>
 		<item name="wcf.vrcnexus.link.error.scope"><![CDATA[The GhostNode website did not grant the required permission (“Forum link”). Please try again.]]></item>
 		<item name="wcf.vrcnexus.link.error.taken"><![CDATA[This GhostNode account is already linked with another forum account. Remove the link there first.]]></item>
+		<!-- 1.2.0: login with GhostNode -->
+		<item name="wcf.vrcnexus.login.button"><![CDATA[Log in with GhostNode]]></item>
+		<item name="wcf.vrcnexus.login.register.title"><![CDATA[Register with GhostNode]]></item>
+		<item name="wcf.vrcnexus.login.register.description"><![CDATA[You have a GhostNode account? Register with it – no separate forum password needed. The forum only receives your GhostNode name and the profile fields you release; never your password, never your e-mail address, never 🔞 data.]]></item>
+		<item name="wcf.vrcnexus.login.error.failed"><![CDATA[Logging in with GhostNode did not work. Please try again.]]></item>
+		<item name="wcf.vrcnexus.login.error.blocked"><![CDATA[Too many failed GhostNode logins from your connection. Please wait half an hour and try again.]]></item>
+		<item name="wcf.vrcnexus.login.error.banned"><![CDATA[This forum account is banned. Logging in is not possible.]]></item>
+		<item name="wcf.vrcnexus.login.error.ambiguous"><![CDATA[This GhostNode account is linked with more than one forum account. Please contact the forum staff.]]></item>
+		<item name="wcf.vrcnexus.login.error.registerDisabled"><![CDATA[No forum account is linked with this GhostNode account yet, and registration is currently closed in this forum. If you already have a forum account, log in there and link GhostNode under “Account management → GhostNode account”.]]></item>
+		<item name="wcf.vrcnexus.login.error.expired"><![CDATA[The registration with GhostNode has expired. Please start it again with “Log in with GhostNode”.]]></item>
 	</category>
 	<category name="wcf.acp.option">
 		<item name="wcf.acp.option.category.message.vrcnexus"><![CDATA[VRC Nexus]]></item>
@@ -43,6 +53,8 @@
 		<item name="wcf.acp.option.vrcnexus_client_id"><![CDATA[Client ID (gnc_…)]]></item>
 		<item name="wcf.acp.option.vrcnexus_client_secret"><![CDATA[Client secret (gns_…)]]></item>
 		<item name="wcf.acp.option.vrcnexus_client_secret.description"><![CDATA[Shown only once when the app is created. Stays in the forum and is never shown to members.]]></item>
+		<item name="wcf.acp.option.vrcnexus_login_enabled"><![CDATA[Offer “Log in with GhostNode”]]></item>
+		<item name="wcf.acp.option.vrcnexus_login_enabled.description"><![CDATA[Shows the button “Log in with GhostNode” on the login and registration pages. Uses the same app as the link; additionally enter the redirect address of the “vrc-nexus-auth” action in the app on the GhostNode website (e.g. https://forum.example/index.php?vrc-nexus-auth/). Existing forum accounts are never matched by e-mail or username – only by a link made from inside the logged-in account.]]></item>
 	</category>
 	<category name="wcf.user.menu">
 		<item name="wcf.user.menu.profile.vrcnexus"><![CDATA[GhostNode account]]></item>
@@ -50,6 +62,11 @@
 	<category name="wcf.user.option">
 		<item name="wcf.user.option.vrcnexusVrchat"><![CDATA[VRChat]]></item>
 		<item name="wcf.user.option.vrcnexusVrchat.description"><![CDATA[Your VRChat user ID (usr_…) or the link to your profile on vrchat.com – optional.]]></item>
+	</category>
+	<category name="wcf.user">
+		<item name="wcf.user.3rdparty.ghostnode"><![CDATA[GhostNode]]></item>
+		<item name="wcf.user.3rdparty.ghostnode.disconnect"><![CDATA[Disconnect the GhostNode login – not possible here: this account was registered with GhostNode and has no password of its own. Please contact the forum staff.]]></item>
+		<item name="wcf.user.3rdparty.ghostnode.register"><![CDATA[You are registering with your GhostNode account. You do not need a forum password – from now on you log in with “Log in with GhostNode”. Please enter your e-mail address; GhostNode does not share it.]]></item>
 	</category>
 </import>
 </language>

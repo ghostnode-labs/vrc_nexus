@@ -30,6 +30,16 @@
 		<item name="wcf.vrcnexus.link.removed"><![CDATA[Die Verbindung wurde entfernt und der Zugangsschlüssel auf der GhostNode-Webseite widerrufen.]]></item>
 		<item name="wcf.vrcnexus.link.error.scope"><![CDATA[Die GhostNode-Webseite hat die nötige Freigabe („Foren-Kopplung“) nicht erteilt. Bitte erneut versuchen.]]></item>
 		<item name="wcf.vrcnexus.link.error.taken"><![CDATA[Dieses GhostNode-Konto ist schon mit einem anderen Forenkonto verbunden. Entferne dort zuerst die Verbindung.]]></item>
+		<!-- 1.2.0: Mit GhostNode anmelden -->
+		<item name="wcf.vrcnexus.login.button"><![CDATA[Mit GhostNode anmelden]]></item>
+		<item name="wcf.vrcnexus.login.register.title"><![CDATA[Mit GhostNode registrieren]]></item>
+		<item name="wcf.vrcnexus.login.register.description"><![CDATA[Du hast ein GhostNode-Konto? Dann kannst du dich damit registrieren – ohne eigenes Forenpasswort. Das Forum bekommt nur deinen GhostNode-Namen und die Profil-Felder, die du freigibst; nie dein Passwort, nie deine E-Mail-Adresse, nie 🔞-Daten.]]></item>
+		<item name="wcf.vrcnexus.login.error.failed"><![CDATA[Die Anmeldung mit GhostNode hat nicht geklappt. Bitte versuche es noch einmal.]]></item>
+		<item name="wcf.vrcnexus.login.error.blocked"><![CDATA[Zu viele fehlgeschlagene Anmeldungen mit GhostNode von deiner Verbindung. Bitte warte eine halbe Stunde und versuche es dann noch einmal.]]></item>
+		<item name="wcf.vrcnexus.login.error.banned"><![CDATA[Dieses Forenkonto ist gesperrt. Eine Anmeldung ist nicht möglich.]]></item>
+		<item name="wcf.vrcnexus.login.error.ambiguous"><![CDATA[Dieses GhostNode-Konto ist mit mehr als einem Forenkonto verbunden. Bitte wende dich an die Forenleitung.]]></item>
+		<item name="wcf.vrcnexus.login.error.registerDisabled"><![CDATA[Mit diesem GhostNode-Konto ist noch kein Forenkonto verbunden, und die Registrierung ist in diesem Forum zurzeit geschlossen. Hast du schon ein Forenkonto, melde dich dort an und verbinde GhostNode unter „Konto-Verwaltung → GhostNode-Konto“.]]></item>
+		<item name="wcf.vrcnexus.login.error.expired"><![CDATA[Die Registrierung mit GhostNode ist abgelaufen. Bitte starte sie noch einmal über „Mit GhostNode anmelden“.]]></item>
 	</category>
 	<category name="wcf.acp.option">
 		<item name="wcf.acp.option.category.message.vrcnexus"><![CDATA[VRC Nexus]]></item>
@@ -43,6 +53,8 @@
 		<item name="wcf.acp.option.vrcnexus_client_id"><![CDATA[Client-ID (gnc_…)]]></item>
 		<item name="wcf.acp.option.vrcnexus_client_secret"><![CDATA[Client-Geheimnis (gns_…)]]></item>
 		<item name="wcf.acp.option.vrcnexus_client_secret.description"><![CDATA[Wird nur einmal beim Anlegen der App angezeigt. Bleibt im Forum und wird nie an Mitglieder ausgegeben.]]></item>
+		<item name="wcf.acp.option.vrcnexus_login_enabled"><![CDATA[„Mit GhostNode anmelden“ anbieten]]></item>
+		<item name="wcf.acp.option.vrcnexus_login_enabled.description"><![CDATA[Zeigt auf der Anmelde- und Registrierungsseite den Knopf „Mit GhostNode anmelden“. Nutzt dieselbe App wie die Kopplung; trage in der App auf der GhostNode-Webseite zusätzlich die Weiterleitungs-Adresse der Aktion „vrc-nexus-auth“ ein (z. B. https://forum.example/index.php?vrc-nexus-auth/). Bestehende Forenkonten werden nie über E-Mail oder Benutzernamen zugeordnet – nur über eine Kopplung aus dem angemeldeten Konto heraus.]]></item>
 	</category>
 	<category name="wcf.user.menu">
 		<item name="wcf.user.menu.profile.vrcnexus"><![CDATA[GhostNode-Konto]]></item>
@@ -50,6 +62,11 @@
 	<category name="wcf.user.option">
 		<item name="wcf.user.option.vrcnexusVrchat"><![CDATA[VRChat]]></item>
 		<item name="wcf.user.option.vrcnexusVrchat.description"><![CDATA[Deine VRChat-User-ID (usr_…) oder der Link zu deinem Profil auf vrchat.com – freiwillig.]]></item>
+	</category>
+	<category name="wcf.user">
+		<item name="wcf.user.3rdparty.ghostnode"><![CDATA[GhostNode]]></item>
+		<item name="wcf.user.3rdparty.ghostnode.disconnect"><![CDATA[Anmeldung mit GhostNode trennen – geht hier nicht: Dieses Konto wurde mit GhostNode registriert und hat kein eigenes Passwort. Bitte wende dich an die Forenleitung.]]></item>
+		<item name="wcf.user.3rdparty.ghostnode.register"><![CDATA[Du registrierst dich mit deinem GhostNode-Konto. Ein Forenpasswort brauchst du nicht – du meldest dich künftig mit „Mit GhostNode anmelden“ an. Bitte gib deine E-Mail-Adresse an; GhostNode gibt sie nicht weiter.]]></item>
 	</category>
 </import>
 </language>

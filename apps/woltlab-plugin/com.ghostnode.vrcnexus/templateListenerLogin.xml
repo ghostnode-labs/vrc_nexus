@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 1.2.0: "Mit GhostNode anmelden" – button on the login page (event "3rdpartyButtons" inside the third-party list of
+     login.tpl) and on the registration page (event "sections" of register.tpl, not shown during a third-party registration).
+     Both events checked in WoltLab/WCF 6.0 com.woltlab.wcf/templates/login.tpl and register.tpl. Shown only when the
+     feature is switched on and website address, client ID and client secret are set. -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/templateListener.xsd">
+	<import>
+		<templatelistener name="vrcnexusLoginButton">
+			<environment>user</environment>
+			<templatename>login</templatename>
+			<eventname>3rdpartyButtons</eventname>
+			<templatecode><![CDATA[{if VRCNEXUS_LOGIN_ENABLED && VRCNEXUS_SITE_URL !== '' && VRCNEXUS_CLIENT_ID !== '' && VRCNEXUS_CLIENT_SECRET !== ''}<li id="ghostnodeAuth" class="thirdPartyLogin"><a href="{link controller='VrcNexusAuth'}{/link}" class="button thirdPartyLoginButton ghostnodeLoginButton" rel="nofollow">{icon size=24 name='ghost'} <span>{lang}wcf.vrcnexus.login.button{/lang}</span></a></li>{/if}]]></templatecode>
+		</templatelistener>
+		<templatelistener name="vrcnexusRegisterButton">
+			<environment>user</environment>
+			<templatename>register</templatename>
+			<eventname>sections</eventname>
+			<templatecode><![CDATA[{if !$isExternalAuthentication && VRCNEXUS_LOGIN_ENABLED && VRCNEXUS_SITE_URL !== '' && VRCNEXUS_CLIENT_ID !== '' && VRCNEXUS_CLIENT_SECRET !== ''}<section class="section"><h2 class="sectionTitle">{lang}wcf.vrcnexus.login.register.title{/lang}</h2><p>{lang}wcf.vrcnexus.login.register.description{/lang}</p><div class="userLoginButtons"><a href="{link controller='VrcNexusAuth'}{/link}" class="button thirdPartyLoginButton ghostnodeLoginButton" rel="nofollow">{icon size=24 name='ghost'} <span>{lang}wcf.vrcnexus.login.button{/lang}</span></a></div></section>{/if}]]></templatecode>
+		</templatelistener>
+	</import>
+</data>

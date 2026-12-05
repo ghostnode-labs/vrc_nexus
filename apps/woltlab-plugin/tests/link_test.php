@@ -116,6 +116,7 @@ namespace {
     WCF::$pdo->exec("CREATE TABLE wcf1_vrcnexus_link (userID INTEGER PRIMARY KEY, siteUserID INTEGER NOT NULL UNIQUE, siteName VARCHAR(100) NOT NULL DEFAULT '', token TEXT NOT NULL,
         onlineState TINYINT NOT NULL DEFAULT -1, vrchatName VARCHAR(100) NOT NULL DEFAULT '', vrchatURL VARCHAR(255) NOT NULL DEFAULT '', profileURL VARCHAR(255) NOT NULL DEFAULT '',
         isValid TINYINT NOT NULL DEFAULT 1, linkTime INTEGER NOT NULL DEFAULT 0, checkTime INTEGER NOT NULL DEFAULT 0)");
+    WCF::$pdo->exec("CREATE TABLE wcf1_user (userID INTEGER PRIMARY KEY, authData VARCHAR(191) NOT NULL DEFAULT '')");   // 1.2.0: saveLink() also checks authData
 
     // ---------- configuration ----------
     t(VrcNexusAccount::siteUrl() === 'https://ghostnode.test', 'site address: trailing / removed');

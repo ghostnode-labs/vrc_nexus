@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 1.2.0: finishes a registration started with "Mit GhostNode anmelden" (authData before the account is created,
+     forum link afterwards). Events checked in WoltLab/WCF 6.0 lib/form/RegisterForm.class.php::save(). -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/eventListener.xsd">
+	<import>
+		<eventlistener name="vrcnexusRegisterBefore">
+			<eventclassname>wcf\form\RegisterForm</eventclassname>
+			<eventname>registerVia3rdParty</eventname>
+			<listenerclassname>wcf\system\event\listener\VrcNexusRegisterListener</listenerclassname>
+			<environment>user</environment>
+		</eventlistener>
+		<eventlistener name="vrcnexusRegisterAfter">
+			<eventclassname>wcf\form\RegisterForm</eventclassname>
+			<eventname>saved</eventname>
+			<listenerclassname>wcf\system\event\listener\VrcNexusRegisterListener</listenerclassname>
+			<environment>user</environment>
+		</eventlistener>
+	</import>
+</data>
