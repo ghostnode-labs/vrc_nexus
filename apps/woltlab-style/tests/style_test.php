@@ -54,13 +54,59 @@ $pairs = [
     ['wcfContentLink', 'wcfContentBackground', 'link'],
     ['wcfContentLinkActive', 'wcfContentBackground', 'link hover (violet)'],
     ['wcfContentHeadlineText', 'wcfContentBackground', 'headline'],
-    ['wcfLayoutText', 'wcfLayoutBackground', 'page text'],
     ['wcfSidebarText', 'wcfSidebarBackground', 'sidebar text'],
     ['wcfSidebarLink', 'wcfSidebarBackground', 'sidebar link'],
     ['wcfSidebarLinkActive', 'wcfSidebarBackground', 'sidebar link hover'],
     ['wcfSidebarDimmedText', 'wcfSidebarBackground', 'sidebar muted'],
-    ['wcfBoxText', 'wcfBoxBackground', 'box text'],
-    ['wcfBoxLink', 'wcfBoxBackground', 'box link'],
+    ['wcfContentText', 'wcfContentContainerBackground', 'text on page background'],
+    ['wcfContentLink', 'wcfContentContainerBackground', 'link on page background'],
+    ['wcfContentDimmedText', 'wcfContentContainerBackground', 'muted on page background'],
+    ['wcfContentDimmedLinkActive', 'wcfContentBackground', 'muted link hover'],
+    ['wcfContentHeadlineLink', 'wcfContentBackground', 'headline link'],
+    ['wcfContentHeadlineLinkActive', 'wcfContentBackground', 'headline link hover'],
+    ['wcfInputLabel', 'wcfContentBackground', 'input label'],
+    ['wcfInputTextActive', 'wcfInputBackgroundActive', 'input text focused'],
+    ['wcfInputPlaceholderActive', 'wcfInputBackgroundActive', 'placeholder focused'],
+    ['wcfHeaderSearchBoxPlaceholder', 'wcfHeaderSearchBoxBackground', 'search placeholder'],
+    ['wcfHeaderSearchBoxTextActive', 'wcfHeaderSearchBoxBackgroundActive', 'search focused'],
+    ['wcfHeaderSearchBoxPlaceholderActive', 'wcfHeaderSearchBoxBackgroundActive', 'search placeholder focused'],
+    ['wcfHeaderMenuLink', 'wcfHeaderMenuLinkBackground', 'menu link'],
+    ['wcfHeaderMenuDropdownLink', 'wcfHeaderMenuDropdownBackground', 'menu dropdown'],
+    ['wcfHeaderMenuDropdownLinkActive', 'wcfHeaderMenuDropdownBackgroundActive', 'menu dropdown hover'],
+    ['wcfNavigationText', 'wcfNavigationBackground', 'navigation (breadcrumb) text'],
+    ['wcfNavigationLink', 'wcfNavigationBackground', 'navigation link'],
+    ['wcfNavigationLinkActive', 'wcfNavigationBackground', 'navigation link hover'],
+    ['wcfUserMenuText', 'wcfUserMenuBackground', 'user menu'],
+    ['wcfUserMenuTextDimmed', 'wcfUserMenuBackground', 'user menu muted'],
+    ['wcfUserMenuTextActive', 'wcfUserMenuBackgroundActive', 'user menu hover'],
+    ['wcfTooltipText', 'wcfTooltipBackground', 'tooltip'],
+    ['wcfEditorButtonText', 'wcfEditorButtonBackground', 'editor button'],
+    ['wcfEditorButtonTextDisabled', 'wcfEditorButtonBackground', 'editor button disabled'],
+    ['wcfEditorButtonTextActive', 'wcfEditorButtonBackgroundActive', 'editor button active'],
+    ['wcfContentText', 'wcfTabularBoxBackgroundActive', 'tabular row hover'],
+    ['wcfTabularBoxHeadlineActive', 'wcfTabularBoxBackgroundActive', 'tabular headline hover'],
+    ['wcfTabularBoxHeadline', 'wcfContentBackground', 'tabular headline'],
+    ['wcfSidebarDimmedLink', 'wcfSidebarBackground', 'sidebar muted link'],
+    ['wcfSidebarDimmedLinkActive', 'wcfSidebarBackground', 'sidebar muted link hover'],
+    ['wcfSidebarHeadlineText', 'wcfSidebarBackground', 'sidebar headline'],
+    ['wcfSidebarHeadlineLink', 'wcfSidebarBackground', 'sidebar headline link'],
+    ['wcfSidebarHeadlineLinkActive', 'wcfSidebarBackground', 'sidebar headline link hover'],
+    ['wcfStatusInfoLink', 'wcfStatusInfoBackground', 'status info link'],
+    ['wcfStatusInfoLinkActive', 'wcfStatusInfoBackground', 'status info link hover'],
+    ['wcfStatusSuccessLink', 'wcfStatusSuccessBackground', 'status success link'],
+    ['wcfStatusSuccessLinkActive', 'wcfStatusSuccessBackground', 'status success link hover'],
+    ['wcfStatusWarningLink', 'wcfStatusWarningBackground', 'status warning link'],
+    ['wcfStatusWarningLinkActive', 'wcfStatusWarningBackground', 'status warning link hover'],
+    ['wcfStatusErrorLink', 'wcfStatusErrorBackground', 'status error link'],
+    ['wcfStatusErrorLinkActive', 'wcfStatusErrorBackground', 'status error link hover'],
+    ['wcfFooterBoxLinkActive', 'wcfFooterBoxBackground', 'footer box link hover'],
+    ['wcfFooterBoxHeadlineText', 'wcfFooterBoxBackground', 'footer box headline'],
+    ['wcfFooterBoxHeadlineLink', 'wcfFooterBoxBackground', 'footer box headline link'],
+    ['wcfFooterBoxHeadlineLinkActive', 'wcfFooterBoxBackground', 'footer box headline link hover'],
+    ['wcfFooterHeadlineText', 'wcfFooterBackground', 'footer headline'],
+    ['wcfFooterHeadlineLink', 'wcfFooterBackground', 'footer headline link'],
+    ['wcfFooterHeadlineLinkActive', 'wcfFooterBackground', 'footer headline link hover'],
+    ['wcfFooterCopyrightLinkActive', 'wcfFooterCopyrightBackground', 'powered-by link hover'],
     ['wcfButtonText', 'wcfButtonBackground', 'button'],
     ['wcfButtonTextActive', 'wcfButtonBackgroundActive', 'button active'],
     ['wcfButtonPrimaryText', 'wcfButtonPrimaryBackground', 'primary button'],
@@ -77,15 +123,12 @@ $pairs = [
     ['wcfHeaderMenuLink', 'wcfHeaderMenuBackground', 'main navigation'],
     ['wcfHeaderMenuLinkActive', 'wcfHeaderMenuBackground', 'main navigation active'],
     ['wcfHeaderMenuLinkActive', 'wcfHeaderMenuLinkBackgroundActive', 'main navigation active tab'],
-    ['wcfTabularBoxText', 'wcfTabularBoxBackground', 'tabular box'],
-    ['wcfTabularBoxHeadline', 'wcfTabularBoxBackground', 'tabular box headline'],
     ['wcfDropdownText', 'wcfDropdownBackground', 'dropdown'],
     ['wcfDropdownLink', 'wcfDropdownBackground', 'dropdown link'],
     ['wcfDropdownLinkActive', 'wcfDropdownBackgroundActive', 'dropdown hover'],
     ['wcfFooterText', 'wcfFooterBackground', 'footer text'],
     ['wcfFooterLink', 'wcfFooterBackground', 'footer link'],
     ['wcfFooterLinkActive', 'wcfFooterBackground', 'footer link hover'],
-    ['wcfFooterHeadline', 'wcfFooterBackground', 'footer headline'],
     ['wcfFooterBoxText', 'wcfFooterBoxBackground', 'footer box'],
     ['wcfFooterBoxLink', 'wcfFooterBoxBackground', 'footer box link'],
     ['wcfFooterCopyrightText', 'wcfFooterCopyrightBackground', 'copyright line'],
@@ -95,6 +138,15 @@ $pairs = [
     ['wcfStatusWarningText', 'wcfStatusWarningBackground', 'status warning'],
     ['wcfStatusErrorText', 'wcfStatusErrorBackground', 'status error'],
 ];
+// variable names must exist in WoltLab 6.0 (list extracted from WoltLab's install.sql) and all colour variables must be set
+$known = array_filter(array_map('trim', file(dirname(__DIR__) . '/wcf60-variable-names.txt')));
+$special = ['individualScss', 'overrideScss', 'individualScssDarkMode'];
+$unknown = array_diff(array_keys($vars), $known, $special);
+ok(!$unknown, 'all variable names exist in WSC 6.0' . ($unknown ? ': ' . implode(', ', $unknown) : ''));
+$unset = [];
+foreach ($known as $k) if (preg_match('/Background|Text|Link|Border|Color|Indicator|Placeholder|Label|Shadow/', $k) && (!isset($vars[$k]) || $vars[$k] === '')) $unset[] = $k;
+ok(!$unset, 'every colour variable is set (no light defaults show through)' . ($unset ? ': ' . implode(', ', $unset) : ''));
+ok(!isset($vars['individualScssDarkMode']) && strpos(file_get_contents("$root/style/style.xml"), 'arkMode') === false, 'dark-only: no dark-mode switch declared');
 foreach ($pairs as [$fg, $bg, $label]) {
     $ok = isset($vars[$fg], $vars[$bg]) && preg_match('/^#[0-9a-f]{6}$/i', $vars[$fg]) && preg_match('/^#[0-9a-f]{6}$/i', $vars[$bg]);
     if (!$ok) { ok(false, "$label: variables $fg / $bg missing or not #rrggbb"); continue; }
@@ -112,7 +164,7 @@ ok(strpos($scss, 'backdrop-filter') === false, 'no blur on non-floating layers')
 // template listener
 $tl = file_get_contents("$root/templateListener.xml");
 ok(strpos($tl, 'https://ghostnode-labs.dev') !== false && strpos($tl, 'rel="noopener"') !== false, 'footer listener links ghostnode-labs.dev with rel=noopener');
-ok(strpos($tl, '<templatename>pageFooter</templatename>') !== false && strpos($tl, '<eventname>copyright</eventname>') !== false, 'footer listener template/event');
+ok(strpos($tl, '<templatename>pageFooterCopyright</templatename>') !== false && strpos($tl, '<eventname>copyright</eventname>') !== false, 'footer listener template/event');
 ok(strpos(file_get_contents("$root/language/en.xml"), 'Powered by GhostNode') !== false, 'text "Powered by GhostNode"');
 
 // no external URLs except ghostnode-labs.dev (+ schema/XSD namespace URLs of WoltLab), no font downloads

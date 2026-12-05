@@ -4,7 +4,7 @@
 	<import>
 		<templatelistener name="sylvanClubPoweredBy">
 			<environment>user</environment>
-			<templatename>pageFooter</templatename>
+			<templatename>pageFooterCopyright</templatename>
 			<eventname>copyright</eventname>
 			<templatecode><![CDATA[<span class="sylvanPoweredBy"><a href="https://ghostnode-labs.dev" rel="noopener">{lang}wcf.sylvanclub.poweredBy{/lang}</a></span>]]></templatecode>
 		</templatelistener>

@@ -1,6 +1,6 @@
 # Sylvan Club – WoltLab Suite style
 
-Package `com.ghostnode.style.sylvanclub` 1.0.0 for **WoltLab Suite Core 6.x** (≥ 6.0.0, < 7.0.0 Alpha 1): a dark night style with neon blue as primary accent and violet as secondary accent, plus a small "Powered by GhostNode" line in the footer (template listener `pageFooter` / `copyright`, links to https://ghostnode-labs.dev with `rel="noopener"`).
+Package `com.ghostnode.style.sylvanclub` 1.0.0 for **WoltLab Suite Core 6.x** (≥ 6.0.0, < 7.0.0 Alpha 1): a dark night style with neon blue as primary accent and violet as secondary accent, plus a small "Powered by GhostNode" line in the footer (template listener `pageFooterCopyright` / `copyright`, links to https://ghostnode-labs.dev with `rel="noopener"`).
 
 Own implementation; the WoltLab style/package format was studied from the public docs (docs.woltlab.com). System font stacks only – no fonts are bundled or loaded.
 
