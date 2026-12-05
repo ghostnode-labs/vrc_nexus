@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<variables xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/styleVariables.xsd">
+	<variable name="wcfLayoutBackground">#0b0d1a</variable>
+	<variable name="wcfLayoutText">#e6e9ff</variable>
+	<variable name="useGoogleFont">0</variable>
+	<variable name="wcfFontFamilyGoogle"></variable>
+	<variable name="wcfFontFamilyFallback">system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Arial, sans-serif</variable>
+	<variable name="wcfFontFamilyMonospace">ui-monospace, SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, monospace</variable>
+	<variable name="wcfHeaderBackground">#12152a</variable>
+	<variable name="wcfHeaderText">#e6e9ff</variable>
+	<variable name="wcfHeaderLink">#e6e9ff</variable>
+	<variable name="wcfHeaderLinkActive">#3ad8ff</variable>
+	<variable name="wcfHeaderSearchBoxBackground">#0e1124</variable>
+	<variable name="wcfHeaderSearchBoxText">#e6e9ff</variable>
+	<variable name="wcfHeaderMenuBackground">#1a1e38</variable>
+	<variable name="wcfHeaderMenuLink">#e6e9ff</variable>
+	<variable name="wcfHeaderMenuLinkActive">#3ad8ff</variable>
+	<variable name="wcfHeaderMenuLinkBackgroundActive">#12152a</variable>
+	<variable name="wcfContentBackground">#171b34</variable>
+	<variable name="wcfContentText">#e6e9ff</variable>
+	<variable name="wcfContentLink">#3ad8ff</variable>
+	<variable name="wcfContentLinkActive">#c4a0ff</variable>
+	<variable name="wcfContentDimmedText">#a3abd6</variable>
+	<variable name="wcfContentDimmedLink">#a3abd6</variable>
+	<variable name="wcfContentHeadlineText">#ffffff</variable>
+	<variable name="wcfContentBorder">#2c3260</variable>
+	<variable name="wcfContentBorderInner">#242950</variable>
+	<variable name="wcfSidebarBackground">#12152a</variable>
+	<variable name="wcfSidebarText">#e6e9ff</variable>
+	<variable name="wcfSidebarLink">#3ad8ff</variable>
+	<variable name="wcfSidebarLinkActive">#c4a0ff</variable>
+	<variable name="wcfSidebarDimmedText">#a3abd6</variable>
+	<variable name="wcfSidebarHeadlineText">#ffffff</variable>
+	<variable name="wcfBoxBackground">#171b34</variable>
+	<variable name="wcfBoxText">#e6e9ff</variable>
+	<variable name="wcfBoxLink">#3ad8ff</variable>
+	<variable name="wcfBoxHeadlineText">#ffffff</variable>
+	<variable name="wcfBoxBorderInner">#242950</variable>
+	<variable name="wcfButtonBackground">#262c5a</variable>
+	<variable name="wcfButtonText">#e6e9ff</variable>
+	<variable name="wcfButtonBackgroundActive">#323a74</variable>
+	<variable name="wcfButtonTextActive">#ffffff</variable>
+	<variable name="wcfButtonPrimaryBackground">#3ad8ff</variable>
+	<variable name="wcfButtonPrimaryText">#04121a</variable>
+	<variable name="wcfButtonPrimaryBackgroundActive">#7ae6ff</variable>
+	<variable name="wcfButtonPrimaryTextActive">#04121a</variable>
+	<variable name="wcfButtonDisabledBackground">#1e2245</variable>
+	<variable name="wcfButtonDisabledText">#a3abd6</variable>
+	<variable name="wcfInputBackground">#0e1124</variable>
+	<variable name="wcfInputText">#e6e9ff</variable>
+	<variable name="wcfInputBorder">#4a5290</variable>
+	<variable name="wcfInputBackgroundActive">#12152a</variable>
+	<variable name="wcfInputBorderActive">#3ad8ff</variable>
+	<variable name="wcfInputPlaceholder">#a3abd6</variable>
+	<variable name="wcfInputDisabledBackground">#171b34</variable>
+	<variable name="wcfInputDisabledText">#a3abd6</variable>
+	<variable name="wcfTabularBoxBackground">#12152a</variable>
+	<variable name="wcfTabularBoxText">#e6e9ff</variable>
+	<variable name="wcfTabularBoxHeadline">#c4a0ff</variable>
+	<variable name="wcfTabularBoxBorderInner">#242950</variable>
+	<variable name="wcfDropdownBackground">#1a1e38</variable>
+	<variable name="wcfDropdownText">#e6e9ff</variable>
+	<variable name="wcfDropdownLink">#e6e9ff</variable>
+	<variable name="wcfDropdownBackgroundActive">#262c5a</variable>
+	<variable name="wcfDropdownLinkActive">#ffffff</variable>
+	<variable name="wcfDropdownBorderInner">#2c3260</variable>
+	<variable name="wcfFooterBackground">#12152a</variable>
+	<variable name="wcfFooterText">#c3c9ee</variable>
+	<variable name="wcfFooterLink">#3ad8ff</variable>
+	<variable name="wcfFooterLinkActive">#c4a0ff</variable>
+	<variable name="wcfFooterHeadline">#ffffff</variable>
+	<variable name="wcfFooterBoxBackground">#171b34</variable>
+	<variable name="wcfFooterBoxText">#e6e9ff</variable>
+	<variable name="wcfFooterBoxLink">#3ad8ff</variable>
+	<variable name="wcfFooterCopyrightBackground">#0b0d1a</variable>
+	<variable name="wcfFooterCopyrightText">#a3abd6</variable>
+	<variable name="wcfFooterCopyrightLink">#3ad8ff</variable>
+	<variable name="wcfStatusInfoBackground">#14304a</variable>
+	<variable name="wcfStatusInfoText">#d6f3ff</variable>
+	<variable name="wcfStatusInfoBorder">#3ad8ff</variable>
+	<variable name="wcfStatusSuccessBackground">#12342a</variable>
+	<variable name="wcfStatusSuccessText">#d4f7e6</variable>
+	<variable name="wcfStatusSuccessBorder">#4fd69a</variable>
+	<variable name="wcfStatusWarningBackground">#3a3112</variable>
+	<variable name="wcfStatusWarningText">#fff1c2</variable>
+	<variable name="wcfStatusWarningBorder">#ffcc4d</variable>
+	<variable name="wcfStatusErrorBackground">#40161f</variable>
+	<variable name="wcfStatusErrorText">#ffdbe0</variable>
+	<variable name="wcfStatusErrorBorder">#ff6b7a</variable>
+	<variable name="individualScss"><![CDATA[/* SPDX-License-Identifier: AGPL-3.0-only
+   Sylvan Club – neon touches. Own implementation; WoltLab style-variable/individualScss format studied from docs.woltlab.com.
+   All effects are decoration only: colours of text come from the variables above. */
+
+$sylvanBlue: #3ad8ff;
+$sylvanViolet: #a66bff;
+
+a { transition: color .15s ease; }
+a:hover, a:active { color: #c4a0ff; }
+
+/* thin glowing accent line under the header */
+.pageHeaderContainer, #pageHeaderContainer {
+	border-bottom: 1px solid $sylvanBlue;
+	box-shadow: 0 1px 12px rgba(58, 216, 255, .35);
+}
+
+/* violet accent on box headlines */
+.boxTitle, .sectionTitle {
+	border-bottom: 1px solid rgba(166, 107, 255, .55);
+}
+
+/* focus rings: always visible, neon blue */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+	outline: 2px solid $sylvanBlue;
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px rgba(58, 216, 255, .25);
+}
+
+.button.buttonPrimary, .formSubmit .buttonPrimary {
+	box-shadow: 0 0 10px rgba(58, 216, 255, .4);
+}
+
+.sylvanPoweredBy {
+	display: inline-block;
+	min-height: 28px;
+	line-height: 28px;
+	font-size: 0.8125rem;
+	margin-inline-start: 12px;
+}
+.sylvanPoweredBy a { color: $sylvanBlue; text-decoration: underline; }
+.sylvanPoweredBy a:hover { color: #c4a0ff; }
+
+@media (prefers-reduced-motion: reduce) {
+	a { transition: none; }
+}
+
+/* no glow when transparency/effects are unwanted; stronger, plain borders for high contrast */
+@media (prefers-reduced-transparency: reduce) {
+	.pageHeaderContainer, #pageHeaderContainer, .button.buttonPrimary, .formSubmit .buttonPrimary { box-shadow: none; }
+	a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.pageHeaderContainer, #pageHeaderContainer, .button.buttonPrimary, .formSubmit .buttonPrimary { box-shadow: none; }
+}
+@media (prefers-contrast: more) {
+	.pageHeaderContainer, #pageHeaderContainer { border-bottom-width: 2px; box-shadow: none; }
+	.boxTitle, .sectionTitle { border-bottom: 2px solid $sylvanViolet; }
+	a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline-width: 3px; box-shadow: none; }
+	a { text-decoration: underline; }
+	input, select, textarea { border-color: #ffffff; }
+}
+]]></variable>
+	<variable name="overrideScss"></variable>
+</variables>

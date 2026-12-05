@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Format studied from the public WoltLab docs (docs.woltlab.com: package.xml, PIP style, PIP templateListener); own implementation. -->
+<package name="com.ghostnode.style.sylvanclub" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
+	<packageinformation>
+		<packagename>Sylvan Club – Style</packagename>
+		<packagename language="de">Sylvan Club – Style</packagename>
+		<packagedescription>Dark neon style (blue and violet) for the Sylvan Club forum, with a small "Powered by GhostNode" line in the footer.</packagedescription>
+		<packagedescription language="de">Dunkler Neon-Style (Blau und Violett) für das Sylvan-Club-Forum, mit kleiner Zeile „Powered by GhostNode“ im Footer.</packagedescription>
+		<version>1.0.0</version>
+		<date>2026-12-05</date>
+	</packageinformation>
+	<authorinformation>
+		<author>GhostNode Labs</author>
+		<authorurl>https://ghostnode-labs.dev</authorurl>
+	</authorinformation>
+	<requiredpackages>
+		<requiredpackage minversion="6.0.0">com.woltlab.wcf</requiredpackage>
+	</requiredpackages>
+	<excludedpackages>
+		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>
+	</excludedpackages>
+	<instructions type="install">
+		<instruction type="style">style.tar</instruction>
+		<instruction type="templateListener">templateListener.xml</instruction>
+		<instruction type="language">language/*.xml</instruction>
+	</instructions>
+	<instructions type="update" fromversion="*">
+		<instruction type="style">style.tar</instruction>
+		<instruction type="templateListener">templateListener.xml</instruction>
+		<instruction type="language">language/*.xml</instruction>
+	</instructions>
+</package>

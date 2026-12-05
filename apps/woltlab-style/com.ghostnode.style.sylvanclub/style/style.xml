@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Format studied from the public WoltLab docs (docs.woltlab.com: PIP style, style variables); own colours and SCSS. -->
+<style xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/style.xsd">
+	<general>
+		<stylename>Sylvan Club</stylename>
+		<description>Dark night base with neon blue and violet accents.</description>
+		<description language="de">Dunkle Nacht-Basis mit neonblauen und violetten Akzenten.</description>
+		<version>1.0.0</version>
+		<date>2026-12-05</date>
+		<image>preview.png</image>
+		<image2x>preview@2x.png</image2x>
+		<copyright>GhostNode Labs</copyright>
+		<license>AGPL-3.0-only</license>
+	</general>
+	<author>
+		<authorname>GhostNode Labs</authorname>
+		<authorurl>https://ghostnode-labs.dev</authorurl>
+	</author>
+	<files>
+		<variables>variables.xml</variables>
+	</files>
+</style>

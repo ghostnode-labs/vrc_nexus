@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/templateListener.xsd">
+	<import>
+		<templatelistener name="sylvanClubPoweredBy">
+			<environment>user</environment>
+			<templatename>pageFooter</templatename>
+			<eventname>copyright</eventname>
+			<templatecode><![CDATA[<span class="sylvanPoweredBy"><a href="https://ghostnode-labs.dev" rel="noopener">{lang}wcf.sylvanclub.poweredBy{/lang}</a></span>]]></templatecode>
+		</templatelistener>
+	</import>
+	<delete>
+	</delete>
+</data>
