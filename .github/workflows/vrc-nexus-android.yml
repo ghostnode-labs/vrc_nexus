@@ -13,6 +13,8 @@ on:
       - 'apps/vrc-nexus-watch/**'
       - 'apps/nexus-pet/**'
       - 'apps/twitch-extension/**'
+      - 'apps/woltlab-plugin/**'
+      - 'apps/woltlab-style/**'
       - 'apps/vrc-nexus/backend/**'
       - 'apps/vrc-nexus/renderer/**'
       - '.github/workflows/vrc-nexus-android.yml'
@@ -128,6 +130,8 @@ jobs:
             "| VRC-Nexus-WatchFace-$VER-wearos.apk | VRC Nexus watch face (Wear OS 4+, set as default watch face) |" \
             "| Nexus-Pet-$(cat apps/nexus-pet/version.txt).apk | Nexus Pet – virtual pet for Android (separate app) |" \
             "| VRC-Nexus-Twitch-Extension.zip | Twitch panel extension (upload in the Twitch developer console) |" \
+            "| GhostNode-WoltLab-VRC-Nexus.tar | WoltLab Suite 6 plugin: VRChat BBCodes, profile field, online box, GhostNode account link (ACP → Packages → Upload) |" \
+            "| GhostNode-WoltLab-Style-SylvanClub.tar | WoltLab Suite 6 style \"Sylvan Club\" (neon blue / violet) |" \
             "| VRC-Nexus.streamDeckPlugin | Stream Deck plugin (double-click to install) |" \
             "| VRC-Nexus-$VER-signaturen.json | Signed SHA-256 checksums of all files (checked by the app updater) |" "" \
             "The Windows files are still being built. Unsigned: Windows SmartScreen → “More info” → “Run anyway”; Android asks to allow installing from unknown sources." "" \
@@ -346,10 +350,40 @@ jobs:
           path: siglist-piece-twitch.json
           retention-days: 1
 
+  # WoltLab-Pakete (Plugin „VRC Nexus“ + Style „Sylvan Club“) als TAR am Release – Tests mit Mocks, XML gegen die WoltLab-6.0-XSDs
+  woltlab:
+    runs-on: ubuntu-latest
+    needs: apk
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - name: Prüfen und packen
+        run: |
+          php apps/woltlab-plugin/tests/link_test.php
+          php apps/woltlab-style/tests/style_test.php
+          sh apps/woltlab-plugin/build.sh
+          sh apps/woltlab-style/build.sh
+          cp apps/woltlab-plugin/com.ghostnode.vrcnexus.tar GhostNode-WoltLab-VRC-Nexus.tar
+          cp apps/woltlab-style/com.ghostnode.style.sylvanclub.tar GhostNode-WoltLab-Style-SylvanClub.tar
+      - name: An das VRC-Nexus-Release hängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          VER=$(node -p "require('./apps/vrc-nexus-android/package.json').version")
+          for i in 1 2 3 4 5 6; do gh release upload "vrc-nexus-v$VER" -R "$REPO" --clobber GhostNode-WoltLab-VRC-Nexus.tar GhostNode-WoltLab-Style-SylvanClub.tar && break; [ $i = 6 ] && exit 1; sleep 30; done
+      - name: Teil-Liste für die Signaturliste
+        run: node apps/vrc-nexus/scripts/update-sign.js --piece siglist-piece-woltlab.json GhostNode-WoltLab-VRC-Nexus.tar GhostNode-WoltLab-Style-SylvanClub.tar
+      - name: Teil-Liste weitergeben
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: siglist-piece-woltlab
+          path: siglist-piece-woltlab.json
+          retention-days: 1
+
   # 9.6: EINE signierte Prüfsummenliste „VRC-Nexus-<Version>-signaturen.json“ – ergänzt die Einträge dieses Laufs
-  #   (Handy-APK, Uhr, Zifferblatt, Nexus Pet, Twitch-ZIP). Dieselbe concurrency-Gruppe wie im Desktop-Workflow.
+  #   (Handy-APK, Uhr, Zifferblatt, Nexus Pet, Twitch-ZIP, WoltLab-TARs). Dieselbe concurrency-Gruppe wie im Desktop-Workflow.
   signaturen:
-    needs: [apk, watch, watchface, pet, twitch]
+    needs: [apk, watch, watchface, pet, twitch, woltlab]
     if: ${{ !cancelled() && needs.apk.result == 'success' }}
     runs-on: ubuntu-latest
     concurrency:
