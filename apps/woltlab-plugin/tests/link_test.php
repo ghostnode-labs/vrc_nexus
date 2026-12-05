@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests for the GhostNode coupling of the WoltLab package (com.ghostnode.vrcnexus 1.1.0) – mocks only, no real accounts.
+ * Tests for the GhostNode coupling of the WoltLab package (com.ghostnode.vrcnexus 1.1.0/1.2.0; profile cards: see profile_test.php) – mocks only, no real accounts.
  *
  *   php apps/woltlab-plugin/tests/link_test.php                       unit parts (cleaning, token encryption, storage, output)
  *   GHOSTNODE_WEB=/path/to/ghostenode php apps/woltlab-plugin/tests/link_test.php
@@ -89,6 +89,17 @@ namespace wcf\system {
                 }
                 public function beginTransaction(): void { WCF::$pdo->beginTransaction(); }
                 public function commitTransaction(): void { WCF::$pdo->commit(); }
+            };
+        }
+        /** template stand-in: a small HTML string with the same escaping the WoltLab compiler applies to {$var} */
+        public static function getTPL(): object
+        {
+            return new class {
+                public function fetch(string $n, string $a = 'wcf', array $v = []): string
+                {
+                    $e = static fn ($x) => \htmlspecialchars((string)$x, \ENT_QUOTES, 'UTF-8');
+                    return '<a href="' . $e($v['vrcURL'] ?? '') . '" rel="nofollow ugc noopener">' . $e($v['vrcName'] ?? '') . '</a>' . (!empty($v['vrcOnline']) ? 'wcf.vrcnexus.online.now' : '');
+                }
             };
         }
         public static function getLanguage(): object { return new class { public function get(string $k): string { return $k; } }; }

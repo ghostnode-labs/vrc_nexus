@@ -7,6 +7,7 @@
 		<item name="wcf.vrcnexus.kind.group"><![CDATA[Gruppe]]></item>
 		<item name="wcf.vrcnexus.by"><![CDATA[von]]></item>
 		<item name="wcf.vrcnexus.open"><![CDATA[Auf VRChat öffnen]]></item>
+		<item name="wcf.vrcnexus.profile.open.card"><![CDATA[Profil auf VRChat öffnen]]></item>
 		<item name="wcf.vrcnexus.profile.open"><![CDATA[VRChat-Profil öffnen]]></item>
 		<item name="wcf.vrcnexus.online.now"><![CDATA[gerade in VRChat]]></item>
 		<item name="wcf.vrcnexus.link.title"><![CDATA[GhostNode-Konto (VRC Nexus)]]></item>
@@ -44,12 +45,19 @@
 		<item name="wcf.acp.option.vrcnexus_client_secret"><![CDATA[Client-Geheimnis (gns_…)]]></item>
 		<item name="wcf.acp.option.vrcnexus_client_secret.description"><![CDATA[Wird nur einmal beim Anlegen der App angezeigt. Bleibt im Forum und wird nie an Mitglieder ausgegeben.]]></item>
 	</category>
+	<category name="wcf.editor.button">
+		<item name="wcf.editor.button.vrcworld"><![CDATA[VRChat-Welt]]></item>
+		<item name="wcf.editor.button.vrcavatar"><![CDATA[VRChat-Avatar]]></item>
+		<item name="wcf.editor.button.vrcgroup"><![CDATA[VRChat-Gruppe]]></item>
+	</category>
 	<category name="wcf.user.menu">
 		<item name="wcf.user.menu.profile.vrcnexus"><![CDATA[GhostNode-Konto]]></item>
 	</category>
 	<category name="wcf.user.option">
 		<item name="wcf.user.option.vrcnexusVrchat"><![CDATA[VRChat]]></item>
 		<item name="wcf.user.option.vrcnexusVrchat.description"><![CDATA[Deine VRChat-User-ID (usr_…) oder der Link zu deinem Profil auf vrchat.com – freiwillig.]]></item>
+		<item name="wcf.user.option.vrcnexusVrcgroup"><![CDATA[VRChat-Gruppe]]></item>
+		<item name="wcf.user.option.vrcnexusVrcgroup.description"><![CDATA[Die ID deiner VRChat-Gruppe (grp_…) oder der Link zur Gruppe auf vrchat.com – freiwillig.]]></item>
 	</category>
 </import>
 </language>

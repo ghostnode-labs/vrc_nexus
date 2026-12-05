@@ -3,10 +3,10 @@
 	<packageinformation>
 		<packagename>VRC Nexus – VRChat for WoltLab</packagename>
 		<packagename language="de">VRC Nexus – VRChat für WoltLab</packagename>
-		<packagedescription>Info cards for VRChat worlds, avatars and groups ([vrcworld], [vrcavatar], [vrcgroup]), VRChat profile field, "in VRChat right now" box and linking with GhostNode accounts.</packagedescription>
-		<packagedescription language="de">Info-Karten für VRChat-Welten, Avatare und Gruppen ([vrcworld], [vrcavatar], [vrcgroup]), VRChat-Profilfeld, Box „Gerade in VRChat“ und Kopplung mit GhostNode-Konten.</packagedescription>
-		<version>1.1.0</version>
-		<date>2026-11-29</date>
+		<packagedescription>Info cards for VRChat worlds, avatars and groups ([vrcworld], [vrcavatar], [vrcgroup]), VRChat profile cards (user and group), editor buttons, "in VRChat right now" box and linking with GhostNode accounts.</packagedescription>
+		<packagedescription language="de">Info-Karten für VRChat-Welten, Avatare und Gruppen ([vrcworld], [vrcavatar], [vrcgroup]), VRChat-Profil- und Gruppenkarten, Editor-Buttons, Box „Gerade in VRChat“ und Kopplung mit GhostNode-Konten.</packagedescription>
+		<version>1.2.0</version>
+		<date>2026-12-05</date>
 	</packageinformation>
 	<authorinformation>
 		<author>GhostNode Labs</author>
@@ -45,5 +45,13 @@
 		<instruction type="userMenu" />
 		<instruction type="box" />
 		<instruction type="cronjob" />
+	</instructions>
+	<!-- 1.1.x → 1.2.0: only what changed (data stays): code + templates, new strings, the three BBCodes (buttons), the new profile field -->
+	<instructions type="update" fromversion="1.1.*">
+		<instruction type="file" />
+		<instruction type="template" />
+		<instruction type="language" />
+		<instruction type="bbcode" />
+		<instruction type="userOption" />
 	</instructions>
 </package>

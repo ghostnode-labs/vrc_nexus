@@ -18,6 +18,16 @@ Renders an info card with link to vrchat.com. Works in every editor of the Core 
 
 Answers are cached (default 60 minutes) in `cache/vrcnexus_*.json`. Without an info source the cards show ID and link only – no requests to VRChat are made by the forum.
 
+### New in 1.2.0
+
+- **BBCodes in every editor, incl. "About me" and signatures.** `[vrcworld]`, `[vrcavatar]` and `[vrcgroup]` now have editor buttons (icon + label, German and English). The "About me" field and signatures are rendered by WoltLab's normal HTML output (`MessageUserOptionOutput` → `HtmlOutputProcessor`), so the BBCodes work there as soon as the button exists. They are allowed by default; an administrator can still forbid them per user group (*user.message.disallowedBBCodes*, *user.signature.disallowedBBCodes*).
+- **Profile card instead of a bare link.** The VRChat profile field shows a compact card: icon, "VRChat", the shortened user ID and the button "Open profile on VRChat ↗". If the member linked a GhostNode account and released it, the VRChat name and an "in VRChat right now" marker are added from the local cache (`wcf1_vrcnexus_link`). The forum never contacts VRChat.
+- **New optional profile field "VRChat group"** (`grp_…` ID or `https://vrchat.com/home/group/grp_…`, strict validation), shown as a group card; name and image come from the configured info source, otherwise ID and link.
+- Cards: all values HTML-encoded, links always rebuilt to `https://vrchat.com/home/…` with `rel="nofollow ugc noopener"`; at most 8 uncached info-source requests per page view.
+- Fix: cards used `TemplateEngine::render()`, which WoltLab 6.0 does not have – now `fetch()`.
+- Update from 1.1.x keeps all data; only files, templates, language, BBCodes and user options are re-imported.
+- Tests: `php apps/woltlab-plugin/tests/profile_test.php` (with `WOLTLAB_XSD=<folder with the 6.0 XSDs>` also runs `xmllint --schema` on all XML).
+
 ## VRChat profile field (1.1.0)
 
 User option **VRChat** (category *Contact*): members may enter their VRChat user ID (`usr_…`) or their vrchat.com profile link – optional, empty by default. The profile shows a link to the VRChat profile (`rel="nofollow ugc"`). Visibility and editability follow the usual WoltLab settings for profile fields (ACP → Users → User options).

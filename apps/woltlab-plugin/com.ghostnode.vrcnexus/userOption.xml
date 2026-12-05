@@ -12,6 +12,16 @@
 				<visible>15</visible>
 				<editable>3</editable>
 			</option>
+			<!-- 1.2.0: VRChat group (grp_… ID or vrchat.com group link), shown as a group card -->
+			<option name="vrcnexusVrcgroup">
+				<categoryname>profile.contact</categoryname>
+				<optiontype>text</optiontype>
+				<validationpattern><![CDATA[^$|^(https://vrchat\.com/home/group/)?grp_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/?$]]></validationpattern>
+				<outputclass>wcf\system\option\user\VrcNexusVrcgroupUserOptionOutput</outputclass>
+				<searchable>1</searchable>
+				<visible>15</visible>
+				<editable>3</editable>
+			</option>
 		</options>
 	</import>
 </data>

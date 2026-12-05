@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/bbcode.xsd">
+	<!-- 1.2.0: editor buttons (wysiwygicon + buttonlabel = button; showButton is derived by BBCodePackageInstallationPlugin, WoltLab/WCF 6.0). Usable in every editor incl. "About me" and signatures, as long as the group option user.message.disallowedBBCodes / user.signature.disallowedBBCodes does not forbid them. -->
 	<import>
 		<bbcode name="vrcworld">
 			<classname>wcf\system\bbcode\VrcNexusBBCode</classname>
 			<isBlockElement>1</isBlockElement>
+			<wysiwygicon>globe</wysiwygicon>
+			<buttonlabel>wcf.editor.button.vrcworld</buttonlabel>
 			<attributes>
 				<attribute name="0">
 					<validationpattern><![CDATA[^(https?://\S+|wrld_[0-9a-fA-F-]{36}\S*)$]]></validationpattern>
@@ -14,6 +17,8 @@
 		<bbcode name="vrcavatar">
 			<classname>wcf\system\bbcode\VrcNexusBBCode</classname>
 			<isBlockElement>1</isBlockElement>
+			<wysiwygicon>vr-cardboard</wysiwygicon>
+			<buttonlabel>wcf.editor.button.vrcavatar</buttonlabel>
 			<attributes>
 				<attribute name="0">
 					<validationpattern><![CDATA[^(https?://\S+|avtr_[0-9a-fA-F-]{36})$]]></validationpattern>
@@ -24,6 +29,8 @@
 		<bbcode name="vrcgroup">
 			<classname>wcf\system\bbcode\VrcNexusBBCode</classname>
 			<isBlockElement>1</isBlockElement>
+			<wysiwygicon>users</wysiwygicon>
+			<buttonlabel>wcf.editor.button.vrcgroup</buttonlabel>
 			<attributes>
 				<attribute name="0">
 					<validationpattern><![CDATA[^(https?://\S+|grp_[0-9a-fA-F-]{36})$]]></validationpattern>

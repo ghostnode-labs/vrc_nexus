@@ -3,6 +3,7 @@
 namespace wcf\system\vrcnexus;
 
 use wcf\system\io\HttpFactory;
+use wcf\system\WCF;
 
 /**
  * Optional details (name, author, image …) for VRChat IDs from an info source configured in the ACP
@@ -16,6 +17,31 @@ use wcf\system\io\HttpFactory;
  */
 final class VrcNexusInfo
 {
+    /** Upper limit of uncached requests to the info source per page view (many cards in one signature/thread) */
+    private const MAX_LIVE = 8;
+
+    private static int $live = 0;
+
+    /**
+     * Renders the info card (template vrcNexusCard) for a world, avatar or group. Expects an ID that was already
+     * validated; all values go through the template's automatic HTML encoding, links point to vrchat.com only.
+     *
+     * Template rendering via TemplateEngine::fetch() (WoltLab 6.0 has no render(); checked in TemplateEngine.class.php, WCF 6.0).
+     */
+    public static function renderCard(string $kind, string $id): string
+    {
+        if (!\in_array($kind, ['world', 'avatar', 'group'], true)) {
+            return '';
+        }
+
+        return WCF::getTPL()->fetch('vrcNexusCard', 'wcf', [
+            'vrcKind' => $kind,
+            'vrcID' => $id,
+            'vrcURL' => 'https://vrchat.com/home/' . $kind . '/' . $id,
+            'vrcInfo' => self::get($kind, $id),
+        ]);
+    }
+
     /**
      * @return array<string, string|int>
      */
@@ -33,6 +59,10 @@ final class VrcNexusInfo
             return \is_array($cached) ? $cached : [];
         }
 
+        if (self::$live >= self::MAX_LIVE) {
+            return [];   // nothing cached yet and the limit for this page view is used up: minimal card
+        }
+        self::$live++;
         $data = [];
         try {
             $client = HttpFactory::makeClientWithTimeout(4);

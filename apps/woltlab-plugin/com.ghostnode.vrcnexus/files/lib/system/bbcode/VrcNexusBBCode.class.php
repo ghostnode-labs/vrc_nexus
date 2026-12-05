@@ -3,7 +3,6 @@
 namespace wcf\system\bbcode;
 
 use wcf\system\vrcnexus\VrcNexusInfo;
-use wcf\system\WCF;
 use wcf\util\StringUtil;
 
 /**
@@ -43,11 +42,6 @@ final class VrcNexusBBCode extends AbstractBBCode
             return StringUtil::getAnchorTag($url, $id);
         }
 
-        return WCF::getTPL()->render('wcf', 'vrcNexusCard', [
-            'vrcKind' => $kind,
-            'vrcID' => $id,
-            'vrcURL' => $url,
-            'vrcInfo' => VrcNexusInfo::get($kind, $id),
-        ]);
+        return VrcNexusInfo::renderCard($kind, $id);
     }
 }
