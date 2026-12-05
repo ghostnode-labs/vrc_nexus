@@ -7,6 +7,6 @@ tmp=$(mktemp -d)
 tar -cf "$tmp/style.tar" -C style style.xml variables.xml preview.png preview@2x.png
 cp package.xml templateListener.xml "$tmp/"
 mkdir -p "$tmp/language" && cp language/*.xml "$tmp/language/"
-tar -cf ../com.ghostnode.style.sylvanclub.tar -C "$tmp" .
+(cd "$tmp" && tar -cf - *) > ../com.ghostnode.style.sylvanclub.tar   # ohne „./“ vor den Namen – WoltLab sucht genau „package.xml“
 rm -rf "$tmp"
 echo "built: $(cd .. && pwd)/com.ghostnode.style.sylvanclub.tar"

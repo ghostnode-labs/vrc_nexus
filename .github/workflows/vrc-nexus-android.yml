@@ -362,6 +362,7 @@ jobs:
           php apps/woltlab-style/tests/style_test.php
           sh apps/woltlab-plugin/build.sh
           sh apps/woltlab-style/build.sh
+          for t in apps/woltlab-plugin/com.ghostnode.vrcnexus.tar apps/woltlab-style/com.ghostnode.style.sylvanclub.tar; do tar -tf "$t" | grep -qx package.xml || { echo "package.xml fehlt oben in $t"; exit 1; }; done
           cp apps/woltlab-plugin/com.ghostnode.vrcnexus.tar GhostNode-WoltLab-VRC-Nexus.tar
           cp apps/woltlab-style/com.ghostnode.style.sylvanclub.tar GhostNode-WoltLab-Style-SylvanClub.tar
       - name: An das VRC-Nexus-Release hängen

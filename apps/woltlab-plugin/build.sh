@@ -3,10 +3,10 @@
 set -e
 cd "$(dirname "$0")/com.ghostnode.vrcnexus"
 tmp=$(mktemp -d)
-tar -cf "$tmp/files.tar" -C files .
-tar -cf "$tmp/templates.tar" -C templates .
+(cd files && tar -cf "$tmp/files.tar" *)
+(cd templates && tar -cf "$tmp/templates.tar" *)
 cp package.xml bbcode.xml option.xml userOption.xml userMenu.xml page.xml objectType.xml box.xml cronjob.xml "$tmp/"
 mkdir -p "$tmp/language" && cp language/*.xml "$tmp/language/"
-tar -cf ../com.ghostnode.vrcnexus.tar -C "$tmp" .
+(cd "$tmp" && tar -cf - *) > ../com.ghostnode.vrcnexus.tar   # ohne „./“ vor den Namen – WoltLab sucht genau „package.xml“
 rm -rf "$tmp"
 echo "built: $(cd .. && pwd)/com.ghostnode.vrcnexus.tar"
