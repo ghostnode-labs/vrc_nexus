@@ -5,7 +5,7 @@
 		<packagename language="de">VRC Nexus – VRChat für WoltLab</packagename>
 		<packagedescription>Info cards for VRChat worlds, avatars and groups ([vrcworld], [vrcavatar], [vrcgroup]), VRChat profile cards (user and group), editor buttons, "in VRChat right now" box, linking with GhostNode accounts and login with GhostNode.</packagedescription>
 		<packagedescription language="de">Info-Karten für VRChat-Welten, Avatare und Gruppen ([vrcworld], [vrcavatar], [vrcgroup]), VRChat-Profil- und Gruppenkarten, Editor-Buttons, Box „Gerade in VRChat“, Kopplung mit GhostNode-Konten und „Mit GhostNode anmelden“.</packagedescription>
-		<version>1.2.0</version>
+		<version>1.2.1</version>
 		<date>2026-12-05</date>
 	</packageinformation>
 	<authorinformation>
@@ -62,5 +62,9 @@
 		<instruction type="userOption" />
 		<instruction type="templateListener">templateListenerLogin.xml</instruction>
 		<instruction type="eventListener">eventListenerLogin.xml</instruction>
+	</instructions>
+	<!-- 1.2.0 → 1.2.1: login button for WoltLab 6.1+ (template thirdPartySsoButtons) -->
+	<instructions type="update" fromversion="1.2.0">
+		<instruction type="templateListener">templateListenerLogin.xml</instruction>
 	</instructions>
 </package>

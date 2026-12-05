@@ -18,6 +18,10 @@ Renders an info card with link to vrchat.com. Works in every editor of the Core 
 
 Answers are cached (default 60 minutes) in `cache/vrcnexus_*.json`. Without an info source the cards show ID and link only – no requests to VRChat are made by the forum.
 
+### New in 1.2.1
+
+- Fix: the "Mit GhostNode anmelden" button now also appears on WoltLab 6.1/6.2 (login and registration page, template `thirdPartySsoButtons`); 6.0 keeps the button on the login page.
+
 ### New in 1.2.0
 
 - **Login with GhostNode** ("Mit GhostNode anmelden"): log in or register with the GhostNode account (OpenID Connect against the GhostNode website). Off by default – see *Login with GhostNode (1.2.0)* below for setup.
