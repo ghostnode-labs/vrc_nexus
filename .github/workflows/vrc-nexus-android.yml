@@ -361,6 +361,7 @@ jobs:
           php apps/woltlab-plugin/tests/link_test.php
           php apps/woltlab-plugin/tests/login_test.php
           php apps/woltlab-plugin/tests/profile_test.php
+          php apps/woltlab-plugin/tests/extras_test.php
           php apps/woltlab-style/tests/style_test.php
           sh apps/woltlab-plugin/build.sh
           sh apps/woltlab-style/build.sh

@@ -154,7 +154,7 @@ namespace {
     $seen = null;
     $good = function (string $url, array $h) use (&$seen, $ok) { $seen = [$url, $h]; return [200, json_encode($ok)]; };
     t(VrcNexusCalendar::refresh($good, $now) === true, 'refresh: ok');
-    t($seen[0] === 'https://ghostnode-labs.dev/api.php?r=calendar&days=60' && $seen[1]['Authorization'] === 'Bearer ' . $plain, 'refresh: GET api.php?r=calendar&days=N with Bearer key, no private scope parameter');
+    t($seen[0] === 'https://ghostnode-labs.dev/api.php?r=calendar&public=1&days=60' && $seen[1]['Authorization'] === 'Bearer ' . $plain, 'refresh: GET api.php?r=calendar&days=N with Bearer key, public=1 (website returns only public events)');
     $cached = VrcNexusCalendar::items($now);
     t(count($cached) === 3 && $cached[0]['title'] === 'Läuft', 'items: read from the cache file, limited by the option');
     t(!str_contains((string)file_get_contents(VrcNexusCalendar::cachePath()), $plain) && !str_contains((string)file_get_contents(VrcNexusCalendar::cachePath()), 'Privat'), 'cache file: no key, no private entries');

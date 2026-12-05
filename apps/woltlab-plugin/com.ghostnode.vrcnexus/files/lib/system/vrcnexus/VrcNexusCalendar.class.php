@@ -211,7 +211,7 @@ final class VrcNexusCalendar
 
             return false;
         }
-        $url = GhostnodePoster::site() . '/api.php?r=calendar&days=' . self::days();
+        $url = GhostnodePoster::site() . '/api.php?r=calendar&public=1&days=' . self::days();   // public=1: die Webseite liefert nur öffentliche Termine, egal was der Schlüssel dürfte
         $headers = ['Accept' => 'application/json', 'Authorization' => 'Bearer ' . $key];
         try {
             if ($transport !== null) {
