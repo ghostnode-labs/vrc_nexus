@@ -7523,3 +7523,5 @@ require('./siglist96.test')(test);
 require('./sidefoot96.test')(test);
 // 9.7.x DNS-Ausweichweg: Server per IP, Zertifikat bleibt auf dem Namen geprüft (lokale TLS-Server, DNS simuliert)
 require('./dnsfallback.test')(test);
+// 9.7.x GhostNode-Anmeldung bei DNS-Ausfall im gehärteten App-Fenster (Attrappen)
+require('./loginwin.test')(test);

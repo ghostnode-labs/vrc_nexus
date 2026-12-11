@@ -16,8 +16,12 @@ const SERVERS = require('./backend/servers');
 const UPDSIG = require('./backend/updsig');   // 9.4: Update-Signaturen
 const EXT = require('./backend/extlink');     // 9.4: welche Adressen dürfen nach draußen (Browser/VRChat/Steam)
 const CSP = require('./backend/appcsp');      // 9.4: Content-Security-Policy + Herkunftsschlüssel für app://nexus
+if (app.isPackaged) delete process.env.NEXUS_FALLBACK_IP;   // 9.7.x: eigene Ausweich-IP nur in der Entwicklung (Tests), nie im fertigen Programm
 const DNSFB = require('./backend/dnsfallback');   // 9.7.x: DNS-Ausweichweg für GhostNode (Server per IP, Zertifikat auf dem Namen geprüft)
-DNSFB.install();   // vor der ersten Anfrage: globales fetch + WebSocket + https bekommen den Ausweich-lookup (greift nur bei DNS-Fehlern)
+// vor der ersten Anfrage: globales fetch + WebSocket + https bekommen den Ausweich-lookup (greift nur bei DNS-Fehlern)
+const DNSFB_READY = DNSFB.install();
+DNSFB.default.setInfo({ installed: DNSFB_READY });
+console.log('[VRC Nexus] DNS-Ausweichweg verfügbar: ' + (DNSFB_READY ? 'ja' : 'nein'));
 
 // 5.1.1: Fehler im Hauptprozess nicht als Absturz-Dialog zeigen, sondern protokollieren (userData/crash.log) und einmal kurz melden
 let crashNoticeAt = 0;
@@ -64,24 +68,72 @@ DNSFB.default.setLog(m => {
     try { fs.appendFileSync(path.join(app.getPath('userData'), 'nexus.log'), new Date().toISOString() + ' [dns] ' + m + '\n'); } catch (e) { /* egal */ }
 });
 let dnsTunnel = null, dnsProxyOn = false;
-async function applyDnsProxy(on) {
-    if (!app.isReady() || on === dnsProxyOn) return;
-    dnsProxyOn = on;
-    const sessions = [session.defaultSession, session.fromPartition(AW.PARTITION)];
-    try {
-        if (on) {
-            if (!dnsTunnel) dnsTunnel = await DNSFB.tunnel();
-            if (!dnsProxyOn) return;   // inzwischen erholt
-            const pacScript = 'data:application/x-ns-proxy-autoconfig;base64,' + Buffer.from(DNSFB.pac(dnsTunnel.port)).toString('base64');
-            for (const ses of sessions) { await ses.setProxy({ mode: 'pac_script', pacScript }); ses.closeAllConnections().catch(() => {}); }
-        } else {
-            for (const ses of sessions) { await ses.setProxy({ mode: 'system' }); ses.clearHostResolverCache().catch(() => {}); }
-            const t = dnsTunnel; dnsTunnel = null;
-            if (t) t.close().catch(() => {});
-        }
-    } catch (e) { console.warn('[VRC Nexus] DNS-Ausweichweg (Chromium): ' + (e && e.message || e)); }
+let dnsLoginTunnel = null;   // eigener Tunnel nur für das Anmeldefenster: erst die Login-IP (DNSFB.LOGIN_IPS), bei Verbindungsfehler die normale
+const pacUrl = port => 'data:application/x-ns-proxy-autoconfig;base64,' + Buffer.from(DNSFB.pac(port)).toString('base64');
+/** PAC-Skript für den lokalen Tunnel (Tunnel bei Bedarf starten) */
+async function dnsPacScript() {
+    if (!dnsTunnel) dnsTunnel = await DNSFB.tunnel();
+    return pacUrl(dnsTunnel.port);
 }
+/** PAC-Skript für das Anmeldefenster (Login-Weg) */
+async function dnsLoginPacScript() {
+    if (!dnsLoginTunnel) dnsLoginTunnel = await DNSFB.tunnel(DNSFB.default, { targets: () => DNSFB.loginIps(), connectTimeout: 6000 });
+    return pacUrl(dnsLoginTunnel.port);
+}
+/**
+ * Darf Chromium umgeleitet werden? Nie an einem eingestellten Proxy vorbei: Start mit --proxy-server/--proxy-pac-url oder ein
+ * System-/Firmen-Proxy (resolveProxy ≠ DIRECT) → kein Tunnel, nur der Node-Ausweichweg; Grund steht in der Diagnose.
+ */
+async function chromiumBlocked() {
+    if (['proxy-server', 'proxy-pac-url', 'proxy-auto-detect'].some(k => app.commandLine.hasSwitch(k))) return 'switch';
+    try { const p = String(await session.defaultSession.resolveProxy('https://api.vrchat.cloud/')).trim(); return /^DIRECT;?$/i.test(p) ? '' : 'proxy'; }
+    catch (e) { return 'proxy'; }   // unklar → lieber nicht umleiten
+}
+async function applyDnsProxyNow(on) {
+    if (!app.isReady() || on === dnsProxyOn) return;
+    const sessions = [session.defaultSession, session.fromPartition(AW.PARTITION)];
+    if (on) {
+        const why = await chromiumBlocked();
+        DNSFB.default.setInfo({ chromium: why });
+        if (why) return;
+        dnsProxyOn = true;
+        try {
+            const pacScript = await dnsPacScript();
+            for (const ses of sessions) { await ses.setProxy({ mode: 'pac_script', pacScript }); ses.closeAllConnections().catch(() => {}); }
+        } catch (e) { console.warn('[VRC Nexus] DNS-Ausweichweg (Chromium): ' + (e && e.message || e)); }
+    } else {
+        dnsProxyOn = false;
+        DNSFB.default.setInfo({ chromium: '' });
+        try { for (const ses of sessions) { await ses.setProxy({ mode: 'system' }); ses.clearHostResolverCache().catch(() => {}); } }
+        catch (e) { console.warn('[VRC Nexus] DNS-Ausweichweg (Chromium): ' + (e && e.message || e)); }
+        finally {
+            if (dnsTunnel) dnsTunnel.close().catch(() => {});
+            dnsTunnel = null;
+            if (!loginWin && dnsLoginTunnel) { dnsLoginTunnel.close().catch(() => {}); dnsLoginTunnel = null; }   // offenes Anmeldefenster behält seinen Tunnel
+        }
+    }
+}
+let dnsChain = Promise.resolve();   // Umschalten der Reihe nach (kein Überholen bei schnellem an/aus)
+function applyDnsProxy(on) { dnsChain = dnsChain.then(() => applyDnsProxyNow(on)).catch(() => {}); return dnsChain; }
 DNSFB.onChange(on => { app.whenReady().then(() => applyDnsProxy(on)).catch(() => {}); });
+/*
+ * 9.7.x: GhostNode-Anmeldung während eines DNS-Ausfalls im eigenen, gehärteten App-Fenster (backend/loginwin.js) statt im
+ * System-Browser (der die Domain dann nicht auflöst). Nur wenn der Ausweichweg aktiv ist; sonst bleibt es beim System-Browser.
+ */
+const LOGINWIN = require('./backend/loginwin');
+let loginWin = null;
+async function openLoginWindow(url) {
+    if (loginWin && !loginWin.isDestroyed()) { loginWin.focus(); return; }
+    const why = await chromiumBlocked();   // nie an einem eingestellten Proxy vorbei → dann System-Browser
+    if (why) { DNSFB.default.setInfo({ chromium: why }); throw new Error('Proxy eingestellt – Anmeldung im Browser.'); }
+    const { BaseWindow, WebContentsView } = require('electron');
+    let lang = 'de'; try { lang = String((nexus && nexus.settings.get('ui.lang')) || 'auto'); } catch (e) { lang = 'de'; }
+    if (lang === 'auto') lang = String(app.getLocale() || 'en').slice(0, 2);
+    loginWin = await LOGINWIN.open({ BaseWindow, WebContentsView, session }, url, {
+        fb: DNSFB.default, pacScript: dnsLoginPacScript, lang, parent: win && !win.isDestroyed() ? win : null, id: require('crypto').randomBytes(6).toString('hex'),
+    });
+    loginWin.on('closed', () => { loginWin = null; if (!dnsProxyOn && dnsLoginTunnel) { dnsLoginTunnel.close().catch(() => {}); dnsLoginTunnel = null; } });
+}
 let miniWin = null;   // 6.4: Mini-Modus
 const { VrOverlay } = require('./vroverlay');
 
@@ -107,6 +159,8 @@ const host = {
     openPath: p => shell.openPath(p),
     // 9.4: nur https, lokales http, vrchat://launch, Steam-VRChat; abgelehnt → Fehler für wartende Aufrufer, nie „unhandled rejection“
     openExternal: url => { const p = EXT.external(String(url || '')) ? shell.openExternal(String(url)) : Promise.reject(new Error('Diese Adresse öffnet VRC Nexus nicht.')); p.catch(() => {}); return p; },
+    // 9.7.x: GhostNode-Anmeldung bei DNS-Ausfall im App-Fenster (Entscheidung in backend/loginwin.js decide – sonst System-Browser)
+    openLogin: url => openLoginWindow(String(url || '')),
     // 9.0: eingebettete Webseiten-Admin-Ansicht (<webview>, gehärtet in hardenAdminWeb); 9.4: nur wenn das Hauptfenster
     // für den Besitzer mit <webview> erstellt wurde (sonst „Im Browser öffnen“; nach dem ersten Besitzer-Login einmal neu starten)
     get adminWeb() { return webviewOn; },

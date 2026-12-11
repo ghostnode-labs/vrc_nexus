@@ -30,6 +30,15 @@ const isIP = x => { try { return net.isIP(x); } catch (e) { return /^(\d{1,3}\.)
 const HOSTS = ['ghostnode-labs.dev', 'www.ghostnode-labs.dev', 'hr.ghostnode-labs.dev', 'voice.ghostnode-labs.dev'];
 /** eingebaute Server-Adressen (IPv4/IPv6), in Vorrang-Reihenfolge */
 const IPS = ['45.93.249.81'];
+/**
+ * Login-Dienst (Besitzerin 2026-12-11): eigene Server-IP nur für die GhostNode-Anmeldung – dort ist serverseitig alles außer den
+ * Anmelde-Pfaden gesperrt. Nur das Anmeldefenster (backend/loginwin.js) nutzt sie im Ausweichfall zuerst, bei Verbindungsfehler
+ * die IPS. Alle übrigen Verbindungen der App nehmen NIE diese IP.
+ */
+const LOGIN_IPS = ['45.81.234.104'];
+/** IP-Folge für den Login-Weg */
+const loginIps = (inst = DEFAULT) => (parseIps(process.env.NEXUS_FALLBACK_IP).length ? inst.ips() : [...LOGIN_IPS, ...inst.ips()])   // NEXUS_FALLBACK_IP (Tests) ersetzt beide
+    .filter((x, i, a) => isIP(x) && a.indexOf(x) === i);
 /** DNS-Fehler, bei denen der Ausweichweg greift (keine Zeitüberschreitung der Verbindung, kein TLS-Fehler) */
 const DNS_FAIL = new Set(['ENOTFOUND', 'EAI_NONAME', 'EAI_AGAIN', 'EAI_FAIL', 'ESERVFAIL', 'ENODATA', 'EAI_NODATA']);
 const HOLD_MS = 5 * 60000;
@@ -58,7 +67,14 @@ function create(o = {}) {
     let log = o.log || (m => console.warn('[VRC Nexus] ' + m));
     const held = new Map();   // Name → { until, used }
     const listeners = new Set();
-    let logged = false, wasActive = false;
+    let logged = false, wasActive = false, timer = null;
+    const info = {};   // vom Host gesetzt: installed (install() geklappt?), chromium ('' | 'proxy' | 'switch')
+    /** Ablauf ohne Nutzung muss „aus“ melden (Tunnel + PAC gehen weg) – Prüfung jede Minute, hält den Prozess nicht wach */
+    function watch() {
+        if (timer) return;
+        timer = setInterval(() => { emit(); if (!wasActive) { clearInterval(timer); timer = null; } }, 60000);
+        if (timer.unref) timer.unref();
+    }
 
     function emit() {
         const a = active();
@@ -93,6 +109,7 @@ function create(o = {}) {
             }
             if (!DNS_FAIL.has(err.code) || !pick(options.family).length) return cb(err, ...rest);
             held.set(host, { until: now() + HOLD_MS, used: now(), code: String(err.code) });
+            watch();
             if (!logged) { logged = true; try { log(NOTE + ' – ' + host + ': ' + err.code + '. ' + LIMIT); } catch (e) { /* egal */ } }
             emit();
             answer(host, options, cb);
@@ -100,13 +117,16 @@ function create(o = {}) {
     }
     /** Zustand für die Diagnose (keine IPs im Bericht nötig – nur ob und für welche Namen) */
     function status() {
+        emit();   // abgelaufen → „aus“ melden
         const list = [...held.entries()].filter(([, v]) => now() - v.used < 3 * HOLD_MS).map(([k, v]) => ({ host: k, code: v.code }));
-        return { active: list.length > 0, hosts: list, note: list.length ? NOTE : '', limit: LIMIT };
+        return { active: list.length > 0, hosts: list, note: list.length ? NOTE : '', limit: LIMIT, installed: info.installed, chromium: info.chromium || '' };
     }
     return {
         lookup, status, active, isListed: h => hosts.has(normHost(h)), ips: () => ips.slice(), hosts: () => [...hosts],
         onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
         setLog(fn) { if (typeof fn === 'function') log = fn; },
+        setInfo(o) { Object.assign(info, o || {}); },
+        tick: emit,
         _held: held,
     };
 }
@@ -166,24 +186,41 @@ function tunnel(inst = DEFAULT, o = {}) {
             buf = Buffer.concat([buf, d]);
             const end = buf.indexOf('\r\n\r\n');
             if (end < 0) { if (buf.length > 8192) deny('431 Request Header Fields Too Large'); return; }
+            c.pause();   // nichts verlieren, bis die Gegenseite steht (pipe() setzt fort)
             c.removeListener('data', onData);
             const m = /^CONNECT ([a-z0-9.-]{1,253}):(\d{1,5}) HTTP\/1\.[01]\r\n/i.exec(buf.slice(0, end + 2).toString('latin1'));
             if (!m || Number(m[2]) !== allowPort || !inst.isListed(m[1])) return deny('403 Forbidden');
             done = true;
             const rest = buf.slice(end + 4);
-            const up = connect(allowPort, normHost(m[1]));
-            up.setTimeout(15000, () => up.destroy());
-            up.on('error', () => { if (!c.destroyed) c.end('HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n'); });
-            up.once('connect', () => {
-                up.setTimeout(0); c.setTimeout(0);
-                c.write('HTTP/1.1 200 Connection Established\r\n\r\n');
-                if (rest.length) up.write(rest);
-                c.pipe(up); up.pipe(c);
-            });
-            c.on('close', () => up.destroy());
-            up.on('close', () => c.destroy());
+            const host = normHost(m[1]);
+            // o.targets: feste IP-Folge (Login-Weg: erst LOGIN_IPS, bei Verbindungsfehler IPS) – sonst connect() mit lookup
+            const targets = o.targets ? o.targets(host).filter(x => isIP(x)) : null;
+            let i = 0;
+            const attempt = () => {
+                let opened = false, retry = false;
+                const up = targets ? net.connect({ port: o.dialPort || allowPort, host: targets[i] }) : connect(allowPort, host);
+                up.setTimeout(o.connectTimeout || 15000, () => up.destroy(new Error('Zeitüberschreitung')));
+                up.on('error', () => {
+                    if (!opened && targets && i + 1 < targets.length) { retry = true; i++; return attempt(); }   // nächste IP
+                    if (opened) c.destroy();   // nach dem Aufbau: TLS-Strom läuft schon – keine HTTP-Antwort mehr hineinschreiben
+                    else if (!c.destroyed) c.end('HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n');
+                });
+                up.once('connect', () => {
+                    opened = true;
+                    const idle = o.idleMs || 5 * 60000;   // Leerlauf-Zeitlimit
+                    up.setTimeout(idle, () => up.destroy()); c.setTimeout(idle, () => c.destroy());
+                    c.write('HTTP/1.1 200 Connection Established\r\n\r\n');
+                    if (rest.length) up.write(rest);
+                    c.pipe(up); up.pipe(c);
+                });
+                c.on('close', () => up.destroy());
+                up.on('close', () => { if (!retry) c.destroy(); });
+            };
+            if (targets && !targets.length) return void c.end('HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n');
+            attempt();
         });
     });
+    srv.maxConnections = o.maxConnections || 64;
     return new Promise((res, rej) => {
         srv.once('error', rej);
         srv.listen(0, '127.0.0.1', () => res({ port: srv.address().port, close: () => new Promise(r => srv.close(() => r())), server: srv }));
@@ -198,6 +235,6 @@ function pac(port, inst = DEFAULT) {
 }
 
 module.exports = {
-    HOSTS, IPS, DNS_FAIL, HOLD_MS, NOTE, LIMIT, create, parseIps, install, _uninstall, tunnel, pac,
+    HOSTS, IPS, LOGIN_IPS, loginIps, DNS_FAIL, HOLD_MS, NOTE, LIMIT, create, parseIps, install, _uninstall, tunnel, pac,
     lookup: (...a) => DEFAULT.lookup(...a), status: () => DEFAULT.status(), onChange: fn => DEFAULT.onChange(fn), default: DEFAULT,
 };

@@ -164,7 +164,15 @@ class Plugins {
                 get: k => { const v = db.setting(k, ''); if (!v) return null; try { return JSON.parse(v); } catch (e) { return null; } },
                 set: (k, v) => db.setSetting(k, v === null || v === undefined ? '' : JSON.stringify(v)),
                 crypt: { encrypt: x => this.crypt().encrypt(x), decrypt: x => this.crypt().decrypt(x) },
-                openUrl: u => { if (/^https:\/\//.test(u) && host.openExternal) host.openExternal(u); }, app: APP,
+                openUrl: u => {
+                    if (!/^https:\/\//.test(u)) return;
+                    // 9.7.x: nur während des DNS-Ausweichwegs im eigenen App-Fenster (backend/loginwin.js), sonst wie bisher im System-Browser (RFC 8252)
+                    if (host.openLogin && require('./loginwin').decide(u, require('./dnsfallback').default) === 'window') {
+                        Promise.resolve().then(() => host.openLogin(u)).catch(() => { if (host.openExternal) host.openExternal(u); });
+                        return;
+                    }
+                    if (host.openExternal) host.openExternal(u);
+                }, app: APP,
             });
         }
         return this._gn;

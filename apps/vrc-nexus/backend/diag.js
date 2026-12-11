@@ -58,7 +58,9 @@ class Diag {
         // 9.7.x: DNS-Ausweichweg (backend/dnsfallback.js) – nur wenn er gerade greift; ohne IP und ohne Namen im Bericht nötig
         try {
             const fb = require('./dnsfallback').status();
+            if (fb.installed !== undefined) add('dns_fb_ready', fb.installed ? 'ok' : 'info', fb.installed ? 'DNS-Ausweichweg verfügbar: ja' : 'DNS-Ausweichweg verfügbar: nein', '');
             if (fb.active) add('dns_fb', 'warn', fb.note, 'Die Namensauflösung (DNS) für GhostNode geht gerade nicht – Nexus erreicht den Server direkt über die eingebaute Adresse. ' + fb.limit);
+            if (fb.active && fb.chromium) add('dns_fb_proxy', 'info', 'Proxy eingestellt – Bilder und Anmeldung der Webseite ohne Ausweichweg', 'An einem eingestellten Proxy vorbei leitet Nexus nichts um. Die Verbindungen der App selbst nutzen den Ausweichweg trotzdem.');
         } catch (e) { /* egal */ }
         // Leistung
         if (a.perf) { try { const p = a.perf.sample(); add('perf', p.mem > 900 || p.cpu > 25 ? 'warn' : 'ok', 'VRC Nexus: ' + p.mem + ' MB, ' + p.cpu + ' % CPU', p.mem > 900 || p.cpu > 25 ? 'Werkzeuge → 📈 Leistungsmessung: eine Messung aufnehmen und mitschicken.' : ''); } catch (e) { /* egal */ } }

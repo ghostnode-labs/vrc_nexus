@@ -31,7 +31,7 @@ function fakeDns(map) {
 const lk = (inst, h, opt) => new Promise(res => inst.lookup(h, opt || {}, (err, a, fam) => res({ err, a, fam })));
 
 /** HTTPS-Server mit Zertifikat für cn auf 127.0.0.1; antwortet mit Host-Kopfzeile + SNI; kann WebSocket (eine Textnachricht) */
-async function tlsServer(cn) {
+async function tlsServer(cn, bind = '127.0.0.1', port = 0) {
     const c = selfSigned(cn);
     const seen = [];
     const srv = https.createServer({ key: c.key, cert: c.cert }, (req, res) => {
@@ -48,7 +48,7 @@ async function tlsServer(cn) {
     });
     const socks = new Set();
     srv.on('connection', s => { socks.add(s); s.on('close', () => socks.delete(s)); });
-    await new Promise(r => srv.listen(0, '127.0.0.1', r));
+    await new Promise((r, j) => { srv.once('error', j); srv.listen(port, bind, r); });
     return { srv, port: srv.address().port, ca: c.cert, seen, close: () => new Promise(r => { for (const s of socks) s.destroy(); srv.close(() => r()); }) };
 }
 const agentWith = (inst, ca) => new (globalThis[S] || (void globalThis.WebSocket, globalThis[S])).constructor({ connect: { lookup: inst.lookup, ca } });
@@ -206,6 +206,69 @@ module.exports = function (test) {
         } finally { await tun.close(); await good.close(); }
     });
 
+    test('DNS-Ausweichweg: Login-Weg nimmt zuerst die Login-IP, bei Verbindungsfehler die normale; sonst nie die Login-IP', async () => {
+        assert.deepStrictEqual(D.LOGIN_IPS, ['45.81.234.104']);
+        assert.ok(!D.IPS.includes('45.81.234.104'), 'normale Verbindungen nie über die Login-IP');
+        const old = process.env.NEXUS_FALLBACK_IP; delete process.env.NEXUS_FALLBACK_IP;
+        try { assert.deepStrictEqual(D.loginIps(D.create()), ['45.81.234.104', '45.93.249.81']); }
+        finally { if (old !== undefined) process.env.NEXUS_FALLBACK_IP = old; }
+        const main = D.create({ hosts: ['ghostnode-labs.dev'], resolve: fakeDns({}), log: () => {} });
+        const r = await lk(main, 'ghostnode-labs.dev'); assert.strictEqual(r.a, '45.93.249.81');
+        const all = await new Promise(res => main.lookup('ghostnode-labs.dev', { all: true }, (e, l) => res(l)));
+        assert.ok(!all.some(x => x.address === '45.81.234.104'), 'lookup liefert nie die Login-IP');
+        // Login-Tunnel: „Login-IP“ 127.0.0.2, „normale IP“ 127.0.0.1, gleicher Port
+        const login = await tlsServer(NAME, '127.0.0.2');
+        const normal = await tlsServer(NAME, '127.0.0.1', login.port);
+        const inst = D.create({ hosts: [NAME], ips: ['127.0.0.1'], resolve: fakeDns({}), log: () => {} });
+        const tun = await D.tunnel(inst, { targets: () => ['127.0.0.2', '127.0.0.1'], dialPort: login.port, connectTimeout: 3000 });
+        const get = (ca) => new Promise((res, rej) => {
+            const s = net.connect(tun.port, '127.0.0.1', () => s.write('CONNECT ' + NAME + ':443 HTTP/1.1\r\n\r\n'));
+            s.on('error', rej);
+            s.once('data', d => {
+                if (!/^HTTP\/1\.1 200/.test(String(d))) { s.destroy(); return res(String(d)); }
+                const t = tls.connect({ socket: s, servername: NAME, ca }, () => t.write('GET /l HTTP/1.1\r\nHost: ' + NAME + '\r\nConnection: close\r\n\r\n'));
+                let b = ''; t.on('data', x => { b += x; }); t.on('end', () => res(b)); t.on('error', rej);
+            });
+        });
+        try {
+            assert.match(await get(login.ca), /^HTTP\/1\.1 200/);
+            assert.strictEqual(login.seen.length, 1, 'zuerst die Login-IP'); assert.strictEqual(normal.seen.length, 0);
+            await login.close();   // Login-IP nicht erreichbar → normale IP
+            assert.match(await get(normal.ca), /^HTTP\/1\.1 200/);
+            assert.strictEqual(normal.seen.length, 1);
+            // Zertifikat weiter auf den Namen geprüft: falsche CA → abgelehnt
+            await assert.rejects(get(login.ca));
+        } finally { await tun.close(); await normal.close(); }
+        // keine IP erreichbar → 502
+        const tun2 = await D.tunnel(inst, { targets: () => ['127.0.0.2'], dialPort: login.port });
+        try {
+            const head = await new Promise((res, rej) => { const s = net.connect(tun2.port, '127.0.0.1', () => s.write('CONNECT ' + NAME + ':443 HTTP/1.1\r\n\r\n')); let b = ''; s.on('data', d => { b += d; }); s.on('close', () => res(b)); s.on('error', rej); });
+            assert.match(head, /^HTTP\/1\.1 502/);
+        } finally { await tun2.close(); }
+    });
+
+    test('DNS-Ausweichweg (Prüfbefunde): Ablauf meldet „aus“, Tunnel begrenzt, Proxy-/Paket-Schutz in main.js', async () => {
+        // G1: 15 min ohne Nutzung → status()/tick melden „aus“, ohne neue DNS-Anfrage
+        let t = 1e12;
+        const inst = D.create({ hosts: [NAME], ips: ['127.0.0.1'], resolve: fakeDns({}), now: () => t, log: () => {} });
+        const ch = []; inst.onChange(a => ch.push(a));
+        await lk(inst, NAME); assert.deepStrictEqual(ch, [true]);
+        t += 3 * D.HOLD_MS + 1;
+        assert.strictEqual(inst.status().active, false); assert.deepStrictEqual(ch, [true, false], 'Ablauf meldet aus');
+        // G4: höchstens 64 Verbindungen
+        const tun = await D.tunnel(inst); try { assert.strictEqual(tun.server.maxConnections, 64); } finally { await tun.close(); }
+        // G5: Info für die Diagnose
+        inst.setInfo({ installed: true, chromium: 'proxy' });
+        assert.strictEqual(inst.status().installed, true); assert.strictEqual(inst.status().chromium, 'proxy');
+        // M1/G2/G6/G7: Quelltext von main.js (ohne Electron)
+        const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'main.js'), 'utf8');
+        assert.ok(src.indexOf("if (app.isPackaged) delete process.env.NEXUS_FALLBACK_IP") < src.indexOf("require('./backend/dnsfallback')"), 'G6 vor dem Laden');
+        assert.match(src, /resolveProxy\('https:\/\/api\.vrchat\.cloud\/'\)/); assert.match(src, /hasSwitch\(k\)/);
+        assert.match(src, /'proxy-server', 'proxy-pac-url'/);
+        assert.match(src, /dnsChain = dnsChain\.then/);
+        assert.match(src, /setInfo\(\{ installed: DNSFB_READY \}\)/);
+    });
+
     test('DNS-Ausweichweg: Diagnose zeigt die Zeile nur, wenn er greift', async () => {
         const { Diag } = require('../backend/diag');
         const app = { settings: { all: () => ({}), get: () => '' }, db: { size: () => 0 } };
@@ -219,6 +282,14 @@ module.exports = function (test) {
             assert.strictEqual(c.text, 'DNS-Ausweichweg aktiv (Server per IP, Zertifikat geprüft)');
             assert.match(c.tip, /Zertifikat/);
             assert.ok(!/45\.93/.test(new Diag(app).text(r)), 'keine IP im Bericht');
-        } finally { D.default._held.clear(); }
+            D.default.setInfo({ installed: true, chromium: 'proxy' });
+            r = await new Diag(app).run({ net: false });
+            assert.strictEqual(r.checks.find(x => x.k === 'dns_fb_ready').text, 'DNS-Ausweichweg verfügbar: ja');
+            assert.ok(r.checks.some(x => x.k === 'dns_fb_proxy'), 'Proxy vermerkt');
+            D.default.setInfo({ installed: false, chromium: '' });
+            r = await new Diag(app).run({ net: false });
+            assert.strictEqual(r.checks.find(x => x.k === 'dns_fb_ready').text, 'DNS-Ausweichweg verfügbar: nein');
+            assert.ok(!r.checks.some(x => x.k === 'dns_fb_proxy'));
+        } finally { D.default._held.clear(); D.default.setInfo({ installed: undefined, chromium: '' }); }
     });
 };
