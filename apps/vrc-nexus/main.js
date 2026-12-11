@@ -16,6 +16,8 @@ const SERVERS = require('./backend/servers');
 const UPDSIG = require('./backend/updsig');   // 9.4: Update-Signaturen
 const EXT = require('./backend/extlink');     // 9.4: welche Adressen dürfen nach draußen (Browser/VRChat/Steam)
 const CSP = require('./backend/appcsp');      // 9.4: Content-Security-Policy + Herkunftsschlüssel für app://nexus
+const DNSFB = require('./backend/dnsfallback');   // 9.7.x: DNS-Ausweichweg für GhostNode (Server per IP, Zertifikat auf dem Namen geprüft)
+DNSFB.install();   // vor der ersten Anfrage: globales fetch + WebSocket + https bekommen den Ausweich-lookup (greift nur bei DNS-Fehlern)
 
 // 5.1.1: Fehler im Hauptprozess nicht als Absturz-Dialog zeigen, sondern protokollieren (userData/crash.log) und einmal kurz melden
 let crashNoticeAt = 0;
@@ -50,6 +52,36 @@ try { prefs = JSON.parse(fs.readFileSync(PREFS_FILE, 'utf8')); } catch (e) { pre
 if (prefs['sys.hw_accel'] === false) app.disableHardwareAcceleration();
 
 let win = null, tray = null, nexus = null, db = null, quitting = false, vr = null;
+
+/*
+ * 9.7.x: DNS-Ausweichweg – einmaliger Hinweis in nexus.log, und für Chromium (Bilder der Webseite, 👑 eingebettete Webseite)
+ * NUR während eines Ausfalls ein lokaler CONNECT-Tunnel per PAC, ausschließlich für die GhostNode-Namen der Positivliste.
+ * TLS bleibt Ende-zu-Ende: Chromium prüft das Zertifikat auf den Namen. Nach der Erholung wieder Systemeinstellung (mode: system).
+ * Grenze: solange der Tunnel aktiv ist, gehen andere Adressen in diesen Sitzungen DIRECT (ohne System-Proxy).
+ */
+DNSFB.default.setLog(m => {
+    console.warn('[VRC Nexus] ' + m);
+    try { fs.appendFileSync(path.join(app.getPath('userData'), 'nexus.log'), new Date().toISOString() + ' [dns] ' + m + '\n'); } catch (e) { /* egal */ }
+});
+let dnsTunnel = null, dnsProxyOn = false;
+async function applyDnsProxy(on) {
+    if (!app.isReady() || on === dnsProxyOn) return;
+    dnsProxyOn = on;
+    const sessions = [session.defaultSession, session.fromPartition(AW.PARTITION)];
+    try {
+        if (on) {
+            if (!dnsTunnel) dnsTunnel = await DNSFB.tunnel();
+            if (!dnsProxyOn) return;   // inzwischen erholt
+            const pacScript = 'data:application/x-ns-proxy-autoconfig;base64,' + Buffer.from(DNSFB.pac(dnsTunnel.port)).toString('base64');
+            for (const ses of sessions) { await ses.setProxy({ mode: 'pac_script', pacScript }); ses.closeAllConnections().catch(() => {}); }
+        } else {
+            for (const ses of sessions) { await ses.setProxy({ mode: 'system' }); ses.clearHostResolverCache().catch(() => {}); }
+            const t = dnsTunnel; dnsTunnel = null;
+            if (t) t.close().catch(() => {});
+        }
+    } catch (e) { console.warn('[VRC Nexus] DNS-Ausweichweg (Chromium): ' + (e && e.message || e)); }
+}
+DNSFB.onChange(on => { app.whenReady().then(() => applyDnsProxy(on)).catch(() => {}); });
 let miniWin = null;   // 6.4: Mini-Modus
 const { VrOverlay } = require('./vroverlay');
 

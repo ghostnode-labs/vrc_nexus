@@ -7521,3 +7521,5 @@ require('./modalfit.test')(test);
 require('./siglist96.test')(test);
 // 9.6 Linke Leiste: Fuß überlappt keine Menüeinträge
 require('./sidefoot96.test')(test);
+// 9.7.x DNS-Ausweichweg: Server per IP, Zertifikat bleibt auf dem Namen geprüft (lokale TLS-Server, DNS simuliert)
+require('./dnsfallback.test')(test);

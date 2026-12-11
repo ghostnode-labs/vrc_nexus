@@ -55,6 +55,11 @@ class Diag {
             add('net_vrc', v.ok ? 'ok' : 'bad', v.ok ? 'VRChat-API erreichbar (' + v.ms + ' ms)' : 'VRChat-API nicht erreichbar' + (v.status ? ' (HTTP ' + v.status + ')' : v.err ? ' (' + v.err + ')' : ''), v.ok ? '' : 'Internet, Firewall oder VPN prüfen; bei HTTP 429 kurz warten.');
             add('net_gn', g.ok ? 'ok' : 'warn', g.ok ? 'GhostNode erreichbar (' + g.ms + ' ms)' : 'GhostNode nicht erreichbar', g.ok ? '' : 'Community, Clubs und Updates gehen gerade nicht – später erneut versuchen.');
         }
+        // 9.7.x: DNS-Ausweichweg (backend/dnsfallback.js) – nur wenn er gerade greift; ohne IP und ohne Namen im Bericht nötig
+        try {
+            const fb = require('./dnsfallback').status();
+            if (fb.active) add('dns_fb', 'warn', fb.note, 'Die Namensauflösung (DNS) für GhostNode geht gerade nicht – Nexus erreicht den Server direkt über die eingebaute Adresse. ' + fb.limit);
+        } catch (e) { /* egal */ }
         // Leistung
         if (a.perf) { try { const p = a.perf.sample(); add('perf', p.mem > 900 || p.cpu > 25 ? 'warn' : 'ok', 'VRC Nexus: ' + p.mem + ' MB, ' + p.cpu + ' % CPU', p.mem > 900 || p.cpu > 25 ? 'Werkzeuge → 📈 Leistungsmessung: eine Messung aufnehmen und mitschicken.' : ''); } catch (e) { /* egal */ } }
         // Fehler

@@ -287,7 +287,8 @@ class MumbleClient extends EventEmitter {
         if (this.closing) return;
         const pin = normFp(this.o.fingerprint);
         const opt = { host: this.o.host, port: this.o.port, servername: this.o.servername || (/^[\d.:]+$/.test(this.o.host) ? undefined : this.o.host),
-            minVersion: 'TLSv1.2', rejectUnauthorized: !pin };
+            minVersion: 'TLSv1.2', rejectUnauthorized: !pin,
+            lookup: require('./dnsfallback').lookup };   // 9.7.x: DNS-Ausweichweg nur für GhostNode-Namen, Zertifikat/Fingerabdruck bleibt geprüft
         if (this.o.ca) opt.ca = this.o.ca;
         const sock = (this.o.connect || tls.connect)(opt);
         this.sock = sock; this.reader = new FrameReader();

@@ -22,6 +22,7 @@ await build({
     alias: { fs: shim('fs.js'), os: shim('os.js'), crypto: shim('crypto.js'), dgram: shim('dgram.js'), net: shim('stub.js'), http: shim('stub.js'), https: shim('stub.js'),
         child_process: shim('stub.js'), zlib: shim('stub.js'), path: 'path-browserify',
         tls: shim('stub.js'), events: shim('stub.js'),   // Voice 2.0 (backend/mumble*.js) gibt es nur am PC – wird auf dem Handy nie geladen
+        dns: shim('stub.js'),   // 9.7.x: DNS-Ausweichweg (backend/dnsfallback.js) nur am PC – auf dem Handy lösen WebView/CapacitorHttp selbst auf
         '@signalapp/libsignal-client': shim('nolibsignal.js') },   // 8.3: natives Modul → auf dem Handy nur nexus-v1
     inject: [shim('globals.js')],
     nodePaths: [path.join(here, 'node_modules')],          // Pakete für ../vrc-nexus/backend aus diesem Ordner nehmen
