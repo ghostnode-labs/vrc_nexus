@@ -2546,7 +2546,8 @@ test('3.0.2 / 9.4 / gnlink: Nexus-Konto – Verbinden nur über das GhostNode-Ko
     app.tools.call = async (m, p) => { vrcCalls.push(m + ' ' + p); if (/ageVerification|auth\/user/.test(p)) { vrcAgeAsked.push(p); return { status: '18+' }; } return {}; };
     // GhostNode-Konto der App (gnaccount) als Attrappe: Anmeldung im Browser liefert ein Token
     let gnTok = '', logins = 0, loginTok = gnValid;
-    const fakeGn = { token: () => gnTok, login: async () => { logins++; gnTok = loginTok; return {}; }, saveToken: t => { gnTok = t || ''; }, status: () => ({ connected: !!gnTok, user: gnTok ? { name: 'Tester GN' } : null, busy: false }) };
+    let gnBase = process.env.NEXUS_ACCT_BASE; const loginOpts = [];
+    const fakeGn = { base: () => gnBase, token: () => gnTok, login: async o => { logins++; loginOpts.push(o); gnTok = loginTok; return {}; }, saveToken: t => { gnTok = t || ''; }, status: () => ({ connected: !!gnTok, user: gnTok ? { name: 'Tester GN' } : null, busy: false }) };
     app.plugins.gn = () => fakeGn;
     const post = (act, d) => app.post(Object.assign({ act }, d || {}), {});
     assert.strictEqual(app.nsfw.access().unlocked, false);
@@ -2557,6 +2558,7 @@ test('3.0.2 / 9.4 / gnlink: Nexus-Konto – Verbinden nur über das GhostNode-Ko
     linkedVrc = '';
     await assert.rejects(post('acct_gn_connect'), /Dashboard → VRC Nexus → mit VRChat anmelden/);
     assert.strictEqual(logins, 1, 'nicht angemeldet → erst GhostNode-Anmeldung');
+    assert.deepStrictEqual(loginOpts[0], { admin: false }, 'Anmeldung nur mit Recht „Lesen“');
     assert.strictEqual(app.account.current(), null);
     // anderes VRChat-Konto am GhostNode-Konto → Ablehnung mit beiden IDs
     linkedVrc = 'usr_00000000-0000-4000-8000-0000000000bb';
@@ -2625,6 +2627,19 @@ test('3.0.2 / 9.4 / gnlink: Nexus-Konto – Verbinden nur über das GhostNode-Ko
     app.account.store(null); gnTok = 'gno_' + 'c'.repeat(40); loginTok = 'gno_' + 'd'.repeat(40); logins = 0;
     await assert.rejects(post('acct_gn_connect'), /neu anmelden|ungültig/);
     assert.ok(logins === 1 && app.account.current() === null);
+    // GhostNode-Konto zeigt auf einen anderen Server → abbrechen, Token geht nirgends hin
+    gnTok = gnValid; const nCalls = calls.length; gnBase = 'https://anderer.example';
+    await assert.rejects(post('acct_gn_connect'), /verschiedene Server/);
+    assert.strictEqual(calls.length, nCalls, 'kein Aufruf bei abweichender Herkunft');
+    gnBase = process.env.NEXUS_ACCT_BASE;
+    // Weiterleitung: link_gn folgt keiner Umleitung (Token bliebe sonst nicht beim Server)
+    const redirSrv = http.createServer((req, res) => { res.writeHead(307, { Location: process.env.NEXUS_ACCT_BASE + '/nexusacct.php?act=link_gn' }); res.end(); });
+    await new Promise(r2 => redirSrv.listen(0, '127.0.0.1', r2));
+    const realBase = process.env.NEXUS_ACCT_BASE, nCalls2 = calls.length;
+    process.env.NEXUS_ACCT_BASE = gnBase = 'http://127.0.0.1:' + redirSrv.address().port;
+    await assert.rejects(post('acct_gn_connect'));
+    assert.strictEqual(calls.length, nCalls2, 'Weiterleitung nicht gefolgt');
+    process.env.NEXUS_ACCT_BASE = gnBase = realBase; redirSrv.close();
     // Handy: keine Browser-Anmeldung → sauber erklärt
     const plugins = app.plugins; app.plugins = null;
     r = await post('acct_get');

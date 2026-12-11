@@ -45,7 +45,9 @@ class Account {
         let r;
         const headers = { 'Content-Type': 'application/json' };
         if (bearer) headers.Authorization = 'Bearer ' + bearer;
-        try { r = await fetch(BASE() + '/nexusacct.php?' + (/^link_/.test(a) ? 'act=' + a + '&a=' : 'a=') + a, { method: 'POST', headers, body: JSON.stringify(Object.assign(token ? { token } : {}, body || {})), signal: AbortSignal.timeout(15000) }); }
+        const opt = { method: 'POST', headers, body: JSON.stringify(Object.assign(token ? { token } : {}, body || {})), signal: AbortSignal.timeout(15000) };
+        if (bearer) opt.redirect = 'error';   // GhostNode-Token nie an eine Weiterleitung mitgeben
+        try { r = await fetch(BASE() + '/nexusacct.php?' + (/^link_/.test(a) ? 'act=' + a + '&a=' : 'a=') + a, opt); }
         catch (e) { throw new UserError('GhostNode-Webseite nicht erreichbar.'); }
         const d = await require('./servers').readJson(r, 'nexusacct.php');
         // 8.0.18: kurzer Aussetzer der Webseite (z. B. gerade aktualisiert) → einmal nach 1,5 s wiederholen
@@ -130,8 +132,12 @@ class Account {
         if (!id) throw new UserError('Erst bei VRChat anmelden.');
         const g = this.gn();
         if (!g) throw new UserError(MOBILE_HINT);
+        // Das GhostNode-Token geht nur an denselben Server, der es ausgestellt hat (Herkunft vergleichen)
+        const origin = u => { try { return new URL(String(u)).origin; } catch (e) { return ''; } };
+        const gnBase = typeof g.base === 'function' ? g.base() : '';
+        if (!origin(gnBase) || origin(gnBase) !== origin(BASE())) throw new UserError('GhostNode-Konto und Nexus-Konto zeigen auf verschiedene Server (' + (origin(gnBase) || '?') + ' / ' + (origin(BASE()) || '?') + ') – so lässt sich nicht verbinden. Bitte die Server-Einstellungen prüfen.');
         for (let round = 0; round < 2; round++) {
-            if (!g.token()) await g.login();
+            if (!g.token()) await g.login({ admin: false });   // für das Verbinden reicht das Recht „Lesen“
             const t = g.token();
             if (!t) throw new UserError('GhostNode-Anmeldung nicht abgeschlossen – bitte erneut versuchen.');
             let d;
