@@ -4817,7 +4817,7 @@ test('5.2: VRC Nexus Watch – Suche per UDP, Kopplung mit Code (Fehlversuche), 
     x = await call('/watch/action', { a: 'panic' }, tok); assert.ok(x.j.ok && /Panik/.test(x.j.msg)); assert.ok(app.nsfw.private, 'Panik schaltet Privat-Modus ein');
     for (let i = 0; i < 50 && app.nsfw.access().unlocked; i++) await new Promise(r => setTimeout(r, 100));
     assert.strictEqual(app.nsfw.access().unlocked, false, '5.3: Panik von der Uhr schaltet NSFW ganz aus (wie der Knopf im Client)');
-    delete process.env.NEXUS_ACCT_BASE;
+    process.env.NEXUS_ACCT_BASE = 'http://127.0.0.1:9';   // weiter nicht erreichbar – der Test fragt nie die echte Webseite (nur Attrappen)
     grant18(app);
     // 8.2: Panik entzieht der Uhr die 18+-Freigabe – erst nach erneutem Übertragen am PC wieder da
     x = await call('/watch/state', undefined, tok); assert.ok(!x.j.nsfw && /Freigabe/.test(x.j.nsfw_reason), '8.2: nach Panik keine Freigabe: ' + x.j.nsfw_reason);
@@ -4839,7 +4839,7 @@ test('5.2: VRC Nexus Watch – Suche per UDP, Kopplung mit Code (Fehlversuche), 
     assert.strictEqual((await call('/watch/state', undefined, tok)).status, 401, 'entfernte Uhr ist ausgesperrt');
     await app.post({ act: 'watch_cfg', on: '0' }, {});
     assert.ok(!app.watch.server);
-    app.tools.stop(); app.heart && app.heart.stop();
+    app.tools.stop(); app.heart && app.heart.stop(); delete process.env.NEXUS_ACCT_BASE;
 });
 
 test('8.2: Uhr – 18+-Freigabe beim Koppeln (nur wenn der PC frei ist, weg bei Panik/NSFW aus/Entkoppeln), Spielzeug von der Uhr, Schnelltexte, Makros', async () => {
