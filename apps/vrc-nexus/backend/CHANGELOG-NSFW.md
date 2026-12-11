@@ -2,6 +2,9 @@
 
 Shown in the app under “About” only when NSFW is unlocked. README, GitHub release and Discord show “🔞 ***” instead.
 
+### New in 9.7.0
+- 🪪 **Verified 18+ by ID upload (website, voluntary):** besides VRChat's own age verification you can now send a copy of an ID on the website (Profile → 18+ → verify by upload). You black out everything except photo and date of birth in the browser and a watermark is added before upload; the copy is stored encrypted, only the owner can view it (password + 2FA) and it is deleted right after the decision or after 7 days at the latest. A confirmation is valid for up to 90 days; panic still applies.
+
 ### New in 9.4.0
 - 🔐 **Safer remote control:** partners are linked with their own key, every command is signed and checked before anything runs; home-network control needs a one-time pairing code. Both sides need VRC Nexus 9.4 or newer.
 - 🧭 **18+ hub (18+ → Safety & care → 🧭 18+ hub):** one place for everything all 18+ features share – the same on PC, laptop, watch, phone and website.

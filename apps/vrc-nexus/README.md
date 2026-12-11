@@ -26,6 +26,11 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.7.0 – connect with GhostNode
+- 🪪 **Nexus account: connect with GhostNode.** The VRChat bio code check is gone. Tap „Connect with GhostNode“, sign in with your GhostNode account in the browser (incl. 2FA) and the app links your Nexus account – the website takes the VRChat account only from the one connected to your GhostNode account. One GhostNode account per VRChat account. Already connected devices stay signed in. On Android you connect on the PC for now (or use Nexus Web).
+- 🔐 **Safer sign-in:** the app asks only for read access, sends the token only to its own server and never follows redirects; devices connected this way are signed out when the VRChat account is disconnected, the GhostNode account is locked, or the connection is released.
+- 🌐 **Website (GhostNode):** Ko-fi „Tip Us“ button and automatic Supporter role, infrastructure page, own office server (Collabora) with automatic fallback, Nextcloud tools in the admin centre, improved cloud import; 🔞 ***.
+
 ### New in 9.6.0 – signed check list, Android release build
 - 🔏 **One signed check list per release:** instead of a `.sig` next to every file there is one signed list `VRC-Nexus-<version>-signaturen.json` with size and SHA-256 of every download. Updates are only installed if the list is valid and the file matches; a tampered list or file is always rejected. The old `.sig` files are still published for 9.6 and 9.7.
 - 📱 **Android:** the phone app is now a real release build signed with the same GhostNode key as the watch, watch face and pet; the build checks the certificate of every APK.
