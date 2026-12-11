@@ -27,7 +27,7 @@ const net = require('net');
 const isIP = x => { try { return net.isIP(x); } catch (e) { return /^(\d{1,3}\.){3}\d{1,3}$/.test(String(x)) ? 4 : 0; } };
 
 /** Namen, für die der Ausweichweg gilt (nur exakt diese – keine Platzhalter) */
-const HOSTS = ['ghostnode-labs.dev', 'www.ghostnode-labs.dev', 'hr.ghostnode-labs.dev', 'voice.ghostnode-labs.dev'];
+const HOSTS = ['ghostnode-labs.dev', 'www.ghostnode-labs.dev', 'hr.ghostnode-labs.dev', 'voice.ghostnode-labs.dev', 'ghostnode-labs.de', 'www.ghostnode-labs.de'];   // 9.7.2: + Zweit-Domain
 /** eingebaute Server-Adressen (IPv4/IPv6), in Vorrang-Reihenfolge */
 const IPS = ['45.93.249.81'];
 /**

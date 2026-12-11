@@ -4246,7 +4246,7 @@ test('4.4: Plugin-Marktplatz – signierter Katalog, Schlüssel merken, Prüfsum
     // neue Domain zeigt nur die Plesk-Standardseite (nexus.php 404) → alte bleibt
     const okJ = u => ({ status: 200, json: async () => (u.includes('/health') ? { ok: true, service: 'vrc-nexus-hyperate-relay' } : { index: '{}', sig: 'x', key: 'k' }) });
     await servers.check(async u => (u.startsWith('https://ghostnode-labs.dev') ? { status: 200, redirected: true, json: async () => null } : u.includes('hr.ghostnode') ? { status: 0 } : okJ(u)));
-    assert.strictEqual(servers.nexus(), 'https://privat.sylvanclub.eu', 'Rückfall auf die alte Adresse');
+    assert.strictEqual(servers.nexus(), 'https://ghostnode-labs.de', '9.7.2: Rückfall auf die Zweit-Domain .de');
     assert.strictEqual(servers.hyperate(), 'https://hr.sylvanclub.eu');
     await servers.check(async u => ({ status: 200, json: async () => ({ html: true }) }));
     assert.strictEqual(servers.nexus(), 'https://privat.sylvanclub.eu', 'Antwort ohne Katalog (z. B. Standardseite) zählt nicht');

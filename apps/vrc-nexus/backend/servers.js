@@ -6,7 +6,7 @@
  * Umzug: neue Adresse vorn eintragen, alte als Rückfall hinten lassen – erst nach dem Update aller Nutzer abschalten.
  */
 const LISTS = {
-    nexus: ['https://ghostnode-labs.dev', 'https://privat.sylvanclub.eu'],      // nexus.php, Konto, Chat, Community, Warnliste, Fernsteuerung, Marktplatz
+    nexus: ['https://ghostnode-labs.dev', 'https://ghostnode-labs.de', 'https://privat.sylvanclub.eu'],   // 9.7.2: .de = dauerhafte Zweit-Domain (DENIC), falls .dev ausfällt      // nexus.php, Konto, Chat, Community, Warnliste, Fernsteuerung, Marktplatz
     hyperate: ['https://hr.ghostnode-labs.dev', 'https://hr.sylvanclub.eu'],    // HypeRate-Weiterleitung (apps/hyperate-relay)
 };
 // 9.3: Umzug abgeschlossen (alte Adressen sind abgeschaltet) – von Anfang an die neue (erste) Adresse; check() wechselt nur,
