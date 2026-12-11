@@ -26,6 +26,12 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.7.1 – keeps working when DNS fails
+- 🛟 **DNS fallback:** if the GhostNode domain can't be resolved (e.g. a registrar problem), the app connects to the built-in server address instead – account, chat, live remote, marketplace, HypeRate and voice keep working. The HTTPS certificate is still checked against the real name, so a wrong address can never pretend to be GhostNode. As soon as DNS works again, the app switches back automatically. Settings → Diagnostics shows when the fallback is active.
+- 🔑 **Sign-in during a DNS outage:** „Sign in with GhostNode“ then opens in a locked-down app window (only GhostNode addresses, no pop-ups, nothing stored, certificate checked) via a dedicated sign-in address; normally it still opens in your browser. Sign-in via other providers (e.g. Discord) isn't available in that window – use password + 2FA.
+- 🧭 If you use a system or company proxy, the app never routes around it.
+- 🧪 Tests never contact the real account server.
+
 ### New in 9.7.0 – connect with GhostNode
 - 🪪 **Nexus account: connect with GhostNode.** The VRChat bio code check is gone. Tap „Connect with GhostNode“, sign in with your GhostNode account in the browser (incl. 2FA) and the app links your Nexus account – the website takes the VRChat account only from the one connected to your GhostNode account. One GhostNode account per VRChat account. Already connected devices stay signed in. On Android you connect on the PC for now (or use Nexus Web).
 - 🔐 **Safer sign-in:** the app asks only for read access, sends the token only to its own server and never follows redirects; devices connected this way are signed out when the VRChat account is disconnected, the GhostNode account is locked, or the connection is released.
