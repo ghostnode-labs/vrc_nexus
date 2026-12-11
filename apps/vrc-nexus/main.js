@@ -122,17 +122,28 @@ DNSFB.onChange(on => { app.whenReady().then(() => applyDnsProxy(on)).catch(() =>
  */
 const LOGINWIN = require('./backend/loginwin');
 let loginWin = null;
-async function openLoginWindow(url) {
-    if (loginWin && !loginWin.isDestroyed()) { loginWin.focus(); return; }
+let loginOpening = null;   // gegen doppeltes Öffnen (vor dem ersten await gesetzt)
+function openLoginWindow(url) {
+    if (loginOpening) return loginOpening;
+    loginOpening = openLoginWindowNow(url).finally(() => { loginOpening = null; });
+    return loginOpening;
+}
+async function openLoginWindowNow(url) {
+    if (loginWin && !loginWin.isDestroyed()) {
+        if (loginWin.loginUrl === url) { loginWin.focus(); return; }
+        loginWin.close(); loginWin = null;   // neue Anmeldung (anderer Rücksprung-Port) → altes Fenster weg, neues auf
+    }
     const why = await chromiumBlocked();   // nie an einem eingestellten Proxy vorbei → dann System-Browser
     if (why) { DNSFB.default.setInfo({ chromium: why }); throw new Error('Proxy eingestellt – Anmeldung im Browser.'); }
     const { BaseWindow, WebContentsView } = require('electron');
     let lang = 'de'; try { lang = String((nexus && nexus.settings.get('ui.lang')) || 'auto'); } catch (e) { lang = 'de'; }
     if (lang === 'auto') lang = String(app.getLocale() || 'en').slice(0, 2);
     loginWin = await LOGINWIN.open({ BaseWindow, WebContentsView, session }, url, {
+        onFail: u => { host.openExternal(u).catch(() => {}); notify('VRC Nexus', LOGINWIN.hint(lang, LOGINWIN.FAIL_DE)); },
         fb: DNSFB.default, pacScript: dnsLoginPacScript, lang, parent: win && !win.isDestroyed() ? win : null, id: require('crypto').randomBytes(6).toString('hex'),
     });
-    loginWin.on('closed', () => { loginWin = null; if (!dnsProxyOn && dnsLoginTunnel) { dnsLoginTunnel.close().catch(() => {}); dnsLoginTunnel = null; } });
+    const lw = loginWin;
+    lw.on('closed', () => { if (loginWin !== lw) return; loginWin = null; if (!dnsProxyOn && dnsLoginTunnel) { dnsLoginTunnel.close().catch(() => {}); dnsLoginTunnel = null; } });
 }
 let miniWin = null;   // 6.4: Mini-Modus
 const { VrOverlay } = require('./vroverlay');
@@ -436,7 +447,7 @@ function trayMenu() {
 // 9.4: Grundschutz für JEDES Fenster der App (auch Mini-Modus und SteamVR-Overlays): keine fremden Seiten, keine neuen Fenster,
 // keine <webview> – das Hauptfenster setzt danach seine eigenen (gleich strengen) Regeln, die Admin-<webview> hat hardenAdminWeb.
 app.on('web-contents-created', (e, wc) => {
-    if (wc.getType() === 'webview') return;
+    if (wc.getType() === 'webview' || LOGINWIN.owns(wc)) return;   // 9.7.x: Anmeldefenster hat eigene Regeln (backend/loginwin.js)
     wc.setWindowOpenHandler(({ url }) => { if (EXT.external(url)) shell.openExternal(url).catch(() => {}); return { action: 'deny' }; });
     wc.on('will-navigate', (ev, url) => { if (!String(url).startsWith('app://nexus/')) ev.preventDefault(); });
     wc.on('will-attach-webview', ev => { if (!win || wc !== win.webContents) ev.preventDefault(); });

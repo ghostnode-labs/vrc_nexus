@@ -13,7 +13,8 @@ const fbOf = on => ({ status: () => ({ active: on }), isListed: h => D.HOSTS.inc
 function fakeElectron() {
     const made = { sessions: {}, views: [], wins: [] };
     class WC extends EventEmitter {
-        constructor(p) { super(); this.prefs = p; this.loaded = []; this.stopped = 0; }
+        constructor(p) { super(); this.prefs = p; this.loaded = []; this.stopped = 0; this.session = made.sessions[p && p.partition] || { other: true }; made.onCreate && made.onCreate(this); }
+        getType() { return 'window'; }
         setWindowOpenHandler(fn) { this.openHandler = fn; }
         loadURL(u) { this.loaded.push(u); return Promise.resolve(); }
         stop() { this.stopped++; } close() { this.closed = true; }
@@ -94,11 +95,57 @@ module.exports = function (test) {
         win.close(); assert.ok(ses.cleared);
     });
 
+    test('Anmeldefenster (Prüfbefunde): globaler Navigations-Schutz lässt Login-Views in Ruhe, Formular-POST kommt durch', async () => {
+        const { E, made } = fakeElectron();
+        // Nachbildung von main.js „web-contents-created“: nur app://nexus/ erlaubt – außer webview und Anmeldefenster
+        const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'main.js'), 'utf8');
+        assert.match(src, /if \(wc\.getType\(\) === 'webview' \|\| LOGINWIN\.owns\(wc\)\) return;/);
+        const global = wc => {
+            if (wc.getType() === 'webview' || L.owns(wc)) return;
+            wc.on('will-navigate', (ev, url) => { if (!String(url).startsWith('app://nexus/')) ev.preventDefault(); });
+        };
+        made.onCreate = global;
+        let failed = null;
+        const win = await L.open(E, AUTH, { fb: fbOf(true), pacScript: async () => 'data:x', id: 'g1', onFail: (u, c) => { failed = [u, c]; } });
+        const [bar, view] = made.views;
+        assert.ok(L.owns(view.webContents), 'Login-View gehört zum Anmeldefenster');
+        assert.ok(!L.owns(bar.webContents), 'Leiste nicht (bekommt den globalen Schutz)');
+        const nav = (wc, u) => { let p = false; wc.emit('will-navigate', { preventDefault() { p = true; }, url: u }, u); return p; };
+        assert.strictEqual(nav(view.webContents, 'https://ghostnode-labs.dev/oauth.php?r=authorize'), false, 'Formular-POST auf der Anmeldeseite erlaubt');
+        assert.strictEqual(nav(view.webContents, 'https://evil.example/'), true, 'loginwin-Regeln gelten weiter');
+        // G1: Adresse aus dem Event (e.url) hat Vorrang
+        let p = false; view.webContents.emit('will-navigate', { preventDefault() { p = true; }, url: 'https://evil.example/' }, 'https://ghostnode-labs.dev/'); assert.ok(p);
+        // andere WebContents behalten den globalen Schutz
+        const other = new EventEmitter(); other.getType = () => 'window'; other.session = {}; global(other);
+        assert.strictEqual(nav(other, 'https://ghostnode-labs.dev/'), true);
+        assert.ok(!L.owns(null) && !L.owns({}));
+        // G4: Hauptframe lädt nicht → Fenster zu + Rückfall; selbst abgebrochen (-3) und Unterrahmen zählen nicht
+        let closed = false; win.on('closed', () => { closed = true; });
+        view.webContents.emit('did-fail-load', {}, -3, 'ABORTED', AUTH, true); assert.ok(!closed);
+        view.webContents.emit('did-fail-load', {}, -105, 'NAME', AUTH, false); assert.ok(!closed);
+        view.webContents.emit('did-fail-load', {}, -200, 'CERT_COMMON_NAME_INVALID', AUTH, true);
+        assert.ok(closed); assert.deepStrictEqual(failed, [AUTH, -200]);
+        assert.strictEqual(win.loginUrl, AUTH);
+        // G5: Leeren mit abgelehnten Promises wirft nicht
+        const { E: E2, made: m2 } = fakeElectron();
+        const w2 = await L.open(E2, AUTH, { fb: fbOf(true), pacScript: async () => 'data:x', id: 'g5' });
+        m2.sessions['gnlogin-g5'].clearStorageData = () => Promise.reject(new Error('x')); m2.sessions['gnlogin-g5'].clearCache = () => Promise.reject(new Error('y'));
+        w2.close();
+        await new Promise(r => setImmediate(r));
+        // G2/G3 im Quelltext: Merker vor dem ersten await, anderes Ziel → neu öffnen
+        assert.match(src, /loginOpening = openLoginWindowNow\(url\)/);
+        assert.match(src, /loginWin\.loginUrl === url/);
+    });
+
     test('Anmeldefenster: Hinweis in allen Sprachen, Leiste entschärft fremde Zeichen', () => {
         assert.strictEqual(L.hint('de'), L.HINT_DE);
         for (const l of ['en', 'fr', 'ja']) { const h = L.hint(l); assert.ok(h && h !== L.HINT_DE, l); }
         assert.ok(L.hint('xx'), 'unbekannte Sprache → Englisch');
         const h = L.barHtml('https://ghostnode-labs.dev/"><script>alert(1)</script>', 'de');
         assert.ok(!/<script>/i.test(h));
+        assert.match(h, /Discord/); assert.match(h, /🔒/);
+        assert.match(L.barHtml('http://127.0.0.1:5/callback', 'de'), /⚠ <span/, 'Schloss nur bei https');
+        assert.match(L.titleOf('http://127.0.0.1:5/callback'), /^⚠/);
+        for (const l of ['en', 'fr', 'ja']) { assert.notStrictEqual(L.hint(l, L.PROVIDER_DE), L.PROVIDER_DE); assert.notStrictEqual(L.hint(l, L.FAIL_DE), L.FAIL_DE); }
     });
 };

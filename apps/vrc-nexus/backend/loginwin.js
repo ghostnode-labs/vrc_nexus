@@ -16,7 +16,12 @@ const fs = require('fs');
 const path = require('path');
 
 const HINT_DE = 'DNS gestört – Anmeldung über die eingebaute Server-Adresse (Zertifikat geprüft).';
-const BAR_H = 64;
+const PROVIDER_DE = 'Anmeldung über andere Anbieter (z. B. Discord) ist hier nicht möglich – bitte Passwort + 2FA.';
+const FAIL_DE = 'Anmeldung über die eingebaute Server-Adresse fehlgeschlagen – die Anmeldung öffnet sich im Browser.';
+const BAR_H = 84;
+/** Sitzungen der Anmeldefenster – der globale Navigations-Schutz in main.js (web-contents-created) lässt sie den eigenen Regeln hier */
+const LOGIN_SESSIONS = new WeakSet();
+const owns = wc => { try { return !!(wc && wc.session && LOGIN_SESSIONS.has(wc.session)); } catch (e) { return false; } };
 
 const urlOf = u => { try { return new URL(String(u)); } catch (e) { return null; } };
 
@@ -48,9 +53,9 @@ function navAllowed(url, fb, redirect) {
 
 /** Hinweistext in der Sprache der App – aus den Übersetzungen (renderer/i18n/*.tsv → renderer/js/i18n-dict.js) */
 let dictMemo = null;
-function hint(lang) {
+function hint(lang, de = HINT_DE) {
     const l = String(lang || 'de').slice(0, 2).toLowerCase();
-    if (l === 'de') return HINT_DE;
+    if (l === 'de') return de;
     if (!dictMemo) {
         try {
             const s = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'js', 'i18n-dict.js'), 'utf8');
@@ -58,7 +63,7 @@ function hint(lang) {
             dictMemo = JSON.parse(s.slice(i + 19).replace(/;\s*$/, ''));
         } catch (e) { dictMemo = {}; }
     }
-    return (dictMemo[l] && dictMemo[l][HINT_DE]) || (dictMemo.en && dictMemo.en[HINT_DE]) || HINT_DE;
+    return (dictMemo[l] && dictMemo[l][de]) || (dictMemo.en && dictMemo.en[de]) || de;
 }
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -73,13 +78,14 @@ function barHtml(url, lang) {
         + '<style>html,body{margin:0;height:100%;background:#0b1118;color:#e6f1f5;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}'
         + 'body{display:flex;flex-direction:column;justify-content:center;padding:0 14px;border-bottom:1px solid #1f3340;box-sizing:border-box}'
         + '.a{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s{color:#9fb3c2}.h{color:#38d5e6}'
-        + '.n{margin-top:3px;color:#f2c14e;font-size:12.5px}</style></head><body>'
-        + '<div class="a" aria-label="Adresse">🔒 <span class="s">' + esc(scheme) + '</span><span class="h">' + esc(host) + '</span></div>'
-        + '<div class="n" role="status">⚠ ' + esc(hint(lang)) + '</div></body></html>';
+        + '.n{margin-top:3px;color:#f2c14e;font-size:12.5px}.p{margin-top:2px;color:#c3d2dc;font-size:12px}</style></head><body>'
+        + '<div class="a" aria-label="Adresse">' + (u && u.protocol === 'https:' ? '🔒' : '⚠') + ' <span class="s">' + esc(scheme) + '</span><span class="h">' + esc(host) + '</span></div>'
+        + '<div class="n" role="status">⚠ ' + esc(hint(lang)) + '</div>'
+        + '<div class="p">' + esc(hint(lang, PROVIDER_DE)) + '</div></body></html>';
 }
 
 /** Fenstertitel mit dem echten Host (die Seite kann ihn nicht ändern) */
-const titleOf = url => { const u = urlOf(url); return '🔒 ' + (u ? u.hostname : '') + ' – GhostNode'; };
+const titleOf = url => { const u = urlOf(url); return (u && u.protocol === 'https:' ? '🔒 ' : '⚠ ') + (u ? u.hostname : '') + ' – GhostNode'; };
 
 /** gehärtete webPreferences für die Anmeldeseite */
 function prefs(partition) {
@@ -99,6 +105,7 @@ async function open(E, url, o) {
     if (decide(url, fb) !== 'window' || !redirect || !navAllowed(url, fb, redirect)) throw new Error('Diese Adresse öffnet VRC Nexus nicht im Anmeldefenster.');
     const partition = 'gnlogin-' + (o.id || Date.now().toString(36));   // ohne „persist:“ → nur im Speicher, beim Schließen weg
     const ses = E.session.fromPartition(partition, { cache: false });
+    LOGIN_SESSIONS.add(ses);   // vor dem Anlegen der View: web-contents-created sieht sie schon als Anmeldefenster
     ses.setPermissionRequestHandler((wc, perm, cb) => cb(false));
     ses.setPermissionCheckHandler(() => false);
     try { ses.setDevicePermissionHandler(() => false); } catch (e) { /* ältere Version */ }
@@ -118,23 +125,34 @@ async function open(E, url, o) {
     const showBar = u => { win.setTitle(titleOf(u)); bar.webContents.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(barHtml(u, lang))).catch(() => {}); };
 
     const wc = view.webContents;
-    const guard = (e, u) => { if (!navAllowed(u, fb, redirect)) e.preventDefault(); };
+    const guard = (e, u) => { if (!navAllowed((e && e.url) || u, fb, redirect)) e.preventDefault(); };
     wc.on('will-navigate', guard);
     wc.on('will-redirect', guard);
     wc.on('will-frame-navigate', e => { if (!navAllowed(e.url, fb, redirect)) e.preventDefault(); });
     wc.setWindowOpenHandler(() => ({ action: 'deny' }));          // Popups/neue Fenster nie
     wc.on('will-attach-webview', e => e.preventDefault());
     wc.on('did-navigate', (e, u) => {
+        u = (e && e.url) || u;
         showBar(u);
         const x = urlOf(u);
         if (x && redirect && x.origin === redirect.origin && x.pathname === redirect.path) setTimeout(() => { try { win.close(); } catch (y) { /* schon zu */ } }, 2500);   // Rücksprung angekommen
     });
     wc.on('did-start-navigation', ev => { if (ev && ev.isMainFrame && !navAllowed(ev.url, fb, redirect)) { try { wc.stop(); } catch (y) { /* egal */ } } });
     // kein 'certificate-error'-Handler und kein setCertificateVerifyProc: Chromium lehnt ungültige Zertifikate ab
-    win.on('closed', () => { try { ses.clearStorageData(); ses.clearCache(); } catch (y) { /* egal */ } try { bar.webContents.close(); wc.close(); } catch (y) { /* egal */ } });
+    // Hauptframe lädt nicht (Verbindung, Zertifikat …) → Fenster zu, Rückfall auf den System-Browser (o.onFail); -3 = selbst abgebrochen
+    let failed = false;
+    wc.on('did-fail-load', (e, code, desc, u, isMain) => {
+        if (!isMain || code === -3 || failed) return;
+        failed = true;
+        try { win.close(); } catch (y) { /* schon zu */ }
+        if (o.onFail) { try { o.onFail(url, code); } catch (y) { /* egal */ } }
+    });
+    const quiet = p => { try { Promise.resolve(p).catch(() => {}); } catch (y) { /* egal */ } };
+    win.on('closed', () => { quiet(ses.clearStorageData()); quiet(ses.clearCache()); try { bar.webContents.close(); wc.close(); } catch (y) { /* egal */ } });
+    win.loginUrl = url;
     showBar(url);
     wc.loadURL(url).catch(() => {});
     return win;
 }
 
-module.exports = { HINT_DE, BAR_H, decide, redirectOf, navAllowed, hint, barHtml, titleOf, prefs, open };
+module.exports = { HINT_DE, PROVIDER_DE, FAIL_DE, BAR_H, owns, decide, redirectOf, navAllowed, hint, barHtml, titleOf, prefs, open };
