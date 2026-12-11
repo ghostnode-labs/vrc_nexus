@@ -1,6 +1,7 @@
 /* VRC Nexus – 🪪 Nexus-Konto & 🔞 NSFW-Freigabe (Einstellungen → Erweitert und im gesperrten NSFW-Bereich).
- * Verbinden per Bio-Code (9.4: Pflicht – Nachweis, dass das VRChat-Konto dir gehört), Status „Verified 18+“ (nur vom Server,
- * bestätigt auf dem eigenen GhostNode-Profil), NSFW-Schalter, Geräte. */
+ * Verbinden nur über das GhostNode-Konto („Mit GhostNode verbinden“, Besitzerin 2026-12-11 – keine Bio-Prüfung mehr; nicht angemeldet →
+ * erst GhostNode-Anmeldung im Browser, danach automatisch verbinden), Status „Verified 18+“ (nur vom Server, bestätigt auf dem eigenen
+ * GhostNode-Profil), NSFW-Schalter, Geräte. */
 (function () {
     const UI = window.NexusUI;
     if (!UI) return;
@@ -13,11 +14,14 @@
     function html() {
         if (!st) return '<div class="vx-loading">…</div>';
         if (!st.connected) {
+            const gn = st.gn || {};
             return (st.expired ? '<p class="vx-expired">⏱ ' + esc(T('Deine Nexus-Anmeldung ist abgelaufen oder wurde beendet – du wurdest automatisch abgemeldet. Bitte neu verbinden.')) + '</p>' : '') + '<p class="nx-hint">' + esc(T('Ein Konto für Community, Warnliste und NSFW – an deiner VRChat-ID, ohne eigenes Passwort. Online-Dienste sind freiwillig; ohne Konto funktioniert die App wie bisher.')) + '</p>'
-                + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-acct="auto">🪪 ' + esc(T('Nexus-Konto verbinden')) + '</button></div>'
-                + (st.pending ? '<p class="nx-hint">' + esc(T('Trage diesen Code kurz in deine VRChat-Bio ein')) + '</p><div class="nx-row"><code class="ns-url">' + esc(st.pending.code) + '</code><button type="button" class="vx-copy" data-copy="' + esc(st.pending.code) + '" aria-label="' + esc(T('Code kopieren')) + '">⧉</button>'
-                    + '<button type="button" class="btn btn-sm btn-gold" data-acct="verify">✔ ' + esc(T('Prüfen')) + '</button><button type="button" class="btn btn-sm" data-acct="bio">✍ ' + esc(T('automatisch eintragen')) + '</button></div>'
-                    + '<p class="nx-hint small">' + esc(T('„Automatisch eintragen“ schreibt den Code mit deiner VRChat-Anmeldung in die Bio und stellt sie danach wieder her. Dein Passwort wird nie gespeichert.')) + '</p>' : '')
+                + (gn.available === false
+                    ? '<p class="nx-hint">' + esc(T('Auf dem Handy geht „Mit GhostNode verbinden“ noch nicht (die GhostNode-Anmeldung braucht den PC). Verbinde das Nexus-Konto in VRC Nexus am PC – oder nutze Nexus Web im Browser.')) + '</p>'
+                    : '<p class="nx-hint">' + esc(T('Du meldest dich mit deinem GhostNode-Konto an – dein VRChat-Konto muss auf der Webseite mit diesem GhostNode-Konto verbunden sein. Pro VRChat-Konto geht nur ein GhostNode-Konto.')) + '</p>'
+                        + (gn.connected && gn.name ? '<p class="nx-hint small">' + esc(T('Angemeldet bei GhostNode als')) + ' <b>' + esc(gn.name) + '</b></p>' : '')
+                        + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-acct="gn">🪪 ' + esc(T('Mit GhostNode verbinden')) + '</button>'
+                        + '<a class="btn btn-sm" href="' + esc(st.link_url || '#') + '" target="_blank" rel="noopener">' + esc(T('VRChat auf der Webseite verbinden')) + ' ↗</a></div>')
                 + (st.error ? '<p class="nx-hint bad">⚠ ' + esc(T(st.error)) + '</p>' : '');
         }
         const a = st.account, g = st.age;
@@ -40,10 +44,7 @@
         const b = e.target.closest('[data-acct]');
         if (!b || b.type === 'checkbox') return;
         const k = b.dataset.acct;
-        if (k === 'auto') { b.textContent = '⏳ ' + T('Prüfe …'); return run('acct_connect', { auto: '1' }, b); }
-        if (k === 'manual') return run('acct_connect', {}, b);
-        if (k === 'verify') return run('acct_verify', {}, b);
-        if (k === 'bio') { if (!(await UI.confirmAsk(T('Code jetzt mit deiner VRChat-Anmeldung in die Bio schreiben? Danach wird die alte Bio wiederhergestellt.')))) return; b.textContent = '⏳ ' + T('Prüfe …'); return run('acct_bio_auto', {}, b); }
+        if (k === 'gn') { b.textContent = '⏳ ' + T((st && st.gn && st.gn.connected) ? 'Verbinde …' : 'Anmeldung im Browser …'); return run('acct_gn_connect', {}, b); }
         if (k === 'recheck') return run('acct_recheck', {}, b);
         if (k === 'logout' && (await UI.confirmAsk(T('Nexus-Konto auf diesem Gerät abmelden? NSFW wird dabei gesperrt.')))) return run('acct_logout', {}, b);
         if (k === 'dev') return run('acct_logout', { device: b.dataset.id }, b);

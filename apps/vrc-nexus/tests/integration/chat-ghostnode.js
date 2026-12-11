@@ -15,8 +15,11 @@ const mk = async uid => {
   const app = new NexusApp({ db, crypt: { encrypt: s => 'E:' + Buffer.from(s).toString('base64'), decrypt: s => Buffer.from(String(s).slice(2), 'base64').toString() }, host: { userData: require('os').tmpdir(), notify: (t, b) => console.log('  [notify]', t, b) } });
   app.game.osc.stopListen();
   app.vrc.account = () => ({ vrc_id: uid, me: {} });
-  let bio = ''; app.tools.call = async (m, p, q, b) => { if (m === 'PUT') { bio = b.bio; await mock({ id: uid, bio }); } return { bio }; };
-  const r = await app.post({ act: 'acct_connect', auto: '1' }, {}); assert.ok(r.connected, uid);
+  // Besitzerin 2026-12-11: Verbinden nur noch über das GhostNode-Konto (OAuth im Browser) – hier das Geräte-Token direkt in der Testkopie anlegen
+  if (!/^usr_[0-9a-f-]{36}$/.test(uid)) throw new Error('ungültige Test-ID');
+  const tok = require('child_process').execSync("php -r 'require \"inc/core/pages.php\"; require \"inc/modules/nexusacct.php\"; nx_account_ensure(\"" + uid + "\", \"Test\", \"Integrationstest\"); echo nx_device_token(\"" + uid + "\", \"Test\");'", { cwd: process.env.GHOSTNODE_SITE }).toString().trim();
+  app.account.store({ token: tok, account: { vrc_id: uid, name: 'Test' }, at: Date.now() });
+  await app.account.refresh(true); assert.ok(app.account.current(), uid);
   app.db2 = db; return app;
 };
 (async () => {

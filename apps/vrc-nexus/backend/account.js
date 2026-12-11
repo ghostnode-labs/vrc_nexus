@@ -1,9 +1,11 @@
 'use strict';
 /*
  * Nexus-Konto (GhostNode, nexusacct.php): ein zentrales Konto an der VRChat-User-ID – ohne eigenes Passwort.
- *   9.4 Verbinden nur mit Nachweis, dass das VRChat-Konto dir gehört: POST nexusacct.php?act=link_start → {code, expires},
- *   der Code kommt kurz in die eigene VRChat-Bio (von Hand oder auf Klick „automatisch eintragen“ über die eigene VRChat-Sitzung,
- *   danach wird die alte Bio wiederhergestellt), dann POST act=link_finish → Geräte-Token. Das VRChat-Passwort wird nie gespeichert.
+ *   Verbinden (Besitzerin 2026-12-11) NUR über das GhostNode-Konto: die App meldet sich mit GhostNode an (gnaccount.js, OAuth + PKCE,
+ *   Token gno_…) und ruft POST nexusacct.php?act=link_gn (Authorization: Bearer gno_…, {vrc_id, device}) → Geräte-Token. Die Webseite
+ *   nimmt die VRChat-ID nur aus dem VRChat-Konto, das mit dem GhostNode-Konto verbunden ist (ein GhostNode-Konto je VRChat-Konto);
+ *   die mitgeschickte ID dient nur zum Abgleich. Die frühere Prüfung per Code in der VRChat-Bio gibt es nicht mehr.
+ *   Das VRChat-Passwort wird nie gespeichert.
  *   9.4 „Verified 18+“ wird NUR auf dem eigenen GhostNode-Profil bestätigt (Webseite prüft serverseitig) – die App meldet kein Alter mehr,
  *   sie liest den Stand nur vom Server und verweist zum Bestätigen auf <Webseite>/me.php#age.
  *   NSFW: standardmäßig aus, nur mit gültiger Freigabe einschaltbar, jederzeit ausschaltbar.
@@ -13,6 +15,7 @@ const { str, int, now, UserError } = require('./util');
 
 const BASE = () => (process.env.NEXUS_ACCT_BASE || process.env.NEXUS_RELAY_BASE || require('./servers').nexus()).replace(/\/+$/, '');
 const REFRESH = 3 * 3600 * 1000;
+const MOBILE_HINT = 'Auf dem Handy geht „Mit GhostNode verbinden“ noch nicht (die GhostNode-Anmeldung braucht den PC). Verbinde das Nexus-Konto in VRC Nexus am PC – oder nutze Nexus Web im Browser.';
 
 class Account {
     constructor(app, crypt) {
@@ -37,15 +40,18 @@ class Account {
         return { connected: !!a, verified, nsfw_on: verified && !!a.nsfw_on, age_until: a ? int(a.age_until) : 0, age_status: a ? str(a.age_status) : '', name: a ? str(a.name) : '' };
     }
 
-    async call(a, body, token, retry = 1) {
+    /** bearer: GhostNode-Zugangs-Token (nur für act=link_gn) – geht als Authorization-Kopf, nie in den Body */
+    async call(a, body, token, retry = 1, bearer = '') {
         let r;
-        try { r = await fetch(BASE() + '/nexusacct.php?' + (/^link_/.test(a) ? 'act=' + a + '&a=' : 'a=') + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(token ? { token } : {}, body || {})), signal: AbortSignal.timeout(15000) }); }
+        const headers = { 'Content-Type': 'application/json' };
+        if (bearer) headers.Authorization = 'Bearer ' + bearer;
+        try { r = await fetch(BASE() + '/nexusacct.php?' + (/^link_/.test(a) ? 'act=' + a + '&a=' : 'a=') + a, { method: 'POST', headers, body: JSON.stringify(Object.assign(token ? { token } : {}, body || {})), signal: AbortSignal.timeout(15000) }); }
         catch (e) { throw new UserError('GhostNode-Webseite nicht erreichbar.'); }
         const d = await require('./servers').readJson(r, 'nexusacct.php');
         // 8.0.18: kurzer Aussetzer der Webseite (z. B. gerade aktualisiert) → einmal nach 1,5 s wiederholen
-        if (d._nonjson && retry > 0 && (r.status >= 500 || r.status === 0 || r.status === 200)) { await new Promise(res => setTimeout(res, 1500)); return this.call(a, body, token, retry - 1); }
+        if (d._nonjson && retry > 0 && (r.status >= 500 || r.status === 0 || r.status === 200)) { await new Promise(res => setTimeout(res, 1500)); return this.call(a, body, token, retry - 1, bearer); }
         if (r.status === 401 && token) this.expired();
-        if (!r.ok || d.error) throw new UserError(str(d.error) || 'Fehler ' + r.status + '.');
+        if (!r.ok || d.error) { const e = new UserError(str(d.error) || 'Fehler ' + r.status + '.'); e.info = d; e.status = r.status; throw e; }
         return d;
     }
     save(account) {
@@ -105,49 +111,44 @@ class Account {
     }
     stop() { clearInterval(this.timer); }
 
-    // ---------- 9.4: Verbinden mit Nachweis (Code in der VRChat-Bio) ----------
+    // ---------- Verbinden über das GhostNode-Konto (Besitzerin 2026-12-11: einziger Weg, keine Bio-Prüfung mehr) ----------
     deviceName(device) { return str(device) || (process.platform === 'win32' ? 'Windows-PC' : this.app.mobile ? 'Handy' : 'Gerät'); }
-    /** Schritt 1: Code holen (gilt kurz), wird in der Oberfläche mit Kopier-Knopf gezeigt */
-    async connect(auto, device) {
+    /** GhostNode-Konto der App (gemeinsam mit Plugins/Sprachräumen) – auf dem Handy gibt es die Browser-Anmeldung (noch) nicht */
+    gn() { try { return this.app.plugins && typeof this.app.plugins.gn === 'function' ? this.app.plugins.gn() : null; } catch (e) { return null; } }
+    gnStatus() {
+        const g = this.gn();
+        if (!g) return { available: false, connected: false, name: '' };
+        let s = {}; try { s = g.status() || {}; } catch (e) { s = {}; }
+        return { available: true, connected: !!s.connected, name: str(s.user && (s.user.name || s.user.username)), busy: !!s.busy };
+    }
+    /**
+     * „Mit GhostNode verbinden“: nicht bei GhostNode angemeldet → erst die Anmeldung im Browser starten, danach automatisch verbinden.
+     * Ist das gespeicherte GhostNode-Token abgelaufen/widerrufen, einmal neu anmelden und noch einmal versuchen.
+     */
+    async connectGn(device) {
         const id = this.myId();
         if (!id) throw new UserError('Erst bei VRChat anmelden.');
-        const acc = this.app.vrc.account() || {};
-        const d = await this.call('link_start', { vrc_id: id, name: str(acc.display_name), device: this.deviceName(device) });
-        if (!/^[\w-]{4,40}$/.test(str(d.code))) throw new UserError('GhostNode hat keinen Code geliefert – Webseite aktualisiert?');
-        this.pending = { code: str(d.code), expires: int(d.expires), vrc_id: id, id: str(d.id || d.link || '') };
-        return { pending: this.pending, msg: '🪪 Trage diesen Code kurz in deine VRChat-Bio ein und klicke dann „Prüfen“.' };
-    }
-    /** Schritt 2: Webseite prüft die Bio → Geräte-Token */
-    async finish(device) {
-        const id = this.myId(), p = this.pending;
-        if (!id) throw new UserError('Erst bei VRChat anmelden.');
-        if (!p || p.vrc_id !== id) throw new UserError('Erst „Nexus-Konto verbinden“ klicken – dann bekommst du einen Code.');
-        const d = await this.call('link_finish', Object.assign({ vrc_id: id, code: p.code, device: this.deviceName(device) }, p.id ? { id: p.id } : {}));
-        if (!/^[0-9a-f]{64}$/.test(str(d.token))) throw new UserError('GhostNode hat kein gültiges Konto-Token geliefert.');
-        this.store({ token: d.token, account: d.account, at: Date.now() });
-        this.app.db.setSetting('nexus_logout_reason', '');
-        this.pending = null; this.at = Date.now();
-        this.notifyAccess();
-        return { account: d.account, msg: '🪪 Nexus-Konto verbunden. Den Code kannst du jetzt wieder aus der Bio löschen.' };
-    }
-    /** Nur auf Klick: Code mit der EIGENEN VRChat-Sitzung in die Bio schreiben, prüfen lassen, alte Bio wiederherstellen */
-    async autoBio(device) {
-        const id = this.myId(), p = this.pending, t = this.app.tools;
-        if (!id || !p || p.vrc_id !== id) throw new UserError('Erst „Nexus-Konto verbinden“ klicken – dann bekommst du einen Code.');
-        if (!t || typeof t.call !== 'function') throw new UserError('Automatisch eintragen geht nur mit VRChat-Anmeldung in der App.');
-        const enc = encodeURIComponent(id);
-        let me;
-        try { me = await t.call('GET', '/users/' + enc); } catch (e) { throw new UserError('VRChat nicht erreichbar – Code bitte von Hand eintragen.'); }
-        const old = str(me && me.bio);
-        const withCode = (old ? old.replace(/\s+$/, '') + '\n' : '') + p.code;
-        if ([...withCode].length > 512) throw new UserError('Deine Bio ist zu lang für den Code – bitte kurz von Hand eintragen.');
-        try { await t.call('PUT', '/users/' + enc, {}, { bio: withCode }); } catch (e) { throw new UserError('Bio ließ sich nicht ändern – Code bitte von Hand eintragen.'); }
-        let r, err = null;
-        try { r = await this.finish(device); } catch (e) { err = e; }
-        let restored = true;
-        try { await t.call('PUT', '/users/' + enc, {}, { bio: old }); } catch (e) { restored = false; }
-        if (err) throw new UserError(err.message + (restored ? '' : ' (Bio bitte selbst zurücksetzen.)'));
-        return Object.assign(r, { msg: restored ? '🪪 Nexus-Konto verbunden – deine Bio ist wieder wie vorher.' : '🪪 Nexus-Konto verbunden – bitte den Code selbst wieder aus der Bio löschen.' });
+        const g = this.gn();
+        if (!g) throw new UserError(MOBILE_HINT);
+        for (let round = 0; round < 2; round++) {
+            if (!g.token()) await g.login();
+            const t = g.token();
+            if (!t) throw new UserError('GhostNode-Anmeldung nicht abgeschlossen – bitte erneut versuchen.');
+            let d;
+            try { d = await this.call('link_gn', { vrc_id: id, device: this.deviceName(device) }, '', 1, t); }
+            catch (e) {
+                const info = (e && e.info) || {};
+                if (info.gn_login && round === 0) { try { g.saveToken(null, null); } catch (x) { /* egal */ } continue; }   // Token ungültig → neu anmelden
+                throw e;
+            }
+            if (!/^[0-9a-f]{64}$/.test(str(d.token)) || !d.account || str(d.account.vrc_id).toLowerCase() !== id) throw new UserError('GhostNode hat kein gültiges Konto-Token geliefert.');
+            this.store({ token: d.token, account: d.account, at: Date.now() });
+            this.app.db.setSetting('nexus_logout_reason', '');
+            this.at = Date.now(); this.error = '';
+            this.notifyAccess();
+            return { account: d.account, msg: '🪪 Nexus-Konto über GhostNode verbunden.' };
+        }
+        throw new UserError('GhostNode-Anmeldung ungültig – bitte erneut versuchen.');
     }
     /** 9.4 Ein-Klick-Privat: Konto-Schalter „privat“ auf der Webseite (blendet dort 18+ aus; andere Geräte übernehmen ihn) */
     async setPrivate(on) {
@@ -174,16 +175,16 @@ class Account {
     }
     status() {
         const o = this.current();
-        const p = this.pending && this.pending.vrc_id === this.myId() ? { code: this.pending.code, expires: this.pending.expires } : null;
-        return { connected: !!o, expired: !o && this.app.db.setting('nexus_logout_reason', '') === 'expired', account: o ? o.account : null, age: this.age(), age_page: this.agePage(), devices: this.devices || [], error: this.error, pending: p, lost: this.lost || null, server: BASE() };
+        return { connected: !!o, expired: !o && this.app.db.setting('nexus_logout_reason', '') === 'expired', account: o ? o.account : null, age: this.age(), age_page: this.agePage(), devices: this.devices || [], error: this.error, lost: this.lost || null, server: BASE(),
+            gn: this.gnStatus(), link_url: BASE() + '/nexus.php' };
     }
     async action(act, input) {
         const o = () => { const c = this.current(); if (!c) throw new UserError('Erst das Nexus-Konto verbinden.'); return c; };
         switch (act) {
             case 'acct_get': if (input.refresh === '1') await this.refresh(true); return this.status();
-            case 'acct_connect': { const r = await this.connect(input.auto === '1', input.device); return Object.assign(this.status(), r); }
-            case 'acct_verify': { const r = await this.finish(input.device); return Object.assign(this.status(), r); }
-            case 'acct_bio_auto': { const r = await this.autoBio(input.device); return Object.assign(this.status(), r); }
+            case 'acct_connect': case 'acct_gn_connect': {   // acct_connect = alter Name, gleicher (einziger) Weg
+                const r = await this.connectGn(input.device); return Object.assign(this.status(), r);
+            }
             case 'acct_nsfw': {
                 const on = input.on === '1' || input.on === true;
                 const d = await this.call('nsfw', { on }, o().token);

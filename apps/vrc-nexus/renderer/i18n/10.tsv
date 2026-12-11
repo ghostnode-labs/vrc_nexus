@@ -723,11 +723,9 @@ Nexus-Konto verbinden	Connect Nexus account	Connecter le compte Nexus	Nexusア�
 Prüfe …	Checking …	Vérification …	確認中 …
 Prüfen	Check	Vérifier	確認
 VRChat-Altersstatus	VRChat age status	Statut d’âge VRChat	VRChat年齢ステータス
-Zum Nachweis schreibt Nexus kurz einen Code in deine VRChat-Bio und stellt die Bio danach wieder her.	To verify, Nexus briefly writes a code into your VRChat bio and restores your bio afterwards.	Pour vérifier, Nexus écrit brièvement un code dans ta bio VRChat puis la restaure.	確認のため、NexusはVRChatのプロフィール文に一時的にコードを書き込み、その後元に戻します。
 abmelden	sign out	déconnecter	ログアウト
 an	on	activé	オン
 gültig bis	valid until	valable jusqu’au	有効期限
-in deine VRChat-Bio schreiben, dann:	write into your VRChat bio, then:	écris-le dans ta bio VRChat, puis :	VRChatのプロフィール文に書いてから：
 nicht verifiziert	not verified	non vérifié	未確認
 🪪 Nexus-Konto & 🔞 NSFW	🪪 Nexus account & 🔞 NSFW	🪪 Compte Nexus & 🔞 NSFW	🪪 Nexusアカウント & 🔞 NSFW
 🔑 Freischalt-Schlüssel (Supporter / Moderator)	🔑 Unlock key (supporter / moderator)	🔑 Clé (supporter / modérateur)	🔑 解除キー（サポーター / モデレーター）
@@ -846,7 +844,6 @@ Für NSFW: In VRChat die Altersverifizierung (18+) abschließen, dann „18+ neu
 NSFW gibt es nur mit „Verified 18+“: VRChat-Altersverifizierung (18+) abgeschlossen – Nexus fragt das direkt bei VRChat ab. Danach NSFW bewusst einschalten – jederzeit wieder ausschaltbar.	NSFW is only available with “Verified 18+”: VRChat age verification (18+) completed – Nexus asks VRChat directly. Then turn NSFW on deliberately – you can turn it off any time.	Le NSFW n’est disponible qu’avec « Verified 18+ » : vérification d’âge VRChat (18+) terminée – Nexus interroge directement VRChat. Active ensuite le NSFW volontairement – désactivable à tout moment.	NSFWは「Verified 18+」のみ：VRChatの年齢確認（18+）完了が必要 – NexusがVRChatに直接確認します。その後NSFWを自分でオンに – いつでもオフにできます。
 VRChat ist gerade nicht erreichbar – bitte später noch einmal.	VRChat is unreachable right now – please try again later.	VRChat est injoignable pour le moment – réessaie plus tard.	現在VRChatに接続できません – 後でもう一度お試しください。
 ✖ VRChat meldet keine Altersverifizierung (18+) für dein Konto.	✖ VRChat reports no age verification (18+) for your account.	✖ VRChat ne signale aucune vérification d’âge (18+) pour ton compte.	✖ VRChatはあなたのアカウントの年齢確認（18+）を報告していません。
-Die Webseite hat noch kein VRChat-Konto zum Prüfen des Bio-Codes – im Dashboard unter VRC Nexus ein VRChat-Konto verbinden.	The website has no VRChat account yet to check the bio code – connect a VRChat account in the dashboard under VRC Nexus.	Le site n’a pas encore de compte VRChat pour vérifier le code de bio – connecte un compte VRChat dans le tableau de bord sous VRC Nexus.	サイトにはプロフィールコードを確認するVRChatアカウントがまだありません – ダッシュボードのVRC NexusでVRChatアカウントを接続してください。
 Parameter-Schritt (+/−)	Parameter step (+/−)	Pas de paramètre (+/−)	パラメーター増減 (+/−)
 VRC Nexus öffnen (am PC)	Open VRC Nexus (on the PC)	Ouvrir VRC Nexus (sur le PC)	VRC Nexus を開く（PC）
 Makro	Macro	Macro	マクロ

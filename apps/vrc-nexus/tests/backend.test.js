@@ -2513,20 +2513,24 @@ test('3.0.0: Warnliste über GhostNode (Mock) – Schlüssel nötig, Kennzeichen
     delete process.env.NEXUS_WARN_BASE;
 });
 
-test('3.0.2 / 9.4: Nexus-Konto – Verbinden nur mit Bio-Code (link_start/link_finish, automatisch eintragen + Bio zurück), App meldet nie ein Alter, 18+ nur vom Server, NSFW-Schalter, Entzug sperrt NSFW', async () => {
+test('3.0.2 / 9.4 / gnlink: Nexus-Konto – Verbinden nur über das GhostNode-Konto (act=link_gn, Bearer gno_, erst Anmeldung, dann automatisch), keine Bio-Prüfung mehr, App meldet nie ein Alter, 18+ nur vom Server, NSFW-Schalter, Entzug sperrt NSFW', async () => {
     const http = require('http');
     const { NexusApp } = require('../backend/app');
     const ME = 'usr_00000000-0000-4000-8000-0000000000aa';
-    // Mock von nexusacct.php (9.4-Vertrag) + VRChat-Bio
-    let bio = 'Meine Bio', age = '', nsfw = false, tokenOk = true, codeNow = '';
-    const calls = [];
+    // Mock von nexusacct.php (Vertrag 2026-12-11: link_gn mit Bearer gno_; Bio-Wege → 410)
+    let age = '', nsfw = false, tokenOk = true, gnValid = 'gno_' + 'a'.repeat(40), linkedVrc = ME;
+    const calls = [], auths = [];
     const acc = () => ({ vrc_id: ME, name: 'Tester', verified18: age === '18+', age_status: age || 'hidden', age_until: age === '18+' ? Math.floor(Date.now() / 1000) + 7 * 86400 : 0, nsfw_on: age === '18+' && nsfw });
     const srv = http.createServer((req, res) => { let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
         const q = new URL(req.url, 'http://x').searchParams, a = q.get('act') || q.get('a'); if (/^link_/.test(a) && q.get('act') !== a) throw new Error('act fehlt'); const j = JSON.parse(b || '{}'), out = (o, c) => { res.writeHead(c || 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
-        calls.push([a, j]);
-        if (a === 'register' || a === 'age') return out({ error: 'gibt es nicht mehr' }, 410);
-        if (a === 'link_start') { codeNow = 'GN-' + Math.random().toString(36).slice(2, 8).toUpperCase(); return out({ code: codeNow, expires: Math.floor(Date.now() / 1000) + 600 }); }
-        if (a === 'link_finish') { if (j.code !== codeNow || !bio.includes(codeNow)) return out({ error: 'Code nicht in der Bio gefunden.' }, 400); return out({ token: 'f'.repeat(64), account: acc() }); }
+        calls.push([a, j]); auths.push(req.headers.authorization || '');
+        if (a === 'register' || a === 'age' || a === 'link_start' || a === 'link_finish' || a === 'code' || a === 'verify') return out({ error: 'gibt es nicht mehr' }, 410);
+        if (a === 'link_gn') {
+            if (req.headers.authorization !== 'Bearer ' + gnValid) return out({ error: 'GhostNode-Anmeldung ungültig oder widerrufen – bitte in der App neu anmelden.', gn_login: true }, 401);
+            if (!linkedVrc) return out({ error: 'Verbinde zuerst auf der Webseite dein VRChat-Konto (Dashboard → VRC Nexus → mit VRChat anmelden).', need_vrc: true, url: 'nexus.php' }, 409);
+            if (j.vrc_id !== linkedVrc) return out({ error: 'Die App ist mit dem VRChat-Konto ' + j.vrc_id + ' angemeldet, dein GhostNode-Konto ist aber mit ' + linkedVrc + ' verbunden.', mismatch: true }, 409);
+            return out({ token: 'f'.repeat(64), account: acc() });
+        }
         if (!tokenOk || j.token !== 'f'.repeat(64)) return out({ error: 'Nicht angemeldet.' }, 401);
         if (a === 'me') return out({ account: acc(), devices: [] });
         if (a === 'nsfw') { if (j.on && age !== '18+') return out({ error: 'NSFW lässt sich nur mit „Verified 18+“ einschalten.' }, 400); nsfw = !!j.on; return out({ account: acc() }); }
@@ -2538,28 +2542,40 @@ test('3.0.2 / 9.4: Nexus-Konto – Verbinden nur mit Bio-Code (link_start/link_f
     const app = new NexusApp({ db, crypt: { encrypt: s => 'E:' + s, decrypt: s => String(s).replace(/^E:/, '') }, host: { userData: os.tmpdir() } });
     app.game.osc.stopListen();
     app.vrc.account = () => ({ vrc_id: ME, me: {}, display_name: 'Tester' });
-    const bios = [], vrcAgeAsked = [];
-    app.tools.call = async (m, p, q, b) => {
-        if (/ageVerification|auth\/user/.test(p)) { vrcAgeAsked.push(p); return { status: '18+' }; }
-        if (m === 'GET' && p === '/users/' + ME) return { id: ME, bio };
-        if (m === 'PUT' && p === '/users/' + ME) { bio = b.bio; bios.push(bio); return {}; }
-        return {};
-    };
+    const vrcAgeAsked = [], vrcCalls = [];
+    app.tools.call = async (m, p) => { vrcCalls.push(m + ' ' + p); if (/ageVerification|auth\/user/.test(p)) { vrcAgeAsked.push(p); return { status: '18+' }; } return {}; };
+    // GhostNode-Konto der App (gnaccount) als Attrappe: Anmeldung im Browser liefert ein Token
+    let gnTok = '', logins = 0, loginTok = gnValid;
+    const fakeGn = { token: () => gnTok, login: async () => { logins++; gnTok = loginTok; return {}; }, saveToken: t => { gnTok = t || ''; }, status: () => ({ connected: !!gnTok, user: gnTok ? { name: 'Tester GN' } : null, busy: false }) };
+    app.plugins.gn = () => fakeGn;
     const post = (act, d) => app.post(Object.assign({ act }, d || {}), {});
     assert.strictEqual(app.nsfw.access().unlocked, false);
     assert.strictEqual(app.nsfw.access().reason, 'Nexus-Konto nicht verbunden.');
-    // Schritt 1: Code holen – noch nicht verbunden
-    let r = await post('acct_connect', { auto: '1' });
-    assert.ok(!r.connected && r.pending && r.pending.code === codeNow && /VRChat-Bio/.test(r.msg));
-    assert.strictEqual(calls[0][0], 'link_start'); assert.strictEqual(calls[0][1].vrc_id, ME);
-    // ohne Code in der Bio → abgelehnt
-    await assert.rejects(post('acct_verify'), /nicht in der Bio/);
-    // „automatisch eintragen“: Code rein, prüfen, alte Bio zurück
-    r = await post('acct_bio_auto');
-    assert.ok(r.connected && r.account.vrc_id === ME && /wieder wie vorher/.test(r.msg), r.msg);
-    assert.deepStrictEqual(bios, ['Meine Bio\n' + codeNow, 'Meine Bio'], 'Code eingetragen und Bio wiederhergestellt');
-    assert.strictEqual(bio, 'Meine Bio');
+    let r = await post('acct_get');
+    assert.ok(!r.connected && r.gn && r.gn.available === true && r.gn.connected === false && r.link_url === process.env.NEXUS_ACCT_BASE + '/nexus.php' && !('pending' in r));
+    // kein VRChat-Konto am GhostNode-Konto → klare Meldung, kein Token
+    linkedVrc = '';
+    await assert.rejects(post('acct_gn_connect'), /Dashboard → VRC Nexus → mit VRChat anmelden/);
+    assert.strictEqual(logins, 1, 'nicht angemeldet → erst GhostNode-Anmeldung');
+    assert.strictEqual(app.account.current(), null);
+    // anderes VRChat-Konto am GhostNode-Konto → Ablehnung mit beiden IDs
+    linkedVrc = 'usr_00000000-0000-4000-8000-0000000000bb';
+    await assert.rejects(post('acct_gn_connect'), /0000000000aa.*0000000000bb/);
+    assert.strictEqual(logins, 1, 'schon angemeldet → keine zweite Anmeldung');
+    // passend → verbunden (Token nur im Authorization-Kopf, nie im Body)
+    linkedVrc = ME;
+    r = await post('acct_gn_connect');
+    assert.ok(r.connected && r.account.vrc_id === ME && /GhostNode verbunden/.test(r.msg), r.msg);
+    const li = calls.map(c => c[0]).lastIndexOf('link_gn');
+    assert.strictEqual(auths[li], 'Bearer ' + gnValid);
+    assert.deepStrictEqual(Object.keys(calls[li][1]).sort(), ['device', 'vrc_id']);
+    assert.strictEqual(calls[li][1].vrc_id, ME);
+    assert.ok(!JSON.stringify(calls).includes(gnValid), 'gno_-Token nie im Body');
     assert.ok(db.setting('nexus_acct', '').startsWith('E:'), 'Token verschlüsselt gespeichert');
+    // keine Bio-Prüfung: VRChat-Profil wird weder gelesen noch geändert, alte Wege gibt es nicht mehr
+    assert.ok(!vrcCalls.some(c => /^PUT /.test(c)) && !calls.some(c => /^link_(start|finish)$/.test(c[0]) || c[0] === 'code' || c[0] === 'verify'), JSON.stringify(calls.map(c => c[0])));
+    await assert.rejects(post('acct_verify'), /Unbekannte Aktion/);
+    await assert.rejects(post('acct_bio_auto'), /Unbekannte Aktion/);
     // 9.4: die App fragt VRChat nicht nach dem Alter und meldet nie ein Alter
     assert.ok(!calls.some(c => ['age', 'register', 'recheck'].includes(c[0])) && !calls.some(c => 'status' in c[1] || 'age' in c[1]), JSON.stringify(calls.map(c => c[0])));
     assert.deepStrictEqual(vrcAgeAsked, []);
@@ -2601,13 +2617,26 @@ test('3.0.2 / 9.4: Nexus-Konto – Verbinden nur mit Bio-Code (link_start/link_f
     await app.account.refresh(true);
     assert.strictEqual(app.account.current(), null);
     assert.strictEqual(app.nsfw.access().unlocked, false);
-    // Bio-Fehler: Bio lässt sich nicht ändern → klare Meldung, kein Token
-    bio = 'x'; app.tools.call = async (m) => { if (m === 'PUT') throw new Error('403'); return { bio: 'x' }; };
-    await post('acct_connect');
-    await assert.rejects(post('acct_bio_auto'), /von Hand/);
-    // statisch: kein Alters-Melden mehr im Code der App
+    // GhostNode-Token widerrufen → einmal neu anmelden, dann verbunden (alter Name acct_connect führt denselben Weg)
+    tokenOk = true; gnTok = 'gno_' + 'b'.repeat(40); logins = 0;
+    r = await post('acct_connect');
+    assert.ok(r.connected && logins === 1 && gnTok === gnValid, 'abgelaufenes GhostNode-Token → neu angemeldet und verbunden');
+    // Anmeldung bleibt ungültig → nach einer Wiederholung klare Meldung (keine Schleife)
+    app.account.store(null); gnTok = 'gno_' + 'c'.repeat(40); loginTok = 'gno_' + 'd'.repeat(40); logins = 0;
+    await assert.rejects(post('acct_gn_connect'), /neu anmelden|ungültig/);
+    assert.ok(logins === 1 && app.account.current() === null);
+    // Handy: keine Browser-Anmeldung → sauber erklärt
+    const plugins = app.plugins; app.plugins = null;
+    r = await post('acct_get');
+    assert.strictEqual(r.gn.available, false);
+    await assert.rejects(post('acct_gn_connect'), /Auf dem Handy/);
+    app.plugins = plugins;
+    // statisch: kein Alters-Melden und keine Bio-Prüfung mehr im Code der App
     const src = fs.readFileSync(path.join(__dirname, '../backend/account.js'), 'utf8');
     assert.ok(!/call\('age'|call\('register'|ageVerification/.test(src), 'account.js meldet kein Alter');
+    assert.ok(!/link_start|link_finish|autoBio|bio:/.test(src), 'account.js hat keinen Bio-Weg mehr');
+    const ui = fs.readFileSync(path.join(__dirname, '../renderer/js/nexus-account.js'), 'utf8');
+    assert.ok(/data-acct="gn"/.test(ui) && !/acct_bio_auto|acct_verify|VRChat-Bio/.test(ui), 'Oberfläche: nur „Mit GhostNode verbinden“');
     app.tools.stop(); srv.close();
     delete process.env.NEXUS_ACCT_BASE;
 });
