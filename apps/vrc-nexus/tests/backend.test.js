@@ -4249,7 +4249,7 @@ test('4.4: Plugin-Marktplatz – signierter Katalog, Schlüssel merken, Prüfsum
     assert.strictEqual(servers.nexus(), 'https://ghostnode-labs.de', '9.7.2: Rückfall auf die Zweit-Domain .de');
     assert.strictEqual(servers.hyperate(), 'https://hr.sylvanclub.eu');
     await servers.check(async u => ({ status: 200, json: async () => ({ html: true }) }));
-    assert.strictEqual(servers.nexus(), 'https://privat.sylvanclub.eu', 'Antwort ohne Katalog (z. B. Standardseite) zählt nicht');
+    assert.strictEqual(servers.nexus(), 'https://ghostnode-labs.de', 'Antwort ohne Katalog (z. B. Standardseite) zählt nicht');
     await servers.check(async u => okJ(u));
     assert.strictEqual(servers.nexus(), 'https://ghostnode-labs.dev', 'neue Adresse hat Vorrang, sobald sie läuft');
     assert.strictEqual(servers.hyperate(), 'https://hr.ghostnode-labs.dev');
