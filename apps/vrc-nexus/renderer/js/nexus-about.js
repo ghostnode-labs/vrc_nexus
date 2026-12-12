@@ -43,7 +43,7 @@
             + '</div>'
             + '<div class="nc-card"><h4>ℹ️ Über die App</h4><p class="small">VRC Nexus ist ein Begleit-Programm für VRChat: Freunde & Orte, Spiel-Log, OSC-Steuerung, Chatbox, Spracheingabe & -ausgabe, Stream-Bot, Stream-Deck und mehr – Teil des GHOST-NODE-Dashboards.</p>'
             + (d.discord ? '<div class="ab-discord ab-discord-card"><a class="btn ab-dc" href="' + esc(d.discord) + '" target="_blank" rel="noopener">💬 Discord beitreten</a><span class="small muted">News zu jedem Update, Hilfe & Ideen – <code>' + esc(d.discord.replace(/^https:\/\//, '')) + '</code></span></div>' : '')
-            + '<p class="small muted">Nicht offiziell mit VRChat Inc. verbunden. Die App nutzt die inoffizielle VRChat-API sparsam und speichert dein Passwort nie – nur das Sitzungs-Cookie, verschlüsselt.</p>'
+            + '<p class="small muted">Nicht offiziell mit VRChat Inc. verbunden. Die App nutzt die inoffizielle VRChat-API sparsam. Das Sitzungs-Cookie liegt verschlüsselt auf deinem Gerät; dein Passwort nur, wenn du „Passwort speichern“ wählst – dann verschlüsselt im Windows-Schlüsselspeicher.</p>'
             + (d.data ? '<p class="small">📁 Datenordner: <code>' + esc(d.data) + '</code></p>' : '')
             + '<h4 style="margin-top:12px">🙏 Danke an</h4><ul class="small ab-credits">'
             + '<li><b>Electron</b>, <b>sql.js</b> – App-Grundlage & Datenbank</li><li><b>whisper.cpp</b> (ggml-org) – Spracherkennung</li><li><b>Piper</b> (rhasspy) – Sprachausgabe offline</li>'

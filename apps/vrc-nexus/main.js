@@ -156,6 +156,15 @@ const crypt = {
         if (s.startsWith('plain:')) return Buffer.from(s.slice(6), 'base64').toString();
         return '{}';
     },
+    /** 9.9.4: echter Schlüsselspeicher des Betriebssystems? (Windows DPAPI; unter Linux nicht der feste „basic_text“-Rückfall) –
+     *  nur dann darf backend/vrcaccounts.js ein VRChat-Passwort auf ausdrücklichen Wunsch speichern */
+    secure: () => {
+        try {
+            if (!safeStorage.isEncryptionAvailable()) return false;
+            if (process.platform === 'linux' && typeof safeStorage.getSelectedStorageBackend === 'function') return !/^(basic_text|unknown)$/.test(String(safeStorage.getSelectedStorageBackend()));
+            return true;
+        } catch (e) { return false; }
+    },
 };
 
 function notify(title, body, silent) {

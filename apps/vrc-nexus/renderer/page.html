@@ -38,29 +38,59 @@
     </header>
 
 {{IF_LOGIN}}
-    <div class="vx-login panel">
-        <div class="panel-title">VRChat-Konto verbinden</div>
+    <!-- 9.9.4: Anmeldeseite zweispaltig (Anmelden | Gespeicherte Konten); Ablauf angelehnt an VRCX (MIT), eigene Gestaltung -->
+    <div class="nc-grid vx-login-grid">
+    <section class="nc-card sz-m vx-login" aria-labelledby="vxLoginTitle">
+        <h2 class="panel-title" id="vxLoginTitle">VRChat-Konto verbinden</h2>
         <div class="vx-expired" {{EXPIRED_HIDDEN}}>⏱ Deine VRChat-Sitzung ist abgelaufen – du wurdest automatisch abgemeldet. Bitte melde dich neu an.</div>
         <form id="loginForm" {{LOGIN_HIDDEN}}>
             <label class="field" for="vxU">VRChat-Benutzername oder E-Mail</label>
             <input type="text" id="vxU" name="username" autocomplete="username" required>
-            <label class="field" for="vxP" style="margin-top: 12px;">Passwort</label>
-            <input type="password" id="vxP" name="password" autocomplete="current-password" required>
-            <button type="submit" class="btn btn-gold" style="margin-top: 16px; width: 100%;">Anmelden</button>
+            <label class="field vx-gap" for="vxP">Passwort</label>
+            <div class="vx-pwrow">
+                <input type="password" id="vxP" name="password" autocomplete="current-password" required>
+                <button type="button" class="btn vx-eye" id="vxEye" aria-controls="vxP" aria-pressed="false" aria-label="Passwort anzeigen" title="Passwort anzeigen">👁</button>
+            </div>
+            <label class="vx-check"><input type="checkbox" id="vxRemember" checked> <span>Konto merken</span></label>
+            <label class="vx-check" id="vxSavePwRow" hidden><input type="checkbox" id="vxSavePw"> <span>Passwort speichern</span></label>
+            <p class="vx-pwhint" id="vxPwHint" hidden>🔐 Das Passwort wird nur verschlüsselt im Schlüsselspeicher von Windows (DPAPI) auf diesem Gerät abgelegt – nie in Sicherungen, Exporten oder in der Cloud. Wer dein Windows-Konto nutzen kann, kann sich damit auch bei VRChat anmelden.</p>
+            <button type="submit" class="btn btn-gold vx-wide">Anmelden</button>
+            <div class="vx-login-links">
+                <button type="button" class="btn btn-sm" id="vxQrBtn">▦ Mit QR-Code anmelden</button>
+                <button type="button" class="btn btn-sm" id="vxForgot">Passwort vergessen?</button>
+                <a class="btn btn-sm" href="https://vrchat.com/home/register" target="_blank" rel="noopener">Registrieren ↗</a>
+            </div>
         </form>
+        <div id="qrBox" class="vx-qrbox" hidden>
+            <div class="vx-qr" id="qrImg" role="img" aria-label="QR-Code für die VRChat-Anmeldung"></div>
+            <p class="vx-tfa-info" id="qrInfo">Scanne den Code mit der VRChat-App auf deinem Handy (dort angemeldet) und bestätige die Anmeldung.</p>
+            <p class="small">Code: <code id="qrCode"></code> · <a class="nc-link" id="qrLink" href="#" target="_blank" rel="noopener">Im Browser bestätigen ↗</a></p>
+            <p class="small muted" id="qrState" role="status" aria-live="polite"></p>
+            <button type="button" class="btn vx-wide" id="qrCancel">Abbrechen</button>
+        </div>
         <form id="tfaForm" {{TFA_HIDDEN}} data-types="{{TFA_TYPES}}">
             <p class="vx-tfa-info" id="tfaInfo">Zwei-Faktor-Code eingeben.</p>
             <div class="vx-tfa-types" id="tfaTypes"></div>
-            <input type="text" id="vxCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="123456" required>
-            <button type="submit" class="btn btn-gold" style="margin-top: 14px; width: 100%;">Bestätigen</button>
-            <button type="button" class="btn btn-sm" id="tfaCancel" style="margin-top: 10px;">Abbrechen</button>
+            <input type="text" id="vxCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="123456" aria-label="Zwei-Faktor-Code" required>
+            <button type="submit" class="btn btn-gold vx-wide">Bestätigen</button>
+            <div class="vx-login-links">
+                <button type="button" class="btn btn-sm" id="tfaResend" hidden>✉ Code erneut senden</button>
+                <button type="button" class="btn btn-sm" id="tfaCancel">Abbrechen</button>
+            </div>
         </form>
-        <div class="vx-error" id="loginErr" hidden></div>
+        <div class="vx-error" id="loginErr" role="alert" hidden></div>
+        <div class="vx-okmsg" id="loginMsg" role="status" hidden></div>
         <ul class="vx-notes">
-            <li>🔒 Dein Passwort wird <b>nicht gespeichert</b> – es geht nur einmal direkt an VRChat. Gespeichert wird nur das Sitzungs-Cookie, verschlüsselt.</li>
+            <li>🔒 Dein Passwort geht nur direkt an VRChat. Gespeichert wird es nur, wenn du „Passwort speichern“ wählst – dann verschlüsselt im Windows-Schlüsselspeicher. Die Sitzung liegt immer verschlüsselt auf diesem Gerät.</li>
             <li>🔑 Zwei-Faktor-Schutz (Authenticator-App, E-Mail-Code oder Wiederherstellungscode) wird unterstützt.</li>
             <li>⚠ Die VRChat-API ist inoffiziell. VRC Nexus fragt bewusst sparsam ab (höchstens alle 45 s) und führt nichts automatisch aus.</li>
         </ul>
+    </section>
+    <section class="nc-card sz-m vx-saved" aria-labelledby="vxSavedTitle">
+        <h2 class="panel-title" id="vxSavedTitle">Gespeicherte Konten</h2>
+        <div id="vxSaved" class="vx-saved-list"><p class="small muted">Noch keine gespeicherten Konten.</p></div>
+        <p class="small muted vx-saved-note">Gemerkt werden nur Anzeigename, Bild und die verschlüsselte Sitzung. Wechsel ohne Passwort, solange die Sitzung gültig ist. „Abmelden“ beendet die Sitzung und löscht ein gespeichertes Passwort.</p>
+    </section>
     </div>
     <details class="panel nc-standalone" id="clientStandalone">
         <summary class="panel-title" style="cursor: pointer;">🎮 Spiel-Log &amp; OSC – funktioniert auch ohne VRChat-Anmeldung</summary>

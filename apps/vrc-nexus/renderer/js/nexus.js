@@ -106,16 +106,35 @@
     const loading = (box, txt) => { box.innerHTML = '<div class="vx-loading">' + esc(txt || 'Lade …') + '</div>'; };
 
     // =============== Anmeldung ===============
+    // 9.9.4: Konto merken, Passwort speichern (nur auf Wunsch, nur safeStorage – die Oberfläche sieht das Passwort nie), gespeicherte Konten,
+    // QR-Anmeldung (Device-Code), E-Mail-Code erneut senden, Passwort vergessen. Ablauf angelehnt an VRCX (MIT), eigene Gestaltung.
+    // Adapted from VRCX (src/views/Login/components/QrLogin.vue, f61760d), MIT, (c) 2019-2026 pypy and individual contributors
     if (!window.VRCX.connected) {
-        const lf = $('#loginForm'), tf = $('#tfaForm'), err = $('#loginErr');
+        const lf = $('#loginForm'), tf = $('#tfaForm'), err = $('#loginErr'), msgBox = $('#loginMsg'), qb = $('#qrBox');
         const TFA = { totp: ['Authenticator-App', 'Code aus deiner Authenticator-App (6 Ziffern).'], emailOtp: ['E-Mail-Code', 'VRChat hat dir einen Code per E-Mail geschickt.'], otp: ['Wiederherstellungscode', 'Einer deiner Wiederherstellungscodes (z. B. abcd-1234).'] };
-        let type = 'totp';
-        function show2fa(types) {
-            lf.hidden = true; tf.hidden = false;
-            const list = types.includes('totp') ? ['totp', 'otp', ...types.filter(t => t !== 'totp' && t !== 'otp')] : types;
+        let type = 'totp', types = [], pwOption = false, qrTimer = null, qrRun = 0;
+        const info = (m, link) => {
+            msgBox.hidden = !m; msgBox.textContent = m || '';
+            if (m && link && /^https:\/\//.test(link)) { const a = document.createElement('a'); a.className = 'nc-link'; a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' vrchat.com ↗'; msgBox.appendChild(a); }
+        };
+        const view = v => { lf.hidden = v !== 'login'; tf.hidden = v !== '2fa'; qb.hidden = v !== 'qr'; };
+        /** Antwort einer Anmelde-Aktion auswerten (gleich für Passwort, gespeichertes Konto, QR, Code) */
+        function done(d) {
+            if (!d) return;
+            if (d.restart) { info(d.msg || 'VRC Nexus startet neu …'); return; }
+            if (d.need2fa) { if (d.msg) info(d.msg); show2fa(d.need2fa); return; }
+            if (d.ok) { location.reload(); return; }
+            if (d.prefill !== undefined) { view('login'); lf.username.value = d.prefill || ''; lf.password.value = ''; (d.prefill ? lf.password : lf.username).focus(); }
+            if (d.msg) info(d.msg, d.link);
+        }
+        function show2fa(list0) {
+            view('2fa');
+            types = list0;
+            const list = list0.includes('totp') ? ['totp', 'otp', ...list0.filter(t => t !== 'totp' && t !== 'otp')] : list0;
             type = list[0];
             $('#tfaTypes').innerHTML = list.length > 1 ? list.map(t => '<button type="button" class="chip' + (t === type ? ' on' : '') + '" data-t="' + esc(t) + '">' + esc((TFA[t] || [t])[0]) + '</button>').join('') : '';
             $('#tfaInfo').textContent = (TFA[type] || ['', 'Code eingeben.'])[1];
+            $('#tfaResend').hidden = !types.includes('emailOtp') || type !== 'emailOtp';
             $('#vxCode').value = '';
             $('#vxCode').focus();
         }
@@ -125,15 +144,34 @@
             type = b.dataset.t;
             $$('#tfaTypes .chip').forEach(x => x.classList.toggle('on', x === b));
             $('#tfaInfo').textContent = (TFA[type] || ['', ''])[1];
+            $('#tfaResend').hidden = type !== 'emailOtp';
             $('#vxCode').focus();
         });
         if (!tf.hidden) show2fa(tf.dataset.types.split(',').filter(Boolean));
+        // 👁 Passwort zeigen/verbergen
+        $('#vxEye').addEventListener('click', () => {
+            const on = lf.password.type === 'password';
+            lf.password.type = on ? 'text' : 'password';
+            const b = $('#vxEye'); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            const t = on ? 'Passwort verbergen' : 'Passwort anzeigen'; b.setAttribute('aria-label', t); b.title = t;
+        });
+        // „Passwort speichern“ nur mit „Konto merken“ und nur, wenn der sichere Schlüsselspeicher da ist (Standard AUS)
+        const syncPw = () => {
+            const rem = $('#vxRemember').checked;
+            $('#vxSavePwRow').hidden = !pwOption;
+            $('#vxSavePw').disabled = !rem;
+            if (!rem) $('#vxSavePw').checked = false;
+            $('#vxPwHint').hidden = !pwOption || !$('#vxSavePw').checked;
+        };
+        $('#vxRemember').addEventListener('change', syncPw);
+        $('#vxSavePw').addEventListener('change', syncPw);
         lf.addEventListener('submit', e => {
             e.preventDefault();
-            const btn = lf.querySelector('button'); btn.disabled = true; btn.textContent = 'Verbinde …';
-            showErr(err, '');
-            api('login', { username: lf.username.value, password: lf.password.value })
-                .then(d => { lf.password.value = ''; if (d.need2fa) show2fa(d.need2fa); else location.reload(); })
+            const btn = lf.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Verbinde …';
+            showErr(err, ''); info('');
+            const savePw = pwOption && $('#vxRemember').checked && $('#vxSavePw').checked;
+            api('login', { username: lf.username.value, password: lf.password.value, remember: $('#vxRemember').checked ? '1' : '0', save_pw: savePw ? '1' : '0' })
+                .then(d => { lf.password.value = ''; done(d); })
                 .catch(x => showErr(err, x.message))
                 .finally(() => { btn.disabled = false; btn.textContent = 'Anmelden'; });
         });
@@ -141,9 +179,96 @@
             e.preventDefault();
             const btn = tf.querySelector('button[type=submit]'); btn.disabled = true;
             showErr(err, '');
-            api('verify', { type, code: $('#vxCode').value }).then(() => location.reload()).catch(x => { showErr(err, x.message); btn.disabled = false; $('#vxCode').select(); });
+            api('verify', { type, code: $('#vxCode').value }).then(d => { btn.disabled = false; done(d); }).catch(x => { showErr(err, x.message); btn.disabled = false; $('#vxCode').select(); });
         });
-        $('#tfaCancel').addEventListener('click', () => { api('cancel_login'); tf.hidden = true; lf.hidden = false; showErr(err, ''); });
+        $('#tfaResend').addEventListener('click', () => {
+            const b = $('#tfaResend'); b.disabled = true; showErr(err, '');
+            api('login_resend').then(d => { if (d.need2fa) { info(d.msg || ''); $('#vxCode').focus(); } else done(d); })
+                .catch(x => showErr(err, x.message)).finally(() => { setTimeout(() => { b.disabled = false; }, 30000); });
+        });
+        $('#tfaCancel').addEventListener('click', () => { api('cancel_login'); view('login'); showErr(err, ''); info(''); });
+        // Passwort vergessen: mit E-Mail im Feld → VRChat schickt eine E-Mail; sonst Link zu vrchat.com
+        $('#vxForgot').addEventListener('click', () => {
+            showErr(err, '');
+            api('vacc_pw_reset', { email: lf.username.value }).then(d => info(d.msg, d.link)).catch(x => showErr(err, x.message));
+        });
+        // ---------- QR-Anmeldung ----------
+        function drawQr(rows) {
+            const n = rows.length, q = 4, size = n + q * 2, NS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(NS, 'svg');
+            svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size); svg.setAttribute('shape-rendering', 'crispEdges'); svg.setAttribute('aria-hidden', 'true');
+            const bg = document.createElementNS(NS, 'rect'); bg.setAttribute('width', size); bg.setAttribute('height', size); bg.setAttribute('fill', '#ffffff'); svg.appendChild(bg);
+            let d = '';
+            rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '1') d += 'M' + (x + q) + ' ' + (y + q) + 'h1v1h-1z'; });
+            const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', '#000000'); svg.appendChild(p);
+            const box = $('#qrImg'); box.textContent = ''; box.appendChild(svg);
+        }
+        function qrStop(silent) {
+            qrRun++; clearTimeout(qrTimer); qrTimer = null;
+            if (!silent) api('vacc_qr_cancel').catch(() => {});
+        }
+        function qrPoll(run, sec) {
+            qrTimer = setTimeout(() => {
+                if (run !== qrRun) return;
+                api('vacc_qr_poll').then(d => {
+                    if (run !== qrRun) return;
+                    if (d.pending) { if (d.slow) $('#qrState').textContent = 'VRChat bittet um etwas Geduld …'; qrPoll(run, d.interval || sec); return; }
+                    if (d.expired) { qrStop(true); view('login'); info('Der QR-Code ist abgelaufen – bitte neu erzeugen.'); return; }
+                    if (d.cancelled) { qrStop(true); view('login'); return; }
+                    qrStop(true); done(d);
+                }).catch(x => { if (run !== qrRun) return; qrStop(true); view('login'); showErr(err, x.message); });
+            }, Math.max(1, sec) * 1000);
+        }
+        $('#vxQrBtn').addEventListener('click', () => {
+            const b = $('#vxQrBtn'); b.disabled = true; showErr(err, ''); info('');
+            qrStop(true);
+            const run = qrRun;
+            api('vacc_qr_start', { remember: $('#vxRemember').checked ? '1' : '0' }).then(d => {
+                if (run !== qrRun) return;
+                drawQr(d.rows || []);
+                $('#qrCode').textContent = d.user_code || '';
+                const a = $('#qrLink'); a.hidden = !d.url; if (d.url) a.href = d.url;
+                $('#qrState').textContent = 'Warte auf Bestätigung …';
+                view('qr'); $('#qrCancel').focus();
+                qrPoll(run, d.interval || 5);
+            }).catch(x => showErr(err, x.message)).finally(() => { b.disabled = false; });
+        });
+        $('#qrCancel').addEventListener('click', () => { qrStop(false); view('login'); $('#vxQrBtn').focus(); });
+        // ---------- Gespeicherte Konten ----------
+        function renderSaved(d) {
+            pwOption = !!d.pw_option; syncPw();
+            const box = $('#vxSaved');
+            if (!d.items || !d.items.length) { box.innerHTML = '<p class="small muted">Noch keine gespeicherten Konten. Hake beim Anmelden „Konto merken“ an.</p>'; return; }
+            box.innerHTML = d.items.map(a => '<div class="vx-acc" data-key="' + esc(a.key) + '">'
+                + '<button type="button" class="vx-acc-main" data-va="use" aria-label="' + esc((a.here ? 'Anmelden als ' : 'Zum Profil wechseln: ') + a.name) + '">'
+                + img(a.image, 'vx-acc-img', '') + '<span class="vx-acc-txt"><b>' + esc(a.name || '?') + '</b>'
+                + (a.username ? '<small>' + esc(a.username) + '</small>' : '')
+                + '<small class="vx-acc-tags">' + (a.here ? (a.has_session ? '🟢 Sitzung gespeichert' : '⚪ Anmeldung nötig') + (a.has_pw ? ' · 🔑 Passwort gespeichert' : '') : '👥 Profil „' + esc(a.profile) + '“ – Wechsel startet die App neu') + '</small></span></button>'
+                + (a.has_pw ? '<button type="button" class="btn btn-sm" data-va="forget" title="Passwort vergessen lassen" aria-label="Passwort vergessen lassen: ' + esc(a.name) + '">🔑✕</button>' : '')
+                + (a.here ? '<button type="button" class="btn btn-sm btn-danger" data-va="remove" title="Konto entfernen" aria-label="Konto entfernen: ' + esc(a.name) + '">🗑</button>' : '')
+                + '</div>').join('');
+        }
+        const loadSaved = () => api('vacc_list').then(d => { renderSaved(d); return d; });
+        $('#vxSaved').addEventListener('click', e => {
+            const b = e.target.closest('[data-va]'), row = b && b.closest('[data-key]');
+            if (!row) return;
+            const key = row.dataset.key, name = (row.querySelector('b') || {}).textContent || '';
+            showErr(err, ''); info('');
+            if (b.dataset.va === 'use') {
+                b.disabled = true;
+                api('vacc_use', { key }).then(done).catch(x => showErr(err, x.message)).finally(() => { b.disabled = false; loadSaved().catch(() => {}); });
+            } else if (b.dataset.va === 'forget') {
+                api('vacc_forget_pw', { key }).then(d => { renderSaved(d); info(d.msg); }).catch(x => showErr(err, x.message));
+            } else if (b.dataset.va === 'remove') {
+                (window.UI && UI.confirmAsk ? UI.confirmAsk('Gespeichertes Konto „' + name + '“ entfernen? Sitzung und gespeichertes Passwort werden gelöscht.', { danger: true, okLabel: 'Entfernen' }) : Promise.resolve(true))
+                    .then(ok => { if (ok) return api('vacc_remove', { key }).then(d => { renderSaved(d); info(d.msg); }); })
+                    .catch(x => showErr(err, x.message));
+            }
+        });
+        // automatisch fortsetzen (Sitzung aus anderem Profil übergeben / abgelaufen + gespeichertes Passwort) – einmal pro Seitenaufruf
+        loadSaved().then(d => {
+            if (d.auto && lf && !lf.hidden) { info('Melde dich automatisch an …'); api('vacc_use', { key: d.auto }).then(done).catch(x => { info(''); showErr(err, x.message); }); }
+        }).catch(() => {});
         return;
     }
 
