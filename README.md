@@ -22,7 +22,7 @@ No server, no account with us: everything stays on your own device.
 - 🎛 **Stream Deck plugin** – avatar, instance and friend keys, chatbox, macros and more
 - 📺 **Stream bot** for Twitch / YouTube chat
 - 🌍 **4 languages** – English, German, French, Japanese · several themes and custom backgrounds
-- 🔒 **Privacy first** – your VRChat password is never stored (only the encrypted session cookie); all data stays local
+- 🔒 **Privacy first** – your VRChat password is only stored if you switch it on, encrypted by your system's key store (never in backups or sync); otherwise only the encrypted session cookie is kept; all data stays local
 
 ## 📸 Screenshots
 
@@ -66,12 +66,15 @@ The full changelog is in [`apps/vrc-nexus/README.md`](apps/vrc-nexus/README.md) 
 ## ⚖️ Note
 
 VRC Nexus is not affiliated with VRChat Inc. It uses the unofficial VRChat API sparingly.
-Ideas from the community (VRCX, MagicChatbox, TTS Voice Wizard) – each implemented independently.
+Ideas only (own implementation, no code taken): VRCNext, MagicChatbox, OscGoesBrrr, HRtoVRChat, TTS Voice Wizard. Parts taken from or based on open-source projects (VRCX, qrcode-generator) are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## 👥 Credits
 
 - **xXLoonaXx** – idea, design & project lead (GhostNode Labs)
 - **Claude (Anthropic)** – development & programming
+- **VRCX** ([vrcx-team/VRCX](https://github.com/vrcx-team/VRCX), MIT, © 2019-2026 pypy and individual contributors) – parts of the live connection, QR sign-in, tag chips and profile decorations are adapted from it; instance/group windows are based on it
+- **qrcode-generator** ([kazuhikoarase](https://github.com/kazuhikoarase/qrcode-generator), MIT) – QR code of the sign-in
+- Full licence texts and the file list: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (also in the app under Settings → About → Thanks)
 - **Signal Foundation** – [libsignal](https://github.com/signalapp/libsignal) (AGPL-3.0), used for the end-to-end encryption of the private chat on desktop
 
 ## 📜 License

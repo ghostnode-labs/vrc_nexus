@@ -777,7 +777,7 @@
     if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => fitModal()); [document.getElementById('tabs'), document.querySelector('.vx-fside')].forEach(el => { if (el) ro.observe(el); }); }
     new MutationObserver(() => fitModal()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     setTimeout(fitModal, 0);
-    function openModal(html) { fitModal(); modal.hidden = false; document.body.style.overflow = 'hidden'; $('#userBody').classList.remove('u-prof'); $('#userBody').innerHTML = html; }
+    function openModal(html) { fitModal(); modal.dataset.kind = ''; modal.hidden = false; document.body.style.overflow = 'hidden'; $('#userBody').classList.remove('u-prof'); $('#userBody').innerHTML = html; }
     function closeModal() { modal.hidden = true; document.body.style.overflow = ''; }
     modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) closeModal(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
@@ -797,7 +797,7 @@
     function openUser(id, tab) {
         pendingUTab = tab || '';   // 9.5.2: z. B. 'chat' → Profilfenster direkt auf dem Reiter „💬 Chat“
         const f = friendById(id);
-        openModal('<div class="vx-loading">' + (f ? esc(f.name) + ' – ' : '') + 'lade Profil …</div>');
+        openModal('<div class="vx-loading">' + (f ? esc(f.name) + ' – ' : '') + 'lade Profil …</div>'); modal.dataset.kind = 'user';
         api('user', { id }).then(d => { remember('user', d.user.id, d.user.name); renderUser(d.user); }).catch(fail($('#userBody')));
     }
     function renderUser(u) {
@@ -973,7 +973,7 @@
     $('#worldSearch').addEventListener('submit', e => { e.preventDefault(); $$('#worldKinds .chip').forEach(c => c.classList.remove('on')); loadWorlds('search', e.target.q.value); });
 
     function openWorld(id) {
-        openModal('<div class="vx-loading">Lade Welt …</div>');
+        openModal('<div class="vx-loading">Lade Welt …</div>'); modal.dataset.kind = 'world';
         api('world', { id }).then(d => { remember('world', d.world.id, d.world.name); renderWorld(d.world); }).catch(fail($('#userBody')));
     }
     function renderWorld(w) {
@@ -1045,7 +1045,7 @@
                 + '<small>' + dur(p.seconds) + (p.visits > 1 ? ' · ' + p.visits + '×' : '') + '</small></div>').join('') + '</div></details>';
     }
     function openInstance(loc) {
-        openModal('<div class="vx-loading">Lade Instanz …</div>');
+        openModal('<div class="vx-loading">Lade Instanz …</div>'); modal.dataset.kind = 'instance';
         api('instance', { location: loc }).then(d => {
             const i = d.instance, l = i.loc;
             remember('instance', i.location, (l.access || 'Instanz') + ' #' + (l.name || ''));

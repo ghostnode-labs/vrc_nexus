@@ -7574,5 +7574,6 @@ require('./p3-994.test')(test);
 // 9.9.4 Gruppenkalender: Seiten, Entdecken, Bearbeiten, Serie, Event ↔ Instanz, Erinnerungen nur gefolgte (Attrappen)
 require('./cal994.test')(test);
 require('./pipeline994.test')(test);   // 9.9.4 Live-Verbindung zu VRChat (Mock-WebSocket)
+require('./credits994.test')(test);   // 9.9.4 Herkunftsangaben (ⓘ je Seite, THIRD_PARTY_NOTICES)
 // 9.9.4 P6 VRChat-Anmeldung: gespeicherte Konten, Kontowechsel, QR-Anmeldung, Passwort nur auf Wunsch (Attrappen)
 require('./vrcaccounts994.test')(test);

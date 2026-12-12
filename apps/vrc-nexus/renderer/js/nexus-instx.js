@@ -1,6 +1,7 @@
 /* VRC Nexus 9.9.4 – Instanzen, Welten, Gruppen (VRChat 2026.4.2): erweiterte Instanz-Optionen, Welt bewerten + KI-Angaben, Instanz-Infos,
  * Gruppen-Ankündigung, Gruppen-Galerien, Audit-Filter mit mehreren Typen, Mitglieder-Suche, Instanz-Moderation.
  * Eigene Umsetzung (Aufbau der Instanz-Optionen nach VRChat-Spezifikation; Orientierung: VRCX NewInstanceDialog).
+ * Aufbau studiert, angelehnt: Adapted from VRCX (src/components/dialogs/NewInstanceDialog.vue, f61760d), MIT, (c) 2019-2026 pypy and individual contributors
  * Jede Funktion hat einen Rückfall: fehlt ein Endpunkt, bleibt der Bereich einfach weg. Keine Inline-Skripte, Texte nur über esc().
  */
 (function () {

@@ -46,6 +46,10 @@
       {
         "from": "streamdeck/VRC-Nexus.streamDeckPlugin",
         "to": "VRC-Nexus.streamDeckPlugin"
+      },
+      {
+        "from": "renderer/help/THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
       }
     ],
     "directories": {
