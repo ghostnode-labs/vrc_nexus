@@ -141,20 +141,24 @@ class AlbumCrypt {
     save(s) { this.chat.put(this.chat.key('al_state2'), s); }
     album(s, id) { s.albums[id] = s.albums[id] || { keys: {}, maxGen: 0, mine: null, known: null }; return s.albums[id]; }
     /** Schlüssel merken – nur wenn die kid kryptografisch zum Schlüssel passt; je kid genau einer */
-    addKey(s, id, kid, k, from, mine) {
+    addKey(s, id, kid, k, from, mine, noTrim) {
         if (!KID_RE.test(str(kid)) || Buffer.from(str(k), 'base64').length !== 32 || kidOf(k) !== kid) return false;
         const a = this.album(s, id);
         if (a.keys[kid]) return false;
         a.keys[kid] = { k: str(k), from: str(from).toLowerCase(), at: Date.now(), mine: !!mine };
-        const byAge = (p, q) => a.keys[p].at - a.keys[q].at;
-        const ks = Object.keys(a.keys);
-        if (ks.length > MAX_KEYS) {   // 9.9 Prüfbefund N1: zuerst beim Absender mit den meisten Schlüsseln kürzen – wer flutet, verdrängt nur sich selbst
-            const cnt = {};
-            for (const x of ks) if (!a.keys[x].mine) cnt[a.keys[x].from] = (cnt[a.keys[x].from] || 0) + 1;
-            const drop = ks.filter(x => !a.keys[x].mine).sort((p, q) => (cnt[a.keys[q].from] - cnt[a.keys[p].from]) || byAge(p, q));
-            for (const x of drop.slice(0, ks.length - MAX_KEYS)) delete a.keys[x];
-        }
+        if (!noTrim) this.trimKeys(a);
         return a.keys[kid] ? true : false;
+    }
+    /** 9.9 Prüfbefund N1: Speicher voll → zuerst nie benutzte Schlüssel, dann die von eigenen Geräten zuletzt; innerhalb davon zuerst beim
+     *  Absender mit den meisten Schlüsseln, dann die ältesten. Eigene Sender-Schlüssel (mine) nie. Einmal je Stapel (sonst O(n log n) je Schlüssel). */
+    trimKeys(a) {
+        const ks = Object.keys(a.keys), over = ks.length - MAX_KEYS;
+        if (over <= 0) return;
+        const me = this.me(), cnt = {};
+        for (const x of ks) { const c = a.keys[x]; if (!c.mine) cnt[c.from] = (cnt[c.from] || 0) + 1; }
+        const rank = c => (c.used ? 2 : 0) + (c.from === me ? 1 : 0);
+        const drop = ks.filter(x => !a.keys[x].mine).sort((p, q) => { const P = a.keys[p], Q = a.keys[q]; return (rank(P) - rank(Q)) || (cnt[Q.from] - cnt[P.from]) || (P.at - Q.at); });
+        for (const x of drop.slice(0, over)) delete a.keys[x];
     }
     /** Antwort von „members“ prüfen: Epoche nachrechnen, Generation darf nie sinken. → { ids, lh } */
     checkInfo(id, info, s) {
@@ -180,8 +184,8 @@ class AlbumCrypt {
         if (!keys.length) return 0;
         if (from !== this.me()) { const info = await this.call('members', { album: id }); this.checkInfo(id, info); if (!info.members.some(m => str(m.vrc_id).toLowerCase() === from)) return 0; }
         const s = this.state(); let n = 0;
-        for (const x of keys) if (x && this.addKey(s, id, str(x.kid), str(x.k), from, false)) n++;
-        if (n) this.save(s);
+        for (const x of keys) if (x && this.addKey(s, id, str(x.kid), str(x.k), from, false, true)) n++;
+        if (n) { this.trimKeys(this.album(s, id)); this.save(s); }
         return n;
     }
     /** Schlüssel-Anfrage beantworten – nur wenn „from“ laut Webseite gerade Mitglied ist, nur die erfragten kids */
@@ -272,16 +276,18 @@ class AlbumCrypt {
         a.known = ids;
         this.save(s);
         const names = {}, devs = {}; for (const m of info.members) { const v = str(m.vrc_id).toLowerCase(); names[v] = str(m.name); devs[v] = m.devices || []; }
-        const missing = {};
+        const missing = {}; let used = false;
         const items = d.items.map(row => {
             const base = { id: int(row.id), author: str(row.author).toLowerCase(), created: int(row.created), size: int(row.size) };
             const o = this.openMeta(s, id, row);
             if (o.pending) { (missing[base.author] = missing[base.author] || new Set()).add(row.kid); return Object.assign(base, { pending: true }); }
             if (o.broken) return Object.assign(base, { broken: o.broken });
+            if (!o.key.used) { o.key.used = 1; used = true; }   // passt zu einem echten Bild → wird beim Kürzen zuletzt verdrängt
             const m = o.meta, dv = (devs[base.author] || []).find(x => x.device === row.device);
             const verified = !!dv && devVerify(dv.ik_sig, reportPayload(id, row.pid, int(m.at), str(m.sha)), m.rs);
             return Object.assign(base, { mime: str(m.mime), at: int(m.at), cap: str(m.cap), verified });
         });
+        if (used) this.save(s);
         const asked = opts.noRequest ? [] : await this.request(id, missing);
         return { album: d.album, items, more: !!d.more, next: int(d.next), members: info.members.map(m => ({ vrc_id: str(m.vrc_id).toLowerCase(), name: str(m.name), devices: (m.devices || []).length })),
             pending: (info.pending || []).map(str), new_members: fresh.map(v => names[v] || v), epoch: info.epoch, asked, me: this.me() };

@@ -229,6 +229,20 @@ module.exports = test => {
         assert.ok(Object.keys(keys).length <= 2000 && fromM < 2000, 'Gesamtgrenze gilt, gekürzt wurde beim Flutenden: ' + fromM);
     });
 
+    test('9.9 📸 Prüfbefund N1 (Nachprüfung): benutzte und eigene Geräte-Schlüssel bleiben, Stapel wird einmal gekürzt', async () => {
+        const { kidOf } = require('../backend/albums');
+        const S = mockSite(), net = {}; [A, B, C].forEach(x => S.members.add(x));
+        const b = person(S, B, net), st = b.crypt.state(), a = b.crypt.album(st, ALB);
+        const fill = (from, n, used) => { const out = []; for (let i = 0; i < n; i++) { const k = rk(), kid = kidOf(k); b.crypt.addKey(st, ALB, kid, k, from, false, true); if (used) a.keys[kid].used = 1; out.push(kid); } b.crypt.trimKeys(a); return out; };
+        const fwd = fill(A, 1200, true), own = fill(B, 500, false), few = fill(C, 200, true);
+        const t0 = Date.now(); fill(M, 2000, false); const ms = Date.now() - t0;
+        assert.ok(Object.keys(a.keys).length <= 2000, 'Gesamtgrenze');
+        assert.ok(fwd.every(x => a.keys[x]), 'benutzte Schlüssel eines Weiterleiters bleiben, obwohl sein Topf der größte war');
+        assert.ok(own.every(x => a.keys[x]), 'Schlüssel von eigenen Geräten bleiben');
+        assert.ok(few.every(x => a.keys[x]), 'benutzte Schlüssel anderer bleiben');
+        assert.ok(ms < 1000, '2000er-Stapel bei vollem Speicher dauert nur ' + ms + ' ms');
+    });
+
     test('9.9 📸 Album – Mitglied entfernt → neuer Schlüssel, Entfernte lesen nichts Neues; Nicht-Mitglieder können keine Schlüssel einschleusen', async () => {
         const S = mockSite(), net = {};
         [A, C, D].forEach(v => S.members.add(v));
