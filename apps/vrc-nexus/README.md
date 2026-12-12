@@ -26,6 +26,12 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.8.0 – VR movement: more actions and your own controller bindings
+- 🎮 **Real bindings:** the VR movement page now shows the buttons SteamVR actually uses (read live from SteamVR, controller detected automatically, unbound actions marked) instead of a fixed table.
+- ✏️ **Change bindings in the app:** pick hand, button and trigger (click, double click, hold, long press) for every action per controller; the app writes its own SteamVR binding „VRC Nexus“, warns about double bindings, can reset to default and opens the SteamVR binding dialog. If you chose a different binding in SteamVR, the app tells you.
+- 🚀 **More actions:** snap turn left/right (15–90°), raise/lower the floor while held, flight boost while held, pause all movement, save a position and jump back to it (also as buttons in the app). New actions start unbound so nothing collides with VRChat.
+- 🧪 Tests for binding validation, generated binding files and the helper protocol.
+
 ### New in 9.7.1 – keeps working when DNS fails
 - 🛟 **DNS fallback:** if the GhostNode domain can't be resolved (e.g. a registrar problem), the app connects to the built-in server address instead – account, chat, live remote, marketplace, HypeRate and voice keep working. The HTTPS certificate is still checked against the real name, so a wrong address can never pretend to be GhostNode. As soon as DNS works again, the app switches back automatically. Settings → Diagnostics shows when the fallback is active.
 - 🔑 **Sign-in during a DNS outage:** „Sign in with GhostNode“ then opens in a locked-down app window (only GhostNode addresses, no pop-ups, nothing stored, certificate checked) via a dedicated sign-in address; normally it still opens in your browser. Sign-in via other providers (e.g. Discord) isn't available in that window – use password + 2FA.
