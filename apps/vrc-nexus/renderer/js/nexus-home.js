@@ -45,18 +45,21 @@
         ['groups', '🛡 Meine Gruppen', false, 'm', 'smlx', 'Deine VRChat-Gruppen, vertretene zuerst'],
         ['market', '🛒 Marktplatz', false, 's', 'sml', 'Guthaben, gemerkte Artikel und Shops'],
         ['pulse', '📡 Pulse-News', false, 'm', 'smlx', 'Neueste VRChat-News und Patchnotes'],
+        // 9.9
+        ['memories', '📅 Heute vor einem Jahr', false, 'm', 'smlx', 'Welten, Freunde und Fotos von diesem Tag in früheren Jahren (lokal)'],
+        ['meetpoints', '🧭 Treffpunkte', false, 's', 'sml', 'Welten, in denen deine Freunde gern sind (lokal)'],
     ].filter(w => !(MOBILE && w[2]));
     const SIZES = { s: ['S', 'Klein'], m: ['M', 'Mittel'], l: ['L', 'Groß'], x: ['XL', 'Extrem – ganze Breite'] };
     // 4.0: Startseite in thematischen Tabs – jeder Tab hat seine eigene Anordnung
     const TABS = [['overview', '🏠', 'Übersicht'], ['media', '🎬', 'Medien'], ['links', '🔗', 'Verknüpfungen'], ['group', '🛡', 'Gruppe'], ['system', '🧰', 'Systemwerkzeuge'], ['market', '🛒', 'Marktplatz'], ['misc', '✨', 'Sonstiges']];
     const TAB_DEF = {
-        overview: ['me', 'friends', 'launch', 'instance', 'notifs', 'today', 'feed', 'clock'],
+        overview: ['me', 'friends', 'launch', 'instance', 'notifs', 'today', 'feed', 'clock', 'memories'],
         media: ['camera', 'music', 'pulse', 'coll', 'stream'],
         links: ['links'],
         group: ['groups', 'events'],
         system: ['chat', 'macros', 'params', 'rotator', 'speech', 'overlay', 'heart', 'osclog', 'rules'],
         market: ['market'],
-        misc: ['week', 'anniv', 'notes', 'update'],
+        misc: ['week', 'anniv', 'notes', 'update', 'meetpoints'],
     };
     const tabOf = k => (Object.entries(TAB_DEF).find(([, l]) => l.includes(k)) || ['misc'])[0];
     let tab = 'overview';
@@ -297,6 +300,8 @@
                 + '<span class="hm-evt"><b>' + (e.following ? '⭐ ' : '') + esc(e.title) + '</b><small class="muted">' + (e.start <= nowS && e.end > nowS ? '🔴 läuft gerade · ' : '') + esc(e.group || '') + '</small></span></div>').join('')
                 + '<button type="button" class="nc-link" data-h="tab" data-v="calendar">Kalender →</button>';
         },
+        memories: z => (window.NexusMemories ? window.NexusMemories.homeToday(data, z) : empty('…')),   // 9.9
+        meetpoints: z => (window.NexusMemories ? window.NexusMemories.homePoints(data, z) : empty('…')),
         anniv: z => {
             const l = (data.anniv || []).slice(0, N(z, 5, 10, 10, 10));
             if (!l.length) return empty('In den nächsten 30 Tagen nichts. Tipp: „Geburtstag 24.12.“ in die Freundes-Notiz schreiben.');

@@ -7557,3 +7557,5 @@ require('./watchpet.test')(test);
 // 9.9 Paket G: Stream-Deck-Lautstärke, Offline am PC, Vorlagen
 require('./v99g.test')(test);
 require('./posterlink.test')(test);
+// 9.9 📸 Foto-Alben (Ende-zu-Ende), Erinnerungen & Treffen (lokal)
+require('./albums99.test')(test);

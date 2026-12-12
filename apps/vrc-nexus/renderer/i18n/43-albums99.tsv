@@ -1,0 +1,73 @@
+// 9.9 📸 Foto-Alben (Ende-zu-Ende), Erinnerungen, Treffen-Zeitachse, Treffpunkte
+Ende-zu-Ende verschlüsselt: Bilder werden in der App verschlüsselt, die Webseite speichert nur Chiffretext, Größe und Zeit. Ort und Kamera-Daten (EXIF/GPS) entfernt die App vor dem Hochladen.	End-to-end encrypted: pictures are encrypted in the app, the website only stores ciphertext, size and time. The app removes location and camera data (EXIF/GPS) before uploading.	Chiffré de bout en bout : les images sont chiffrées dans l’application, le site ne stocke que le texte chiffré, la taille et l’heure. L’application supprime la position et les données de l’appareil (EXIF/GPS) avant l’envoi.	エンドツーエンド暗号化：画像はアプリ内で暗号化され、ウェブサイトには暗号文・サイズ・日時のみが保存されます。位置情報やカメラ情報（EXIF/GPS）はアップロード前にアプリが削除します。
+Foto-Alben	Photo albums	Albums photo	フォトアルバム
+Speicher belegt	Storage used	Stockage utilisé	使用中の容量
+Neues Album	New album	Nouvel album	新しいアルバム
+z. B. Sommer-Treffen	e.g. summer meetup	p. ex. rencontre d’été	例：夏の集まり
+Freunde (du lädst ein)	Friends (you invite)	Amis (tu invites)	フレンド（あなたが招待）
+Club (alle Club-Mitglieder)	Club (all club members)	Club (tous les membres du club)	クラブ（クラブメンバー全員）
+Event-Foto-Wand (Zusagen, 30 Tage nach dem Event offen)	Event photo wall (attendees, open for 30 days after the event)	Mur photo de l’événement (participants, ouvert 30 jours après l’événement)	イベントフォトウォール（参加者、イベント終了後30日間公開）
+Club	Club	Club	クラブ
+Mitglieder (VRChat-IDs, mit Komma oder Zeile getrennt)	Members (VRChat IDs, separated by comma or line)	Membres (ID VRChat, séparés par une virgule ou une ligne)	メンバー（VRChat ID、カンマまたは改行区切り）
+dein Album	your album	ton album	あなたのアルバム
+Offen zum Hochladen bis	Open for uploads until	Ouvert aux envois jusqu’au	アップロード受付期限
+Noch keine Alben. Lege eins an und lade Freunde ein – oder öffne die Foto-Wand eines Club-Events.	No albums yet. Create one and invite friends – or open the photo wall of a club event.	Pas encore d’album. Crée-en un et invite des amis – ou ouvre le mur photo d’un événement de club.	まだアルバムはありません。作成してフレンドを招待するか、クラブイベントのフォトウォールを開きましょう。
+Schlüssel wird bei der Autorin/dem Autor angefragt …	Requesting the key from the author …	Demande de la clé à l’auteur·rice …	投稿者に鍵をリクエスト中…
+Album-Bild	Album picture	Image de l’album	アルバムの画像
+Signatur des Geräts bestätigt	Device signature confirmed	Signature de l’appareil confirmée	端末の署名を確認済み
+Signatur nicht prüfbar	Signature cannot be verified	Signature non vérifiable	署名を検証できません
+Alle Alben	All albums	Tous les albums	すべてのアルバム
+Foto-Wand offen bis	Photo wall open until	Mur photo ouvert jusqu’au	フォトウォール公開期限
+die Event-Leitung moderiert.	the event hosts moderate.	les organisateurs modèrent.	イベント運営がモデレートします。
+Bild (PNG, JPEG oder WebP)	Picture (PNG, JPEG or WebP)	Image (PNG, JPEG ou WebP)	画像（PNG、JPEG、WebP）
+Bildunterschrift (optional, wird mitverschlüsselt)	Caption (optional, encrypted too)	Légende (facultative, chiffrée aussi)	キャプション（任意、同様に暗号化）
+Verschlüsseln & hochladen	Encrypt & upload	Chiffrer et envoyer	暗号化してアップロード
+Fehlende Schlüssel angefragt – Bilder erscheinen, sobald die Autor:innen online waren.	Missing keys requested – pictures appear once the authors have been online.	Clés manquantes demandées – les images apparaissent dès que les auteur·rices ont été en ligne.	不足している鍵をリクエストしました。投稿者がオンラインになると画像が表示されます。
+(ohne Privat-Chat – sieht Bilder erst später)	(no private chat – will see pictures later)	(sans chat privé – verra les images plus tard)	（プライベートチャット未設定 – 画像は後で表示）
+VRChat-ID einladen	Invite VRChat ID	Inviter un ID VRChat	VRChat IDを招待
+Wer entfernt wird, kann neue Bilder nicht mehr entschlüsseln – das nächste Bild bekommt automatisch einen neuen Schlüssel.	Anyone removed can no longer decrypt new pictures – the next picture automatically gets a new key.	Une personne retirée ne peut plus déchiffrer les nouvelles images – l’image suivante reçoit automatiquement une nouvelle clé.	削除されたメンバーは新しい画像を復号できません。次の画像には自動的に新しい鍵が使われます。
+Verwalten	Manage	Gérer	管理
+Album löschen (alle Bilder)	Delete album (all pictures)	Supprimer l’album (toutes les images)	アルバムを削除（すべての画像）
+Album verlassen	Leave album	Quitter l’album	アルバムから退出
+Meldungen ansehen	View reports	Voir les signalements	報告を見る
+Dieses Bild löschen?	Delete this picture?	Supprimer cette image ?	この画像を削除しますか？
+Warum meldest du dieses Bild? Nur dieses eine Bild und die Signatur der Autorin/des Autors gehen an die Leitung des Albums.	Why are you reporting this picture? Only this one picture and the author’s signature are sent to the album’s hosts.	Pourquoi signales-tu cette image ? Seule cette image et la signature de l’auteur·rice sont transmises aux responsables de l’album.	この画像を報告する理由は？ この画像1枚と投稿者の署名だけがアルバムの管理者に送られます。
+Aus dem Album entfernen? Neue Bilder sieht diese Person dann nicht mehr.	Remove from the album? This person will no longer see new pictures.	Retirer de l’album ? Cette personne ne verra plus les nouvelles images.	アルバムから削除しますか？ この人は新しい画像を見られなくなります。
+Album verlassen?	Leave album?	Quitter l’album ?	アルバムから退出しますか？
+Album mit allen Bildern endgültig löschen?	Permanently delete the album with all pictures?	Supprimer définitivement l’album et toutes ses images ?	アルバムとすべての画像を完全に削除しますか？
+Bleibt	Keep	Conserver	残す
+Bild löschen	Delete picture	Supprimer l’image	画像を削除
+Bild wird bereinigt, verschlüsselt und hochgeladen …	Cleaning, encrypting and uploading the picture …	Nettoyage, chiffrement et envoi de l’image …	画像を整理・暗号化してアップロード中…
+Erinnerungen werden geladen …	Loading memories …	Chargement des souvenirs …	思い出を読み込み中…
+Erinnerungen sind ausgeschaltet (Einstellungen → Sozial).	Memories are turned off (Settings → Social).	Les souvenirs sont désactivés (Paramètres → Social).	思い出はオフです（設定 → ソーシャル）。
+Heute vor einem Jahr war nichts im Spiel-Log – Erinnerungen entstehen, wenn VRC Nexus eine Weile mitläuft.	Nothing in the game log a year ago today – memories appear once VRC Nexus has been running for a while.	Rien dans le journal de jeu il y a un an jour pour jour – les souvenirs apparaissent quand VRC Nexus tourne depuis un moment.	1年前の今日のゲームログはありません。VRC Nexusをしばらく使うと思い出が表示されます。
+Heute vor einem Jahr	A year ago today	Il y a un an aujourd’hui	1年前の今日
+Heute vor	Today,	Il y a	今日から
+Jahren	years ago	ans	年前
+Neu befreundet:	New friends:	Nouveaux amis :	新しいフレンド：
+Treffpunkt-Vorschläge sind ausgeschaltet (Einstellungen → Sozial).	Meeting spot suggestions are turned off (Settings → Social).	Les suggestions de lieux de rencontre sont désactivées (Paramètres → Social).	集合場所の提案はオフです（設定 → ソーシャル）。
+Noch keine Treffpunkte – sie entstehen aus deinen Begegnungen mit Freunden.	No meeting spots yet – they come from your encounters with friends.	Pas encore de lieux de rencontre – ils viennent de tes rencontres avec des amis.	集合場所はまだありません。フレンドとの出会いから作られます。
+Treffpunkte aus	Turn off meeting spots	Désactiver les lieux de rencontre	集合場所をオフ
+Treffpunkte	Meeting spots	Lieux de rencontre	集合場所
+Welten, in denen deine Freunde gern sind – aus deinen eigenen Begegnungen der letzten 90 Tage, nur auf diesem Gerät.	Worlds your friends like to hang out in – from your own encounters of the last 90 days, only on this device.	Mondes où tes amis aiment aller – d’après tes propres rencontres des 90 derniers jours, uniquement sur cet appareil.	フレンドがよくいるワールド – 直近90日間のあなた自身の出会いから、この端末上だけで算出。
+Datum	Date	Date	日付
+auch Nicht-Freunde	include non-friends	inclure les non-amis	フレンド以外も表示
+Personen filtern	Filter people	Filtrer les personnes	人物で絞り込み
+alle zeigen	show all	tout afficher	すべて表示
+In diesem Zeitraum keine Begegnungen im Spiel-Log.	No encounters in the game log for this period.	Aucune rencontre dans le journal de jeu pour cette période.	この期間のゲームログに出会いはありません。
+Treffen-Zeitachse	Meetup timeline	Chronologie des rencontres	出会いのタイムライン
+Wer, wo, wie lange – aus deinem Spiel-Log, nichts verlässt das Gerät.	Who, where, how long – from your game log, nothing leaves the device.	Qui, où, combien de temps – d’après ton journal de jeu, rien ne quitte l’appareil.	誰と、どこで、どれくらい – ゲームログから算出し、端末の外には出ません。
+📅 Heute vor einem Jahr	📅 A year ago today	📅 Il y a un an aujourd’hui	📅 1年前の今日
+🧭 Treffpunkte	🧭 Meeting spots	🧭 Lieux de rencontre	🧭 集合場所
+Welten, Freunde und Fotos von diesem Tag in früheren Jahren (lokal)	Worlds, friends and photos from this day in past years (local)	Mondes, amis et photos de ce jour les années précédentes (local)	過去の同じ日のワールド・フレンド・写真（ローカル）
+Welten, in denen deine Freunde gern sind (lokal)	Worlds your friends like to hang out in (local)	Mondes où tes amis aiment aller (local)	フレンドがよくいるワールド（ローカル）
+Event-Foto-Wand	Event photo wall	Mur photo de l’événement	イベントフォトウォール
+Erinnerungen & Treffen (lokal)	Memories & meetups (local)	Souvenirs et rencontres (local)	思い出と出会い（ローカル）
+Erinnerungen „Heute vor einem Jahr“	“A year ago today” memories	Souvenirs « Il y a un an aujourd’hui »	「1年前の今日」の思い出
+Treffpunkt-Vorschläge	Meeting spot suggestions	Suggestions de lieux de rencontre	集合場所の提案
+Welten, Freunde und Fotos von diesem Tag in früheren Jahren – nur aus dem Spiel-Log und den Bildern auf diesem Gerät, keine Cloud.	Worlds, friends and photos from this day in past years – only from the game log and pictures on this device, no cloud.	Mondes, amis et photos de ce jour les années précédentes – uniquement d’après le journal de jeu et les images de cet appareil, sans cloud.	過去の同じ日のワールド・フレンド・写真 – この端末のゲームログと画像のみから、クラウドは使いません。
+Welten, in denen deine Freunde gern sind – berechnet aus deinen eigenen Begegnungen, mit „Warum?“.	Worlds your friends like to hang out in – calculated from your own encounters, with “Why?”.	Mondes où tes amis aiment aller – calculés d’après tes propres rencontres, avec « Pourquoi ? ».	フレンドがよくいるワールド – あなた自身の出会いから算出し、「理由」付きで表示。
+Erst wenn du annimmst, bekommst du die Schlüssel und siehst die Bilder.	Only once you accept do you receive the keys and see the pictures.	Ce n’est qu’après avoir accepté que tu reçois les clés et vois les images.	承諾して初めて鍵を受け取り、画像を見られるようになります。
+Bei öffentlichen Events bekommt jede Person mit Zusage Zugriff auf die Foto-Wand.	For public events, everyone who RSVPs gets access to the photo wall.	Pour les événements publics, toute personne inscrite a accès au mur photo.	公開イベントでは、参加表明した全員がフォトウォールにアクセスできます。
+Neu im Album:	New in the album:	Nouveau dans l’album :	アルバムの新メンバー：
+Eingeladen, noch nicht angenommen:	Invited, not yet accepted:	Invité·e, pas encore accepté :	招待済み・未承諾：

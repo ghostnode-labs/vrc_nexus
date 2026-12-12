@@ -1,0 +1,60 @@
+/* VRC Nexus 9.9 – 📸 Foto-Alben, Erinnerungen, Treffen-Zeitachse, Treffpunkte. Nur Theme-Variablen (alle Themes inkl. Warm), Text ≥ 12 px,
+ * Trefferflächen ≥ 28 px (44 px Touch), sichtbarer Fokus, keine Animation, kein Weichzeichner. */
+.al-quota { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; font-size: 0.85rem; margin: 6px 0 10px; }
+.al-quota progress { flex: 1 1 160px; min-width: 120px; height: 10px; accent-color: rgb(var(--accent-rgb)); }
+.al-new > summary { display: inline-flex; align-items: center; min-height: 32px; cursor: pointer; list-style: none; }
+.al-new > summary::-webkit-details-marker { display: none; }
+.al-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; margin-top: 10px; align-items: end; }
+.al-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+.al-form label[hidden] { display: none; }
+.al-form input, .al-form select, .al-form textarea { min-height: 32px; font-size: 0.95rem; }
+.al-form .btn { min-height: 32px; justify-self: start; }
+.al-head { align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.al-head h2 { margin: 0; overflow-wrap: anywhere; }
+.al-card h3 { overflow-wrap: anywhere; }
+.al-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.al-ph { margin: 0; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border-color); border-radius: 8px; padding: 6px; background: var(--card-bg, transparent); }
+.al-img { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px; background: rgba(var(--ink-rgb, 128, 128, 128), 0.08); font-size: 2rem; }
+.al-img img { width: 100%; height: 100%; object-fit: cover; }
+.al-img:focus-visible { outline: 2px solid rgb(var(--accent-rgb)); outline-offset: 2px; }
+.al-ph figcaption { line-height: 1.35; overflow-wrap: anywhere; }
+.al-ph .nx-row { gap: 6px; flex-wrap: wrap; }
+.al-pending .al-img { color: var(--text-muted); }
+.al-mem { list-style: none; margin: 6px 0; padding: 0; }
+.al-mem li { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; min-height: 32px; border-top: 1px solid var(--border-color); padding: 4px 0; }
+.al-mem a { min-height: 28px; display: inline-flex; align-items: center; }
+/* Erinnerungen (Startseite) */
+.mem-year { padding: 6px 0; border-top: 1px solid var(--border-color); }
+.mem-year:first-child { border-top: 0; }
+.mem-list { margin: 4px 0; padding-left: 1.1em; }
+.mem-list li { margin: 2px 0; overflow-wrap: anywhere; }
+.mem-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin: 6px 0; }
+.mem-shots a { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 4px; min-height: 28px; }
+.mem-shots img { width: 100%; height: 100%; object-fit: cover; }
+.mem-shots a:focus-visible { outline: 2px solid rgb(var(--accent-rgb)); outline-offset: 2px; }
+.mem-nf { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.hm-w[data-w="memories"] .nc-link, .hm-w[data-w="meetpoints"] .nc-link { min-height: 28px; display: inline-flex; align-items: center; }
+/* Treffen-Zeitachse */
+.mt-bar { align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.mt-all { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; }
+.mt-who { margin: 6px 0; }
+.mt-grid { display: flex; flex-direction: column; gap: 2px; }
+.mt-row { display: grid; grid-template-columns: minmax(90px, 160px) minmax(0, 1fr); align-items: center; gap: 8px; min-height: 30px; }
+.mt-name { display: flex; flex-direction: column; min-width: 0; font-size: 0.85rem; line-height: 1.25; }
+.mt-name a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-name small { font-size: 0.75rem; color: var(--text-muted); }
+.mt-track { position: relative; height: 18px; border-radius: 4px; background: rgba(var(--ink-rgb, 128, 128, 128), 0.08); }
+.mt-seg { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; background: rgb(var(--accent-rgb)); min-width: 3px; }
+.mt-axis .mt-track { background: none; height: 18px; }
+.mt-axis i { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+.mt-axis i:first-child { transform: none; }
+.mt-axis i:last-child { transform: translateX(-100%); }
+@media (max-width: 640px) {
+    .mt-row { grid-template-columns: minmax(70px, 110px) minmax(0, 1fr); }
+    .al-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+@media (pointer: coarse) {
+    .al-mem li, .al-form input, .al-form select, .al-form .btn, .al-new > summary, .mt-all { min-height: 44px; }
+}
+@media (forced-colors: active) { .mt-seg { background: Highlight; } }
+.al-new-mem { margin: 6px 0; padding: 6px 10px; border-left: 3px solid rgb(var(--accent-rgb)); }
