@@ -153,4 +153,99 @@ module.exports = test => {
         const src = fs.readFileSync(path.join(__dirname, '../backend/market.js'), 'utf8');
         assert.ok(/Prüfsumme stimmt nicht/.test(src) && /Paket-Adresse nicht erlaubt/.test(src) && /redirect: 'error'/.test(src));
     });
+
+    test('9.9 Plugin-SDK: Vorlagen sind gültig, Pack-Befehl prüft und packt, --new legt eine Vorlage an', () => {
+        const cp = require('child_process');
+        const sdk = require('../backend/pluginsdk');
+        const { readZip } = require('../backend/nxp');
+        const VERSION = require('../backend/vrchat').VERSION;
+        assert.deepStrictEqual(Object.keys(sdk.TEMPLATES).sort(), ['chatbox', 'hello-world', 'osc', 'panel']);
+        const perms = { 'hello-world': [], chatbox: ['chatbox'], osc: ['osc'], panel: [] };
+        for (const t of Object.keys(sdk.TEMPLATES)) {
+            const r = sdk.pack(path.join(sdk.templatesDir(), t), VERSION);
+            assert.deepStrictEqual(r.manifest.permissions, perms[t], t);
+            assert.ok(readZip(r.zip)['plugin.json'], t);
+        }
+        assert.strictEqual(sdk.pack(path.join(sdk.templatesDir(), 'panel'), VERSION).manifest.panel.file, 'panel.html');
+        // Vorlagen laufen ohne Syntaxfehler (nur Syntaxprüfung, nichts wird ausgeführt)
+        for (const t of Object.keys(sdk.TEMPLATES)) cp.execFileSync(process.execPath, ['--check', path.join(sdk.templatesDir(), t, 'main.js')]);
+        // --new: neuer Ordner, ID wird gesetzt, nie in einen vollen Ordner
+        const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nx-sdk-')), 'neu');
+        const r = sdk.scaffold('chatbox', dir, 'mein-chat');
+        assert.deepStrictEqual(r.files.sort(), ['main.js', 'plugin.json']);
+        assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'plugin.json'), 'utf8')).id, 'mein-chat');
+        assert.throws(() => sdk.scaffold('chatbox', dir, 'x2-chat'), /nicht leer/);
+        assert.throws(() => sdk.scaffold('gibt-es-nicht', dir + '2'), /Unbekannte Vorlage/);
+        assert.throws(() => sdk.scaffold('osc', dir + '3', 'Falsch ID'), /Ungültige Plugin-ID/);
+        // Pack-Skript (echter Aufruf): --check, Packen, Fehlerfälle mit Exit-Code
+        const script = path.join(__dirname, '..', 'scripts', 'plugin-pack.js'), out = path.join(path.dirname(dir), 'mein-chat.nxp');
+        const run = (...a) => cp.spawnSync(process.execPath, [script, ...a], { encoding: 'utf8' });
+        let x = run('--check', dir); assert.strictEqual(x.status, 0, x.stderr); assert.match(x.stdout, /is valid.*permissions: chatbox/);
+        x = run(dir, out); assert.strictEqual(x.status, 0, x.stderr); assert.ok(readZip(fs.readFileSync(out))['main.js']);
+        // versteckte Dateien und node_modules werden nie gepackt
+        fs.writeFileSync(path.join(dir, '.env'), 'GEHEIM=1'); fs.mkdirSync(path.join(dir, 'node_modules')); fs.writeFileSync(path.join(dir, 'node_modules', 'x.js'), '1');
+        assert.deepStrictEqual(Object.keys(sdk.pack(dir, VERSION).files).sort(), ['main.js', 'plugin.json']);
+        // kaputtes Plugin → verständlicher Fehler, Exit 1
+        fs.writeFileSync(path.join(dir, 'plugin.json'), '{"format":1,"id":"mein-chat","permissions":["root"]}');
+        x = run('--check', dir); assert.strictEqual(x.status, 1); assert.match(x.stderr, /Unbekannte Rechte: root/);
+        x = run('--check', path.join(dir, 'gibt-es-nicht')); assert.strictEqual(x.status, 1); assert.match(x.stderr, /nicht gefunden/);
+        // Links im Plugin-Ordner sind verboten
+        const lk = path.join(path.dirname(dir), 'mit-link'); fs.mkdirSync(lk); fs.writeFileSync(path.join(lk, 'plugin.json'), '{}');
+        try { fs.symlinkSync('/etc/hostname', path.join(lk, 'main.js')); assert.throws(() => sdk.readDir(lk), /Links/); } catch (e) { if (e.code !== 'EPERM') throw e; }
+        // Doku liegt im Repo
+        const docs = path.join(__dirname, '..', '..', '..', 'docs');
+        assert.ok(/--new/.test(fs.readFileSync(path.join(docs, 'PLUGIN-SDK.md'), 'utf8')) && /PLUGIN-SDK\.md/.test(fs.readFileSync(path.join(docs, 'PLUGINS.md'), 'utf8')));
+    });
+
+    test('9.9 Plugin-SDK: Test-Modus nur mit Schalter, gleiche Prüfung und Rechte, startet nie automatisch', async () => {
+        const { Plugins } = require('../backend/plugins');
+        const { app, settings } = mockApp();
+        const P = app.plugins = new Plugins(app);
+        const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nx-dev-')), 'p');
+        require('../backend/pluginsdk').scaffold('chatbox', dir, 'dev-chat');
+        try {
+            // ohne Schalter: nichts geht
+            await assert.rejects(P.action('plug_dev_inspect', { dir }, {}), /Entwickler-Test-Modus einschalten/);
+            await assert.rejects(P.action('plug_dev_new', { dir, template: 'osc' }, {}), /einschalten/);
+            assert.strictEqual((await P.action('plug_list', {}, {})).dev, false);
+            await P.action('plug_dev_set', { on: '1' }, {});
+            assert.strictEqual(settings.plugins_dev, '1');
+            // relative Pfade nie
+            await assert.rejects(P.action('plug_dev_inspect', { dir: 'relativ/pfad' }, {}), /vollständigen Pfad/);
+            // dieselbe Prüfung wie bei einer Datei: kaputtes Manifest wird abgelehnt
+            const bad = path.join(path.dirname(dir), 'bad'); fs.mkdirSync(bad); fs.writeFileSync(path.join(bad, 'plugin.json'), '{"format":1,"id":"bad-one","permissions":["root"]}'); fs.writeFileSync(path.join(bad, 'main.js'), '');
+            await assert.rejects(P.action('plug_dev_inspect', { dir: bad }, {}), /Unbekannte Rechte/);
+            // gültig: Rechte-Dialog wie immer – Rechte gelten nur, wenn bestätigt
+            const r = await P.action('plug_dev_inspect', { dir }, {});
+            assert.deepStrictEqual([r.dev, r.manifest.id, r.perms.map(p => p.id)], [true, 'dev-chat', ['chatbox']]);
+            await P.action('plug_install', { token: r.token, perms: '' }, {});
+            let it = P.list().find(p => p.id === 'dev-chat');
+            assert.strictEqual(it.dev, dir); assert.deepStrictEqual(it.perms, [], 'ohne Bestätigung keine Rechte');
+            assert.strictEqual(it.status, 'running', 'nach ausdrücklichem Installieren läuft es in der Sandbox');
+            assert.deepStrictEqual(P.state()['dev-chat'].dev, dir);
+            // „Neu laden“ nimmt den gemerkten Ordner und fragt wieder nach den Rechten (alter Stand vorausgewählt)
+            fs.writeFileSync(path.join(dir, 'main.js'), fs.readFileSync(path.join(dir, 'main.js'), 'utf8') + '\n// neu\n');
+            const r2 = await P.action('plug_dev_inspect', { id: 'dev-chat' }, {});
+            assert.strictEqual(r2.manifest.id, 'dev-chat'); assert.strictEqual(r2.update, '1.0.0');
+            // Schalter aus → Test-Plugins werden angehalten, starten nicht (auch nicht per Schalter am Plugin)
+            await P.action('plug_dev_set', { on: '0' }, {});
+            assert.strictEqual(P.list().find(p => p.id === 'dev-chat').status, 'stopped');
+            await assert.rejects(P.action('plug_toggle', { id: 'dev-chat', on: '1' }, {}), /Test-Modus ist aus/);
+            await assert.rejects(P.action('plug_install', { token: r2.token }, {}), /Test-Modus ist aus/);
+            // App-Start: Test-Plugins starten nie von selbst, auch bei eingeschaltetem Modus
+            settings.plugins_dev = '1';
+            P.run = {}; P.start();
+            await wait(500);
+            assert.ok(!(P.run['dev-chat'] && P.run['dev-chat'].child), 'kein Autostart');
+            // Vorlage anlegen (nur mit Schalter, nur in leeren Ordner)
+            const nd = path.join(path.dirname(dir), 'vorlage');
+            const n = await P.action('plug_dev_new', { dir: nd, template: 'hello-world', pid: 'hallo-x' }, {});
+            assert.ok(n.files.includes('main.js'));
+            await assert.rejects(P.action('plug_dev_new', { dir: nd, template: 'hello-world' }, {}), /nicht leer/);
+            // der Marktplatz-Weg ersetzt ein Test-Plugin durch das geprüfte: Test-Markierung fällt weg
+            const r3 = await P.action('plug_inspect', {}, { file: { buffer: require('../backend/nxp').writeZip(Object.fromEntries(Object.entries(require('../backend/pluginsdk').readDir(dir)))) } });
+            await P.action('plug_install', { token: r3.token }, {});
+            assert.ok(!P.state()['dev-chat'].dev);
+        } finally { P.stop(); await wait(300); }
+    });
 };

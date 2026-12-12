@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "chatbox-vorlage",
+  "name": "Chatbox-Vorlage",
+  "version": "1.0.0",
+  "author": "Dein Name",
+  "description": "Vorlage: einen Text in die VRChat-Chatbox senden (Recht „Chatbox“).",
+  "icon": "💬",
+  "main": "main.js",
+  "nexus": ">=9.4.0",
+  "permissions": ["chatbox"]
+}

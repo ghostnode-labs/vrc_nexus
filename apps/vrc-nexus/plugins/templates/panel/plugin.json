@@ -1,0 +1,17 @@
+{
+  "format": 2,
+  "id": "panel-vorlage",
+  "name": "Panel-Vorlage",
+  "version": "1.0.0",
+  "author": "Dein Name",
+  "description": "Vorlage für Plugins 2.0: eigene Einstellungs-Seite und ein eigenes Panel (abgeschottet, nur Nachrichten mit diesem Plugin).",
+  "icon": "🪟",
+  "main": "main.js",
+  "nexus": ">=9.4.0",
+  "permissions": [],
+  "settings": [
+    { "id": "greeting", "type": "text", "label": "Begrüßung", "maxLength": 40, "default": "Hallo" },
+    { "id": "big", "type": "toggle", "label": "Große Schrift im Panel", "default": false }
+  ],
+  "panel": { "file": "panel.html", "title": "Panel", "height": 200 }
+}

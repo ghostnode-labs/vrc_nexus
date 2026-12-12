@@ -285,6 +285,14 @@ Without arguments the script builds the bundled example `apps/vrc-nexus/plugins/
 The Plugins 2.0 example: `node apps/vrc-nexus/scripts/plugin-pack.js apps/vrc-nexus/plugins/src/counter-v2 counter-v2.nxp`
 (needs an app version that accepts its `"nexus": ">=9.4.0"`).
 
+**Plugin SDK (from 9.9.0):** templates (`hello-world`, `chatbox`, `osc`, `panel`) in `apps/vrc-nexus/plugins/templates/`,
+`plugin-pack.js --new <template> <folder> [id]` / `--check <folder>` / `--templates`, and the developer test mode in the app
+(load a plugin from a local folder, same sandbox and permissions, never automatic). See [PLUGIN-SDK.md](PLUGIN-SDK.md).
+
+**Back up plugin data (from 9.9.0):** Plugins → Settings → 💾 writes settings and data of one or all plugins to a `.nxpbak` file
+(a ZIP with `backup.json` and `data/<id>/…`; never permissions or `secrets.enc`). Restoring previews first, writes only into the
+data folder of installed plugins, runs `settings.json` through the plugin's schema again and keeps the old data in `spare/`.
+
 ## Marketplace (from 4.4.0)
 
 Plugins can be published on the GhostNode website (`market.php`) and installed from the app under **Plugins → 🛒 Marketplace**.
@@ -293,6 +301,7 @@ Plugins can be published on the GhostNode website (`market.php`) and installed f
 - **Review:** users with *market.manage* download the package, read the code and approve or reject it (with a reason). Only approved versions are public.
 - **Catalog:** `market.php?api=index` returns the catalog signed with Ed25519. The key is created once on the server (`data/market/sign.key`, never in Git). The app remembers the public key on first use and rejects the catalog if it changes (users can re-learn it after an announced change).
 - **Install:** the app only downloads from the marketplace address, checks size and SHA-256 against the signed catalog and then shows the normal permission dialog. Updates are shown with a badge.
+- **In the app (9.9.0):** search, categories, sort (name, rating, downloads, newest), the average rating from the signed catalog (`rating`, `votes`; read only – rating happens on the website, the app links to it) and screenshots (`screenshots`: https URLs on the marketplace address only). Installing uses the same checked path (size + SHA-256 + permission dialog).
 - **Plugins 2.0 (from 9.4.0):** the marketplace accepts `format` 2. The catalog entry carries `format`, `settings` (number of fields) and `panel` (boolean); the app and the website show a "Plugins 2.0" badge, the permissions and whether the plugin has a settings page and an own panel. Packages with the `adult` permission are not accepted in the public marketplace.
 
 ## Shared with D2 Nexus (from 8.1.0)

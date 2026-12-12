@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "osc-vorlage",
+  "name": "OSC-Vorlage",
+  "version": "1.0.0",
+  "author": "Dein Name",
+  "description": "Vorlage: Avatar-Parameter lesen und setzen (Recht „OSC“).",
+  "icon": "🎛",
+  "main": "main.js",
+  "nexus": ">=9.4.0",
+  "permissions": ["osc"]
+}
