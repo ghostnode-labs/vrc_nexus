@@ -182,6 +182,7 @@ class Plugins {
         const dir = path.join(__dirname, '..', 'plugins');
         try { return fs.readdirSync(dir).filter(f => f.endsWith('.nxp') && f !== 'text-plugin.nxp').map(f => path.join(dir, f)); } catch (e) { return []; }
     }
+    bak() { if (!this._bak) { const { PluginBackup } = require('./pluginbackup'); this._bak = new PluginBackup(this); } return this._bak; }
     mk() { if (!this.market) { const { Market } = require('./market'); this.market = new Market(this.app); } return this.market; }
 
     // ---------------- Installieren ----------------
@@ -610,6 +611,20 @@ class Plugins {
                 if (input.bundled) { const f = this.bundled().find(x => path.basename(x, '.nxp') === str(input.bundled)); if (f) buf = fs.readFileSync(f); }
                 if (!buf) throw new UserError('Bitte eine .nxp-Datei auswählen.');
                 return this.inspect(buf);
+            }
+            // 9.9: Sicherung der Plugin-Daten (Datei .nxpbak; nie Rechte, nie Zugangsdaten)
+            case 'plug_bak_export': {
+                const e = this.bak().exportFile(str(input.id) ? [str(input.id)] : []);
+                return { file: e.file, b64: e.data.toString('base64'), plugins: e.plugins, skipped: e.skipped, msg: e.plugins.length + ' Plugin(s) gesichert.' };
+            }
+            case 'plug_bak_inspect': {
+                const buf = files && files.file && files.file.buffer;
+                if (!buf) throw new UserError('Bitte eine .nxpbak-Datei auswählen.');
+                return this.bak().inspect(buf);
+            }
+            case 'plug_bak_apply': {
+                const r = await this.bak().apply(input.token, input.ids);
+                return { items: this.list(), done: r.done, skipped: r.skipped, msg: r.done.length + ' Plugin(s) wiederhergestellt – die alten Daten liegen als Kopie im Ordner „spare“.' };
             }
             // 4.4: Marktplatz
             case 'plug_market': return await this.mk().list(input.refresh === '1');

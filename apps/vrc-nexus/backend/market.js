@@ -12,6 +12,18 @@ const { str, UserError } = require('./util');
 const MAX_PACK = 6 * 1024 * 1024;
 const base = () => String(process.env.NEXUS_MARKET_BASE || require('./servers').nexus()).replace(/\/+$/, '');
 const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
+/** 9.9: Kategorien des Marktplatzes (gleiche Schlüssel wie MK_CATS der Webseite); Unbekanntes fällt auf „other“ */
+const CATS = ['tools', 'chatbox', 'osc', 'social', 'stream', 'inventory', 'stats', 'admin', 'fun', 'other'];
+const cat = v => (CATS.includes(str(v)) ? str(v) : 'other');
+/** 9.9: Bewertung aus dem signierten Katalog: Durchschnitt 0–5 (eine Nachkommastelle) + Anzahl; fehlt sie, gilt „noch keine“ */
+function rate(p) {
+    const v = Number(p.votes) | 0, a = Number(p.rating);
+    return v > 0 && a >= 0 && a <= 5 ? { rating: Math.round(a * 10) / 10, votes: Math.min(v, 1e9) } : { rating: 0, votes: 0 };
+}
+/** 9.9: Bilder nur von der Marktplatz-Adresse (https), nur Bilddateien, höchstens 4 – alles andere wird nicht angezeigt */
+function shots(p, b) {
+    return [].concat(p.screenshots || []).map(str).filter(u => u.startsWith(b + '/') && /^https:\/\//.test(u) && u.length <= 300 && !/[\s"'<>]/.test(u) && /\.(png|jpe?g|webp|gif)(\?[\w=&.-]*)?$/i.test(u)).slice(0, 4);
+}
 /** „>=3.6.0“ o. Ä. gegen die eigene Version prüfen */
 const fits = (req, mine) => { const m = /^\s*>=?\s*(\d+\.\d+\.\d+)/.exec(str(req)); return !m || cmpVer(mine, m[1]) >= 0; };
 
@@ -54,10 +66,13 @@ class Market {
                 permissions: Array.isArray(p.permissions) ? p.permissions.map(str) : [], size: Number(p.size) || 0, downloads: Number(p.downloads) || 0, updated: Number(p.updated) || 0,
                 changelog: str(p.changelog), homepage: /^https:\/\//.test(str(p.homepage)) ? str(p.homepage) : '', fits: fits(p.nexus, mine), nexus: str(p.nexus), apps: [].concat(p.apps || ['vrc']).map(str), tags: [].concat(p.tags || []).map(str).slice(0, 8),
                 installed: m ? m.version : '', update: !!(m && cmpVer(p.version, m.version) > 0),
+                // 9.9: Kategorie, Bewertung (nur lesen), Bilder, Link zur Seite des Plugins auf der Webseite (dort bewerten)
+                cat: cat(p.category), ...rate(p), screenshots: shots(p, base()), page: base() + '/market.php#' + encodeURIComponent(str(p.id)),
                 // 9.4 Plugins 2.0: Format, Einstellungs-Seite, eigenes Panel (fehlt im Katalog: Format 1)
                 format: Number(p.format) === 2 ? 2 : 1, settings: Number(p.settings) > 0 ? Math.min(40, Number(p.settings) | 0) : 0, panel: p.panel === true };
         });
-        return { items, updates: items.filter(i => i.update).length, generated: idx.generated, key: this.pinned().slice(0, 12) };
+        const cats = {}; items.forEach(i => { cats[i.cat] = (cats[i.cat] || 0) + 1; });
+        return { items, cats, updates: items.filter(i => i.update).length, generated: idx.generated, key: this.pinned().slice(0, 12) };
     }
     /** Paket laden + prüfen → Ergebnis wie plug_inspect (Rechte-Dialog in der Oberfläche) */
     async get(id) {
@@ -81,4 +96,4 @@ class Market {
     relearn() { this.app.db.setSetting('market_key', ''); this.index = null; return { ok: true, msg: 'Der Marktplatz-Schlüssel wird beim nächsten Abruf neu gelernt.' }; }
 }
 
-module.exports = { Market, fits, cmpVer, base };
+module.exports = { Market, fits, cmpVer, base, CATS, cat, rate, shots };

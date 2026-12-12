@@ -7486,6 +7486,8 @@ require('./security94.test')(test);
 require('./design94.test')(test);
 // 9.4 Plugins 2.0: Manifest v2, Einstellungs-Schema, abgeschottetes Panel, Wächter, 🔞-Tor, Format-1-Kompatibilität (Mocks)
 require('./plugins2.test')(test);
+// 9.9 Plugins: Sicherung der Plugin-Daten, Marktplatz-Anzeige, SDK/Test-Modus (Mocks)
+require('./plugins99.test')(test);
 // 9.4 Familien-Profile (PIN, Kinder/Jugend, Rollen, Umstellung) + VR-Handmenü (feste Aktionsliste, Panik)
 require('./family94.test')(test);
 // 9.4 Arbeitsbereiche & Layouts teilen: Speichern, strenge Prüfung beim Import, Export ohne Kennungen/18+ (Mocks)
