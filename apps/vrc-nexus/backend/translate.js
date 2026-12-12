@@ -14,6 +14,8 @@ const LANGS = [
     ['CS', 'cs', '🇨🇿 Tschechisch'], ['HU', 'hu', '🇭🇺 Ungarisch'], ['RO', 'ro', '🇷🇴 Rumänisch'], ['EL', 'el', '🇬🇷 Griechisch'], ['ID', 'id', '🇮🇩 Indonesisch'],
     ['AR', 'ar', '🇸🇦 Arabisch'], ['TH', 'th', '🇹🇭 Thai'], ['VI', 'vi', '🇻🇳 Vietnamesisch'],
 ];
+/** 9.9: LibreTranslate nutzt eigene Kürzel für ein paar Sprachen */
+const LIBRE = { 'zh-CN': 'zh', 'zh-TW': 'zt', no: 'nb' };
 const BY_CODE = new Map(LANGS.map(l => [l[0], l]));
 
 class Translator {
@@ -24,7 +26,7 @@ class Translator {
         try { return JSON.parse(this.crypt.decrypt(this.db.setting('tr_keys', '')) || '{}') || {}; } catch (e) { return {}; }
     }
     saveKey(provider, key) {
-        if (!['deepl', 'google'].includes(provider)) throw new UserError('Unbekannter Anbieter.');
+        if (!['deepl', 'google', 'libre'].includes(provider)) throw new UserError('Unbekannter Anbieter.');
         key = str(key).trim();
         if (key && !/^[\w:.\-]{20,120}$/.test(key)) throw new UserError('Der Schlüssel sieht nicht gültig aus.');
         const k = this.keys();
@@ -36,13 +38,19 @@ class Translator {
     status() {
         const k = this.keys();
         const mask = s => (s ? s.slice(0, 4) + '…' + s.slice(-4) : '');
-        return { deepl: mask(k.deepl), google: mask(k.google), provider: this.provider(), langs: LANGS.map(l => ({ code: l[0], name: l[2] })), used: this.usedChars };
+        return { deepl: mask(k.deepl), google: mask(k.google), libre: this.libreUrl(), provider: this.provider(), langs: LANGS.map(l => ({ code: l[0], name: l[2] })), used: this.usedChars };
+    }
+    /** 9.9: lokaler Dienst (LibreTranslate-kompatibel) im Heimnetz oder auf dem eigenen Server – nur wenn eine Adresse eingetragen ist; nie automatisch gewählt, solange ein Cloud-Schlüssel da ist */
+    libreUrl() {
+        let u; try { u = new URL(str(this.settings.get('tr.libre_url')).trim()); } catch (e) { return ''; }
+        return /^https?:$/.test(u.protocol) && !u.username && !u.password ? u.origin + u.pathname.replace(/\/+$/, '') : '';
     }
     provider() {
         const want = this.settings.get('tr.provider'), k = this.keys();
+        if (want === 'libre' && this.libreUrl()) return 'libre';
         if (want === 'google' && k.google) return 'google';
         if (want === 'deepl' && k.deepl) return 'deepl';
-        return k.deepl ? 'deepl' : k.google ? 'google' : '';
+        return k.deepl ? 'deepl' : k.google ? 'google' : this.libreUrl() ? 'libre' : '';
     }
 
     // ---------- Übersetzen ----------
@@ -57,8 +65,9 @@ class Translator {
         const ck = provider + '|' + lang[0] + '|' + text;
         if (this.cache.has(ck)) return this.cache.get(ck);
         const key = this.keys()[provider];
-        if (!key) throw new UserError((provider === 'deepl' ? 'DeepL' : 'Google') + '-Schlüssel fehlt.');
-        const r = provider === 'deepl' ? await this.deepl(key, text, lang[0]) : await this.google(key, text, lang[1]);
+        if (provider === 'libre' && !this.libreUrl()) throw new UserError('Lokaler Übersetzungsdienst: keine Adresse eingetragen (Einstellungen → Übersetzen).');
+        if (!key && provider !== 'libre') throw new UserError((provider === 'deepl' ? 'DeepL' : 'Google') + '-Schlüssel fehlt.');
+        const r = provider === 'deepl' ? await this.deepl(key, text, lang[0]) : provider === 'libre' ? await this.libre(key, text, LIBRE[lang[1]] || lang[1]) : await this.google(key, text, lang[1]);
         r.provider = provider;
         r.target = lang[0];
         this.usedChars += text.length;
@@ -85,6 +94,13 @@ class Translator {
         const d = await this.post(base + '/v2/translate', { headers: { Authorization: 'DeepL-Auth-Key ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ text: [text], target_lang: target }) }, 'DeepL');
         const t = (d.translations || [])[0] || {};
         return { text: str(t.text), detected: str(t.detected_source_language) };
+    }
+    /** 9.9: lokale Übersetzung – POST /translate (LibreTranslate-Schnittstelle, eigene Umsetzung nach dessen öffentlicher API-Beschreibung). Kein Cloud-Konto; der optionale Schlüssel ist der des eigenen Dienstes. */
+    async libre(key, text, target) {
+        const body = { q: text, source: 'auto', target, format: 'text' };
+        if (key) body.api_key = key;
+        const d = await this.post(this.libreUrl() + '/translate', { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 'Lokaler Übersetzungsdienst');
+        return { text: str(d.translatedText), detected: str((d.detectedLanguage || {}).language).toUpperCase() };
     }
     async google(key, text, target) {
         const base = process.env.NEXUS_GOOGLE_BASE || 'https://translation.googleapis.com';

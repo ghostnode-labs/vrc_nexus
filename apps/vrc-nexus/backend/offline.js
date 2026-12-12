@@ -15,10 +15,12 @@ const MAX_ENTRIES = 60, MAX_BYTES = 200 * 1024, SYNC_MAX = 8, SYNC_DAYS = 7;
 class Offline {
     constructor(app, opts = {}) {
         this.app = app;
-        this.enabled = !!opts.enabled;
+        this.forced = !!opts.enabled;   // Handy / Test: immer an
         this.offline = false; this.since = 0; this.backAt = 0;
         this.syncing = null; this.lastSync = null;
     }
+    /** 9.9: am PC über die Einstellung „Offline-Modus“ (Standard an), am Handy immer */
+    get enabled() { if (this.forced) return true; try { return !!this.app.settings.get('sys.offline'); } catch (e) { return false; } }
     get db() { return this.app.db; }
     me() { const a = this.app.vrc.account(); return a ? str(a.vrc_id) : ''; }
     cacheable(act) { return CACHE.has(act); }

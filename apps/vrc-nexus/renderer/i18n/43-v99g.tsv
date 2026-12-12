@@ -1,0 +1,41 @@
+Panik hat alle Licht-Regeln angehalten.	Panic has paused all light rules.	La panique a suspendu toutes les règles d'éclairage.	パニックによりすべてのライトルールが停止しました。
+Regeln wieder aktivieren	Re-enable rules	Réactiver les règles	ルールを再び有効にする
+Hue: erst den Knopf an der Bridge drücken, dann „Koppeln“. Der Schlüssel bleibt verschlüsselt auf diesem Gerät, es wird kein Cloud-Konto benutzt.	Hue: press the button on the bridge first, then "Pair". The key stays encrypted on this device, no cloud account is used.	Hue : appuie d'abord sur le bouton du pont, puis « Associer ». La clé reste chiffrée sur cet appareil, aucun compte cloud.	Hue：先にブリッジのボタンを押してから「ペアリング」。鍵はこの端末に暗号化して保存され、クラウドアカウントは使いません。
+Offline-Modus	Offline mode	Mode hors ligne	オフラインモード
+Ist VRChat nicht erreichbar, zeigt die App Freunde, Welten und Avatare aus dem Zwischenspeicher (mit Hinweis „Offline – letzter Stand“) und gleicht beim Wiederverbinden und beim nächsten Start ab. Es wird nie etwas gelöscht.	If VRChat is unreachable, the app shows friends, worlds and avatars from the cache (with an "Offline – last state" notice) and syncs again when reconnected and at the next start. Nothing is ever deleted.	Si VRChat est injoignable, l'app affiche amis, mondes et avatars depuis le cache (avec l'avis « Hors ligne – dernier état ») et se resynchronise à la reconnexion et au prochain démarrage. Rien n'est jamais supprimé.	VRChatに接続できない場合、キャッシュから友達・ワールド・アバターを表示し（「オフライン – 最終状態」表示付き）、再接続時と次回起動時に同期します。何も削除されません。
+Klicken zum erneut Versuchen	Click to retry	Cliquer pour réessayer	クリックして再試行
+nur lokal übersetzen (eigener LibreTranslate, nie DeepL/Google)	translate locally only (own LibreTranslate, never DeepL/Google)	traduire uniquement en local (propre LibreTranslate, jamais DeepL/Google)	ローカルのみで翻訳（自前のLibreTranslate、DeepL/Googleは使わない）
+✔ Lokaler Dienst eingetragen.	✔ Local service configured.	✔ Service local renseigné.	✔ ローカルサービス設定済み
+Adresse deines eigenen LibreTranslate-Dienstes (Heimnetz oder eigener Server) unter Einstellungen → Übersetzen eintragen – standardmäßig aus.	Enter the address of your own LibreTranslate service (home network or own server) under Settings → Translate – off by default.	Renseigne l'adresse de ton propre service LibreTranslate (réseau local ou propre serveur) sous Réglages → Traduire – désactivé par défaut.	設定 → 翻訳で、自前のLibreTranslateサービス（ホームネットワークまたは自分のサーバー）のアドレスを入力します – 初期状態はオフ。
+Als Stream-Overlay: Stream-Studio → „Live-Untertitel“ als OBS-Browserquelle.	As a stream overlay: Stream Studio → "Live subtitles" as an OBS browser source.	En overlay de stream : Stream Studio → « Sous-titres en direct » comme source navigateur OBS.	配信オーバーレイとして：ストリームスタジオ →「ライブ字幕」をOBSブラウザソースに。
+Lokal (LibreTranslate)	Local (LibreTranslate)	Local (LibreTranslate)	ローカル（LibreTranslate）
+Lokaler Übersetzungsdienst (LibreTranslate-Adresse)	Local translation service (LibreTranslate address)	Service de traduction local (adresse LibreTranslate)	ローカル翻訳サービス（LibreTranslateアドレス）
+Optional und standardmäßig aus: Adresse eines eigenen LibreTranslate im Heimnetz oder auf deinem Server, z. B. http://192.168.1.20:5000. Die Texte verlassen dann nie dein Netz bzw. deinen Server; kein Cloud-Konto nötig.	Optional and off by default: address of your own LibreTranslate on your home network or server, e.g. http://192.168.1.20:5000. Texts then never leave your network or server; no cloud account needed.	Optionnel et désactivé par défaut : adresse de ton propre LibreTranslate sur ton réseau local ou serveur, p. ex. http://192.168.1.20:5000. Les textes ne quittent alors jamais ton réseau ou serveur ; aucun compte cloud.	任意・初期状態はオフ：ホームネットワークまたは自分のサーバー上のLibreTranslateのアドレス（例：http://192.168.1.20:5000）。テキストはネットワーク／サーバーの外に出ず、クラウドアカウントも不要です。
+Live-Untertitel	Live subtitles	Sous-titres en direct	ライブ字幕
+Untertitel (und lokale Übersetzung) der Spracherkennung (z. B. 1280 × 200)	Subtitles (and local translation) from speech recognition (e.g. 1280 × 200)	Sous-titres (et traduction locale) de la reconnaissance vocale (p. ex. 1280 × 200)	音声認識の字幕（とローカル翻訳）（例：1280 × 200）
+Vorlagen-Sammlung	Template collection	Collection de modèles	テンプレート集
+Fertige Vorlagen für Chatbox, Overlays und Tasten – eigene speichern, als JSON teilen	Ready-made templates for chatbox, overlays and buttons – save your own, share as JSON	Modèles prêts pour chatbox, overlays et touches – enregistre les tiens, partage en JSON	チャットボックス・オーバーレイ・ボタン用の既成テンプレート – 自作を保存しJSONで共有
+Fertige Bausteine für Chatbox, Overlays und Tasten. „Anwenden“ legt eine Kopie an – nichts wird überschrieben. Eigene Vorlagen entstehen aus deinen Schnellknöpfen, Nexus-Szenen und Knopf-Seiten; als JSON-Datei lassen sie sich weitergeben. Beim Export bleiben persönliche IDs (Freunde, Avatare) draußen.	Ready-made building blocks for chatbox, overlays and buttons. "Apply" creates a copy – nothing is overwritten. Your own templates come from your quick buttons, Nexus scenes and button pages; they can be passed on as a JSON file. Personal IDs (friends, avatars) stay out of exports.	Éléments prêts pour chatbox, overlays et touches. « Appliquer » crée une copie – rien n'est écrasé. Tes propres modèles viennent de tes boutons rapides, scènes Nexus et pages de touches ; ils se partagent en fichier JSON. Les ID personnels (amis, avatars) restent hors de l'export.	チャットボックス・オーバーレイ・ボタン用の既成パーツ。「適用」はコピーを作成し、何も上書きしません。自作テンプレートはクイックボタン、Nexusシーン、ボタンページから作れ、JSONファイルで共有できます。個人ID（フレンド、アバター）はエクスポートされません。
+Overlays / Szene	Overlays / scene	Overlays / scène	オーバーレイ／シーン
+Tasten	Buttons	Touches	ボタン
+Noch nichts zum Speichern vorhanden.	Nothing to save yet.	Rien à enregistrer pour l'instant.	保存できるものはまだありません。
+Vorlage importieren	Import template	Importer un modèle	テンプレートをインポート
+Vorlage als JSON	Template as JSON	Modèle en JSON	JSON形式のテンプレート
+Wird streng geprüft und nur in deine Sammlung gelegt – es läuft nichts automatisch.	Strictly validated and only added to your collection – nothing runs automatically.	Strictement vérifié et ajouté uniquement à ta collection – rien ne s'exécute automatiquement.	厳密に検証され、コレクションに追加されるだけです – 自動実行はありません。
+Vorlage löschen?	Delete template?	Supprimer le modèle ?	テンプレートを削除しますか？
+Gleich zurück	Back soon	Je reviens vite	すぐ戻ります
+Kurze Pause	Short break	Courte pause	ちょっと休憩
+Musik läuft	Music playing	Musique en cours	音楽再生中
+Zeigt den aktuellen Song	Shows the current song	Affiche le titre actuel	現在の曲を表示
+Wo ich bin	Where I am	Où je suis	今いる場所
+Welt und Uhrzeit	World and time	Monde et heure	ワールドと時刻
+Hallo-Gruß	Hello greeting	Salutation	あいさつ
+Alle Overlays an	All overlays on	Tous les overlays activés	すべてのオーバーレイをオン
+Info-Leiste, Chat, Leiste und Untertitel sichtbar	Info bar, chat, bar and subtitles visible	Barre d'info, chat, barre et sous-titres visibles	情報バー、チャット、バー、字幕を表示
+Nur Info-Leiste	Info bar only	Barre d'info seulement	情報バーのみ
+Ruhiger Stream	Calm stream	Stream calme	落ち着いた配信
+Alle Overlays aus	All overlays off	Tous les overlays désactivés	すべてのオーバーレイをオフ
+Status-Seite	Status page	Page de statut	ステータスページ
+Vier Status-Knöpfe	Four status buttons	Quatre touches de statut	ステータスボタン4つ
+Navigation	Navigation	Navigation	ナビゲーション
+Schnell zu Freunden, Community, Start	Quick access to friends, community, home	Accès rapide aux amis, communauté, accueil	フレンド、コミュニティ、ホームへすばやく移動

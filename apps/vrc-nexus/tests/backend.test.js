@@ -5858,8 +5858,28 @@ test('8.0.1: Energie-Modus drosselt nur bei Akku/an (jeder N-te Takt) · Smart-H
         // Panik und Schlaf
         sent.length = 0; await sh.onPanic();
         assert.ok(sent.some(x => x.url.endsWith('/json/state') && x.body.bri === 255 && x.body.seg[0].col[0].join() === '255,0,0'));
+        assert.ok(sh.status().locked, '9.9: Panik sperrt die Regeln');
+        sent.length = 0; await sh.onWorld('Andere Welt'); await sh.onSleep(true);
+        assert.strictEqual(sent.length, 0, 'nach Panik wird nichts mehr gesendet');
+        await sh.action('shome_unlock', {});
         sent.length = 0; await sh.onSleep(true);
         assert.ok(sent.some(x => x.url.endsWith('/json/state') && x.body.bri === Math.round(5 * 2.55)));
+        // 9.9 Hue (lokale API v1, gemocktes HTTP)
+        await assert.rejects(sh.action('shome_hue_pair', { url: 'http://8.8.8.8' }), /Heimnetz/);
+        await assert.rejects(sh.action('shome_hue_pair', { url: 'https://192.168.1.20' }), /Heimnetz/);
+        const oldF = globalThis.fetch; let pressed = false;
+        globalThis.fetch = async (url, o) => url === 'http://192.168.1.20/api' ? { ok: true, json: async () => pressed ? [{ success: { username: 'HUE-SCHLUESSEL' } }] : [{ error: { type: 101 } }] } : oldF(url, o);
+        await assert.rejects(sh.action('shome_hue_pair', { url: '192.168.1.20' }), /Knopf/);
+        pressed = true; globalThis.fetch = async (url, o) => url === 'http://192.168.1.20/api' ? { ok: true, json: async () => [{ success: { username: 'HUE-SCHLUESSEL' } }] } : oldF(url, o);
+        const hp = await sh.action('shome_hue_pair', { url: '192.168.1.20', entity: 'groups/2' });
+        globalThis.fetch = oldF;
+        assert.ok(!JSON.stringify(hp).includes('HUE-SCHLUESSEL') && store.smarthome_targets.startsWith('enc:'), 'Hue-Schlüssel nie in der Oberfläche, verschlüsselt gespeichert');
+        sent.length = 0; await sh.apply({ event: 'test', color: '#ff0000', bri: 50 });
+        const hu = sent.find(x => x.url === 'http://192.168.1.20/api/HUE-SCHLUESSEL/groups/2/action');
+        assert.ok(hu && hu.body.on === true && hu.body.bri === 127 && hu.body.xy[0] > 0.6, 'Hue bekommt xy-Farbe + Helligkeit');
+        sent.length = 0; await sh.apply({ event: 'test', color: '#ffffff', bri: 0 });
+        assert.deepStrictEqual(sent.find(x => x.url.includes('/groups/2/action')).body, { on: false });
+        await assert.rejects(sh.action('shome_target_save', { kind: 'hue', url: 'http://192.168.1.20', entity: 'scenes/1', token: 'x' }), /Gruppe oder Lampe/);
         // Fehler landen im Protokoll, nicht als Absturz
         await sh.action('shome_target_save', { kind: 'hook', url: 'https://kaputt.test/x' });
         const r = await sh.action('shome_test', {});
@@ -7532,3 +7552,5 @@ require('./loginwin.test')(test);
 require('./vrbind.test')(test);
 // 🐾 Fluffogotchi auf der Uhr: Spielregeln + Abgleich in Java = Webseite (gleiche Testfälle, javac)
 require('./watchpet.test')(test);
+// 9.9 Paket G: Stream-Deck-Lautstärke, Offline am PC, Vorlagen
+require('./v99g.test')(test);

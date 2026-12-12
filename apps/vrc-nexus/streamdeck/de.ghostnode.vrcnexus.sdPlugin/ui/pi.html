@@ -98,7 +98,8 @@
     <div class="hint">Der erkannte Text geht in die Chatbox (Whisper, Einstellungen in VRC Nexus → Spiel &amp; OSC → Sprache).</div>
 </div>
 <div id="sec-dial" hidden>
-    <div class="row"><label>Regelt</label><select data-s="target"><option value="param">Avatar-Parameter</option><option value="zoom">Kamera-Zoom</option><option value="exposure">Kamera-Belichtung</option><option value="friends">Freunde im Spiel (nur Anzeige)</option></select></div>
+    <div class="row"><label>Regelt</label><select data-s="target"><option value="param">Avatar-Parameter</option><option value="zoom">Kamera-Zoom</option><option value="exposure">Kamera-Belichtung</option><option value="volume">Lautstärke (App)</option><option value="friends">Freunde im Spiel (nur Anzeige)</option></select></div>
+    <div class="row" data-show="target=volume"><label>Lautstärke</label><select data-s="which"><option value="out">Ausgabe (Sprache, Anrufe)</option><option value="mon">Tanz-Studio: Mithören</option><option value="out2">Tanz-Studio: 2. Ausgang</option><option value="voice">Tanz-Studio: eigene Stimme</option></select></div>
     <div class="row" data-show="target=param"><label>Parameter</label><input type="text" data-s="name" list="paramList" placeholder="z. B. Hue"><datalist id="paramList"></datalist></div>
     <div class="row" data-show="target=param"><label>Typ</label><select data-s="type"><option value="float">Kommazahl (-1…1)</option><option value="int">Ganzzahl (0–255)</option></select></div>
     <div class="row"><label>Schritt</label><input type="number" data-s="step" step="0.01" placeholder="automatisch"></div>

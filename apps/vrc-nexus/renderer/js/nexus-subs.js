@@ -139,7 +139,7 @@
             + (!c.enabled ? '<p class="small">⚠ Erst unten einschalten.</p>' : !st.bin ? '<p class="small">⚠ whisper.cpp fehlt – unter 🎙 Sprache „Programm laden“.</p>' : !st.have[c.model] ? '<p class="small">⚠ Modell „' + esc(c.model) + '“ fehlt – unter 🎙 Sprache herunterladen.</p>' : '')
             + (!st.tr_ready && c.translate ? '<p class="small">ℹ Für Übersetzungen einen DeepL- oder Google-Schlüssel unter Einstellungen → Übersetzen eintragen – erkannt wird trotzdem.</p>' : '')
             + '<div class="sb-lines" id="subLines"></div><p class="small bad" id="subErr"></p>'
-            + '<p class="muted small">Erscheint auch im SteamVR-HUD (Einstellungen → VR). Der Ton bleibt auf deinem PC; zum Übersetzen geht nur der erkannte Text an DeepL/Google.</p></div>'
+            + '<p class="muted small">Als Stream-Overlay: Stream-Studio → „Live-Untertitel“ als OBS-Browserquelle.</p><p class="muted small">Erscheint auch im SteamVR-HUD (Einstellungen → VR). Der Ton bleibt auf deinem PC; zum Übersetzen geht nur der erkannte Text an DeepL/Google.</p></div>'
             + '<form class="sb-cfg" id="subCfg">'
             + '<div class="nc-card"><h4>🔊 Ton & Erkennung</h4>'
             + '<label class="check"><input type="checkbox" name="enabled"' + (c.enabled ? ' checked' : '') + '> <b>Übersetzer an</b></label>'
@@ -153,6 +153,8 @@
             + '<label class="sb-f"><span>Satz höchstens (s)</span><input type="number" name="max_sec" value="' + c.max_sec + '" min="3" max="20"></label></div></div>'
             + '<div class="nc-card"><h4>🌍 Übersetzung & Anzeige</h4>'
             + '<label class="check"><input type="checkbox" name="translate"' + (c.translate ? ' checked' : '') + '> übersetzen</label>'
+            + '<label class="check small"><input type="checkbox" name="local"' + (c.local ? ' checked' : '') + '> nur lokal übersetzen (eigener LibreTranslate, nie DeepL/Google)</label>'
+            + '<p class="muted small">' + (st.local_ready ? '✔ Lokaler Dienst eingetragen.' : 'Adresse deines eigenen LibreTranslate-Dienstes (Heimnetz oder eigener Server) unter Einstellungen → Übersetzen eintragen – standardmäßig aus.') + '</p>'
             + '<label class="sb-f"><span>Zielsprache</span><select name="target"><option value="">wie App-Sprache (' + esc(st.target) + ')</option>' + opt(st.targets, c.target) + '</select></label>'
             + '<label class="sb-f"><span>Mindest-Sicherheit (%)</span><input type="number" name="min_prob" value="' + c.min_prob + '" min="0" max="100"></label>'
             + '<p class="muted small">Darunter wird der Satz mit „?“ markiert und nicht übersetzt.</p>'

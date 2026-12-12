@@ -26,6 +26,7 @@ const FIELDS = [
     ['sys.global_sample', 'system', 'Leistung', 'bool', true, 'Weltweite Spielerzahl alle 15 min messen', 'Für das Diagramm „VRChat weltweit“.'],
     ['upd.check', 'system', 'Updates', 'bool', true, 'Automatisch nach Updates suchen', 'Beim Start und alle 6 Stunden (GitHub-Releases).'],
     ['upd.mode', 'system', 'Updates', 'select', 'notify', 'Wenn ein Update da ist', 'Automatisch installieren nur, wenn VRChat gerade nicht läuft.', [['notify', 'nur Bescheid geben'], ['auto', 'automatisch herunterladen & installieren']]],
+    ['sys.offline', 'system', 'Offline', 'bool', true, 'Offline-Modus', 'Ist VRChat nicht erreichbar, zeigt die App Freunde, Welten und Avatare aus dem Zwischenspeicher (mit Hinweis „Offline – letzter Stand“) und gleicht beim Wiederverbinden und beim nächsten Start ab. Es wird nie etwas gelöscht.'],
     ['sys.backup', 'system', 'Sicherung', 'select', 'weekly', 'Datenbank automatisch sichern', '', [['off', 'nie'], ['daily', 'täglich'], ['weekly', 'wöchentlich']]],
     ['sys.backup_keep', 'system', 'Sicherung', 'number', 5, 'Anzahl Sicherungen behalten', '', [1, 60]],
     ['sys.keep_feed', 'system', 'Aufräumen', 'select', '180', 'Freunde-Verlauf behalten', 'Ältere Einträge (online/offline, Ortswechsel …) werden täglich gelöscht.', [['0', 'für immer'], ['30', '30 Tage'], ['90', '90 Tage'], ['180', '180 Tage'], ['365', '1 Jahr'], ['730', '2 Jahre']]],
@@ -258,7 +259,8 @@ const FIELDS = [
     // ---------- Übersetzen ----------
     ['tr.key_deepl', 'tr', 'Anbieter', 'apikey', '', 'DeepL-API-Schlüssel', 'deepl.com → API → „DeepL API Free“ (500.000 Zeichen/Monat kostenlos). Wird verschlüsselt gespeichert.'],
     ['tr.key_google', 'tr', 'Anbieter', 'apikey', '', 'Google-Cloud-Translation-Schlüssel', 'console.cloud.google.com → „Cloud Translation API“ aktivieren → API-Schlüssel. Wird verschlüsselt gespeichert.'],
-    ['tr.provider', 'tr', 'Anbieter', 'select', 'auto', 'Bevorzugter Anbieter', 'Automatisch: DeepL, falls eingetragen, sonst Google.', [['auto', 'automatisch'], ['deepl', 'DeepL'], ['google', 'Google']]],
+    ['tr.provider', 'tr', 'Anbieter', 'select', 'auto', 'Bevorzugter Anbieter', 'Automatisch: DeepL, falls eingetragen, sonst Google.', [['auto', 'automatisch'], ['deepl', 'DeepL'], ['google', 'Google'], ['libre', 'Lokal (LibreTranslate)']]],
+    ['tr.libre_url', 'tr', 'Anbieter', 'text', '', 'Lokaler Übersetzungsdienst (LibreTranslate-Adresse)', 'Optional und standardmäßig aus: Adresse eines eigenen LibreTranslate im Heimnetz oder auf deinem Server, z. B. http://192.168.1.20:5000. Die Texte verlassen dann nie dein Netz bzw. deinen Server; kein Cloud-Konto nötig.'],
     ['tr.chat_default', 'tr', 'Chatbox', 'bool', false, 'Chatbox-Nachrichten standardmäßig übersetzen', 'Im Reiter „Spiel & OSC“ lässt es sich pro Nachricht umschalten.'],
     ['tr.chat_target', 'tr', 'Chatbox', 'select', 'EN-US', 'Chatbox übersetzen nach', '', TR_LANGS],
     ['tr.chat_mode', 'tr', 'Chatbox', 'select', 'both', 'Was in die Chatbox kommt', 'Passt beides nicht in 144 Zeichen, wird nur die Übersetzung gesendet.', [['only', 'nur die Übersetzung'], ['both', 'Original / Übersetzung'], ['both_nl', 'Original und Übersetzung in zwei Zeilen']]],

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 9.9: App-Shortcuts (langes Drücken auf das App-Symbol). Gleiche Adressen wie die Widgets: nexus://open/<Bereich>, nexus://act/panic. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="nx_buttons" android:enabled="true" android:shortcutShortLabel="@string/nexus_sc_buttons" android:shortcutLongLabel="@string/nexus_sc_buttons_long">
+        <intent android:action="android.intent.action.VIEW" android:data="nexus://open/buttons" android:targetPackage="de.ghostnode.vrcnexus" android:targetClass="de.ghostnode.vrcnexus.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="nx_friends" android:enabled="true" android:shortcutShortLabel="@string/nexus_sc_friends" android:shortcutLongLabel="@string/nexus_sc_friends_long">
+        <intent android:action="android.intent.action.VIEW" android:data="nexus://open/friends" android:targetPackage="de.ghostnode.vrcnexus" android:targetClass="de.ghostnode.vrcnexus.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="nx_notifs" android:enabled="true" android:shortcutShortLabel="@string/nexus_sc_notifs" android:shortcutLongLabel="@string/nexus_sc_notifs_long">
+        <intent android:action="android.intent.action.VIEW" android:data="nexus://open/notifs" android:targetPackage="de.ghostnode.vrcnexus" android:targetClass="de.ghostnode.vrcnexus.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="nx_panic" android:enabled="true" android:shortcutShortLabel="@string/nexus_sc_panic" android:shortcutLongLabel="@string/nexus_sc_panic_long">
+        <intent android:action="android.intent.action.VIEW" android:data="nexus://act/panic" android:targetPackage="de.ghostnode.vrcnexus" android:targetClass="de.ghostnode.vrcnexus.MainActivity" />
+    </shortcut>
+</shortcuts>
