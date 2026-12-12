@@ -27,7 +27,7 @@ const order = sel => [...document.querySelector(sel).children].filter(k => k.cla
     const p = await b.newPage({ viewport: { width: 1920, height: 1100 }, locale: 'de-DE' });
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL0);
-    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button'); }
+    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button[type=submit]'); }
     await p.waitForSelector('#tabs [data-tab]', { timeout: 15000 }); await p.waitForTimeout(1500);
     const openSettings = async () => { await p.evaluate(() => window.NexusUI.tab('settings')); await p.waitForTimeout(1200); };
     await openSettings();

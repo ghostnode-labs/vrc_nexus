@@ -78,7 +78,7 @@ const CHECK = () => {
         const p = await ctx.newPage();
         p.on('pageerror', e => errs.push(String(e)));
         await p.goto(URL0);
-        if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button'); }
+        if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button[type=submit]'); }
         await p.waitForSelector('#tabs [data-tab]', { timeout: 15000 }); await p.waitForTimeout(900);
         // Zustand herstellen wie ein Mensch: Knopf bzw. Breite ziehen (Skript-Umschaltung muss darauf reagieren)
         if (st.nav) await p.click('.vx-navtoggle');

@@ -2340,6 +2340,12 @@ html[data-scheme="light"] .vx-head h1 .hud-ad-t { color: #9c1458; -webkit-text-f
 .nx-lic { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 65vh; overflow-y: auto; font-size: 0.8rem; margin: 8px 0 0; }
 @media (pointer: coarse) { .nx-cr { min-width: 44px; min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .nx-cr, .nx-cr-pop { transition: none; } }
+/* 9.9.4: auf Seiten steht ⓘ in einer eigenen Zeile oben rechts – überdeckt nie Knöpfe der Seite (z. B. „Anpassen“ auf Home) */
+.vx-tab > .nx-cr-wrap, .vx-login > .nx-cr-wrap { height: auto; display: flex; justify-content: flex-end; margin: 0 0 4px; }
+.vx-tab > .nx-cr-wrap > .nx-cr, .vx-login > .nx-cr-wrap > .nx-cr { position: static; }
+.vx-tab > .nx-cr-wrap > .nx-cr-pop, .vx-login > .nx-cr-wrap > .nx-cr-pop { top: 36px; right: 0; }
+/* Profil-Fenster: Reiterzeile lässt rechts Platz für ⓘ (sonst überdeckt es „Aktivität“) */
+.pm-box .nx-cr-wrap ~ .u-right .u-tabs, .pm-box .nx-cr-wrap ~ * .u-tabs { padding-right: 44px; }
 /* 9.9.4: Schmale (eingeklappte) linke Leiste zeigt nie das breite Untermenü – Rückfall, falls die Skript-Umschaltung noch aussteht */
 body.nav-side.nav-mini .vx-sidesub { display: none !important; }
 body.nav-side.nav-mini.side-sub #tabs > .vx-tabbtn, body.nav-side.nav-mini.side-sub #tabs > .vx-mgroup, body.nav-side.nav-mini.side-sub #tabs > .vx-msec { display: revert !important; }

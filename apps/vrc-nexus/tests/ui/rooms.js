@@ -63,7 +63,7 @@ const QUEUE = { held: [], reports: [{ id: 1, enc_id: 5, author: NOAH, reason: 'B
         return j({ ok: true });
     });
     await p.goto(URL0);
-    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button'); }
+    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button[type=submit]'); }
     await p.waitForSelector('#tabs [data-tab]', { timeout: 20000 });
     const label = await p.$eval('#tabs [data-tab="community"][data-msub="feed"] em', e => e.textContent);
     assert.strictEqual(label, 'Chaträume', 'Menüpunkt umbenannt, Tab-ID bleibt');

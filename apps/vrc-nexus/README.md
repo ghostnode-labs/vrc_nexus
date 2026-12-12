@@ -26,6 +26,16 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.9.4 – up to date with VRChat
+- 🔑 **New login page:** sign-in and **saved accounts** side by side, **sign in with a QR code** from the VRChat app on your phone, switch accounts in one click. Saving the password is **opt-in only** and uses the system key store (Windows DPAPI) – never in backups, exports, sync or logs; panic, sign-out and removing the account delete it.
+- 🗓 **VRChat calendar:** discover and featured events, search, create and edit with repeat, languages, tags, image and group roles, instances linked to calendar events, ICS export and reminders for events you follow.
+- ⚡ **Live connection to VRChat:** friend, location and notification changes arrive instantly instead of by polling (can be switched off; status in diagnostics).
+- 🌍 **Instances, worlds & groups:** new instance options, world ratings, instance announcements, group galleries, group audit log with several filters, kick and warn from the instance view.
+- 🪪 **Profiles:** badges block with descriptions, tag chips (e.g. VRChat Team, Early Adopter, Avatar Uploader, VRC+), profile decoration with an animated frame, account standing; favourite worlds/avatars of other people show a clear note instead of an error.
+- 👉 **Boop** only by hand (never automatic). Avatar eye height with profiles and per-world values, avatar name editing, impostor info, chatbox sending limited like VRChat itself.
+- 🧭 **Layout fixes:** content and profile windows never overlap the sidebars any more; the collapsed left sidebar no longer shows the wide submenu, long labels are shortened instead of overflowing.
+- 🧩 **Credits:** parts of the login and session flow are adapted from VRCX (MIT) – one ⓘ per page lists the origin, full licence text under About → Thanks and in THIRD_PARTY_NOTICES.md.
+
 ### New in 9.9.0 – the big roadmap release
 - 🏛 **Clubs & events:** club feed, chat, members and roles in the app; shared task lists, club goals (only links to your own pages like Ko-fi, no payments), opt-in attendance and points; role badges (Mod, Creator, Supporter); **event mode** sets status, chatbox and overlay automatically and resets afterwards (panic ends it); **stage mode** for events with speakers, listeners and „✋ raise hand“ (listeners are muted by the app); event pages with sign-up, reminder and calendar export (ICS).
 - 📸 **Photo albums, end-to-end encrypted:** share albums with friends, clubs or events – GhostNode only stores encrypted data. EXIF/GPS/text is removed before encrypting, removed members can't read new photos, reporting works without breaking the encryption.

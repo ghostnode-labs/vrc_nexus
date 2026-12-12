@@ -19,7 +19,7 @@ const URL0 = process.env.NEXUS_URL || 'http://127.0.0.1:8110/';
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL0);
-    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button'); }
+    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button[type=submit]'); }
     await p.waitForSelector('#tabs .nxw-sel', { timeout: 15000 }); await p.waitForTimeout(1500);
     await p.evaluate(() => window.NexusUI.api('layout_reset_all').then(() => window.NexusUI.api('layout_ws_save', { data: JSON.stringify({ v: 1, list: [] }) })));
     await p.reload(); await p.waitForSelector('#tabs .nxw-sel'); await p.waitForTimeout(1500);

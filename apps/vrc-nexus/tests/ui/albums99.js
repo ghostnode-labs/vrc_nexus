@@ -50,7 +50,7 @@ const TODAY = { on: true, day: MEET.day, priv: false, years: [{ ago: 1, day: '20
         return route.continue();
     });
     await p.goto(URL0);
-    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button'); }
+    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button[type=submit]'); }
     await p.waitForSelector('#tabs [data-tab]', { timeout: 20000 });
     assert.strictEqual(await p.$eval('#tabs [data-tab="albums"] em', e => e.textContent), 'Foto-Alben', 'Menüpunkt unter Community');
     const views = [

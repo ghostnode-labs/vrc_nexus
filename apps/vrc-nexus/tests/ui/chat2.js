@@ -38,7 +38,7 @@ const G = 'g:0123456789abcdef';
         return j({});
     });
     await p.goto(URL0, { waitUntil: 'load' });
-    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button'); }
+    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button[type=submit]'); }
     await p.waitForSelector('#tabs [data-tab]', { timeout: 15000 });
     await p.waitForFunction(() => window.NexusUI && window.NexusUI.state && window.NexusUI.state() && (window.NexusUI.state().friends || []).length && window.NexusChat, null, { timeout: 20000 });
     fid = await p.evaluate(() => window.NexusUI.state().friends[0].id);

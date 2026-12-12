@@ -16,7 +16,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(String(e)));
     await p.goto(URL0);
-    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button'); }   // Test-Server mit Attrappe
+    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button[type=submit]'); }   // Test-Server mit Attrappe
     await p.waitForSelector('#tabs [data-tab]', { timeout: 15000 }); await p.waitForTimeout(800);
     await p.waitForFunction(() => window.UI && window.UI.ask && window.NexusUI && window.NexusUI.ask, null, { timeout: 15000 });
     const n = () => p.evaluate(() => document.querySelectorAll('.nx-dlg-overlay').length);

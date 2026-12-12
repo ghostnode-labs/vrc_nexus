@@ -79,7 +79,7 @@ const CHECK = () => {
     const p = await b.newPage({ viewport: { width: 1700, height: 1000 } });
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL);
-    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button'); }
+    if (await p.$('#vxU')) { await p.fill('#vxU', 'test'); await p.fill('#vxP', 'test'); await p.click('#loginForm button[type=submit]'); }
     await p.waitForSelector('#tabs [data-tab]', { timeout: 15000 }); await p.waitForTimeout(1500);
     let pages = await listPages(p, ONLY);
     if (ONLY) pages = pages.filter(x => ONLY.test(x.id));
