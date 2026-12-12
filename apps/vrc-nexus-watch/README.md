@@ -13,6 +13,19 @@ VRC Nexus Windows app on your home network – no phone app and no cloud service
 - ⌚ **Complications** (since 8.2) for any watch face: heart rate (watch sensor or the source VRC Nexus uses), VRChat status (friends online / world) and 🔞 ***
 - 💬 Chatbox quick texts (editable on the PC), ⚡ PC macros and avatar presets, ⚠ heart-rate alarm, 🕶 discreet mode
 
+## 🐾 Fluffogotchi (offline, optional sync with GhostNode)
+
+The watch app includes the Furry Hub virtual pet **Fluffogotchi** (main menu tile, also reachable without a PC from the pairing screen,
+plus the complication “Fluffogotchi – Hunger/Laune”). It runs fully offline: feed, pet (Streicheln), play, sleep, tap the pet to boop.
+The game rules are a Java port of the website's game (`Pet.java`, same decay, cooldowns, XP/levels/coins, death in hardcore mode,
+vacation, daily bonus); things the watch cannot do (shop, mini games, images …) stay untouched in the save, unknown fields are kept.
+
+Optional sync with your GhostNode account: on the watch tap **Mit GhostNode verbinden**, then enter the 8-character code on
+ghostnode-labs.dev → Zentrale → Mein Konto → **⌚ Uhr verbinden**. The watch gets its own token that only works for the pet endpoints;
+it is stored encrypted with an AES-GCM key in the Android Keystore and can be revoked on the website or on the watch at any time.
+Sync rule per pet: *the newer one wins* (field `upd`); overwritten states with unseen changes are kept as a backup on the website.
+Same rule and same test cases on the website (PHP/JS) and the watch (`PetSync.java`, `tools/PetCheck.java`, `tools/fixtures/`).
+
 ## Pairing
 
 1. In VRC Nexus open **💓 Puls**, enable **VRC Nexus Watch** and note the 6-digit code.
