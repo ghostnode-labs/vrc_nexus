@@ -28,6 +28,7 @@ class Home {
             update: safe(() => a.updater.status(), null),
             events: acc ? safe(() => a.vrc.calendarList().slice(0, 8).map(e => ({ id: e.id, title: e.title, group: e.group_name, start: int(e.starts), end: int(e.ends), following: !!e.following, image: e.image })), []) : [],
             anniv: acc && a.insights ? safe(() => a.insights.anniversaries(30).slice(0, 10), []) : [],
+            memories: a.memories ? safe(() => a.memories.homeCard(), null) : null,   // 9.9 Heute vor einem Jahr + Treffpunkte (lokal, 10 min zwischengespeichert)
             coll: a.coll ? safe(() => { const l = a.coll.all(); return { total: l.length, items: l.slice().sort((x, y) => y.added - x.added).slice(0, 12).map(x => ({ id: x.id, kind: x.kind, name: x.name, thumb: x.thumb, tags: x.tags.slice(0, 3) })) }; }, null) : null,
         };
         if (pc) Object.assign(out, {

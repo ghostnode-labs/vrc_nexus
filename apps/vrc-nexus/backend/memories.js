@@ -147,6 +147,14 @@ class Memories {
         const items = meetpoints(this.rows(t - 90 * DAY, t + 1), { friends: this.tl.friends(), me: this.tl.me(), now: t, limit: 8 }).filter(x => !dis[x.wid]).slice(0, 5);
         return { on: true, items, hidden: Object.keys(dis).length };
     }
+    /** Startseite (alle 10 s abgefragt): Erinnerungen + Treffpunkte, 10 Minuten zwischengespeichert (der Bilder-Ordner wird nicht jedes Mal gelesen) */
+    homeCard(t = now()) {
+        const key = JSON.stringify(this.cfg()) + dayKey(t) + (this.tl.priv() ? 'p' : '');
+        if (this.cache && this.cache.key === key && t - this.cache.at < 600) return this.cache.d;
+        const d = { today: this.today({}, t), points: this.points(t) };
+        this.cache = { key, at: t, d };
+        return d;
+    }
     async action(act, input = {}) {
         switch (act) {
             case 'mem_today': return this.today(input);
@@ -155,14 +163,14 @@ class Memories {
             case 'mem_points_dismiss': {
                 const wid = str(input.wid);
                 if (!/^wrld_[0-9a-f-]{36}$/.test(wid)) throw new UserError('Unbekannte Welt.');
-                const d = this.dismissed(); d[wid] = now() + SNOOZE; this.db.setSetting('mem_points_dismissed', JSON.stringify(d));
+                const d = this.dismissed(); d[wid] = now() + SNOOZE; this.db.setSetting('mem_points_dismissed', JSON.stringify(d)); this.cache = null;
                 return Object.assign(this.points(), { msg: 'Für 30 Tage ausgeblendet.' });
             }
-            case 'mem_points_reset': this.db.setSetting('mem_points_dismissed', '{}'); return this.points();
+            case 'mem_points_reset': this.db.setSetting('mem_points_dismissed', '{}'); this.cache = null; return this.points();
             case 'mem_off': {
                 const key = { today: 'memories.on', points: 'memories.points' }[str(input.kind)];
                 if (!key) throw new UserError('Unbekannte Art.');
-                this.app.settings.save({ [key]: false });
+                this.app.settings.save({ [key]: false }); this.cache = null;
                 return { ok: true, msg: 'Ausgeschaltet – wieder an unter Einstellungen → Sozial → Erinnerungen & Treffen.' };
             }
         }

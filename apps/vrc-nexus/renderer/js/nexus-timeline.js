@@ -155,9 +155,12 @@
             + '<section class="panel sz-xl" data-card="zeitleiste-liste"><div class="nx-row tl-head"><b id="tlCur" aria-hidden="true"></b><small id="tlStat" class="muted" role="status" aria-live="polite"></small></div>'
             + (d.items.length ? '' : '<div class="nc-empty">' + esc(T('Noch keine Einträge. Die Zeitleiste füllt sich aus dem Spiel-Log, deinen Fotos, Chats, dem Kalender und dem Tagebuch – sobald VRChat mit VRC Nexus läuft.')) + '</div>')
             + '<div class="tl-scroll" id="tlScroll" tabindex="0" role="list" aria-label="' + esc(T('Einträge der Zeitleiste')) + '"><div class="tl-sp" id="tlSp"></div></div></section>'
-            + '<section class="panel sz-m" id="tlSmart" data-card="vorschlaege"></section></div>';
+            + '<section class="panel sz-m" id="tlSmart" data-card="vorschlaege"></section>'
+            + '<section class="panel sz-m" id="tlPoints" data-card="treffpunkte"></section>'
+            + '<section class="panel sz-xl" id="tlMeet" data-card="treffen-zeitachse"></section></div>';
         refreshList();
         if (window.NexusSmart) window.NexusSmart.mount(box.querySelector('#tlSmart'));
+        if (window.NexusMemories) { window.NexusMemories.mountPoints(box.querySelector('#tlPoints')); window.NexusMemories.mountMeet(box.querySelector('#tlMeet')); }   // 9.9
     }
     function load() {
         const my = ++busy;

@@ -238,7 +238,7 @@ class AlbumCrypt {
             return Object.assign(base, { mime: str(m.mime), at: int(m.at), cap: str(m.cap), verified });
         });
         const asked = opts.noRequest ? [] : await this.request(id, missing);
-        return { album: d.album, items, members: info.members.map(m => ({ vrc_id: m.vrc_id, name: m.name || '', devices: (m.devices || []).length })), epoch: info.epoch, asked };
+        return { album: d.album, items, members: info.members.map(m => ({ vrc_id: m.vrc_id, name: m.name || '', devices: (m.devices || []).length })), epoch: info.epoch, asked, me: this.me() };
     }
     /** ein Bild laden + entschlüsseln + Hash prüfen → { mime, body, meta } */
     async image(id, photo) {
@@ -310,6 +310,7 @@ class Albums {
         const i = input || {}, album = int(i.album);
         switch (act) {
             case 'al_list': return this.call('list', {});
+            case 'al_targets': return this.call('targets', {});
             case 'al_create': {
                 const kind = KINDS.includes(str(i.kind)) ? str(i.kind) : 'friends';
                 const members = str(i.members).split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(x => /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/.test(x)).slice(0, 100);
