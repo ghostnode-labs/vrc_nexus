@@ -9,6 +9,23 @@ const path = require('path');
 const http = require('http');
 
 module.exports = test => {
+    test('9.9 Chat-Oberfläche: Sprach-Knopf (Push-to-Talk + Alt+V), Wiedergabe/Geschwindigkeit, Anfragen, Blockliste – übersetzt, keine Inline-Handler, Panik', () => {
+        const R = path.join(__dirname, '..', 'renderer'), rd = f => fs.readFileSync(path.join(R, f), 'utf8');
+        const v = rd('js/nexus-chatvoice.js'), c = rd('js/nexus-chat2.js'), page = rd('page.html'), css = rd('css/chat99.css');
+        const src = rd('js/i18n-dict.js'), d = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
+        for (const js of [v, c]) for (const m of js.matchAll(/\bT\('((?:[^'\\]|\\.)*)'\)/g)) { const k = m[1].replace(/\\'/g, "'"); for (const l of ['en', 'fr', 'ja']) assert.ok(d[l][k], l + ': ' + k); }
+        assert.ok(page.indexOf('js/nexus-chatvoice.js') > 0 && page.indexOf('js/nexus-chatvoice.js') < page.indexOf('js/nexus-chat2.js'), 'Sprach-Modul vor dem Chat geladen');
+        assert.ok(page.includes('css/chat99.css'));
+        assert.ok(/MediaRecorder/.test(v) && /codecs=opus/.test(v) && /MAX_MS = 120000/.test(v), 'WebM/Opus, höchstens 2 min');
+        assert.ok(/pointerdown/.test(v) && /pointerup/.test(v) && /e\.altKey/.test(v) && /KeyV/.test(v) && /Escape/.test(v), 'Push-to-Talk: Knopf halten, Alt+V, Esc');
+        assert.ok(/nexus-nsfw-off/.test(v) && /blockedOf/.test(v), 'Panik/Privat-Modus: Aufnahme + Wiedergabe aus');
+        assert.ok(/NexusAudio\.openMic/.test(v) && /applySink/.test(v), 'Mikrofon/Ausgabe aus den Audio-Einstellungen');
+        assert.ok(/playbackRate/.test(v) && /SPEEDS = \[1, 1\.5, 2\]/.test(v), 'Geschwindigkeit');
+        assert.ok(/OfflineAudioContext\(1, .*16000\)/.test(v) && /chat_voice_tx/.test(v), 'Transkript: 16 kHz lokal');
+        assert.ok(/data-chreq/.test(c) && /'accept'/.test(c) && /'report'/.test(c) && /data-chunblock/.test(c) && /data-chwaitx/.test(c), 'Anfragen, Blockliste, Zurückziehen');
+        for (const js of [v, c]) assert.ok(!/\son[a-z]+\s*=\s*["']/.test(js.replace(/'[^']*'/g, '')), 'keine Inline-Handler');
+        assert.ok(/prefers-reduced-motion: no-preference/.test(css) && /pointer: coarse/.test(css) && !/font-size:\s*0\.(?:[0-6]\d*|7[0-4])rem/.test(css), 'HIG: Bewegung, Touch, Text ≥ 12 px');
+    });
     /** Schein-Briefkasten wie nexuschat.php (inkl. 9.9 blob_del, wait_*, block) – sieht nur Chiffretext; link[uid] = false → Verknüpfung verfallen */
     function mailbox() {
         const E = require('../backend/e2ee');
