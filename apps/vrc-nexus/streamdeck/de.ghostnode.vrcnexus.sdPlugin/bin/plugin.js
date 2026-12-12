@@ -204,6 +204,7 @@ function render(ctx) {
             let v = null, label = s.name || '', min = -1, max = 1;
             if (k === 'zoom') { v = st.cam && st.cam.zoom; label = 'Zoom'; min = 20; max = 150; }
             else if (k === 'param') { v = (st.osc && st.osc.params || {})[s.name]; if ((s.type || 'float') === 'int') { min = 0; max = 255; } }
+            else if (k === 'volume') { v = (st.vols || {})[s.which || 'out']; label = VOL_NAME[s.which || 'out'] || 'Lautstärke'; min = 0; max = 100; }
             else if (k === 'friends') { v = st.friends ? st.friends.in_game : null; label = 'Freunde'; min = 0; max = Math.max(1, st.friends ? st.friends.total : 1); }
             const n = typeof v === 'boolean' ? (v ? 1 : 0) : Number(v);
             send('setFeedback', ctx, { title: label || 'VRC Nexus', value: v === null || v === undefined ? '–' : String(Math.round(n * 100) / 100), indicator: { value: Number.isFinite(n) ? Math.round((n - min) / (max - min) * 100) : 0 } });
@@ -329,10 +330,12 @@ async function poll() {
 function schedule() { clearInterval(pollTimer); pollTimer = setInterval(poll, 3000); poll(); }
 
 // ---------------- Drehregler (Stream Deck +) ----------------
+const VOL_NAME = { out: 'Ausgabe', mon: 'Mithören', out2: '2. Ausgang', voice: 'Stimme' };
 async function dialRotate(ctx, s, ticks) {
     const k = s.target || 'param';
     if (k === 'zoom') return act('camera', { cmd: 'step', name: 'Zoom', step: ticks * (Number(s.step) || 5), base: 45 });
     if (k === 'param') { if (!s.name) throw new Error('Parametername fehlt.'); return act('param_step', { name: s.name, type: s.type || 'float', step: ticks * (Number(s.step) || ((s.type || 'float') === 'int' ? 1 : 0.05)) }); }
+    if (k === 'volume') return act('volume_step', { which: s.which || 'out', step: ticks * (Number(s.step) || 5) });
     if (k === 'exposure') return act('camera', { cmd: 'step', name: 'Exposure', step: ticks * (Number(s.step) || 0.2), base: 0 });
     return null;
 }
@@ -340,6 +343,7 @@ async function dialPress(ctx, s) {
     const k = s.target || 'param';
     if (k === 'zoom' || k === 'exposure') return act('camera', { cmd: 'Capture' });
     if (k === 'param' && s.name) return act('param', { name: s.name, type: s.type || 'float', value: s.reset ?? '0' });
+    if (k === 'volume') return act('volume_step', { which: s.which || 'out', step: -200 });   // Drücken = stumm (0 %)
     if (k === 'friends') return act('open', { tab: 'locations' });
     return null;
 }

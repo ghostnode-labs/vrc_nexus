@@ -124,6 +124,7 @@ class NexusApp {
         this.kit = new (require('./kit').Kit)(this);   // 8.2: 🧰 Alltag (Status-Timer, Erinnerungen, Ortszeit, Notizblock, Kalender, Budget, Serverstatus, Kontakt-Pflege)
         if (!opts.noTimers) this.kit.start();
         this.buttons = new (require('./buttons').Buttons)(this);
+        this.templates = new (require('./templates').Templates)(this);   // 9.9 Vorlagen-Sammlung
         this.deco = new (require('./deco').Deco)(this);                    // 3.1: Profil-Dekorationen
         this.netgraph = new (require('./netgraph').NetGraph)(this);        // 3.2.3: Gemeinsames Netzwerk
         this.vrc.onUserData = (id, u) => this.deco.remember(id, u);
@@ -411,6 +412,7 @@ class NexusApp {
             if (act.startsWith('sb_')) return await this.comm.wiki(act.slice(3), input);   // 7.2 Steckbriefe & Creator
             if (act.startsWith('rooms_')) return await this.rooms.action(act, input);   // 9.5
             if (act.startsWith('comm_')) return await this.comm.action(act, input, files);
+            if (act.startsWith('tpl_')) return await this.templates.action(act, input);   // 9.9
             if (act.startsWith('btn_')) return await this.buttons.action(act, input);
             if (act.startsWith('deco_')) return await this.deco.action(act, input);
             if (act.startsWith('net_')) { if (!this.vrc.account()) throw new UserError('Erst bei VRChat anmelden.'); return await this.netgraph.action(act, input); }

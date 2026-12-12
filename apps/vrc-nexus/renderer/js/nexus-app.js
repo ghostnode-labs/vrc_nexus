@@ -407,7 +407,7 @@
         ['Foto-Studio', [['ps:path', '🎬', 'Kamera-Fahrten', 'Kamera-Punkte setzen, weich dazwischen fahren, Vorschau von oben und von der Seite'],
             ['ps:burst', '🎞', 'Serienbilder', 'Fotos nach Muster, auf Wunsch mit Umkreisen, Zoom oder Heben je Foto'],
             ['ps:edit', '🎨', 'Bildbearbeitung', 'Zuschneiden (auch 4:5, 1:1, 9:16), Licht und Farbe, Text und Sticker – als neue Datei ohne Metadaten']]],
-        ['Alltag', [['kit:status', '⏰', 'Status-Timer', 'Status für eine Weile setzen, danach automatisch zurück'], ['kit:remind', '🔔', 'Online-Erinnerung', 'Erinnert dich an etwas, sobald ein Freund online kommt'],
+        ['Alltag', [['tp:all', '📚', 'Vorlagen-Sammlung', 'Fertige Vorlagen für Chatbox, Overlays und Tasten – eigene speichern, als JSON teilen'], ['kit:status', '⏰', 'Status-Timer', 'Status für eine Weile setzen, danach automatisch zurück'], ['kit:remind', '🔔', 'Online-Erinnerung', 'Erinnert dich an etwas, sobald ein Freund online kommt'],
             ['kit:tz', '🕐', 'Ortszeit von Freunden', 'Wie spät ist es gerade bei deinen Freunden?'], ['kit:notes', '📝', 'Notizblock', 'Notizen und Checklisten, nur auf diesem Gerät'],
             ['kit:calendar', '📆', 'Geburtstags-Kalender', 'Geburtstage und Freundschaftstage als Kalender (ICS)'], ['kit:budget', '⏳', 'Spielzeit-Budget', 'Tages- und Wochenbudget mit freundlichem Hinweis'],
             ['kit:vrcstatus', '🚦', 'VRChat-Serverstatus', 'Störungen bei VRChat auf einen Blick'], ['kit:care', '💬', 'Kontakt-Pflege', 'Erinnert dich, dich bei wichtigen Menschen zu melden'],
@@ -436,7 +436,7 @@
             ['x:friends', '📋', 'Freundesliste exportieren', 'Freundesliste als CSV'], ['x:avatars', '🎭', 'Eigene Avatare exportieren', 'Deine Avatare als CSV']]],
     ];
     // Auf Android: nur, was ohne PC funktioniert
-    const PC_ONLY = new Set(['tab:smarthome', 'ps:path', 'ps:burst', 'ps:edit', 'cv:clips', 'cv:viz', 'dn:studio', 't9:steamvr', 't9:vrprofiles', 't9:trackers', 'watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
+    const PC_ONLY = new Set(['tp:all', 'tab:smarthome', 'ps:path', 'ps:burst', 'ps:edit', 'cv:clips', 'cv:viz', 'dn:studio', 't9:steamvr', 't9:vrprofiles', 't9:trackers', 'watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
     if (MOBILE) TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => !PC_ONLY.has(t[0])); });
     else TOOLS.forEach(sec => { sec[1] = sec[1].filter(t => t[0] !== 'pc'); });   // „Mit PC verbinden“ nur in der Handy-App
     for (let i = TOOLS.length - 1; i >= 0; i--) if (!TOOLS[i][1].length) TOOLS.splice(i, 1);
@@ -473,6 +473,7 @@
         if (id === 'dn:studio') { const b = toolView('💃 Tanz-Studio'); if (window.NexusDance) window.NexusDance.render('studio', b); return; }   // 9.5.1 Tanz-Studio
         if (id.startsWith('ps:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusPhotoStudio) window.NexusPhotoStudio.render(id.slice(3), b); return; }   // 9.3 Foto-Studio
         if (id.startsWith('iq:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusQueue) window.NexusQueue.render(id.slice(3), b); return; }   // 9.0 Instanz-Warteschlange
+        if (id === 'tp:all') { const b = toolView('📚 Vorlagen-Sammlung'); if (window.NexusTemplates) window.NexusTemplates.render(b); return; }   // 9.9
         if (id === 'fam:profiles') { const b = toolView('👪 Familie & Profile'); if (window.NexusFamily) window.NexusFamily.render(b); return; }   // 9.4 Familien-Profile
         if (id === 'hm:hand') { const b = toolView('✋ VR-Handmenü'); if (window.NexusHandMenu) window.NexusHandMenu.mount(b, { vr: false }); return; }   // 9.4 Nexus-Begleiter (Desktop-Vorschau)
         if (id.startsWith('kit:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusKit) window.NexusKit.render(id.slice(4), b); return; }   // 8.2 Alltag

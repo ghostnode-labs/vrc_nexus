@@ -42,7 +42,7 @@ class LocalApi {
     }
     async handle(req, res) {
         const url = new URL(req.url, 'http://127.0.0.1');
-        const obs = req.method === 'GET' && ['/obs', '/obs.json', '/chat', '/chat.json', '/bar', '/bar.json'].includes(url.pathname);
+        const obs = req.method === 'GET' && ['/obs', '/obs.json', '/chat', '/chat.json', '/bar', '/bar.json', '/subs', '/subs.json'].includes(url.pathname);
         // Nur lokale Programme, keine fremden Webseiten (Browser schicken Origin mit). Ausnahme: die eigene OBS-Seite (OBS-Browserquelle)
         const origin = str(req.headers.origin);
         if (origin && !(obs && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) return this.send(res, 403, { error: 'Nicht erlaubt.' });
@@ -82,6 +82,18 @@ class LocalApi {
             if (url.pathname === '/bar.json') return this.send(res, 200, this.hiddenOverlay('bar') ? { hidden: true, infos: [], recent: [] } : this.tools.app.stream ? this.tools.app.stream.barState() : Object.assign(this.obsState(), { infos: [], recent: [] }));
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
             return res.end(BAR_HTML);
+        }
+        // 9.9: Live-Untertitel für Streams: /subs?token=…  (&sekunden=8, &zeilen=2, &von=me|others, &orig=0, &theme=light, &pos=top)
+        if (req.method === 'GET' && (url.pathname === '/subs' || url.pathname === '/subs.json')) {
+            if (!this.tools.settings.get('int.obs')) return this.send(res, 403, { error: 'Stream-Overlay ist aus (Einstellungen → Integrationen).' });
+            if (url.pathname === '/subs.json') {
+                const sb = this.tools.app.subs;
+                if (this.hiddenOverlay('subs') || !sb) return this.send(res, 200, { hidden: true, lines: [] });
+                const von = str(url.searchParams.get('von'));
+                return this.send(res, 200, sb.overlay(url.searchParams.get('sekunden'), url.searchParams.get('zeilen'), von === 'me' || von === 'others' ? von : ''));
+            }
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+            return res.end(SUBS_HTML);
         }
         if (req.method === 'GET' && (url.pathname === '/obs' || url.pathname === '/obs.json')) {
             if (!this.tools.settings.get('int.obs')) return this.send(res, 403, { error: 'Stream-Overlay ist aus (Einstellungen → Integrationen).' });
@@ -171,6 +183,27 @@ const u=document.createElement('span');u.className='u';u.textContent=(e.kind==='
 m.append(u,document.createTextNode(e.text));l.append(m);setTimeout(()=>{m.classList.add('out');setTimeout(()=>m.remove(),1100)},keep);}
 while(l.children.length>max)l.firstChild.remove();
 const P=document.getElementById('p');if(d.poll&&!hide.includes('poll')){P.hidden=false;P.replaceChildren();const h=document.createElement('b');h.textContent='📊 '+d.poll.q;P.append(h);for(const [k,o] of d.poll.options.entries()){const r=document.createElement('div');r.className='po';const t=document.createElement('span');t.textContent=(k+1)+') '+o.text;const bar=document.createElement('i');bar.style.width=(d.poll.total?Math.round(o.votes/d.poll.total*120):0)+'px';const n=document.createElement('b');n.textContent=o.votes;r.append(t,bar,n);P.append(r);}}else P.hidden=true;}catch(e){}}tick();setInterval(tick,1000);
+</script></body></html>`;
+
+/* 9.9: Live-Untertitel (Browser-Quelle, z. B. 1280 × 200): Original + Übersetzung, nur Text über textContent */
+const SUBS_HTML = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>VRC Nexus · Untertitel</title><style>
+html,body{margin:0;background:transparent;font:600 34px/1.3 "Segoe UI",system-ui,sans-serif;color:#fff;overflow:hidden}
+#l{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px}
+body.top #l{bottom:auto;top:0}
+.s{max-width:90%;text-align:center;background:rgba(6,10,16,.7);border-radius:8px;padding:6px 16px;text-shadow:0 2px 4px #000;animation:in .25s ease-out}
+.s .o{display:block}.s .t{display:block;color:#f3c262}.s .o.small{font-size:24px;opacity:.85}.s.me{border-bottom:3px solid #38d5e6}.s.u{opacity:.7}
+body.light .s{background:rgba(255,255,255,.88);color:#111;text-shadow:none}body.light .s .t{color:#7a5200}[hidden]{display:none!important}
+@keyframes in{from{transform:translateY(10px);opacity:0}}@media (prefers-reduced-motion:reduce){.s{animation:none}}
+</style></head><body><div id="l"></div><script>
+const q=new URLSearchParams(location.search),l=document.getElementById('l'),orig=q.get('orig')!=='0';
+if(q.get('theme')==='light')document.body.classList.add('light');if(q.get('pos')==='top')document.body.classList.add('top');
+const p=new URLSearchParams();for(const k of ['sekunden','zeilen','von'])if(q.get(k))p.set(k,q.get(k));p.set('token',q.get('token')||'');
+let last='';
+async function tick(){try{const d=await(await fetch('/subs.json?'+p)).json();const key=JSON.stringify(d.lines||[]);if(key===last)return;last=key;l.replaceChildren();
+if(d.hidden)return;for(const e of d.lines){const s=document.createElement('div');s.className='s '+e.who+(e.unsure?' u':'');
+if(e.tr){const t=document.createElement('span');t.className='t';t.textContent=e.tr;if(orig){const o=document.createElement('span');o.className='o small';o.textContent=e.flag+' '+e.text;s.append(t,o)}else s.append(t)}
+else{const o=document.createElement('span');o.className='o';o.textContent=e.text;s.append(o)}l.append(s)}}catch(e){}}
+tick();setInterval(tick,700);
 </script></body></html>`;
 
 module.exports = { LocalApi, int };

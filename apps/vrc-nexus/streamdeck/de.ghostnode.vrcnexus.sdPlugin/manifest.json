@@ -392,7 +392,7 @@
     {
       "UUID": "de.ghostnode.vrcnexus.dial",
       "Name": "Drehregler",
-      "Tooltip": "Stream Deck +: Parameter, Kamera-Zoom/Belichtung, Freunde",
+      "Tooltip": "Stream Deck +: Parameter, Lautstärke, Kamera-Zoom/Belichtung, Freunde",
       "Icon": "imgs/dial_icon",
       "States": [
         {

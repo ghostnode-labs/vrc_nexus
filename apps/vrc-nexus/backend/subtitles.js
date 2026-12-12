@@ -11,7 +11,7 @@ const { str, int, cut, UserError } = require('./util');
 
 const FLAGS = { de: '🇩🇪', en: '🇬🇧', fr: '🇫🇷', es: '🇪🇸', ja: '🇯🇵', nl: '🇳🇱', pl: '🇵🇱', it: '🇮🇹', ru: '🇷🇺', tr: '🇹🇷', ko: '🇰🇷', zh: '🇨🇳', pt: '🇵🇹', uk: '🇺🇦', sv: '🇸🇪',
     da: '🇩🇰', no: '🇳🇴', fi: '🇫🇮', cs: '🇨🇿', hu: '🇭🇺', ro: '🇷🇴', el: '🇬🇷', id: '🇮🇩', ar: '🇸🇦', th: '🇹🇭', vi: '🇻🇳', hi: '🇮🇳', he: '🇮🇱', bg: '🇧🇬', sk: '🇸🇰', hr: '🇭🇷', lt: '🇱🇹', lv: '🇱🇻', et: '🇪🇪', sl: '🇸🇮' };
-const DEF = { enabled: false, src: 'auto', target: '', model: 'base', min_prob: 50, show_orig: true, ignore: '', keep: 12, max_sec: 8, threshold: 1.5, translate: true, mine: true, source: 'system', source_label: '' };
+const DEF = { enabled: false, src: 'auto', target: '', model: 'base', min_prob: 50, show_orig: true, ignore: '', keep: 12, max_sec: 8, threshold: 1.5, translate: true, local: false, mine: true, source: 'system', source_label: '' };
 
 class Subtitles {
     constructor(app) { this.app = app; this.lines = []; this.busy = false; this.dropped = 0; this.seq = 0; }
@@ -26,6 +26,7 @@ class Subtitles {
             min_prob: c.min_prob === undefined ? cur.min_prob : Math.max(0, Math.min(100, int(c.min_prob))),
             show_orig: c.show_orig === undefined ? cur.show_orig : c.show_orig === true || c.show_orig === '1' || c.show_orig === 'true',
             translate: c.translate === undefined ? cur.translate : c.translate === true || c.translate === '1' || c.translate === 'true',
+            local: c.local === undefined ? cur.local : c.local === true || c.local === '1' || c.local === 'true',   // 9.9: nur lokale Übersetzung, nie Cloud
             mine: c.mine === undefined ? cur.mine : c.mine === true || c.mine === '1' || c.mine === 'true',
             ignore: c.ignore === undefined ? cur.ignore : str(c.ignore).toLowerCase().split(/[\s,;]+/).filter(x => L[x] && x !== 'auto').join(','),
             keep: c.keep === undefined ? cur.keep : Math.max(3, Math.min(50, int(c.keep))),
@@ -80,19 +81,25 @@ class Subtitles {
             const tgt = this.target(c), tgtBase = tgt.slice(0, 2).toLowerCase();
             let tr = '';
             if (c.translate && lang !== tgtBase && !unsure && this.app.tr) {
-                try { tr = str((await this.app.tr.translate(text, tgt)).text); } catch (e) { tr = ''; this.lastError = e.message; }
+                try { tr = str((await this.app.tr.translate(text, tgt, c.local ? 'libre' : undefined)).text); } catch (e) { tr = ''; this.lastError = e.message; }
             }
             const line = this.push({ who: 'others', text: cut(text, 400), lang, prob: r.prob === undefined ? 1 : r.prob, tr: cut(tr, 400), unsure });
             return { line };
         } finally { this.busy = false; }
     }
 
+    /** 9.9: Daten für das OBS-Overlay /subs – nur die letzten Sekunden, Aufrufer (localapi) prüft zusätzlich Panik/Privat/Sichtbarkeit */
+    overlay(sec, max, who) {
+        const c = this.cfg(), now = Date.now(), win = Math.max(2, Math.min(60, int(sec) || c.max_sec)) * 1000;
+        const lines = this.lines.filter(l => now - l.t <= win && (!who || who === 'all' || l.who === who)).slice(-Math.max(1, Math.min(6, int(max) || 2)));
+        return { on: !!c.enabled, show_orig: !!c.show_orig, lines: lines.map(l => ({ id: l.id, who: l.who, text: l.text, tr: l.tr, flag: l.flag, unsure: !!l.unsure })) };
+    }
     state(since) {
         const c = this.cfg();
         const sp = this.app.speech, st = sp ? sp.status() : null;
         return { cfg: c, target: this.target(c), lines: this.recent(int(since)), busy: this.busy, dropped: this.dropped, error: this.lastError || '', flags: FLAGS,
             langs: require('./speech').LANGS, models: require('./speech').MODELS, have: st ? st.have : {}, bin: st ? !!st.bin : false,
-            targets: require('./translate').LANGS.map(l => [l[0], l[2]]), tr_ready: !!(this.app.tr && this.app.tr.keys && Object.values(this.app.tr.keys()).some(Boolean)) };
+            targets: require('./translate').LANGS.map(l => [l[0], l[2]]), tr_ready: !!(this.app.tr && this.app.tr.keys && (Object.values(this.app.tr.keys()).some(Boolean) || this.app.tr.libreUrl())), local_ready: !!(this.app.tr && this.app.tr.libreUrl && this.app.tr.libreUrl()) };
     }
     async action(act, input) {
         switch (act) {

@@ -18,6 +18,8 @@ const { UID, VERSION } = require('./vrchat');
 const RPC_CLIENT = '1571341160172232884';
 const { DiscordRpc } = require('./discordrpc');
 const { LocalApi } = require('./localapi');
+/** 9.9: Lautstärken, die ein Stream-Deck-Drehregler ändern darf (Kurzname → Einstellung) */
+const VOL_KEYS = { out: 'audio.volume', mon: 'dance.audio.mon_volume', out2: 'dance.audio.out_volume', voice: 'dance.audio.voice_volume' };
 
 const LANG = { eng: '🇬🇧 Englisch', deu: '🇩🇪 Deutsch', fra: '🇫🇷 Französisch', spa: '🇪🇸 Spanisch', por: '🇵🇹 Portugiesisch', ita: '🇮🇹 Italienisch', nld: '🇳🇱 Niederländisch',
     pol: '🇵🇱 Polnisch', rus: '🇷🇺 Russisch', ukr: '🇺🇦 Ukrainisch', ces: '🇨🇿 Tschechisch', swe: '🇸🇪 Schwedisch', nor: '🇳🇴 Norwegisch', dan: '🇩🇰 Dänisch', fin: '🇫🇮 Finnisch',
@@ -1097,6 +1099,7 @@ class Tools {
             osc: { active: this.app.game.osc.active, avatar: this.app.game.osc.avatarId, params: Object.fromEntries(Object.entries(this.app.game.osc.params).slice(0, 64)) },
             rotator: !!c.rotator_enabled, presets: this.app.game.presets().map(p => ({ id: p.id, label: p.label, kind: p.kind })),
             notifs: (() => { try { return this.app.x.notifList({ view: 'open' }).unseen; } catch (e) { return 0; } })(),
+            vols: Object.fromEntries(Object.entries(VOL_KEYS).map(([k, key]) => [k, Number(this.app.settings.get(key))])),
             cam: { mode: (this.app.game.osc.cam || {}).Mode ?? null, zoom: (this.app.game.osc.cam || {}).Zoom ?? null, burst: !!this.app.cam.burstRun },
             macros: this.app.macros.list().map(m => ({ id: m.id, name: m.name })), running_macros: [...this.app.macros.running.keys()],
             overlay: this.host.overlayState ? this.host.overlayState() : null, speech: this.app.speech ? this.app.speech.status() : null,
@@ -1292,6 +1295,13 @@ class Tools {
                 v = type === 'int' ? Math.max(0, Math.min(255, Math.round(v))) : Math.max(-1, Math.min(1, Math.round(v * 1000) / 1000));
                 await g.oscSend('param', { name, type, value: String(v) });
                 g.osc.params[name] = v;
+                return { ok: true, value: v };
+            }
+            case 'volume_step': {   // 9.9: Stream-Deck+-Drehregler für die Lautstärken der App (Ausgabe, Tanz-Studio) – nur diese Einstellungen, 0–100
+                const key = Object.prototype.hasOwnProperty.call(VOL_KEYS, str(d.which)) ? VOL_KEYS[str(d.which)] : null;
+                if (!key) throw new UserError('Unbekannte Lautstärke.');
+                const cur = Number(this.app.settings.get(key)), v = Math.max(0, Math.min(100, Math.round((Number.isFinite(cur) ? cur : 100) + (Number(d.step) || 0))));
+                this.app.settings.save({ [key]: v });
                 return { ok: true, value: v };
             }
             case 'friend': {

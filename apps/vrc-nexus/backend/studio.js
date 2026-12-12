@@ -14,6 +14,7 @@ const OVERLAYS = [
     ['obs', 'Info-Leiste', '/obs', 'Welt, Spieler, Zeit, Musik, Chatbox (z. B. 900 × 220)'],
     ['chat', 'Stream-Chat', '/chat', 'Twitch/YouTube-Chat, Einlösungen, Alerts, Umfrage (z. B. 420 × 600)'],
     ['bar', 'Stream-Leiste oben', '/bar', 'Welt, Laufband, Puls, Song, Ziel (1920 × 260)'],
+    ['subs', 'Live-Untertitel', '/subs', 'Untertitel (und lokale Übersetzung) der Spracherkennung (z. B. 1280 × 200)'],
 ];
 const IDS = OVERLAYS.map(o => o[0]);
 const ALERTS = [['sub', 'Abo', '⭐'], ['resub', 'Abo-Verlängerung', '🔁'], ['subgift', 'Geschenk-Abo', '🎁'], ['raid', 'Raid', '🚀'], ['bits', 'Bits', '💎'], ['superchat', 'Super Chat', '💰'], ['member', 'Mitglied', '🏅'], ['first', 'Erster im Chat', '🥇']];

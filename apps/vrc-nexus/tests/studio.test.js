@@ -40,7 +40,7 @@ module.exports = test => {
         let st = await post('studio_get');
         assert.deepStrictEqual(st.obs.scenes.slice().sort(), ['Panik', 'Spiel', 'Talk']);
         assert.strictEqual(st.obs.safe, 'Panik'); assert.ok(st.obs.connected && !st.panic && st.int_obs);
-        assert.deepStrictEqual(st.overlays.map(o => o.id), ['obs', 'chat', 'bar']);
+        assert.deepStrictEqual(st.overlays.map(o => o.id), ['obs', 'chat', 'bar', 'subs']);
         assert.ok(st.overlays.every(o => !o.hidden && o.url.startsWith('http://127.0.0.1:17993/') && o.url.includes('token=')));
         assert.ok(st.alerts.some(a => a.kind === 'raid') && st.stream && Array.isArray(st.stream.timers));
 
@@ -94,6 +94,7 @@ module.exports = test => {
         assert.deepStrictEqual(reqs.filter(x => x[0] === 'SetCurrentProgramScene').pop(), ['SetCurrentProgramScene', { sceneName: 'Panik' }]);
         for (const id of ['obs', 'chat', 'bar']) assert.strictEqual((await getJ('/' + id + '.json')).hidden, true, id + ' leer bei Panik');
         const stp = await post('studio_get'); assert.ok(stp.panic && stp.overlays.every(x => x.hidden && x.on !== undefined));
+        { const sj = await getJ('/subs.json'); assert.ok(sj.hidden === true && sj.lines.length === 0, '9.9: Untertitel-Overlay bei Panik leer'); }
         await assert.rejects(post('studio_preset_apply', { id: p.id }), /Gesperrt/);
         await assert.rejects(post('studio_scene', { scene: 'Spiel' }), /Gesperrt/);
         await assert.rejects(app.tools.apiAction('studio_next', {}), /Gesperrt/);
@@ -101,6 +102,7 @@ module.exports = test => {
         assert.strictEqual(sent.length, 0, 'keine Chatbox-Nachricht bei Panik');
         await app.nsfw.allClear();
         assert.ok(!(await getJ('/bar.json')).hidden && (await post('studio_get')).overlays.every(x => !x.hidden));
+        assert.ok(!(await getJ('/subs.json')).hidden, '9.9: Untertitel-Overlay nach Entwarnung wieder da');
         // Privat-Modus allein sperrt ebenfalls
         app.nsfw.private = true; await assert.rejects(post('studio_preset_apply', { id: p.id }), /Gesperrt/); assert.strictEqual((await getJ('/chat.json')).hidden, true); app.nsfw.private = false;
 

@@ -87,9 +87,11 @@ module.exports = test => {
             app.offline.store('user', { id: 'big' }, { blob: 'x'.repeat(300 * 1024) });
             assert.ok(!app.offline.cached('user', { id: 'big' }), 'zu große Antworten werden nicht gemerkt');
             // Windows-App (ohne Offline-Modus): unverändert – Fehler wie bisher, nichts gespeichert
+            assert.strictEqual(desk.offline.status().enabled, true, '9.9: am PC standardmäßig an (Einstellung sys.offline)');
+            desk.settings.save({ 'sys.offline': '' });
             vr.down = false; await desk.post({ act: 'world', id: W1 }, {}); vr.down = true;
             await assert.rejects(desk.post({ act: 'world', id: W1 }, {}), /nicht erreichbar/);
-            assert.strictEqual(desk.offline.status().enabled, false);
+            assert.strictEqual(desk.offline.status().enabled, false, 'Einstellung aus = wie bisher');
             assert.strictEqual(desk.db.prepare('SELECT COUNT(*) FROM offline_cache').value(), 0);
             // keine 18+-Aktion im Zwischenspeicher
             const { CACHE } = require('../backend/offline');
