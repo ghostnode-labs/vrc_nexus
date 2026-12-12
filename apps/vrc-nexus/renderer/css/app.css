@@ -2361,3 +2361,14 @@ body.nav-side .vx-sidefoot .vx-hbtn em { white-space: normal; text-overflow: cli
 /* Auswahl-Gruppen („Sprache ▾“) klappen in der Leiste nach unten auf statt als schwebendes Feld über der Leiste zu liegen */
 body.nav-side .vx-sidesub-items .nc-subgrp { position: static; display: flex; flex-direction: column; align-items: stretch; }
 body.nav-side .vx-sidesub-items .nc-subdrop { position: static; min-width: 0; padding: 2px 0 2px 14px; background: none; border: 0; box-shadow: none; }
+
+/* 9.9.4: Freundeskarten – VRC+ und Pronomen nie buchstabenweise umbrechen; passen sie nicht neben den Namen, rutschen sie in die nächste Zeile,
+   der Name bekommt Vorrang und wird erst danach mit „…“ gekürzt */
+.fc-name { flex-wrap: wrap; row-gap: 2px; }
+.fc-name b { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.fc-name > .dc-vrcp, .fc-name > .vx-pron, .fc-name > .vx-vfav { flex: 0 0 auto; white-space: nowrap; margin-left: 0; }
+.fc-name > .vx-pron { flex-shrink: 1; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* Ortszeile: Welt und Instanz-Art kürzen sich mit „…“ statt in die Zeit-/Beitreten-Spalte zu laufen (Instanz-Art gibt zuerst nach) */
+.fc-loc { overflow: hidden; }
+.fc-loc a { flex: 0 1 auto; min-width: 2.5em; }
+.fc-loc small { flex: 0 2 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

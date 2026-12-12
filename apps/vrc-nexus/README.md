@@ -26,6 +26,9 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.9.5 – friend cards fix
+- 🧭 **Friend cards:** VRC+ and pronoun tags no longer break letter by letter in narrow cards – they move to their own line, names get more room, and world/instance names shorten with „…“ instead of running into the time column.
+
 ### New in 9.9.4 – up to date with VRChat
 - 🔑 **New login page:** sign-in and **saved accounts** side by side, **sign in with a QR code** from the VRChat app on your phone, switch accounts in one click. Saving the password is **opt-in only** and uses the system key store (Windows DPAPI) – never in backups, exports, sync or logs; panic, sign-out and removing the account delete it.
 - 🗓 **VRChat calendar:** discover and featured events, search, create and edit with repeat, languages, tags, image and group roles, instances linked to calendar events, ICS export and reminders for events you follow.
