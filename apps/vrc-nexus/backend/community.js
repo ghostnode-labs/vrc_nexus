@@ -15,7 +15,8 @@ const ACTS = { comm_me: 'me', comm_feed: 'feed', comm_thread: 'thread', comm_pos
 const CLUB_ACTS = ['list', 'view', 'create', 'update', 'join', 'leave', 'manage', 'post', 'post_mod', 'gallery_add', 'gallery_del', 'event_save', 'event_cancel', 'rsvp', 'calendar',
     'ban', 'unban', 'appeal', 'appeal_decide', 'queue', 'queue_decide', 'wordfilter', 'ticket_new', 'tickets', 'ticket_view', 'ticket_reply',   // 7.2
     'partners', 'partner_request', 'partner_answer', 'invite_new', 'invites', 'invite_delete', 'stats',
-    'door', 'door_check', 'couple_list', 'couple_invite', 'couple_answer', 'couple_edit', 'couple_end', 'tpl_list', 'tpl_get', 'tpl_save', 'tpl_rate', 'tpl_del', 'tpl_queue'];   // 7.3.2 (18+ prüft der Server)
+    'door', 'door_check', 'couple_list', 'couple_invite', 'couple_answer', 'couple_edit', 'couple_end', 'tpl_list', 'tpl_get', 'tpl_save', 'tpl_rate', 'tpl_del', 'tpl_queue',   // 7.3.2 (18+ prüft der Server)
+    'tpl_license', 'tpl_report', 'tpl_reports', 'tpl_meta'];   // 9.9: Lizenz & Melden (18+ und Mod-Recht prüft der Server)
 const WIKI_ACTS = ['list', 'get', 'creator', 'save', 'review', 'tag', 'creator_save', 'queue', 'queue_decide'];   // 7.2
 const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
