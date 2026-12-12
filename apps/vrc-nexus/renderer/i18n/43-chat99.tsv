@@ -1,0 +1,36 @@
+// 9.9: Sprach-Nachrichten und Nachrichten an Personen ohne Nexus (renderer/js/nexus-chatvoice.js, nexus-chat2.js)
+Sprach-Nachricht	Voice message	Message vocal	ボイスメッセージ
+Bleibt verschlüsselt auf diesem Gerät, bis die Person Nexus nutzt und deine Anfrage annimmt.	Stays encrypted on this device until the person uses Nexus and accepts your request.	Reste chiffré sur cet appareil jusqu’à ce que la personne utilise Nexus et accepte ta demande.	この人がNexusを使い始めてリクエストを承認するまで、この端末で暗号化されたまま保管されます。
+wartet auf Zustellung	waiting for delivery	en attente de livraison	配信待ち
+Diese Person blockieren – ihre Nachrichten kommen nicht mehr an	Block this person – their messages will no longer arrive	Bloquer cette personne – ses messages n’arriveront plus	この人をブロック – メッセージは届かなくなります
+Diese Person nutzt Nexus (noch) nicht.	This person does not use Nexus (yet).	Cette personne n’utilise pas (encore) Nexus.	この人は（まだ）Nexusを使っていません。
+Deine Textnachricht bleibt verschlüsselt auf diesem Gerät. Zugestellt wird sie erst, wenn die Person Nexus nutzt, ihr VRChat-Konto über GhostNode verbindet und deine Anfrage annimmt – sonst verfällt sie nach 30 Tagen. GhostNode erfährt nur, dass du wartest, nie den Inhalt. Über VRChat wird nichts gesendet.	Your text message stays encrypted on this device. It is only delivered once the person uses Nexus, connects their VRChat account via GhostNode and accepts your request – otherwise it expires after 30 days. GhostNode only learns that you are waiting, never the content. Nothing is sent via VRChat.	Ton message texte reste chiffré sur cet appareil. Il n’est livré que lorsque la personne utilise Nexus, relie son compte VRChat via GhostNode et accepte ta demande – sinon il expire après 30 jours. GhostNode sait seulement que tu attends, jamais le contenu. Rien n’est envoyé via VRChat.	テキストメッセージはこの端末で暗号化されたまま保管されます。相手がNexusを使い、GhostNode経由でVRChatアカウントを接続し、リクエストを承認したときにだけ配信されます。そうでなければ30日後に期限切れになります。GhostNodeが知るのは待機中であることだけで、内容は決して知りません。VRChat経由では何も送信されません。
+Wartende Nachrichten	Waiting messages	Messages en attente	待機中のメッセージ
+Blockierte Personen können dir keine Nachrichten und keine Anfragen schicken. Sie erfahren nicht, dass du sie blockiert hast.	Blocked people cannot send you messages or requests. They are not told that you blocked them.	Les personnes bloquées ne peuvent t’envoyer ni messages ni demandes. Elles ne savent pas que tu les as bloquées.	ブロックした人はメッセージもリクエストも送れません。ブロックされたことは相手に通知されません。
+gemeldet	reported	signalé	報告済み
+Niemand blockiert.	Nobody blocked.	Personne n’est bloqué.	ブロック中の人はいません。
+Nachrichten-Anfragen	Message requests	Demandes de message	メッセージリクエスト
+Diese Personen haben dir geschrieben, bevor du Nexus genutzt hast. Erst wenn du annimmst, schicken sie die Nachrichten Ende-zu-Ende-verschlüsselt.	These people wrote to you before you used Nexus. Only once you accept do they send the messages, end-to-end encrypted.	Ces personnes t’ont écrit avant que tu utilises Nexus. Ce n’est qu’après ton acceptation qu’elles envoient les messages, chiffrés de bout en bout.	この人たちはあなたがNexusを使う前にメッセージを書きました。承認すると、メッセージがエンドツーエンド暗号化で送信されます。
+Diese Person blockieren? Sie erfährt es nicht, kann dir aber nichts mehr schicken.	Block this person? They will not be told, but can no longer send you anything.	Bloquer cette personne ? Elle n’en sera pas informée, mais ne pourra plus rien t’envoyer.	この人をブロックしますか？相手には通知されませんが、何も送れなくなります。
+Was ist passiert? (optional, geht ans GhostNode-Team; die Person wird auch blockiert)	What happened? (optional, goes to the GhostNode team; the person is also blocked)	Que s’est-il passé ? (facultatif, envoyé à l’équipe GhostNode ; la personne est aussi bloquée)	何がありましたか？（任意、GhostNodeチームに送信されます。この人はブロックもされます）
+Wartende Nachrichten zurückziehen? Sie werden nicht mehr zugestellt.	Withdraw waiting messages? They will no longer be delivered.	Retirer les messages en attente ? Ils ne seront plus livrés.	待機中のメッセージを取り消しますか？配信されなくなります。
+Gesperrt: Panik oder Privat-Modus	Locked: panic or private mode	Verrouillé : panique ou mode privé	ロック中：パニックまたはプライベートモード
+Sprach-Nachricht: gedrückt halten (oder Alt+V halten), loslassen sendet – kurz klicken startet und stoppt	Voice message: press and hold (or hold Alt+V), release to send – a short click starts and stops	Message vocal : maintenir appuyé (ou maintenir Alt+V), relâcher pour envoyer – un clic court démarre et arrête	ボイスメッセージ：押し続けて（またはAlt+Vを押し続けて）、離すと送信 – 短くクリックで開始／停止
+Aufnahme beenden und senden	Stop recording and send	Arrêter l’enregistrement et envoyer	録音を終了して送信
+Aufnahme verwerfen	Discard recording	Annuler l’enregistrement	録音を破棄
+Sprach-Nachricht aufnehmen	Record voice message	Enregistrer un message vocal	ボイスメッセージを録音
+Wiedergabe-Geschwindigkeit	Playback speed	Vitesse de lecture	再生速度
+Transkript erstellen (nur lokal mit whisper.cpp, nie in der Cloud)	Create transcript (locally with whisper.cpp only, never in the cloud)	Créer une transcription (localement avec whisper.cpp uniquement, jamais dans le cloud)	文字起こしを作成（whisper.cppでローカルのみ、クラウドは使いません）
+Transkript (lokal)	Transcript (local)	Transcription (locale)	文字起こし（ローカル）
+Aufnahme wird hier nicht unterstützt.	Recording is not supported here.	L’enregistrement n’est pas pris en charge ici.	ここでは録音できません。
+Kein Zugriff aufs Mikrofon.	No access to the microphone.	Pas d’accès au microphone.	マイクにアクセスできません。
+Zu kurz – zum Aufnehmen gedrückt halten.	Too short – press and hold to record.	Trop court – maintiens appuyé pour enregistrer.	短すぎます – 押し続けて録音してください。
+Sprach-Nachricht wird verschlüsselt und gesendet …	Voice message is being encrypted and sent …	Le message vocal est chiffré et envoyé …	ボイスメッセージを暗号化して送信中 …
+Sprach-Nachricht nicht verfügbar (abgelaufen, gelöscht, gesperrt oder verändert).	Voice message not available (expired, deleted, locked or altered).	Message vocal indisponible (expiré, supprimé, verrouillé ou modifié).	ボイスメッセージを利用できません（期限切れ、削除、ロック、または改ざん）。
+Transkript wird lokal erstellt …	Creating transcript locally …	Transcription en cours en local …	ローカルで文字起こし中 …
+Keine Sprache erkannt.	No speech detected.	Aucune parole détectée.	音声が検出されませんでした。
+Angenommen – die Nachrichten kommen verschlüsselt, sobald das Gerät der Person online ist.	Accepted – the messages arrive encrypted as soon as the person’s device is online.	Accepté – les messages arrivent chiffrés dès que l’appareil de la personne est en ligne.	承認しました – 相手の端末がオンラインになると、メッセージが暗号化されて届きます。
+Abgelehnt.	Declined.	Refusé.	拒否しました。
+Gemeldet und blockiert.	Reported and blocked.	Signalé et bloqué.	報告してブロックしました。
+Blockiert – diese Person kann dir keine Nachrichten mehr schicken.	Blocked – this person can no longer send you messages.	Bloqué – cette personne ne peut plus t’envoyer de messages.	ブロックしました – この人はもうメッセージを送れません。
+Blockierung aufgehoben.	Unblocked.	Déblocage effectué.	ブロックを解除しました。

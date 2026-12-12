@@ -20,12 +20,16 @@
  *   - Ändert sich die Mitgliederliste (oder nach 100 Nachrichten / 7 Tagen), baut jedes Mitglied vor der nächsten
  *     Nachricht eine NEUE Sender-Sitzung und verteilt sie nur an die aktuellen Mitglieder – Entfernte lesen nichts Neues mit.
  *   - Mitglieder verwaltet die Person, die die Gruppe erstellt hat (Admin der Gruppe); verlassen kann jede/r.
+ * 9.9: Sprach-Nachrichten (backend/chatvoice.js – Datei mit Zufallsschlüssel AES-256-GCM, Schlüssel + Hash nur in der E2E-Nachricht) und
+ *   Nachrichten an Personen ohne Nexus (backend/chatwait.js – Inhalt bleibt auf diesem Gerät, Server kennt nur „wartet auf“).
  */
 const crypto = require('crypto');
 const E = require('./e2ee');
 const { SignalProto, PROTO: SIGNAL, remoteCapable } = require('./signal');
 const NEXUS = 'nexus-v1';
 const { str, int, cut, now, UserError } = require('./util');
+const CV = require('./chatvoice');
+const { ChatWait } = require('./chatwait');
 
 const BASE = () => (process.env.NEXUS_CHAT_BASE || process.env.NEXUS_ACCT_BASE || process.env.NEXUS_RELAY_BASE || require('./servers').nexus()).replace(/\/+$/, '');
 const UID = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/;   // auch kurze IDs älterer Konten
@@ -51,7 +55,7 @@ const gSign = (privB64, data) => crypto.sign(null, data, crypto.createPrivateKey
 const gVerify = (pubB64, data, sig) => { try { const raw = Buffer.from(str(pubB64), 'base64'); if (raw.length !== 32) return false; return crypto.verify(null, data, crypto.createPublicKey({ key: Buffer.concat([RAW_E, raw]), format: 'der', type: 'spki' }), Buffer.from(str(sig), 'base64')); } catch (e) { return false; } };
 
 class Chat {
-    constructor(app, crypt) { this.app = app; this.crypt = crypt; this.timer = null; this.error = ''; this.busy = null; this.unread = 0; this.imgs = new Map(); this.sig = new SignalProto(this); }
+    constructor(app, crypt) { this.app = app; this.crypt = crypt; this.timer = null; this.error = ''; this.busy = null; this.unread = 0; this.imgs = new Map(); this.sig = new SignalProto(this); this.voice = new CV.ChatVoice(this); this.wait = new ChatWait(this); }
     // ---------- verschlüsselter Speicher ----------
     get(k, d) { try { const v = this.app.db.setting(k, ''); return v ? JSON.parse(this.crypt.decrypt(v)) : d; } catch (e) { return d; } }
     put(k, v) { this.app.db.setSetting(k, this.crypt.encrypt(JSON.stringify(v))); }
@@ -69,7 +73,8 @@ class Chat {
     }
 
     // ---------- Gerät ----------
-    async device() {
+    /** force: neu veröffentlichen (9.9: nach „Mit GhostNode verbinden“ merkt sich der Server so das GhostNode-Konto des Geräts) */
+    async device(force) {
         let dev = this.get(this.key('chat_dev'), null);
         if (!dev) { dev = E.newDevice(50); this.put(this.key('chat_dev'), dev); }
         // 8.3 signal-v1 (libsignal) zusätzlich, wenn die Bibliothek auf diesem Gerät läuft – sonst nur nexus-v1
@@ -77,7 +82,7 @@ class Chat {
         let rotated = false;
         if (Date.now() - (dev.spk.at || 0) > 7 * 86400000) { E.rotateSpk(dev); this.put(this.key('chat_dev'), dev); rotated = true; }
         const sigWant = !!sk && dev.sigProtos !== 0 && (dev.sigProtos === undefined || this.sig.needsPublish(sk));
-        if (!dev.published || rotated || (dev.pendingOpks || []).length || sigWant) {
+        if (!dev.published || force || rotated || (dev.pendingOpks || []).length || sigWant) {
             const body = E.bundle(dev);
             let part = null;
             if (sk) { part = this.sig.publishPart(sk); body.protos = [NEXUS, SIGNAL]; body.sig = part; }
@@ -106,9 +111,15 @@ class Chat {
         uid = str(uid).toLowerCase();
         text = cut(str(text).replace(/\r/g, ''), 4000).trim();
         extra = extra || {};
-        if (!text && !extra.img && !extra.hr) throw new UserError('Leere Nachricht.');
-        const msg = Object.assign({ t: extra.hr ? 'hr' : 'msg', id: rid(), text, at: Date.now(), conv: uid }, extra.reply ? { reply: extra.reply } : {}, extra.img ? { img: extra.img } : {}, extra.hr ? { hr: extra.hr } : {});
-        await this.sendPayload(uid, msg);
+        if (!text && !extra.img && !extra.hr && !extra.voice) throw new UserError('Leere Nachricht.');
+        const msg = Object.assign({ t: extra.hr ? 'hr' : 'msg', id: rid(), text, at: Date.now(), conv: uid }, extra.reply ? { reply: extra.reply } : {}, extra.img ? { img: extra.img } : {}, extra.hr ? { hr: extra.hr } : {}, extra.voice ? { voice: extra.voice } : {});
+        try { await this.sendPayload(uid, msg); }
+        catch (e) {
+            // 9.9: Person ohne Chat-Gerät → Text bleibt verschlüsselt auf diesem Gerät, bis sie Nexus nutzt und annimmt (backend/chatwait.js)
+            if (!e || e.code !== 'NODEV' || isGroup(uid)) throw e;
+            if ((await this.wait.queue(uid, msg)) === 'ready') await this.sendPayload(uid, msg);
+            else { this.apply(uid, Object.assign({}, msg, { wait: 1 }), true); return Object.assign({ waiting: true }, msg); }
+        }
         this.apply(uid, msg, true);
         return msg;
     }
@@ -116,11 +127,18 @@ class Chat {
     async control(uid, p) {
         uid = str(uid).toLowerCase();
         const msg = Object.assign({ id: rid(), at: Date.now(), conv: uid }, p);
-        await this.sendPayload(uid, msg);
+        try { await this.sendPayload(uid, msg); }
+        catch (e) {
+            if (!e || e.code !== 'NODEV') throw e;
+            // 9.9: noch wartende Nachricht bearbeiten/löschen geht nur lokal; alles andere braucht ein Gerät der Gegenseite
+            if (!((p.t === 'edit' || p.t === 'del') && this.wait.local(uid, msg))) throw e;
+        }
         this.apply(uid, msg, true);
         return msg;
     }
-    async sendPayload(uid, msg) {
+    /** opts.wait: Warte-Zustellung (9.9) – nur an Geräte des GhostNode-Kontos, das die Anfrage angenommen hat (Server filtert mit wait=1) */
+    async sendPayload(uid, msg, opts) {
+        const w = opts && opts.wait ? { wait: 1 } : {};
         if (isGroup(uid)) return this.groupSend(uid.slice(2), msg);
         if (!UID.test(uid)) throw new UserError('Ungültige VRChat-User-ID.');
         const dev = await this.device(), mine = this.me().account.vrc_id;
@@ -128,13 +146,13 @@ class Chat {
         const sess = this.sessions();
         const out = [];
         for (const target of [uid, mine]) {
-            const devs = (await this.call('devices', { uid: target })).devices.filter(d => d.device !== dev.id);
-            if (target === uid) { if (!devs.length) throw new UserError('Diese Person hat den Chat noch nicht eingerichtet (muss Nexus-Community → Chat einmal öffnen).'); this.checkKeys(uid, devs); }
+            const devs = (await this.call('devices', Object.assign({ uid: target }, target === uid ? w : {}))).devices.filter(d => d.device !== dev.id);
+            if (target === uid) { if (!devs.length) { const e = new UserError('Diese Person hat den Chat noch nicht eingerichtet (muss Nexus-Community → Chat einmal öffnen).'); e.code = 'NODEV'; throw e; } this.checkKeys(uid, devs); }
             const proto = {};
             for (const d of devs) proto[d.device] = this.protoFor(target, d, sess);
             const need = devs.filter(d => proto[d.device] === SIGNAL ? !this.sig.hasSession(target + '.' + d.device) : !sess[target + '|' + d.device]).map(d => d.device);
             if (need.length) {
-                const b = await this.call('bundles', { uid: target, skip: devs.map(d => d.device).filter(x => !need.includes(x)), sig: this.sig.available() ? 1 : 0 });
+                const b = await this.call('bundles', Object.assign({ uid: target, skip: devs.map(d => d.device).filter(x => !need.includes(x)), sig: this.sig.available() ? 1 : 0 }, target === uid ? w : {}));
                 for (const x of b.bundles) {
                     if (!need.includes(x.device)) continue;
                     if (proto[x.device] === SIGNAL && x.sig) {
@@ -172,6 +190,8 @@ class Chat {
             if (p.reply && typeof p.reply === 'object') m.reply = { id: str(p.reply.id), text: cut(str(p.reply.text), 140), me: !!p.reply.me };
             if (p.img && typeof p.img === 'object' && /^[0-9a-f]{32}$/.test(str(p.img.b))) m.img = { b: str(p.img.b), k: str(p.img.k), n: str(p.img.n), m: /^image\/(png|jpeg|gif|webp)$/.test(str(p.img.m)) ? str(p.img.m) : 'image/png', s: int(p.img.s) };
             if (p.t === 'hr') m.hr = Math.max(0, Math.min(300, int(p.hr)));
+            if (p.voice) { const v = CV.clean(p.voice); if (v) m.voice = v; else if (!m.text) return false; }   // 9.9 Sprach-Nachricht
+            if (fromMe && p.wait) m.wait = 1;   // 9.9: wartet auf eine Person ohne Nexus (nur lokal)
             l.push(m); l.sort((a, b) => a.at - b.at);
             if (!fromMe && !grp && p.t === 'msg' && this.app.nsfwcare) try { this.app.nsfwcare.onChat(conv, m.text); } catch (e) { /* egal */ }   // 7.3 Gruppen-Safeword
             if (l.length > KEEP) l.splice(0, l.length - KEEP);
@@ -185,7 +205,9 @@ class Chat {
             m.text = cut(str(p.text), 4000); m.edited = at;
         } else if (p.t === 'del') {
             const m = find(p.ref); if (!m || m.me !== fromMe || (grp && !fromMe && m.from !== str(from))) return false;
-            Object.assign(m, { deleted: true, text: '', reacts: {} }); delete m.img; delete m.hr; delete m.reply;
+            if (m.voice) this.voice.cache.delete(m.voice.b);   // 9.9: entschlüsselte Daten sofort aus dem Speicher (auch beim Empfänger)
+            if (m.img) this.imgs.delete(m.img.b);
+            Object.assign(m, { deleted: true, text: '', reacts: {} }); delete m.img; delete m.hr; delete m.reply; delete m.voice; delete m.wait;
         } else if (p.t === 'read') {
             if (fromMe || grp) return false;   // eigene andere Geräte: nichts zu tun
             for (const m of l) if (m.me && m.at <= int(p.upto)) m.read = true;
@@ -267,6 +289,7 @@ class Chat {
             if (sk2 && dev.sigProtos === 0 && Date.now() - (dev.sigRetry || 0) > 6 * 3600000) { delete dev.sigProtos; this.put(this.key('chat_dev'), dev); }   // Server inzwischen aktualisiert?
             if (d.opks < 15 || (sk2 && dev.sigProtos !== 0 && this.sig.needsPublish(sk2)) || (sk2 && dev.sigProtos === undefined)) await this.device();
             this.error = '';
+            try { await this.wait.tick(); } catch (e) { /* 9.9: Warte-Nachrichten – beim nächsten Abruf wieder */ }
             if (got && this.app.tools && this.app.tools.host && this.app.tools.host.notify && !this.focus) this.app.tools.host.notify('💬 Neue Nachricht', got + ' neue verschlüsselte Nachricht' + (got === 1 ? '' : 'en'), false);
             return got;
         })().catch(e => { this.error = e.message; throw e; }).finally(() => { this.busy = null; });
@@ -331,7 +354,9 @@ class Chat {
             await this.control(uid, { t: 'read', upto: last.at }).catch(() => {});
         }
         const favs = this.favs().filter(f => f.conv === uid).map(f => f.id);
-        return { uid, messages: this.convs()[uid] || [], pins: cm.pins || [], favs, emoji: EMOJI, prefs: this.prefs(), safety, signal, devices, ready: devices.length > 0, verified: !!k.verified, changed: !!k.changed, error: this.error };
+        // 9.9: ohne Gerät der Gegenseite → Text darf warten (bleibt auf diesem Gerät); Sprach-Nachrichten-Stand für die Oberfläche
+        return { uid, messages: this.convs()[uid] || [], pins: cm.pins || [], favs, emoji: EMOJI, prefs: this.prefs(), safety, signal, devices, ready: devices.length > 0, verified: !!k.verified, changed: !!k.changed, error: this.error,
+            can_wait: !devices.length && !this.error, waiting: this.wait.info(uid), voice: this.voice.state() };
     }
     meta() { return this.get(this.key('chat_meta'), {}); }
     favs() { return this.get(this.key('chat_favs'), []); }
@@ -346,23 +371,37 @@ class Chat {
         if (!mime) throw new UserError('Nur PNG, JPEG, GIF oder WebP.');
         const key = crypto.randomBytes(32), iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv);
         const ct = Buffer.concat([c.update(buf), c.final(), c.getAuthTag()]);
-        const g = isGroup(uid) ? this.groups()[str(uid).slice(2)] : null;
-        const up = await this.call('blob_put', { data: ct.toString('base64'), allow: g ? g.members : [str(uid).toLowerCase()] });
-        return this.send(uid, caption, { img: { b: str(up.id), k: key.toString('base64'), n: iv.toString('base64'), m: mime, s: buf.length } });
+        const up = await this.call('blob_put', { data: ct.toString('base64'), allow: this.membersOf(uid) });
+        try { return await this.send(uid, caption, { img: { b: str(up.id), k: key.toString('base64'), n: iv.toString('base64'), m: mime, s: buf.length } }); }
+        catch (e) { await this.call('blob_del', { id: str(up.id) }).catch(() => {}); throw e; }   // 9.9: nicht zugestellt → Chiffretext nicht liegen lassen
     }
+    /** 9.9: wer einen Chiffretext laden darf (1:1: Gegenüber; Gruppe: Mitglieder) */
+    membersOf(uid) { const g = isGroup(uid) ? this.groups()[str(uid).slice(2)] : null; return g ? g.members : [str(uid).toLowerCase()]; }
+    /** „<uid>:<msgid>“ → Nachricht (oder null) */
+    msgByRef(ref) {
+        const r0 = str(ref).toLowerCase(), cut0 = r0.lastIndexOf(':'), uid = r0.slice(0, cut0), id = r0.slice(cut0 + 1);
+        return CONV.test(uid || '') && /^[0-9a-f]{16}$/.test(id || '') ? (this.convs()[uid] || []).find(x => x.id === id) || null : null;
+    }
+    /** Chiffretext vom Briefkasten holen (null = weg/abgelaufen) */
+    async blob(id) {
+        const o = this.me();
+        let r;
+        try { r = await fetch(BASE() + '/nexuschat.php?a=blob_get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: o.token, id }), signal: AbortSignal.timeout(30000) }); }
+        catch (e) { return null; }
+        if (!r.ok || !/octet-stream/.test(r.headers.get('content-type') || '')) return null;
+        return Buffer.from(await r.arrayBuffer());
+    }
+    /** eine Unterhaltung lokal ändern (z. B. Zustell-Stand, Transkript) */
+    patchConv(uid, fn) { const c = this.convs(), l = c[uid]; if (!l) return; fn(l); this.put(this.key('chat_msgs'), c); }
+    patchMsg(uid, id, fn) { this.patchConv(str(uid).toLowerCase(), l => { const m = l.find(x => x.id === str(id)); if (m) fn(m); }); }
     /** Bild für die Oberfläche: nexus.php?chimg=<uid>:<msgid> – laden, entschlüsseln, kurz im Speicher halten */
     async image(ref) {
-        const r0 = str(ref).toLowerCase(), cut0 = r0.lastIndexOf(':'), uid = r0.slice(0, cut0), id = r0.slice(cut0 + 1);
-        const m = CONV.test(uid || '') && /^[0-9a-f]{16}$/.test(id || '') ? (this.convs()[uid] || []).find(x => x.id === id) : null;
+        const m = this.msgByRef(ref);
         if (!m || !m.img) return { status: 404, headers: {}, body: '' };
         let body = this.imgs.get(m.img.b);
         if (!body) {
-            const o = this.me();
-            let r;
-            try { r = await fetch(BASE() + '/nexuschat.php?a=blob_get', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: o.token, id: m.img.b }), signal: AbortSignal.timeout(30000) }); }
-            catch (e) { return { status: 502, headers: {}, body: '' }; }
-            if (!r.ok || !/octet-stream/.test(r.headers.get('content-type') || '')) return { status: 404, headers: {}, body: '' };
-            const ct = Buffer.from(await r.arrayBuffer());
+            const ct = await this.blob(m.img.b);
+            if (!ct) return { status: 404, headers: {}, body: '' };
             try {
                 const d = crypto.createDecipheriv('aes-256-gcm', Buffer.from(m.img.k, 'base64'), Buffer.from(m.img.n, 'base64'));
                 d.setAuthTag(ct.subarray(ct.length - 16));
@@ -502,21 +541,26 @@ class Chat {
         const names = this.names(), mine = this.me().account.vrc_id, cm = this.meta()[uid] || {};
         return { uid, group: { id: g.id, name: g.name, admin: g.admin, is_admin: g.admin === mine, left: !!g.left, members: g.members.map(x => ({ uid: x, name: names[x] || (x === mine ? '' : ''), me: x === mine, admin: x === g.admin })) },
             messages: this.convs()[uid] || [], pins: cm.pins || [], favs: this.favs().filter(f => f.conv === uid).map(f => f.id), emoji: EMOJI, prefs: this.prefs(), names,
-            safety: '', devices: [], ready: !g.left, verified: false, changed: false, error: this.error };
+            safety: '', devices: [], ready: !g.left, verified: false, changed: false, error: this.error, can_wait: false, waiting: null, voice: this.voice.state() };
     }
     parseMembers(v) { return [...new Set(str(v).split(/[\s,;]+/).map(x => x.trim().replace(/^.*\/(usr_[0-9a-f-]{36}).*$/i, '$1').toLowerCase()).filter(Boolean))]; }
     async action(act, input, files) {
         switch (act) {
-            case 'chat_list': { await this.device(); if (input.poll === '1') await this.poll().catch(() => {}); return { items: this.list(), error: this.error, device: (this.get(this.key('chat_dev'), null) || {}).id || '' }; }
+            case 'chat_list': {
+                await this.device();
+                if (input.poll === '1') { await this.poll().catch(() => {}); await this.wait.requests().catch(() => {}); }
+                return { items: this.list(), error: this.error, device: (this.get(this.key('chat_dev'), null) || {}).id || '', requests: this.wait.reqs, requests_error: this.wait.reqErr };
+            }
             case 'chat_open': { this.focus = true; await this.poll().catch(() => {}); return await this.open(input.uid); }
             case 'chat_send': { const m = await this.send(input.uid, input.text); return Object.assign(await this.open(input.uid), { sent: m.id }); }
             case 'chat_verify': { const uid = str(input.uid).toLowerCase(); const k = this.known(); if (!k[uid]) throw new UserError('Noch keine Schlüssel bekannt.'); k[uid].verified = input.on !== '0'; k[uid].changed = false; this.put(this.key('chat_known'), k); return await this.open(uid); }
             case 'chat_blur': this.focus = false; return { ok: true };
             // 9.5.2: kleine Statusabfrage für die rechte Leiste – richtet nichts ein, fragt nicht den Server (nur lokale Daten)
             case 'chat_state': {
-                try { const u = this.get(this.key('chat_unread'), {}); let n = 0; for (const v of Object.values(u)) n += Math.max(0, int(v)); return { setup: !!this.get(this.key('chat_dev'), null), unread: n, error: this.error }; }
-                catch (e) { return { setup: false, unread: 0, error: '' }; }
+                try { const u = this.get(this.key('chat_unread'), {}); let n = 0; for (const v of Object.values(u)) n += Math.max(0, int(v)); return { setup: !!this.get(this.key('chat_dev'), null), unread: n, error: this.error, voice_blocked: this.voice.blocked() }; }
+                catch (e) { return { setup: false, unread: 0, error: '', voice_blocked: this.voice.blocked() }; }
             }
+            case 'chat_voice_state': return this.voice.state();   // 9.9: nur lokal – Panik/Privat von außen (Uhr, Handy, Stream Deck, Safeword) erkennen
             // ---- 3.5 Gruppen ----
             case 'chat_group_create': {
                 const mine = this.me().account.vrc_id; await this.device();
@@ -559,11 +603,35 @@ class Chat {
             // ---- 3.4 ----
             case 'chat_react': { const m = this.msgOf(input.uid, input.ref), on = !((m.reacts || {})[input.emoji] || []).includes('me'); await this.control(input.uid, { t: 'react', ref: m.id, emoji: str(input.emoji), on }); return await this.open(input.uid); }
             case 'chat_edit': { const m = this.msgOf(input.uid, input.ref); if (!m.me || m.deleted) throw new UserError('Nur eigene Nachrichten.'); const t = cut(str(input.text).replace(/\r/g, ''), 4000).trim(); if (!t) throw new UserError('Leere Nachricht.'); await this.control(input.uid, { t: 'edit', ref: m.id, text: t }); return await this.open(input.uid); }
-            case 'chat_delete': { const m = this.msgOf(input.uid, input.ref); if (!m.me) throw new UserError('Nur eigene Nachrichten.'); await this.control(input.uid, { t: 'del', ref: m.id }); return await this.open(input.uid); }
+            case 'chat_delete': {
+                const m = this.msgOf(input.uid, input.ref); if (!m.me) throw new UserError('Nur eigene Nachrichten.');
+                const blob = (m.voice && m.voice.b) || (m.img && m.img.b) || '';
+                await this.control(input.uid, { t: 'del', ref: m.id });
+                if (blob) { this.voice.cache.delete(blob); this.imgs.delete(blob); await this.call('blob_del', { id: blob }).catch(() => {}); }   // 9.9: Chiffretext sofort weg
+                return await this.open(input.uid);
+            }
             case 'chat_reply': {   // Antworten: zitiert einen Ausschnitt der Nachricht
                 const m = this.msgOf(input.uid, input.ref);
-                const sent = await this.send(input.uid, input.text, { reply: { id: m.id, text: cut(m.deleted ? '' : (m.text || (m.img ? '🖼 Bild' : m.hr ? '💓 ' + m.hr + ' bpm' : '')), 140), me: !m.me } });
+                const sent = await this.send(input.uid, input.text, { reply: { id: m.id, text: cut(m.deleted ? '' : (m.text || (m.img ? '🖼 Bild' : m.voice ? '🎙 Sprach-Nachricht' : m.hr ? '💓 ' + m.hr + ' bpm' : '')), 140), me: !m.me } });
                 return Object.assign(await this.open(input.uid), { sent: sent.id });
+            }
+            // ---- 9.9 Sprach-Nachrichten ----
+            case 'chat_voice': { const sent = await this.voice.send(str(input.uid).toLowerCase(), files && files.file, input); return Object.assign(await this.open(input.uid), { sent: sent.id }); }
+            case 'chat_voice_tx': return await this.voice.transcribe(str(input.uid).toLowerCase(), input.ref, files && files.file);
+            // ---- 9.9 Personen ohne Nexus: Warten, Anfragen, Blockieren ----
+            case 'chat_wait_cancel': { await this.wait.cancel(str(input.uid).toLowerCase()); return await this.open(input.uid); }
+            case 'chat_wait_tick': { const r = await this.wait.tick(true); return Object.assign({ items: this.list() }, r); }
+            case 'chat_requests': return { items: await this.wait.requests(true), error: this.wait.reqErr };
+            case 'chat_request_answer': {
+                const r = await this.wait.answer(input.from, str(input.answer), input.note);
+                return { items: this.wait.reqs, msg: str(r.msg) };
+            }
+            case 'chat_blocks': return { items: await this.wait.blocks() };
+            case 'chat_block': {
+                const uid = str(input.uid).toLowerCase();
+                if (!UID.test(uid)) throw new UserError('Ungültige VRChat-User-ID.');
+                const on = input.on !== '0' && input.on !== false;
+                return { items: await this.wait.block(uid, on), msg: on ? 'Blockiert – diese Person kann dir keine Nachrichten mehr schicken.' : 'Blockierung aufgehoben.' };
             }
             case 'chat_img': { const sent = await this.sendImage(input.uid, files && files.file, input.text); return Object.assign(await this.open(input.uid), { sent: sent.id }); }
             case 'chat_hr': {

@@ -7559,3 +7559,5 @@ require('./v99g.test')(test);
 require('./posterlink.test')(test);
 // 9.9 📸 Foto-Alben (Ende-zu-Ende), Erinnerungen & Treffen (lokal)
 require('./albums99.test')(test);
+// 9.9 Nachrichten: Sprach-Nachrichten (E2E) und Nachrichten an Personen ohne Nexus (Briefkasten gemockt)
+require('./chat99.test')(test);

@@ -1,0 +1,27 @@
+/* 9.9 – 🎙 Sprach-Nachrichten und Nachrichten an Personen ohne Nexus (renderer/js/nexus-chatvoice.js, nexus-chat2.js).
+ * Nur Theme-Variablen (Kontrast in allen Themes inkl. Warm), Text ≥ 12 px, Trefferflächen ≥ 28 px (44 px bei Touch), keine Bewegung bei „weniger Bewegung“. */
+.ch-voice { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 4px; min-width: 0; }
+.ch-voice .btn { min-height: 28px; min-width: 28px; padding: 2px 8px; }
+.ch-wave { display: inline-flex; align-items: center; gap: 2px; height: 28px; flex: 1 1 120px; min-width: 96px; max-width: 260px; }
+.ch-wave i { display: block; flex: 1 1 0; min-height: 3px; border-radius: 2px; background: var(--text-muted); opacity: 0.55; }
+.ch-wave i.on { background: var(--accent-cyan); opacity: 1; }
+.ch-vtime { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 3.2em; }
+.ch-vtx { margin: 2px 0 4px; font-size: 0.8rem; line-height: 1.4; }
+.ch-vrec { min-width: 28px; min-height: 28px; }
+.ch-vrec.on { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+    .ch-vrec.on { animation: chVrec 1.2s ease-in-out infinite; }
+    @keyframes chVrec { 50% { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.35); } }
+}
+.ch-wait { color: var(--text-muted); }
+.ch-wfail { color: var(--accent-gold); font-weight: 600; }
+.ch-waitinfo { font-size: 0.8rem; line-height: 1.45; }
+.ch-reqs { margin: 6px 2px; padding: 8px 10px; }
+.ch-reqs p { margin: 4px 0 6px; font-size: 0.78rem; line-height: 1.35; }
+.ch-req { padding: 6px 0; border-top: 1px solid var(--border-color); }
+.ch-req .nc-row { gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.ch-req .btn { min-height: 28px; }
+@media (pointer: coarse) {
+    .ch-voice .btn, .ch-vrec, .ch-req .btn { min-height: 44px; min-width: 44px; }
+}
+@media (forced-colors: active) { .ch-wave i { background: CanvasText; } .ch-wave i.on { background: Highlight; } }
