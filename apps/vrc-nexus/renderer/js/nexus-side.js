@@ -132,7 +132,7 @@
         b.classList.toggle('nav-mini', !!get('navMini', false));
         b.classList.toggle('fside-mini', !!get('fsideMini', false));
         const nw = get('navW', 0), fw = get('fsideW', 0);
-        if (nw) b.style.setProperty('--nav-w', nw + 'px'); else b.style.removeProperty('--nav-w');
+        if (nw) b.style.setProperty('--nav-w', Math.max(200, nw) + 'px'); else b.style.removeProperty('--nav-w');
         if (fw) b.style.setProperty('--fside-w', fw + 'px'); else b.style.removeProperty('--fside-w');
         if (menu && !menu.querySelector('.vx-navtoggle')) {
             const t = document.createElement('button');
@@ -152,7 +152,7 @@
         const which = g.dataset.grip, b = document.body;
         b.classList.add('resizing');
         const move = ev => {
-            const w = which === 'nav' ? Math.max(170, Math.min(380, ev.clientX)) : Math.max(220, Math.min(520, window.innerWidth - ev.clientX));
+            const w = which === 'nav' ? Math.max(200, Math.min(380, ev.clientX)) : Math.max(220, Math.min(520, window.innerWidth - ev.clientX));
             b.style.setProperty(which === 'nav' ? '--nav-w' : '--fside-w', w + 'px');
             set(which === 'nav' ? 'navW' : 'fsideW', w);
         };

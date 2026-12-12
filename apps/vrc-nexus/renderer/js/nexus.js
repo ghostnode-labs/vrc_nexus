@@ -414,6 +414,17 @@
         if (h > 0) document.body.style.setProperty('--nx-corner-h', h + 'px');
     }
     window.addEventListener('resize', () => reserveCorner());
+    // 9.9.4: Leiste ein-/ausklappen oder Breite ziehen ändert „breit/schmal“ – Untermenü dann sofort passend neu aufbauen
+    // (vorher blieb das breite Untermenü in der 64-px-Leiste stehen: Texte links abgeschnitten, Einträge überlagert)
+    let sideKey = '';
+    function watchSideWidth() {
+        const m = document.getElementById('tabs'), b = document.body;
+        const k = [b.classList.contains('nav-side'), b.classList.contains('nav-mini'), m && m.getClientRects().length ? m.getBoundingClientRect().width > 120 : 0].join();
+        if (k !== sideKey) { const first = sideKey === ''; sideKey = k; if (!first) syncSubNav(); }
+    }
+    window.addEventListener('resize', watchSideWidth);
+    new MutationObserver(watchSideWidth).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    if (window.ResizeObserver && document.getElementById('tabs')) new ResizeObserver(watchSideWidth).observe(document.getElementById('tabs'));
     const SUBNAV = { client: '#ncSub', notifs: '#nfView', settings: '#setTabs', admin: '#adSub' };   // Seiten mit eigenen Unterreitern
     const subHomes = new Map();                                // verschobenes Element → ursprünglicher Platz
     function syncSubNav(name) {

@@ -2340,3 +2340,18 @@ html[data-scheme="light"] .vx-head h1 .hud-ad-t { color: #9c1458; -webkit-text-f
 .nx-lic { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 65vh; overflow-y: auto; font-size: 0.8rem; margin: 8px 0 0; }
 @media (pointer: coarse) { .nx-cr { min-width: 44px; min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .nx-cr, .nx-cr-pop { transition: none; } }
+/* 9.9.4: Schmale (eingeklappte) linke Leiste zeigt nie das breite Untermenü – Rückfall, falls die Skript-Umschaltung noch aussteht */
+body.nav-side.nav-mini .vx-sidesub { display: none !important; }
+body.nav-side.nav-mini.side-sub #tabs > .vx-tabbtn, body.nav-side.nav-mini.side-sub #tabs > .vx-mgroup, body.nav-side.nav-mini.side-sub #tabs > .vx-msec { display: revert !important; }
+/* 9.9.4: linke Leiste – Beschriftungen kürzen („…“) statt über den Rand zu laufen oder die Leiste waagerecht scrollen zu lassen */
+body.nav-side .vx-menu { overflow-x: hidden; }
+body.nav-side .vx-menu .vx-tabbtn, body.nav-side .vx-mtop, body.nav-side .vx-sidefoot .vx-hbtn, body.nav-side .vx-sideback, body.nav-side .vx-sidesub-t { min-width: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+body.nav-side .vx-menu .vx-tabbtn > em, body.nav-side .vx-mtop > em, body.nav-side .vx-sidefoot .vx-hbtn em, body.nav-side .vx-sideback em, body.nav-side .vx-sidesub-t em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+body.nav-side .vx-menu .vx-tabbtn > em, body.nav-side .vx-mtop > em { flex: 1 1 auto; }
+body.nav-side .vx-menu .vx-tabbtn .vx-badge { flex: 0 0 auto; }
+body.nav-side .vx-sidesub-items > :not(.vx-tabbtn):not(.vx-msec) :is(button, .chip, a) { display: block; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.nav-side .vx-menu .vx-tabbtn, body.nav-side .vx-mtop, body.nav-side .vx-sidefoot .vx-hbtn, body.nav-side .vx-sideback, body.nav-side .vx-sidesub-t, body.nav-side .vx-sidesub-items > * { flex-shrink: 0; }
+body.nav-side .vx-sidefoot .vx-hbtn em { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }   /* Direkt-Zugriff „Strg D“ darf umbrechen */
+/* Auswahl-Gruppen („Sprache ▾“) klappen in der Leiste nach unten auf statt als schwebendes Feld über der Leiste zu liegen */
+body.nav-side .vx-sidesub-items .nc-subgrp { position: static; display: flex; flex-direction: column; align-items: stretch; }
+body.nav-side .vx-sidesub-items .nc-subdrop { position: static; min-width: 0; padding: 2px 0 2px 14px; background: none; border: 0; box-shadow: none; }
