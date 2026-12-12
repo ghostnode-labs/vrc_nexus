@@ -44,6 +44,8 @@ class Scenes {
     }
     remove(id) { if (this.run && this.run.id === str(id)) this.stop(); return this.write(this.list().filter(s => s.id !== str(id))); }
 
+    /** 9.9: Nachbesprechung vormerken (lokal, nsfwcare) – Fehler dürfen das Ende einer Szene nie aufhalten */
+    static debrief(t, name) { try { if (t.app && t.app.nsfwcare) t.app.nsfwcare.debriefDue('scene', name); } catch (e) { /* egal */ } }
     /** Stärke eines Schritts in Runde r (0-basiert) mit Steigerung, höchstens 100 % */
     static level(step, ramp, r) { return Math.min(100, Math.round(step.strength * (1 + ramp * r / 100))); }
 
@@ -71,7 +73,7 @@ class Scenes {
         if (t.scene !== r.scene || t.consent === 'red' || locked || (t.app.nsfw && t.app.nsfw.private)) { this.run = null; if (t.scene === r.scene) t.stopAll().catch(() => {}); return; }
         r.i++;
         if (r.i >= r.steps.length) { r.i = 0; r.round++; }
-        if (r.round >= r.rounds) { this.run = null; t.scene = null; t.session.due = t.cfg().aftercare.on; t.stopAll().catch(() => {}); return; }
+        if (r.round >= r.rounds) { this.run = null; t.scene = null; t.session.due = t.cfg().aftercare.on; t.stopAll().catch(() => {}); Scenes.debrief(t, r.name); return; }
         const st = r.steps[r.i];
         r.stepStart = Date.now(); r.stepEnd = Date.now() + st.seconds * 1000;
         if (st.pause) { const p = t.pat; t.pat = null; if (p && !t.cfg().links_on) t.set(p.device, 0).catch(() => {}); }
@@ -82,7 +84,7 @@ class Scenes {
     stop(quiet) {
         clearTimeout(this.timer); this.timer = null;
         const r = this.run; this.run = null;
-        if (r && !quiet && this.toys.scene === r.scene) { this.toys.scene = null; this.toys.session.due = this.toys.cfg().aftercare.on; }
+        if (r && !quiet && this.toys.scene === r.scene) { this.toys.scene = null; this.toys.session.due = this.toys.cfg().aftercare.on; Scenes.debrief(this.toys, r.name); }
         return !!r;
     }
     skip() { if (!this.run) throw new UserError('Gerade läuft keine Szene.'); this.next(); return this.state(); }
