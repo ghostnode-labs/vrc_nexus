@@ -7529,3 +7529,5 @@ require('./loginwin.test')(test);
 require('./vrbind.test')(test);
 // 🐾 Fluffogotchi auf der Uhr: Spielregeln + Abgleich in Java = Webseite (gleiche Testfälle, javac)
 require('./watchpet.test')(test);
+// 9.9 📸 Foto-Alben (Ende-zu-Ende), Erinnerungen & Treffen (lokal)
+require('./albums99.test')(test);

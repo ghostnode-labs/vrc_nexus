@@ -129,6 +129,8 @@ class NexusApp {
         this.vrc.onUserData = (id, u) => this.deco.remember(id, u);
         this.chat = new (require('./chat').Chat)(this, opts.crypt);   // 3.5: auch am Handy (Krypto über @noble im Android-Shim)
         this.rooms = new (require('./rooms').Rooms)(this, { timers: !opts.noTimers });   // 9.5 Chaträume (🌐 Kanäle + 🔒 verschlüsselte Kanäle)
+        this.albums = new (require('./albums').Albums)(this);   // 9.9 📸 geteilte Foto-Alben (Ende-zu-Ende verschlüsselt, Schlüssel über den Privat-Chat)
+        this.memories = new (require('./memories').Memories)(this);   // 9.9 Erinnerungen, Treffen-Zeitachse, Treffpunkt-Vorschläge (nur lokal)
         this.heart = opts.mobile ? null : new (require('./heart').Heart)(this, opts.crypt);
         this.watch = opts.mobile || opts.noWatch ? null : new (require('./watch').Watch)(this);   // 5.2: Wear-OS-App
         this.pclink = opts.mobile ? new (require('./pclink').PcLink)(this, opts.crypt) : null;   // 5.2.3: Handy ↔ PC
@@ -188,6 +190,7 @@ class NexusApp {
                 return m ? { status: 200, headers: { 'Content-Type': m[1], 'Cache-Control': 'private, max-age=31536000' }, body: Buffer.from(m[3], 'base64') } : { status: 404, headers: {}, body: '' }; }
             if (q.has('img')) return await this.image(q.get('img'), int(q.get('v')) || 1, int(q.get('s')));
             if (q.has('cimg')) return await this.comm.image(q.get('cimg'));
+            if (q.has('alimg')) { if (!this.albums) return { status: 404, headers: {}, body: '' }; return await this.albums.image(q.get('alimg')); }   // 9.9: verschlüsselte Album-Bilder
             if (q.has('chimg')) { if (!this.chat) return { status: 404, headers: {}, body: '' }; try { return await this.chat.image(q.get('chimg')); } catch (e) { return { status: 404, headers: {}, body: '' }; } }   // 3.4: verschlüsselte Chat-Bilder
             if (q.has('export')) return download(this.vrc.exportCsv(q.get('export') === 'feed' ? 'feed' : 'friends'), 'text/csv; charset=utf-8', 'vrc-nexus_' + (q.get('export') === 'feed' ? 'verlauf' : 'freunde') + '_' + new Date().toISOString().slice(0, 10) + '.csv');
             if (q.has('client_export')) return download(this.game.exportCsv(), 'text/csv; charset=utf-8', 'vrchat-spiellog_' + new Date().toISOString().slice(0, 10) + '.csv');
@@ -410,6 +413,8 @@ class NexusApp {
             if (act.startsWith('club_')) return await this.comm.club(act.slice(5), input);   // 7.0 Clubs & Events
             if (act.startsWith('sb_')) return await this.comm.wiki(act.slice(3), input);   // 7.2 Steckbriefe & Creator
             if (act.startsWith('rooms_')) return await this.rooms.action(act, input);   // 9.5
+            if (act.startsWith('al_')) return await this.albums.action(act, input, files);   // 9.9 📸 Foto-Alben
+            if (act.startsWith('mem_')) return await this.memories.action(act, input);   // 9.9 Erinnerungen & Treffen (lokal)
             if (act.startsWith('comm_')) return await this.comm.action(act, input, files);
             if (act.startsWith('btn_')) return await this.buttons.action(act, input);
             if (act.startsWith('deco_')) return await this.deco.action(act, input);
