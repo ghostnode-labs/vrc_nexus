@@ -7442,6 +7442,9 @@ test('9.3: Avatar-Galerie – Tags/Notizen lokal (Bereinigung, Löschen, 18+ nur
 require('./mumble.test')(test);
 require('./mumble-udp.test')(test);
 
+// 9.9 Paket A: Event-Modus (automatisch, Overlay, Panik), Bühne, Clubs-Oberfläche
+require('./clubs99a.test')(test);
+
 // Voice 2.0 (Etappe 3): Audio-Logik im Renderer (Attrappen, kein Gerät)
 require('./voice2-audio.test')(test);
 

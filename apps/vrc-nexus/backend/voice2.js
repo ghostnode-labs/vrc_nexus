@@ -61,6 +61,7 @@ class Voice2 {
         this.app = app;
         this.o = { gn: () => (app.plugins ? app.plugins.gn() : null), Client: M.MumbleClient, Transport: U.VoiceTransport, clientOpts: {}, transportOpts: {}, watchMs: 1000, leaveMs: 3000, ...o };
         this.client = null; this.transport = null; this.port = null; this.meta = new Map();
+        this.stageLock = ''; this.stageMuted = false;   // 9.9: Zuhörer auf einer Club-Bühne
         this.micBlocked = false;       // true → das Backend verwirft jeden Sprachrahmen aus dem Renderer
         this.deaf = false; this.lastError = ''; this.panicLock = false; this.lockSawOff = false; this.panicClosed = false;
         this.timers = { watch: null, leave: null, meta: null }; this.lastAllowed = null; this.leavingAt = 0;
@@ -314,7 +315,18 @@ class Voice2 {
         this.post({ t: 'mute' });
         try { if (this.client && this.client.state === 'ready') this.client.setSelf({ mute: true }); } catch (e) { /* egal */ }
     }
+    /** 9.9 Bühne (Club-Event): Zuhörer bleiben stumm, bis die Leitung Sprechrecht gibt. Absprache-Ebene – der Mumble-Server erzwingt das nicht. */
+    setStage(title) {
+        const was = !!this.stageLock;
+        this.stageLock = title ? String(title).slice(0, 60) : '';
+        if (this.stageLock && !was) { this.stageMuted = !this.micBlocked; this.muteNow(); }
+        else if (!this.stageLock && was) {
+            const undo = this.stageMuted; this.stageMuted = false;
+            if (undo && !this.panicLock && !this.deaf) this.setMute(false);   // nur zurück, wenn WIR stumm gestellt haben – nie gegen Panik/Taubschaltung
+        }
+    }
     setMute(on) {
+        if (!on && this.stageLock) throw new UserError('Du bist Zuhörer auf der Bühne „' + this.stageLock + '“ – hebe die Hand, dann gibt dir die Leitung das Wort.');
         if (on) { this.muteNow(); return this.status(); }
         if (this.deaf) this.setDeaf(false);
         this.micBlocked = false;
@@ -405,7 +417,7 @@ class Voice2 {
             available: true, account: this.hasAccount(), state: c ? c.state : 'idle', connected: !!(c && c.state === 'ready'),
             error: scrub(this.lastError), adult_allowed: allowed, panic_voice: cfg.panic_voice, panic_closed: this.panicClosed,
             mode: cfg.mode, ptt_key: cfg.ptt_key, vad_threshold: cfg.vad_threshold, udp: cfg.udp,
-            mic_blocked: this.micBlocked, deaf: this.deaf, e2e: false, host: '', port: 0, session: null, channel: null,
+            mic_blocked: this.micBlocked, stage: this.stageLock || '', deaf: this.deaf, e2e: false, host: '', port: 0, session: null, channel: null,
             self_mute: false, self_deaf: false, welcome: '', channels: [], users: [], transport: null,
         };
         if (!c) return out;
