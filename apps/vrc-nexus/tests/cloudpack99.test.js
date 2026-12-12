@@ -129,21 +129,21 @@ module.exports = test => {
         fs.writeFileSync(path.join(d, 'secrets.enc'), 'RECHNER-SCHLUESSEL');
         fs.writeFileSync(path.join(d, 'alt.txt'), 'alt');
         const zip = zipOf({ 'data/zaehler/storage.json': JSON.stringify({ n: 99 }), 'data/zaehler/neu/x.txt': 'neu', 'data/fremd/storage.json': '{}', 'data/andere/storage.json': '[1,2]' });
-        const r = pack.apply(pl, zip, 1111);
+        const r = pack.apply(pl, zip, 1700000001111);
         assert.deepStrictEqual(r.applied, ['zaehler']);
         assert.deepStrictEqual(r.skipped.map(x => x.id).sort(), ['andere', 'fremd']);   // fremd: nicht installiert, andere: kein JSON-Objekt
         assert.strictEqual(JSON.parse(fs.readFileSync(path.join(d, 'storage.json'), 'utf8')).n, 99);
         assert.strictEqual(fs.readFileSync(path.join(d, 'neu', 'x.txt'), 'utf8'), 'neu');
         assert.strictEqual(fs.readFileSync(path.join(d, 'secrets.enc'), 'utf8'), 'RECHNER-SCHLUESSEL', 'Zugangsdaten dieses Rechners bleiben');
         assert.ok(!fs.existsSync(path.join(d, 'alt.txt')));
-        const spare = path.join(pl.base, 'spare', 'zaehler-1111-cloud');
+        const spare = path.join(pl.base, 'spare', 'zaehler-1700000001111-cloud');
         assert.strictEqual(fs.readFileSync(path.join(spare, 'alt.txt'), 'utf8'), 'alt', 'alter Datenordner bleibt als Ersatzkopie');
         assert.strictEqual(JSON.parse(fs.readFileSync(path.join(spare, 'storage.json'), 'utf8')).n, 1);
         assert.ok(!fs.existsSync(path.join(pl.base, 'data', 'fremd')), 'nichts für nicht installierte Plugins');
         assert.ok(!fs.readdirSync(path.join(pl.base, 'data')).some(n => n.startsWith('.')), 'keine Reste');
         // Ersatzkopien: nur die letzten 3 bleiben
-        for (const t of [2222, 3333, 4444]) pack.apply(pl, zip, t);
-        assert.deepStrictEqual(fs.readdirSync(path.join(pl.base, 'spare')).sort(), ['zaehler-2222-cloud', 'zaehler-3333-cloud', 'zaehler-4444-cloud']);
+        for (const t of [1700000002222, 1700000003333, 1700000004444]) pack.apply(pl, zip, t);
+        assert.deepStrictEqual(fs.readdirSync(path.join(pl.base, 'spare')).sort(), ['zaehler-1700000002222-cloud', 'zaehler-1700000003333-cloud', 'zaehler-1700000004444-cloud']);
         // installiert, aber NICHT im Plugin-Stand der Datenbank → übersprungen
         const pl2 = mockPlugins(['zaehler'], {});
         assert.deepStrictEqual(pack.apply(pl2, zip, 1).applied, []);
@@ -177,6 +177,37 @@ module.exports = test => {
         fs.writeFileSync(file + '.restore-plugins', zip);
         await openDatabase(file);
         assert.ok(!fs.existsSync(file + '.restore-plugins'));
+    });
+
+    test('9.9 Cloud-Sicherung (Prüfung): Ersatzkopien je Plugin getrennt, 🔞-Plugins nie, Dateinamen ohne Groß/Klein', () => {
+        // M1: „foo“ räumt nie die Ersatzkopien von „foo-bar“ weg (und umgekehrt)
+        const pl = mockPlugins(['foo', 'foo-bar']);
+        fs.writeFileSync(path.join(pl.dataDir('foo'), 'alt.txt'), 'FOO');
+        fs.writeFileSync(path.join(pl.dataDir('foo-bar'), 'alt.txt'), 'BAR');
+        const z = zipOf({ 'data/foo/neu.txt': '1', 'data/foo-bar/neu.txt': '2' });
+        pack.apply(pl, z, 1700000000001);
+        for (const t of [1700000000002, 1700000000003, 1700000000004]) pack.apply(pl, zipOf({ 'data/foo-bar/neu.txt': String(t) }), t);
+        const sp = fs.readdirSync(path.join(pl.base, 'spare')).sort();
+        assert.ok(sp.includes('foo-1700000000001-cloud'), 'Ersatzkopie von foo bleibt: ' + sp.join(','));
+        assert.strictEqual(fs.readFileSync(path.join(pl.base, 'spare', 'foo-1700000000001-cloud', 'alt.txt'), 'utf8'), 'FOO');
+        assert.deepStrictEqual(sp.filter(n => n.startsWith('foo-bar-')), ['foo-bar-1700000000002-cloud', 'foo-bar-1700000000003-cloud', 'foo-bar-1700000000004-cloud']);
+        // M2: 🔞-Plugins (Recht im Manifest, erteilt oder nach Panik entzogen) nie sichern, nie einspielen
+        const pa = mockPlugins(['normal', 'adult-man', 'adult-perm', 'adult-rev'], { normal: {}, 'adult-man': {}, 'adult-perm': { perms: ['adult'] }, 'adult-rev': { perms: [], adultRevoked: 1 } });
+        fs.writeFileSync(path.join(pa.base, 'installed', 'adult-man', '.manifest.json'), JSON.stringify({ id: 'adult-man', version: '1', permissions: ['adult'] }));
+        for (const id of ['normal', 'adult-man', 'adult-perm', 'adult-rev']) fs.writeFileSync(path.join(pa.dataDir(id), 'storage.json'), JSON.stringify({ geheim: id }));
+        const c = pack.collect(pa);
+        assert.deepStrictEqual(c.plugins.map(p => p.id), ['normal']);
+        assert.ok(!c.zip.includes(Buffer.from('adult-')), 'keine 🔞-Plugin-Daten in der Sicherung');
+        const r = pack.apply(pa, zipOf({ 'data/adult-man/storage.json': '{"x":1}', 'data/adult-perm/storage.json': '{"x":1}', 'data/normal/storage.json': '{"x":1}' }), 1);
+        assert.deepStrictEqual(r.applied, ['normal']);
+        assert.strictEqual(JSON.parse(fs.readFileSync(path.join(pa.dataDir('adult-man'), 'storage.json'), 'utf8')).geheim, 'adult-man', '🔞-Daten unverändert');
+        // N5: Groß/Klein – STORAGE.JSON wird geprüft, SECRETS.ENC abgelehnt, doppelte Pfade abgelehnt, beim Sichern übersprungen
+        const db = fakeDb();
+        assert.strictEqual(pack.apply(pl, zipOf({ 'data/foo/STORAGE.JSON': 'kein json' }), 9).applied.length, 0);
+        assert.throws(() => pack.unpack(pack.pack(db, zipOf({ 'data/foo/Secrets.ENC': 'x' }))), /Zugangsdaten/);
+        assert.throws(() => pack.unpack(pack.pack(db, zipOf({ 'data/foo/a.txt': '1', 'data/foo/A.TXT': '2' }))), /Doppelter Pfad/);
+        fs.writeFileSync(path.join(pl.dataDir('foo'), 'SECRETS.ENC'), 'GEHEIM');
+        assert.ok(!pack.collect(pl).zip.includes(Buffer.from('GEHEIM')));
     });
 
     test('9.9 Cloud-Sicherung: restore() lädt NXC1, merkt DB + Plugin-Daten vor; NXB1 löscht alte Plugin-Vormerkung', async () => {

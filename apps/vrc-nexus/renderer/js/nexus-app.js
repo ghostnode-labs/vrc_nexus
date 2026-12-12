@@ -861,8 +861,15 @@
                         : (k.status === 'valid' || k.status === 'expiring') ? '<button type="button" class="btn btn-sm" data-lic2="dev" data-kid="' + esc(k.id) + '" data-dev="' + v.id + '" data-on="1">↺ ' + esc(T('Wieder zulassen')) + '</button>' : '') + '</li>').join('') + '</ul>'
                     : '<p class="nx-hint">' + esc(T('Noch kein Gerät gemeldet.')) + '</p>') + '</div>').join('')
             : '<p class="nx-hint">' + esc(T('Zu deinem VRChat-Konto sind auf der Webseite keine Schlüssel bekannt.')) + '</p>')
+            + '<form class="nx-row" id="lic2Name"><label class="small" for="lic2NameIn">' + esc(T('Name dieses Geräts')) + '</label><input id="lic2NameIn" name="name" maxlength="40" value="' + esc(d.device_name || '') + '"><button class="btn btn-sm">' + esc(T('Speichern')) + '</button></form>'
             + '<div class="nx-row"><a class="btn btn-sm" href="' + esc(d.manage) + '" target="_blank" rel="noopener">⇄ ' + esc(T('Übertragen & Erinnerung auf der Webseite')) + ' ↗</a><span class="nx-hint">' + esc(T('Ein entferntes Gerät legt den Schlüssel bei der nächsten Prüfung weg.')) + '</span></div></div>';
     }
+    document.addEventListener('submit', e => {
+        if (e.target.id !== 'lic2Name') return;
+        e.preventDefault();
+        const inp = $('#lic2NameIn');
+        api('lic_devname', { name: inp.value }).then(d => { toast(d.msg); inp.value = d.device_name; }).catch(x => toast(x.message, true));
+    });
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-lic2]');
         if (!b) return;

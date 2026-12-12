@@ -8,8 +8,8 @@
  *  - 8.4 Tags: die Besitzer-App schickt beim Abgleich die signierten Schlüssel mit (außer Moderator-Schlüsseln), die Empfänger-App holt
  *    ihre eigenen über das Nexus-Konto (a=mine) und übernimmt sie automatisch – die Unterschrift wird hier genauso geprüft wie beim Eintippen.
  * Gesendet wird nur, was zum Prüfen nötig ist: der Schlüssel selbst (enthält nur ID, VRChat-ID, Rollen, Ablauf, Notiz) und die App-Version.
- * 9.9 Lizenzen 2.0: dazu eine zufällige Geräte-ID dieser Installation (die Webseite speichert nur ihren SHA-256) und der Rechnername
- *    als Gerätename – nur sichtbar für die Person selbst (Übersicht „Meine Lizenzen“). Die Prüfung läuft mit dem 6-h-Abgleich.
+ * 9.9 Lizenzen 2.0: dazu eine zufällige Geräte-ID dieser Installation (die Webseite speichert nur ihren SHA-256) und ein neutraler
+ *    Gerätename („PC“/„Android“, in der App umbenennbar – nie der Rechnername) – nur sichtbar für die Person selbst. Die Prüfung läuft mit dem 6-h-Abgleich.
  *    Wurde dieses Gerät in der Lizenz-Verwaltung entfernt, legt die App den Schlüssel hier weg (und bekommt ihn über a=mine nicht wieder).
  *    Übersicht aller eigenen Schlüssel + Geräte entfernen/wieder zulassen über das Nexus-Konto (a=my / a=device); Übertragen nur auf der
  *    Webseite (angemeldet mit dem GhostNode-Konto, Empfänger bestätigt).
@@ -148,9 +148,14 @@ class License {
         return id;
     }
     deviceName() {
-        if (this.app.mobile) return 'Android';
-        let h = ''; try { h = require('os').hostname(); } catch (e) { h = ''; }
-        return str(h).replace(/[\u0000-\u001f]/g, '').slice(0, 40) || 'PC';
+        const own = str(this.app.db.setting('lic_device_name', '')).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40);
+        return own || (this.app.mobile ? 'Android' : 'PC');
+    }
+    setDeviceName(name) {
+        const n = str(name).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40);
+        this.app.db.setSetting('lic_device_name', n);
+        this.checkedAt = 0;   // beim nächsten Abgleich mit neuem Namen melden
+        return this.deviceName();
     }
     /** Prüfung bei der Webseite (mit Gerät); entferntes Gerät → Schlüssel hier weglegen */
     async checkCall(t) {
@@ -190,7 +195,7 @@ class License {
             transfer_pending: !!k.transfer_pending,
             devices: (Array.isArray(k.devices) ? k.devices : []).slice(0, 100).map(v => ({ id: int(v.id), name: str(v.name).slice(0, 60), version: str(v.version).slice(0, 20), last_seen: int(v.last_seen), removed: !!v.removed, removed_by: str(v.removed_by).slice(0, 20) })),
         }));
-        return { keys, manage: BASE() + '/me.php?tab=lic', at: Date.now() };
+        return { keys, manage: BASE() + '/me.php?tab=lic', device_name: this.deviceName(), at: Date.now() };
     }
     async overview() { return this.cleanOverview(await this.call('my', { token: this.accountToken() })); }
     async setDevice(kid, dev, on) {
@@ -288,6 +293,7 @@ class License {
             case 'lic_get': return { license: this.mine(), remote: this.remote(), synced: int(this.app.db.setting('lic_synced', '0')) };
             case 'lic_check': { const r = await this.verifyOnline(); return { license: this.mine(), online: r, msg: r.valid ? '✔ Online geprüft: gültig.' : '⚠ ' + (r.reason || 'Nicht gültig.') }; }
             case 'lic_my': return await this.overview();
+            case 'lic_devname': { const n = this.setDeviceName(input.name); this.deviceCheck().catch(() => {}); return { device_name: n, msg: 'Gerätename: ' + n }; }
             case 'lic_dev': return Object.assign(await this.setDevice(input.kid, input.dev, input.on === '1' || input.on === true), { msg: input.on === '1' || input.on === true ? 'Gerät wieder zugelassen.' : 'Gerät entfernt.' });
             case 'lic_refresh': await this.refresh(); return { license: this.mine(), remote: this.remote(), msg: 'Sperrliste aktualisiert.' };
             case 'lic_fetch': { const r = await this.fetchMine(); return { license: this.mine(), msg: r.msg || (r.skipped ? '⚠ ' + r.skipped : '🏷 Keine neuen Tags.'), added: r.added }; }

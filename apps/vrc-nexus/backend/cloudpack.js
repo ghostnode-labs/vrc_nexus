@@ -12,6 +12,8 @@
  *      12  …  SQLite-Datenbank, direkt danach das Plugin-ZIP – keine weiteren Bytes
  *     Ältere Apps prüfen nach dem Entschlüsseln auf „SQLite format 3“ und lehnen den Container deshalb sauber ab
  *     („Die Sicherung enthält keine gültige Datenbank.“) – sie überschreiben nichts.
+ * Plugins mit dem Recht „adult“ (🔞, im Manifest angefragt oder erteilt/entzogen) werden NIE mitgesichert und nie eingespielt –
+ * unabhängig von „streng lokal“ (9.9 Prüfung: sicherste Variante). Dateinamen werden ohne Groß/Klein verglichen (Windows).
  * Das Plugin-ZIP hat dasselbe Format wie die Plugin-Sicherungsdatei „.nxpbak“ (backup.json { kind: "nexus-plugin-backup", format: 1 }
  * + data/<plugin-id>/…), damit beide Wege dieselben Daten beschreiben. Nie enthalten: secrets.enc (an diesen Rechner gebunden),
  * die Rechte der Plugins, Links, Temp-Dateien, alles außerhalb der Datenordner.
@@ -76,13 +78,16 @@ function parseZip(buf) {
     let head = null;
     try { head = JSON.parse((files['backup.json'] || Buffer.alloc(0)).toString('utf8')); } catch (e) { head = null; }
     if (!head || head.kind !== KIND || head.format !== 1) throw new UserError('Plugin-Daten in der Sicherung haben ein unbekanntes Format.');
-    const groups = {};
+    const groups = {}, seen = {};
     for (const name of Object.keys(files)) {
         if (name === 'backup.json') continue;
         const m = /^data\/([^/]+)\/(.+)$/.exec(name);
         if (!m || !PID.test(m[1]) || !cleanName(m[2]) || m[2].split('/').some(winBad)) throw new UserError('Unerlaubter Pfad in den Plugin-Daten: ' + name.slice(0, 80));
-        if (NEVER.has(m[2])) throw new UserError('Die Sicherung enthält Zugangsdaten eines Plugins – wird nicht eingespielt.');
-        (groups[m[1]] = groups[m[1]] || {})[m[2]] = files[name];
+        if (NEVER.has(m[2].toLowerCase())) throw new UserError('Die Sicherung enthält Zugangsdaten eines Plugins – wird nicht eingespielt.');
+        const g = (groups[m[1]] = groups[m[1]] || {}), low = (seen[m[1]] = seen[m[1]] || new Set());
+        if (low.has(m[2].toLowerCase())) throw new UserError('Doppelter Pfad in den Plugin-Daten (Groß/Klein): ' + name.slice(0, 80));
+        low.add(m[2].toLowerCase());
+        g[m[2]] = files[name];
     }
     return { head, groups };
 }
@@ -97,7 +102,7 @@ function listData(dir) {
             const r = rel ? rel + '/' + d.name : d.name;
             if (d.isSymbolicLink()) continue;
             if (d.isDirectory()) { step(path.join(abs, d.name), r); continue; }
-            if (!d.isFile() || NEVER.has(r) || r.endsWith('.tmp') || !cleanName(r) || r.split('/').some(winBad)) continue;   // nur, was das Einspielen auch annimmt
+            if (!d.isFile() || NEVER.has(r.toLowerCase()) || r.endsWith('.tmp') || !cleanName(r) || r.split('/').some(winBad)) continue;   // nur, was das Einspielen auch annimmt
             out.push(r);
         }
     };
@@ -105,6 +110,11 @@ function listData(dir) {
     return out;
 }
 
+/** 🔞-Plugin? (Recht „adult“ im Manifest angefragt, erteilt oder nach Panik entzogen) */
+function isAdult(pl, id) {
+    const m = pl.manifest(id) || {}, st = (pl.state() || {})[id] || {};
+    return (Array.isArray(m.permissions) && m.permissions.includes('adult')) || (Array.isArray(st.perms) && st.perms.includes('adult')) || !!st.adultRevoked;
+}
 /** installiert = Code-Ordner mit Manifest UND im Plugin-Stand der (aktuellen) Datenbank */
 function installedIds(pl) {
     const st = pl.state() || {};
@@ -117,6 +127,7 @@ function collect(pl) {
     const files = {}, plugins = [], skipped = [];
     let total = 0, count = 0;
     for (const id of installedIds(pl)) {
+        if (isAdult(pl, id)) { skipped.push(id + ' (🔞)'); continue; }   // nie 18+-Daten in der Cloud-Sicherung
         const dir = pl.dataDir(id);
         try { if (fs.lstatSync(dir).isSymbolicLink()) { skipped.push(id); continue; } } catch (e) { continue; }
         let n = 0;
@@ -138,13 +149,15 @@ function collect(pl) {
 
 /** Inhalt eines Plugins prüfen → Fehlertext oder '' */
 function checkPlugin(fl) {
-    if (fl['storage.json']) {
-        if (fl['storage.json'].length > STORE_MAX) return 'storage.json ist zu groß';
-        let j; try { j = JSON.parse(fl['storage.json'].toString('utf8')); } catch (e) { return 'storage.json ist kein JSON'; }
+    const get = n => { const k = Object.keys(fl).find(x => x.toLowerCase() === n); return k === undefined ? null : fl[k]; };   // Windows: STORAGE.JSON = storage.json
+    const store = get('storage.json'), sets = get('settings.json');
+    if (store) {
+        if (store.length > STORE_MAX) return 'storage.json ist zu groß';
+        let j; try { j = JSON.parse(store.toString('utf8')); } catch (e) { return 'storage.json ist kein JSON'; }
         if (!j || typeof j !== 'object' || Array.isArray(j)) return 'storage.json ist kein JSON-Objekt';
     }
-    if (fl['settings.json']) {
-        let j; try { j = JSON.parse(fl['settings.json'].toString('utf8')); } catch (e) { return 'settings.json ist kein JSON'; }
+    if (sets) {
+        let j; try { j = JSON.parse(sets.toString('utf8')); } catch (e) { return 'settings.json ist kein JSON'; }
         if (!j || typeof j !== 'object' || Array.isArray(j)) return 'settings.json ist kein JSON-Objekt';
     }
     return '';
@@ -152,7 +165,8 @@ function checkPlugin(fl) {
 
 /** Ersatzkopien eines Plugins: nur die letzten SPARE_KEEP behalten */
 function pruneSpare(spare, id) {
-    let names; try { names = fs.readdirSync(spare).filter(n => n.startsWith(id + '-') && n.endsWith('-cloud')).sort(); } catch (e) { return; }
+    const rx = new RegExp('^' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-\\d{13}-cloud$');   // nur genau dieses Plugin („foo“ ≠ „foo-bar“)
+    let names; try { names = fs.readdirSync(spare).filter(n => rx.test(n)).sort(); } catch (e) { return; }
     for (const n of names.slice(0, Math.max(0, names.length - SPARE_KEEP))) { try { fs.rmSync(path.join(spare, n), { recursive: true, force: true }); } catch (e) { /* bleibt liegen */ } }
 }
 
@@ -169,6 +183,7 @@ function apply(pl, zip, stamp = Date.now()) {
     for (const id of Object.keys(groups).sort()) {
         const fl = groups[id];
         if (!inst.has(id)) { out.skipped.push({ id, why: 'nicht installiert' }); continue; }
+        if (isAdult(pl, id)) { out.skipped.push({ id, why: '🔞-Plugin – nie aus der Cloud-Sicherung' }); continue; }
         const bad = checkPlugin(fl);
         if (bad) { out.skipped.push({ id, why: bad }); continue; }
         const dir = path.resolve(pl.dataDir(id));

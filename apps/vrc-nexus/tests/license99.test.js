@@ -41,12 +41,17 @@ module.exports = test => {
             assert.match(id1, /^[A-Za-z0-9_-]{32}$/); assert.strictEqual(L.deviceId(), id1);
             set.lic_device_id = 'kaputt'; assert.notStrictEqual(L.deviceId(), 'kaputt');
             const dev = L.deviceId();
-            assert.ok(L.deviceName().length >= 1 && L.deviceName().length <= 40 && !/[\u0000-\u001f]/.test(L.deviceName()));
+            assert.strictEqual(L.deviceName(), 'PC', 'neutraler Name, nie der Rechnername');
+            app.mobile = true; assert.strictEqual(L.deviceName(), 'Android'); delete app.mobile;
+            assert.strictEqual(L.setDeviceName('  Mein\u0007 Laptop  '), 'Mein Laptop');
+            assert.strictEqual(L.setDeviceName('x'.repeat(80)).length, 40);
+            L.setDeviceName('Wohnzimmer');
             // Online prüfen schickt Gerät + Namen mit
             set.nsfw_token = 'E:' + TOK;
             let r = await L.verifyOnline();
             const chk = calls.find(c => c.a === 'check');
-            assert.ok(r.valid && chk.j.device === dev && chk.j.token === TOK && typeof chk.j.device_name === 'string');
+            assert.ok(r.valid && chk.j.device === dev && chk.j.token === TOK && chk.j.device_name === 'Wohnzimmer');
+            assert.ok(!JSON.stringify(calls).includes(require('os').hostname()) || require('os').hostname() === 'Wohnzimmer', 'Rechnername geht nie raus');
             assert.ok(calls.some(c => c.a === 'mine' && c.j.device === dev), 'a=mine bekommt die Geräte-ID (entfernte Geräte bekommen den Schlüssel nicht wieder)');
             assert.strictEqual(calls.filter(c => c.a === 'check').length, 1, 'keine doppelte Prüfung direkt nach „Online prüfen“');
             // Abgleich ohne Schlüssel oder als Besitzerin: keine Geräte-Prüfung
