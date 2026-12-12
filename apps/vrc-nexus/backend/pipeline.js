@@ -7,12 +7,15 @@
  *   • Solange verbunden: Freunde-Abgleich alle 5 min statt 45 s, Benachrichtigungs-Abfrage alle 10 min statt 2 min (Sicherheitsnetz).
  *     Getrennt: sofort wieder das alte Abfrage-Tempo (Rückfall), Neuversuch mit exponentiellem Zurückfahren + Zufall (höchstens 5 min).
  *   • Trennt sauber bei Abmelden/abgelaufener Sitzung, Kontowechsel, Panik (bis zur Entwarnung), Einstellung aus und App-Ende.
+ *     Der Ein-Klick-Privat-Modus pausiert sie NICHT – die Pipeline liefert keine 18+-Inhalte.
  *   • Sicherheit: Das Sitzungs-Token (auth-Cookie) geht NUR an die Pipeline-Adresse von VRChat. Es wird nie geloggt, nie in Fehlertexte,
  *     den Status, die Diagnose, Plugins oder den Renderer gegeben – alle Texte laufen durch mask(). Mit eigener API-Adresse
  *     (Einstellungen → Erweitert) bleibt die Verbindung aus, damit das Token nicht an einen fremden Server geht.
  *   • Android: gleicher Code mit dem WebSocket des WebViews (ohne eigene Kopfzeilen); Token dort über GET /auth, weil die Cookies nativ liegen.
  * Ereignis-Behandlung und Reconnect angelehnt an:
  * Adapted from VRCX (src/services/websocket.js, f61760d), MIT, (c) 2019-2026 pypy and individual contributors
+ *   SPDX-License-Identifier (übernommene Teile): MIT – MIT License, Copyright (c) 2019-2026 pypy and individual contributors
+ *   (https://github.com/vrcx-team/VRCX, Datei LICENSE). Diese Datei als Ganzes: AGPL-3.0-only wie VRC Nexus.
  */
 const { str, int, VrcAuthError } = require('./util');
 
@@ -25,6 +28,7 @@ const IDLE_MS = 15 * 60000;                  // so lange ohne jede Nachricht →
 const STABLE_MS = 60000;                     // erst nach 1 min stabiler Verbindung zählt das Zurückfahren wieder von vorn
 const CHECK_MS = 10000;
 const FLOOD_WIN = 10000, FLOOD_MAX = 300;    // mehr als 300 Nachrichten in 10 s → Rest verwerfen
+const MAX_PENDING = 200;                     // mehr offene Ereignisse → verwerfen + einmal abgleichen
 const TOKEN_RX = /^authcookie_[\w-]{8,200}$/;
 
 /** Token und alles, was danach aussieht, aus Texten entfernen (Fehlermeldungen, Adressen) */
@@ -62,6 +66,7 @@ class Pipeline {
         this.queueInfo = null;                       // VRChat-eigene Instanz-Warteschlange (instance-queue-*)
         this.running = false; this.timer = null; this.openT = null; this.connecting = false; this.chain = Promise.resolve();
         this.resyncT = null;
+        this.pending = 0; this.overflow = false;
         this.#key = '';
     }
     #key;   // Konto + Token der offenen Verbindung (nur zum Vergleichen, nie nach außen)
@@ -73,7 +78,8 @@ class Pipeline {
     enabled() { return !process.env.NEXUS_NO_PIPELINE && this.app.settings.get('sys.vrc_live') !== false; }
     /** Pipeline-Adresse; leer = nicht verbinden (eigene API-Adresse ohne eigene Pipeline-Adresse) */
     url() {
-        if (process.env.NEXUS_PIPELINE_URL) return process.env.NEXUS_PIPELINE_URL;
+        const env = process.env.NEXUS_PIPELINE_URL;
+        if (env) return /^wss:\/\/[\w.-]+(:\d+)?(\/[^\s?#]*)?(\?[^\s#]*)?$/i.test(env) || /^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/[^\s#]*)?$/i.test(env) ? env : '';   // nur verschlüsselt oder lokal (Tests)
         const api = this.vrc.apiBase();
         return api === API_DEFAULT ? PIPELINE_DEFAULT : '';
     }
@@ -105,7 +111,8 @@ class Pipeline {
         if (!this.available()) return 'unavailable';
         if (!acc) return 'logout';
         if (!this.url()) return 'custom_api';
-        try { if (this.app.nsfw && this.app.nsfw.panicActive()) return 'panic'; } catch (e) { /* egal */ }
+        // nur echte Panik (bis zur Entwarnung, höchstens 30 min) – der Privat-Modus allein pausiert nicht
+        try { const n = this.app.nsfw; if (n && n.panicAt && this.now() - n.panicAt < 30 * 60000) return 'panic'; } catch (e) { /* egal */ }
         if (this.app.offline && this.app.offline.offline) return 'offline';   // kein Netz: der Offline-Modus prüft selbst, wann VRChat wieder da ist
         return '';
     }
@@ -233,7 +240,7 @@ class Pipeline {
         this.lastAt = t;
         if (data.length > MAX_MSG) { this.dropped++; return; }
         this.flood = this.flood.filter(x => t - x < FLOOD_WIN);
-        if (this.flood.length >= FLOOD_MAX) { this.dropped++; return; }
+        if (this.flood.length >= FLOOD_MAX) { this.dropped++; this.resync(); return; }   // verworfene Ereignisse per Abgleich nachholen
         this.flood.push(t);
         if (data === this.last) return;   // VRChat schickt manches doppelt
         this.last = data;
@@ -244,7 +251,10 @@ class Pipeline {
         if (this.times.length > 2000) this.times = this.times.slice(-1000);
         if (m.err !== undefined) { this.onErr(m.err, accId); return; }
         if (m.content === undefined || m.content === null) return;
-        this.chain = this.chain.then(() => this.handle(m.type, m.content)).catch(e => { if (e instanceof VrcAuthError) this.onLogout('expired'); else this.note('event', e); });
+        if (this.pending >= MAX_PENDING) { this.dropped++; if (!this.overflow) { this.overflow = true; this.resync(); } return; }   // Rückstau begrenzen
+        this.pending++;
+        this.chain = this.chain.then(() => this.handle(m.type, m.content, accId)).catch(e => { if (e instanceof VrcAuthError) this.onLogout('expired'); else this.note('event', e); })
+            .finally(() => { this.pending--; if (!this.pending) this.overflow = false; });
     }
     /** VRChat meldet einen Fehler (z. B. Token ungültig) → Sitzung prüfen; abgelaufen = abmelden (vrchat.js), sonst später neu */
     onErr(err, accId) {
@@ -258,8 +268,11 @@ class Pipeline {
                 .catch(e => { if (e instanceof VrcAuthError) this.onLogout('expired'); });
         }
     }
-    async handle(type, c) {
+    async handle(type, c, accId) {
         const v = this.vrc, x = this.app.x, tools = this.app.tools;
+        // Ereignis eines anderen (alten) Kontos? → nie ins aktuelle Konto schreiben
+        const cur = v.account();
+        if (!cur || (accId && cur.vrc_id !== accId)) return;
         const obj = c && typeof c === 'object' && !Array.isArray(c) ? c : null;
         const uid = obj ? str(obj.userId || obj.userid) : '';   // friend-active benutzt „userid“
         const friend = async (kind, ev) => {
@@ -348,10 +361,10 @@ class Pipeline {
     async action(act, input) {
         if (act === 'vrclive_state') return this.status();
         if (act === 'vrclive_changes') return this.changes(input && input.since);
-        if (act === 'vrclive_retry') { this.retryAt = 0; this.fails = 0; await this.check(); return Object.assign(this.status(), { msg: 'Verbinde neu …' }); }
+        if (act === 'vrclive_retry') { this.retryAt = 0; await this.check(); return Object.assign(this.status(), { msg: 'Verbinde neu …' }); }
         const { UserError } = require('./util');
         throw new UserError('Unbekannte Aktion.');
     }
 }
 
-module.exports = { Pipeline, mask, decode, PIPELINE_DEFAULT, BACKOFF_MIN, BACKOFF_MAX, IDLE_MS, MAX_MSG };
+module.exports = { Pipeline, mask, decode, MAX_PENDING, PIPELINE_DEFAULT, BACKOFF_MIN, BACKOFF_MAX, IDLE_MS, MAX_MSG };

@@ -170,7 +170,7 @@ class Extra {
     }
     normV2(n) {
         const data = n.data && typeof n.data === 'object' ? n.data : {};
-        const resp = arr(n.responses).filter(r => r && NOTIF_RESPONSES[r.type]).map(r => ({ type: r.type, data: str(r.data), text: str(r.text) }));
+        const resp = arr(n.responses).filter(r => r && Object.prototype.hasOwnProperty.call(NOTIF_RESPONSES, str(r.type))).map(r => ({ type: str(r.type), data: str(r.data), text: str(r.text) }));
         return { id: str(n.id), src: 'v2', type: str(n.type), created: U.ts(n.createdAt) || now(), sender_id: str(n.senderUserId), sender_name: str(n.senderUsername),
             group_id: str(data.groupId), group_name: str(data.groupName), image: U.https(n.imageUrl), title: cut(n.title || data.announcementTitle, 300),
             message: cut(n.message, 1000), link: cut(n.link, 300), responses: resp, seen: !!n.seen, can_delete: n.canDelete !== false };
@@ -219,7 +219,7 @@ class Extra {
         if (updates.message !== undefined) set.message = cut(str(updates.message), 1000);
         if (updates.imageUrl !== undefined) set.image = U.https(updates.imageUrl);
         if (updates.link !== undefined) set.link = cut(str(updates.link), 300);
-        if (updates.responses !== undefined) set.responses = JSON.stringify(arr(updates.responses).filter(x => x && NOTIF_RESPONSES[x.type]).map(x => ({ type: x.type, data: str(x.data), text: str(x.text) })));
+        if (updates.responses !== undefined) set.responses = JSON.stringify(arr(updates.responses).filter(x => x && Object.prototype.hasOwnProperty.call(NOTIF_RESPONSES, str(x.type))).map(x => ({ type: str(x.type), data: str(x.data), text: str(x.text) })));
         const k = Object.keys(set);
         if (!k.length) return false;
         this.db.prepare('UPDATE notif_log SET ' + k.map(c => c + ' = ?').join(', ') + ' WHERE user_id = ? AND id = ?').run(...Object.values(set), UID, id);

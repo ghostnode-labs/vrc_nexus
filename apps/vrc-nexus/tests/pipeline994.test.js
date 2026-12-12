@@ -311,6 +311,116 @@ module.exports = test => {
         } finally { app.mobile = false; app.tools.stop(); if (saved.no !== undefined) process.env.NEXUS_NO_PIPELINE = saved.no; else delete process.env.NEXUS_NO_PIPELINE; if (saved.url === undefined) delete process.env.NEXUS_PIPELINE_URL; else process.env.NEXUS_PIPELINE_URL = saved.url; }
     });
 
+    test('9.9.4 Pipeline (Prüfbefunde): Kontowechsel, keine Alt-Meldungen/Doppel-Einladungen, Rückstau, Adressen, __proto__, Privat-Modus', async () => {
+        const saved = { no: process.env.NEXUS_NO_PIPELINE, url: process.env.NEXUS_PIPELINE_URL };
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-pipe-'));
+        const srv = await mockPipeline();
+        delete process.env.NEXUS_NO_PIPELINE; process.env.NEXUS_PIPELINE_URL = srv.url;
+        const { app, db, alerts } = await makeApp(dir);
+        const { Pipeline, MAX_PENDING } = require('../backend/pipeline');
+        const p = app.pipeline;
+        app.vrc.sync = async () => ({ synced: false });
+        app.vrc.fetchWorlds = async () => {};
+        const fr = id => db.prepare('SELECT * FROM friends WHERE user_id = 1 AND vrc_id = ?').get(id);
+        try {
+            // A: Kontowechsel A → B trennt sofort; verspätetes Ereignis von A ändert B nicht
+            p.start();
+            await until(() => p.connected(), 3000, 'verbunden');
+            const B = 'usr_' + 'eeeeeeee-1111-2222-3333-444444444444';
+            app.vrc.saveAccount({ id: B, displayName: 'Zweitkonto' }, { auth: 'authcookie_' + '12345678-aaaa-bbbb-cccc-dddddddddddd' });
+            assert.strictEqual(p.state, 'off'); assert.strictEqual(p.why, 'switch');
+            await until(() => srv.last.closed, 2000, 'altes Konto getrennt');
+            db.prepare(`INSERT INTO friends (user_id, vrc_id, display_name, state, status, status_desc, location, platform, image, avatar_thumb, tags, bio, last_login, since, updated, fav_group, friend_since, pronouns)
+                        VALUES (1, ?, 'Luna', 'online', 'active', '', ?, '', '', '', '', '', '', 1, 1, '', 1, '')`).run(F1, W1 + ':1');
+            const ev = JSON.stringify({ type: 'friend-location', content: JSON.stringify({ userId: F1, location: W2 + ':2', user: { id: F1, displayName: 'Luna' } }) });
+            p.onMessage(ev, ME); await p.chain;
+            assert.strictEqual(fr(F1).location, W1 + ':1', 'Ereignis des alten Kontos verworfen');
+            p.onMessage(ev.replace('"Luna', '"Luna '), B); await p.chain;
+            assert.strictEqual(fr(F1).location, W2 + ':2', 'Ereignis des aktuellen Kontos gilt');
+            p.stop('quit');
+
+            // B: live gemeldet, bevor die Abfrage je lief + Netzfehler → keine Alt-Meldungen, kein autoInvite, keine Doppel-Einladung
+            const t = app.tools, invites = [];
+            t.autoCfg = () => ({ invite: 'all' });
+            t.autoInvite = async n => { invites.push(n.id); return true; };
+            app.settings.save({ 'notify.vrc': true, 'notify.vrc_group': true });
+            const OLD1 = 'not_' + 'a0000000-0000-0000-0000-000000000001', OLD2 = 'not_' + 'a0000000-0000-0000-0000-000000000002';
+            const LIVE = 'not_' + 'a0000000-0000-0000-0000-000000000003', LATER = 'not_' + 'a0000000-0000-0000-0000-000000000004';
+            const GOLD = 'ntf_' + 'a0000000-0000-0000-0000-000000000005';
+            const n = (id, type) => ({ id, type, senderUserId: F1, senderUsername: 'Luna' });
+            alerts.length = 0;
+            await t.liveNotif(n(LIVE, 'requestInvite'), false);
+            assert.deepStrictEqual(invites, [LIVE]);
+            let fail = true, v1 = [n(OLD1, 'requestInvite'), n(OLD2, 'friendRequest'), n(LIVE, 'requestInvite')], v2 = [{ id: GOLD, type: 'group.announcement', title: 'Alt', message: 'x' }];
+            t.call = async pth => { if (fail) throw new Error('kein Netz'); return pth === '/notifications' ? v2 : v1; };
+            await assert.rejects(t.pollNotifs(t.autoCfg()));
+            fail = false;
+            const v2fail = t.call;
+            t.call = async pth => { if (pth === '/notifications') throw new Error('kein Netz'); return v1; };
+            await t.pollNotifs(t.autoCfg());   // v1 klappt, v2 nicht → v2 darf danach nicht „alles neu“ melden
+            t.call = v2fail;
+            await t.pollNotifs(t.autoCfg());
+            assert.deepStrictEqual(invites, [LIVE], 'keine Einladung für alte Anfragen, keine doppelte');
+            assert.strictEqual(alerts.filter(a => /Luna|Alt/.test(a[0])).length, 1, 'nur die live gemeldete Anfrage: ' + JSON.stringify(alerts));
+            // neue Anfrage live, danach Abfrage ohne sie → nichts doppelt; live gemeldete IDs bleiben gemerkt
+            await t.liveNotif(n(LATER, 'requestInvite'), false);
+            v1 = [n(OLD1, 'requestInvite'), n(LATER, 'requestInvite')];
+            await t.pollNotifs(t.autoCfg());
+            v1 = [n(OLD1, 'requestInvite')];
+            await t.pollNotifs(t.autoCfg());
+            assert.ok(!(await t.liveNotif(n(LIVE, 'requestInvite'), false)), 'live gemeldete ID nach der Abfrage nicht vergessen');
+            assert.deepStrictEqual(invites, [LIVE, LATER]);
+            // erst nach der ersten Abfrage: wirklich neue werden gemeldet
+            v1 = [n(OLD1, 'requestInvite'), n('not_' + 'a0000000-0000-0000-0000-000000000006', 'friendRequest')];
+            await t.pollNotifs(t.autoCfg());
+            assert.ok(alerts.some(a => /Freundschaftsanfrage von Luna/.test(a[0])));
+
+            // C: Rückstau begrenzt → verwerfen + genau ein Abgleich; Flut-Bremse gleicht ab
+            let syncs = 0;
+            const Pq = new Pipeline(app, { setTimer: f => { setImmediate(f); return {}; }, clearTimer: () => {} });
+            Pq.vrc.sync = async () => { syncs++; return { synced: false }; };
+            let release; const gate = new Promise(r => { release = r; });
+            Pq.handle = () => gate;
+            for (let i = 0; i < MAX_PENDING + 50; i++) Pq.onMessage(JSON.stringify({ type: 'friend-update', content: JSON.stringify({ i }) }), B);
+            assert.strictEqual(Pq.pending, MAX_PENDING); assert.strictEqual(Pq.dropped, 50);
+            await sleep(10); assert.strictEqual(syncs, 1, 'genau ein Abgleich');
+            release(); await Pq.chain; await sleep(5);
+            assert.strictEqual(Pq.pending, 0); assert.strictEqual(Pq.overflow, false);
+            Pq.handle = async () => {}; syncs = 0;
+            for (let i = 0; i < 305; i++) Pq.onMessage(JSON.stringify({ type: 'x', content: JSON.stringify({ i, f: 1 }) }), B);
+            await sleep(10); assert.ok(syncs >= 1, 'Flut-Bremse stößt Abgleich an');
+            // vrclive_retry setzt das Zurückfahren nicht zurück
+            const Pr = new Pipeline(app, { WebSocket: null }); Pr.fails = 7; Pr.retryAt = Date.now() + 99999;
+            await Pr.action('vrclive_retry', {});
+            assert.strictEqual(Pr.fails, 7); assert.strictEqual(Pr.retryAt, 0);
+            // Pipeline-Adresse nur wss:// oder ws:// lokal
+            for (const [u, ok] of [['wss://pipeline.example/', true], ['ws://127.0.0.1:9/', true], ['ws://localhost/', true], ['ws://evil.example/', false], ['https://x.example/', false], ['javascript:alert(1)', false]]) {
+                process.env.NEXUS_PIPELINE_URL = u;
+                assert.strictEqual(new Pipeline(app).url() === u, ok, u);
+            }
+            process.env.NEXUS_PIPELINE_URL = srv.url;
+            // __proto__/constructor aus Ereignissen nie übernehmen
+            const evil = JSON.parse('{"id":"' + F1 + '","displayName":"Luna","__proto__":{"polluted":1},"constructor":{"x":1},"statusDescription":"ok"}');
+            await app.vrc.liveFriend('update', F1, { user: evil });
+            assert.strictEqual({}.polluted, undefined); assert.strictEqual(fr(F1).status_desc, 'ok');
+            app.vrc.liveMe(JSON.parse('{"__proto__":{"polluted":2},"status":"busy"}'), null);
+            assert.strictEqual({}.polluted, undefined);
+            // Antworten nur bekannte Arten (kein Prototyp-Schlüssel)
+            const nv = app.x.normV2({ id: GOLD, type: 'group.x', responses: [{ type: 'accept' }, { type: 'constructor' }, { type: '__proto__' }, { type: 'toString' }] });
+            assert.deepStrictEqual(nv.responses.map(r => r.type), ['accept']);
+
+            // D: Ein-Klick-Privat-Modus pausiert die Live-Verbindung nicht, echte Panik schon
+            const Pd = new Pipeline(app, { WebSocket: function () {} }); Pd.running = true;
+            app.nsfw.private = true; app.nsfw.panicAt = 0;
+            assert.strictEqual(Pd.blocker(app.vrc.account()), '');
+            app.nsfw.panicAt = Date.now();
+            assert.strictEqual(Pd.blocker(app.vrc.account()), 'panic');
+            app.nsfw.panicAt = 0; app.nsfw.private = false;
+            const src = fs.readFileSync(path.join(__dirname, '..', 'backend', 'pipeline.js'), 'utf8');
+            assert.ok(/MIT License, Copyright \(c\) 2019-2026 pypy and individual contributors/.test(src));
+        } finally { p.stop('quit'); srv.close(); app.tools.stop(); if (saved.no !== undefined) process.env.NEXUS_NO_PIPELINE = saved.no; if (saved.url === undefined) delete process.env.NEXUS_PIPELINE_URL; else process.env.NEXUS_PIPELINE_URL = saved.url; }
+    });
+
     test('9.9.4 Pipeline: Einstellung, Übersetzungen, Diagnose-Karte, keine Inline-Handler', () => {
         const S = require('../backend/settings');
         const f = S.FIELDS.find(x => x[0] === 'sys.vrc_live');
