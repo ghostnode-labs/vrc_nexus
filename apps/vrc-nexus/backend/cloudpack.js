@@ -38,6 +38,8 @@ const LIMITS = { files: 2000, file: 4 * 1048576, total: 48 * 1048576, packed: 24
 const STORE_MAX = 512 * 1024;
 const SPARE_KEEP = 3;
 
+/** Windows: Gerätenamen (CON, NUL, COM1 …) und Namen mit Punkt/Leerzeichen am Ende sind nie gewöhnliche Dateien */
+const winBad = seg => /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i.test(seg) || /[. ]$/.test(seg);
 const isDb = b => Buffer.isBuffer(b) && b.length >= 16 && b.subarray(0, 15).toString('latin1') === SQLITE;
 
 /** Klartext für den Umschlag: ohne ZIP die DB selbst (NXB1-kompatibel), sonst NXC1 */
@@ -78,7 +80,7 @@ function parseZip(buf) {
     for (const name of Object.keys(files)) {
         if (name === 'backup.json') continue;
         const m = /^data\/([^/]+)\/(.+)$/.exec(name);
-        if (!m || !PID.test(m[1]) || !cleanName(m[2])) throw new UserError('Unerlaubter Pfad in den Plugin-Daten: ' + name.slice(0, 80));
+        if (!m || !PID.test(m[1]) || !cleanName(m[2]) || m[2].split('/').some(winBad)) throw new UserError('Unerlaubter Pfad in den Plugin-Daten: ' + name.slice(0, 80));
         if (NEVER.has(m[2])) throw new UserError('Die Sicherung enthält Zugangsdaten eines Plugins – wird nicht eingespielt.');
         (groups[m[1]] = groups[m[1]] || {})[m[2]] = files[name];
     }
@@ -95,7 +97,7 @@ function listData(dir) {
             const r = rel ? rel + '/' + d.name : d.name;
             if (d.isSymbolicLink()) continue;
             if (d.isDirectory()) { step(path.join(abs, d.name), r); continue; }
-            if (!d.isFile() || NEVER.has(r) || r.endsWith('.tmp') || !cleanName(r)) continue;
+            if (!d.isFile() || NEVER.has(r) || r.endsWith('.tmp') || !cleanName(r) || r.split('/').some(winBad)) continue;   // nur, was das Einspielen auch annimmt
             out.push(r);
         }
     };

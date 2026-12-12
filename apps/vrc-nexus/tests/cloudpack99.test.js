@@ -106,6 +106,9 @@ module.exports = test => {
             { 'data/zaehler/secrets.enc': 'x' },  // Zugangsdaten nie einspielen
             { 'irgendwo/x.txt': 'x' },            // außerhalb von data/
             { 'data/zaehler//x': 'x' },
+            { 'data/zaehler/CON': 'x' },          // Windows-Gerätename
+            { 'data/zaehler/sub/nul.txt': 'x' },
+            { 'data/zaehler/x.json.': 'x' },      // Punkt am Ende (Windows schneidet ihn ab)
         ];
         for (const f of evil) assert.throws(() => pack.unpack(pack.pack(db, zipOf(f))), /Unerlaubt|ungültig|Zugangsdaten/, JSON.stringify(Object.keys(f)));
         // Link-Eintrag im ZIP (Unix-Modus 0120000)
