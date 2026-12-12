@@ -8,7 +8,9 @@ const ROOT = path.join(APP, '..', '..');
 const rd = (...p) => fs.readFileSync(path.join(...p), 'utf8');
 
 module.exports = test => {
-    const notices = rd(ROOT, 'THIRD_PARTY_NOTICES.md');
+    // der Windows-Build hat nur den App-Ordner: dann gilt die App-Kopie (renderer/help), Root-Vergleiche prüft der Test-Job im vollen Checkout
+    const FULL = fs.existsSync(path.join(ROOT, 'THIRD_PARTY_NOTICES.md'));
+    const notices = FULL ? rd(ROOT, 'THIRD_PARTY_NOTICES.md') : rd(APP, 'renderer', 'help', 'THIRD_PARTY_NOTICES.md');
     const M = require('../renderer/js/credits-map.js');
 
     test('9.9.4 Credits: Karte gültig (Pflichtfelder, bekannte Projekte, Seiten-IDs existieren)', () => {
@@ -74,7 +76,7 @@ module.exports = test => {
         for (const k of ['Herkunft & Lizenzen', 'Lizenzen anzeigen']) assert.ok(dict.includes(k), k);
         // Seiten mit ⓘ je Wrap genau einmal im statischen Markup: kein eigenes ⓘ in page.html
         assert.ok(!/class="nx-cr"/.test(page));
-        const readme = rd(ROOT, 'README.md');
-        assert.ok(readme.includes('THIRD_PARTY_NOTICES.md') && !/password is never stored/.test(readme) && !/each implemented independently/.test(readme));
+        const readme = FULL ? rd(ROOT, 'README.md') : null;
+        if (readme) assert.ok(readme.includes('THIRD_PARTY_NOTICES.md') && !/password is never stored/.test(readme) && !/each implemented independently/.test(readme));
     });
 };
