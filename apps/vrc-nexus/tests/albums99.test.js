@@ -76,7 +76,7 @@ module.exports = test => {
         if (withChat) S.devices[vrc] = [{ device: dev.id, ik_sig: dev.idSig.pub }];
         const sent = [];
         const chat = { me: () => ({ account: { vrc_id: vrc } }), key: k => k + ':' + vrc, get: (k, d) => k in store ? JSON.parse(store[k]) : d, put: (k, v) => { store[k] = JSON.stringify(v); }, device: async () => dev,
-            sendPayload: async (u, p) => { sent.push([u, p]); if (!net[u] || !net[u].chat) throw new Error('kein Chat'); net[u].crypt.onPayload(vrc, JSON.parse(JSON.stringify(p))); } };
+            sendPayload: async (u, p) => { sent.push([u, p]); if (!net[u] || !net[u].chat) throw new Error('kein Chat'); await net[u].crypt.onPayload(vrc, JSON.parse(JSON.stringify(p))); } };
         const p = { vrc, dev, store, sent, chat: withChat, crypt: new AlbumCrypt(chat, S.call(vrc), S.bin(vrc)) };
         net[vrc] = p;
         return p;
@@ -147,11 +147,14 @@ module.exports = test => {
         assert.ok((await c.crypt.image(ALB, old.id)).body.length > 0, 'ältere Bilder bleiben für Mitglieder lesbar');
         // D (nicht mehr Mitglied) schiebt A einen Schlüssel für die aktuelle Epoche unter → A benutzt ihn nicht zum Hochladen
         const ep = (await a.crypt.call('members', { album: ALB })).epoch;
-        a.crypt.onPayload(D, { t: 'akey', album: ALB, keys: [{ kid: '00112233aabbccdd', k: crypto.randomBytes(32).toString('base64'), epoch: ep }] });
+        assert.strictEqual(await a.crypt.onPayload(D, { t: 'akey', album: ALB, keys: [{ kid: '00112233aabbccdd', k: crypto.randomBytes(32).toString('base64'), epoch: ep }] }), 0, 'Schlüssel von Nicht-Mitgliedern werden gar nicht gespeichert');
+        assert.ok(!a.crypt.state().albums[ALB].keys['00112233aabbccdd']);
+        // selbst wenn ein solcher Schlüssel im Speicher läge (z. B. von einem früheren Mitglied), wird er nicht zum Hochladen benutzt
+        { const st = a.crypt.state(); a.crypt.addKey(st, ALB, '00112233aabbccdd', crypto.randomBytes(32).toString('base64'), D, ep, false); a.crypt.save(st); }
         await a.crypt.upload(ALB, pngWithMeta(), 'nach dem Unterschieben');
         assert.notStrictEqual(S.rows[2].kid, '00112233aabbccdd', 'untergeschobener Schlüssel eines Nicht-Mitglieds wird nie zum Verschlüsseln benutzt');
         // ein falscher Kandidat für ein echtes kid verdrängt den echten nicht
-        c.crypt.onPayload(D, { t: 'akey', album: ALB, keys: [{ kid: S.rows[1].kid, k: crypto.randomBytes(32).toString('base64'), epoch: ep }] });
+        { const st = c.crypt.state(); c.crypt.addKey(st, ALB, S.rows[1].kid, crypto.randomBytes(32).toString('base64'), D, ep, false); c.crypt.save(st); }
         assert.strictEqual((await c.crypt.photos(ALB)).items[1].cap, 'nachher – D darf das nicht sehen');
     });
 
@@ -170,8 +173,7 @@ module.exports = test => {
         // Nicht-Mitglied X fragt direkt → keine Antwort (Mitgliedschaft wird bei der Webseite geprüft)
         const x = person(S, X, net);
         S.members.add(X); const xKnowsRow = S.rows[0]; S.members.delete(X);
-        a.crypt.onPayload(X, { t: 'akreq', album: ALB, kids: [xKnowsRow.kid] });
-        await settle();
+        assert.strictEqual(await a.crypt.onPayload(X, { t: 'akreq', album: ALB, kids: [xKnowsRow.kid] }), 0);
         assert.strictEqual(x.crypt.tryOpen(x.crypt.state(), ALB, xKnowsRow, 'meta', Buffer.from(xKnowsRow.meta, 'base64')), null, 'Nicht-Mitglied bekommt keinen Schlüssel');
         assert.ok(!a.sent.some(([u, p]) => u === X && p.t === 'akey'));
     });
@@ -209,7 +211,7 @@ module.exports = test => {
         const { NexusApp } = require('../backend/app');
         const app = new NexusApp({ db: await openDatabase(null), crypt: { encrypt: s => s, decrypt: s => s }, noTimers: true, host: { userData: os.tmpdir() } });
         assert.ok(app.albums && app.albums.crypt);
-        let got = null; app.albums.crypt.onPayload = (from, p) => { got = [from, p.t]; return false; };
+        let got = null; app.albums.crypt.onPayload = (from, p) => { got = [from, p.t]; return Promise.resolve(0); };
         app.chat.handle({ from: C, at: 1 }, { t: 'akey', album: 3, keys: [] }, A);
         assert.deepStrictEqual(got, [C, 'akey'], 'chat.handle reicht Album-Schlüssel weiter (nicht in den Verlauf)');
         const img = await app.handle({ method: 'GET', query: new URLSearchParams('alimg=../../etc') });

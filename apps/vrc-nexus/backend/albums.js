@@ -137,18 +137,25 @@ class AlbumCrypt {
         const ks = Object.keys(a.keys); if (ks.length > MAX_KEYS) for (const x of ks.sort((p, q) => a.keys[p][0].at - a.keys[q][0].at).slice(0, ks.length - MAX_KEYS)) delete a.keys[x];
         return true;
     }
-    /** eingehende Chat-Steuernachricht (nur über 1:1-E2E von „from“) */
+    /** eingehende Chat-Steuernachricht (nur über 1:1-E2E von „from“) → Promise (Anzahl übernommener/gesendeter Schlüssel) */
     onPayload(from, p) {
         const id = int(p.album);
-        if (!(id > 0)) return false;
-        if (p.t === 'akey') {
-            const s = this.state(); let n = 0;
-            for (const x of (Array.isArray(p.keys) ? p.keys : []).slice(0, MAX_KEYS)) if (x && this.addKey(s, id, str(x.kid), str(x.k), from, str(x.epoch), str(from).toLowerCase() === this.me())) n++;
-            if (n) this.save(s);
-            return n > 0;
-        }
-        if (p.t === 'akreq') { this.answer(from, id, Array.isArray(p.kids) ? p.kids.map(str).slice(0, MAX_KEYS) : []).catch(() => {}); return false; }
-        return false;
+        if (!(id > 0)) return Promise.resolve(0);
+        if (p.t === 'akey') return this.takeKeys(from, id, Array.isArray(p.keys) ? p.keys.slice(0, MAX_KEYS) : []).catch(() => 0);
+        if (p.t === 'akreq') return this.answer(from, id, Array.isArray(p.kids) ? p.kids.map(str).slice(0, MAX_KEYS) : []).catch(() => 0);
+        return Promise.resolve(0);
+    }
+    /** empfangene Schlüssel speichern – von eigenen Geräten sofort, von anderen nur, wenn sie laut Webseite gerade Mitglied des Albums sind
+     *  (so kann niemand von außen den Schlüsselspeicher mit falschen Schlüsseln füllen und echte verdrängen) */
+    async takeKeys(from, id, keys) {
+        from = str(from).toLowerCase();
+        const mine = from === this.me();
+        if (!keys.length) return 0;
+        if (!mine) { const info = await this.call('members', { album: id }); if (!info.members.some(m => m.vrc_id === from)) return 0; }
+        const s = this.state(); let n = 0;
+        for (const x of keys) if (x && this.addKey(s, id, str(x.kid), str(x.k), from, str(x.epoch), mine)) n++;
+        if (n) this.save(s);
+        return n;
     }
     /** Schlüssel-Anfrage beantworten – nur wenn „from“ laut Webseite gerade Mitglied ist, nur die erfragten kids */
     async answer(from, id, kids) {
