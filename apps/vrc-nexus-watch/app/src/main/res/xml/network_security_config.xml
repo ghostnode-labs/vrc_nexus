@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Netzwerk-Regeln der Uhr: Klartext-HTTP bleibt nur für den eigenen PC im Heimnetz erlaubt (dort ist alles mit LanCrypto
+     signiert und versiegelt); zu ghostnode-labs.dev (inkl. Subdomains, Fluffogotchi-Abgleich) ausschließlich HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">ghostnode-labs.dev</domain>
+    </domain-config>
+</network-security-config>

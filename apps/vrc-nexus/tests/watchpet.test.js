@@ -21,6 +21,9 @@ module.exports = test => {
         assert.ok(store.includes('"AndroidKeyStore"') && store.includes('AES/GCM/NoPadding') && store.includes('AtomicFile'), 'Token im Keystore verschlüsselt, Spielstand atomar');
         assert.ok(/BASE = "https:\/\/ghostnode-labs\.dev\/furhub\.php\?api="/.test(netj) && !/dnsfallback|resolve|InetAddress/.test(netj), 'nur HTTPS zu ghostnode-labs.dev, kein Ausweich-DNS');
         assert.ok(!/Log\.|printStackTrace/.test(store + netj), 'Token/Antworten werden nie geloggt');
+        const nsc = fs.readFileSync(path.join(w, 'app/src/main/res/xml/network_security_config.xml'), 'utf8'), man = fs.readFileSync(path.join(w, 'app/src/main/AndroidManifest.xml'), 'utf8');
+        assert.ok(/<domain-config cleartextTrafficPermitted="false">\s*<domain includeSubdomains="true">ghostnode-labs\.dev<\/domain>/.test(nsc) && man.includes('android:networkSecurityConfig="@xml/network_security_config"'), 'kein Klartext zu ghostnode-labs.dev (inkl. Subdomains), LAN weiter erlaubt');
+        assert.ok(fs.readFileSync(path.join(src, 'PetSync.java'), 'utf8').includes('"__proto__", "constructor", "prototype"'), 'Prototyp-Namen als Slot-ID ignoriert');
         const javac = spawnSync('javac', ['-version'], { encoding: 'utf8' });
         if (javac.status !== 0) { console.log('   (javac fehlt – Java-Vergleich übersprungen)'); return; }
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-petjava-'));

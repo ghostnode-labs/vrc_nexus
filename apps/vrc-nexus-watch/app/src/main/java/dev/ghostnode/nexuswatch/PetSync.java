@@ -16,6 +16,8 @@ import java.util.Map;
  */
 final class PetSync {
     static final int MAX_SLOTS = 6;
+    /** nie als Slot-Kennung (JS-Prototyp-Namen; gleiche Liste wie Webseite) */
+    static final java.util.Set<String> BAD_IDS = new java.util.HashSet<>(java.util.Arrays.asList("__proto__", "constructor", "prototype"));
     static final String[] SHIFT_KEYS = { "upd", "bas", "last", "hatchAt", "nextPoop", "born", "created", "diedAt" };
 
     static final class Conflict {
@@ -45,7 +47,7 @@ final class PetSync {
         for (Object dd : new Object[]{ a.get("del"), b.get("del") }) {
             Map<String, Object> m = asObj(dd);
             if (m == null) continue;
-            for (Map.Entry<String, Object> e : m.entrySet()) if (isNum(e.getValue()) && (!del.containsKey(e.getKey()) || d(e.getValue()) > del.get(e.getKey()))) del.put(e.getKey(), d(e.getValue()));
+            for (Map.Entry<String, Object> e : m.entrySet()) if (!BAD_IDS.contains(e.getKey()) && isNum(e.getValue()) && (!del.containsKey(e.getKey()) || d(e.getValue()) > del.get(e.getKey()))) del.put(e.getKey(), d(e.getValue()));
         }
         Map<String, Object> out = (Map<String, Object>) Json.copy(tb > ta ? b : a);
         Map<String, Object> slots = new LinkedHashMap<>();
@@ -54,6 +56,7 @@ final class PetSync {
         List<String> ids = new ArrayList<>(sa.keySet());
         for (String id : sb.keySet()) if (!sa.containsKey(id)) ids.add(id);
         for (String id : ids) {
+            if (BAD_IDS.contains(id)) continue;
             Map<String, Object> x = asObj(sa.get(id)), y = asObj(sb.get(id));
             if (x == null && y == null) continue;
             double ux = x != null ? eff(x, ta) : -1, uy = y != null ? eff(y, tb) : -1, u;
