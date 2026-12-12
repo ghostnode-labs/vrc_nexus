@@ -483,7 +483,18 @@
         const sub = store.get('tabSub') || '';
         const items = $$('.vx-mdrop .vx-tabbtn', g).filter(b => !b.hidden);
         const isOn = b => b.dataset.tab === name && (b.dataset.msub || '') === sub;
-        if (wide) target.innerHTML = items.map(b => '<button type="button" class="vx-tabbtn vx-subbtn' + (isOn(b) ? ' active' : '') + '" data-tab="' + b.dataset.tab + '"' + (b.dataset.msub ? ' data-msub="' + b.dataset.msub + '"' : '') + '>' + b.innerHTML + '</button>').join('');
+        const subBtn = b => '<button type="button" class="vx-tabbtn vx-subbtn' + (isOn(b) ? ' active' : '') + '" data-tab="' + b.dataset.tab + '"' + (b.dataset.msub ? ' data-msub="' + b.dataset.msub + '"' : '') + '>' + b.innerHTML + '</button>';
+        // 9.9.5: Abschnitts-Überschriften der Gruppe (.vx-msec im Untermenü) mitnehmen – nur wenn danach ein sichtbarer Eintrag folgt
+        if (wide) {
+            let h = '', sec = null;
+            for (const k of $$(':scope > .vx-msec, :scope > .vx-tabbtn', g.querySelector('.vx-mdrop'))) {
+                if (k.hidden) continue;
+                if (k.matches('.vx-msec')) { sec = k; continue; }
+                if (sec) { h += '<div class="vx-msec" role="separator">' + esc(sec.textContent) + '</div>'; sec = null; }
+                h += subBtn(k);
+            }
+            target.innerHTML = h;
+        }
         else bar.innerHTML = '<span class="vx-subhead">' + titleOf(g.querySelector('.vx-mtop')) + '</span>'
             + items.map(b => '<button type="button" class="chip' + (isOn(b) ? ' on' : '') + '" data-tab="' + b.dataset.tab + '"' + (b.dataset.msub ? ' data-msub="' + b.dataset.msub + '"' : '') + '>' + b.innerHTML + '</button>').join('');
         // Community: NSFW-Schalter in derselben Leiste

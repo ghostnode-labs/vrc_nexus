@@ -2372,3 +2372,5 @@ body.nav-side .vx-sidesub-items .nc-subdrop { position: static; min-width: 0; pa
 .fc-loc { overflow: hidden; }
 .fc-loc a { flex: 0 1 auto; min-width: 2.5em; }
 .fc-loc small { flex: 0 2 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* 9.9.5: ausgeblendete Abschnitts-Überschriften (z. B. 🔞 ohne Freischaltung) bleiben unsichtbar */
+.vx-msec[hidden] { display: none !important; }
