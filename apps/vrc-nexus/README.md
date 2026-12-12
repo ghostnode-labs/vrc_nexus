@@ -26,6 +26,21 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.9.0 – the big roadmap release
+- 🏛 **Clubs & events:** club feed, chat, members and roles in the app; shared task lists, club goals (only links to your own pages like Ko-fi, no payments), opt-in attendance and points; role badges (Mod, Creator, Supporter); **event mode** sets status, chatbox and overlay automatically and resets afterwards (panic ends it); **stage mode** for events with speakers, listeners and „✋ raise hand“ (listeners are muted by the app); event pages with sign-up, reminder and calendar export (ICS).
+- 📸 **Photo albums, end-to-end encrypted:** share albums with friends, clubs or events – GhostNode only stores encrypted data. EXIF/GPS/text is removed before encrypting, removed members can't read new photos, reporting works without breaking the encryption.
+- 🗓 **Memories & meetups:** local meetup timeline (who, where, how long), „Why?“ meeting-place suggestions and „one year ago today“ – all on your device, switchable off.
+- 🎙 **Voice messages, end-to-end encrypted:** push-to-talk (Alt+V), waveform, playback speed and a local transcript. Messages to people **without Nexus** wait on your device and are only delivered after they accept; message requests and a block list.
+- 🔗 **Discord × VRChat (GhostNode bot 2.14):** link a Discord server with the GhostNode VRChat group – only people with a GhostNode account that has Discord and VRChat linked, with opt-out; supporter role, `/wer-online`, `/welt`, `/melden`.
+- 🧩 **Plugins:** back up and restore plugin data, marketplace categories, ratings and screenshots, plugin SDK with templates and a developer test mode.
+- ☁️ **Cloud backup with plugin data** (encrypted like before, restore keeps a spare copy). Backups with plugin data can only be restored with 9.9 or newer; 🔞 *** plugins are never backed up.
+- 🔑 **Licences 2.0:** see your keys and devices via your Nexus account. Removing a device in the app is a convenience – to really lock a device out, revoke it on the website.
+- 🖼 **Posters in the app:** list, settings, images and schedule via the dashboard connection.
+- 💡 **Devices & stream:** Philips Hue as light target, volume dial, offline mode on PC, live subtitle overlay with local translation, template collection; **Android:** quick settings tiles and app shortcuts for Nexus buttons and panic.
+- ♿ **Accessibility & languages:** missing field labels added, many new translations, a checking tool for untranslated texts.
+- 🔞 ***
+- 🌐 **Website (GhostNode):** clubs/events planning, encrypted album storage, licences 2.0, Discord link, template library; roadmap updated.
+
 ### New in 9.8.1 – Fluffogotchi on your watch
 - 🐾 **Fluffogotchi on the Nexus Watch:** your Furry Hub pet now lives on the watch too – tap to boop, feed (also from the inventory), pet, hug, play and sleep, with bars for food, fun and energy and a „hunger/mood“ complication. Same rules as on the website; works fully offline.
 - ⌚ **Connect the watch with GhostNode:** the watch shows a code, you confirm it under Zentrale → Mein Konto → „Uhr verbinden“. The watch only gets a key for the pet – nothing else – stored encrypted in the Android Keystore; you can disconnect it any time in „Meine Geräte“.
