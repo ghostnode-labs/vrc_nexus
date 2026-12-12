@@ -539,14 +539,20 @@ class Tools {
     async pollNotifs(a) {
         const s = this.settings.all();
         const list = arr(await this.call('GET', '/auth/user/notifications', { n: 50 }));
-        const fresh = this.seenNotifs ? list.filter(n => !this.seenNotifs.has(n.id)) : [];
-        this.seenNotifs = new Set(list.map(n => n.id));
+        // 9.9.4: erst nach der ersten erfolgreichen Abfrage melden (live vorher gemerkte IDs machen alte nicht „neu“); live gemeldete IDs nicht vergessen
+        const fresh = this.notifPrimed ? list.filter(n => !this.seenNotifs.has(n.id)) : [];
+        this.notifPrimed = true;
+        this.seenNotifs = new Set([...list.map(n => n.id), ...[...(this.seenNotifs || [])].slice(-200)]);
         await this.notifsFresh(fresh, a, s);
         if (s['notify.vrc'] && s['notify.vrc_group']) {
-            const v2 = arr(await this.call('GET', '/notifications', { n: 30 }).catch(() => []));
-            const f2 = this.seenV2 ? v2.filter(n => !this.seenV2.has(n.id)) : [];
-            this.seenV2 = new Set(v2.map(n => n.id));
-            this.notifsFreshV2(f2);
+            const res = await this.call('GET', '/notifications', { n: 30 }).catch(() => null);   // Fehler ≠ „leer“: sonst wären danach alle alten „neu“
+            if (res !== null) {
+                const v2 = arr(res);
+                const f2 = this.v2Primed ? v2.filter(n => !this.seenV2.has(n.id)) : [];
+                this.v2Primed = true;
+                this.seenV2 = new Set([...v2.map(n => n.id), ...[...(this.seenV2 || [])].slice(-200)]);
+                this.notifsFreshV2(f2);
+            }
         }
     }
     /** neue (alte API-)Benachrichtigungen melden + automatisch einladen – gemeinsam für die Abfrage und die Live-Verbindung (9.9.4) */

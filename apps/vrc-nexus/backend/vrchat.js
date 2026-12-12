@@ -12,6 +12,7 @@ const { VrcAuthError, UserError, now, str, int, cut, arr, obj } = U;
 const VRC_API_DEFAULT = 'https://api.vrchat.cloud/api/1';
 const SYNC_MIN = 45;
 const OFFLINE_SYNC = 900;
+const SKIP_KEYS = new Set(['__proto__', 'constructor', 'prototype', 'state', 'location', 'id']);   // 9.9.4: nie aus Ereignissen übernehmen
 const LIVE_SYNC = 300;   // 9.9.4: Abgleich-Abstand, solange die Live-Verbindung steht
 const FEED_KEEP_DAYS = 180;
 const UID = 1;   // die App hat genau ein Konto
@@ -99,6 +100,7 @@ class Vrc {
     saveAccount(user, cookies) {
         const db = this.db;
         const prev = db.prepare('SELECT vrc_id FROM accounts WHERE user_id = ?').value(UID);
+        if (prev && prev !== user.id && this.onGone) try { this.onGone('switch'); } catch (e) { /* 9.9.4: Live-Verbindung des alten Kontos sofort trennen */ }
         const known = db.prepare('SELECT COUNT(*) FROM friends WHERE user_id = ?').value(UID);
         if ((prev && prev !== user.id) || (!prev && known > 0 && db.setting('vrc_last') !== user.id)) {
             for (const t of ['friends', 'feed', 'notes']) db.prepare('DELETE FROM ' + t + ' WHERE user_id = ?').run(UID);
@@ -386,7 +388,7 @@ class Vrc {
         const banner = o ? str(db.prepare('SELECT banner FROM friend_banners WHERE user_id = ? AND vrc_id = ?').value(UID, id)) : '';
         const f = o ? { displayName: o.display_name, status: o.status, statusDescription: o.status_desc, location: o.location, last_platform: o.platform,
             currentAvatarThumbnailImageUrl: o.avatar_thumb, tags: o.tags !== '' ? o.tags.split(' ') : [], bio: o.bio, last_login: o.last_login, pronouns: o.pronouns, profilePicOverride: banner } : {};
-        if (user) for (const [k, v] of Object.entries(user)) if (v !== undefined && v !== null && k !== 'state' && k !== 'location' && k !== 'id') f[k] = v;
+        if (user) for (const [k, v] of Object.entries(user)) if (v !== undefined && v !== null && !SKIP_KEYS.has(k)) f[k] = v;
         if (user && !o && user.location !== undefined) f.location = user.location;
         // Bild wie beim Abgleich aus dem Benutzer-Objekt; fehlt es im Ereignis, das bekannte behalten (nicht aufs Avatar-Vorschaubild fallen)
         f.userIcon = (user && U.userImage(user)) || (o ? o.image : '');
@@ -417,7 +419,7 @@ class Vrc {
         const db = this.db, t = now();
         db.tx(() => {
             const me = Object.assign({}, acc.me);
-            if (user && typeof user === 'object') for (const [k, v] of Object.entries(U.meSlim(user))) if (v !== undefined && v !== null && k !== 'location' && k !== 'id') me[k] = v;
+            if (user && typeof user === 'object') for (const [k, v] of Object.entries(U.meSlim(user))) if (v !== undefined && v !== null && !SKIP_KEYS.has(k)) me[k] = v;
             if (typeof location === 'string' && location) {
                 me.location = location;
                 this.selfLocation(acc, { id: acc.vrc_id, displayName: me.displayName || acc.display_name, location }, t, false, db.prepare('INSERT INTO feed (user_id, ts, type, vrc_id, display_name, old, new) VALUES (?, ?, ?, ?, ?, ?, ?)'));
