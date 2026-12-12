@@ -866,7 +866,8 @@
             + '</div><div><h4>Neue Instanz erstellen</h4><form class="vx-newinst" id="newInst">'
             + '<label class="field">Art</label><select name="type"><option value="friends+">Friends+</option><option value="friends">Friends</option><option value="invite+">Invite+</option><option value="invite">Invite</option><option value="public">Public</option>' + (groups.length ? '<option value="group">Gruppe</option>' : '') + '</select>'
             + '<div class="vx-ni-group" hidden><label class="field">Gruppe</label><select name="group">' + groups.map(g => '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>').join('') + '</select>'
-            + '<label class="field">Zugang</label><select name="access"><option value="members">Nur Mitglieder</option><option value="plus">Group+ (mit Freunden)</option><option value="public">Öffentlich</option></select></div>'
+            + '<label class="field">Zugang</label><select name="access"><option value="members">Nur Mitglieder</option><option value="plus">Group+ (mit Freunden)</option><option value="public">Öffentlich</option></select>'
+            + '<label class="field">Mit Event verknüpfen</label><select name="calendar_entry" aria-label="Mit Kalender-Event verknüpfen"><option value="">– kein Event –</option></select></div>'
             + '<label class="field">Region</label><select name="region"><option value="eu">🇪🇺 Europa</option><option value="us">🇺🇸 USA West</option><option value="use">🇺🇸 USA Ost</option><option value="jp">🇯🇵 Japan</option></select>'
             + '<label class="vx-auto"><input type="checkbox" name="invite_me" checked> mir sofort eine Einladung schicken</label><button class="btn btn-gold" style="margin-top:10px">＋ Instanz erstellen</button>'
             + (groups.length ? '' : '<p class="vx-small">Für Gruppen-Instanzen einmal den Reiter „Gruppen“ öffnen.</p>') + '</form></div></div>';
@@ -876,11 +877,16 @@
         if (window.NexusColl) window.NexusColl.decorate(w.id);
         if (window.NexusWorldAuto) window.NexusWorldAuto.decorate(w.id);
         const f = $('#newInst');
-        f.type.addEventListener('change', () => { $('.vx-ni-group', f).hidden = f.type.value !== 'group'; });
+        // 9.9.4: Instanz mit einem Kalender-Event der Gruppe verknüpfen (nur eigene, kommende oder laufende Events der gewählten Gruppe)
+        const calOpts = () => { const now = Date.now() / 1000, g = f.group ? f.group.value : '';
+            f.calendar_entry.innerHTML = '<option value="">– kein Event –</option>' + (calData ? calData.events.filter(e => e.group === g && e.end > now && e.start < now + 2 * 86400).map(e => '<option value="' + esc(e.id) + '">' + esc(e.title + ' · ' + new Date(e.start * 1000).toLocaleString(nxLoc(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })) + '</option>').join('') : ''); };
+        f.type.addEventListener('change', () => { $('.vx-ni-group', f).hidden = f.type.value !== 'group'; calOpts(); });
+        if (f.group) f.group.addEventListener('change', calOpts);
+        if (!calData) api('calendar', {}).then(d => { calData = d; calOpts(); }).catch(() => {});
         f.addEventListener('submit', e => {
             e.preventDefault();
             const b = f.querySelector('button'); b.disabled = true;
-            api('instance_create', { world: w.id, type: f.type.value, region: f.region.value, group: f.group ? f.group.value : '', access: f.access ? f.access.value : '', invite_me: f.invite_me.checked ? 1 : '' })
+            api('instance_create', { world: w.id, type: f.type.value, region: f.region.value, group: f.group ? f.group.value : '', access: f.access ? f.access.value : '', invite_me: f.invite_me.checked ? 1 : '', calendar_entry: f.type.value === 'group' && f.calendar_entry ? f.calendar_entry.value : '' })
                 .then(d => { toast(d.msg); }).catch(x => toast(x.message, true)).finally(() => { b.disabled = false; });
         });
         $('#wFav').addEventListener('click', () => api('world_fav', { id: w.id, on: favEntry ? '' : 1, fav_id: favEntry ? favEntry.fav_id : '' }).then(d => { toast(d.msg); if (worldKind === 'favorites') loadWorlds('favorites'); }).catch(x => toast(x.message, true)));
@@ -2179,9 +2185,44 @@
     });
 
     // ---------- VRChat-Kalender ----------
+    // 9.9.4: Entdecken (discover/featured/search), nächstes Event je Gruppe, Bearbeiten, Serie, Sprachen/Tags/Bild, Event ↔ Instanz.
+    // Orientierung an VRCX (Gruppenkalender: Entdecken, Folgen) nur als Idee – kein Code übernommen, eigene Umsetzung.
     const CAT = { hangout: '💬 Treffen', gaming: '🎮 Gaming', music: '🎵 Musik', dance: '💃 Tanz', performance: '🎭 Auftritt', arts: '🎨 Kunst', education: '📚 Bildung', exploration: '🧭 Erkunden',
                   film_media: '🎬 Film & Medien', avatars: '🦊 Avatare', wellness: '🧘 Wohlfühlen', roleplaying: '🐉 Rollenspiel', other: '📦 Sonstiges' };
-    let calData = null;
+    const CAL_PF = { standalonewindows: 'PC', android: 'Quest', ios: 'iOS' };
+    let calData = null, calMode = 'mine', calDisc = { kind: 'discover', items: [], cursor: '', next: 0, more: false, q: '' };
+    const calLangName = c => (calData && calData.langs && calData.langs[c]) || c;
+    const hhmm = s => new Date(s * 1000).toLocaleTimeString(nxLoc(), { hour: '2-digit', minute: '2-digit' });
+    const localInput = s => { const d = new Date(s * 1000), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+    const RECF = { daily: 'täglich', weekly: 'wöchentlich', monthly: 'monatlich', yearly: 'jährlich' };
+    function recText(e) {
+        if (e.kind === 'occurrence') return '🔁 Teil einer Serie';
+        if (e.kind !== 'series') return '';
+        const r = e.rec;
+        return '🔁 Serie' + (r ? ' (' + (r.interval > 1 ? 'alle ' + r.interval + ' · ' : '') + (RECF[r.frequency] || r.frequency) + (r.days && r.days.length ? ' ' + r.days.join('/') : '') + ')' : '');
+    }
+    function calCard(e, o) {
+        const now = Date.now() / 1000, live = e.start <= now && e.end > now;
+        const pills = (e.featured ? '<span class="vx-pill" style="--pc:#ffd24a">⭐ hervorgehoben</span>' : '') + (live ? '<span class="vx-pill" style="--pc:#50fa7b">läuft gerade</span>' : '')
+            + (e.tags || []).map(t => '<span class="vx-pill">#' + esc(t) + '</span>').join('');
+        return '<div class="vx-cal' + (e.following ? ' fav' : '') + (live ? ' live' : '') + '">' + (e.image ? img(e.image, 'vx-cal-img', '') : '<span class="vx-cal-img vx-noimg">📅</span>')
+            + '<div class="vx-cal-main"><b>' + esc(e.title) + '</b>' + (pills ? '<span>' + pills + '</span>' : '')
+            + '<small>🕐 ' + esc(hhmm(e.start)) + '–' + esc(hhmm(e.end)) + (o.discover ? ' · ' + esc(new Date(e.start * 1000).toLocaleDateString(nxLoc(), { weekday: 'short', day: '2-digit', month: '2-digit' })) : '')
+            + ' · ' + (e.owner_icon ? '<img class="vx-cal-ico" src="' + esc(e.owner_icon) + '" alt="" loading="lazy">' : '') + '<a href="#" data-opengroup="' + esc(e.group) + '">' + esc(e.owner || e.group_name || 'Gruppe') + '</a> · ' + esc(CAT[e.category] || e.category || '')
+            + (e.access === 'public' ? ' · 🌍 öffentlich' : ' · 🔒 Gruppe') + '</small>'
+            + '<small>⭐ ' + e.interested + (e.friends ? ' · 👥 ' + e.friends + ' Freunde' : '') + (e.linked ? ' · 🔗 ' + e.linked + ' Instanz' + (e.linked === 1 ? '' : 'en') : '')
+            + (e.platforms.length ? ' · ' + e.platforms.map(p => CAL_PF[p] || p).join('/') : '') + (e.languages.length ? ' · 🗣 ' + e.languages.map(calLangName).map(esc).join(', ') : '')
+            + (recText(e) ? ' · ' + esc(recText(e)) : '') + (e.draft ? ' · 📝 Entwurf' : '') + '</small>'
+            + (e.html ? '<details><summary>Beschreibung</summary><div class="fmt">' + e.html + '</div></details>' : '') + '</div>'
+            + '<span class="vx-m-acts"><button type="button" class="btn btn-sm' + (e.following ? ' btn-gold' : '') + '" data-calfollow="' + esc(e.id) + '" data-g="' + esc(e.group) + '" data-on="' + (e.following ? '' : '1') + '">' + (e.following ? '★ Interessiert' : '☆ Interessiert') + '</button>'
+            + '<button type="button" class="btn btn-sm" data-caljoin="' + esc(e.id) + '" data-g="' + esc(e.group) + '" title="Verknüpfte Instanz oder offene Gruppen-Instanzen anzeigen">' + (e.linked ? '🚪 Beitreten' : '🚪 Instanzen') + '</button>'
+            + '<a class="btn btn-sm" href="https://vrchat.com/home/group/' + encodeURIComponent(e.group) + '/calendar/' + encodeURIComponent(e.id) + '" target="_blank" rel="noopener noreferrer" title="Auf vrchat.com öffnen">↗</a>'
+            + '<a class="btn btn-sm" href="nexus.php?ics_event=' + encodeURIComponent(e.group + '/' + e.id) + '" title="Als .ics-Datei (VRChat)">⬇ .ics</a>'
+            + '<button type="button" class="btn btn-sm" data-calreload="' + esc(e.id) + '" data-g="' + esc(e.group) + '" title="Dieses Event neu laden">⟳</button>'
+            + (o.canEdit ? '<button type="button" class="btn btn-sm" data-caledit="' + esc(e.id) + '" title="Event bearbeiten">✏</button>' : '')
+            + (o.canEdit ? '<button type="button" class="btn btn-sm btn-danger" data-caldel="' + esc(e.id) + '" data-g="' + esc(e.group) + '" title="Event löschen">🗑</button>' : '') + '</span></div>';
+    }
+    const calAll = () => (calData ? calData.events : []).concat(calDisc.items);
     function loadCalendar(refresh) {
         const box = $('#calList');
         if (!calData || refresh) loading(box, 'Lade VRChat-Kalender …');
@@ -2202,7 +2243,11 @@
             }
             const f = $('#calCreate');
             f.hidden = !d.can_create.length;
-            f.group.innerHTML = d.can_create.map(g => '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>').join('');
+            if (!calFormEditing()) f.group.innerHTML = d.can_create.map(g => '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>').join('');
+            if (!$('#calLangs').children.length) $('#calLangs').innerHTML = Object.entries(d.langs || {}).map(([c, n]) => '<label class="chip"><input type="checkbox" name="lang" value="' + esc(c) + '"> ' + esc(n) + '</label>').join('');
+            if (!$('#calDiscCats').children.length) $('#calDiscCats').innerHTML = Object.entries(CAT).map(([c, n]) => '<label class="chip"><input type="checkbox" name="dcat" value="' + c + '"> ' + esc(n) + '</label>').join('');
+            if (!f.rec_tz.value) { try { f.rec_tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* egal */ } }
+            calRoles(f.group.value, []);
             renderCalendar();
         }).catch(fail(box));
     }
@@ -2215,33 +2260,155 @@
         list.forEach(e => {
             const day = new Date(e.start * 1000).toLocaleDateString(nxLoc(), { weekday: 'long', day: '2-digit', month: 'long' });
             if (day !== last) { h += '<div class="vx-day">' + esc(day) + '</div>'; last = day; }
-            const now = Date.now() / 1000, live = e.start <= now && e.end > now;
-            h += '<div class="vx-cal' + (e.following ? ' fav' : '') + (live ? ' live' : '') + '">' + (e.image ? img(e.image, 'vx-cal-img', '') : '<span class="vx-cal-img vx-noimg">📅</span>')
-                + '<div class="vx-cal-main"><b>' + esc(e.title) + (live ? ' <span class="vx-pill" style="--pc:#50fa7b">läuft gerade</span>' : '') + '</b>'
-                + '<small>🕐 ' + esc(new Date(e.start * 1000).toLocaleTimeString(nxLoc(), { hour: '2-digit', minute: '2-digit' })) + '–' + esc(new Date(e.end * 1000).toLocaleTimeString(nxLoc(), { hour: '2-digit', minute: '2-digit' }))
-                + ' · <a href="#" data-opengroup="' + esc(e.group) + '">' + esc(e.group_name || 'Gruppe') + '</a> · ' + esc(CAT[e.category] || e.category || '') + (e.access === 'public' ? ' · 🌍 öffentlich' : ' · 🔒 Gruppe')
-                + ' · ⭐ ' + e.interested + (e.platforms.length ? ' · ' + e.platforms.map(p => ({ standalonewindows: 'PC', android: 'Quest', ios: 'iOS' }[p] || p)).join('/') : '') + '</small>'
-                + (e.html ? '<details><summary>Beschreibung</summary><div class="fmt">' + e.html + '</div></details>' : '') + '</div>'
-                + '<span class="vx-m-acts"><button type="button" class="btn btn-sm' + (e.following ? ' btn-gold' : '') + '" data-calfollow="' + esc(e.id) + '" data-g="' + esc(e.group) + '" data-on="' + (e.following ? '' : '1') + '">' + (e.following ? '★ Interessiert' : '☆ Interessiert') + '</button>'
-                + '<a class="btn btn-sm" href="https://vrchat.com/home/group/' + encodeURIComponent(e.group) + '/calendar/' + encodeURIComponent(e.id) + '" target="_blank" rel="noopener noreferrer">↗</a>'
-                + (canDel.has(e.group) ? '<button type="button" class="btn btn-sm btn-danger" data-caldel="' + esc(e.id) + '" data-g="' + esc(e.group) + '" title="Event löschen">🗑</button>' : '') + '</span></div>';
+            h += calCard(e, { canEdit: canDel.has(e.group) });
         });
         $('#calList').innerHTML = h || '<div class="vx-empty">Keine kommenden Events in deinen Gruppen.</div>';
     }
     ['#calGroup', '#calFav', '#calCat'].forEach(s => $(s).addEventListener('change', renderCalendar));
-    $('#calRefresh').addEventListener('click', () => loadCalendar(true));
-    $('#calList').addEventListener('click', async e => {
-        const f = e.target.closest('[data-calfollow]'), d = e.target.closest('[data-caldel]');
-        if (f) api('cal_follow', { id: f.dataset.calfollow, group: f.dataset.g, on: f.dataset.on }).then(r => { toast(r.msg); const ev = calData.events.find(x => x.id === f.dataset.calfollow); if (ev) { ev.following = !!f.dataset.on; ev.interested += f.dataset.on ? 1 : -1; } renderCalendar(); }).catch(x => toast(x.message, true));
-        if (d && (await UI.confirmAsk('Event wirklich im VRChat-Kalender löschen?'))) api('cal_delete', { id: d.dataset.caldel, group: d.dataset.g }).then(r => { toast(r.msg); loadCalendar(false); }).catch(x => toast(x.message, true));
+    $('#calRefresh').addEventListener('click', () => { if (calMode === 'discover') discoverRun(true); else loadCalendar(true); });
+
+    // --- Entdecken ---
+    function setCalMode(m) {
+        calMode = m;
+        $$('[data-calmode]').forEach(b => b.classList.toggle('on', b.dataset.calmode === m));
+        $('#calMine').hidden = m !== 'mine'; $('#calDisc').hidden = m !== 'discover';
+        ['#calGroup', '#calCat'].forEach(s => { $(s).hidden = m !== 'mine'; }); $('#calFav').closest('label').hidden = m !== 'mine';
+        if (m === 'discover' && !calDisc.items.length && !calDisc.ran) discoverRun(true);
+    }
+    $('#calMode').addEventListener('click', e => { const b = e.target.closest('[data-calmode]'); if (b) setCalMode(b.dataset.calmode); });
+    function discoverArgs(f) {
+        return { scope: f.scope.value, min_interest: f.min_interest.value, offset_min: f.offset_min.value, tags: f.tags.value, categories: $$('input[name=dcat]:checked', f).map(c => c.value).join(',') };
+    }
+    function renderDisc() {
+        const box = $('#calDiscList');
+        let last = '', h = '';
+        calDisc.items.forEach(e => {
+            const day = new Date(e.start * 1000).toLocaleDateString(nxLoc(), { weekday: 'long', day: '2-digit', month: 'long' });
+            if (day !== last) { h += '<div class="vx-day">' + esc(day) + '</div>'; last = day; }
+            h += calCard(e, { discover: true, canEdit: !!(calData && calData.can_create.some(x => x.id === e.group)) });
+        });
+        box.innerHTML = h || '<div class="vx-empty">' + esc(calDisc.note || 'Keine Events für diese Auswahl.') + '</div>';
+        $('#calDiscMore').hidden = !calDisc.more;
+    }
+    function discoverRun(reset, kind) {
+        const f = $('#calDiscForm'), box = $('#calDiscList');
+        if (reset) { calDisc = { kind: kind || calDisc.kind || 'discover', items: [], cursor: '', next: 0, more: false, q: calDisc.q, ran: true }; loading(box, 'Lade Events …'); }
+        const k = calDisc.kind;
+        const args = k === 'discover' ? Object.assign(discoverArgs(f), { cursor: calDisc.cursor }) : k === 'featured' ? { offset: calDisc.next } : { q: calDisc.q, offset: calDisc.next };
+        $('#calDiscMore').disabled = true;
+        api(k === 'discover' ? 'cal_discover' : k === 'featured' ? 'cal_featured' : 'cal_search', args).then(d => {
+            calDisc.items = calDisc.items.concat(d.items || []); calDisc.cursor = d.cursor || ''; calDisc.next = d.next || 0; calDisc.more = !!d.more; calDisc.note = d.unavailable ? d.msg : '';
+            renderDisc();
+        }).catch(x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; }).finally(() => { $('#calDiscMore').disabled = false; });
+    }
+    $('#calDiscForm').addEventListener('submit', e => { e.preventDefault(); discoverRun(true, 'discover'); });
+    $('#calFeatured').addEventListener('click', () => discoverRun(true, 'featured'));
+    $('#calSearch').addEventListener('click', () => { const q = $('#calDiscForm').q.value.trim(); if (Array.from(q).length < 2) { toast('Bitte mindestens 2 Zeichen suchen.', true); return; } calDisc.q = q; discoverRun(true, 'search'); });
+    $('#calDiscMore').addEventListener('click', () => discoverRun(false));
+
+    // --- Nächstes Event je Gruppe ---
+    $('#calNextAll').addEventListener('click', e => {
+        const b = e.target, box = $('#calNextBox'); b.disabled = true; loading(box, 'Lade …');
+        api('cal_next_all').then(d => { box.innerHTML = d.items.length ? d.items.map(x => calCard(x, {})).join('') : '<div class="vx-empty">Keine kommenden Events in deinen Gruppen.</div>'; calDisc.items = calDisc.items.concat(d.items.filter(x => !calDisc.items.some(y => y.id === x.id))); })
+            .catch(fail(box)).finally(() => { b.disabled = false; });
     });
-    $('#calCreate').addEventListener('submit', e => {
+
+    // --- Formular: Erstellen / Bearbeiten ---
+    const calForm = () => $('#calCreate');
+    const calFormEditing = () => !!calForm().edit_id.value;
+    function calRoles(g, sel) {
+        const box = $('#calRoles');
+        if (!g) { box.innerHTML = '<span class="vx-small">Gruppe wählen …</span>'; return; }
+        api('cal_roles', { group: g }).then(d => { box.innerHTML = d.roles.length ? d.roles.map(r => '<label class="chip"><input type="checkbox" name="role" value="' + esc(r.id) + '"' + (sel.includes(r.id) ? ' checked' : '') + '> ' + esc(r.name) + '</label>').join('') : '<span class="vx-small">Keine Rollen sichtbar (alle dürfen teilnehmen).</span>'; })
+            .catch(() => { box.innerHTML = '<span class="vx-small">Rollen nicht verfügbar.</span>'; });
+    }
+    function calImage(id) {
+        const f = calForm(); f.image.value = id || '';
+        $('#calImgBox').innerHTML = id ? '<img src="nexus.php?img=' + encodeURIComponent(id) + '&v=1&s=256" alt="Vorschau des Event-Bildes">' : '';
+        $('#calImgClear').hidden = !id;
+    }
+    function calRecShow() {
+        const f = calForm();
+        $('#calRec').hidden = f.kind.value !== 'series';
+        $('#calRecDays').hidden = f.rec_freq.value !== 'weekly';
+        f.rec_end_date.hidden = f.rec_end.value !== 'afterDate'; f.rec_count.hidden = f.rec_end.value !== 'afterOccurrences';
+    }
+    function calFormReset() {
+        const f = calForm(); f.reset(); f.edit_id.value = ''; f.group.disabled = false; calImage(''); calRecShow();
+        $('#calFormTitle').textContent = '＋ Event im VRChat-Kalender'; $('#calFormGo').textContent = 'Event anlegen'; $('#calFormCancel').hidden = true;
+        if (calData) { f.group.innerHTML = calData.can_create.map(g => '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>').join(''); calRoles(f.group.value, []); }
+    }
+    function calEdit(e) {
+        const f = calForm();
+        f.hidden = false; f.reset();
+        if (!$$('option', f.group).some(o => o.value === e.group)) f.group.insertAdjacentHTML('beforeend', '<option value="' + esc(e.group) + '">' + esc(e.group_name || e.group) + '</option>');
+        f.edit_id.value = e.id; f.group.value = e.group; f.group.disabled = true;
+        f.title.value = e.title; f.description.value = e.desc || ''; f.start.value = localInput(e.start); f.end.value = localInput(e.end);
+        f.category.value = e.category || 'other'; f.access.value = e.access === 'public' ? 'public' : 'group';
+        $$('input[name=pf]', f).forEach(c => { c.checked = e.platforms.includes(c.value); });
+        $$('input[name=lang]', f).forEach(c => { c.checked = e.languages.includes(c.value); });
+        f.tags.value = (e.tags || []).join(', ');
+        calImage(e.image_id || '');
+        f.host_early.value = e.host_early ?? ''; f.guest_early.value = e.guest_early ?? ''; f.close_after.value = e.close_after ?? ''; f.overflow.checked = !!e.overflow; f.draft.checked = !!e.draft;
+        f.kind.value = e.kind === 'series' ? 'series' : 'single'; f.kind.disabled = e.kind === 'occurrence';
+        if (e.rec) { f.rec_freq.value = e.rec.frequency || 'weekly'; f.rec_interval.value = e.rec.interval || 1; if (e.rec.timezone) f.rec_tz.value = e.rec.timezone; $$('input[name=rd]', f).forEach(c => { c.checked = (e.rec.days || []).includes(c.value); });
+            const en = e.rec.end; f.rec_end.value = en && en.type ? en.type : 'none'; if (en && en.date) f.rec_end_date.value = String(en.date).slice(0, 16); if (en && en.count) f.rec_count.value = en.count; }
+        calRecShow(); calRoles(e.group, e.roles || []);
+        $('#calFormTitle').textContent = '✏ Event bearbeiten'; $('#calFormGo').textContent = 'Änderungen speichern'; $('#calFormCancel').hidden = false;
+        setCalMode('mine'); f.scrollIntoView({ block: 'nearest' }); f.title.focus();
+    }
+    calForm().group.addEventListener('change', () => { if (!calFormEditing()) calRoles(calForm().group.value, []); });
+    calForm().kind.addEventListener('change', calRecShow); calForm().rec_freq.addEventListener('change', calRecShow); calForm().rec_end.addEventListener('change', calRecShow);
+    $('#calFormCancel').addEventListener('click', calFormReset);
+    $('#calLangs').addEventListener('change', e => { if ($$('input[name=lang]:checked', calForm()).length > 3) { e.target.checked = false; toast('Höchstens 3 Sprachen auswählen.', true); } });
+    $('#calImgFile').addEventListener('change', e => {
+        const file = e.target.files[0]; if (!file) return;
+        const body = new FormData(); body.append('act', 'file_upload'); body.append('kind', 'photos'); body.append('file', file);
+        fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body }).then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); if (!d.id) throw new Error('VRChat hat keine Bild-Kennung geliefert.'); calImage(d.id); toast('Bild hochgeladen.'); })
+            .catch(x => toast(x.message, true)).finally(() => { e.target.value = ''; });
+    });
+    $('#calImgClear').addEventListener('click', () => calImage(''));
+    $('#calImgPick').addEventListener('click', () => {
+        openModal('<h3>🖼 Bild aus der Galerie</h3><div id="calPick" class="vx-calpick"></div>');
+        loading($('#calPick'), 'Lade Galerie …');
+        api('cal_photos').then(d => { $('#calPick').innerHTML = d.items.length ? d.items.map(p => '<button type="button" data-calpick="' + esc(p.id) + '" aria-label="Dieses Bild wählen"><img src="' + esc(p.img) + '" alt="" loading="lazy"></button>').join('') : '<div class="vx-empty">Deine Galerie ist leer.</div>'; }).catch(fail($('#calPick')));
+    });
+    document.addEventListener('click', e => { const p = e.target.closest('[data-calpick]'); if (p) { calImage(p.dataset.calpick); closeModal(); } });
+    calForm().addEventListener('submit', e => {
         e.preventDefault();
-        const f = e.target, iso = v => v ? new Date(v).toISOString() : '';
-        api('cal_create', { group: f.group.value, title: f.title.value, start: iso(f.start.value), end: iso(f.end.value), description: f.description.value, category: f.category.value,
-                            access: f.access.value, notify: f.notify.checked ? 1 : '', platforms: $$('input[name=pf]:checked', f).map(c => c.value) })
-            .then(r => { toast(r.msg); f.reset(); loadCalendar(false); }).catch(x => toast(x.message, true));
+        const f = e.target, iso = v => v ? new Date(v).toISOString() : '', edit = f.edit_id.value;
+        const body = { group: f.group.value, title: f.title.value, start: iso(f.start.value), end: iso(f.end.value), description: f.description.value, category: f.category.value,
+            access: f.access.value, notify: f.notify.checked ? 1 : '', draft: f.draft.checked ? 1 : '', platforms: $$('input[name=pf]:checked', f).map(c => c.value).join(','),
+            languages: $$('input[name=lang]:checked', f).map(c => c.value).join(','), tags: f.tags.value, image: f.image.value, roles: $$('input[name=role]:checked', f).map(c => c.value).join(','),
+            host_early: f.host_early.value, guest_early: f.guest_early.value, close_after: f.close_after.value, overflow: f.overflow.checked ? 1 : '',
+            kind: f.kind.disabled ? '' : f.kind.value };
+        if (f.kind.value === 'series' && !f.kind.disabled) Object.assign(body, { rec_freq: f.rec_freq.value, rec_interval: f.rec_interval.value, rec_tz: f.rec_tz.value.trim(), rec_days: $$('input[name=rd]:checked', f).map(c => c.value).join(','),
+            rec_end: f.rec_end.value, rec_end_date: f.rec_end.value === 'afterDate' ? f.rec_end_date.value : '', rec_count: f.rec_count.value });
+        if (edit) Object.assign(body, { id: edit });
+        const b = $('#calFormGo'); b.disabled = true;
+        api(edit ? 'cal_update' : 'cal_create', body).then(r => { toast(r.msg); calFormReset(); loadCalendar(false); }).catch(x => toast(x.message, true)).finally(() => { b.disabled = false; });
     });
+
+    // --- Aktionen in den Listen (Meine Gruppen, Entdecken, Nächste Events) ---
+    function calInstances(d, e) {
+        const rows = d.items.map(i => '<div class="vx-member"><span>' + esc(i.world || i.loc.world_name || 'Instanz') + ' <small>#' + esc(i.loc.name || '') + '</small></span><small>' + i.users + (i.capacity ? '/' + i.capacity : '') + ' Personen</small><span class="vx-m-acts">'
+            + '<a class="btn btn-sm btn-gold" href="' + esc(launch(i.loc.location)) + '">▶ Beitreten</a></span></div>').join('');
+        openModal('<h3>🚪 ' + esc(e ? e.title : 'Event') + '</h3>' + (d.linked ? '<p class="vx-small">🔗 Mit diesem Event verknüpfte Instanz(en):</p>' : '<p class="vx-small">Keine mit dem Event verknüpfte Instanz bekannt – hier die offenen Instanzen der Gruppe:</p>')
+            + (rows ? '<div class="vx-members">' + rows + '</div>' : '<div class="vx-empty">Gerade ist keine Instanz der Gruppe offen.</div>'));
+    }
+    const calClick = async e => {
+        const f = e.target.closest('[data-calfollow]'), d = e.target.closest('[data-caldel]'), ed = e.target.closest('[data-caledit]'), j = e.target.closest('[data-caljoin]'), rl = e.target.closest('[data-calreload]');
+        const ev = id => calAll().find(x => x.id === id);
+        if (f) api('cal_follow', { id: f.dataset.calfollow, group: f.dataset.g, on: f.dataset.on }).then(r => { toast(r.msg); calAll().filter(x => x.id === f.dataset.calfollow).forEach(x => { x.following = !!f.dataset.on; x.interested += f.dataset.on ? 1 : -1; }); renderCalendar(); if (calMode === 'discover') renderDisc(); }).catch(x => toast(x.message, true));
+        if (ed) { const x = ev(ed.dataset.caledit); if (x) calEdit(x); }
+        if (j) { j.disabled = true; api('cal_join', { id: j.dataset.caljoin, group: j.dataset.g }).then(d => calInstances(d, ev(j.dataset.caljoin))).catch(x => toast(x.message, true)).finally(() => { j.disabled = false; }); }
+        if (rl) { rl.disabled = true; api('cal_reload', { id: rl.dataset.calreload, group: rl.dataset.g }).then(d => {
+            if (d.gone) { toast(d.msg); loadCalendar(false); return; }
+            for (const list of [calData ? calData.events : [], calDisc.items]) { const i = list.findIndex(x => x.id === d.event.id); if (i >= 0) list[i] = d.event; }
+            toast('Event neu geladen.'); renderCalendar(); if (calMode === 'discover') renderDisc(); }).catch(x => toast(x.message, true)).finally(() => { rl.disabled = false; }); }
+        if (d && (await UI.confirmAsk('Event wirklich im VRChat-Kalender löschen?'))) api('cal_delete', { id: d.dataset.caldel, group: d.dataset.g }).then(r => { toast(r.msg); calDisc.items = calDisc.items.filter(x => x.id !== d.dataset.caldel); loadCalendar(false); if (calMode === 'discover') renderDisc(); }).catch(x => toast(x.message, true));
+    };
+    ['#calList', '#calDiscList', '#calNextBox'].forEach(s => $(s).addEventListener('click', calClick));
 
     // ---------- Galerie: Fotos, Icons, Emojis, Sticker, Prints, Inventar ----------
     let galData = null, galKind = 'photos', invItems = [], invTotal = 0;

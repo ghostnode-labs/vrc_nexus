@@ -7566,3 +7566,5 @@ require('./posterlink.test')(test);
 require('./albums99.test')(test);
 // 9.9 Nachrichten: Sprach-Nachrichten (E2E) und Nachrichten an Personen ohne Nexus (Briefkasten gemockt)
 require('./chat99.test')(test);
+// 9.9.4 Gruppenkalender: Seiten, Entdecken, Bearbeiten, Serie, Event ↔ Instanz, Erinnerungen nur gefolgte (Attrappen)
+require('./cal994.test')(test);

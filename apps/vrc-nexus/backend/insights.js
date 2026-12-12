@@ -176,7 +176,9 @@ class Insights {
             let ev = [];
             try { ev = this.app.vrc.calendarList(); } catch (e) { ev = []; }
             const n = now();
+            const onlyFollowed = s.get('notify.events_followed') !== false && s.get('notify.events_followed') !== 0 && s.get('notify.events_followed') !== '';   // 9.9.4: Standard an
             for (const e of ev) {
+                if (onlyFollowed && !e.following) continue;
                 const st = int(e.starts);
                 if (st > n && st - n <= min * 60 && !this.reminded.has(e.id)) {
                     this.reminded.add(e.id);

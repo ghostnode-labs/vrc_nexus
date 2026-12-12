@@ -1,0 +1,89 @@
+// 9.9.4 Gruppenkalender: Entdecken, Bearbeiten, Serie, Event-Instanz
+📅 Meine Gruppen	📅 My groups	📅 Mes groupes	📅 マイグループ
+🧭 Entdecken	🧭 Discover	🧭 Découvrir	🧭 見つける
+⏭ Nächste Events	⏭ Next events	⏭ Prochains événements	⏭ 次のイベント
+Das jeweils nächste Event deiner Gruppen.	The next event of each of your groups.	Le prochain événement de chacun de vos groupes.	各グループの次のイベントです。
+Nächste Events laden	Load next events	Charger les prochains événements	次のイベントを読み込む
+Keine kommenden Events in deinen Gruppen.	No upcoming events in your groups.	Aucun événement à venir dans vos groupes.	グループに今後のイベントはありません。
+Titel (höchstens 64 Zeichen)	Title (64 characters at most)	Titre (64 caractères maximum)	タイトル（最大64文字）
+Sprachen (bis zu 3)	Languages (up to 3)	Langues (jusqu’à 3)	言語（最大3つ）
+Tags (bis zu 5, mit Komma getrennt)	Tags (up to 5, comma-separated)	Tags (jusqu’à 5, séparés par des virgules)	タグ（最大5つ、カンマ区切り）
+✕ Bild entfernen	✕ Remove image	✕ Retirer l’image	✕ 画像を削除
+Wer darf teilnehmen (Gruppenrollen; leer = alle)	Who may join (group roles; empty = everyone)	Qui peut participer (rôles du groupe ; vide = tout le monde)	参加できる人（グループのロール、空欄＝全員）
+Gruppe wählen …	Choose a group …	Choisir un groupe …	グループを選択 …
+Weitere Einstellungen (Beitritt, Instanz, Serie)	More settings (joining, instance, series)	Autres réglages (accès, instance, série)	その他の設定（参加、インスタンス、シリーズ）
+Gastgeber früher rein (Min.)	Hosts may join earlier (min.)	Hôtes : entrée anticipée (min)	ホストの早期参加（分）
+Gäste früher rein (Min.)	Guests may join earlier (min.)	Invités : entrée anticipée (min)	ゲストの早期参加（分）
+Instanz schließen nach dem Ende (Min.)	Close instance after the end (min.)	Fermer l’instance après la fin (min)	終了後にインスタンスを閉じる（分）
+Zusätzliche Instanzen öffnen, wenn voll	Open extra instances when full	Ouvrir des instances supplémentaires si plein	満員時に追加インスタンスを開く
+Termin-Art	Kind of event	Type d’événement	イベントの種類
+Einzelner Termin	Single event	Événement unique	単発イベント
+Serie (Wiederholung)	Series (recurring)	Série (récurrent)	シリーズ（繰り返し）
+Wiederholung	Recurrence	Récurrence	繰り返し
+Rhythmus	Frequency	Fréquence	頻度
+Wöchentlich	Weekly	Hebdomadaire	毎週
+Täglich	Daily	Quotidien	毎日
+Monatlich	Monthly	Mensuel	毎月
+Jährlich	Yearly	Annuel	毎年
+Alle … (Abstand)	Every … (interval)	Tous les … (intervalle)	間隔（〜ごと）
+Zeitzone	Time zone	Fuseau horaire	タイムゾーン
+Wochentage	Weekdays	Jours de la semaine	曜日
+Ende der Serie	End of the series	Fin de la série	シリーズの終了
+Nie (unbegrenzt)	Never (unlimited)	Jamais (illimité)	なし（無期限）
+Nach einem Datum	After a date	Après une date	日付で終了
+Nach einer Anzahl Terminen	After a number of events	Après un nombre d’événements	回数で終了
+Als Entwurf speichern (noch nicht sichtbar)	Save as draft (not visible yet)	Enregistrer comme brouillon (pas encore visible)	下書きとして保存（まだ非公開）
+🧭 Events entdecken	🧭 Discover events	🧭 Découvrir des événements	🧭 イベントを探す
+Bald	Soon	Bientôt	まもなく
+Läuft gerade	Live now	En cours	開催中
+Mind. Interessierte	Min. interested	Min. d’intéressés	最低関心人数
+Beginnt in den nächsten (Min.)	Starts within the next (min.)	Commence dans les (min)	開始まで（分）
+Tags (Komma)	Tags (comma)	Tags (virgule)	タグ（カンマ）
+⭐ Hervorgehobene (Monat)	⭐ Featured (month)	⭐ À la une (mois)	⭐ 注目（月）
+Event suchen …	Search events …	Rechercher des événements …	イベントを検索 …
+🔎 Suchen	🔎 Search	🔎 Rechercher	🔎 検索
+Mehr laden	Load more	Charger plus	さらに読み込む
+Keine Events für diese Auswahl.	No events for this selection.	Aucun événement pour cette sélection.	この条件のイベントはありません。
+Event bearbeiten	Edit event	Modifier l’événement	イベントを編集
+✏ Event bearbeiten	✏ Edit event	✏ Modifier l’événement	✏ イベントを編集
+Dieses Event neu laden	Reload this event	Recharger cet événement	このイベントを再読み込み
+Event neu geladen.	Event reloaded.	Événement rechargé.	イベントを再読み込みしました。
+Als .ics-Datei (VRChat)	As .ics file (VRChat)	Au format .ics (VRChat)	.icsファイル（VRChat）
+🚪 Beitreten	🚪 Join	🚪 Rejoindre	🚪 参加する
+🚪 Instanzen	🚪 Instances	🚪 Instances	🚪 インスタンス
+Verknüpfte Instanz oder offene Gruppen-Instanzen anzeigen	Show the linked instance or open group instances	Afficher l’instance liée ou les instances ouvertes du groupe	リンクされたインスタンスまたは開いているグループインスタンスを表示
+▶ Beitreten	▶ Join	▶ Rejoindre	▶ 参加する
+🔗 Mit diesem Event verknüpfte Instanz(en):	🔗 Instance(s) linked to this event:	🔗 Instance(s) liée(s) à cet événement :	🔗 このイベントにリンクされたインスタンス：
+Keine mit dem Event verknüpfte Instanz bekannt – hier die offenen Instanzen der Gruppe:	No instance linked to the event is known – here are the group’s open instances:	Aucune instance liée à l’événement connue – voici les instances ouvertes du groupe :	イベントにリンクされたインスタンスは不明です。グループの開いているインスタンスを表示します：
+Gerade ist keine Instanz der Gruppe offen.	No group instance is open right now.	Aucune instance du groupe n’est ouverte actuellement.	現在、開いているグループインスタンスはありません。
+Mit Event verknüpfen	Link to event	Lier à un événement	イベントにリンク
+– kein Event –	– no event –	– aucun événement –	– イベントなし –
+🖼 Bild aus der Galerie	🖼 Image from gallery	🖼 Image de la galerie	🖼 ギャラリーの画像
+Deine Galerie ist leer.	Your gallery is empty.	Votre galerie est vide.	ギャラリーは空です。
+Bild hochgeladen.	Image uploaded.	Image téléversée.	画像をアップロードしました。
+Höchstens 3 Sprachen auswählen.	Select at most 3 languages.	Sélectionnez 3 langues au maximum.	言語は最大3つまで選択できます。
+Bitte mindestens 2 Zeichen suchen.	Please search for at least 2 characters.	Veuillez saisir au moins 2 caractères.	2文字以上で検索してください。
+Event aktualisiert.	Event updated.	Événement mis à jour.	イベントを更新しました。
+Das Event gibt es nicht mehr.	The event no longer exists.	L’événement n’existe plus.	このイベントはもう存在しません。
+Es wurde nichts geändert.	Nothing was changed.	Rien n’a été modifié.	変更はありません。
+Dir fehlt in dieser Gruppe das Recht „Kalender verwalten“ (group-calendar-manage).	You lack the “manage calendar” permission (group-calendar-manage) in this group.	Vous n’avez pas l’autorisation « gérer le calendrier » (group-calendar-manage) dans ce groupe.	このグループには「カレンダーの管理」権限（group-calendar-manage）がありません。
+VRChat bietet diese Suche gerade nicht an – die Gruppen-Events oben funktionieren weiter.	VRChat does not offer this search right now – the group events above keep working.	VRChat ne propose pas cette recherche actuellement – les événements de groupe ci-dessus continuent de fonctionner.	VRChatは現在この検索を提供していません。上のグループイベントは引き続き利用できます。
+Bitte eine Beschreibung angeben (VRChat verlangt mindestens ein Zeichen).	Please enter a description (VRChat requires at least one character).	Veuillez saisir une description (VRChat exige au moins un caractère).	説明を入力してください（VRChatは1文字以上必須です）。
+Höchstens 5 Tags erlaubt.	At most 5 tags are allowed.	5 tags au maximum.	タグは最大5つまでです。
+Ein Tag darf höchstens 100 Zeichen lang sein.	A tag may be at most 100 characters long.	Un tag ne peut pas dépasser 100 caractères.	タグは100文字までです。
+Ungültiger Sprachcode (erwartet z. B. „deu“, „eng“).	Invalid language code (expected e.g. “deu”, “eng”).	Code de langue invalide (attendu par ex. « deu », « eng »).	無効な言語コードです（例：「deu」「eng」）。
+Der Titel darf höchstens 64 Zeichen lang sein.	The title may be at most 64 characters long.	Le titre ne peut pas dépasser 64 caractères.	タイトルは64文字までです。
+Der Beginn muss in der Zukunft liegen.	The start must be in the future.	Le début doit être dans le futur.	開始は未来の時刻にしてください。
+Das Ende muss nach dem Beginn liegen.	The end must be after the start.	La fin doit être après le début.	終了は開始より後にしてください。
+Wiederholung: Ungültige Zeitzone (erwartet z. B. Europe/Berlin).	Recurrence: invalid time zone (expected e.g. Europe/Berlin).	Récurrence : fuseau horaire invalide (attendu par ex. Europe/Berlin).	繰り返し：無効なタイムゾーンです（例：Europe/Berlin）。
+Wiederholung: Der Abstand muss zwischen 1 und 99 liegen.	Recurrence: the interval must be between 1 and 99.	Récurrence : l’intervalle doit être compris entre 1 et 99.	繰り返し：間隔は1〜99にしてください。
+Wiederholung: Ungültiger Wochentag (erlaubt: MO, TU, WE, TH, FR, SA, SU).	Recurrence: invalid weekday (allowed: MO, TU, WE, TH, FR, SA, SU).	Récurrence : jour invalide (autorisés : MO, TU, WE, TH, FR, SA, SU).	繰り返し：無効な曜日です（MO, TU, WE, TH, FR, SA, SU）。
+Wiederholung: Bitte ein gültiges Enddatum angeben.	Recurrence: please enter a valid end date.	Récurrence : veuillez saisir une date de fin valide.	繰り返し：有効な終了日を入力してください。
+Wiederholung: Die Anzahl der Termine muss zwischen 1 und 999 liegen.	Recurrence: the number of events must be between 1 and 999.	Récurrence : le nombre d’événements doit être compris entre 1 et 999.	繰り返し：回数は1〜999にしてください。
+Nur an Events erinnern, für die ich mich interessiere	Only remind me of events I am interested in	Me rappeler uniquement les événements qui m’intéressent	関心のあるイベントのみリマインドする
+Aus: Nexus erinnert an alle Events der Gruppen-Kalender im Zwischenspeicher.	Off: Nexus reminds you of all events of the group calendars in the cache.	Désactivé : Nexus vous rappelle tous les événements des calendriers de groupe en cache.	オフ：キャッシュ内のすべてのグループカレンダーのイベントをリマインドします。
+⭐ hervorgehoben	⭐ featured	⭐ à la une	⭐ 注目
+📝 Entwurf	📝 Draft	📝 Brouillon	📝 下書き
+🔁 Teil einer Serie	🔁 Part of a series	🔁 Fait partie d’une série	🔁 シリーズの一部
+Entwurf „	Draft “	Brouillon «	下書き「
+“ gespeichert.	” saved.	» enregistré.	」を保存しました。

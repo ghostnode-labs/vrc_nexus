@@ -127,6 +127,7 @@ class Database {
         this.cache = new Map();     // 5.1.1: Einstellungen im Speicher – Schleifen (Spielzeug 4×/s) fragen sonst ständig sql.js ab
         this.savedAt = 0;
         this.raw.exec(SCHEMA);
+        try { this.raw.exec("ALTER TABLE vrc_events ADD COLUMN extra TEXT NOT NULL DEFAULT ''"); } catch (e) { /* 9.9.4: Spalte gibt es schon */ }
         this.raw.exec('PRAGMA user_version = ' + SCHEMA_VERSION);
         this.dirty();
     }
