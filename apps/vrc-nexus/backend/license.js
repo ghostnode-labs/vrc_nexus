@@ -8,6 +8,11 @@
  *  - 8.4 Tags: die Besitzer-App schickt beim Abgleich die signierten Schlüssel mit (außer Moderator-Schlüsseln), die Empfänger-App holt
  *    ihre eigenen über das Nexus-Konto (a=mine) und übernimmt sie automatisch – die Unterschrift wird hier genauso geprüft wie beim Eintippen.
  * Gesendet wird nur, was zum Prüfen nötig ist: der Schlüssel selbst (enthält nur ID, VRChat-ID, Rollen, Ablauf, Notiz) und die App-Version.
+ * 9.9 Lizenzen 2.0: dazu eine zufällige Geräte-ID dieser Installation (die Webseite speichert nur ihren SHA-256) und ein neutraler
+ *    Gerätename („PC“/„Android“, in der App umbenennbar – nie der Rechnername) – nur sichtbar für die Person selbst. Die Prüfung läuft mit dem 6-h-Abgleich.
+ *    Wurde dieses Gerät in der Lizenz-Verwaltung entfernt, legt die App den Schlüssel hier weg (und bekommt ihn über a=mine nicht wieder).
+ *    Übersicht aller eigenen Schlüssel + Geräte entfernen/wieder zulassen über das Nexus-Konto (a=my / a=device); Übertragen nur auf der
+ *    Webseite (angemeldet mit dem GhostNode-Konto, Empfänger bestätigt).
  */
 const { str, int, UserError } = require('./util');
 
@@ -47,6 +52,7 @@ class License {
                 const r = this.remote(); this.app.db.setSetting('lic_remote', JSON.stringify(Object.assign(r, { err: e.message })));
             }
             if (this.nsfw) this.nsfw.accessMemo = null;
+            await this.deviceCheck().catch(() => {});   // 9.9: Gerät melden; entfernt → Schlüssel weglegen (vor dem Abholen)
             await this.fetchMine().catch(e => { this.app.db.setSetting('lic_auto_err', e.message); });   // 8.4: eigene Tags abholen (nach der Sperrliste)
             this.remind();
             return this.remote();
@@ -68,7 +74,7 @@ class License {
         if (!ns || !uid || ns.isOwner(uid)) return { got: [], added: [], msg: '' };
         const acc = this.app.account && this.app.account.current && this.app.account.current();
         if (!acc || !acc.token) return { got: [], added: [], msg: '', skipped: 'Nexus-Konto nicht verbunden.' };
-        const d = await this.call('mine', { token: acc.token });
+        const d = await this.call('mine', { token: acc.token, device: this.deviceId() });
         this.app.db.setSetting('lic_auto_err', '');
         this.app.db.setSetting('lic_auto_at', String(Date.now()));
         const { tagsOf, ALL_TAGS } = require('./nsfw');
@@ -129,11 +135,72 @@ class License {
         const t = this.nsfw && this.nsfw.myToken();
         if (!t) throw new UserError('Kein Freischalt-Schlüssel eingetragen.');
         let res;
-        try { const d = await this.call('check', { token: t, version: require('./vrchat').VERSION }); res = { valid: !!d.valid, reason: str(d.reason), at: Date.now() }; }
+        try { res = await this.checkCall(t); }
         catch (e) { res = { valid: false, reason: e.message, at: Date.now(), offline: /nicht erreichbar|JSON/.test(e.message) }; }
         this.app.db.setSetting('lic_online', JSON.stringify(res));
         if (!res.offline) await this.refresh().catch(() => {});
         return res;
+    }
+    /** 9.9: zufällige Geräte-ID dieser Installation (nie Hardware-Merkmale) */
+    deviceId() {
+        let id = str(this.app.db.setting('lic_device_id', ''));
+        if (!/^[A-Za-z0-9_-]{32}$/.test(id)) { id = require('crypto').randomBytes(24).toString('base64url'); this.app.db.setSetting('lic_device_id', id); }
+        return id;
+    }
+    deviceName() {
+        const own = str(this.app.db.setting('lic_device_name', '')).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40);
+        return own || (this.app.mobile ? 'Android' : 'PC');
+    }
+    setDeviceName(name) {
+        const n = str(name).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40);
+        this.app.db.setSetting('lic_device_name', n);
+        this.checkedAt = 0;   // beim nächsten Abgleich mit neuem Namen melden
+        return this.deviceName();
+    }
+    /** Prüfung bei der Webseite (mit Gerät); entferntes Gerät → Schlüssel hier weglegen */
+    async checkCall(t) {
+        const d = await this.call('check', { token: t, version: require('./vrchat').VERSION, device: this.deviceId(), device_name: this.deviceName() });
+        const res = { valid: !!d.valid, reason: str(d.reason), at: Date.now() };
+        this.checkedAt = Date.now();
+        if (d.device_removed && this.nsfw && this.nsfw.myToken() === t) { this.dropKey(); res.device_removed = true; }
+        return res;
+    }
+    /** stille Geräte-Prüfung beim 6-h-Abgleich (nur mit eigenem Schlüssel, nie für die Besitzerin) */
+    async deviceCheck() {
+        const ns = this.nsfw, t = ns && ns.myToken();
+        if (!t || ns.isOwner()) return null;
+        if (Date.now() - (this.checkedAt || 0) < 60000) return null;   // gerade erst geprüft (Online prüfen → Abgleich)
+        const res = await this.checkCall(t);
+        this.app.db.setSetting('lic_online', JSON.stringify(res));
+        return res;
+    }
+    /** Schlüssel auf diesem Gerät entfernen (wie „Entfernen“ im Freischalt-Feld) */
+    dropKey() {
+        const db = this.app.db, old = db.setting('nsfw_token', '');
+        if (old) { try { require('./profiles').setSharedKey(this.app.tools && this.app.tools.userData, old, true); } catch (e) { /* ohne Profile */ } }
+        db.setSetting('nsfw_token', '');
+        if (this.nsfw) this.nsfw.accessMemo = null;
+        if (this.app.tools && this.app.tools.alert) { try { this.app.tools.alert('🔑 VRC Nexus', 'Dieses Gerät wurde in der Lizenz-Verwaltung entfernt – der Freischalt-Schlüssel ist hier nicht mehr aktiv.'); } catch (e) { /* ohne Benachrichtigung */ } }
+    }
+    /** 9.9: Übersicht aller eigenen Schlüssel mit Geräten (über das Nexus-Konto; nie die Schlüssel selbst) */
+    accountToken() {
+        const acc = this.app.account && this.app.account.current && this.app.account.current();
+        if (!acc || !acc.token) throw new UserError('Erst das Nexus-Konto verbinden (Mit GhostNode verbinden).');
+        return acc.token;
+    }
+    cleanOverview(d) {
+        const keys = (Array.isArray(d && d.keys) ? d.keys : []).slice(0, 100).map(k => ({
+            id: str(k.id).slice(0, 40), tags: (Array.isArray(k.tags) ? k.tags : []).map(str).slice(0, 20), exp: int(k.exp), iat: int(k.iat), status: str(k.status),
+            days_left: k.days_left === null || k.days_left === undefined ? null : int(k.days_left), replaced_by: str(k.replaced_by).slice(0, 40), transfer_block: str(k.transfer_block).slice(0, 200),
+            transfer_pending: !!k.transfer_pending,
+            devices: (Array.isArray(k.devices) ? k.devices : []).slice(0, 100).map(v => ({ id: int(v.id), name: str(v.name).slice(0, 60), version: str(v.version).slice(0, 20), last_seen: int(v.last_seen), removed: !!v.removed, removed_by: str(v.removed_by).slice(0, 20) })),
+        }));
+        return { keys, manage: BASE() + '/me.php?tab=lic', device_name: this.deviceName(), at: Date.now() };
+    }
+    async overview() { return this.cleanOverview(await this.call('my', { token: this.accountToken() })); }
+    async setDevice(kid, dev, on) {
+        if (!/^[0-9a-z]{4,40}$/.test(str(kid)) || !(int(dev) > 0)) throw new UserError('Ungültiges Gerät.');
+        return this.cleanOverview(await this.call('device', { token: this.accountToken(), kid: str(kid), device: int(dev), on: on ? 1 : 0 }));
     }
     /** Erinnerung vor Ablauf – je Stufe nur einmal */
     remind() {
@@ -225,6 +292,9 @@ class License {
         switch (act) {
             case 'lic_get': return { license: this.mine(), remote: this.remote(), synced: int(this.app.db.setting('lic_synced', '0')) };
             case 'lic_check': { const r = await this.verifyOnline(); return { license: this.mine(), online: r, msg: r.valid ? '✔ Online geprüft: gültig.' : '⚠ ' + (r.reason || 'Nicht gültig.') }; }
+            case 'lic_my': return await this.overview();
+            case 'lic_devname': { const n = this.setDeviceName(input.name); this.deviceCheck().catch(() => {}); return { device_name: n, msg: 'Gerätename: ' + n }; }
+            case 'lic_dev': return Object.assign(await this.setDevice(input.kid, input.dev, input.on === '1' || input.on === true), { msg: input.on === '1' || input.on === true ? 'Gerät wieder zugelassen.' : 'Gerät entfernt.' });
             case 'lic_refresh': await this.refresh(); return { license: this.mine(), remote: this.remote(), msg: 'Sperrliste aktualisiert.' };
             case 'lic_fetch': { const r = await this.fetchMine(); return { license: this.mine(), msg: r.msg || (r.skipped ? '⚠ ' + r.skipped : '🏷 Keine neuen Tags.'), added: r.added }; }
             case 'lic_srv_fetch': return await this.serverKey();

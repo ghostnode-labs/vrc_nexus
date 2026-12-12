@@ -1477,6 +1477,11 @@ html[data-scheme="light"] body.hi-contrast { --text-muted: #2f3b48; }
 .lic-facts { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 6px 0; font-size: 0.85rem; }
 .lic-facts dt { color: var(--text-muted); }
 .lic-facts dd { margin: 0; }
+/* 9.9 Lizenzen 2.0: eigene Schlüssel + Geräte */
+.lic2 { margin-top: 8px; }
+.lic2-key { padding: 6px 0; border-top: 1px solid var(--line, rgba(255,255,255,.08)); }
+.lic2-dev { list-style: none; margin: 4px 0 0; padding: 0; }
+.lic2-dev li { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 32px; font-size: 0.85rem; }
 
 /* 6.0: 18+-Anfragen & Consent-Check */
 .l18-bar { margin: 0 0 10px; gap: 6px; flex-wrap: wrap; }

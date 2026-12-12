@@ -5,12 +5,15 @@
  *    → das Dashboard speichert nur unlesbare Daten
  *  - Upload in 1-MB-Stücken mit SHA-256-Prüfung, automatisch täglich möglich, die letzten N Sicherungen bleiben
  *  - Wiederherstellen: herunterladen, entschlüsseln, prüfen → wird beim nächsten Start der App eingespielt
+ *  - 9.9: mit Plugin-Daten (Einstellungen + Datenordner installierter Plugins, nie secrets.enc/Rechte) im Container „NXC1“ –
+ *    gleiche Verschlüsselung, Aufbau und Prüfungen in backend/cloudpack.js; ohne Plugin-Daten bleibt der Inhalt die reine DB
  */
 const crypto = require('crypto');
 const zlib = require('zlib');
 const fs = require('fs');
 const { str, int, now, UserError } = require('./util');
 const { VERSION } = require('./vrchat');
+const pack = require('./cloudpack');
 
 const MAGIC = Buffer.from('NXB1');
 const CHUNK = 1048576;
@@ -24,7 +27,7 @@ class CloudBackup {
         if (p && p.length < 8) throw new UserError('Das Sicherungs-Passwort braucht mindestens 8 Zeichen.');
         this.app.db.setSetting('cloud_backup_pass', p ? this.crypt.encrypt(JSON.stringify({ p })) : '');
     }
-    cfg() { try { return Object.assign({ auto: false, keep: 5, last: 0, last_error: '' }, JSON.parse(this.app.db.setting('cloud_backup_cfg', '{}'))); } catch (e) { return { auto: false, keep: 5, last: 0, last_error: '' }; } }
+    cfg() { try { return Object.assign({ auto: false, keep: 5, plugins: true, last: 0, last_error: '' }, JSON.parse(this.app.db.setting('cloud_backup_cfg', '{}'))); } catch (e) { return { auto: false, keep: 5, plugins: true, last: 0, last_error: '' }; } }
     saveCfg(c) { const cur = this.cfg(); const n = Object.assign(cur, c); this.app.db.setSetting('cloud_backup_cfg', JSON.stringify(n)); return n; }
 
     static seal(plain, pass) {
@@ -47,7 +50,7 @@ class CloudBackup {
 
     status() {
         const c = this.cfg();
-        return { cfg: c, has_pass: !!this.pass(), linked: !!(this.link && this.link.base() && this.link.token()), busy: this.busy, size: this.app.db.raw ? null : null };
+        return { cfg: c, has_pass: !!this.pass(), linked: !!(this.link && this.link.base() && this.link.token()), busy: this.busy, size: this.app.db.raw ? null : null, plugin_restore: (this.app.plugins && this.app.plugins.cloudRestore) || null };
     }
     async upload(note = '') {
         if (this.app.mobile) throw new UserError('Die Cloud-Sicherung gibt es in der Windows-App.');
@@ -59,7 +62,9 @@ class CloudBackup {
             if (this.app.db.timer) this.app.db.save();
             let bytes = this.app.db.raw.export();
             if (this.app.nsfwhub) bytes = this.app.nsfwhub.backupBytes(bytes);   // 9.4: „streng lokal“ → Sicherung ohne 18+-Einträge
-            const blob = CloudBackup.seal(Buffer.from(bytes), pass);
+            // 9.9: Plugin-Daten mitnehmen (nur wenn vorhanden und nicht abgeschaltet) – sonst bleibt der Inhalt die reine DB (NXB1 wie bisher)
+            const pd = this.cfg().plugins === false ? { zip: null, plugins: [] } : pack.collect(this.app.plugins);
+            const blob = CloudBackup.seal(pack.pack(Buffer.from(bytes), pd.zip), pass);
             this.busy.total = blob.length;
             const b = await this.link.req('POST', 'backup_begin', { size: blob.length, sha256: crypto.createHash('sha256').update(blob).digest('hex'), version: VERSION, note: str(note).slice(0, 80) });
             for (let off = 0; off < blob.length; off += CHUNK) {
@@ -68,7 +73,7 @@ class CloudBackup {
             }
             const e = await this.link.req('POST', 'backup_end', { id: b.id, keep: this.cfg().keep });
             this.saveCfg({ last: now(), last_error: '' });
-            return { msg: 'Sicherung hochgeladen (' + (blob.length / 1048576).toFixed(1).replace('.', ',') + ' MB, verschlüsselt).', backups: e.backups };
+            return { msg: 'Sicherung hochgeladen (' + (blob.length / 1048576).toFixed(1).replace('.', ',') + ' MB, verschlüsselt' + (pd.plugins.length ? ', mit Daten von ' + pd.plugins.length + ' Plugin(s)' : '') + ').', backups: e.backups, plugins: pd.plugins.map(p => p.id) };
         } catch (e) { this.saveCfg({ last_error: e.message }); throw e; }
         finally { this.busy = null; }
     }
@@ -88,12 +93,18 @@ class CloudBackup {
                 parts.push(buf); off += buf.length; size = int(d.size);
                 this.busy.done = off; this.busy.total = size;
             }
-            const plain = CloudBackup.open(Buffer.concat(parts), pass);
-            if (plain.subarray(0, 15).toString('latin1') !== 'SQLite format 3') throw new UserError('Die Sicherung enthält keine gültige Datenbank.');
-            if (!this.app.db.file) throw new UserError('Wiederherstellen geht nur in der Windows-App.');
-            fs.writeFileSync(this.app.db.file + '.restore', plain);
-            return { msg: 'Sicherung geprüft ✔ – sie wird beim nächsten Start von VRC Nexus eingespielt. Jetzt VRC Nexus beenden (Infobereich → Beenden) und neu starten.', restart: true };
+            const { db, zip } = pack.unpack(CloudBackup.open(Buffer.concat(parts), pass));   // NXB1 (reine DB) oder NXC1 (DB + Plugin-Daten)
+            return Object.assign(this.stage(db, zip), { restart: true });
         } finally { this.busy = null; }
+    }
+    /** geprüfte Sicherung für den nächsten Start vormerken – Plugin-Daten zuerst, die DB-Datei zuletzt (sie löst das Einspielen aus) */
+    stage(db, zip) {
+        const file = this.app.db.file;
+        if (!file) throw new UserError('Wiederherstellen geht nur in der Windows-App.');
+        if (zip) fs.writeFileSync(file + '.restore-plugins', zip);
+        else { try { fs.unlinkSync(file + '.restore-plugins'); } catch (e) { /* keine alten */ } }
+        fs.writeFileSync(file + '.restore', db);
+        return { msg: 'Sicherung geprüft ✔ – sie wird beim nächsten Start von VRC Nexus eingespielt' + (zip ? ' (mit Plugin-Daten)' : '') + '. Jetzt VRC Nexus beenden (Infobereich → Beenden) und neu starten.', plugins: !!zip };
     }
     async remove(id) { const d = await this.link.req('POST', 'backup_delete', { id: str(id) }); return d.backups || []; }
 
@@ -114,7 +125,8 @@ class CloudBackup {
         switch (act) {
             case 'backup_status': { const s = this.status(); if (s.linked) { try { s.backups = await this.list(); } catch (e) { s.error = e.message; } } return s; }
             case 'backup_pass': this.setPass(input.pass); return Object.assign(this.status(), { msg: input.pass ? 'Sicherungs-Passwort gespeichert (verschlüsselt). Merk es dir – ohne kann niemand die Sicherung öffnen, auch du nicht.' : 'Passwort entfernt.' });
-            case 'backup_cfg': return Object.assign(this.status(), { cfg: this.saveCfg({ auto: input.auto === '1' || input.auto === true, keep: Math.max(1, Math.min(20, int(input.keep) || 5)) }), msg: 'Gespeichert.' });
+            case 'backup_cfg': return Object.assign(this.status(), { cfg: this.saveCfg(Object.assign({ auto: input.auto === '1' || input.auto === true, keep: Math.max(1, Math.min(20, int(input.keep) || 5)) },
+                input.plugins === undefined ? {} : { plugins: !(input.plugins === '0' || input.plugins === false) })), msg: 'Gespeichert.' });
             case 'backup_now': return await this.upload(str(input.note));
             case 'backup_restore': return await this.restore(str(input.id));
             case 'backup_delete': return { backups: await this.remove(input.id) };

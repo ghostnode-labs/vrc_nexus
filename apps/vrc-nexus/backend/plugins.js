@@ -254,7 +254,17 @@ class Plugins {
     }
 
     // ---------------- Starten / Stoppen ----------------
-    start() { if (this.app.db.setting('plugins_paused', '') === '1') { this.hookOsc(); return; } for (const [id, s] of Object.entries(this.state())) if (s.enabled && !s.dev) this.startOne(id).catch(() => {}); this.hookOsc(); }   // 9.9: Test-Modus-Plugins starten nie von selbst   // 8.0.2: alle pausiert → nichts starten
+    start() {
+        this.applyCloudRestore();
+        if (this.app.db.setting('plugins_paused', '') === '1') { this.hookOsc(); return; } for (const [id, s] of Object.entries(this.state())) if (s.enabled && !s.dev) this.startOne(id).catch(() => {}); this.hookOsc(); }   // 9.9: Test-Modus-Plugins starten nie von selbst   // 8.0.2: alle pausiert → nichts starten
+    /** 9.9: Plugin-Daten aus einer eingespielten Cloud-Sicherung (NXC1) übernehmen – vor dem Start der Plugins, nur einmal */
+    applyCloudRestore() {
+        const f = this.app.db && this.app.db.file ? this.app.db.file + '.restore-plugins.ok' : '';
+        if (!f) return null;
+        const r = require('./cloudpack').applyStaged(this, f);
+        if (r) this.cloudRestore = Object.assign({ at: Date.now() }, r);
+        return r;
+    }
     stop() { for (const id of Object.keys(this.run)) this.stopOne(id); }
     hookOsc() {
         const osc = this.app.game && this.app.game.osc;
