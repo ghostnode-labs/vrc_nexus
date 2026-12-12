@@ -33,7 +33,7 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 - 🌍 **Instances, worlds & groups:** new instance options, world ratings, instance announcements, group galleries, group audit log with several filters, kick and warn from the instance view.
 - 🪪 **Profiles:** badges block with descriptions, tag chips (e.g. VRChat Team, Early Adopter, Avatar Uploader, VRC+), profile decoration with an animated frame, account standing; favourite worlds/avatars of other people show a clear note instead of an error.
 - 👉 **Boop** only by hand (never automatic). Avatar eye height with profiles and per-world values, avatar name editing, impostor info, chatbox sending limited like VRChat itself.
-- 🧭 **Layout fixes:** content and profile windows never overlap the sidebars any more; the collapsed left sidebar no longer shows the wide submenu, long labels are shortened instead of overflowing.
+- 🧭 **Layout fixes:** content and profile windows never overlap the sidebars any more; the collapsed left sidebar no longer shows the wide submenu, long labels are shortened instead of overflowing; cards on the VR movement page no longer lie on top of each other; the performance page works again with the live connection.
 - 🧩 **Credits:** parts of the login and session flow are adapted from VRCX (MIT) – one ⓘ per page lists the origin, full licence text under About → Thanks and in THIRD_PARTY_NOTICES.md.
 
 ### New in 9.9.0 – the big roadmap release
