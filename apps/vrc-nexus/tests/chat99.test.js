@@ -19,6 +19,7 @@ module.exports = test => {
         assert.ok(/MediaRecorder/.test(v) && /codecs=opus/.test(v) && /MAX_MS = 120000/.test(v), 'WebM/Opus, höchstens 2 min');
         assert.ok(/pointerdown/.test(v) && /pointerup/.test(v) && /e\.altKey/.test(v) && /KeyV/.test(v) && /Escape/.test(v), 'Push-to-Talk: Knopf halten, Alt+V, Esc');
         assert.ok(/nexus-nsfw-off/.test(v) && /blockedOf/.test(v), 'Panik/Privat-Modus: Aufnahme + Wiedergabe aus');
+        assert.ok(/chat_voice_state/.test(v) && /revokeObjectURL/.test(v) && /getTracks\(\)\.forEach\(t => t\.stop\(\)\)/.test(v) && /voice_blocked/.test(c), 'Panik von außen: Wächter, Blob-URL widerrufen, Mikrofon-Spur stoppen');
         assert.ok(/NexusAudio\.openMic/.test(v) && /applySink/.test(v), 'Mikrofon/Ausgabe aus den Audio-Einstellungen');
         assert.ok(/playbackRate/.test(v) && /SPEEDS = \[1, 1\.5, 2\]/.test(v), 'Geschwindigkeit');
         assert.ok(/OfflineAudioContext\(1, .*16000\)/.test(v) && /chat_voice_tx/.test(v), 'Transkript: 16 kHz lokal');
@@ -37,9 +38,12 @@ module.exports = test => {
                 const out = o => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
                 const devsOf = u => Object.entries(st.devs).filter(([, d]) => d.uid === u);
                 const blocked = (owner, who) => st.blocks.some(b => b.owner === owner && b.blocked === who);
-                if (a === 'publish') { const id = E.deviceId(in_.ik_sig); st.devs[id] = st.devs[id] || { uid: me, created: 1700000000 }; Object.assign(st.devs[id], { ik_dh: in_.ik_dh, ik_sig: in_.ik_sig, spk: in_.spk }); st.opks[id] = (st.opks[id] || []).concat(in_.opks || []); return out({ device: id, opks: st.opks[id].length }); }
-                if (a === 'devices') return out({ devices: devsOf(in_.uid).map(([id, d]) => ({ device: id, ik_dh: d.ik_dh, ik_sig: d.ik_sig, created: d.created })) });
-                if (a === 'bundles') return out({ bundles: devsOf(in_.uid).filter(([id]) => !(in_.skip || []).includes(id)).map(([id, d]) => ({ device: id, ik_dh: d.ik_dh, ik_sig: d.ik_sig, spk: d.spk, opk: (st.opks[id] || []).shift() || null })) });
+                // gn = GhostNode-Konto des Tokens beim (letzten) Veröffentlichen (wie chat_devices.gn_uid); link[uid] === true = über GhostNode verbunden
+                const waitDevs = u => { const w = st.wait.find(x => x.from === me && x.to === u && x.state === 'ok' && st.link[u] !== false); return w ? devsOf(u).filter(([, d]) => d.gn === 'gn:' + u) : []; };
+                const devsFor = u => (in_.wait ? waitDevs(u) : devsOf(u));
+                if (a === 'publish') { const id = E.deviceId(in_.ik_sig); st.devs[id] = st.devs[id] || { uid: me, created: 1700000000 }; Object.assign(st.devs[id], { ik_dh: in_.ik_dh, ik_sig: in_.ik_sig, spk: in_.spk, gn: st.link[me] === true ? 'gn:' + me : 0 }); st.opks[id] = (st.opks[id] || []).concat(in_.opks || []); return out({ device: id, opks: st.opks[id].length }); }
+                if (a === 'devices') return out({ devices: devsFor(in_.uid).map(([id, d]) => ({ device: id, ik_dh: d.ik_dh, ik_sig: d.ik_sig, created: d.created })) });
+                if (a === 'bundles') return out({ bundles: devsFor(in_.uid).filter(([id]) => !(in_.skip || []).includes(id)).map(([id, d]) => ({ device: id, ik_dh: d.ik_dh, ik_sig: d.ik_sig, spk: d.spk, opk: (st.opks[id] || []).shift() || null })) });
                 if (a === 'send') { for (const m of in_.msgs) if (!blocked(m.to, me)) st.inbox.push({ id: st.nid++, to: m.dev, from: me, from_dev: in_.device, body: m.body, at: Math.floor(Date.now() / 1000) }); return out({ ok: in_.msgs.length }); }
                 if (a === 'fetch') return out({ msgs: st.inbox.filter(m => m.to === in_.device).map(m => ({ id: m.id, from: m.from, from_dev: m.from_dev, body: m.body, at: m.at })), opks: (st.opks[in_.device] || []).length });
                 if (a === 'ack') { for (const id of in_.ids) { const k = st.inbox.findIndex(m => m.id === id && m.to === in_.device); if (k >= 0) st.inbox.splice(k, 1); } return out({ ok: true }); }
@@ -53,7 +57,7 @@ module.exports = test => {
                 }
                 if (a === 'wait_status') {
                     st.wait = st.wait.filter(w => !(w.state === 'ok' && st.link[w.to] === false));   // übernommene Verknüpfung → verfällt
-                    return out({ items: st.wait.filter(w => w.from === me).map(w => ({ to: w.to, state: w.state === 'ok' && devsOf(w.to).length ? 'ready' : 'wait', expires: w.expires })) });
+                    return out({ items: st.wait.filter(w => w.from === me).map(w => ({ to: w.to, state: w.state === 'ok' && devsOf(w.to).some(([, d]) => d.gn === 'gn:' + w.to) ? 'ready' : 'wait', expires: w.expires })) });
                 }
                 if (a === 'wait_inbox') { if (st.link[me] !== true) return out({ error: 'Nachrichten-Anfragen siehst du erst, wenn dein Nexus-Konto über GhostNode verbunden ist.' }); return out({ items: st.wait.filter(w => w.to === me && w.state === 'wait').map(w => ({ from: w.from, name: '', created: 1, expires: w.expires })) }); }
                 if (a === 'wait_answer') {
@@ -126,6 +130,10 @@ module.exports = test => {
             assert.ok(got && got.voice.h === mine.voice.h, 'Empfänger hat Schlüssel + Hash');
             let p = await b.chat.voice.play(A + ':' + got.id);
             assert.strictEqual(p.status, 200); assert.ok(Buffer.from(p.body).equals(audio), 'Empfänger hört das Original'); assert.strictEqual(p.headers['Content-Type'], 'audio/webm');
+            assert.strictEqual(p.headers['X-Content-Type-Options'], 'nosniff');
+            b.chat.voice.cache.clear(); b.chat.patchMsg(A, got.id, x => { x.voice.m = 'audio/ogg'; });
+            assert.strictEqual((await b.chat.voice.play(A + ':' + got.id)).status, 422, 'entschlüsselt, aber Format passt nicht zur Angabe → 422');
+            b.chat.patchMsg(A, got.id, x => { x.voice.m = 'audio/webm'; });
             assert.strictEqual((await c.chat.voice.play(A + ':' + got.id)).status, 404, 'Dritte: keine Nachricht, kein Zugriff');
             // manipulierter Chiffretext beim Server → abgelehnt
             b.chat.voice.cache.clear();
@@ -134,17 +142,22 @@ module.exports = test => {
             blob.data = orig;
             // Transkript nur lokal (whisper.cpp erzwungen), Ergebnis bleibt auf dem Gerät
             let over = null;
-            b.speech.recognize = async (w, o) => { over = o; return { text: ' Hallo [BLANK_AUDIO] Welt ' }; };
+            b.speech.recognize = async (w, o) => { over = o; fs.writeFileSync(path.join(o.tmpdir, 'nexus-speech-test.wav'), w); return { text: ' Hallo [BLANK_AUDIO] Welt ' }; };
             b.mobile = false;
             const tx = await b.post({ act: 'chat_voice_tx', uid: A, ref: got.id }, { file: { buffer: wav() } });
-            assert.strictEqual(tx.text, 'Hallo Welt'); assert.deepStrictEqual(over, { engine: 'local' }, 'nie Cloud');
+            assert.strictEqual(tx.text, 'Hallo Welt'); assert.strictEqual(over.engine, 'local', 'nie Cloud');
+            assert.ok(over.tmpdir.startsWith(b.tools.userData) && fs.readdirSync(over.tmpdir).length === 0, 'Transkript-WAV im App-Datenordner, danach gelöscht');
             assert.strictEqual((await b.post({ act: 'chat_open', uid: A }, {})).messages.find(m => m.voice).voice.tx, 'Hallo Welt');
             assert.ok(!st.seen.some(x => x.includes('Hallo Welt')), 'Transkript nie beim Server');
             await assert.rejects(b.post({ act: 'chat_voice_tx', uid: A, ref: got.id }, { file: { buffer: Buffer.alloc(2000) } }), /fehlt/);
             // Panik / Privat-Modus: keine Aufnahme, keine Wiedergabe, kein Transkript; Speicher geleert
             await b.chat.voice.play(A + ':' + got.id); assert.ok(b.chat.voice.cache.size > 0);
+            const g0 = (await b.post({ act: 'chat_voice_state' }, {})).gen;
             b.nsfw.panicActive = () => true;
             b.captureBlock(true);
+            const vs = await b.post({ act: 'chat_voice_state' }, {});
+            assert.ok(vs.blocked && vs.gen === g0 + 1, 'Oberfläche erkennt Panik von außen (blocked + Zähler)');
+            assert.strictEqual((await b.post({ act: 'chat_state' }, {})).voice_blocked, true);
             assert.strictEqual(b.chat.voice.cache.size, 0, 'Panik leert entschlüsselte Aufnahmen');
             assert.strictEqual((await b.chat.voice.play(A + ':' + got.id)).status, 423, 'Panik: Wiedergabe aus');
             await assert.rejects(b.post({ act: 'chat_voice', uid: A, dur: '1000' }, { file: { buffer: webm(100) } }), /Panik/, 'Panik: keine Aufnahme');
@@ -158,11 +171,13 @@ module.exports = test => {
             delete st.blobs[v2.voice.b];
             await b.post({ act: 'chat_open', uid: A }, {});
             assert.strictEqual((await b.chat.voice.play(A + ':' + v2.id)).status, 404, 'abgelaufen → 404');
-            // Löschen: Nachricht weg bei beiden, Chiffretext sofort weg beim Server
+            // Löschen: Nachricht weg bei beiden, Chiffretext sofort weg beim Server, entschlüsselte Daten beim Empfänger aus dem Speicher
+            await b.chat.voice.play(A + ':' + got.id); assert.ok(b.chat.voice.cache.has(id));
             await a.post({ act: 'chat_delete', uid: B, ref: mine.id }, {});
             assert.ok(!st.blobs[id], 'blob_del beim Löschen');
             const del = (await b.post({ act: 'chat_open', uid: A }, {})).messages.find(m => m.id === mine.id);
             assert.ok(del.deleted && !del.voice, 'Empfänger: gelöscht, Schlüssel weg');
+            assert.ok(!b.chat.voice.cache.has(id), 'Empfänger: entschlüsselte Aufnahme aus dem Speicher');
             assert.strictEqual((await b.chat.voice.play(A + ':' + mine.id)).status, 404);
             // Antwort auf Sprach-Nachricht zitiert „🎙“
             const v3 = (await a.post({ act: 'chat_voice', uid: B, dur: '900' }, { file: { buffer: webm(100) } })).messages.filter(m => m.voice).pop();
@@ -203,6 +218,8 @@ module.exports = test => {
             c = await mkApp(C);
             st.link[C] = 'alt';
             let lc = await c.post({ act: 'chat_list', poll: '1' }, {});
+            const c2 = await mkApp(C); await c2.post({ act: 'chat_list' }, {});   // zweites Gerät von C, nur über altes Token (ohne GhostNode) angemeldet
+            const c2dev = Object.keys(st.devs).find(k => st.devs[k].uid === C && k !== Object.keys(st.devs).find(x => st.devs[x].uid === C));
             assert.deepStrictEqual(lc.requests, []); assert.ok(/GhostNode/.test(lc.requests_error), 'Hinweis: über GhostNode verbinden');
             await assert.rejects(c.post({ act: 'chat_request_answer', from: A, answer: 'accept' }, {}), /GhostNode/);
             assert.strictEqual((await a.post({ act: 'chat_wait_tick' }, {})).sent, 0, 'Gerät allein reicht nicht – erst Annahme');
@@ -216,6 +233,8 @@ module.exports = test => {
             const t = await a.post({ act: 'chat_wait_tick' }, {});
             assert.strictEqual(t.sent, 2, 'nach Annahme: zugestellt');
             assert.ok(!st.seen.some(x => x.includes('GEHEIM')), 'auch beim Zustellen nur Chiffretext');
+            assert.ok(c2dev && !st.inbox.some(m => m.to === c2dev), 'Gerät ohne GhostNode-Nachweis bekommt keine Warte-Nachrichten');
+            c2.tools.stop();
             const oc = await c.post({ act: 'chat_open', uid: A }, {});
             assert.deepStrictEqual(oc.messages.filter(x => !x.sys).map(x => x.text), ['Hallo C, GEHEIM-1', 'dritte (bearbeitet)'], 'Empfänger liest in Reihenfolge (E2E)');
             o = await a.post({ act: 'chat_open', uid: C }, {});

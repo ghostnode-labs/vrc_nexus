@@ -83,7 +83,7 @@ class ChatWait {
                 if (srv[uid] !== 'ready') continue;
                 // angenommen + Gerät da → jetzt E2E, in der ursprünglichen Reihenfolge
                 for (const m of e.msgs.slice()) {
-                    try { await this.chat.sendPayload(uid, m); }
+                    try { await this.chat.sendPayload(uid, m, { wait: true }); }   // nur an Geräte des annehmenden GhostNode-Kontos
                     catch (err) { if (err && err.code === 'NODEV') break; throw err; }
                     const cur = this.q();
                     if (cur[uid]) { cur[uid].msgs = cur[uid].msgs.filter(x => x.id !== m.id); if (!cur[uid].msgs.length) delete cur[uid]; this.saveQ(cur); }
@@ -107,7 +107,7 @@ class ChatWait {
     async answer(from, answer, note) {
         from = str(from).toLowerCase();
         if (!['accept', 'decline', 'block', 'report'].includes(str(answer))) throw new UserError('Unbekannte Antwort.');
-        if (answer === 'accept') await this.chat.device();   // Chat-Gerät sicher veröffentlicht, sonst kann nichts ankommen
+        if (answer === 'accept') await this.chat.device(true);   // Chat-Gerät neu veröffentlichen: der Server bindet es an das GhostNode-Konto dieses Tokens (nur solche Geräte bekommen Warte-Nachrichten)
         const r = await this.chat.call('wait_answer', { from, answer, note: cut(str(note), 300) });
         this.reqs = this.reqs.filter(x => x.from !== from);
         return r;

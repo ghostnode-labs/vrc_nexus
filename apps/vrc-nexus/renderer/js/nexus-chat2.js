@@ -246,6 +246,7 @@
         try {
             if (!document.hidden) {
                 const st = await loadState();
+                if (st.voice_blocked && window.NexusChatVoice && window.NexusChatVoice.active()) window.NexusChatVoice.stop();   // 9.9: Panik/Privat von außen
                 const watch = listWatched() || shown();
                 if (st.setup && (watch || S.list === null || st.unread !== S.unread0)) await loadList(watch);
                 S.unread0 = st.unread;
@@ -259,7 +260,7 @@
     }
 
     // ---------- Klicks ----------
-    const after = d => { S.open = d; render(); loadList(); };
+    const after = d => { S.open = d; if (d && d.voice && d.voice.blocked && window.NexusChatVoice) window.NexusChatVoice.stop(); render(); loadList(); };
     async function onClick(e) {
         const t = e.target;
         const co = t.closest('[data-chopen]');

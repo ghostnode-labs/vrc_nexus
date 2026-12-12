@@ -14,7 +14,7 @@ module.exports = test => {
         const app = { db: { setting: (k, d) => (store.has(k) ? store.get(k) : d), setSetting: (k, v) => store.set(k, v) }, account: { current: () => null } };
         const crypt = { encrypt: s => s, decrypt: s => s };
         const c = new Chat(app, crypt);
-        assert.deepStrictEqual(await c.action('chat_state', {}), { setup: false, unread: 0, error: '' }, 'ohne Konto: nicht eingerichtet, kein Fehler');
+        assert.deepStrictEqual(await c.action('chat_state', {}), { setup: false, unread: 0, error: '', voice_blocked: false }, 'ohne Konto: nicht eingerichtet, kein Fehler (9.9: + Sperre Sprach-Nachrichten)');
         app.account = { current: () => ({ account: { vrc_id: 'usr_00000000-0000-4000-8000-000000000001' } }) };
         let r = await c.action('chat_state', {});
         assert.strictEqual(r.setup, false); assert.strictEqual(r.unread, 0);

@@ -13,6 +13,8 @@
  *   - Panik / Privat-Modus (nsfw.panicActive): keine Aufnahme, keine Wiedergabe, kein Transkript; entschlüsselte Audio-Daten im Speicher werden verworfen.
  */
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const { str, int, cut, UserError } = require('./util');
 
 const VER = 1;
@@ -59,14 +61,19 @@ function clean(p) {
 }
 
 class ChatVoice {
-    constructor(chat) { this.chat = chat; this.cache = new Map(); }
+    constructor(chat) { this.chat = chat; this.cache = new Map(); this.gen = 0; this.cleanTmp(); }
+    /** Ordner für die Transkript-WAV (im App-Datenordner statt im System-Temp; whisper.cpp liest nur Dateien) */
+    tmpDir() { const u = this.app.tools && this.app.tools.userData; return u ? path.join(u, 'chat-voice-tmp') : ''; }
+    /** übrig gebliebene Transkript-WAVs löschen (beim Start und nach Panik/Privat-Modus) */
+    cleanTmp() { try { const d = this.tmpDir(); if (d && fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (/^nexus-speech-.*\.wav$/.test(f)) fs.rmSync(path.join(d, f), { force: true }); } catch (e) { /* egal */ } }
     get app() { return this.chat.app; }
     /** Panik oder Privat-Modus → nichts aufnehmen, nichts abspielen */
     blocked() { try { return !!(this.app.nsfw && this.app.nsfw.panicActive()); } catch (e) { return false; } }
     why() { return 'Gesperrt: Panik oder Privat-Modus – Sprach-Nachrichten sind aus, bis du Entwarnung gibst.'; }
     /** app.captureBlock (Panik/Privat-Modus): entschlüsselte Aufnahmen sofort aus dem Speicher */
-    onBlock() { this.cache.clear(); }
-    state() { return { blocked: this.blocked(), max_ms: MAX_MS, stt: !!(this.app.speech && !this.app.mobile) }; }
+    onBlock() { this.cache.clear(); this.gen++; this.cleanTmp(); }
+    /** gen zählt Panik/Privat-Ereignisse – die Oberfläche fragt das während Aufnahme/Wiedergabe ab und stoppt sofort (chat_voice_state) */
+    state() { return { blocked: this.blocked(), gen: this.gen, max_ms: MAX_MS, stt: !!(this.app.speech && !this.app.mobile) }; }
 
     /** Aufnahme verschlüsseln, Chiffretext hochladen, Schlüssel + Hash per E2E-Nachricht schicken */
     async send(uid, file, input) {
@@ -96,11 +103,12 @@ class ChatVoice {
             const ct = await this.chat.blob(m.voice.b);
             if (!ct) return { status: 404, headers: {}, body: '' };
             try { body = open(ct, m.voice); } catch (e) { return { status: 422, headers: {}, body: '' }; }
+            if (sniff(body) !== m.voice.m) return { status: 422, headers: {}, body: '' };   // entschlüsselt, aber kein WebM/Ogg wie angegeben → nicht ausliefern
             if (this.blocked()) return { status: 423, headers: {}, body: '' };
             this.cache.set(m.voice.b, body);
             if (this.cache.size > 20) this.cache.delete(this.cache.keys().next().value);
         }
-        return { status: 200, headers: { 'Content-Type': m.voice.m, 'Cache-Control': 'no-store' }, body };
+        return { status: 200, headers: { 'Content-Type': m.voice.m, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, body };
     }
     /** Transkript lokal (whisper.cpp): die Oberfläche schickt die entschlüsselte Aufnahme als WAV 16 kHz mono; Ergebnis bleibt auf dem Gerät */
     async transcribe(uid, ref, file) {
@@ -111,7 +119,12 @@ class ChatVoice {
         const wav = file && file.buffer ? Buffer.from(file.buffer) : null;
         if (!wav || wav.length < 1000 || wav.subarray(0, 4).toString('latin1') !== 'RIFF' || wav.subarray(8, 12).toString('latin1') !== 'WAVE') throw new UserError('Aufnahme für das Transkript fehlt.');
         if (wav.length > 8 * 1048576) throw new UserError('Aufnahme zu lang.');
-        const r = await this.app.speech.recognize(wav, { engine: 'local' });   // nie Cloud – auch wenn in der Sprach-Erkennung OpenAI eingestellt ist
+        const dir = this.tmpDir();
+        if (dir) { fs.mkdirSync(dir, { recursive: true, mode: 0o700 }); }
+        let r;
+        try { r = await this.app.speech.recognize(wav, Object.assign({ engine: 'local' }, dir ? { tmpdir: dir } : {})); }   // nie Cloud – auch wenn in der Sprach-Erkennung OpenAI eingestellt ist
+        finally { this.cleanTmp(); }
+        if (this.blocked()) throw new UserError(this.why());   // Panik während der Erkennung → Ergebnis verwerfen
         const tx = cut(this.app.speech.clean ? this.app.speech.clean(r.text) : str(r.text), 4000);
         this.chat.patchMsg(uid, m.id, x => { if (x.voice) x.voice.tx = tx; });
         return { text: tx };

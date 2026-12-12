@@ -6,6 +6,9 @@
  * Wiedergabe: nexus.php?chvoice=<conv>:<id> (Backend prüft Hash + GCM), Abspielen/Pause, Geschwindigkeit 1× / 1,5× / 2×.
  * Transkript: optional, die Aufnahme wird hier auf 16 kHz mono umgerechnet und lokal an whisper.cpp gegeben (chat_voice_tx) – nie Cloud.
  * Panik/Privat-Modus: Knöpfe gesperrt; das Ereignis „nexus-nsfw-off“ bricht eine laufende Aufnahme ab und stoppt die Wiedergabe.
+ *   Panik von außen (Uhr, Handy, Stream Deck, Safeword, Privat-Modus) hat keinen Push-Weg in die Oberfläche – deshalb fragt dieses Modul,
+ *   solange aufgenommen oder abgespielt wird, jede Sekunde lokal chat_voice_state ab (blocked / Panik-Zähler gen) und stoppt sofort:
+ *   Aufnahme verworfen, Mikrofon-Spur beendet, Wiedergabe aus, Blob-URL widerrufen. Zusätzlich prüft der Chat-Abruf voice_blocked.
  * Alle Klicks über data-Attribute (keine Inline-Handler, CSP). API: NexusChatVoice.init(hooks) · recHtml(o) · msgHtml(m, conv, o) · stop() */
 (function () {
     'use strict';
@@ -72,16 +75,19 @@
         if (!hooks.uid() || !o || !o.ready) return;
         if (blockedOf(o)) return toast(T('Gesperrt: Panik oder Privat-Modus'), true);
         if (!window.MediaRecorder || !mime()) return toast(T('Aufnahme wird hier nicht unterstützt.'), true);
-        R.busy = true;
+        R.busy = true; R.abort = false;
         try {
             R.stream = window.NexusAudio && window.NexusAudio.openMic ? await window.NexusAudio.openMic('', '', { echoCancellation: true, noiseSuppression: true }) : await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch (e) { R.busy = false; return toast(T('Kein Zugriff aufs Mikrofon.'), true); }
+        // Panik, während das Mikrofon noch aufging → sofort wieder zu
+        const vs = await UI.api('chat_voice_state').catch(() => null);
         R.busy = false;
+        if (R.abort || (vs && vs.blocked)) { release(); return; }
         R.chunks = []; R.cancel = false; R.hold = !!hold; R.t0 = Date.now(); R.uid = hooks.uid();
         const rec = new MediaRecorder(R.stream, { mimeType: mime(), audioBitsPerSecond: 32000 });
         rec.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); };
         rec.onstop = () => finish();
-        R.rec = rec; rec.start(1000);
+        R.rec = rec; rec.start(1000); guard();
         R.timer = setInterval(() => { recPaint(); if (Date.now() - R.t0 >= MAX_MS) stop(false); }, 250);
         if (host) hooks.rerender();
     }
@@ -143,6 +149,7 @@
         a.addEventListener('error', () => { P.ref = ''; paint(); toast(T('Sprach-Nachricht nicht verfügbar (abgelaufen, gelöscht, gesperrt oder verändert).'), true); });
         P.audio = a;
         a.play().catch(() => {});
+        a.addEventListener('play', guard); guard();
         paint();
     }
     function speed() {
@@ -153,7 +160,21 @@
     }
     /** Wiedergabe beenden und die entschlüsselte Aufnahme aus dem Speicher der Oberfläche werfen */
     function drop() { if (P.audio) { P.audio.pause(); P.audio.removeAttribute('src'); P.audio.load(); } if (P.url) URL.revokeObjectURL(P.url); P.audio = null; P.url = ''; }
-    function stopAll() { stop(true); drop(); P.ref = ''; paint(); }
+    function stopAll() { if (R.busy) R.abort = true; stop(true); release(); drop(); P.ref = ''; paint(); }
+    // ---------- Wächter: Panik/Privat-Modus von außen ----------
+    const W = { t: null, gen: null };
+    const active = () => !!(R.rec || R.busy || (P.audio && !P.audio.paused));
+    function guard() {
+        if (W.t) return;
+        W.t = setInterval(() => {
+            if (!active()) { clearInterval(W.t); W.t = null; W.gen = null; return; }
+            UI.api('chat_voice_state').then(d => {
+                const hit = d && (d.blocked || (W.gen !== null && d.gen !== W.gen));
+                if (d) W.gen = d.gen;
+                if (hit) { stopAll(); toast(T('Gesperrt: Panik oder Privat-Modus'), true); }
+            }).catch(() => {});
+        }, 1000);
+    }
 
     // ---------- Transkript (lokal) ----------
     /** PCM 16 kHz mono → WAV (16 Bit) */
@@ -230,6 +251,6 @@
 
     window.NexusChatVoice = {
         init(h) { hooks = Object.assign(hooks, h || {}); },
-        recHtml, msgHtml, paint, stop: stopAll, recording: () => !!R.rec,
+        recHtml, msgHtml, paint, stop: stopAll, recording: () => !!R.rec, active,
     };
 })();

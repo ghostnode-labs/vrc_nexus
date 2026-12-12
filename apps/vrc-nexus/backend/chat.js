@@ -73,7 +73,8 @@ class Chat {
     }
 
     // ---------- Gerät ----------
-    async device() {
+    /** force: neu veröffentlichen (9.9: nach „Mit GhostNode verbinden“ merkt sich der Server so das GhostNode-Konto des Geräts) */
+    async device(force) {
         let dev = this.get(this.key('chat_dev'), null);
         if (!dev) { dev = E.newDevice(50); this.put(this.key('chat_dev'), dev); }
         // 8.3 signal-v1 (libsignal) zusätzlich, wenn die Bibliothek auf diesem Gerät läuft – sonst nur nexus-v1
@@ -81,7 +82,7 @@ class Chat {
         let rotated = false;
         if (Date.now() - (dev.spk.at || 0) > 7 * 86400000) { E.rotateSpk(dev); this.put(this.key('chat_dev'), dev); rotated = true; }
         const sigWant = !!sk && dev.sigProtos !== 0 && (dev.sigProtos === undefined || this.sig.needsPublish(sk));
-        if (!dev.published || rotated || (dev.pendingOpks || []).length || sigWant) {
+        if (!dev.published || force || rotated || (dev.pendingOpks || []).length || sigWant) {
             const body = E.bundle(dev);
             let part = null;
             if (sk) { part = this.sig.publishPart(sk); body.protos = [NEXUS, SIGNAL]; body.sig = part; }
@@ -135,7 +136,9 @@ class Chat {
         this.apply(uid, msg, true);
         return msg;
     }
-    async sendPayload(uid, msg) {
+    /** opts.wait: Warte-Zustellung (9.9) – nur an Geräte des GhostNode-Kontos, das die Anfrage angenommen hat (Server filtert mit wait=1) */
+    async sendPayload(uid, msg, opts) {
+        const w = opts && opts.wait ? { wait: 1 } : {};
         if (isGroup(uid)) return this.groupSend(uid.slice(2), msg);
         if (!UID.test(uid)) throw new UserError('Ungültige VRChat-User-ID.');
         const dev = await this.device(), mine = this.me().account.vrc_id;
@@ -143,13 +146,13 @@ class Chat {
         const sess = this.sessions();
         const out = [];
         for (const target of [uid, mine]) {
-            const devs = (await this.call('devices', { uid: target })).devices.filter(d => d.device !== dev.id);
+            const devs = (await this.call('devices', Object.assign({ uid: target }, target === uid ? w : {}))).devices.filter(d => d.device !== dev.id);
             if (target === uid) { if (!devs.length) { const e = new UserError('Diese Person hat den Chat noch nicht eingerichtet (muss Nexus-Community → Chat einmal öffnen).'); e.code = 'NODEV'; throw e; } this.checkKeys(uid, devs); }
             const proto = {};
             for (const d of devs) proto[d.device] = this.protoFor(target, d, sess);
             const need = devs.filter(d => proto[d.device] === SIGNAL ? !this.sig.hasSession(target + '.' + d.device) : !sess[target + '|' + d.device]).map(d => d.device);
             if (need.length) {
-                const b = await this.call('bundles', { uid: target, skip: devs.map(d => d.device).filter(x => !need.includes(x)), sig: this.sig.available() ? 1 : 0 });
+                const b = await this.call('bundles', Object.assign({ uid: target, skip: devs.map(d => d.device).filter(x => !need.includes(x)), sig: this.sig.available() ? 1 : 0 }, target === uid ? w : {}));
                 for (const x of b.bundles) {
                     if (!need.includes(x.device)) continue;
                     if (proto[x.device] === SIGNAL && x.sig) {
@@ -202,6 +205,8 @@ class Chat {
             m.text = cut(str(p.text), 4000); m.edited = at;
         } else if (p.t === 'del') {
             const m = find(p.ref); if (!m || m.me !== fromMe || (grp && !fromMe && m.from !== str(from))) return false;
+            if (m.voice) this.voice.cache.delete(m.voice.b);   // 9.9: entschlüsselte Daten sofort aus dem Speicher (auch beim Empfänger)
+            if (m.img) this.imgs.delete(m.img.b);
             Object.assign(m, { deleted: true, text: '', reacts: {} }); delete m.img; delete m.hr; delete m.reply; delete m.voice; delete m.wait;
         } else if (p.t === 'read') {
             if (fromMe || grp) return false;   // eigene andere Geräte: nichts zu tun
@@ -551,9 +556,10 @@ class Chat {
             case 'chat_blur': this.focus = false; return { ok: true };
             // 9.5.2: kleine Statusabfrage für die rechte Leiste – richtet nichts ein, fragt nicht den Server (nur lokale Daten)
             case 'chat_state': {
-                try { const u = this.get(this.key('chat_unread'), {}); let n = 0; for (const v of Object.values(u)) n += Math.max(0, int(v)); return { setup: !!this.get(this.key('chat_dev'), null), unread: n, error: this.error }; }
-                catch (e) { return { setup: false, unread: 0, error: '' }; }
+                try { const u = this.get(this.key('chat_unread'), {}); let n = 0; for (const v of Object.values(u)) n += Math.max(0, int(v)); return { setup: !!this.get(this.key('chat_dev'), null), unread: n, error: this.error, voice_blocked: this.voice.blocked() }; }
+                catch (e) { return { setup: false, unread: 0, error: '', voice_blocked: this.voice.blocked() }; }
             }
+            case 'chat_voice_state': return this.voice.state();   // 9.9: nur lokal – Panik/Privat von außen (Uhr, Handy, Stream Deck, Safeword) erkennen
             // ---- 3.5 Gruppen ----
             case 'chat_group_create': {
                 const mine = this.me().account.vrc_id; await this.device();

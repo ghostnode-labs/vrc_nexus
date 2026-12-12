@@ -257,7 +257,7 @@ class Speech {
         if (!bin) throw new UserError('whisper.cpp fehlt – unter Spiel & OSC → Sprache „Programm laden“ drücken.');
         const model = this.modelPath(c.model);
         if (!fs.existsSync(model) && !process.env.NEXUS_WHISPER_BIN) throw new UserError('Modell „' + c.model + '“ fehlt – erst herunterladen.');
-        const file = path.join(os.tmpdir(), 'nexus-speech-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.wav');
+        const file = path.join(c.tmpdir || os.tmpdir(), 'nexus-speech-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.wav');
         fs.writeFileSync(file, wav);
         const args = ['-m', model, '-f', file, '-l', c.lang, '-nt', '-np', '-t', String(c.threads)];
         if (c.whisper_en) args.push('-tr');
