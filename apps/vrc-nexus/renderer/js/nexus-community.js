@@ -6,7 +6,7 @@
     const esc = UI.esc, api = UI.api, toast = (m, bad) => UI.toast(m, bad);
     const T = s => (window.t ? window.t(s) : s);
     const when = ts => UI.ago ? UI.ago(ts) : new Date(ts * 1000).toLocaleString();
-    let filt = { q: '', tag: '' }, disc = null, links18 = null, consentFor = '', compatOf = null;   // 6.0: 18+-Anfragen, Consent-Check   // 5.3: Suche/Hashtag im Feed, Entdecken (Trends + Antworten an mich)
+    let filt = { q: '', tag: '' }, disc = null, links18 = null, consentFor = '', compatOf = null, limCmp = null;   // 6.0: 18+-Anfragen, Consent-Check   // 5.3: Suche/Hashtag im Feed, Entdecken (Trends + Antworten an mich)
     let box = null, sub = (window.NexusUI.store && window.NexusUI.store.get('cmtSub', 'feed')) || 'feed', me = null, items = [], openThread = {}, attach = [], modData = null, prof = null, profEdit = false, busy = false, acct = null, p18Edit = false, profTab = 'main';
     const md = t => (window.NexusMD ? window.NexusMD.render(t) : esc(t).replace(/\n/g, '<br>'));   // 3.2: Markdown (sicher, ohne HTML)
     const card = (t, html, cls) => '<div class="nc-card ' + (cls || '') + '">' + (t ? '<h4>' + t + '</h4>' : '') + html + '</div>';
@@ -229,7 +229,8 @@
         return (d.remind ? '<div class="nc-card" style="border-color:var(--accent-gold)">⏳ ' + esc(T('Erinnerung')) + ': ' + d.remind + ' ' + esc(T('Anfrage(n) warten schon über 3 Tage auf deine Antwort – nach 14 Tagen laufen sie ab.')) + '</div>' : '')
             + '<div class="tts-help">💌 ' + esc(T('Anfragen gibt es nur zwischen Konten mit Verified 18+ und NSFW an. Erst wenn beide zustimmen, seid ihr verbunden – dann seht ihr Kompatibilität und könnt einen Consent-Check starten. Ablehnen bleibt anonym („nicht angenommen“).')) + '</div>'
             + '<div class="nc-grid">'
-            + card('📥 ' + esc(T('Eingang')) + ' (' + d.incoming.length + ')', d.incoming.length ? d.incoming.map(r => '<div class="l18-item">' + prof(r) + ' <span class="small muted">' + esc(dt(r.created)) + '</span>' + (r.message ? '<div class="cm-text">' + esc(r.message) + '</div>' : '') + (r.limits ? '<details class="ad-lim"><summary>📋 ' + esc(T('Grenzen-Vorschau')) + '</summary><pre class="ad-body">' + esc(r.limits) + '</pre></details>' : '')
+            + card('📥 ' + esc(T('Eingang')) + ' (' + d.incoming.length + ')', d.incoming.length ? d.incoming.map(r => '<div class="l18-item">' + prof(r) + ' <span class="small muted">' + esc(dt(r.created)) + '</span>' + (r.message ? '<div class="cm-text">' + esc(r.message) + '</div>' : '') + (r.limits ? '<details class="ad-lim"' + (limCmp && limCmp.rid === String(r.id) ? ' open' : '') + '><summary>📋 ' + esc(T('Grenzen-Vorschau')) + '</summary><pre class="ad-body">' + esc(r.limits) + '</pre>'
+                    + '<button type="button" class="btn btn-sm" data-l18="lcmp" data-rid="' + r.id + '">🔍 ' + esc(T('Mit meinen Grenzen vergleichen')) + '</button>' + (limCmp && limCmp.rid === String(r.id) ? limCmpHtml(limCmp.d) : '') + '</details>' : '')
                 + '<div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-l18="accept" data-rid="' + r.id + '">💞 ' + esc(T('Annehmen')) + '</button><button type="button" class="btn btn-sm" data-l18="decline" data-rid="' + r.id + '">' + esc(T('Ablehnen')) + '</button></div></div>').join('') : '<p class="small muted">' + esc(T('Keine offenen Anfragen.')) + '</p>')
             + card('💞 ' + esc(T('Verbindungen')) + ' (' + d.connections.length + ')', d.connections.length ? d.connections.map(c => {
                 const ss = sessFor(c.vrc_id), open = ss.find(s => s.status === 'proposed' && !s.proposed_by_me), mine = ss.find(s => s.status === 'proposed' && s.proposed_by_me), ready = ss.find(s => s.status === 'ready');
@@ -254,6 +255,15 @@
         return '<div class="l18-compat"><b>💞 ' + (c.score === null ? esc(T('Noch zu wenig ausgefüllt')) : c.score + ' %') + '</b>' + (c.match.length ? '<div>' + lst(c.match, '💚') + '</div>' : '') + (c.maybe.length ? '<div>' + lst(c.maybe, '💛') + '</div>' : '')
             + (c.conflict.length ? '<div>' + lst(c.conflict, '🚫') + '</div>' : '') + '<p class="small muted">' + esc(T(c.note || '')) + ' ↙ ' + esc(T('du empfängst')) + ' · ↗ ' + esc(T('du gibst')) + '</p></div>';
     }
+    /** 9.9: Ergebnis des lokalen Grenzen-Vergleichs (nsfwx_limits_compare) – nichts davon geht an den Server */
+    function limCmpHtml(c) {
+        const LV = { yes: '🟢', maybe: '🟡', no: '🔴' };
+        const row = (x, ico) => '<span class="vx-pill">' + ico + ' ' + esc(x.label) + ' <small>' + esc(T('du')) + ' ' + LV[x.me] + ' · ' + LV[x.them] + '</small></span>';
+        const grp = (a, ico, lbl) => a.length ? '<div><b class="small">' + esc(T(lbl)) + '</b> ' + a.map(x => row(x, ico)).join('') + '</div>' : '';
+        return '<div class="l18-compat" role="status"><b>🔍 ' + (c.score === null ? esc(T('Keine gemeinsamen Punkte')) : c.score + ' %') + '</b>'
+            + grp(c.conflict, '🚫', 'Gegensätzlich') + grp(c.maybe, '💛', 'Vielleicht – vorher besprechen') + grp(c.match, '💚', 'Beide ja') + grp(c.both_no, '🔴', 'Gemeinsame Grenze')
+            + '<p class="small muted">' + esc(T('Nur ein Gesprächsanfang – verglichen wird lokal auf diesem Gerät, nichts wird gesendet oder gespeichert.')) + ' ' + c.only_theirs + ' / ' + c.only_mine + ' ' + esc(T('Punkte nur bei einer Seite.')) + '</p></div>';
+    }
     function loadLinks18() { return api('comm_req_list').then(d => { links18 = d; render(); }).catch(e => toast('⚠ ' + e.message, true)); }
     async function l18Click(t) {
         const a = t.dataset.l18, rid = t.dataset.rid, vrc = t.dataset.vrc, sid = t.dataset.sid;
@@ -265,6 +275,7 @@
         if (a === 'withdraw') return api('comm_req_withdraw', { id: rid }).then(done).catch(err);
         if (a === 'unlink') { if (!(await UI.confirmAsk(T('Verbindung lösen? Laufende Consent-Checks enden dann.')))) return; return api('comm_req_withdraw', { id: rid }).then(done).catch(err); }
         if (a === 'compat') { if (sub !== 'links18') { go('links18'); } return api('comm_compat', { id: vrc }).then(d => { compatOf = { id: vrc, d }; render(); }).catch(err); }
+        if (a === 'lcmp') { const r = links18 && links18.incoming.find(x => String(x.id) === String(rid)); if (!r || !r.limits) return; return api('nsfwx_limits_compare', { text: r.limits }).then(d => { limCmp = { rid: String(rid), d }; render(); }).catch(err); }   // 9.9
         if (a === 'consent') { consentFor = vrc; if (sub !== 'links18') go('links18'); else render(); return; }
         if (a === 'sdecline') return api('comm_sess_answer', { id: sid, agree: '' }).then(done).catch(err);
         if (a === 'send_end') {
@@ -314,7 +325,7 @@
         if (window.NexusUI.store) window.NexusUI.store.set('cmtSub', sub);   // 3.1: letzte Unterseite merken
         if (FEEDS.includes(sub)) { items = []; if (R()) R().open(); render(); loadFeed(); }
         else if (sub === 'discover') { disc = null; render(); loadDiscover(); }
-        else if (sub === 'links18') { if (!(me && me.nsfw)) { sub = 'feed'; return go('feed'); } compatOf = null; render(); loadLinks18(); }
+        else if (sub === 'links18') { if (!(me && me.nsfw)) { sub = 'feed'; return go('feed'); } compatOf = null; limCmp = null; render(); loadLinks18(); }
         else if (sub === 'profile') { profEdit = false; p18Edit = false; loadProfile(arg); }
         else if (sub === 'mod') { modData = null; render(); loadMod(); }
         else if (sub === 'chat') { render(); if (window.NexusChat) window.NexusChat.load().then(() => { if (sub === 'chat') render(); }); if (arg && window.NexusChat) window.NexusChat.openWith(arg); }
