@@ -180,7 +180,10 @@ class NexusApp {
         this.offline = new (require('./offline').Offline)(this, { enabled: this.mobile || !!opts.offline });   // 9.2 Offline-Modus (Handy)
         this.vrc.onNet = ok => this.offline.net(ok);
         this.pipeline = new (require('./pipeline').Pipeline)(this);   // 9.9.4 Live-Verbindung zu VRChat (Start in tools.start, Ende in tools.stop)
-        this.vrc.onGone = why => { try { this.pipeline.onLogout(why); } catch (e) { /* egal */ } };
+        this.vrc.onGone = why => {
+            try { this.pipeline.onLogout(why); } catch (e) { /* egal */ }
+            try { const t = this.tools; if (t) { t.seenNotifs = t.seenV2 = null; t.notifPrimed = t.v2Primed = false; } } catch (e) { /* 9.9.4: neues Konto/Sitzung → alte Benachrichtigungen nie als neu melden, kein autoInvite */ }
+        };
         this.settings.onChange(ch => { if (ch.includes('*') || ch.includes('sys.vrc_live') || ch.includes('adv.api_base')) this.pipeline.check().catch(() => {}); });
         this.vaccounts = new (require('./vrcaccounts').VrcAccounts)(this, opts.crypt);   // 9.9.4: gespeicherte Konten, QR-Anmeldung, Passwort nur auf Wunsch (safeStorage)
         this.vrc.onExpire = id => this.vaccounts.onExpire(id);
