@@ -32,6 +32,10 @@ const CHECK = (opt) => {
     // abgefangene Programmfehler, die als Meldung im Fenster landen (zählen wie JS-Fehler)
     document.querySelectorAll('#globalErr, .vx-error, .vx-err, .vx-toast.bad').forEach(e => { const m = vis(e) && (e.textContent || '').match(/Cannot (read|set) propert|is not a function|is not defined|is not iterable/); if (m) out.push('Fehlermeldung im Fenster: ' + e.textContent.trim().slice(0, 80)); });   // nur echte Fehler-Anzeigen (nicht z. B. Changelog-Text)
     if (de.scrollWidth > innerWidth + 1) out.push('Seite scrollt waagerecht ' + de.scrollWidth + '>' + innerWidth);
+    // 9.9.4: Karten überall auf der Seite (auch Enkel in display:contents-Behältern, die das Mauerwerk nicht sieht) dürfen sich nie überdecken
+    { const cards = [...pane.querySelectorAll('.nc-card')].filter(k => vis(k) && !k.parentElement.closest('.nc-card')).map(k => [k, k.getBoundingClientRect()]).filter(x => x[1].width && x[1].height);
+      for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const a = cards[i][1], b = cards[j][1];
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) out.push('Überlappung Karten ' + name(cards[i][0]) + ' / ' + name(cards[j][0])); } }
     // Raster: Mauerwerk (nxm-on) und Listen mit Spaltenwahl (nxm-list)
     pane.querySelectorAll('.nxm-on, .nxm-list').forEach(c => {
         if (!vis(c)) return;

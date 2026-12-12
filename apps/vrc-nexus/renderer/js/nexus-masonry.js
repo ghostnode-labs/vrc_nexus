@@ -108,6 +108,9 @@
         var cs = getComputedStyle(c);
         if (!/grid/.test(cs.display) || /column/.test(cs.gridAutoFlow)) { off(c); return; }
         if ((!c.classList.contains(ON) && tracks(cs) < 2 && !isList(c)) || c.children.length < 2) { off(c); return; }
+        // 9.9.4: Unterbehälter mit display: contents (z. B. .sp-main auf „VR-Bewegung“) – deren Karten sind Enkel, die Masonry nicht platziert;
+        // sonst bekämen sie 1-px-Zeilen und lägen übereinander. Solche Raster bleiben normale Raster (Zeilen so hoch wie der Inhalt).
+        for (i = 0; i < c.children.length; i++) if (getComputedStyle(c.children[i]).display === 'contents') { off(c); return; }
         if (window.nxMasonry && window.nxMasonry.decorate) window.nxMasonry.decorate(c);   // 9.0: gemerkte Größen/Reihenfolge + Schalter im Bearbeiten-Modus
         var list = isList(c);
         for (i = 0; i < c.children.length; i++) if (!list) sizeFor(c.children[i]);   // Größe merken, bevor eigene Spalten gesetzt werden
