@@ -63,6 +63,43 @@ class NsfwSafe {
         return CATS.map(c => { const it = l.filter(x => x.cat === c); return it.length ? c + ':\n' + it.map(x => '  ' + LEVELS[x.level] + ' ' + x.label + (x.note ? ' – ' + x.note : '')).join('\n') : ''; }).filter(Boolean).join('\n');
     }
 
+    /**
+     * 9.9: Grenzen-Vorschau einer 18+-Anfrage (Text im Format von limitsText()) mit dem eigenen Profil vergleichen – nur lokal,
+     * nichts wird gesendet oder gespeichert. Gleiche Bezeichnung (ohne Groß-/Kleinschreibung, Leerzeichen zusammengefasst) zählt;
+     * 💚 beide Ja · 💛 einer Vielleicht · 🚫 Ja bei der einen Seite, Nein bei der anderen. Nein ↔ Nein ist „gemeinsame Grenze“.
+     */
+    compareLimits(text) {
+        const mine = this.load().limits;
+        if (!mine.length) throw new UserError('Dein Grenzen-Profil ist noch leer – erst unter „🛡 Grenzen & Sicherheit“ ausfüllen.');
+        const key = s => str(s).toLowerCase().replace(/\s+/g, ' ').trim();
+        const byIcon = Object.fromEntries(Object.entries(LEVELS).map(([k, v]) => [v, k]));
+        const theirs = new Map();
+        for (const line of cut(str(text), 4000).split(/\r?\n/).slice(0, 300)) {
+            const m = /^\s*(🟢|🟡|🔴)\s+(.+?)\s*$/u.exec(line);
+            if (!m) continue;
+            const label = m[2].split(' – ')[0].trim();
+            if (label) theirs.set(key(label), { label: cut(label, 60), level: byIcon[m[1]] });
+        }
+        if (!theirs.size) throw new UserError('In dieser Vorschau sind keine Grenzen (🟢/🟡/🔴) zu finden.');
+        const out = { match: [], maybe: [], conflict: [], both_no: [], only_theirs: 0, only_mine: 0 };
+        const seen = new Set();
+        for (const x of mine) {
+            const k = key(x.label), t = theirs.get(k);
+            if (!t) { out.only_mine++; continue; }
+            seen.add(k);
+            const pair = [x.level, t.level].sort().join('/');
+            const row = { label: x.label, me: x.level, them: t.level };
+            if (pair === 'yes/yes') out.match.push(row);
+            else if (pair === 'no/no') out.both_no.push(row);
+            else if (pair === 'no/yes') out.conflict.push(row);
+            else out.maybe.push(row);
+        }
+        out.only_theirs = [...theirs.keys()].filter(k => !seen.has(k)).length;
+        const n = out.match.length + out.maybe.length + out.conflict.length + out.both_no.length;
+        out.score = n ? Math.round((out.match.length + out.both_no.length + out.maybe.length / 2) / n * 100) : null;
+        return out;
+    }
+
     // ---------- Safeword überall gleich ----------
     saveCfg(part, input) {
         const c = this.cfg();
@@ -180,6 +217,7 @@ class NsfwSafe {
             case 'nsfwx_state': return this.state();
             case 'nsfwx_limits_save': return Object.assign(this.state(), { limits: this.saveLimits(input.list), msg: 'Grenzen gespeichert – die Grenzen-Karte ist mit aktualisiert.' });
             case 'nsfwx_limits_text': return { text: this.limitsText() };
+            case 'nsfwx_limits_compare': if (this.app.nsfw && this.app.nsfw.private) throw new UserError('Im Privat-Modus ist das ausgeblendet.'); return this.compareLimits(input.text);   // 9.9
             case 'nsfwx_cfg': return Object.assign(this.state(), { cfg: this.saveCfg(str(input.part), input), msg: 'Gespeichert.' });
             case 'nsfwx_safeword': return await this.safeword(cut(str(input.source) || 'Knopf', 20));
             case 'nsfwx_private': return Object.assign(this.state(), { private: this.setPrivate(input.on === undefined ? !(this.app.nsfw && this.app.nsfw.private) : yes(input.on)) });

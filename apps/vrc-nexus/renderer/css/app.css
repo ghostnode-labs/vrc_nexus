@@ -1498,6 +1498,16 @@ html[data-scheme="light"] body.hi-contrast { --text-muted: #2f3b48; }
 .n2-build { display: flex; flex-direction: column; gap: 6px; }
 .n2-bstep { gap: 8px; flex-wrap: wrap; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line, rgba(255,255,255,.08)); }
 .n2-bstep:last-of-type { border-bottom: 0; }
+/* 9.9: Zeitleiste im Szenen-Baukasten (renderer/js/scene-timeline.js) */
+.stl-wrap { width: 100%; padding: 4px 0; }
+.stl { display: block; width: 100%; height: 72px; }
+.stl-base { stroke: var(--border-color, rgba(255,255,255,.2)); stroke-width: 1; }
+.stl-bar { fill: var(--accent-cyan, #38d5e6); }
+.stl-bar.alt { fill: var(--accent-gold, #f3c262); }
+.stl-pause { fill: var(--text-muted, #8696ab); }
+.stl-round { stroke: var(--text-muted, #8696ab); stroke-width: 1; stroke-dasharray: 3 3; }
+.stl-head { stroke: var(--accent-red, #ff6b6b); stroke-width: 2; }
+@media (forced-colors: active) { .stl-bar, .stl-bar.alt { fill: CanvasText; } .stl-head { stroke: Highlight; } }
 
 /* 6.3: Leistung, Treffer aus der Befehlspalette */
 .perf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }

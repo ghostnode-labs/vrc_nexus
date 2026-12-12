@@ -16,7 +16,8 @@ const CLUB_ACTS = ['list', 'view', 'create', 'update', 'join', 'leave', 'manage'
     'ban', 'unban', 'appeal', 'appeal_decide', 'queue', 'queue_decide', 'wordfilter', 'ticket_new', 'tickets', 'ticket_view', 'ticket_reply',   // 7.2
     'partners', 'partner_request', 'partner_answer', 'invite_new', 'invites', 'invite_delete', 'stats',
     'task_list', 'task_add', 'task_set', 'task_delete', 'goals', 'goal_save', 'goal_delete', 'attend', 'attend_set', 'chat', 'chat_link', 'stage', 'stage_open', 'stage_hand', 'stage_grant', 'stage_now', 'event_ics',   // 9.9
-    'door', 'door_check', 'couple_list', 'couple_invite', 'couple_answer', 'couple_edit', 'couple_end', 'tpl_list', 'tpl_get', 'tpl_save', 'tpl_rate', 'tpl_del', 'tpl_queue'];   // 7.3.2 (18+ prüft der Server)
+    'door', 'door_check', 'couple_list', 'couple_invite', 'couple_answer', 'couple_edit', 'couple_end', 'tpl_list', 'tpl_get', 'tpl_save', 'tpl_rate', 'tpl_del', 'tpl_queue',   // 7.3.2 (18+ prüft der Server)
+    'tpl_license', 'tpl_report', 'tpl_reports', 'tpl_meta'];   // 9.9: Lizenz & Melden (18+ und Mod-Recht prüft der Server)
 const WIKI_ACTS = ['list', 'get', 'creator', 'save', 'review', 'tag', 'creator_save', 'queue', 'queue_decide'];   // 7.2
 const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 

@@ -31,11 +31,15 @@
         api('toys_scenes').then(d => { built = d; }).catch(() => { built = { scenes: [], patterns: [], running: null }; }).finally(() => { builtLoading = false; if (reRender) reRender(); });
     }
     const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    // 9.9: Zeitleiste (renderer/js/scene-timeline.js) – Stufen über alle Runden, Pausen, Laufmarke
+    const tlHtml = (sc, run) => window.NexusSceneTL ? '<div class="stl-wrap" data-stl>' + window.NexusSceneTL.svg(sc, { run, label: T('Zeitleiste der Szene') }) + '</div>' : '';
     function builderHtml(t) {
         if (!built) { loadBuilt(); return '<p class="muted small">' + esc(T('Lade …')) + '</p>'; }
         const pats = built.patterns.length ? built.patterns : ((t && t.patterns) || []), pname = id => ((pats.find(x => x.id === id) || {}).name || id);
         let h = '';
         if (!sEd) {
+            const runSc = built.running && built.scenes.find(y => y.id === built.running.id);
+            if (runSc) h += tlHtml(runSc, built.running);   // 9.9: laufende Szene mit Laufmarke
             h += built.scenes.length ? built.scenes.map(x => '<div class="nc-mrow"><b>' + esc(x.name) + '</b><span class="muted small">' + x.steps.length + ' ' + esc(T('Schritte')) + ' · ' + x.rounds + '× · ' + (x.ramp ? '+' + x.ramp + ' %/' + esc(T('Runde')) + ' · ' : '') + Math.round(x.total / 60) + ' min</span>'
                 + '<button type="button" class="btn btn-sm btn-gold" data-n2a="bplay" data-id="' + esc(x.id) + '">▶</button><button type="button" class="nc-link" data-n2a="bedit" data-id="' + esc(x.id) + '">' + esc(T('bearbeiten')) + '</button>'
                 + '<button type="button" class="nc-link" data-n2a="bshare" data-id="' + esc(x.id) + '">📤 ' + esc(T('Teilen')) + '</button><button type="button" class="nc-x" data-n2a="bdel" data-id="' + esc(x.id) + '">✕</button></div>').join('') : '<p class="muted small">' + esc(T('Noch keine eigenen Szenen.')) + '</p>';
@@ -45,13 +49,15 @@
         h += '<div class="n2-build"><div class="nc-row"><input type="text" data-se="name" maxlength="40" value="' + esc(sEd.name) + '" placeholder="' + esc(T('Name der Szene')) + '" style="flex:1">'
             + '<label class="small">' + esc(T('Runden')) + ' <input type="number" data-se="rounds" value="' + sEd.rounds + '" min="1" max="10" style="width:56px"></label>'
             + '<label class="small">' + esc(T('Steigerung')) + ' <input type="number" data-se="ramp" value="' + sEd.ramp + '" min="0" max="30" style="width:56px"> %</label></div>'
+            + tlHtml(sEd, null)
             + sEd.steps.map((x, i) => '<div class="nc-row n2-bstep" data-si="' + i + '"><b class="small">' + (i + 1) + '.</b>'
                 + (x.pause ? '<span class="small" style="flex:1">⏸ ' + esc(T('Pause')) + '</span>'
                     : '<select data-ss="pattern" style="flex:1">' + pats.map(p => '<option value="' + esc(p.id) + '"' + (p.id === x.pattern ? ' selected' : '') + '>' + esc(T(p.name)) + '</option>').join('') + '</select>'
                     + '<label class="small">💪 <input type="number" data-ss="strength" value="' + x.strength + '" min="5" max="100" style="width:56px"> %</label>'
                     + '<label class="small">⚡ <input type="number" data-ss="speed" value="' + x.speed + '" min="0.25" max="3" step="0.25" style="width:60px">×</label>')
                 + '<label class="small">⏱ <input type="number" data-ss="seconds" value="' + x.seconds + '" min="5" max="600" style="width:64px"> s</label>'
-                + '<button type="button" class="nc-link" data-n2a="bup" data-i="' + i + '"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="nc-x" data-n2a="bsdel" data-i="' + i + '">✕</button></div>').join('')
+                + '<button type="button" class="nc-link" data-n2a="bup" data-i="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="' + esc(T('Nach oben')) + '">↑</button><button type="button" class="nc-link" data-n2a="bdown" data-i="' + i + '"' + (i < sEd.steps.length - 1 ? '' : ' disabled') + ' aria-label="' + esc(T('Nach unten')) + '">↓</button>'
+                + '<button type="button" class="nc-link" data-n2a="bdup" data-i="' + i + '" aria-label="' + esc(T('Schritt duplizieren')) + '" title="' + esc(T('Schritt duplizieren')) + '">⧉</button><button type="button" class="nc-x" data-n2a="bsdel" data-i="' + i + '">✕</button></div>').join('')
             + '<div class="nc-row"><button type="button" class="btn btn-sm" data-n2a="badd">＋ ' + esc(T('Muster')) + '</button><button type="button" class="btn btn-sm" data-n2a="baddp">＋ ⏸ ' + esc(T('Pause')) + '</button>'
             + '<span class="muted small" style="flex:1">≈ ' + mmss(total) + ' min</span>'
             + '<button type="button" class="btn btn-sm btn-gold" data-n2a="bsave">💾 ' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-n2a="bcancel">' + esc(T('Abbrechen')) + '</button></div>'
@@ -68,6 +74,8 @@
         if (a === 'badd' || a === 'baddp') { if (sEd.steps.length >= 30) { toast(T('Höchstens 30 Schritte.'), true); return true; } sEd.steps.push(newStep(a === 'baddp')); render(); return true; }
         if (a === 'bsdel') { sEd.steps.splice(+b.dataset.i, 1); render(); return true; }
         if (a === 'bup') { const i = +b.dataset.i; if (i > 0) { const x = sEd.steps[i]; sEd.steps[i] = sEd.steps[i - 1]; sEd.steps[i - 1] = x; } render(); return true; }
+        if (a === 'bdown') { const i = +b.dataset.i; if (i < sEd.steps.length - 1) { const x = sEd.steps[i]; sEd.steps[i] = sEd.steps[i + 1]; sEd.steps[i + 1] = x; } render(); return true; }   // 9.9
+        if (a === 'bdup') { if (sEd.steps.length >= 30) { toast(T('Höchstens 30 Schritte.'), true); return true; } const i = +b.dataset.i; sEd.steps.splice(i + 1, 0, JSON.parse(JSON.stringify(sEd.steps[i]))); render(); return true; }   // 9.9
         if (a === 'bsave') { api('toys_scenes_save', { id: sEd.id, name: sEd.name, rounds: sEd.rounds, ramp: sEd.ramp, steps: JSON.stringify(sEd.steps) }).then(d => { sEd = null; done(d); }).catch(fail); return true; }
         if (a === 'bshare') { (async () => { const x = built.scenes.find(y => y.id === b.dataset.id); if (!x || !window.NexusAdult) return true; const d0 = (await UI.ask(T('Kurze Beschreibung für die Vorlagen-Bibliothek (optional):'), { value: '' })); if (d0 === null) return true;
             window.NexusAdult.share('scene', x.name, { steps: x.steps, rounds: x.rounds, ramp: x.ramp }, d0).then(d => toast(d.msg)).catch(fail); return true; })(); return true; }   // 7.3.2
@@ -81,6 +89,8 @@
         if (!sEd || !(g || st)) return false;
         if (g) sEd[g.dataset.se] = g.type === 'number' ? Number(g.value) : g.value;
         else { const i = +st.closest('[data-si]').dataset.si; sEd.steps[i][st.dataset.ss] = st.type === 'number' ? Number(st.value) : st.value; }
+        const tl = e.target.closest('.n2-build') && e.target.closest('.n2-build').querySelector('[data-stl]');   // 9.9: Zeitleiste sofort mitziehen
+        if (tl && window.NexusSceneTL) tl.innerHTML = window.NexusSceneTL.svg(sEd, { label: T('Zeitleiste der Szene') });
         return true;
     }
 

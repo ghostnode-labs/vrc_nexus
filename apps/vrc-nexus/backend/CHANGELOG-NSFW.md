@@ -2,6 +2,13 @@
 
 Shown in the app under “About” only when NSFW is unlocked. README, GitHub release and Discord show “🔞 ***” instead.
 
+### New in 9.9.0
+- 🔍 **Compare limits on 18+ requests:** an incoming request with a limits preview gets a button “Compare with my limits” – it is compared with your own limits profile (🛡 Limits & safety) **only on this device**: 💚 both yes, 💛 maybe – talk first, 🚫 opposite, 🔴 shared limit, plus a score. Nothing is sent or stored; hidden in private mode.
+- 🗣 **Debrief after scenes (💗 Trust & care):** after a built scene ends or after the safeword a short debrief is suggested – how it felt, what was good, what to change next time, limits to adjust, who was there (only people from your trust list) and “happy to do it again”. Stored encrypted on this device, deleted after 90 days and included in the 18+ export/delete. It only leaves the device inside your own encrypted backup – and not at all with “strictly local”; it is never sent to anyone – “Copy as text” only if you want to pass it on yourself. Not suggested and not shown in private mode.
+- 📈 **Timeline in the scene builder:** all steps over all rounds as bars (strength per stage including the build-up per round, never above 100 %), pauses as gaps, round markers and a playhead for the running scene; steps can now also be moved down and duplicated.
+- 📚 **Template library – licence and reporting (app and Nexus Web):** every shared fantasy/scene shows a licence (adapt freely · with credit · private use only · don't pass on), the author can change it. Templates can be reported with a reason; after 3 reports from different people (2 new ones after a moderator approved it) – or right away on a sign of minors – a template is held back until a moderator decides. Moderators (only with their own Verified 18+) see the reports in the review queue, signs of minors first; deleting a reported template keeps the reports for them, and uploading the same content again goes to review. Reports that moderators keep rejecting no longer hold anything back automatically.
+- Safety unchanged: everything only with Verified 18+ and NSFW on; panic, stop, safeword and red light work as before and end running scenes immediately.
+
 ### New in 9.7.0
 - 🪪 **Verified 18+ by ID upload (website, voluntary):** besides VRChat's own age verification you can now send a copy of an ID on the website (Profile → 18+ → verify by upload). You black out everything except photo and date of birth in the browser and a watermark is added before upload; the copy is stored encrypted, only the owner can view it (password + 2FA) and it is deleted right after the decision or after 7 days at the latest. A confirmation is valid for up to 90 days; panic still applies.
 

@@ -12,7 +12,7 @@
     const LVL = { partner: '💞 Partner', trusted: '🤝 Vertraut', known: '👋 Bekannt' };
     const PERM = { remote: 'Fernsteuerung', scenes: 'Gemeinsame Szenen', limits: 'Grenzen sehen', checkin: 'Check-in-Kontakt', group_sw: 'Gruppen-Safeword' };
     const AMP = [['green', '🟢', 'Offen für Anfragen'], ['yellow', '🟡', 'Nur nach Absprache'], ['red', '🔴', 'Bitte keine Anfragen'], ['off', '⚪', 'Aus']];
-    let x = null, loading = false, tEd = null, reRender = null;
+    let x = null, loading = false, tEd = null, reRender = null, dEd = null;   // 9.9: dEd = offene Nachbesprechung
     let loadErr = '';
     // 8.0.21: Fehler anzeigen (mit „Erneut versuchen“) statt endlos neu zu laden
     const load = () => { if (loading || loadErr) return; loading = true; apiT('nsfwt_state').then(d => { x = d; loadErr = ''; }).catch(e => { loadErr = e.message || 'Fehler'; }).finally(() => { loading = false; if (reRender) reRender(); }); };
@@ -64,11 +64,32 @@
             + sec('🛑 ' + esc(T('Gruppen-Safeword')), '<p class="muted small">' + esc(T('Dein Safeword stoppt auch bei allen Vertrauenspersonen mit dem Recht „Gruppen-Safeword“ – und ihr Safeword bei dir. Läuft verschlüsselt über den Nexus-Chat.')) + '</p>'
             + '<div class="nc-row">' + cb('group', 'send', g.send, 'mein Safeword weitergeben') + cb('group', 'recv', g.recv, 'Safeword der Gruppe annehmen') + '<button type="button" class="btn btn-sm" data-x5="save" data-part="group">💾</button></div>');
     }
+    /** 9.9: Nachbesprechung nach einer (Gruppen-)Szene – nur lokal, verschlüsselt, löscht sich nach 90 Tagen */
+    function debriefHtml() {
+        const due = x.debrief_due, list = x.debriefs || [], F = x.debrief_feel || {};
+        let h = '<p class="muted small">' + esc(T('Kurz zurückschauen: Was war gut, was wollt ihr ändern, müssen Grenzen angepasst werden? Bleibt verschlüsselt auf diesem Gerät und löscht sich nach 90 Tagen. Teilen nur, wenn du den Text selbst weitergibst.')) + '</p>';
+        if (due && !dEd) h += '<p class="small">🗣 ' + esc(T('Eine Szene ist zu Ende')) + (due.scene ? ' – <b>' + esc(due.scene) + '</b>' : '') + '. <button type="button" class="btn btn-sm btn-gold" data-x5="dnew">' + esc(T('Jetzt nachbesprechen')) + '</button> <button type="button" class="btn btn-sm" data-x5="dskip">' + esc(T('Später')) + '</button></p>';
+        if (dEd) {
+            const ppl = x.trust.filter(t => t.perms.scenes || t.level === 'partner');
+            h += '<div class="nx5-form"><input type="text" data-d="scene" maxlength="40" value="' + esc(dEd.scene) + '" placeholder="' + esc(T('Szene / Anlass')) + '" aria-label="' + esc(T('Szene / Anlass')) + '">'
+                + '<div class="nc-row" role="group" aria-label="' + esc(T('Wie war es?')) + '"><span class="small">' + esc(T('Wie war es?')) + '</span>' + [5, 4, 3, 2, 1].map(n => '<button type="button" class="chip' + (dEd.feel === n ? ' on' : '') + '" data-x5="dfeel" data-v="' + n + '" aria-pressed="' + (dEd.feel === n) + '">' + esc(F[n] || n) + '</button>').join('') + '</div>'
+                + (ppl.length ? '<div class="nc-row"><span class="small">' + esc(T('Mit')) + '</span>' + ppl.map(t => '<label class="check small"><input type="checkbox" data-dw="' + esc(t.id) + '"' + (dEd.with.includes(t.id) ? ' checked' : '') + '> ' + esc(t.name) + '</label>').join('') + '</div>' : '')
+                + '<textarea data-d="good" rows="2" maxlength="500" placeholder="' + '👍 ' + esc(T('Das war gut')) + ' …' + '" aria-label="' + esc(T('Das war gut')) + '">' + esc(dEd.good) + '</textarea>'
+                + '<textarea data-d="change" rows="2" maxlength="500" placeholder="' + '🔧 ' + esc(T('Nächstes Mal anders')) + ' …' + '" aria-label="' + esc(T('Nächstes Mal anders')) + '">' + esc(dEd.change) + '</textarea>'
+                + '<input type="text" data-d="limits" maxlength="300" value="' + esc(dEd.limits) + '" placeholder="' + '🚫 ' + esc(T('Grenzen anpassen (optional)')) + '" aria-label="' + esc(T('Grenzen anpassen')) + '">'
+                + '<div class="nc-row"><label class="check small"><input type="checkbox" data-dagain' + (dEd.again ? ' checked' : '') + '> ' + esc(T('Gern wieder')) + '</label><span style="flex:1"></span>'
+                + '<button type="button" class="btn btn-sm btn-gold" data-x5="dsave">💾 ' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-x5="dcancel">' + esc(T('Abbrechen')) + '</button></div></div>';
+        } else if (!due) h += '<button type="button" class="btn btn-sm" data-x5="dnew">＋ ' + esc(T('Nachbesprechung')) + '</button>';
+        if (list.length) h += list.map(e => '<div class="nc-mrow"><b>' + esc(F[e.feel] || '') + ' ' + esc(e.scene || T('Ohne Titel')) + '</b><span class="muted small">' + esc(new Date(e.t).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE')) + (e.change ? ' · 🔧' : '') + (e.limits ? ' · 🚫' : '') + '</span>'
+            + '<button type="button" class="nc-link" data-x5="dcopy" data-id="' + esc(e.id) + '">📋 ' + esc(T('Als Text kopieren')) + '</button><button type="button" class="nc-x" data-x5="ddel" data-id="' + esc(e.id) + '" aria-label="' + esc(T('Löschen')) + '">✕</button></div>').join('')
+            + '<button type="button" class="nc-link" data-x5="ddel" data-id="all">' + esc(T('Alle löschen')) + '</button>';
+        return sec('🗣 ' + esc(T('Nachbesprechung')), h, 'ns-wide');
+    }
     function html(sub, render) {
         reRender = render;
         if (!x && loadErr) return '<div class="nc-card"><p class="bad">⚠ ' + esc(T(loadErr)) + '</p><button type="button" class="btn btn-sm" data-x5="retry">' + esc(T('Erneut versuchen')) + '</button></div>';
         if (!x) { load(); return '<div class="nc-card"><p class="muted">' + esc(T('Lade …')) + '</p></div>'; }
-        return trustHtml() + checkinHtml() + careHtml();
+        return trustHtml() + checkinHtml() + careHtml() + debriefHtml();
     }
     function onClick(e, render) {
         const b = e.target.closest('[data-x5]'); if (!b) return false;
@@ -92,6 +113,14 @@
         if (a === 'cok') { api('nsfwt_checkin_ok').then(st).catch(fail); return true; }
         if (a === 'cext') { api('nsfwt_checkin_extend', { minutes: 15 }).then(st).catch(fail); return true; }
         if (a === 'chelp') { (async () => { if (!(await UI.confirmAsk(T('Jetzt deine Check-in-Kontakte um Hilfe bitten?')))) return true; api('nsfwt_checkin_help').then(st).catch(fail); return true; })(); return true; }
+        // 9.9 Nachbesprechung
+        if (a === 'dnew') { const due = x.debrief_due || {}; dEd = { scene: due.scene || '', source: due.source || 'hand', feel: 4, with: [], good: '', change: '', limits: '', again: true }; render(); return true; }
+        if (a === 'dcancel') { dEd = null; render(); return true; }
+        if (a === 'dskip') { api('nsfwt_debrief_skip').then(st).catch(fail); return true; }
+        if (a === 'dfeel' && dEd) { dEd.feel = +b.dataset.v; render(); return true; }
+        if (a === 'dsave' && dEd) { api('nsfwt_debrief_save', { scene: dEd.scene, source: dEd.source, feel: dEd.feel, good: dEd.good, change: dEd.change, limits: dEd.limits, again: dEd.again ? '1' : '', with: JSON.stringify(dEd.with) }).then(d => { dEd = null; st(d); }).catch(fail); return true; }
+        if (a === 'dcopy') { api('nsfwt_debrief_text', { id: b.dataset.id }).then(d => (navigator.clipboard ? navigator.clipboard.writeText(d.text) : Promise.reject(new Error('–'))).then(() => toast('📋 ' + T('Kopiert.')))).catch(fail); return true; }
+        if (a === 'ddel') { (async () => { if (!(await UI.confirmAsk(T(b.dataset.id === 'all' ? 'Alle Nachbesprechungen löschen?' : 'Nachbesprechung löschen?')))) return true; api('nsfwt_debrief_del', { id: b.dataset.id }).then(st).catch(fail); return true; })(); return true; }
         if (a === 'mood') { api('nsfwt_mood', { mood: b.dataset.v }).then(st).catch(fail); return true; }
         if (a === 'send') { api('nsfwt_session_end').then(st).catch(fail); return true; }
         if (a === 'amp') { api('nsfwt_ampel', { state: b.dataset.v, hours: val('nx5Ah') }).then(st).catch(fail); return true; }
@@ -104,9 +133,13 @@
     }
     function onInput(e) {
         const t = e.target.closest('[data-t]'), p = e.target.closest('[data-tp]');
+        const dd = e.target.closest('[data-d]'), dw = e.target.closest('[data-dw]'), dg = e.target.closest('[data-dagain]');   // 9.9
+        if (dEd && dd) { dEd[dd.dataset.d] = dd.value; return true; }
+        if (dEd && dw) { dEd.with = dEd.with.filter(v => v !== dw.dataset.dw).concat(dw.checked ? [dw.dataset.dw] : []); return true; }
+        if (dEd && dg) { dEd.again = dg.checked; return true; }
         if (t && tEd) { tEd[t.dataset.t] = t.value; return true; }
         if (p && tEd) { tEd.perms[p.dataset.tp] = p.checked; return true; }
         return false;
     }
-    window.NexusNsfw5 = { html, onClick, onInput, reload: () => { x = null; } };
+    window.NexusNsfw5 = { html, onClick, onInput, reload: () => { x = null; dEd = null; } };
 })();

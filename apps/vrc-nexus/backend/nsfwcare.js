@@ -7,6 +7,8 @@
  *   • Aftercare: sanfter Check-in nach einer Session (auch nach dem Safeword), Stimmung nur lokal
  *   • Event-Ampel: 🟢 offen / 🟡 nach Absprache / 🔴 bitte nicht – Chatbox und Avatar-Parameter, geht nach Ablauf aus
  *   • Gruppen-Safeword: ein Safeword stoppt bei allen Vertrauenspersonen mit diesem Recht (über den E2E-Chat)
+ *   • 9.9 Nachbesprechung: kurze Rückschau nach einer (Gruppen-)Szene – was war gut, was ändern, Grenzen anpassen, Stimmung.
+ *     Nur lokal und verschlüsselt (wie alles hier), max. 100 Einträge, löscht sich nach 90 Tagen; teilen nur bewusst als Text.
  */
 const { str, int, cut, UserError } = require('./util');
 
@@ -20,6 +22,8 @@ const TIPS = { good: 'Schön! Trink etwas Wasser und gönn dir einen Moment.', b
     talk: 'Schreib einer Vertrauensperson – oder bitte dein Gegenüber um ein kurzes Gespräch ohne Rolle.' };
 const GSW = '🛑 GRUPPEN-SAFEWORD';
 const ID = /^usr_[0-9a-f-]{36}$/;
+const DEBRIEF_MAX = 100, DEBRIEF_DAYS = 90;
+const DEBRIEF_FEEL = { 5: '💚', 4: '🙂', 3: '😐', 2: '🫤', 1: '💔' };
 const DEF = { aftercare: { on: true, delay_min: 10, after_safeword: true }, ampel: { chatbox: true, param: '' }, group: { send: true, recv: true } };
 
 class NsfwCare {
@@ -28,7 +32,7 @@ class NsfwCare {
         if (this.cache) return this.cache;
         let d = null;
         try { const raw = this.app.db.setting('nsfw_care', ''); d = raw ? JSON.parse(this.crypt.decrypt(raw)) : null; } catch (e) { d = null; }
-        this.cache = Object.assign({ trust: [], checkin: null, after: null, moods: [], ampel: null }, d || {});
+        this.cache = Object.assign({ trust: [], checkin: null, after: null, moods: [], ampel: null, debriefs: [], debrief_due: null }, d || {});
         this.cache.cfg = this.cache.cfg || {};
         for (const k of Object.keys(DEF)) this.cache.cfg[k] = Object.assign({}, DEF[k], this.cache.cfg[k] || {});
         return this.cache;
@@ -99,6 +103,7 @@ class NsfwCare {
 
     // ---------- Aftercare ----------
     afterSession(source, now = Date.now()) {
+        try { if (source === 'safeword' || source === 'session' || source === 'scene') this.debriefDue(source, ''); } catch (e) { /* darf Aftercare nie aufhalten */ }   // 9.9
         const d = this.load(), c = d.cfg.aftercare;
         if (!c.on || !this.unlocked() || (source === 'safeword' && !c.after_safeword)) return null;
         d.after = { due: now + Math.max(0, Math.min(120, int(c.delay_min))) * 60000, source: cut(str(source), 20) };
@@ -111,6 +116,38 @@ class NsfwCare {
         d.moods = d.moods.filter(x => now - x.t < 90 * 86400000).slice(-199); d.moods.push({ t: now, m });
         this.save();
         return { mood: MOODS[m], tip: TIPS[m] };
+    }
+
+    // ---------- 9.9 Nachbesprechung (Feedback nach Szenen) ----------
+    /** nach Szenen-Ende / Safeword vormerken – der Hinweis erscheint in „Vertrauen & Fürsorge“, nie als Chatbox oder Push */
+    debriefDue(source, scene) {
+        if (!this.unlocked() || this.priv()) return null;   // nie im Privat-Modus vormerken
+        const d = this.load();
+        d.debrief_due = { at: Date.now(), source: cut(str(source), 20), scene: cut(str(scene), 40) };
+        this.save();
+        return d.debrief_due;
+    }
+    debriefPurge(now = Date.now()) { const d = this.load(), n = d.debriefs.length; d.debriefs = d.debriefs.filter(x => now - x.t < DEBRIEF_DAYS * 86400000).slice(-DEBRIEF_MAX); return n - d.debriefs.length; }
+    saveDebrief(input, now = Date.now()) {
+        const d = this.load();
+        let who = input.with; if (typeof who === 'string') { try { who = JSON.parse(who); } catch (e) { who = who.split(','); } }
+        const known = new Set(d.trust.map(t => t.id));
+        const e = { id: 'd' + now.toString(36) + Math.random().toString(36).slice(2, 6), t: now, scene: cut(str(input.scene).trim(), 40), source: cut(str(input.source || (d.debrief_due && d.debrief_due.source) || 'hand'), 20),
+            feel: Math.max(1, Math.min(5, int(input.feel) || 3)), good: cut(str(input.good).trim(), 500), change: cut(str(input.change).trim(), 500), limits: cut(str(input.limits).trim(), 300),
+            with: (Array.isArray(who) ? who : []).map(x => str(x).trim().toLowerCase()).filter(x => known.has(x)).slice(0, 8), again: yes(input.again) };
+        if (!e.good && !e.change && !e.limits) throw new UserError('Schreib mindestens eine Zeile (gut, ändern oder Grenzen).');
+        this.debriefPurge(now);
+        d.debriefs.push(e); d.debrief_due = null;
+        this.save(); this.log('nachbesprechung', 'gespeichert' + (e.scene ? ' – ' + e.scene : ''));
+        return e;
+    }
+    delDebrief(id) { const d = this.load(); if (str(id) === 'all') d.debriefs = []; else d.debriefs = d.debriefs.filter(x => x.id !== str(id)); this.save(); }
+    /** als Text zum bewussten Teilen (z. B. in den E2E-Chat kopieren) – Namen nur aus der eigenen Vertrauensliste */
+    debriefText(id) {
+        const d = this.load(), e = d.debriefs.find(x => x.id === str(id)); if (!e) throw new UserError('Nicht gefunden.');
+        const nm = v => (d.trust.find(t => t.id === v) || {}).name || v.slice(0, 12);
+        return ['🗣 Nachbesprechung' + (e.scene ? ' – ' + e.scene : ''), 'Gefühl: ' + DEBRIEF_FEEL[e.feel], e.with.length && 'Mit: ' + e.with.map(nm).join(', '),
+            e.good && '👍 Gut: ' + e.good, e.change && '🔧 Ändern: ' + e.change, e.limits && '🚫 Grenzen: ' + e.limits, 'Nochmal: ' + (e.again ? 'gern' : 'erst reden')].filter(Boolean).join('\n');
     }
 
     // ---------- Event-Ampel ----------
@@ -145,7 +182,7 @@ class NsfwCare {
 
     // ---------- Zeitsteuerung ----------
     async tick(now = Date.now()) {
-        const d = this.load(); let changed = false;
+        const d = this.load(); let changed = this.debriefPurge(now) > 0;   // 9.9: alte Nachbesprechungen auch ohne neuen Eintrag löschen
         const c = d.checkin;
         if (c && c.state === 'running' && now >= c.due) {
             c.state = 'due'; changed = true;
@@ -165,7 +202,10 @@ class NsfwCare {
 
     state() {
         const d = this.load();
-        return { trust: this.trustList(), levels: LEVELS, perms: PERMS, level_perms: LEVEL_PERMS, checkin: d.checkin, after: d.after, ampel: d.ampel, cfg: d.cfg, moods: d.moods.slice(-14).reverse(), mood_labels: MOODS };
+        if (this.debriefPurge() > 0) this.save();   // 9.9
+        const priv = this.priv();   // 9.9: im Privat-Modus keine Nachbesprechungen in der Antwort
+        return { trust: this.trustList(), levels: LEVELS, perms: PERMS, level_perms: LEVEL_PERMS, checkin: d.checkin, after: d.after, ampel: d.ampel, cfg: d.cfg, moods: d.moods.slice(-14).reverse(), mood_labels: MOODS,
+            debriefs: priv ? [] : d.debriefs.slice(-30).reverse(), debrief_due: priv ? null : d.debrief_due, debrief_feel: DEBRIEF_FEEL };
     }
     async action(act, input) {
         if (this.app.nsfw) this.app.nsfw.need('');
@@ -180,6 +220,13 @@ class NsfwCare {
             case 'nsfwt_checkin_help': { const n = await this.checkinHelp(); return st({ msg: '🆘 ' + n + ' Person(en) benachrichtigt.' }); }
             case 'nsfwt_session_end': return st({ msg: this.afterSession('session') ? '💗 Aftercare-Check-in kommt in ' + this.load().cfg.aftercare.delay_min + ' min.' : 'Aftercare ist aus.' });
             case 'nsfwt_mood': return st(this.mood(str(input.mood)));
+            case 'nsfwt_debrief_save': case 'nsfwt_debrief_del': case 'nsfwt_debrief_text': case 'nsfwt_debrief_skip': {   // 9.9
+                if (this.priv()) throw new UserError('Im Privat-Modus ist das ausgeblendet.');
+                if (act === 'nsfwt_debrief_save') return st({ saved: this.saveDebrief(input), msg: '🗣 Nachbesprechung gespeichert (nur auf diesem Gerät).' });
+                if (act === 'nsfwt_debrief_text') return { text: this.debriefText(input.id) };
+                if (act === 'nsfwt_debrief_skip') { this.load().debrief_due = null; this.save(); return st(); }
+                this.delDebrief(input.id); return st({ msg: 'Gelöscht.' });
+            }
             case 'nsfwt_ampel': { const a = await this.setAmpel(str(input.state), input.hours); return st({ msg: a ? AMPEL[a.state][0] + ' ' + AMPEL[a.state][1] : 'Ampel aus.' }); }
             case 'nsfwt_cfg': {
                 const c = this.load().cfg;
