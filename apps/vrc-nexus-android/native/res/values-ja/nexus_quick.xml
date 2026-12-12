@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nexus_tile_buttons">Nexusボタン</string>
+    <string name="nexus_tile_panic">パニック</string>
+    <string name="nexus_sc_buttons">ボタン</string>
+    <string name="nexus_sc_buttons_long">Nexusボタンを開く</string>
+    <string name="nexus_sc_friends">フレンド</string>
+    <string name="nexus_sc_friends_long">オンラインのフレンド</string>
+    <string name="nexus_sc_notifs">通知</string>
+    <string name="nexus_sc_notifs_long">通知を開く</string>
+    <string name="nexus_sc_panic">パニック</string>
+    <string name="nexus_sc_panic_long">パニックを実行</string>
+</resources>

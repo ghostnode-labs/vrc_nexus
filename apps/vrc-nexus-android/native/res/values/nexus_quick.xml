@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nexus_tile_buttons">Nexus-Knöpfe</string>
+    <string name="nexus_tile_panic">Panik</string>
+    <string name="nexus_sc_buttons">Knöpfe</string>
+    <string name="nexus_sc_buttons_long">Nexus-Knöpfe öffnen</string>
+    <string name="nexus_sc_friends">Freunde</string>
+    <string name="nexus_sc_friends_long">Freunde online</string>
+    <string name="nexus_sc_notifs">Meldungen</string>
+    <string name="nexus_sc_notifs_long">Benachrichtigungen</string>
+    <string name="nexus_sc_panic">Panik</string>
+    <string name="nexus_sc_panic_long">Panik auslösen</string>
+</resources>
