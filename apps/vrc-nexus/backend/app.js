@@ -33,6 +33,7 @@ const { StreamBot } = require('./streambot');
 const { CloudBackup } = require('./cloudbackup');
 const { ChatMods } = require('./chatmods');
 const { Tts } = require('./tts');
+const IX = require('./instx');   // 9.9.4 P3: Instanz-Optionen, Welt-Bewertung, Gruppen-Ankündigung/-Galerien
 
 const RENDERER = path.join(__dirname, '..', 'renderer');
 const truthy = v => v !== undefined && v !== null && v !== '' && v !== '0' && v !== false && v !== 'false';
@@ -814,7 +815,7 @@ class NexusApp {
                 const g = await call('GET', '/groups/' + enc(valid(id, 'grp')), { includeRoles: 'true' });
                 const my = g.myMember || null;
                 return { group: { id: g.id, name: str(g.name), short: str(g.shortCode) + '.' + str(g.discriminator), icon: str(g.iconUrl), banner: str(g.bannerUrl),
-                    desc_html: U.formatText(g.description), rules_html: U.formatText(g.rules), members: int(g.memberCount), online: int(g.onlineMemberCount), privacy: str(g.privacy),
+                    desc_html: U.formatText(g.description), rules_html: U.formatText(g.rules), members: int(g.memberCount), online: int(g.onlineMemberCount), galleries: arr(g.galleries).length, privacy: str(g.privacy),
                     join_state: str(g.joinState), perms: arr(my && my.permissions), owner: g.ownerId === acc.vrc_id, rep: !!(my && my.isRepresenting), member: !!my,
                     roles: arr(g.roles).map(r => ({ id: str(r.id), name: str(r.name) })), links: arr(g.links).filter(l => /^https?:\/\//.test(str(l))) } };
             }
@@ -839,8 +840,21 @@ class NexusApp {
                     const w = i.world || {};
                     return { loc: U.location(i.location || (str(w.id) + ':' + str(i.instanceId))), world: str(w.name), thumb: str(w.thumbnailImageUrl), users: int(i.memberCount || i.n_users), capacity: int(w.capacity) }; }) };
             case 'group_audit': {
-                const r = await call('GET', '/groups/' + enc(valid(id, 'grp')) + '/auditLogs', { n: 60 });
+                const types = IX.auditTypes(input.types);   // 9.9.4: mehrere Ereignis-Typen (Komma-Liste)
+                const r = await call('GET', '/groups/' + enc(valid(id, 'grp')) + '/auditLogs', Object.assign({ n: 60 }, types.length ? { eventTypes: types.join(',') } : {}));
                 return { items: arr(r.results).map(l => ({ ts: str(l.created_at), actor: str(l.actorDisplayName), type: str(l.eventType), desc: str(l.description) })) };
+            }
+            case 'group_audit_types': {   // 9.9.4: Typen, für die die Gruppe Einträge hat (fehlt der Endpunkt → leere Liste, Filter bleibt aus)
+                const r = await quiet(() => call('GET', '/groups/' + enc(valid(id, 'grp')) + '/auditLogTypes'));
+                return { types: arr(r).map(str).filter(t => /^group\.[a-z0-9_.]{1,60}$/.test(t)).sort() };
+            }
+            case 'group_member_search': return await IX.memberSearch(call, valid(id, 'grp'), input.q, input.offset);
+            case 'group_galleries': case 'group_gallery': {   // 9.9.4: Galerien lesen (18+: nur freigeschaltet, Panik = aus)
+                const gid = valid(id, 'grp');
+                const g = await call('GET', '/groups/' + enc(gid));
+                const ok = this.nsfwVisible();
+                if (act === 'group_galleries') return { galleries: IX.galleryList(g, ok) };
+                return await IX.galleryImages(call, gid, g, str(input.gallery), input.offset, ok);
             }
             case 'group_request': {
                 const a = input.decision === 'accept' ? 'accept' : 'reject';
@@ -1256,7 +1270,24 @@ class NexusApp {
                     unity: [...new Set(arr(w.unityPackages).map(p => str(p.unityVersion)).filter(Boolean))].slice(0, 4),
                     content: arr(w.tags).filter(t => String(t).startsWith('content_')).map(t => t.slice(8)), system_tags: arr(w.tags).filter(t => /^system_/.test(t)).map(t => t.slice(7)),
                     youtube: /^[\w-]{11}$/.test(str(w.previewYoutubeId)) ? str(w.previewYoutubeId) : '',
-                    image_file: (/(file_[0-9a-f-]{36})/i.exec(str(w.imageUrl)) || [])[1] || '' } };
+                    image_file: (/(file_[0-9a-f-]{36})/i.exec(str(w.imageUrl)) || [])[1] || '' }, info: IX.worldInfo(w) };   // 9.9.4: KI-Angaben, Plattformen, Autor-Symbol, großes Update
+            }
+            case 'world_rating': return await IX.worldRating(call, valid(id, 'wrld'), str(input.op || 'get'));   // 9.9.4: Like/Dislike (Dislikes sind privat)
+            case 'instance_options': return await IX.loadOptions(call, this.ixOptions = this.ixOptions || {});
+            case 'instance_announce': {   // 9.9.4: Gruppen-Ankündigung (Recht, Bestätigung, höchstens eine je 30 s)
+                const loc = str(input.location);
+                if (!isLoc(loc)) throw new UserError('Ungültige Instanz.');
+                const gid = IX.instanceGroup(loc);
+                const perms = gid ? (await v.groupPerms(acc, [{ groupId: gid }]))[gid] : [];
+                this.ixAnnounce = this.ixAnnounce || {};
+                return await IX.announce(call, this.ixAnnounce, acc, loc, input, perms);
+            }
+            case 'instance_mod': {   // 9.9.4: Verwarnen / Kicken in Gruppen-Instanzen (createUserModeration)
+                const loc = str(input.location);
+                if (!isLoc(loc)) throw new UserError('Ungültige Instanz.');
+                const gid = IX.instanceGroup(loc);
+                const perms = gid ? (await v.groupPerms(acc, [{ groupId: gid }]))[gid] : [];
+                return await IX.moderate(call, loc, valid(user, 'usr'), input, perms);
             }
             case 'world_fav':
                 if (truthy(input.on)) {
@@ -1273,7 +1304,9 @@ class NexusApp {
                 return { instance: { location: loc, loc: U.location(loc), users: int(i.userCount || i.n_users), capacity: int(i.capacity), pc: int(pf.standalonewindows), quest: int(pf.android), ios: int(pf.ios),
                     full: !!i.full, queue: int(i.queueSize), closed: !!i.closedAt, name: str(i.displayName || i.name),
                     friends: v.friendList().filter(f => f.loc.location === loc).map(f => ({ id: f.id, name: f.name, image: f.image })),
-                    seen: (() => { try { return this.game.instancePlayers(loc); } catch (e) { return { visits: 0, players: [] }; } })() } };   // 3.9: wer war dort (Spiel-Log)
+                    seen: (() => { try { return this.game.instancePlayers(loc); } catch (e) { return { visits: 0, players: [] }; } })(),   // 3.9: wer war dort (Spiel-Log)
+                    x: IX.instanceInfo(i, (() => { try { return v.calendarList(); } catch (e) { return []; } })()),   // 9.9.4: Freunde hier, Platz für dich, Hype Train, Besitzer, Sprache, Event
+                    group_id: IX.instanceGroup(loc) } };
             }
             case 'instance_create': {
                 const world = valid(str(input.world), 'wrld');
@@ -1287,6 +1320,8 @@ class NexusApp {
                 else if (type === 'invite') Object.assign(body, { type: 'private', ownerId: acc.vrc_id });
                 else if (type === 'group') Object.assign(body, { type: 'group', ownerId: valid(str(input.group), 'grp'), groupAccessType: ['members', 'plus', 'public'].includes(input.access) ? input.access : 'members' }, truthy(input.age_gate) ? { ageGate: true } : {});
                 else throw new UserError('Unbekannter Instanz-Typ.');
+                // 9.9.4: Kategorie, Stimmungen, Name, Beschreibung, Sprachen, Mindest-Leistung, Warteschlange (ageGate bleibt unberührt)
+                Object.assign(body, IX.createExtras(input, body.type, this.ixOptions && this.ixOptions.data));
                 const i = await call('POST', '/instances', {}, body);
                 let loc = str(i.location || i.id);
                 if (!loc && i.instanceId) loc = world + ':' + i.instanceId;

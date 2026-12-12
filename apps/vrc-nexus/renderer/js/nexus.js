@@ -877,10 +877,11 @@
         if (window.NexusWorldAuto) window.NexusWorldAuto.decorate(w.id);
         const f = $('#newInst');
         f.type.addEventListener('change', () => { $('.vx-ni-group', f).hidden = f.type.value !== 'group'; });
+        if (window.NexusInstX) window.NexusInstX.world(w, f);   // 9.9.4: Bewertung, KI-Angaben, weitere Instanz-Optionen
         f.addEventListener('submit', e => {
             e.preventDefault();
             const b = f.querySelector('button'); b.disabled = true;
-            api('instance_create', { world: w.id, type: f.type.value, region: f.region.value, group: f.group ? f.group.value : '', access: f.access ? f.access.value : '', invite_me: f.invite_me.checked ? 1 : '' })
+            api('instance_create', Object.assign({ world: w.id, type: f.type.value, region: f.region.value, group: f.group ? f.group.value : '', access: f.access ? f.access.value : '', invite_me: f.invite_me.checked ? 1 : '' }, window.NexusInstX ? window.NexusInstX.formExtras(f) : {}))
                 .then(d => { toast(d.msg); }).catch(x => toast(x.message, true)).finally(() => { b.disabled = false; });
         });
         $('#wFav').addEventListener('click', () => api('world_fav', { id: w.id, on: favEntry ? '' : 1, fav_id: favEntry ? favEntry.fav_id : '' }).then(d => { toast(d.msg); if (worldKind === 'favorites') loadWorlds('favorites'); }).catch(x => toast(x.message, true)));
@@ -913,6 +914,7 @@
                 + '<button type="button" class="btn btn-sm" data-bm="' + esc(i.location) + '" data-name="' + esc((i.name || l.access) + ' #' + (l.name || '')) + '">🔖 Merken</button>'
                 + (state.me.location === i.location ? '<button type="button" class="btn btn-sm" data-party="' + esc(i.location) + '">👥 Freunde einladen</button>' : '')
                 + (window.VRCX.discord ? '<button type="button" class="btn btn-sm" data-share="' + esc(i.location) + '">📣 In Discord teilen</button>' : '') + '</div>';
+            if (window.NexusInstX) window.NexusInstX.instance(i);   // 9.9.4: Freunde hier, Platz für dich, Hype Train, Ankündigung, Moderation
         }).catch(fail($('#userBody')));
     }
     document.addEventListener('click', e => {
@@ -1573,6 +1575,7 @@
             if (g.member && can(g, 'group-invites-manage')) tabs.push(['requests', '📥 Anfragen'], ['invite', '✉ Einladen']);
             if (g.member && can(g, 'group-bans-manage')) tabs.push(['bans', '🚫 Banns']);
             if (g.member && can(g, 'group-audit-view')) tabs.push(['audit', '📋 Protokoll']);
+            if (g.galleries) tabs.push(['galleries', '🖼 Galerien']);   // 9.9.4
             box.innerHTML = '<div class="panel vx-gd">' + (pic(g.banner) ? '<div class="vx-gd-banner" style="background-image:url(\'' + esc(pic(g.banner).replace(/['"()\\\s]/g, encodeURIComponent)) + '\')"></div>' : '')
                 + '<div class="vx-gd-head">' + img(g.icon, 'vx-g-icon lg', '') + '<div><h2>' + esc(g.name) + '</h2><small>' + esc(g.short) + ' · ' + g.members + ' Mitglieder' + (g.online ? ' · ' + g.online + ' online' : '') + ' · ' + esc(g.privacy) + ' · Beitritt: ' + esc(g.join_state || '–') + '</small></div>'
                 + '<span class="vx-u-btns">' + (g.member ? '<button type="button" class="btn btn-sm" id="gRep">' + (g.rep ? '★ Repräsentation entfernen' : '☆ Repräsentieren') + '</button>' + (g.owner ? '' : '<button type="button" class="btn btn-sm btn-danger" id="gLeave">Verlassen</button>')
@@ -1607,6 +1610,7 @@
                 b.disabled = false; b.textContent = '⬇ CSV';
             });
             box.querySelector('.vx-gd-tabs').addEventListener('click', e => { const b = e.target.closest('[data-gt]'); if (!b) return; $$('.vx-gd-tabs .chip').forEach(x => x.classList.toggle('on', x === b)); groupPane(b.dataset.gt); });
+            if (window.NexusInstX) window.NexusInstX.group(g);
             groupPane('info');
             api('group_friends', { id: g.id }).then(d => { group.friendsData = d; const t = $('.vx-gd-tabs [data-gt=friends]'); if (t) t.innerHTML = '🤝 Freunde <b class="vx-badge sm">' + d.friends.length + '</b>'; }).catch(() => {});
             if (window.NexusApp && window.NexusApp.groupExtra) window.NexusApp.groupExtra(g, () => openGroup(g.id));
@@ -1634,6 +1638,7 @@
             $('#gInvite').addEventListener('submit', e => { e.preventDefault(); api('group_invite', { id: g.id, user: e.target.user.value }).then(r => toast(r.msg)).catch(x => toast(x.message, true)); });
             return;
         }
+        if (window.NexusInstX && window.NexusInstX.pane(name, g, pane)) return;   // 9.9.4: Galerien, Protokoll mit Mehrfach-Filter
         loading(pane);
         if (name === 'posts') {
             api('group_posts', { id: g.id }).then(d => {

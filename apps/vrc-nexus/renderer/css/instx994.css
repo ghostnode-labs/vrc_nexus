@@ -1,0 +1,21 @@
+/* 9.9.4 – Instanzen, Welten, Gruppen (nexus-instx.js): Text ≥ 12px, Ziele ≥ 28px, sichtbarer Fokus, nur Theme-Farben */
+.ix-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.ix-rate[hidden], .ix-grp[hidden], .ix-grid[hidden] { display: none; }
+.ix-rate-btns { display: inline-flex; gap: 6px; }
+.ix-rate .btn, .ix-acts .btn, .ix-mod .btn { min-height: 28px; min-width: 28px; }
+.ix-rate small, .ix-info .vx-pill, .ix-adv summary { font-size: .75rem; }
+.ix-adv { margin: 8px 0; border: 1px solid var(--border, rgba(128, 138, 155, .35)); border-radius: var(--nx-r-s, 8px); padding: 6px 10px; }
+.ix-adv summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; }
+.ix-adv summary:focus-visible, .ix-chip:focus-within { outline: 2px solid var(--accent, #4dd0e1); outline-offset: 2px; }
+.ix-adv input[type=text], .ix-adv textarea, .ix-adv select { width: 100%; }
+.ix-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ix-chip { cursor: pointer; }
+.ix-chip input { margin: 0 4px 0 0; }
+.ix-chip input:disabled + * , .ix-chip:has(input:disabled) { opacity: .55; }
+.ix-facts { margin: 8px 0; }
+.ix-audit-f { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.ix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; width: 100%; }
+.ix-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--nx-r-s, 8px); display: block; }
+.ix-gal { flex-wrap: wrap; align-items: flex-start; }
+.ix-msr { margin: 8px 0; }
+@media (prefers-reduced-motion: reduce) { .ix-adv, .ix-chip { transition: none; } }

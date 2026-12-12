@@ -7566,3 +7566,5 @@ require('./posterlink.test')(test);
 require('./albums99.test')(test);
 // 9.9 Nachrichten: Sprach-Nachrichten (E2E) und Nachrichten an Personen ohne Nexus (Briefkasten gemockt)
 require('./chat99.test')(test);
+// 9.9.4 Paket P3: Instanzen, Welten, Gruppen (Instanz-Optionen, Welt-Bewertung, Ankündigung, Galerien, Audit-Filter)
+require('./p3-994.test')(test);

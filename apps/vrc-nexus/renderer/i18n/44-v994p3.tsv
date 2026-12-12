@@ -1,0 +1,76 @@
+18+ – ausgeblendet	18+ – hidden	18+ – masqué	18+ – 非表示
+Ankündigung senden	Send announcement	Envoyer une annonce	お知らせを送信
+Bilder laden	Load images	Charger les images	画像を読み込む
+Bilder werden erst nach Klick geladen. Galerien, die als 18+ markiert sind, bleiben ausgeblendet.	Images are only loaded after you click. Galleries marked 18+ stay hidden.	Les images ne se chargent qu'après un clic. Les galeries marquées 18+ restent masquées.	画像はクリックしてから読み込まれます。18+ に指定されたギャラリーは非表示のままです。
+Diese Gruppe hat keine Galerien.	This group has no galleries.	Ce groupe n'a pas de galerie.	このグループにはギャラリーがありません。
+Dislikes sind privat – nur du siehst deine Bewertung.	Dislikes are private – only you see your rating.	Les « je n'aime pas » sont privés – toi seul vois ta note.	低評価は非公開です。自分の評価は自分にだけ見えます。
+Ereignis-Typen filtern	Filter event types	Filtrer les types d'événements	イベントの種類で絞り込む
+Gefällt mir nicht	Dislike	Je n'aime pas	低評価
+Gefällt mir	Like	J'aime	高評価
+Hauptsprache	Main language	Langue principale	主な言語
+Hype Train	Hype Train	Hype Train	ハイプトレイン
+Instanz moderieren	Moderate instance	Modérer l'instance	インスタンスをモデレート
+KI-Inhalte	AI content	Contenu IA	AIコンテンツ
+KI-Assets	AI assets	Assets IA	AIアセット
+KI-Code	AI code	Code IA	AIコード
+Sonstige KI	Other AI	Autre IA	その他のAI
+Keine KI	No AI	Sans IA	AIなし
+Kein Platz für dich	No room for you	Pas de place pour toi	あなたの空きはありません
+Keine Bilder.	No images.	Aucune image.	画像がありません。
+Keine Treffer.	No results.	Aucun résultat.	該当なし。
+Kicken	Kick	Expulser	キック
+Laut Autor ohne KI-Inhalte	According to the author: no AI content	Selon l'auteur : sans contenu IA	作者によるとAIコンテンツなし
+Letztes großes Update	Last major update	Dernière mise à jour majeure	最後の大型アップデート
+Mehr laden	Load more	Charger plus	さらに読み込む
+Mindest-Avatar-Leistung	Minimum avatar performance	Performance d'avatar minimale	最低アバターパフォーマンス
+Mindest-Leistung	Minimum performance	Performance minimale	最低パフォーマンス
+Platz für dich	Room for you	Place pour toi	あなたの空きあり
+Sprachen (bis zu 3)	Languages (up to 3)	Langues (jusqu'à 3)	言語（最大3つ）
+Stimmung (bis zu 3)	Vibe (up to 3)	Ambiance (jusqu'à 3)	雰囲気（最大3つ）
+Treffer in der ganzen Gruppe	Matches in the whole group	Résultats dans tout le groupe	グループ全体での該当
+Unterstützte Plattform	Supported platform	Plateforme prise en charge	対応プラットフォーム
+Verwarnen oder Kicken – nur mit Gruppen-Recht „Instanz moderieren“	Warn or kick – only with the group right “Moderate instance”	Avertir ou expulser – uniquement avec le droit de groupe « Modérer l'instance »	警告またはキック – グループ権限「インスタンスをモデレート」が必要
+Verwarnen	Warn	Avertir	警告
+Warteschlange aktivieren	Enable queue	Activer la file d'attente	待機列を有効にする
+Weitere Optionen	More options	Plus d'options	その他のオプション
+angegeben	stated	indiqué	記載あり
+gehört zu Event	belongs to event	fait partie de l'événement	イベントに属しています
+großes Update am	major update on	mise à jour majeure le	大型アップデート：
+leer = kein eigener Name	empty = no custom name	vide = pas de nom personnalisé	空欄 = 独自の名前なし
+Text der Ankündigung (höchstens 500 Zeichen). Sie geht einmalig an alle Personen in dieser Gruppen-Instanz.	Announcement text (max. 500 characters). It is sent once to everyone in this group instance.	Texte de l'annonce (500 caractères max.). Elle est envoyée une seule fois à toutes les personnes de cette instance de groupe.	お知らせの文章（最大500文字）。このグループインスタンスの全員に一度だけ送られます。
+Diese Ankündigung jetzt an alle in der Instanz senden?	Send this announcement to everyone in the instance now?	Envoyer cette annonce maintenant à tout le monde dans l'instance ?	このお知らせをインスタンスの全員に今すぐ送りますか？
+Grund für das Kicken von	Reason for kicking	Motif de l'expulsion de	キックする理由：
+Grund für die Verwarnung von	Reason for warning	Motif de l'avertissement pour	警告する理由：
+Diese Person aus der Instanz kicken? Sie kann auch per Einladung nicht wieder beitreten.	Kick this person from the instance? They cannot rejoin, even by invite.	Expulser cette personne de l'instance ? Elle ne pourra pas revenir, même sur invitation.	この人をインスタンスからキックしますか？招待でも再参加できません。
+Diese Person verwarnen?	Warn this person?	Avertir cette personne ?	この人に警告しますか？
+Unbekannte Kategorie.	Unknown category.	Catégorie inconnue.	不明なカテゴリです。
+Unbekannte Stimmung.	Unknown vibe.	Ambiance inconnue.	不明な雰囲気です。
+Höchstens 3 Stimmungen.	At most 3 vibes.	3 ambiances au maximum.	雰囲気は最大3つまでです。
+Höchstens 3 Sprachen.	At most 3 languages.	3 langues au maximum.	言語は最大3つまでです。
+Ungültige Mindest-Leistung.	Invalid minimum performance.	Performance minimale invalide.	最低パフォーマンスが無効です。
+Name: höchstens 128 Zeichen.	Name: at most 128 characters.	Nom : 128 caractères au maximum.	名前：最大128文字。
+Beschreibung: höchstens 256 Zeichen.	Description: at most 256 characters.	Description : 256 caractères au maximum.	説明：最大256文字。
+Unbekannte Bewertung.	Unknown rating.	Note inconnue.	不明な評価です。
+👍 Du hast die Welt mit „Gefällt mir“ bewertet.	👍 You rated the world “Like”.	👍 Tu as mis « J'aime » à ce monde.	👍 このワールドに高評価をつけました。
+👎 Bewertung gespeichert (Dislikes sind privat).	👎 Rating saved (dislikes are private).	👎 Note enregistrée (les « je n'aime pas » sont privés).	👎 評価を保存しました（低評価は非公開）。
+Bewertung entfernt.	Rating removed.	Note supprimée.	評価を削除しました。
+Ankündigungen gibt es nur in Gruppen-Instanzen.	Announcements only exist in group instances.	Les annonces n'existent que dans les instances de groupe.	お知らせはグループインスタンスでのみ使えます。
+Bitte die Ankündigung ausdrücklich bestätigen.	Please confirm the announcement explicitly.	Merci de confirmer explicitement l'annonce.	お知らせを明示的に確認してください。
+Dir fehlt das Gruppen-Recht „Instanz-Ankündigung erstellen“.	You lack the group right “Create instance announcement”.	Il te manque le droit de groupe « Créer une annonce d'instance ».	グループ権限「インスタンスのお知らせを作成」がありません。
+Bitte einen Text eingeben.	Please enter a text.	Merci de saisir un texte.	文章を入力してください。
+Text: höchstens 500 Zeichen.	Text: at most 500 characters.	Texte : 500 caractères au maximum.	文章：最大500文字。
+Titel: höchstens 64 Zeichen.	Title: at most 64 characters.	Titre : 64 caractères au maximum.	タイトル：最大64文字。
+Bitte warte kurz – höchstens eine Ankündigung alle 30 Sekunden.	Please wait a moment – at most one announcement every 30 seconds.	Patiente un instant – une annonce toutes les 30 secondes au maximum.	少しお待ちください。お知らせは30秒に1回までです。
+📣 Ankündigung gesendet.	📣 Announcement sent.	📣 Annonce envoyée.	📣 お知らせを送信しました。
+Galerie nicht gefunden.	Gallery not found.	Galerie introuvable.	ギャラリーが見つかりません。
+Diese Galerie ist als 18+ markiert und bleibt ausgeblendet.	This gallery is marked 18+ and stays hidden.	Cette galerie est marquée 18+ et reste masquée.	このギャラリーは18+に指定されており、非表示のままです。
+Höchstens 12 Ereignis-Typen auf einmal.	At most 12 event types at once.	12 types d'événements au maximum à la fois.	イベントの種類は一度に最大12個までです。
+Ungültiger Ereignis-Typ.	Invalid event type.	Type d'événement invalide.	イベントの種類が無効です。
+Bitte mindestens 3 Zeichen eingeben.	Please enter at least 3 characters.	Merci de saisir au moins 3 caractères.	3文字以上入力してください。
+Unbekannte Moderation.	Unknown moderation.	Modération inconnue.	不明なモデレーションです。
+Moderation geht hier nur in Gruppen-Instanzen.	Moderation only works in group instances here.	La modération ne fonctionne ici que dans les instances de groupe.	モデレーションはグループインスタンスでのみ使えます。
+Bitte ausdrücklich bestätigen.	Please confirm explicitly.	Merci de confirmer explicitement.	明示的に確認してください。
+Dir fehlt das Gruppen-Recht „Instanz moderieren“.	You lack the group right “Moderate instance”.	Il te manque le droit de groupe « Modérer l'instance ».	グループ権限「インスタンスをモデレート」がありません。
+Bitte einen Grund angeben.	Please give a reason.	Merci d'indiquer un motif.	理由を入力してください。
+🚪 Person aus der Instanz gekickt (sie kann nicht wieder beitreten).	🚪 Person kicked from the instance (they cannot rejoin).	🚪 Personne expulsée de l'instance (elle ne peut pas revenir).	🚪 インスタンスからキックしました（再参加できません）。
+⚠ Verwarnung gesendet.	⚠ Warning sent.	⚠ Avertissement envoyé.	⚠ 警告を送信しました。
