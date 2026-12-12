@@ -256,34 +256,70 @@
 
     <section class="vx-tab" data-pane="calendar" hidden>
         <div class="vx-tools">
+            <div class="chips" id="calMode" role="group" aria-label="Kalender-Ansicht"><button type="button" class="chip on" data-calmode="mine">📅 Meine Gruppen</button><button type="button" class="chip" data-calmode="discover">🧭 Entdecken</button></div>
             <select id="calGroup" aria-label="Gruppe"><option value="">Alle Gruppen</option></select>
-            <select id="calCat" aria-label="Kategorie"><option value="">Alle Kategorien</option><option value="hangout">💬 Treffen</option><option value="gaming">🎮 Gaming</option><option value="music">🎵 Musik</option>
-                <option value="dance">💃 Tanz</option><option value="performance">🎭 Auftritt</option><option value="arts">🎨 Kunst</option><option value="education">📚 Bildung</option><option value="exploration">🧭 Erkunden</option>
-                <option value="film_media">🎬 Film &amp; Medien</option><option value="avatars">🦊 Avatare</option><option value="wellness">🧘 Wohlfühlen</option><option value="roleplaying">🐉 Rollenspiel</option><option value="other">📦 Sonstiges</option></select>
+            <select id="calCat" aria-label="Kategorie"><option value="">Alle Kategorien</option><option value="hangout">💬 Treffen</option><option value="gaming">🎮 Gaming</option><option value="music">🎵 Musik</option><option value="dance">💃 Tanz</option><option value="performance">🎭 Auftritt</option><option value="arts">🎨 Kunst</option><option value="education">📚 Bildung</option><option value="exploration">🧭 Erkunden</option><option value="film_media">🎬 Film &amp; Medien</option><option value="avatars">🦊 Avatare</option><option value="wellness">🧘 Wohlfühlen</option><option value="roleplaying">🐉 Rollenspiel</option><option value="other">📦 Sonstiges</option></select>
             <label class="vx-auto"><input type="checkbox" id="calFav"> nur ⭐ interessiert</label>
             <button type="button" class="btn btn-sm" id="calRefresh">⟳ Neu laden</button>
             <span class="vx-small" id="calInfo"></span>
         </div>
-        <div class="vx-cols vx-calcols">
+        <div class="vx-cols vx-calcols" id="calMine">
             <div id="calList"></div>
             <div>
                 <div class="panel"><div class="panel-title">🔄 Synchronisieren</div><div id="calSync"></div></div>
+                <div class="panel"><div class="panel-title">⏭ Nächste Events</div><p class="vx-small">Das jeweils nächste Event deiner Gruppen.</p><button type="button" class="btn btn-sm" id="calNextAll">Nächste Events laden</button><div id="calNextBox"></div></div>
                 <form class="panel" id="calCreate" hidden>
-                    <div class="panel-title">＋ Event im VRChat-Kalender</div>
+                    <div class="panel-title" id="calFormTitle">＋ Event im VRChat-Kalender</div>
+                    <input type="hidden" name="edit_id" value="">
                     <label class="field">Gruppe</label><select name="group"></select>
-                    <label class="field">Titel</label><input type="text" name="title" maxlength="64" required>
-                    <div class="vx-tools" style="margin: 0;"><div style="flex: 1;"><label class="field">Beginn</label><input type="datetime-local" name="start" required></div><div style="flex: 1;"><label class="field">Ende</label><input type="datetime-local" name="end"></div></div>
-                    <label class="field">Kategorie</label><select name="category"><option value="hangout">💬 Treffen</option><option value="gaming">🎮 Gaming</option><option value="music">🎵 Musik</option><option value="dance">💃 Tanz</option>
-                        <option value="performance">🎭 Auftritt</option><option value="arts">🎨 Kunst</option><option value="education">📚 Bildung</option><option value="exploration">🧭 Erkunden</option><option value="film_media">🎬 Film &amp; Medien</option>
-                        <option value="avatars">🦊 Avatare</option><option value="wellness">🧘 Wohlfühlen</option><option value="roleplaying">🐉 Rollenspiel</option><option value="other">📦 Sonstiges</option></select>
+                    <label class="field">Titel (höchstens 64 Zeichen)</label><input type="text" name="title" maxlength="64" required>
+                    <div class="vx-tools vx-flush"><div class="vx-cgrow"><label class="field">Beginn</label><input type="datetime-local" name="start" required></div><div class="vx-cgrow"><label class="field">Ende</label><input type="datetime-local" name="end"></div></div>
+                    <label class="field">Kategorie</label><select name="category"><option value="hangout">💬 Treffen</option><option value="gaming">🎮 Gaming</option><option value="music">🎵 Musik</option><option value="dance">💃 Tanz</option><option value="performance">🎭 Auftritt</option><option value="arts">🎨 Kunst</option><option value="education">📚 Bildung</option><option value="exploration">🧭 Erkunden</option><option value="film_media">🎬 Film &amp; Medien</option><option value="avatars">🦊 Avatare</option><option value="wellness">🧘 Wohlfühlen</option><option value="roleplaying">🐉 Rollenspiel</option><option value="other">📦 Sonstiges</option></select>
                     <label class="field">Sichtbarkeit</label><select name="access"><option value="group">🔒 Nur Gruppe</option><option value="public">🌍 Öffentlich</option></select>
                     <label class="field">Plattformen</label>
                     <div class="chips"><label class="chip"><input type="checkbox" name="pf" value="standalonewindows" checked> PC</label><label class="chip"><input type="checkbox" name="pf" value="android" checked> Quest</label><label class="chip"><input type="checkbox" name="pf" value="ios"> iOS</label></div>
-                    <label class="field">Beschreibung</label><textarea name="description" rows="3" maxlength="2000"></textarea>
+                    <label class="field">Sprachen (bis zu 3)</label><div class="chips" id="calLangs"></div>
+                    <label class="field">Tags (bis zu 5, mit Komma getrennt)</label><input type="text" name="tags" maxlength="520" placeholder="z. B. musik, chillen">
+                    <label class="field">Bild</label>
+                    <div class="vx-inline"><input type="file" id="calImgFile" accept="image/png,image/jpeg,image/gif,image/webp" aria-label="Bilddatei für das Event"><button type="button" class="btn btn-sm" id="calImgPick">🖼 Aus Galerie</button><button type="button" class="btn btn-sm" id="calImgClear" hidden>✕ Bild entfernen</button></div>
+                    <input type="hidden" name="image" value=""><div id="calImgBox" class="vx-small"></div>
+                    <label class="field">Beschreibung</label><textarea name="description" rows="3" maxlength="2000" required></textarea>
+                    <label class="field">Wer darf teilnehmen (Gruppenrollen; leer = alle)</label><div class="chips" id="calRoles"><span class="vx-small">Gruppe wählen …</span></div>
+                    <details class="vx-calmore"><summary>Weitere Einstellungen (Beitritt, Instanz, Serie)</summary>
+                        <div class="vx-tools vx-flush"><div class="vx-cgrow"><label class="field">Gastgeber früher rein (Min.)</label><input type="number" name="host_early" min="0" max="1440"></div><div class="vx-cgrow"><label class="field">Gäste früher rein (Min.)</label><input type="number" name="guest_early" min="0" max="1440"></div></div>
+                        <label class="field">Instanz schließen nach dem Ende (Min.)</label><input type="number" name="close_after" min="0" max="1440">
+                        <label class="vx-auto"><input type="checkbox" name="overflow"> Zusätzliche Instanzen öffnen, wenn voll</label>
+                        <label class="field">Termin-Art</label><select name="kind"><option value="single">Einzelner Termin</option><option value="series">Serie (Wiederholung)</option></select>
+                        <fieldset id="calRec" hidden><legend class="vx-small">Wiederholung</legend>
+                            <div class="vx-tools vx-flush"><div class="vx-cgrow"><label class="field">Rhythmus</label><select name="rec_freq"><option value="weekly">Wöchentlich</option><option value="daily">Täglich</option><option value="monthly">Monatlich</option><option value="yearly">Jährlich</option></select></div>
+                            <div class="vx-cgrow"><label class="field">Alle … (Abstand)</label><input type="number" name="rec_interval" min="1" max="99" value="1"></div></div>
+                            <label class="field">Zeitzone</label><input type="text" name="rec_tz" placeholder="Europe/Berlin" maxlength="60">
+                            <div id="calRecDays"><label class="field">Wochentage</label><div class="chips"><label class="chip"><input type="checkbox" name="rd" value="MO"> Mo</label><label class="chip"><input type="checkbox" name="rd" value="TU"> Di</label><label class="chip"><input type="checkbox" name="rd" value="WE"> Mi</label><label class="chip"><input type="checkbox" name="rd" value="TH"> Do</label><label class="chip"><input type="checkbox" name="rd" value="FR"> Fr</label><label class="chip"><input type="checkbox" name="rd" value="SA"> Sa</label><label class="chip"><input type="checkbox" name="rd" value="SU"> So</label></div></div>
+                            <label class="field">Ende der Serie</label><select name="rec_end"><option value="none">Nie (unbegrenzt)</option><option value="afterDate">Nach einem Datum</option><option value="afterOccurrences">Nach einer Anzahl Terminen</option></select>
+                            <input type="datetime-local" name="rec_end_date" hidden aria-label="Enddatum der Serie"><input type="number" name="rec_count" min="1" max="999" value="10" hidden aria-label="Anzahl Termine">
+                        </fieldset>
+                    </details>
+                    <label class="vx-auto"><input type="checkbox" name="draft"> Als Entwurf speichern (noch nicht sichtbar)</label>
                     <label class="vx-auto"><input type="checkbox" name="notify"> Gruppe benachrichtigen</label>
-                    <button class="btn btn-gold" style="margin-top: 10px;">Event anlegen</button>
+                    <button class="btn btn-gold" id="calFormGo">Event anlegen</button> <button type="button" class="btn" id="calFormCancel" hidden>Abbrechen</button>
                 </form>
             </div>
+        </div>
+        <div id="calDisc" hidden>
+            <form class="panel vx-caldisc" id="calDiscForm">
+                <div class="panel-title">🧭 Events entdecken</div>
+                <div class="vx-tools vx-flush">
+                    <div><label class="field">Zeitraum</label><select name="scope"><option value="upcoming">Bald</option><option value="live">Läuft gerade</option><option value="all">Alle</option></select></div>
+                    <div><label class="field">Mind. Interessierte</label><input type="number" name="min_interest" min="0" max="100000" value="0"></div>
+                    <div><label class="field">Beginnt in den nächsten (Min.)</label><input type="number" name="offset_min" min="0" max="525600" placeholder="z. B. 10080"></div>
+                    <div class="vx-cgrow"><label class="field">Tags (Komma)</label><input type="text" name="tags" maxlength="300" placeholder="z. B. vrc_event_group_fair"></div>
+                </div>
+                <label class="field">Kategorien</label><div class="chips" id="calDiscCats"></div>
+                <div class="vx-tools vx-flush"><button class="btn btn-gold btn-sm">Entdecken</button><button type="button" class="btn btn-sm" id="calFeatured">⭐ Hervorgehobene (Monat)</button>
+                    <input type="search" name="q" placeholder="Event suchen …" maxlength="100" aria-label="Events suchen"><button type="button" class="btn btn-sm" id="calSearch">🔎 Suchen</button></div>
+            </form>
+            <div id="calDiscList"></div>
+            <div class="vx-more"><button type="button" class="btn btn-sm" id="calDiscMore" hidden>Mehr laden</button></div>
         </div>
     </section>
 

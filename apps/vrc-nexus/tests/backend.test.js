@@ -7568,3 +7568,5 @@ require('./albums99.test')(test);
 require('./chat99.test')(test);
 // 9.9.4 Paket P3: Instanzen, Welten, Gruppen (Instanz-Optionen, Welt-Bewertung, Ankündigung, Galerien, Audit-Filter)
 require('./p3-994.test')(test);
+// 9.9.4 Gruppenkalender: Seiten, Entdecken, Bearbeiten, Serie, Event ↔ Instanz, Erinnerungen nur gefolgte (Attrappen)
+require('./cal994.test')(test);

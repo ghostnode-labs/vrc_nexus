@@ -7,6 +7,7 @@
  * Das Passwort wird nie gespeichert – nur das Sitzungs-Cookie, verschlüsselt über den Windows-Schlüsselspeicher (Electron safeStorage).
  */
 const U = require('./util');
+const Cal = require('./vrccal');
 const { VrcAuthError, UserError, now, str, int, cut, arr, obj } = U;
 
 const VRC_API_DEFAULT = 'https://api.vrchat.cloud/api/1';
@@ -147,8 +148,16 @@ class Vrc {
             if (!expired) { try { expired = (await this.http(acc.cookie_jar, 'GET', '/auth/user'))[0] === 401; } catch (e) { expired = false; } }
             if (expired) { this.expire(); throw new VrcAuthError('Die VRChat-Sitzung ist abgelaufen – du wurdest abgemeldet. Bitte neu anmelden.'); }
         }
-        if (code < 200 || code >= 300) throw new UserError(this.errorText(code, json));
+        if (code < 200 || code >= 300) { const err = new UserError(this.errorText(code, json)); err.code = code; throw err; }   // 9.9.4: Statuscode für „404 = gibt es nicht“
         return json === null ? {} : json;
+    }
+    /** 9.9.4: Textantwort (z. B. .ics) im Namen des Kontos; Statuscode wie bei call() am Fehler */
+    async callText(acc, path, accept = 'text/calendar') {
+        const jar = Object.entries(acc.cookie_jar).filter(([, v]) => v).map(([k, v]) => k + '=' + v).join('; ');
+        const res = await fetch(this.apiBase() + path, { headers: { Accept: accept, Cookie: jar, 'User-Agent': this.userAgent() }, redirect: 'follow', signal: AbortSignal.timeout(25000) });
+        const text = await res.text();
+        if (res.status < 200 || res.status >= 300) { const err = new UserError(this.errorText(res.status, null)); err.code = res.status; throw err; }
+        return text;
     }
 
     async favoritesAll(acc, type) {
@@ -616,47 +625,66 @@ class Vrc {
         const id = str(e.id), start = U.ts(e.startsAt);
         if (!id || !start) return null;
         const gid = str(e.ownerId || e.groupId);
-        return { id, group_id: gid, group_name: gnames[gid] || str(e.groupName), title: cut(e.title, 200), description: cut(e.description, 4000), starts: start,
+        return { id, group_id: gid, group_name: gnames[gid] || str(e.ownerName || e.groupName), title: cut(e.title, 200), description: cut(e.description, 4000), starts: start,
             ends: U.ts(e.endsAt) || start + 3600, category: str(e.category), access: str(e.accessType), image: U.https(e.imageUrl), interested: int(e.interestedUserCount),
-            following: e.userInterest && e.userInterest.isFollowing ? 1 : 0, platforms: arr(e.platforms).join(','), languages: arr(e.languages).join(','), tags: arr(e.tags).join(',') };
+            following: e.userInterest && e.userInterest.isFollowing ? 1 : 0, platforms: arr(e.platforms).join(','), languages: arr(e.languages).join(','), tags: arr(e.tags).join(','),
+            extra: JSON.stringify(Cal.extraOf(e)) };
     }
     async calendarRefresh(acc) {
         const groups = arr(await this.call(acc, 'GET', '/users/' + encodeURIComponent(acc.vrc_id) + '/groups'));
         const gnames = {};
         for (const g of groups) if (g && g.groupId) gnames[g.groupId] = str(g.name);
         const events = {};
-        const list = r => (r && r.results ? arr(r.results) : arr(r));
+        // 9.9.4: seitenweise (hasNext/totalCount) statt nur die ersten 100 – höchstens Cal.MAX_ALL je Monat
         for (const m of [0, 1, 2]) {
             const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + m);
             const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-01T00:00:00Z';
-            for (const e of list(await this.call(acc, 'GET', '/calendar', { date, n: 100 }))) if (e && e.id) events[e.id] = e;
+            const r = await Cal.paged(q => this.call(acc, 'GET', '/calendar', Object.assign({ date }, q)), {}, Cal.MAX_ALL);
+            for (const e of r.items) if (e && e.id) events[e.id] = e;
         }
-        try { for (const e of list(await this.call(acc, 'GET', '/calendar/following', { n: 100 }))) if (e && e.id) events[e.id] = Object.assign({ userInterest: { isFollowing: true } }, e, events[e.id] || {}); }
-        catch (e) { if (e instanceof VrcAuthError) throw e; }
+        try {
+            const r = await Cal.paged(q => this.call(acc, 'GET', '/calendar/following', q), {}, Cal.MAX_ALL);
+            for (const e of r.items) if (e && e.id) events[e.id] = Object.assign({ userInterest: { isFollowing: true } }, e, events[e.id] || {});
+        } catch (e) { if (e instanceof VrcAuthError) throw e; }
         const db = this.db;
         const monthStart = (() => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return Math.floor(d / 1000); })();
         let n = 0;
         db.tx(() => {
             db.prepare('DELETE FROM vrc_events WHERE user_id = ? AND (ends < ? OR starts >= ?)').run(UID, now() - 30 * 86400, monthStart);
-            const ins = db.prepare(`INSERT OR REPLACE INTO vrc_events (user_id, id, group_id, group_name, title, description, starts, ends, category, access, image, interested, following, platforms, languages, tags, updated)
-                                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+            const ins = db.prepare(`INSERT OR REPLACE INTO vrc_events (user_id, id, group_id, group_name, title, description, starts, ends, category, access, image, interested, following, platforms, languages, tags, updated, extra)
+                                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
             for (const e of Object.values(events)) {
                 if (e.deletedAt || e.isDraft) continue;
                 const r = this.eventRow(e, gnames);
                 if (!r) continue;
-                ins.run(UID, r.id, r.group_id, r.group_name, r.title, r.description, r.starts, r.ends, r.category, r.access, r.image, r.interested, r.following, r.platforms, r.languages, r.tags, now());
+                ins.run(UID, r.id, r.group_id, r.group_name, r.title, r.description, r.starts, r.ends, r.category, r.access, r.image, r.interested, r.following, r.platforms, r.languages, r.tags, now(), r.extra);
                 n++;
             }
         });
         db.setSetting('vrc_cal_refresh', now());
         return n;
     }
+    /** 9.9.4: ein Event einzeln neu laden (GET /calendar/{g}/{id}) und im Zwischenspeicher aktualisieren → API-Event oder null (404) */
+    async calendarReload(acc, gid, id) {
+        let e;
+        try { e = await this.call(acc, 'GET', '/calendar/' + encodeURIComponent(gid) + '/' + encodeURIComponent(id)); }
+        catch (err) { if (err && err.code === 404) { this.db.prepare('DELETE FROM vrc_events WHERE user_id = ? AND id = ?').run(UID, id); return null; } throw err; }
+        if (!e || !e.id) return null;
+        const old = this.db.prepare('SELECT group_name, following FROM vrc_events WHERE user_id = ? AND id = ?').get(UID, id);
+        if (old && e.userInterest === undefined) e.userInterest = { isFollowing: !!old.following };
+        const r = this.eventRow(e, old ? { [gid]: old.group_name } : {});
+        if (r && !e.deletedAt && !e.isDraft) this.db.prepare(`INSERT OR REPLACE INTO vrc_events (user_id, id, group_id, group_name, title, description, starts, ends, category, access, image, interested, following, platforms, languages, tags, updated, extra)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(UID, r.id, r.group_id, r.group_name, r.title, r.description, r.starts, r.ends, r.category, r.access, r.image, r.interested, r.following, r.platforms, r.languages, r.tags, now(), r.extra);
+        return e;
+    }
     calendarList() { return this.db.prepare('SELECT * FROM vrc_events WHERE user_id = ? AND ends >= ? ORDER BY starts').all(UID, now() - 6 * 3600); }
-    calendarIcs() {
-        const esc = s => str(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    /** Eigener ICS-Export; mit id nur dieses Event */
+    calendarIcs(onlyId) {
+        const esc = s => str(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
         const z = t => new Date(t * 1000).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
         const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VRC Nexus Desktop//DE', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:VRChat-Gruppen-Events'];
         for (const e of this.calendarList()) {
+            if (onlyId && e.id !== onlyId) continue;
             out.push('BEGIN:VEVENT', 'UID:' + e.id + '@vrchat', 'DTSTAMP:' + z(now()), 'DTSTART:' + z(e.starts), 'DTEND:' + z(e.ends), 'SUMMARY:' + esc((e.following ? '★ ' : '') + e.title),
                 'LOCATION:' + esc('VRChat' + (e.group_name ? ' – ' + e.group_name : '')), 'CATEGORIES:' + esc(e.group_name || 'VRChat'),
                 'URL:https://vrchat.com/home/group/' + encodeURIComponent(e.group_id) + '/calendar/' + encodeURIComponent(e.id),

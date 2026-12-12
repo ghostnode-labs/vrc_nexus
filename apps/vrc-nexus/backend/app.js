@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const U = require('./util');
 const PE = require('./profedit');
+const Cal = require('./vrccal');
 const AG = require('./avatargallery');
 const { VrcAuthError, UserError, now, str, int, cut, arr } = U;
 const { Vrc, UID, SYNC_MIN, OFFLINE_SYNC, FEED_KEEP_DAYS, VERSION } = require('./vrchat');
@@ -203,6 +204,14 @@ class NexusApp {
             if (q.has('osclog_export')) return download(this.osclog.csv(Object.fromEntries(q)), 'text/csv; charset=utf-8', 'osc-log_' + new Date().toISOString().slice(0, 10) + '.csv');
             if (q.has('mod_export')) return download(await this.mod.exportCsv(str(q.get('mod_export'))), 'text/csv; charset=utf-8', 'moderation_' + new Date().toISOString().slice(0, 10) + '.csv');
             if (q.has('kit_ics')) return download(this.kit.ics(), 'text/calendar; charset=utf-8', 'vrc-nexus-geburtstage.ics');   // 8.2
+            if (q.has('ics_event')) {   // 9.9.4: offizieller ICS-Download eines Events (Gruppe/Event), sonst eigener Export
+                const m = /^(grp_[0-9a-f-]{36})\/(cal_[0-9a-f-]{36})$/i.exec(str(q.get('ics_event')));
+                if (!m) return json({ error: 'Ungültiges Event.' }, 400);
+                let text = '';
+                try { text = await this.vrc.callText(this.vrc.account(), '/calendar/' + encodeURIComponent(m[1]) + '/' + encodeURIComponent(m[2]) + '.ics'); } catch (e) { if (e instanceof VrcAuthError) throw e; text = ''; }
+                if (!/^BEGIN:VCALENDAR/m.test(text)) text = this.vrc.calendarIcs(m[2]);
+                return download(text, 'text/calendar; charset=utf-8', 'vrchat-event.ics');
+            }
             if (q.has('ics')) return download(this.vrc.calendarIcs(), 'text/calendar; charset=utf-8', 'vrchat-events.ics');
             return { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }, body: this.page() };
         } catch (e) {
@@ -302,6 +311,15 @@ class NexusApp {
         return { mode: this.oscMode || (o.listener ? 'classic' : 'aus'), setting: c.osc_mode || 'auto', listen_port: o.listenPort || 0, send: { host: o.host, port: o.port }, error: o.listenError || '',
             active: !!o.active, last: o.lastPacket || 0, avatar: o.avatarId || '', fallback: this.oscFallback || 0, known: Object.keys(o.known || {}).length,
             rate: { in: Math.round(st.in / secs * 10) / 10, out: Math.round(st.out / secs * 10) / 10, merged: st.merged }, oscquery: this.oq ? this.oq.status() : null };
+    }
+    /** 9.9.4: darf das Konto den Kalender dieser Gruppe verwalten (Besitzer, „*“ oder group-calendar-manage)? */
+    async calendarCan(acc, gid) {
+        const groups = arr(await this.vrc.call(acc, 'GET', '/users/' + encodeURIComponent(acc.vrc_id) + '/groups'));
+        const g = groups.find(x => x && x.groupId === gid);
+        if (!g) return false;
+        if (g.ownerId === acc.vrc_id) return true;
+        const p = (await this.vrc.groupPerms(acc, [g]))[gid] || [];
+        return p.includes('*') || p.includes('group-calendar-manage');
     }
     async post(input, files) {
         const act = str(input.act), id = str(input.id), user = str(input.user);
@@ -961,9 +979,8 @@ class NexusApp {
                 const groups = arr(await call('GET', '/users/' + enc(acc.vrc_id) + '/groups'));
                 const perms = await v.groupPerms(acc, groups);
                 const can = groups.filter(g => { const p = g.ownerId === acc.vrc_id ? ['*'] : (perms[g.groupId] || []); return p.includes('*') || p.includes('group-calendar-manage'); }).map(g => ({ id: g.groupId, name: str(g.name) }));
-                return { events: v.calendarList().map(e => ({ id: e.id, group: e.group_id, group_name: e.group_name, title: e.title, html: U.formatText(e.description), start: int(e.starts), end: int(e.ends),
-                    category: e.category, access: e.access, image: e.image, interested: int(e.interested), following: !!e.following, platforms: e.platforms.split(',').filter(Boolean),
-                    languages: e.languages.split(',').filter(Boolean), tags: e.tags.split(',').filter(Boolean) })),
+                return { events: v.calendarList().map(r => Object.assign(Cal.viewOf(r), { html: U.formatText(r.description), desc: r.description })),
+                    groups: groups.filter(g => g && g.groupId).map(g => ({ id: g.groupId, name: str(g.name) })), langs: Cal.LANGS,
                     linked: false, can_link: false, ics: 'nexus.php?ics=1', refreshed: int(db.setting('vrc_cal_refresh', '0')), error: err, can_create: can, app: true };
             }
             case 'calendar_link': case 'ics_reset': throw new UserError('Gibt es nur im Dashboard – in der App kannst du die Events als .ics-Datei speichern.');
@@ -973,24 +990,88 @@ class NexusApp {
                 return { msg: truthy(input.on) ? '⭐ Du bist interessiert.' : 'Nicht mehr interessiert.' };
             case 'cal_create': {
                 const g = valid(str(input.group), 'grp');
-                const title = cut(str(input.title).trim(), 64);
-                const start = U.ts(input.start);
-                let end = U.ts(input.end) || start + 7200;
-                if (!title || !start || start < now()) throw new UserError('Bitte Titel und einen Beginn in der Zukunft angeben.');
-                if (end <= start) end = start + 3600;
-                const cats = ['hangout', 'gaming', 'music', 'dance', 'performance', 'arts', 'education', 'exploration', 'film_media', 'avatars', 'wellness', 'roleplaying', 'other'];
-                const pf = arr(input.platforms).filter(p => ['standalonewindows', 'android', 'ios'].includes(p));
-                await call('POST', '/calendar/' + enc(g) + '/event', {}, { title, description: cut(str(input.description).trim(), 2000), startsAt: new Date(start * 1000).toISOString(),
-                    endsAt: new Date(end * 1000).toISOString(), category: cats.includes(input.category) ? input.category : 'hangout', accessType: input.access === 'public' ? 'public' : 'group',
-                    sendCreationNotification: truthy(input.notify), platforms: pf, languages: ['deu'], tags: [] });
+                const body = Cal.buildEventBody(input, { now: now() });
+                if (!arr(body.platforms).length) body.platforms = ['standalonewindows', 'android'];
+                const r = await call('POST', '/calendar/' + enc(g) + '/event', {}, body);
                 await quiet(() => v.calendarRefresh(acc));
-                return { msg: 'Event „' + title + '“ im VRChat-Kalender angelegt.' };
+                return { msg: (body.isDraft ? 'Entwurf „' : 'Event „') + body.title + (body.isDraft ? '“ gespeichert.' : '“ im VRChat-Kalender angelegt.'), id: str(r && r.id) };
+            }
+            case 'cal_update': {   // 9.9.4: Event bearbeiten (PUT …/event) – nur mit Gruppenrecht „Kalender verwalten“
+                const g = valid(str(input.group), 'grp'), cid = valid(id, 'cal');
+                if (!(await this.calendarCan(acc, g))) throw new UserError('Dir fehlt in dieser Gruppe das Recht „Kalender verwalten“ (group-calendar-manage).');
+                const body = Cal.buildEventBody(input, { partial: true, now: now() });
+                if (!Object.keys(body).length) throw new UserError('Es wurde nichts geändert.');
+                await call('PUT', '/calendar/' + enc(g) + '/' + enc(cid) + '/event', {}, body);
+                await quiet(() => v.calendarReload(acc, g, cid));
+                return { msg: 'Event aktualisiert.' };
+            }
+            case 'cal_reload': {   // 9.9.4: ein Event neu laden
+                const g = valid(str(input.group), 'grp'), e = await v.calendarReload(acc, g, valid(id, 'cal'));
+                if (!e) return { gone: true, msg: 'Das Event gibt es nicht mehr.' };
+                const r = db.prepare('SELECT * FROM vrc_events WHERE user_id = ? AND id = ?').get(UID, str(e.id));
+                return { event: r ? Object.assign(Cal.viewOf(r), { html: U.formatText(r.description), desc: r.description }) : Object.assign(Cal.viewOfApi(e), { html: U.formatText(e.description), desc: str(e.description) }) };
             }
             case 'cal_delete':
                 await call('DELETE', '/calendar/' + enc(valid(str(input.group), 'grp')) + '/' + enc(valid(id, 'cal')));
                 db.prepare('DELETE FROM vrc_events WHERE user_id = ? AND id = ?').run(UID, id);
                 return { msg: 'Event gelöscht.' };
-
+            case 'cal_discover': case 'cal_featured': case 'cal_search': {   // 9.9.4: Entdecken (alle öffentlichen Gruppen-Events) – ohne diese Endpunkte nur ein Hinweis
+                const view = e => Object.assign(Cal.viewOfApi(e), { html: U.formatText(e.description), desc: str(e.description) });
+                try {
+                    if (act === 'cal_discover') {
+                        const r = await call('GET', '/calendar/discover', Cal.discoverQuery(input));
+                        return { items: Cal.resultsOf(r).filter(e => e && e.id).map(view), cursor: str(r && r.nextCursor), more: !!(r && r.nextCursor) };
+                    }
+                    const n = Math.max(1, Math.min(100, int(input.n) || 40)), off = Math.max(0, int(input.offset));
+                    let r;
+                    if (act === 'cal_featured') {
+                        const date = /^\d{4}-\d{2}-\d{2}/.test(str(input.date)) ? str(input.date).slice(0, 7) + '-01T00:00:00Z' : '';
+                        r = await call('GET', '/calendar/featured', Object.assign({ n, offset: off }, date ? { date } : {}));
+                    } else {
+                        const term = str(input.q).trim();
+                        if (Array.from(term).length < 2) throw new UserError('Bitte mindestens 2 Zeichen suchen.');
+                        r = await call('GET', '/calendar/search', { searchTerm: cut(term, 100), utcOffset: Math.max(-12, Math.min(12, Math.round(-new Date().getTimezoneOffset() / 60))), n, offset: off });
+                    }
+                    const items = Cal.resultsOf(r).filter(e => e && e.id).map(view);
+                    return { items, next: off + items.length, more: !!(r && !Array.isArray(r) ? r.hasNext : items.length >= n), total: int(r && r.totalCount) };
+                } catch (e) {
+                    if (e instanceof VrcAuthError || e instanceof UserError && !e.code) throw e;
+                    if ([403, 404, 501].includes(e.code)) return { items: [], more: false, cursor: '', unavailable: true, msg: 'VRChat bietet diese Suche gerade nicht an – die Gruppen-Events oben funktionieren weiter.' };
+                    throw e;
+                }
+            }
+            case 'cal_next': {   // 9.9.4: nächstes Event einer Gruppe (404 = keins)
+                const g = valid(str(input.group), 'grp');
+                try { const e = await call('GET', '/calendar/' + enc(g) + '/next'); return { event: e && e.id ? Object.assign(Cal.viewOfApi(e), { html: U.formatText(e.description) }) : null }; }
+                catch (e) { if (e && e.code === 404) return { event: null }; throw e; }
+            }
+            case 'cal_next_all': {   // nächstes Event je Gruppe, in der du bist
+                const groups = arr(await call('GET', '/users/' + enc(acc.vrc_id) + '/groups')).filter(g => g && /^grp_/.test(str(g.groupId))).slice(0, 25);
+                const items = [];
+                for (const g of groups) {
+                    try {
+                        const e = await call('GET', '/calendar/' + enc(g.groupId) + '/next');
+                        if (e && e.id) items.push(Object.assign(Cal.viewOfApi(e, { [g.groupId]: str(g.name) }), { html: U.formatText(e.description) }));
+                    } catch (e) { if (e instanceof VrcAuthError) throw e; /* 404 = kein Event, sonst Gruppe überspringen */ }
+                }
+                return { items: items.sort((a, b) => a.start - b.start) };
+            }
+            case 'cal_roles': {   // Rollen der Gruppe (für „wer darf teilnehmen“); ohne Recht leere Liste
+                const roles = await quiet(() => call('GET', '/groups/' + enc(valid(str(input.group), 'grp')) + '/roles'));
+                return { roles: arr(roles).filter(r => r && r.id).map(r => ({ id: str(r.id), name: str(r.name) })) };
+            }
+            case 'cal_photos': {   // eigene Galerie-Bilder als Event-Bild
+                const files = arr(await call('GET', '/files', { tag: 'gallery', n: 60, offset: 0 })).filter(f => f && /^file_[0-9a-f-]{36}$/i.test(str(f.id)));
+                return { items: files.map(f => { const ver = Vrc.fileVersion(f); return { id: str(f.id), img: 'nexus.php?img=' + enc(str(f.id)) + '&v=' + ver + '&s=256' }; }) };
+            }
+            case 'cal_join': {   // 9.9.4: Event ↔ Instanz – verknüpfte Gruppen-Instanzen (calendarEntryId); sonst alle offenen Instanzen der Gruppe
+                const g = valid(str(input.group), 'grp'), cid = valid(id, 'cal');
+                const list = arr(await call('GET', '/groups/' + enc(g) + '/instances'));
+                const row = i => { const w = i.world || {}; return { loc: U.location(i.location || (str(w.id) + ':' + str(i.instanceId))), world: str(w.name), users: int(i.memberCount || i.n_users), capacity: int(w.capacity), entry: str(i.calendarEntryId) }; };
+                const all = list.filter(i => i && (i.location || i.instanceId)).map(row);
+                const linked = all.filter(i => i.entry === cid);
+                return { linked: linked.length > 0, items: linked.length ? linked : all };
+            }
             // ----- Galerie -----
             case 'gallery': {
                 const res = {};
@@ -1049,8 +1130,8 @@ class NexusApp {
                 const fields = { tag };
                 if (tag === 'emoji') { fields.animationStyle = /^[a-z]{2,20}$/.test(str(input.anim)) ? input.anim : 'none'; fields.maskTag = 'square'; }
                 if (tag === 'sticker') fields.maskTag = 'square';
-                await v.upload(acc, '/file/image', fields, b, mime, str(f.name).replace(/[^\w.-]/g, '_') || 'bild');
-                return { msg: 'Hochgeladen.' };
+                const up = await v.upload(acc, '/file/image', fields, b, mime, str(f.name).replace(/[^\w.-]/g, '_') || 'bild');
+                return { msg: 'Hochgeladen.', id: str(up && up.id) };
             }
 
             // ----- Info-Push -----
@@ -1322,6 +1403,7 @@ class NexusApp {
                 else throw new UserError('Unbekannter Instanz-Typ.');
                 // 9.9.4: Kategorie, Stimmungen, Name, Beschreibung, Sprachen, Mindest-Leistung, Warteschlange (ageGate bleibt unberührt)
                 Object.assign(body, IX.createExtras(input, body.type, this.ixOptions && this.ixOptions.data));
+                if (/^cal_[0-9a-f-]{36}$/i.test(str(input.calendar_entry))) body.calendarEntryId = str(input.calendar_entry);   // 9.9.4: mit Kalender-Event verknüpfen
                 const i = await call('POST', '/instances', {}, body);
                 let loc = str(i.location || i.id);
                 if (!loc && i.instanceId) loc = world + ':' + i.instanceId;
