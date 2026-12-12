@@ -3,7 +3,7 @@
     const UI = window.NexusUI;
     if (!UI) return;
     const esc = UI.esc;
-    let n = 2;
+    let n = 2, wantThanks = false;
     // kleines Markdown: **fett**, `code`, „- “-Listen, Absätze
     function md(src) {
         const lines = String(src || '').split('\n');
@@ -49,7 +49,11 @@
             + '<li><b>Electron</b>, <b>sql.js</b> – App-Grundlage & Datenbank</li><li><b>whisper.cpp</b> (ggml-org) – Spracherkennung</li><li><b>Piper</b> (rhasspy) – Sprachausgabe offline</li>'
             + '<li><b>Open-Meteo</b> – Wetterdaten</li><li><b>OpenVR</b> (Valve) – SteamVR-Overlay</li><li><b>DeepL</b>, <b>Google</b>, <b>Azure</b>, <b>ElevenLabs</b>, <b>OpenAI</b>, <b>Pulsoid</b>, <b>decapi.me</b> – optionale Dienste</li>'
             + '<li><b>libsignal</b> (Signal Foundation, AGPL-3.0) – Ende-zu-Ende-Verschlüsselung des Privat-Chats am PC</li>'
-            + '<li>Ideen aus der Community: VRCX, MagicChatbox, TTS Voice Wizard – jeweils eigene Umsetzung</li></ul>'
+            + '<li>Ideen aus der Community: MagicChatbox, OscGoesBrrr, HRtoVRChat, TTS Voice Wizard – nur Ideen, eigene Umsetzung (VRCX: siehe unten)</li></ul>'
+            + '<h4 style="margin-top:12px" id="abThanks">🧩 Fremdcode & Lizenzen</h4><ul class="small ab-credits">'
+            + '<li><b>VRCX</b> (vrcx-team, MIT, © 2019-2026 pypy and individual contributors) – Live-Verbindung, QR-Anmeldung, Tag-Chips, Profil-Dekorationen; Instanz-/Gruppen-Fenster angelehnt</li>'
+            + '<li><b>qrcode-generator 1.4.4</b> (Kazuhiko Arase, MIT) – QR-Code der Anmeldung</li></ul>'
+            + '<p class="small"><button type="button" class="btn btn-sm" data-ab="lic">Lizenzen anzeigen</button> <span class="muted">Auf den betroffenen Seiten steht oben rechts ein ⓘ mit der Herkunft.</span></p>'
             + '<h4 style="margin-top:12px">👥 Credits</h4><ul class="small ab-credits ab-team">'
             + '<li><b data-no-i18n>xXLoonaXx</b> – <span>Idee, Design & Projektleitung</span> <span class="muted">(GhostNode Labs)</span></li>'
             + '<li><b data-no-i18n>Claude (Anthropic)</b> – <span>Entwicklung & Programmierung</span></li>'
@@ -62,6 +66,7 @@
             + ' · <a class="nc-link" href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">Lizenztext (AGPL-3.0) ↗</a></p>'
             + '<h4 style="margin-top:12px">🎨 Design-System</h4><p class="small">Gleiche Farben, Schrift und Bausteine wie die GhostNode-Webseite. <button type="button" class="btn btn-sm" data-ab="design">🎨 Design-System öffnen</button></p></div>'
             + '</div>';
+        if (wantThanks) { wantThanks = false; const t = document.getElementById('abThanks'); if (t) t.scrollIntoView({ block: 'start' }); }
         window.dispatchEvent(new Event('nexus-about'));   // Update-Knopf/-Hinweis rechts im Kopf füllen
         if (d.patreon) liveSup();
     }
@@ -69,10 +74,11 @@
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-ab]');
         if (!b || !b.closest('#aboutBox')) return;
+        if (b.dataset.ab === 'lic') return window.NexusCredits && window.NexusCredits.showLicenses();
         if (b.dataset.ab === 'more') { n = 50; return load(); }
         if (b.dataset.ab === 'design') return UI.tab('design');   // 9.4: Entwickler-Seite mit allen Bausteinen
         if (b.dataset.ab === 'check') return UI.api('update_check').then(d => { UI.toast(d.msg || 'Geprüft.'); load(); }).catch(er => UI.toast('⚠ ' + er.message, true));
         if (b.dataset.ab === 'update') { const u = document.getElementById('updSec'); if (u) u.scrollIntoView({ behavior: 'smooth' }); return; }
     });
-    window.NexusAbout = { open() { n = 2; load(); } };
+    window.NexusAbout = { open() { n = 2; load(); }, thanks() { const t = document.getElementById('abThanks'); if (t) t.scrollIntoView({ block: 'start' }); else wantThanks = true; } };
 })();

@@ -2327,3 +2327,16 @@ html[data-scheme="light"] .vx-head h1 .hud-ad-t { color: #9c1458; -webkit-text-f
 .p4-eye { margin: 8px 0; } .p4-eye summary { cursor: pointer; min-height: 28px; } .p4-eyev { width: 90px; } .p4-eyen { width: 120px; } .p4-prof { display: inline-flex; gap: 2px; }
 .p4-facegrid { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; max-height: 160px; overflow: auto; }
 .p4-st-ok { --pc: #51e57e; } .p4-st-warn { --pc: #ffb86c; }
+
+/* 9.9.4 ⓘ Herkunft & Lizenzen (nexus-credits.js) */
+.nx-cr-wrap { position: relative; height: 0; z-index: 30; }
+.nx-cr { position: absolute; top: 6px; right: 6px; min-width: 28px; min-height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--border-color); background: var(--surface); color: var(--text-muted); font: inherit; font-size: 0.95rem; line-height: 1; cursor: pointer; }
+.nx-cr:hover, .nx-cr[aria-expanded="true"] { color: var(--accent-cyan); border-color: var(--accent-cyan); }
+.nx-cr:focus-visible, .nx-cr-pop button:focus-visible, .nx-lic:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.pm-box .nx-cr { top: 12px; right: 50px; }
+.nx-cr-pop { position: absolute; top: 40px; right: 6px; width: min(380px, 86vw); max-height: 70vh; overflow-y: auto; background: var(--surface); color: var(--text-main); border: 1px solid var(--border-color); padding: 12px 14px; box-shadow: 0 10px 30px rgba(var(--shade-rgb), calc(0.6 * var(--shade-k))); font-size: 0.85rem; text-align: left; }
+.pm-box .nx-cr-pop { right: 50px; top: 46px; }
+.nx-cr-pop h4 { margin: 0 0 4px; } .nx-cr-pop ul { margin: 6px 0; padding-left: 18px; } .nx-cr-pop li { margin: 5px 0; } .nx-cr-pop code { overflow-wrap: anywhere; }
+.nx-lic { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 65vh; overflow-y: auto; font-size: 0.8rem; margin: 8px 0 0; }
+@media (pointer: coarse) { .nx-cr { min-width: 44px; min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .nx-cr, .nx-cr-pop { transition: none; } }

@@ -1,5 +1,6 @@
 /* VRC Nexus – 🎀 Profil-Dekorationen (3.1): überall, wo ein Profilbild mit Benutzer-ID steht (Freundeskarten, Leiste, Profil, Spielerliste,
  * Start, Orte, Gruppen …). Rahmen-Bild über dem Profilbild (sonst Farbring), Banner-Farbe/-Bild als Karten-Hintergrund, Namens-Effekt als Farbverlauf.
+ * Adapted from VRCX (src/components/IconFrame.vue, ProfileEffect.vue, f61760d), MIT, (c) 2019-2026 pypy and individual contributors
  * Läuft zentral über einen MutationObserver – neue Ansichten bekommen die Dekoration automatisch. Abschaltbar: Einstellungen → Aussehen. */
 (function () {
     const UI = window.NexusUI;
