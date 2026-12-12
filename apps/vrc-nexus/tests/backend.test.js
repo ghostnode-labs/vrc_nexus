@@ -7566,3 +7566,5 @@ require('./posterlink.test')(test);
 require('./albums99.test')(test);
 // 9.9 Nachrichten: Sprach-Nachrichten (E2E) und Nachrichten an Personen ohne Nexus (Briefkasten gemockt)
 require('./chat99.test')(test);
+// 9.9.4 P6 VRChat-Anmeldung: gespeicherte Konten, Kontowechsel, QR-Anmeldung, Passwort nur auf Wunsch (Attrappen)
+require('./vrcaccounts994.test')(test);

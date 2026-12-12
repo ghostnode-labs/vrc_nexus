@@ -176,6 +176,8 @@ class NexusApp {
         this.vrc.nativeCookies = this.mobile;
         this.offline = new (require('./offline').Offline)(this, { enabled: this.mobile || !!opts.offline });   // 9.2 Offline-Modus (Handy)
         this.vrc.onNet = ok => this.offline.net(ok);
+        this.vaccounts = new (require('./vrcaccounts').VrcAccounts)(this, opts.crypt);   // 9.9.4: gespeicherte Konten, QR-Anmeldung, Passwort nur auf Wunsch (safeStorage)
+        this.vrc.onExpire = id => this.vaccounts.onExpire(id);
         this.livepush = this.mobile || opts.push ? new (require('./livepush').LivePush)(this, { timers: !opts.noTimers }) : null;   // 9.2 Push über GhostNode Live (ohne Google)
     }
 
@@ -308,24 +310,14 @@ class NexusApp {
         // 9.4 Familien-Profile: gesperrtes Profil (PIN), Kinder/Jugend (kein 18+), ausgeblendete Werkzeuge, Gast-Rechte – Panik/Safeword/Stopp gehen immer
         if (this.profiles) { const why = this.profiles.gate(act === 'hm_run' ? 'hm_' + str(input.id) : act, input); if (why) throw new UserError(why); }
         {
-            if (act === 'login') {
-                const r = await this.vrc.login(str(input.username).trim(), str(input.password));
-                if (r.need2fa) { this.vrc.pending = { cookies: r.cookies, types: r.need2fa, until: now() + 600 }; return { need2fa: r.need2fa }; }
-                this.vrc.saveAccount(r.user, r.cookies);
-                return { ok: true };
-            }
-            if (act === 'verify') {
-                const p = this.vrc.pending;
-                if (!p || p.until < now()) throw new UserError('Die Anmeldung ist abgelaufen – bitte noch einmal Benutzername und Passwort eingeben.');
-                const u = await this.vrc.verify2fa(p.cookies, str(input.type || 'totp'), str(input.code));
-                this.vrc.pending = null;
-                this.vrc.saveAccount(u, p.cookies);
-                return { ok: true };
-            }
+            // 9.9.4: Anmeldung über backend/vrcaccounts.js („Konto merken“, „Passwort speichern“ nur auf Wunsch, Kontowechsel, QR-Anmeldung)
+            if (act === 'login') return await this.vaccounts.login(str(input.username).trim(), str(input.password), { remember: input.remember === '1', savePw: input.save_pw === '1' });
+            if (act === 'verify') return await this.vaccounts.verify(str(input.type || 'totp'), str(input.code));
+            if (act === 'login_resend' || act.startsWith('vacc_')) return await this.vaccounts.action(act === 'login_resend' ? 'vacc_resend' : act, input);
             if (act === 'ui_bg_upload') return this.bgUpload(files);
             if (act === 'ui_font_upload') return this.fontUpload(files);   // 5.5
             if (act === 'ui_font_clear') { this.db.setSetting('ui_font_file', ''); return Object.assign(this.settings.save({ 'ui.font_file': '', 'ui.font': this.settings.get('ui.font') === 'custom' ? 'default' : this.settings.get('ui.font') }), { msg: 'Eigene Schrift entfernt.' }); }
-            if (act === 'cancel_login') { this.vrc.pending = null; return { ok: true }; }
+            if (act === 'cancel_login') return this.vaccounts.cancel();
             if (act.startsWith('client_')) return await this.client(act, input);
             if (act.startsWith('cam_')) return await this.cam.action(act, input);
             if (act.startsWith('oshare_')) return await this.oscshare.action(act, input);
@@ -660,7 +652,7 @@ class NexusApp {
         const quiet = async fn => { try { return await fn(); } catch (e) { if (e instanceof VrcAuthError) throw e; return null; } };
         const platforms = list => [...new Set(arr(list).map(p => U.VRC_PLATFORM[p.platform] || str(p.platform)))];
         switch (act) {
-            case 'logout': await v.disconnect(true); return { ok: true };
+            case 'logout': { const a = v.account(); if (a) this.vaccounts.onLogout(a.vrc_id); await v.disconnect(true); return { ok: true }; }   // 9.9.4: gespeicherte Sitzung + Passwort sofort weg
             case 'state': {
                 let sync = { synced: false, wait: 0 }, error = '';
                 // 3.7.2: alter Fehler „Sitzung abgelaufen“ aus früheren Versionen (Konto blieb hängen) → jetzt einmal echt prüfen

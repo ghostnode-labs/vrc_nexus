@@ -22,7 +22,40 @@
 .vx-toast.out { opacity: 0; }
 
 /* Anmeldung */
-.vx-login { max-width: 460px; margin: 20px auto; }
+/* 9.9.4: zweispaltig im 4er-Raster (Anmelden sz-m | Gespeicherte Konten sz-m), volle Breite */
+.vx-login-grid { margin: 20px 0 12px; }
+.vx-login .panel-title, .vx-saved .panel-title { margin-top: 0; }
+.vx-login input[type=text], .vx-login input[type=password] { width: 100%; box-sizing: border-box; min-height: 36px; }
+.vx-gap { display: block; margin-top: 12px; }
+.vx-pwrow { display: flex; gap: 6px; align-items: stretch; }
+.vx-pwrow input { flex: 1; min-width: 0; }
+.vx-eye { min-width: 44px; padding: 0 10px; font-size: 1rem; }
+.vx-check { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 8px; font-size: .85rem; cursor: pointer; color: var(--text-main); }
+.vx-check[hidden] { display: none; }
+.vx-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent-gold); }
+.vx-check input:disabled + span { color: var(--text-muted); }
+.vx-pwhint { margin: 6px 0 0; padding: 8px 10px; border: 1px solid rgba(var(--gold-rgb), .45); background: rgba(var(--gold-rgb), .07); font-size: .78rem; line-height: 1.5; color: var(--text-main); }
+.vx-pwhint[hidden] { display: none; }
+.vx-wide { width: 100%; margin-top: 16px; }
+.vx-login-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.vx-login-links .btn { min-height: 32px; text-decoration: none; }
+.vx-login-links [hidden] { display: none; }
+.vx-qrbox[hidden] { display: none; }
+.vx-qr { width: min(240px, 100%); aspect-ratio: 1; margin: 4px auto 12px; background: #fff; border-radius: 6px; }
+.vx-qr svg { display: block; width: 100%; height: 100%; }
+.vx-okmsg { border: 1px solid var(--accent-cyan); color: var(--text-main); background: rgba(var(--accent-rgb), .07); padding: 10px 14px; margin: 12px 0; font-size: .85rem; }
+.vx-okmsg[hidden] { display: none; }
+.vx-saved-list { display: flex; flex-direction: column; gap: 8px; }
+.vx-acc { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border-color); padding: 6px; }
+.vx-acc-main { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 4px; }
+.vx-acc-main:hover b { color: var(--accent-gold); }
+.vx-acc-main:focus-visible, .vx-eye:focus-visible, .vx-check input:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+.vx-acc-img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+.vx-acc-txt { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.vx-acc-txt b, .vx-acc-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vx-acc-txt small { font-size: .75rem; color: var(--text-muted); }
+.vx-acc .btn { min-height: 32px; min-width: 36px; flex: none; }
+.vx-saved-note { margin-top: 12px; }
 .vx-notes { margin: 18px 0 0; padding-left: 0; list-style: none; font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; }
 .vx-notes li { margin-bottom: 6px; }
 .vx-tfa-info { font-size: 0.85rem; margin: 0 0 10px; }

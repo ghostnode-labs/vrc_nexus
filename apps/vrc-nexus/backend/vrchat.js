@@ -4,7 +4,8 @@
  * Anmeldung mit 2FA, Freundes-Abgleich mit Verlauf, Statistik, Begegnungen, Zeitleiste, Welten-Zwischenspeicher,
  * Gruppenrechte, Kalender (Gruppen-Events), Dateien (Galerie) und Bilder-Proxy.
  *
- * Das Passwort wird nie gespeichert – nur das Sitzungs-Cookie, verschlüsselt über den Windows-Schlüsselspeicher (Electron safeStorage).
+ * Das Sitzungs-Cookie liegt verschlüsselt über den Windows-Schlüsselspeicher (Electron safeStorage). Das Passwort wird hier nie gespeichert;
+ * 9.9.4: nur auf ausdrücklichen Wunsch („Passwort speichern“) verschlüsselt per safeStorage/DPAPI in backend/vrcaccounts.js – nie in der Datenbank.
  */
 const U = require('./util');
 const { VrcAuthError, UserError, now, str, int, cut, arr, obj } = U;
@@ -75,7 +76,7 @@ class Vrc {
         const cookies = {};
         const basic = Buffer.from(encodeURIComponent(username) + ':' + encodeURIComponent(password)).toString('base64');
         const [code, json] = await this.http(cookies, 'GET', '/auth/user', {}, null, { Authorization: 'Basic ' + basic });
-        if (code === 401) throw new UserError('VRChat: Benutzername/E-Mail oder Passwort falsch.');
+        if (code === 401) { const e = new UserError('VRChat: Benutzername/E-Mail oder Passwort falsch.'); e.badCredentials = true; throw e; }
         if (code === 429) throw new UserError('VRChat: Zu viele Anmeldeversuche – bitte einige Minuten warten.');
         if (code !== 200 || !json) throw new UserError('VRChat-Anmeldung fehlgeschlagen: ' + this.errorText(code, json));
         // Android: Cookies verwaltet das native Netz (JavaScript sieht sie nicht)
@@ -130,8 +131,10 @@ class Vrc {
 
     /** Sitzung abgelaufen: lokal abmelden (bei VRChat ist sie ohnehin ungültig) und Grund für die Anmeldeseite merken */
     expire() {
-        if (!this.db.prepare('SELECT 1 FROM accounts WHERE user_id = ?').value(UID)) return;
+        const id = this.db.prepare('SELECT vrc_id FROM accounts WHERE user_id = ?').value(UID);
+        if (!id) return;
         this.db.prepare('DELETE FROM accounts WHERE user_id = ?').run(UID);
+        if (this.onExpire) { try { this.onExpire(id); } catch (e) { /* 9.9.4: gespeicherte Sitzung verwerfen – darf nie aufhalten */ } }
         this.db.setSetting('vrc_logout_reason', 'expired');
         this.db.save();
     }
