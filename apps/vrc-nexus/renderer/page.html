@@ -53,7 +53,7 @@
             </div>
             <label class="vx-check"><input type="checkbox" id="vxRemember" checked> <span>Konto merken</span></label>
             <label class="vx-check" id="vxSavePwRow" hidden><input type="checkbox" id="vxSavePw"> <span>Passwort speichern</span></label>
-            <p class="vx-pwhint" id="vxPwHint" hidden>🔐 Das Passwort wird nur verschlüsselt im Schlüsselspeicher von Windows (DPAPI) auf diesem Gerät abgelegt – nie in Sicherungen, Exporten oder in der Cloud. Wer dein Windows-Konto nutzen kann, kann sich damit auch bei VRChat anmelden.</p>
+            <p class="vx-pwhint" id="vxPwHint" hidden>🔐 Das Passwort wird nur verschlüsselt im Schlüsselspeicher des Systems (Windows DPAPI, macOS Schlüsselbund, Linux Secret Service) auf diesem Gerät abgelegt – nie in Sicherungen, Exporten oder in der Cloud. Wer dein Windows-Konto nutzen kann, kann sich damit auch bei VRChat anmelden.</p>
             <button type="submit" class="btn btn-gold vx-wide">Anmelden</button>
             <div class="vx-login-links">
                 <button type="button" class="btn btn-sm" id="vxQrBtn">▦ Mit QR-Code anmelden</button>
@@ -81,7 +81,7 @@
         <div class="vx-error" id="loginErr" role="alert" hidden></div>
         <div class="vx-okmsg" id="loginMsg" role="status" hidden></div>
         <ul class="vx-notes">
-            <li>🔒 Dein Passwort geht nur direkt an VRChat. Gespeichert wird es nur, wenn du „Passwort speichern“ wählst – dann verschlüsselt im Windows-Schlüsselspeicher. Die Sitzung liegt immer verschlüsselt auf diesem Gerät.</li>
+            <li>🔒 Dein Passwort geht nur direkt an VRChat. Gespeichert wird es nur, wenn du „Passwort speichern“ wählst – dann verschlüsselt im Schlüsselspeicher des Systems. Die Sitzung liegt immer verschlüsselt auf diesem Gerät.</li>
             <li>🔑 Zwei-Faktor-Schutz (Authenticator-App, E-Mail-Code oder Wiederherstellungscode) wird unterstützt.</li>
             <li>⚠ Die VRChat-API ist inoffiziell. VRC Nexus fragt bewusst sparsam ab (höchstens alle 45 s) und führt nichts automatisch aus.</li>
         </ul>

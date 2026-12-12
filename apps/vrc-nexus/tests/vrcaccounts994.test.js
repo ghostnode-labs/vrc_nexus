@@ -289,9 +289,116 @@ module.exports = test => {
         assert.ok((await app2.post({ act: 'vacc_use', key: l.auto })).ok);
         assert.strictEqual(app2.vrc.account().vrc_id, B);
         assert.strictEqual(app2.vaccounts.list().auto, '');
-        // gelöschtes Profil → Einträge samt Geheimnissen weg
+        // profiles.json kurz unlesbar/ohne p2 → load() räumt NICHT auf (kein Datenverlust), Liste blendet unbekannte Profile aus
         fs.writeFileSync(path.join(dir, 'profiles.json'), JSON.stringify({ v: 2, current: 'main', list: [{ id: 'main', file: 'nexus.sqlite', name: '', image: '', vrc_id: '', label: '', role: 'owner', kids: false, hide: [] }] }));
         assert.deepStrictEqual(app.vaccounts.list().items.map(i => i.name), ['Luna']);
+        assert.ok(fs.readFileSync(file(dir), 'utf8').includes('"p2"'), 'Einträge bleiben in der Datei');
+        // Profil wirklich gelöscht (profiles.js remove → dropProfile) → Einträge samt Geheimnissen weg
+        writeProfiles(dir, 'main');
+        const rm = app.profiles.remove('p2');
+        assert.ok(/entfernt/.test(rm.msg));
         assert.ok(!fs.readFileSync(file(dir), 'utf8').includes('"p2"'));
+    });
+
+    test('9.9.4 Login (Review): Kinder-/Gastprofil sieht keine fremden Konten; Abmelden löscht das Passwort des Kontos in allen Profilen', async () => {
+        const dir = tmp(); writeProfiles(dir, 'p2');
+        const app = await mkApp(dir);
+        fakeVrc(app);
+        await app.post({ act: 'login', username: 'luna', password: PW, remember: '1', save_pw: '1' });   // Luna auch in p2 gemerkt (mit Passwort)
+        await app.post({ act: 'logout' });
+        assert.ok(!app.vaccounts.list().items[0].has_pw, 'Abmelden in p2 löscht dort');
+        await app.post({ act: 'login', username: 'luna', password: PW, remember: '1', save_pw: '1' });
+        writeProfiles(dir, 'main'); app.vrc.db.prepare('DELETE FROM accounts').run(); app.vrc.db.setSetting('vrc_last', '');
+        await app.post({ act: 'login', username: 'luna', password: PW, remember: '1', save_pw: '1' });
+        const raw0 = fs.readFileSync(file(dir), 'utf8');
+        assert.strictEqual((raw0.match(/"pw":"dpapi:/g) || []).length, 2, 'Passwort in beiden Profilen gespeichert');
+        await app.post({ act: 'logout' });
+        assert.ok(!/"pw":"dpapi:/.test(fs.readFileSync(file(dir), 'utf8')), 'Abmelden löscht das Passwort dieses Kontos in ALLEN Profilen');
+        // Kinder-Profil: fremde Einträge unsichtbar und nicht benutzbar
+        const j = JSON.parse(fs.readFileSync(path.join(dir, 'profiles.json'), 'utf8'));
+        j.current = 'p2'; j.list[1].kids = true; fs.writeFileSync(path.join(dir, 'profiles.json'), JSON.stringify(j));
+        const l = app.vaccounts.list();
+        assert.ok(l.items.every(i => i.here), 'nur eigene Einträge');
+        await assert.rejects(app.vaccounts.use('main:' + A), /Profil nicht gefunden/);
+    });
+
+    test('9.9.4 Login (Review): Wettlauf – Panik während eines laufenden Aufrufs wird nie rückgängig gemacht', async () => {
+        const dir = tmp(), app = await mkApp(dir);
+        fakeVrc(app);
+        const V = app.vaccounts;
+        await app.post({ act: 'login', username: 'luna', password: PW, remember: '1', save_pw: '1' });
+        app.vrc.expire();   // Sitzung weg, Passwort bleibt
+        const key = V.list().items[0].key;
+        // Sitzung im Eintrag „gültig aussehend“ setzen, damit use() bei VRChat nachfragt
+        V.patch(key, e => { e.session = V.enc(JSON.stringify({ auth: 'tok_a1_x' })); });
+        const real = app.vrc.http;
+        let release; const gate = new Promise(r => { release = r; });
+        app.vrc.http = async (...a) => { if (a[2] === '/auth/user' && !(a[5] || {}).Authorization) { await gate; return [401, {}]; } return real(...a); };
+        const p = V.use(key);
+        await new Promise(r => setImmediate(r));
+        V.panic(); release();
+        const r = await p;
+        assert.strictEqual(r.prefill, 'luna', 'nach Panik kein automatisches Anmelden mit Passwort');
+        assert.ok(!V.list().items[0].has_pw, 'Passwort bleibt gelöscht');
+        // Panik während der Passwort-Anmeldung → kein Passwort gespeichert
+        let rel2; const g2 = new Promise(x => { rel2 = x; });
+        app.vrc.http = async (...a) => { if ((a[5] || {}).Authorization) await g2; return real(...a); };
+        const p2 = app.post({ act: 'login', username: 'luna', password: PW, remember: '1', save_pw: '1' });
+        await new Promise(x => setImmediate(x));
+        V.panic(); rel2();
+        assert.ok((await p2).ok);
+        assert.ok(!V.list().items[0].has_pw, 'Anmeldung vor der Panik speichert kein Passwort');
+        // remove() während einer Panik: anderer Eintrag bekommt sein Passwort nicht zurück
+        app.vrc.http = real;
+        await app.post({ act: 'logout' });
+        await app.post({ act: 'login', username: 'mira', password: PW, remember: '1', save_pw: '1' });
+        app.vrc.db.prepare('DELETE FROM accounts').run();
+        await app.post({ act: 'login', username: 'luna', password: PW, remember: '1' });
+        app.vrc.db.prepare('DELETE FROM accounts').run();
+        let rel3; const g3 = new Promise(x => { rel3 = x; });
+        app.vrc.http = async (...a) => { if (a[2] === '/logout') await g3; return real(...a); };
+        const p3 = V.remove(key);
+        await new Promise(x => setImmediate(x));
+        V.panic(); rel3();
+        const r3 = await p3;
+        assert.deepStrictEqual(r3.items.map(i => [i.name, i.has_pw]), [['Mira', false]]);
+    });
+
+    test('9.9.4 Login (Review): QR nur mit VRChat-Adresse, Passwort nur in sicherer Form und nur an die offizielle API, Auto-Anmeldung einmal je Start', async () => {
+        const dir = tmp(), app = await mkApp(dir);
+        for (const bad of ['http://vrchat.com/device?c=1', 'https://evil.example/vrchat.com', 'https://vrchat.com.evil.example/x', 'javascript:alert(1)']) {
+            fakeVrc(app, { device: (m, p) => (p === '/auth/device/code' ? [200, { deviceCode: 'd', userCode: 'U', interval: 5, expiresIn: 300, verificationUrl: bad, verificationUrlComplete: bad }] : [404, {}]) });
+            await assert.rejects(app.vaccounts.qrStart({}), /nicht verfügbar/, bad);
+        }
+        fakeVrc(app, { device: (m, p) => (p === '/auth/device/code' ? [200, { deviceCode: 'd', userCode: 'U', interval: 5, expiresIn: 300, verificationUrl: 'x', verificationUrlComplete: 'https://www.vrchat.com/device?code=U' }] : [404, {}]) });
+        assert.strictEqual((await app.vaccounts.qrStart({})).url, 'https://www.vrchat.com/device?code=U');
+        app.vaccounts.qrCancel();
+        // Passwort nicht in sicherer Form (z. B. „plain:“) → nie entschlüsselt, gelöscht
+        const calls = fakeVrc(app);
+        await app.post({ act: 'login', username: 'luna', password: PW, remember: '1', save_pw: '1' });
+        app.vrc.expire();
+        const V = app.vaccounts, key = V.list().items[0].key;
+        V.patch(key, e => { e.pw = 'plain:' + Buffer.from(PW).toString('base64'); });
+        const n0 = calls.filter(c => c.auth).length;
+        const r = await V.use(key);
+        assert.match(r.msg, /nicht mehr lesbar/); assert.strictEqual(calls.filter(c => c.auth).length, n0, 'kein Basic-Auth');
+        assert.ok(!V.list().items[0].has_pw);
+        // eigene API-Adresse → Option nicht angeboten, gespeichertes Passwort nicht benutzt
+        await app.post({ act: 'login', username: 'luna', password: PW, remember: '1', save_pw: '1' });
+        app.vrc.expire();
+        app.db.setSetting('vrc_api_base', 'http://127.0.0.1:9/api/1');
+        assert.strictEqual(V.list().pw_option, false); assert.strictEqual(V.list().auto, '');
+        const n1 = calls.filter(c => c.auth).length;
+        assert.match((await V.use(key)).msg, /eigener API-Adresse/);
+        assert.strictEqual(calls.filter(c => c.auth).length, n1, 'nie Basic-Auth an eine eigene Adresse');
+        app.db.setSetting('vrc_api_base', 'https://api.vrchat.cloud/api/1');
+        // Auto-Neuanmeldung höchstens einmal je Programmstart
+        const V2 = new (require('../backend/vrcaccounts').VrcAccounts)(app, V.crypt);
+        assert.strictEqual(V2.list().auto, key);
+        fakeVrc(app, { pw: 'falsch-anders' });   // z. B. 429/Fehler – egal: kein zweiter automatischer Versuch
+        app.vaccounts = V2;
+        await V2.use(key);
+        app.vrc.db.setSetting('vrc_logout_reason', 'expired');
+        assert.strictEqual(V2.list().auto, '', 'kein zweiter automatischer Versuch');
     });
 };

@@ -27,6 +27,9 @@ const HANDOFF_TTL = 600;          // Sitzung, die beim Wechsel in ein anderes Pr
 const RESEND_GAP = 30;            // E-Mail-Code höchstens alle 30 s neu anfordern
 const PW_RESET_URL = 'https://vrchat.com/home/password';
 const REGISTER_URL = 'https://vrchat.com/home/register';
+const OFFICIAL_API = 'https://api.vrchat.cloud/api/1';
+const VRC_HOST = /(^|\.)vrchat\.(com|cloud)$/i;
+const SECURE_PW = /^dpapi:/;      // nur so verschlüsselte Passwörter werden je entschlüsselt (main.js: safeStorage)
 
 // ---------- flüchtige Versiegelung (nur im Speicher, Schlüssel lebt nur bis zum Programmende) ----------
 const EPH = crypto.randomBytes(32);
@@ -65,16 +68,21 @@ class VrcAccounts {
         this.crypt = crypt;
         this.qr = null;          // laufende QR-Anmeldung { jar, deviceCode, until, interval, next, opts }
         this.lastResend = 0;
+        this.panicGen = 0;       // zählt Paniken: eine Anmeldung, die vor einer Panik begann, speichert danach kein Passwort mehr
+        this.autoDone = false;   // automatisches Neu-Anmelden nach Ablauf höchstens einmal je Programmstart
     }
     get vrc() { return this.app.vrc; }
     get dir() { return (this.app.tools && this.app.tools.userData) || ''; }
     get file() { return this.dir ? path.join(this.dir, FILE) : ''; }
     mobile() { return !!this.app.mobile; }
     /** Passwort-Speichern nur mit echtem Schlüsselspeicher des Betriebssystems (nie am Handy ohne Keystore-Anbindung) */
+    /** gespeichertes Passwort nur an die offizielle VRChat-API (nie Basic-Auth an eigene/HTTP-Adressen) */
+    officialApi() { try { return this.vrc.apiBase() === OFFICIAL_API; } catch (e) { return false; } }
     canSavePw() {
-        if (this.mobile()) return false;
+        if (this.mobile() || !this.officialApi()) return false;
         try { return !!(this.crypt && typeof this.crypt.secure === 'function' && this.crypt.secure()); } catch (e) { return false; }
     }
+    me() { try { return this.app.profiles ? this.app.profiles.me() : null; } catch (e) { return null; } }
     profileId() { try { return this.app.profiles ? str(this.app.profiles.me().id) || 'main' : 'main'; } catch (e) { return 'main'; } }
     profiles() {
         try { if (this.app.profiles) return this.app.profiles.data().list.map(p => ({ id: p.id, label: p.label || p.name || '' })); } catch (e) { /* ohne Profile */ }
@@ -89,7 +97,7 @@ class VrcAccounts {
         if (!this.canSavePw()) throw new UserError('Kein sicherer Schlüsselspeicher – das Passwort kann auf diesem Gerät nicht gespeichert werden.');
         const e = this.crypt.encrypt(String(pw));
         const b64 = Buffer.from(String(pw)).toString('base64');
-        if (!e || /^plain:/.test(e) || e.includes(pw) || e.includes(b64)) throw new UserError('Kein sicherer Schlüsselspeicher – das Passwort kann auf diesem Gerät nicht gespeichert werden.');
+        if (!e || !SECURE_PW.test(e) || /^plain:/.test(e) || e.includes(pw) || e.includes(b64)) throw new UserError('Kein sicherer Schlüsselspeicher – das Passwort kann auf diesem Gerät nicht gespeichert werden.');
         return e;
     }
 
@@ -100,15 +108,28 @@ class VrcAccounts {
         let j;
         try { j = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch (e) { return def; }
         if (!j || !Array.isArray(j.list)) return def;
-        const ids = new Set(this.profiles().map(p => p.id));
-        const list = j.list.filter(e => e && /^usr_[\w-]{1,64}$/.test(str(e.vrc_id)) && /^[\w-]{1,20}$/.test(str(e.profile)));
-        // Profil gelöscht → zugehörige Einträge (inkl. Sitzung/Passwort) weg
-        const kept = list.filter(e => ids.has(e.profile));
-        const out = { v: 1, list: kept.map(e => ({ key: e.profile + ':' + e.vrc_id, profile: e.profile, vrc_id: e.vrc_id, name: cut(str(e.name), 64), image: httpsUrl(e.image),
+        // keine Aufräum-Arbeit hier (profiles.json könnte kurz nicht lesbar sein) – gelöschte Profile räumt dropProfile() auf
+        const kept = j.list.filter(e => e && /^usr_[\w-]{1,64}$/.test(str(e.vrc_id)) && /^[\w-]{1,20}$/.test(str(e.profile)));
+        return { v: 1, list: kept.map(e => ({ key: e.profile + ':' + e.vrc_id, profile: e.profile, vrc_id: e.vrc_id, name: cut(str(e.name), 64), image: httpsUrl(e.image),
             user: str(e.user), session: str(e.session), pw: str(e.pw), at: int(e.at), handoff: int(e.handoff) })) };
-        if (kept.length !== j.list.length) { try { this.save(out); } catch (e) { /* egal */ } }
-        return out;
     }
+    /** einen Eintrag frisch laden, ändern und speichern (nach jedem await – sonst würden Panik/Abmelden dazwischen überschrieben) */
+    patch(key, fn) {
+        const j = this.load(), e = j.list.find(x => x.key === key);
+        if (!e) return null;
+        if (fn(e) === false) return e;
+        this.save(j);
+        return e;
+    }
+    /** Profil gelöscht (profiles.js remove) → seine Einträge samt Sitzung/Passwort weg */
+    dropProfile(id) {
+        const j = this.load(), n = j.list.length;
+        j.list = j.list.filter(e => e.profile !== str(id));
+        if (j.list.length !== n) this.save(j);
+        return n - j.list.length;
+    }
+    /** Passwort nur aus sicher verschlüsselter Form lesen */
+    decPw(v) { return v && SECURE_PW.test(v) && this.canSavePw() ? this.dec(v) : ''; }
     /** atomar (Temp-Datei + Umbenennen), nur für den eigenen Benutzer lesbar */
     save(j) {
         if (!this.file) throw new UserError('Kein Datenordner.');
@@ -124,7 +145,9 @@ class VrcAccounts {
         const label = id => { const p = profs.find(x => x.id === id); return p ? p.label : ''; };
         const reason = this.vrc.db.setting('vrc_logout_reason', ''), last = this.vrc.db.setting('vrc_last', '');
         const connected = !!this.vrc.account();
-        const items = j.list.sort((a, b) => b.at - a.at).map(e => {
+        const mine = this.me(), restricted = !!(mine && (mine.kids || mine.role === 'guest'));
+        const known = new Set(profs.map(p => p.id));
+        const items = j.list.filter(e => e.profile === me || (!restricted && known.has(e.profile))).sort((a, b) => b.at - a.at).map(e => {
             const here = e.profile === me;
             return { key: e.key, vrc_id: e.vrc_id, name: e.name, image: e.image, here, profile: here ? '' : (label(e.profile) || e.profile),
                 username: here ? this.dec(e.user) : '', has_pw: here && !!e.pw, has_session: here && !!e.session && !this.mobile() };
@@ -133,7 +156,7 @@ class VrcAccounts {
         let auto = '';
         if (!connected) {
             const h = j.list.find(e => e.profile === me && e.session && e.handoff && now() - e.handoff < HANDOFF_TTL);
-            const x = reason === 'expired' && j.list.find(e => e.profile === me && e.vrc_id === last && e.pw);
+            const x = reason === 'expired' && !this.autoDone && this.officialApi() && j.list.find(e => e.profile === me && e.vrc_id === last && e.pw);
             auto = h ? h.key : x ? x.key : '';
         }
         return { items, pw_option: this.canSavePw(), qr: true, mobile: this.mobile(), auto, register_url: REGISTER_URL, reset_url: PW_RESET_URL };
@@ -144,14 +167,16 @@ class VrcAccounts {
     async login(username, password, opts = {}) {
         if (!username || !password) throw new UserError('Bitte Benutzername/E-Mail und Passwort eingeben.');
         if (opts.savePw && !this.canSavePw()) opts = Object.assign({}, opts, { savePw: false, pwRefused: true });
+        const gen0 = this.panicGen;
         const r = await this.vrc.login(username, password);
-        const o = { remember: !!opts.remember, savePw: opts.savePw, pwRefused: !!opts.pwRefused, username };
+        const panicked = this.panicGen !== gen0;   // Panik während der Anmeldung → Passwort weder speichern noch im Speicher halten
+        const o = { remember: !!opts.remember, savePw: opts.savePw, pwRefused: !!opts.pwRefused, username, gen: gen0 };
         if (r.need2fa) {
             // für „Code erneut senden“ und fürs Speichern nach dem Code: nur flüchtig versiegelt im Speicher, höchstens 10 min
-            this.vrc.pending = { cookies: r.cookies, types: r.need2fa, until: now() + 600, opts: o, creds: seal({ u: username, p: password }) };
+            this.vrc.pending = { cookies: r.cookies, types: r.need2fa, until: now() + 600, opts: o, creds: panicked ? null : seal({ u: username, p: password }) };
             return { need2fa: r.need2fa };
         }
-        return this.finish(r.user, r.cookies, o, password);
+        return this.finish(r.user, r.cookies, o, panicked ? '' : password);
     }
     /** nach dem 2FA-Code (app.js „verify“) */
     async verify(type, code) {
@@ -212,7 +237,8 @@ class VrcAccounts {
         e.handoff = 0;
         e.at = now();
         let msg = '';
-        if (opts.savePw === true && password) e.pw = this.encPw(password);
+        const panicked = opts.gen !== undefined && opts.gen !== this.panicGen;
+        if (opts.savePw === true && password && !panicked) e.pw = this.encPw(password);
         else if (opts.savePw === false) e.pw = '';      // Häkchen bewusst aus → altes Passwort vergessen
         if (opts.pwRefused) msg = 'Das Passwort wurde nicht gespeichert – auf diesem Gerät gibt es keinen sicheren Schlüsselspeicher.';
         // höchstens MAX Einträge: älteste ohne Passwort zuerst
@@ -223,11 +249,13 @@ class VrcAccounts {
 
     /** Gespeichertes Konto benutzen: anderes Profil → wechseln; gültige Sitzung → anmelden; sonst gespeichertes Passwort; sonst Name vorausfüllen */
     async use(key) {
-        const j = this.load(), e = j.list.find(x => x.key === str(key));
+        key = str(key);
+        const e = this.load().list.find(x => x.key === key);
         if (!e) throw new UserError('Gespeichertes Konto nicht gefunden.');
         const me = this.profileId();
         if (e.profile !== me) {
-            if (!this.app.profiles) throw new UserError('Profil nicht gefunden.');
+            const mine = this.me();
+            if (!this.app.profiles || !this.profiles().some(p => p.id === e.profile) || (mine && (mine.kids || mine.role === 'guest'))) throw new UserError('Profil nicht gefunden.');
             return Object.assign({}, this.app.profiles.switchTo(e.profile), { ok: true, restart: true });
         }
         if (this.vrc.account()) throw new UserError('Du bist schon angemeldet – bitte zuerst abmelden.');
@@ -239,23 +267,23 @@ class VrcAccounts {
             if (code === 200 && user && user.id === e.vrc_id && !user.requiresTwoFactorAuth) {
                 this.vrc.db.setSetting('vrc_logout_reason', '');
                 this.vrc.saveAccount(user, jar);
-                e.session = this.enc(JSON.stringify(jar)); e.handoff = 0; e.at = now();
-                this.save(j);
+                this.patch(key, x => { x.session = this.enc(JSON.stringify(jar)); x.handoff = 0; x.at = now(); });
                 return { ok: true };
             }
-            e.session = ''; e.handoff = 0;   // ungültig → weg
-            this.save(j);
+            this.patch(key, x => { x.session = ''; x.handoff = 0; });   // ungültig → weg
         }
-        const username = this.dec(e.user);
-        if (e.pw && username) {
-            const pw = this.canSavePw() ? this.dec(e.pw) : '';
-            if (!pw) { e.pw = ''; this.save(j); return { prefill: username, msg: 'Das gespeicherte Passwort ist auf diesem Gerät nicht mehr lesbar und wurde gelöscht.' }; }
+        const cur = this.load().list.find(x => x.key === key) || e;   // frischer Stand (Panik/Abmelden könnten dazwischen gewesen sein)
+        const username = this.dec(cur.user);
+        if (cur.pw && username) {
+            this.autoDone = true;
+            if (!this.officialApi()) return { prefill: username, msg: 'Mit eigener API-Adresse wird das gespeicherte Passwort nicht benutzt – bitte von Hand anmelden.' };
+            const pw = this.decPw(cur.pw);
+            if (!pw) { this.patch(key, x => { x.pw = ''; }); return { prefill: username, msg: 'Das gespeicherte Passwort ist auf diesem Gerät nicht mehr lesbar und wurde gelöscht.' }; }
             try {
                 return await this.login(username, pw, { remember: true });   // savePw bleibt wie gespeichert
             } catch (x) {
                 if (x && x.badCredentials) {
-                    const j2 = this.load(), e2 = j2.list.find(y => y.key === e.key);
-                    if (e2) { e2.pw = ''; this.save(j2); }
+                    this.patch(key, y => { y.pw = ''; });
                     return { prefill: username, msg: 'Das gespeicherte Passwort stimmt nicht mehr und wurde gelöscht. Bitte neu eingeben.' };
                 }
                 throw x;
@@ -282,15 +310,21 @@ class VrcAccounts {
             try { jar = JSON.parse(this.dec(e.session)) || {}; } catch (x) { jar = {}; }
             if (Object.keys(jar).length) { try { await this.vrc.http(jar, 'PUT', '/logout'); } catch (x) { /* egal – lokal wird trotzdem gelöscht */ } }
         }
-        j.list = j.list.filter(x => x !== e);
-        this.save(j);
+        const j2 = this.load();   // nach dem Warten frisch laden – nichts Älteres zurückschreiben
+        j2.list = j2.list.filter(x => x.key !== e.key);
+        this.save(j2);
         return Object.assign(this.list(), { msg: 'Gespeichertes Konto entfernt.' });
     }
-    /** Abmelden: Sitzung ist bei VRChat beendet → Sitzung und Passwort des Eintrags sofort löschen (Eintrag mit Name bleibt) */
+    /** Abmelden: Sitzung ist bei VRChat beendet → Sitzung des Eintrags und das gespeicherte Passwort dieses VRChat-Kontos
+     *  in ALLEN Profilen sofort löschen (Einträge mit Name bleiben) */
     onLogout(vrcId) {
         const j = this.load(), me = this.profileId();
         let n = 0;
-        for (const e of j.list) if (e.profile === me && e.vrc_id === vrcId && (e.session || e.pw)) { e.session = ''; e.pw = ''; e.handoff = 0; n++; }
+        for (const e of j.list) {
+            if (e.vrc_id !== vrcId) continue;
+            if (e.pw) { e.pw = ''; n++; }
+            if (e.profile === me && (e.session || e.handoff)) { e.session = ''; e.handoff = 0; n++; }
+        }
         if (n) this.save(j);
         return n;
     }
@@ -305,6 +339,7 @@ class VrcAccounts {
     /** Panik: ALLE gespeicherten Passwörter (aller Profile) sofort löschen. Synchron, wirft nie. */
     panic() {
         try {
+            this.panicGen++;
             if (this.vrc) this.vrc.pending = null;
             this.qr = null;
             const j = this.load();
@@ -349,10 +384,12 @@ class VrcAccounts {
         if (this.vrc.account()) throw new UserError('Du bist schon angemeldet.');
         const jar = {};
         const [code, d] = await this.vrc.http(jar, 'POST', '/auth/device/code');
-        if (code !== 200 || !d || !d.deviceCode || !d.verificationUrlComplete) { this.qr = null; throw new UserError('Die QR-Anmeldung ist bei VRChat gerade nicht verfügbar – bitte mit Benutzername und Passwort anmelden.'); }
+        const url = d && httpsUrl(d.verificationUrlComplete);
+        let host = ''; try { host = url ? new URL(url).hostname : ''; } catch (e) { host = ''; }
+        if (code !== 200 || !d || !d.deviceCode || !url || !VRC_HOST.test(host)) { this.qr = null; throw new UserError('Die QR-Anmeldung ist bei VRChat gerade nicht verfügbar – bitte mit Benutzername und Passwort anmelden.'); }
         const interval = Math.min(60, Math.max(1, int(d.interval) || 5)), expires = Math.min(3600, Math.max(30, int(d.expiresIn) || 300));
         this.qr = { jar, deviceCode: str(d.deviceCode), until: now() + expires, interval, next: now() + interval, opts: { remember: !!opts.remember } };
-        return { rows: qrMatrix(d.verificationUrlComplete), url: httpsUrl(d.verificationUrlComplete), user_code: cut(str(d.userCode), 32), interval, expires_in: expires };
+        return { rows: qrMatrix(url), url, user_code: cut(str(d.userCode), 32), interval, expires_in: expires };
     }
     /** Ein Abfrageschritt (die Oberfläche ruft ihn alle „interval“ Sekunden). Zu frühe Abfragen gehen nicht an VRChat. */
     async qrPoll() {
