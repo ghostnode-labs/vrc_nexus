@@ -184,13 +184,46 @@ class Extra {
         const db = this.db;
         db.tx(() => {
             if (!errors.length) db.prepare('UPDATE notif_log SET active = 0 WHERE user_id = ?').run(UID);
-            const up = db.prepare(`INSERT INTO notif_log (user_id, id, src, type, created, sender_id, sender_name, group_id, group_name, image, title, message, link, responses, seen, active, can_delete)
-                                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
-                                   ON CONFLICT(user_id, id) DO UPDATE SET seen = excluded.seen, active = 1, responses = excluded.responses, message = excluded.message, title = excluded.title, image = excluded.image`);
-            for (const n of items) up.run(UID, n.id, n.src, n.type, n.created, n.sender_id, n.sender_name, n.group_id, n.group_name, n.image, n.title, n.message, n.link,
-                JSON.stringify(n.responses), n.seen ? 1 : 0, n.can_delete ? 1 : 0);
+            this.notifStore(items);
         });
         return errors;
+    }
+    /** normalisierte Benachrichtigungen speichern (aktiv) – gemeinsam für notifSync() und die Live-Verbindung (9.9.4) */
+    notifStore(items) {
+        const up = this.db.prepare(`INSERT INTO notif_log (user_id, id, src, type, created, sender_id, sender_name, group_id, group_name, image, title, message, link, responses, seen, active, can_delete)
+                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                               ON CONFLICT(user_id, id) DO UPDATE SET seen = excluded.seen, active = 1, responses = excluded.responses, message = excluded.message, title = excluded.title, image = excluded.image`);
+        for (const n of items) up.run(UID, n.id, n.src, n.type, n.created, n.sender_id, n.sender_name, n.group_id, n.group_name, n.image, n.title, n.message, n.link,
+            JSON.stringify(n.responses), n.seen ? 1 : 0, n.can_delete ? 1 : 0);
+    }
+    /** 9.9.4 Live: Zustand einzelner Benachrichtigungen ändern (gesehen / erledigt); ids = null → alle (clear-notification) */
+    notifMark(ids, set) {
+        const cols = Object.keys(set).filter(k => k === 'seen' || k === 'active');
+        if (!cols.length) return 0;
+        const sql = 'UPDATE notif_log SET ' + cols.map(k => k + ' = ?').join(', ') + ' WHERE user_id = ?';
+        const vals = cols.map(k => (set[k] ? 1 : 0));
+        if (ids === null) return this.db.prepare(sql + ' AND active = 1').run(...vals, UID).changes;
+        let n = 0;
+        for (const id of arr(ids).map(str).filter(x => /^[a-z]{2,6}_[0-9a-f-]{8,40}$/i.test(x)).slice(0, 200)) n += this.db.prepare(sql + ' AND id = ?').run(...vals, UID, id).changes;
+        return n;
+    }
+    /** 9.9.4 Live: notification-v2-update – nur bekannte Felder übernehmen */
+    notifPatchV2(id, updates) {
+        id = str(id);
+        if (!/^[a-z]{2,6}_[0-9a-f-]{8,40}$/i.test(id) || !updates || typeof updates !== 'object') return false;
+        const r = this.db.prepare('SELECT * FROM notif_log WHERE user_id = ? AND id = ?').get(UID, id);
+        if (!r) return false;
+        const set = {};
+        if (updates.seen !== undefined) set.seen = updates.seen ? 1 : 0;
+        if (updates.title !== undefined) set.title = cut(str(updates.title), 300);
+        if (updates.message !== undefined) set.message = cut(str(updates.message), 1000);
+        if (updates.imageUrl !== undefined) set.image = U.https(updates.imageUrl);
+        if (updates.link !== undefined) set.link = cut(str(updates.link), 300);
+        if (updates.responses !== undefined) set.responses = JSON.stringify(arr(updates.responses).filter(x => x && NOTIF_RESPONSES[x.type]).map(x => ({ type: x.type, data: str(x.data), text: str(x.text) })));
+        const k = Object.keys(set);
+        if (!k.length) return false;
+        this.db.prepare('UPDATE notif_log SET ' + k.map(c => c + ' = ?').join(', ') + ' WHERE user_id = ? AND id = ?').run(...Object.values(set), UID, id);
+        return true;
     }
     notifList(f) {
         const where = ['user_id = ?'], args = [UID];

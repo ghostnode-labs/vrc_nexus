@@ -151,8 +151,9 @@ class Tools {
         if (this.app.osctools) this.app.osctools.start();
         if (this.app.osclog && !this.oscLogOn) { this.oscLogOn = true; this.app.osclog.attach(this.app.game.osc); }
         if (this.app.plugins) this.app.plugins.start();   // 3.6 zuletzt, damit es OSC-Nachrichten mit abgreift
+        if (this.app.pipeline) this.app.pipeline.start();   // 9.9.4: Live-Verbindung zu VRChat
     }
-    stop() { if (this.timer) clearInterval(this.timer); this.timer = null; if (this.app.auto) this.app.auto.stop(); if (this.app.worldauto) this.app.worldauto.stop(); if (this.app.insights) this.app.insights.stop(); if (this.app.together) this.app.together.stop(); if (this.app.osclog) this.app.osclog.stop(); if (this.app.stream) this.app.stream.stop(); if (this.app.chatmods) this.app.chatmods.stop(); if (this.app.heart) this.app.heart.stop(); if (this.app.account) this.app.account.stop(); if (this.app.chat) this.app.chat.stop(); if (this.app.media) this.app.media.stop(); if (this.app.osctools) this.app.osctools.stop(); if (this.app.plugins) this.app.plugins.stop(); if (this.app.livepush) this.app.livepush.stop(); if (this.app.rooms) this.app.rooms.stop(); this.api.stop(); this.rpc.close(); }
+    stop() { if (this.timer) clearInterval(this.timer); this.timer = null; if (this.app.auto) this.app.auto.stop(); if (this.app.worldauto) this.app.worldauto.stop(); if (this.app.insights) this.app.insights.stop(); if (this.app.together) this.app.together.stop(); if (this.app.osclog) this.app.osclog.stop(); if (this.app.stream) this.app.stream.stop(); if (this.app.chatmods) this.app.chatmods.stop(); if (this.app.heart) this.app.heart.stop(); if (this.app.account) this.app.account.stop(); if (this.app.chat) this.app.chat.stop(); if (this.app.media) this.app.media.stop(); if (this.app.osctools) this.app.osctools.stop(); if (this.app.plugins) this.app.plugins.stop(); if (this.app.livepush) this.app.livepush.stop(); if (this.app.rooms) this.app.rooms.stop(); if (this.app.pipeline) this.app.pipeline.stop('quit'); this.api.stop(); this.rpc.close(); }
     applySettings(changed) {
         const all = changed.includes('*');
         if (all || changed.some(k => k.startsWith('int.api') || k === 'int.obs')) this.api.apply();
@@ -413,7 +414,7 @@ class Tools {
         if (now() - (this.lastCleanup || 0) >= 86400) { this.lastCleanup = now(); try { const r = this.cleanup(false); if (r.total) this.debug('cleanup', new Error(r.msg)); } catch (e) { this.debug('cleanup', e); } }
         const a = this.autoCfg();
         const wantNotifs = s['notify.vrc'] || a.invite !== 'off' || s['int.webhook_vrc'];
-        if (wantNotifs && this.acc() && now() - this.lastNotifPoll >= 120) { this.lastNotifPoll = now(); await this.pollNotifs(a).catch(e => this.debug('notifs', e)); }
+        if (wantNotifs && this.acc() && now() - this.lastNotifPoll >= (this.app.pipeline && this.app.pipeline.connected() ? 600 : 120)) { this.lastNotifPoll = now(); await this.pollNotifs(a).catch(e => this.debug('notifs', e)); }   // 9.9.4: mit Live-Verbindung nur noch als Sicherheitsnetz
     }
     /** Video-/Musikadresse → { kind: 'watch'|'listen', title, img } (YouTube-Titel über oEmbed, zwischengespeichert) */
     async mediaInfo(url) {
@@ -540,19 +541,40 @@ class Tools {
         const list = arr(await this.call('GET', '/auth/user/notifications', { n: 50 }));
         const fresh = this.seenNotifs ? list.filter(n => !this.seenNotifs.has(n.id)) : [];
         this.seenNotifs = new Set(list.map(n => n.id));
-        const labels = { invite: ['📨 Einladung', 'vrc_invite'], requestInvite: ['🙋 Einladungs-Anfrage', 'vrc_request'], friendRequest: ['🤝 Freundschaftsanfrage', 'vrc_friend'] };
-        for (const n of fresh) {
-            const l = labels[n.type];
-            if (l && s['notify.vrc'] && s['notify.' + l[1]]) this.alert(l[0] + ' von ' + str(n.senderUsername), n.type === 'invite' ? str((typeof n.details === 'object' ? n.details : {}).worldName) : '', 'vrc');
-            else if (l && s['int.webhook_vrc']) this.webhook(l[0] + ' von ' + str(n.senderUsername));
-            if (n.type === 'requestInvite' && a.invite !== 'off') await this.autoInvite(n, a).catch(e => this.debug('autoinvite', e));
-        }
+        await this.notifsFresh(fresh, a, s);
         if (s['notify.vrc'] && s['notify.vrc_group']) {
             const v2 = arr(await this.call('GET', '/notifications', { n: 30 }).catch(() => []));
             const f2 = this.seenV2 ? v2.filter(n => !this.seenV2.has(n.id)) : [];
             this.seenV2 = new Set(v2.map(n => n.id));
-            for (const n of f2) if (/^group\./.test(str(n.type))) this.alert('🛡️ ' + (str(n.title) || 'Gruppe'), cut(str(n.message), 120), 'vrc');
+            this.notifsFreshV2(f2);
         }
+    }
+    /** neue (alte API-)Benachrichtigungen melden + automatisch einladen – gemeinsam für die Abfrage und die Live-Verbindung (9.9.4) */
+    async notifsFresh(fresh, a, s) {
+        s = s || this.settings.all(); a = a || this.autoCfg();
+        const labels = { invite: ['📨 Einladung', 'vrc_invite'], requestInvite: ['🙋 Einladungs-Anfrage', 'vrc_request'], friendRequest: ['🤝 Freundschaftsanfrage', 'vrc_friend'] };
+        for (const n of fresh) {
+            const l = labels[n.type];
+            if (l && s['notify.vrc'] && s['notify.' + l[1]]) this.alert(l[0] + ' von ' + str(n.senderUsername), n.type === 'invite' ? str((n.details && typeof n.details === 'object' ? n.details : {}).worldName) : '', 'vrc');
+            else if (l && s['int.webhook_vrc']) this.webhook(l[0] + ' von ' + str(n.senderUsername));
+            if (n.type === 'requestInvite' && a.invite !== 'off') await this.autoInvite(n, a).catch(e => this.debug('autoinvite', e));
+        }
+    }
+    notifsFreshV2(f2) {
+        const s = this.settings.all();
+        if (!(s['notify.vrc'] && s['notify.vrc_group'])) return;
+        for (const n of f2) if (/^group\./.test(str(n.type))) this.alert('🛡️ ' + (str(n.title) || 'Gruppe'), cut(str(n.message), 120), 'vrc');
+    }
+    /** 9.9.4 Live: eine Benachrichtigung aus der Pipeline – nur einmal melden (gleiche „gesehen“-Liste wie die Abfrage) */
+    async liveNotif(n, v2) {
+        if (!n || !n.id) return false;
+        const key = v2 ? 'seenV2' : 'seenNotifs';
+        if (!this[key]) this[key] = new Set();
+        if (this[key].has(n.id)) return false;
+        this[key].add(n.id);
+        if (this[key].size > 500) this[key] = new Set([...this[key]].slice(-300));
+        if (v2) this.notifsFreshV2([n]); else await this.notifsFresh([n]);
+        return true;
     }
     async autoInvite(n, a) {
         const st = this.app.game.state, acc = this.acc();

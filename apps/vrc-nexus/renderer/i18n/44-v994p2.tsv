@@ -1,0 +1,30 @@
+// 9.9.4: Live-Verbindung zu VRChat (backend/pipeline.js, renderer/js/nexus-perf.js, Einstellungen → System)
+Live-Verbindung zu VRChat	Live connection to VRChat	Connexion en direct à VRChat	VRChatへのライブ接続
+Hält eine direkte Verbindung zu VRChat offen: Freunde, Orte und Benachrichtigungen kommen sofort statt alle 45 s, und die App fragt seltener nach. Dein Sitzungs-Token geht dabei nur an VRChat. Bei Trennung fragt die App automatisch wieder wie früher ab.	Keeps a direct connection to VRChat open: friends, locations and notifications arrive instantly instead of every 45 s, and the app polls less often. Your session token is only sent to VRChat. If the connection drops, the app automatically polls as before.	Garde une connexion directe à VRChat : amis, lieux et notifications arrivent immédiatement au lieu de toutes les 45 s, et l’app interroge moins souvent. Ton jeton de session n’est envoyé qu’à VRChat. En cas de coupure, l’app reprend automatiquement l’interrogation comme avant.	VRChatへの直接接続を維持します。フレンド・場所・通知が45秒ごとではなく即座に届き、アプリの問い合わせ回数も減ります。セッショントークンはVRChatにのみ送信されます。切断時は自動的に従来の問い合わせに戻ります。
+Zustand	Status	État	状態
+pausiert (Panik)	paused (panic)	en pause (panique)	一時停止（パニック）
+nicht verfügbar	not available	non disponible	利用不可
+in den Einstellungen ausgeschaltet	turned off in the settings	désactivé dans les paramètres	設定でオフ
+nicht mit VRChat angemeldet	not signed in to VRChat	non connecté à VRChat	VRChatにログインしていません
+Sitzung abgelaufen	session expired	session expirée	セッション期限切れ
+eigene API-Adresse eingestellt	custom API address set	adresse API personnalisée définie	カスタムAPIアドレスが設定されています
+kein Netz – Offline-Modus	no network – offline mode	pas de réseau – mode hors ligne	ネットワークなし – オフラインモード
+bis zur Entwarnung	until the all-clear	jusqu’à la fin de l’alerte	解除されるまで
+Ereignisse pro Minute	Events per minute	Événements par minute	1分あたりのイベント
+in der letzten Stunde	in the last hour	au cours de la dernière heure	直近1時間
+Neuverbindungen	Reconnects	Reconnexions	再接続
+nächster Versuch in	next attempt in	prochaine tentative dans	次の試行まで
+Solange die Verbindung steht, fragt die App Freunde nur alle 5 Minuten und Benachrichtigungen alle 10 Minuten ab.	While connected, the app only polls friends every 5 minutes and notifications every 10 minutes.	Tant que la connexion est active, l’app n’interroge les amis que toutes les 5 minutes et les notifications toutes les 10 minutes.	接続中は、フレンドを5分ごと、通知を10分ごとにのみ問い合わせます。
+Ohne Verbindung fragt die App wie früher ab (Freunde alle 45 s, Benachrichtigungen alle 2 min).	Without the connection, the app polls as before (friends every 45 s, notifications every 2 min).	Sans connexion, l’app interroge comme avant (amis toutes les 45 s, notifications toutes les 2 min).	接続がない場合は従来どおり問い合わせます（フレンド45秒ごと、通知2分ごと）。
+Jetzt neu verbinden	Reconnect now	Reconnecter maintenant	今すぐ再接続
+Verbindungsfehler	Connection error	Erreur de connexion	接続エラー
+Zeitüberschreitung beim Verbinden	Connection timed out	Délai de connexion dépassé	接続がタイムアウトしました
+getrennt (Code #)	disconnected (code #)	déconnecté (code #)	切断されました（コード #）
+kein gültiges Sitzungs-Token	no valid session token	aucun jeton de session valide	有効なセッショントークンがありません
+Live-Verbindung zu VRChat steht	Live connection to VRChat is up	La connexion en direct à VRChat est établie	VRChatへのライブ接続は確立しています
+Live-Verbindung zu VRChat ist aus	Live connection to VRChat is off	La connexion en direct à VRChat est désactivée	VRChatへのライブ接続はオフです
+Live-Verbindung zu VRChat pausiert (Panik)	Live connection to VRChat paused (panic)	Connexion en direct à VRChat en pause (panique)	VRChatへのライブ接続は一時停止中（パニック）
+Live-Verbindung zu VRChat ist hier nicht verfügbar	Live connection to VRChat is not available here	La connexion en direct à VRChat n’est pas disponible ici	VRChatへのライブ接続はここでは利用できません
+Live-Verbindung zu VRChat getrennt – die App fragt wie früher ab	Live connection to VRChat lost – the app polls as before	Connexion en direct à VRChat perdue – l’app interroge comme avant	VRChatへのライブ接続が切断 – 従来どおり問い合わせます
+Verbindet sich von selbst neu. Firewall/Proxy muss WebSocket zu VRChat erlauben.	Reconnects by itself. Firewall/proxy must allow WebSocket to VRChat.	Se reconnecte tout seul. Le pare-feu/proxy doit autoriser WebSocket vers VRChat.	自動的に再接続します。ファイアウォール/プロキシでVRChatへのWebSocketを許可してください。
+Du kannst der Instanz jetzt beitreten (VRChat-Warteschlange).	You can join the instance now (VRChat queue).	Tu peux rejoindre l’instance maintenant (file d’attente VRChat).	今すぐインスタンスに参加できます（VRChatの待機列）。

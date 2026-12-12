@@ -127,6 +127,7 @@ class Vrc {
         this.db.prepare('DELETE FROM accounts WHERE user_id = ?').run(UID);
         this.db.setSetting('vrc_logout_reason', '');
         this.db.save();
+        if (this.onGone) try { this.onGone('logout'); } catch (e) { /* 9.9.4: Live-Verbindung trennen */ }
     }
 
     /** Sitzung abgelaufen: lokal abmelden (bei VRChat ist sie ohnehin ungültig) und Grund für die Anmeldeseite merken */
@@ -135,6 +136,7 @@ class Vrc {
         this.db.prepare('DELETE FROM accounts WHERE user_id = ?').run(UID);
         this.db.setSetting('vrc_logout_reason', 'expired');
         this.db.save();
+        if (this.onGone) try { this.onGone('expired'); } catch (e) { /* 9.9.4: Live-Verbindung trennen */ }
     }
     /** API-Aufruf im Namen des Kontos; bei abgelaufener Sitzung VrcAuthError */
     async call(acc, method, path, query = {}, body = null) {
@@ -386,6 +388,8 @@ class Vrc {
             currentAvatarThumbnailImageUrl: o.avatar_thumb, tags: o.tags !== '' ? o.tags.split(' ') : [], bio: o.bio, last_login: o.last_login, pronouns: o.pronouns, profilePicOverride: banner } : {};
         if (user) for (const [k, v] of Object.entries(user)) if (v !== undefined && v !== null && k !== 'state' && k !== 'location' && k !== 'id') f[k] = v;
         if (user && !o && user.location !== undefined) f.location = user.location;
+        // Bild wie beim Abgleich aus dem Benutzer-Objekt; fehlt es im Ereignis, das bekannte behalten (nicht aufs Avatar-Vorschaubild fallen)
+        f.userIcon = (user && U.userImage(user)) || (o ? o.image : '');
         if (typeof ev.location === 'string') f.location = ev.location;
         if (ev.platform) f.last_platform = str(ev.platform);
         let state;

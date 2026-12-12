@@ -1,6 +1,7 @@
 'use strict';
 process.env.NEXUS_NO_SERVER_CHECK = '1';   // Tests: keine echten Server-Prüfungen
 process.env.NEXUS_NO_LIVE = '1';           // Tests: kein Live-Dienst (WebSocket) – nur im Live-Test eingeschaltet
+process.env.NEXUS_NO_PIPELINE = '1';       // Tests: keine Live-Verbindung zu VRChat – nur im Pipeline-Test mit Mock-Server eingeschaltet
 /* Tests ohne Netzwerk und ohne Electron:  npm test */
 const assert = require('assert');
 const fs = require('fs');
@@ -7566,3 +7567,4 @@ require('./posterlink.test')(test);
 require('./albums99.test')(test);
 // 9.9 Nachrichten: Sprach-Nachrichten (E2E) und Nachrichten an Personen ohne Nexus (Briefkasten gemockt)
 require('./chat99.test')(test);
+require('./pipeline994.test')(test);   // 9.9.4 Live-Verbindung zu VRChat (Mock-WebSocket)

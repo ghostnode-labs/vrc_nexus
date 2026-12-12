@@ -413,7 +413,7 @@
             const s = d.sync || {};
             $('#syncInfo').innerHTML = '<b>' + d.friends.filter(f => f.state === 'online').length + '</b> im Spiel · <b>' + d.friends.filter(f => f.state === 'active').length
                 + '</b> online · ' + d.friends.length + ' Freunde · abgeglichen ' + (d.last_sync ? ago(d.last_sync) : 'noch nie')
-                + (refresh && !s.synced && s.wait ? ' <span class="vx-small">(nächster Abgleich in ' + s.wait + ' s möglich)</span>' : '');
+                + (s.live ? ' · <span class="vx-small" title="Live-Verbindung zu VRChat">⚡ Live</span>' : refresh && !s.synced && s.wait ? ' <span class="vx-small">(nächster Abgleich in ' + s.wait + ' s möglich)</span>' : '');
             if ($('#connInfo')) $('#connInfo').innerHTML = 'Verbunden als <b>' + esc(d.me.name) + '</b> seit ' + esc(new Date(d.connected_at * 1000).toLocaleString(nxLoc())) + '.<br>Letzter Abgleich: ' + (d.last_sync ? esc(new Date(d.last_sync * 1000).toLocaleTimeString(nxLoc())) : '–');
             fillProfile();
             if (!$('[data-pane=feed]').hidden && refresh) loadFeed(true);
@@ -427,6 +427,20 @@
         }, Math.max(60, +prefs.interval || 60, window.VRCX.syncMin + 5) * 1000);
     }
     $('#refreshBtn').addEventListener('click', () => load(true, true));
+    // 9.9.4: Live-Verbindung zu VRChat – das Backend zählt Änderungen mit; bei neuen Ereignissen nur aus der lokalen Datenbank neu zeichnen (kein VRChat-Aufruf)
+    let liveRev = -1, liveBusy = false;
+    setInterval(() => {
+        if (liveBusy || !state || document.visibilityState !== 'visible') return;
+        liveBusy = true;
+        api('vrclive_changes', { since: Math.max(0, liveRev) }).then(r => {
+            const first = liveRev < 0;
+            liveRev = r.rev;
+            if (first || !r.kinds.length) return;
+            if (r.kinds.some(k => k === 'friends' || k === 'me')) load(false);
+            if (r.kinds.includes('notifs') && loaded.notifs && !$('[data-pane=notifs]').hidden) loadNotifs(true);
+            document.dispatchEvent(new CustomEvent('nexus-live', { detail: { kinds: r.kinds } }));
+        }).catch(() => {}).finally(() => { liveBusy = false; });
+    }, 4000);
     $('#autoRefresh').checked = store.get('auto', true);
     $('#autoRefresh').addEventListener('change', e => store.set('auto', e.target.checked));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state && now() - state.last_sync > 120 && $('#autoRefresh').checked) load(true); });
