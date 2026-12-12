@@ -353,6 +353,7 @@ public class MainActivity extends Activity {
             ts.add(new Object[]{ "🔋", "Akkus", low > 0 ? low + " schwach" : "", low > 0 ? RED : CYAN, (View.OnClickListener) v -> go("bat") });
         }
         ts.add(new Object[]{ "⚡", "Aktionen", "", GOLD, (View.OnClickListener) v -> { shortcuts = null; go("shortcuts"); } });
+        ts.add(new Object[]{ "🐾", "Fluffogotchi", "", CYAN, (View.OnClickListener) v -> startActivity(new Intent(this, PetActivity.class)) });   // offline, ohne PC
         ts.add(new Object[]{ "⚙", "Einstellungen", "", MUTED, (View.OnClickListener) v -> go("settings") });
         LinearLayout tr = null;
         for (int i = 0; i < ts.size(); i++) {
@@ -539,6 +540,7 @@ public class MainActivity extends Activity {
         if (!err.isEmpty()) text("⚠ " + err, 11, GOLD, false);
         button("🔗 Koppeln", GOLD, v -> pair());
         button("⚙ Einstellungen", MUTED, v -> { screen = "settings"; render(); });
+        button("🐾 Fluffogotchi (ohne PC)", CYAN, v -> startActivity(new Intent(this, PetActivity.class)));
     }
 
     // ---------- Aktionen ----------

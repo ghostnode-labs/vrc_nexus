@@ -40,6 +40,9 @@
             </intent-filter>
         </activity>
 
+        <!-- 🐾 Fluffogotchi: offline spielbar, Abgleich mit ghostnode-labs.dev (HTTPS) -->
+        <activity android:name=".PetActivity" android:exported="false" android:label="Fluffogotchi" />
+        <service android:name=".PetJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".HeartService" android:exported="false" android:foregroundServiceType="health" />
         <receiver android:name=".NoteReceiver" android:exported="false" />
         <service android:name=".UpdateJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
@@ -73,6 +76,12 @@
             <intent-filter><action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" /></intent-filter>
             <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,LONG_TEXT" />
             <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="600" />
+        </service>
+        <service android:name=".PetComplication" android:exported="true" android:label="@string/comp_pet" android:icon="@drawable/ic_paw"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter><action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" /></intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,RANGED_VALUE" />
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="900" />
         </service>
         <service android:name=".ToyComplication" android:exported="true" android:label="@string/comp_toys" android:icon="@drawable/ic_nexus"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
