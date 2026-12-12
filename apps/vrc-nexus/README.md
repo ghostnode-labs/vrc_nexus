@@ -26,6 +26,13 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.8.1 – Fluffogotchi on your watch
+- 🐾 **Fluffogotchi on the Nexus Watch:** your Furry Hub pet now lives on the watch too – tap to boop, feed (also from the inventory), pet, hug, play and sleep, with bars for food, fun and energy and a „hunger/mood“ complication. Same rules as on the website; works fully offline.
+- ⌚ **Connect the watch with GhostNode:** the watch shows a code, you confirm it under Zentrale → Mein Konto → „Uhr verbinden“. The watch only gets a key for the pet – nothing else – stored encrypted in the Android Keystore; you can disconnect it any time in „Meine Geräte“.
+- 🔄 **Sync when online:** offline changes are synced as soon as the watch has internet – per pet, the newer state wins (same rule on website, browser and watch); overwritten states are kept as a backup you can restore on the website.
+- 🔒 The watch talks to GhostNode only over HTTPS; locking, banning or deleting an account disconnects its watches.
+- 🌐 **Website (GhostNode):** ⭐ favourites for avatar products (Jinxxy, Gumroad, Booth – price, description, link, price drops) and a 🧩 community avatar-base database; roadmap updated.
+
 ### New in 9.8.0 – VR movement: more actions and your own controller bindings
 - 🎮 **Real bindings:** the VR movement page now shows the buttons SteamVR actually uses (read live from SteamVR, controller detected automatically, unbound actions marked) instead of a fixed table.
 - ✏️ **Change bindings in the app:** pick hand, button and trigger (click, double click, hold, long press) for every action per controller; the app writes its own SteamVR binding „VRC Nexus“, warns about double bindings, can reset to default and opens the SteamVR binding dialog. If you chose a different binding in SteamVR, the app tells you.
