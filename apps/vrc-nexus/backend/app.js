@@ -158,6 +158,7 @@ class NexusApp {
         this.handmenu = new (require('./handmenu').HandMenu)(this);   // 9.4 Nexus-Begleiter in VR
         this.osctools = new OscTools(this);               // 3.2.5: auch am Handy (Szenen, Aufnahme über die eigene OSC-Verbindung)
         this.oscshare = new (require('./oscshare').OscShare)(this, opts.crypt);   // 9.3: OSC-Szenen teilen (signiert, Vorschau, gedrosselt)
+        this.posterlink = new (require('./posterlink').PosterLink)(this);   // 9.9: Poster der Webseite in der App verwalten (über die Dashboard-Verbindung)
         this.vrc.onWatch = (name, world, uid, loc) => { if (this.settings.get('notify.watch')) this.tools.alert('🟢 ' + name + ' ist online', world ? 'in ' + world : 'gerade ins Spiel gekommen', '', { uid, loc }); };
         this.vrc.onWatchEvent = (name, kind, world, loc, uid) => {
             const s = this.settings;
@@ -323,6 +324,7 @@ class NexusApp {
             if (act.startsWith('client_')) return await this.client(act, input);
             if (act.startsWith('cam_')) return await this.cam.action(act, input);
             if (act.startsWith('oshare_')) return await this.oscshare.action(act, input);
+            if (act.startsWith('poster_')) return await this.posterlink.action(act, input);
             if (act.startsWith('cbx_') || act.startsWith('osct_') || act.startsWith('mosc_')) { if (!this.osctools) throw new UserError('Nur in der Windows-App.'); return await this.osctools.action(act, input); }
             if (act === 'media_status') return this.media ? this.media.status() : { available: false };
             if (act === 'media_ctl') { if (!this.media) throw new UserError('Nur in der Windows-App.'); return this.media.control(str(input.cmd), str(input.id)); }

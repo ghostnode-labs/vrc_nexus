@@ -7527,3 +7527,4 @@ require('./dnsfallback.test')(test);
 require('./loginwin.test')(test);
 // 9.8 VR-Bewegung: neue Aktionen, echte SteamVR-Belegung anzeigen, Belegung in der App ändern (Attrappen)
 require('./vrbind.test')(test);
+require('./posterlink.test')(test);
