@@ -393,7 +393,7 @@ class NexusApp {
             if (act.startsWith('smart_')) return await this.smart.action(act, input);   // 9.4 Vorschläge
             if (act.startsWith('ins_')) return await this.insights.action(act, input);
             if (act.startsWith('tg_')) return await this.together.action(act, input);   // 7.1
-            if (act.startsWith('perf_')) { const r = await this.perf.action(act, input); if (act === 'perf_state' && this.pipeline) r.live = this.pipeline.status(); return r; }   // 7.3.4; 9.9.4 mit Live-Verbindung
+            if (act.startsWith('perf_')) { const r = await this.perf.action(act, input); if (act === 'perf_state' && this.pipeline) r.vrclive = this.pipeline.status(); return r; }   // 7.3.4; 9.9.4 mit Live-Verbindung
             if (act.startsWith('vrclive_')) return await this.pipeline.action(act, input);   // 9.9.4 Live-Verbindung zu VRChat
             if (act.startsWith('diary_')) return await this.diary.action(act, input);   // 8.0
             if (act.startsWith('health_')) return await this.health.action(act, input);   // 8.0.5

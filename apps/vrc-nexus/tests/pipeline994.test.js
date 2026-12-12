@@ -157,7 +157,8 @@ module.exports = test => {
             const ch = await app.post({ act: 'vrclive_changes', since: '0' });
             assert.ok(ch.kinds.includes('friends') && ch.kinds.includes('notifs') && ch.kinds.includes('me'));
             const st = await app.post({ act: 'perf_state' });
-            assert.strictEqual(st.live.state, 'connected'); assert.ok(st.live.events_min >= 10);
+            assert.strictEqual(st.vrclive.state, 'connected'); assert.ok(st.vrclive.events_min >= 10);
+            assert.ok(Array.isArray(st.live), "Messwerte (live) bleiben eine Liste");
             assert.ok(!JSON.stringify(st.live).includes('authcookie'), 'Status ohne Token');
         } finally { p.stop('quit'); srv.close(); app.tools.stop(); if (saved.no !== undefined) process.env.NEXUS_NO_PIPELINE = saved.no; if (saved.url === undefined) delete process.env.NEXUS_PIPELINE_URL; else process.env.NEXUS_PIPELINE_URL = saved.url; }
     });

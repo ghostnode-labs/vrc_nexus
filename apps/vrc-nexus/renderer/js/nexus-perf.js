@@ -42,8 +42,8 @@
             + '<table class="perf-procs"><tr><th></th><th>' + esc(T('Arbeitsspeicher')) + '</th><th>CPU</th></tr>'
             + Object.entries(n.procs).map(([k, v]) => '<tr><td>' + (PROC[k] || ['•', k])[0] + ' ' + esc(T((PROC[k] || ['', k])[1])) + (v.n > 1 ? ' ×' + v.n : '') + '</td><td>' + v.mem + ' MB</td><td>' + v.cpu + ' %</td></tr>').join('') + '</table></div>';
         // 9.9.4: Live-Verbindung zu VRChat (Zustand, seit wann, Ereignisse/min – nie Token oder Adressen)
-        if (d.live) {
-            const L = d.live, ST = { connected: ['🟢', 'verbunden'], connecting: ['🟡', 'verbindet …'], disconnected: ['🔴', 'getrennt'], paused: ['⏸', 'pausiert (Panik)'], off: ['⚪', 'aus'], unavailable: ['⚪', 'nicht verfügbar'] };
+        if (d.vrclive) {
+            const L = d.vrclive, ST = { connected: ['🟢', 'verbunden'], connecting: ['🟡', 'verbindet …'], disconnected: ['🔴', 'getrennt'], paused: ['⏸', 'pausiert (Panik)'], off: ['⚪', 'aus'], unavailable: ['⚪', 'nicht verfügbar'] };
             const WHY = { setting: 'in den Einstellungen ausgeschaltet', logout: 'nicht mit VRChat angemeldet', expired: 'Sitzung abgelaufen', custom_api: 'eigene API-Adresse eingestellt', offline: 'kein Netz – Offline-Modus', panic: 'bis zur Entwarnung' };
             const st = ST[L.state] || ['•', L.state];
             h += '<div class="nc-card"><h3>⚡ ' + esc(T('Live-Verbindung zu VRChat')) + '</h3><div class="perf-grid">'

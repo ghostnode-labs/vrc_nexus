@@ -2238,7 +2238,7 @@ body.nav-side .vx-sidesub-items .vx-msec:first-child { margin-top: 4px; }
 body.nav-side .vx-sidesub-items > :not(.vx-tabbtn):not(.vx-msec) { display: flex !important; flex-direction: column; align-items: stretch; gap: 2px; margin: 0; padding: 0; border: 0; background: none; flex-wrap: nowrap; overflow: visible; }
 body.nav-side .vx-sidesub-items > :not(.vx-tabbtn):not(.vx-msec) :is(button, .chip, a) { width: 100%; justify-content: flex-start; text-align: left; min-height: 32px; padding: 8px 12px; font-size: 0.86rem; border-radius: 4px; }
 body.nav-side #nsfwBox .ns-sub { display: none; }   /* Unterpunkte stehen links */
-body.nav-side:not(.side-sub) #nsfwBox .ns-sub { display: flex; }
+body.nav-side:not(.side-sub) #nsfwBox .ns-sub { display: flex; flex-wrap: wrap; }   /* 9.9.4: bei eingeklappter Leiste stehen die Unterpunkte auf der Seite – umbrechen statt waagerecht scrollen */
 
 /* 9.3: die vier Knöpfe unten (Design, Besitzer, Schutz, Sprache) immer gleich breit */
 @media (min-width: 901px) {
