@@ -287,16 +287,24 @@ class Osc {
         this.pend.clear();
     }
     chatbox(text, sound = true) {
-        // VRChat drosselt die Chatbox – Nachrichten nacheinander mit 1,6 s Abstand
+        // VRChat drosselt die Chatbox (2026.2.1: 5 manuelle Nachrichten je 5 s, „Leaky Bucket“) – nie mehr senden als erlaubt:
+        // Nachrichten nacheinander, mind. 1,6 s Abstand UND höchstens 5 je 5 s; bei Wartezeit merkt sich throttle den Hinweis.
+        this.bucket = this.bucket || new (require('./p4').LeakyBucket)();
         this.chain = this.chain.then(async () => {
             const wait = this.lastChat + 1600 - Date.now();
             if (wait > 0) await U.sleep(wait);
+            for (let w = this.bucket.wait(); w > 0; w = this.bucket.wait()) { this.throttle = { at: Date.now(), wait: w }; await U.sleep(w); }
+            this.bucket.add();
             await this.send('/chatbox/input', str(text).replace(/\r/g, '').slice(0, 144), true, !!sound);
             this.lastChat = Date.now();
             this.lastText = str(text).slice(0, 144);
         });
         return this.chain;
     }
+    /** 9.9.4: Hinweis auf eine Drosselung der letzten 15 s (oder null) */
+    chatThrottle() { const t = this.throttle; return t && Date.now() - t.at < 15000 ? { wait_ms: t.wait } : null; }
+    /** 9.9.4 O1: Augenhöhe (Meter) an VRChat – /avatar/eyeheight; Grenzen prüft der Aufrufer (p4.clampEye) */
+    sendEyeHeight(m) { return this.send('/avatar/eyeheight', { float: Number(m) }); }
     async run(kind, p) {
         if (kind === 'chatbox') return this.chatbox(p.text, p.sound !== false);
         if (kind === 'typing') return this.send('/chatbox/typing', !!p.on);

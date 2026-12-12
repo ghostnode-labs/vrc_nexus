@@ -865,7 +865,12 @@ body.nav-mini .i18n-fab { flex: none; height: 32px; }
 .dc-av > img, .dc-av > span { position: relative; z-index: 0; }
 .dc-ring { padding: 2px; background: conic-gradient(from 210deg, var(--dc-r1), var(--dc-r2), var(--dc-r1)); box-shadow: 0 0 10px color-mix(in srgb, var(--dc-r1) 55%, transparent); }
 .dc-ring > img, .dc-ring > span { border-color: transparent !important; }
-.dc-frame { position: absolute; inset: -22%; background: center / contain no-repeat; pointer-events: none; z-index: -1; }
+.dc-frame { position: absolute; inset: -15%; background: center / contain no-repeat; pointer-events: none; z-index: 2; }   /* 9.9.4: vor dem Bild (VRChat: 130 % des Bildes) */
+.dc-frame-anim { display: none; } body:not(.no-anim) .dc-frame-anim { display: block; } body:not(.no-anim) .dc-frame-anim ~ .dc-frame, body:not(.no-anim) .dc-frame:has(+ .dc-frame-anim) { display: none; }
+@media (prefers-reduced-motion: reduce) { .dc-frame-anim { display: none !important; } body .dc-frame:has(+ .dc-frame-anim) { display: block !important; } }
+.dc-effect { position: absolute; inset: 0; background: center top / cover no-repeat; pointer-events: none; z-index: 3; opacity: .85; }
+.dc-effect-anim { display: none; } body:not(.no-anim) .dc-effect-anim { display: block; } body:not(.no-anim) .dc-effect:has(+ .dc-effect-anim) { display: none; }
+@media (prefers-reduced-motion: reduce) { .dc-effect-anim { display: none !important; } body .dc-effect:has(+ .dc-effect-anim) { display: block !important; } }
 .dc-av { isolation: isolate; } .dc-framed > img, .dc-framed > span { border-radius: 50%; }
 .dc-card { background-image: linear-gradient(100deg, transparent 30%, var(--dc-c, transparent) 135%); }
 .dc-card.dc-has-bg { background-image: linear-gradient(100deg, rgba(var(--panel-rgb), 0.94) 38%, rgba(var(--panel-rgb), 0.55) 75%, rgba(var(--panel-rgb), 0.25)), linear-gradient(100deg, transparent 30%, var(--dc-c, transparent) 135%), var(--dc-img); background-size: cover; background-position: right center; }
@@ -2308,3 +2313,17 @@ html[data-scheme="light"] .vx-head h1 .hud-ad-t { color: #9c1458; -webkit-text-f
 #psBox .btn { min-height: 32px; }
 @media (max-width: 1100px) { .ps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .ps-grid { grid-template-columns: minmax(0, 1fr); } #psBox .btn { min-height: 44px; } }
+
+/* 9.9.4 P4: Abzeichen, Tag-Chips, Boop, Größe */
+.p4-bh { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .p4-bh h5 { margin: 0; text-transform: uppercase; letter-spacing: .08em; }
+.p4-brow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.p4-b { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line, rgba(255,255,255,.18)); background: rgba(255,255,255,.04); overflow: hidden; }
+.p4-b.on { border-color: var(--accent-gold, #e8b84a); } .p4-b:focus-visible { outline: 2px solid var(--accent-cyan, #38d5e6); outline-offset: 2px; }
+.p4-b img { width: 100%; height: 100%; object-fit: contain; }
+.p4-ball { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; } .p4-ball[hidden] { display: none; }
+.p4-ball li { display: flex; gap: 10px; align-items: center; } .p4-ball img { width: 36px; height: 36px; object-fit: contain; flex: 0 0 auto; } .p4-ball span { display: flex; flex-direction: column; min-width: 0; } .p4-ball small { color: var(--text-muted); font-size: .75rem; }
+.p4-chip.p4-team { --pc: #ff7a7a; } .p4-chip.p4-early { --pc: #51e57e; } .p4-chip.p4-upload { --pc: #6aa9ff; } .p4-chip.p4-plus { --pc: #e8b84a; }
+.p4-boop { display: inline-flex; gap: 6px; align-items: center; } .p4-emo { min-height: 28px; max-width: 160px; }
+.p4-eye { margin: 8px 0; } .p4-eye summary { cursor: pointer; min-height: 28px; } .p4-eyev { width: 90px; } .p4-eyen { width: 120px; } .p4-prof { display: inline-flex; gap: 2px; }
+.p4-facegrid { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; max-height: 160px; overflow: auto; }
+.p4-st-ok { --pc: #51e57e; } .p4-st-warn { --pc: #ffb86c; }

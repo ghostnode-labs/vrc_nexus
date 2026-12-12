@@ -91,6 +91,7 @@ class WorldAuto {
     /** Spiel-Log-Ereignis (wie Obs.onGameEvent). Gibt ein Ergebnis zurück (für Tests), Fehler werden nie nach außen geworfen. */
     onGameEvent(e) {
         if (!e || e.kind !== 'world_join') return Promise.resolve('');
+        if (this.app.p4EyeForWorld) this.app.p4EyeForWorld(str(e.world_id));   // 9.9.4: gespeicherte Größe dieser Welt
         return this.onWorld(str(e.world_id)).catch(err => { this.last = { at: this.clock(), msg: '⚠ ' + (err && err.message) }; return 'fehler'; });
     }
     clearPending() { this.pending = ''; if (this.pendingTimer) { this.unlater(this.pendingTimer); this.pendingTimer = null; } }

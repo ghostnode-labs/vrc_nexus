@@ -8,6 +8,7 @@ const path = require('path');
 const U = require('./util');
 const PE = require('./profedit');
 const AG = require('./avatargallery');
+const P4 = require('./p4');
 const { VrcAuthError, UserError, now, str, int, cut, arr } = U;
 const { Vrc, UID, SYNC_MIN, OFFLINE_SYNC, FEED_KEEP_DAYS, VERSION } = require('./vrchat');
 const { Extra, NOTIF_TYPES, NOTIF_RESPONSES } = require('./extra');
@@ -413,6 +414,7 @@ class NexusApp {
             if (act.startsWith('dance_')) { if (!this.dance) throw new UserError('Das Tanz-Studio gibt es nur in der Windows-App.'); return await this.dance.handle(act, input); }   // 9.5.1
             if (act.startsWith('mv_')) { if (!this.musicviz) throw new UserError('Die Musik-Visualisierung gibt es nur in der Windows-App.'); return await this.musicviz.action(act, input); }   // 9.3
             if (act.startsWith('tts_')) { if (!this.tts) throw new UserError('Die Sprachausgabe gibt es nur in der Windows-App.'); return await this.tts.action(act, input); }
+            if (act.startsWith('p4_')) return await this.p4act(act, input);   // 9.9.4: Boop (nur Klick), Konto-Status, Impostor, Avatar-Größe
             if (act.startsWith('acct_')) return await this.account.action(act, input);
             if (act.startsWith('club_')) return await this.comm.club(act.slice(5), input);   // 7.0 Clubs & Events
             if (act.startsWith('sb_')) return await this.comm.wiki(act.slice(3), input);   // 7.2 Steckbriefe & Creator
@@ -481,7 +483,7 @@ class NexusApp {
                 if (str(input.kind) === 'chatbox' && this.osctools && !truthy(input.clear)) this.osctools.addHist(sent || str(input.text));
                 // getippte Chatbox-Nachricht zusätzlich vorlesen (Sprachausgabe → „Chatbox-Nachrichten sprechen“)
                 if (str(input.kind) === 'chatbox' && this.tts && !truthy(input.clear)) { const tc = this.tts.cfg(); if (tc.enabled && tc.on_chat) this.tts.say(sent || str(input.text), 'chatbox').catch(() => {}); }
-                return { id: nid, osc: g.oscRecent(), sent };
+                return { id: nid, osc: g.oscRecent(), sent, throttle: g.osc.chatThrottle ? g.osc.chatThrottle() : null };
             }
             case 'client_osc_status': return { osc: g.oscRecent(), state: g.stateRow() };
             case 'client_preset_save': g.presetSave(input.label, str(input.kind), input); return { presets: g.presets() };
@@ -652,6 +654,80 @@ class NexusApp {
         throw new UserError('Unbekannte Aktion.');
     }
 
+
+    // ---------------- 9.9.4 (P4) ----------------
+    /** gespeicherte Größen-Profile + „Größe je Welt“ */
+    sizeCfg() { return P4.sizeCfg(this.db.setting('p4_size', '{}')); }
+    /** Grenzen der Augenhöhe aus OSCQuery (/avatar/eyeheightmin|max|scalingallowed), sonst unbekannt */
+    eyeInfo() { const e = (this.oq && this.oq.extra && this.oq.extra.eye) || {}; const n = k => (Number.isFinite(+e[k]) && e[k] !== null && e[k] !== undefined ? +e[k] : null);
+        return { current: n('eyeheight'), min: n('eyeheightmin'), max: n('eyeheightmax'), allowed: e.eyeheightscalingallowed === undefined ? null : !!e.eyeheightscalingallowed, known: !!(this.oq && this.oq.extra && this.oq.extra.eye) }; }
+    async sendEye(value) {
+        const e = this.eyeInfo();
+        const m = P4.clampEye(value, e.min, e.max, e.allowed === false ? false : true);
+        await this.game.osc.sendEyeHeight(m);
+        return m;
+    }
+    /** Welt betreten: gespeicherte Größe dieser Welt anwenden (nach kurzer Pause, damit der Avatar geladen ist) */
+    p4EyeForWorld(worldId) {
+        try {
+            const c = this.sizeCfg(), v = c.perWorld ? c.worlds[str(worldId).toLowerCase()] : undefined;
+            if (v === undefined) return;
+            const t = setTimeout(() => { this.sendEye(v).catch(() => {}); }, 8000); if (t.unref) t.unref();
+        } catch (e) { /* nie stören */ }
+    }
+    async p4act(act, input) {
+        const v = this.vrc, acc = () => { const a = v.account(); if (!a) throw new VrcAuthError('Kein VRChat-Konto verbunden.'); return a; };
+        const soft = async fn => { try { return await fn(); } catch (e) { if (e instanceof VrcAuthError) throw e; if (e && [401, 403, 404].includes(e.status)) return null; throw e; } };
+        switch (act) {
+            // S1: nur das eigene Konto, nur lesen
+            case 'p4_standing': { const r = await soft(() => v.call(acc(), 'GET', '/auth/user/accountStanding')); return r ? { standing: P4.standingView(r) } : { standing: null, msg: 'VRChat liefert den Kontostatus gerade nicht.' }; }
+            // F: Boop – nur per Klick im Freundesprofil. Kein Weg über Makros, Plugins, Stream Deck, Handy oder lokale API (Vrc.call sperrt …/boop).
+            case 'p4_boop': {
+                const a = acc(), id = U.valid(str(input.id), 'usr');
+                if (id === a.vrc_id) throw new UserError('Du kannst dich nicht selbst booppen.');
+                if (!(v.friendList() || []).some(f => f.id === id)) throw new UserError('Boop gibt es nur bei Freunden.');
+                this.boopGate = this.boopGate || new P4.BoopGate();
+                this.boopGate.check(id);
+                const body = P4.boopBody(input);
+                await v.boop(a, id, body);
+                this.boopGate.mark(id);
+                return { msg: '👉 Boop gesendet.' };
+            }
+            case 'p4_emojis': { const a = acc(); const r = await soft(() => v.call(a, 'GET', '/inventory', { types: 'emoji', n: 60 }));
+                return { emojis: arr(r && (r.data || r)).map(i => ({ id: str(i && i.metadata && i.metadata.fileId), name: cut(str(i && i.name), 40), version: int(i && i.metadata && i.metadata.fileVersion) })).filter(e => e.id).slice(0, 60) }; }
+            // O4: Impostor – nur eigene Avatare, einzeln per Klick
+            case 'p4_impostor_stats': { const r = await soft(() => v.call(acc(), 'GET', '/avatars/impostor/queue/stats')); return { stats: r ? P4.impostorStats(r) : null }; }
+            case 'p4_impostor': {
+                const a = acc(), id = U.valid(str(input.id), 'avtr'), op = str(input.op);
+                if (!['enqueue', 'delete'].includes(op)) throw new UserError('Unbekannte Aktion.');
+                const av = await v.call(a, 'GET', '/avatars/' + encodeURIComponent(id));
+                if (str(av.authorId) !== a.vrc_id) throw new UserError('Ein Impostor lässt sich nur für eigene Avatare erzeugen oder löschen.');
+                if (op === 'enqueue') { await v.call(a, 'POST', '/avatars/' + encodeURIComponent(id) + '/impostor/enqueue'); return { msg: 'Impostor wird erzeugt – das kann etwas dauern.' }; }
+                await v.call(a, 'DELETE', '/avatars/' + encodeURIComponent(id) + '/impostor'); return { msg: 'Impostor gelöscht.' };
+            }
+            // O1: Avatar-Größe
+            case 'p4_eye_state': return { eye: this.eyeInfo(), cfg: this.sizeCfg(), world: str(this.game.state && this.game.state.worldId) };
+            case 'p4_eye_set': { const m = await this.sendEye(input.value); return { value: m, msg: 'Größe gesendet: ' + m + ' m.' }; }
+            case 'p4_eye_profile': {   // speichern / löschen
+                const c = this.sizeCfg(), name = cut(str(input.name).trim(), 30);
+                if (!name) throw new UserError('Bitte einen Namen angeben.');
+                if (str(input.op) === 'delete') c.profiles = c.profiles.filter(p => p.name !== name);
+                else { const e = this.eyeInfo(), val = P4.clampEye(input.value, e.min, e.max, true); c.profiles = c.profiles.filter(p => p.name !== name).concat([{ name, value: val }]).slice(-20); }
+                this.db.setSetting('p4_size', JSON.stringify(c)); return { cfg: this.sizeCfg() };
+            }
+            case 'p4_eye_world': {   // „Größe je Welt“ an/aus und Wert der aktuellen Welt merken/entfernen
+                const c = this.sizeCfg();
+                if (input.on !== undefined) c.perWorld = truthy(input.on);
+                const w = str(input.world).toLowerCase();
+                if (w) { if (str(input.op) === 'delete') delete c.worlds[w]; else { if (!/^wrld_[0-9a-f-]{36}$/.test(w)) throw new UserError('Ungültige Welt.'); const e = this.eyeInfo(); c.worlds[w] = P4.clampEye(input.value, e.min, e.max, true); } }
+                this.db.setSetting('p4_size', JSON.stringify(c)); return { cfg: this.sizeCfg() };
+            }
+            // O2/O3: Avatar-Name und Gesichts-Tracking-Werte aus OSCQuery
+            case 'p4_oscq': { const x = (this.oq && this.oq.extra) || {}; return { name: str(x.name), face: x.face || {}, known: !!this.oq && !!this.oq.vrchat }; }
+        }
+        throw new UserError('Unbekannte Aktion.');
+    }
+
     // ---------------- VRChat-Aktionen ----------------
     async action(act, input, files, acc, id, user, valid) {
         const v = this.vrc, x = this.x, db = this.db;
@@ -704,6 +780,7 @@ class NexusApp {
                     // 3.8.3: Profilkarte – Sprachen, Abzeichen, 18+, Banner, aktueller Avatar, Avatar-Klonen
                     languages: arr(u.tags).map(t => (/^language_([a-z]{3})$/.exec(str(t)) || [])[1]).filter(Boolean).slice(0, 6),
                     badges: arr(u.badges).filter(b => b && b.showcased !== false && U.https(b.badgeImageUrl)).slice(0, 12).map(b => ({ img: U.https(b.badgeImageUrl), name: cut(str(b.badgeName), 60), desc: cut(str(b.badgeDescription), 160) })),
+                    badge_list: P4.badgeList(u).slice(0, 100), chips: P4.tagChips(u.tags, u.developerType), mine: u.id === acc.vrc_id,
                     age18: str(u.ageVerificationStatus) === '18+' || u.ageVerified === true,
                     banner: (deco && deco.banner) || U.https(u.profilePicOverride) || U.https(u.currentAvatarImageUrl) || '',
                     avatar_thumb: U.https(u.currentAvatarThumbnailImageUrl) || '', clone: u.allowAvatarCopying === true ? true : u.allowAvatarCopying === false ? false : null } };
@@ -816,7 +893,7 @@ class NexusApp {
                 return { group: { id: g.id, name: str(g.name), short: str(g.shortCode) + '.' + str(g.discriminator), icon: str(g.iconUrl), banner: str(g.bannerUrl),
                     desc_html: U.formatText(g.description), rules_html: U.formatText(g.rules), members: int(g.memberCount), online: int(g.onlineMemberCount), privacy: str(g.privacy),
                     join_state: str(g.joinState), perms: arr(my && my.permissions), owner: g.ownerId === acc.vrc_id, rep: !!(my && my.isRepresenting), member: !!my,
-                    roles: arr(g.roles).map(r => ({ id: str(r.id), name: str(r.name) })), links: arr(g.links).filter(l => /^https?:\/\//.test(str(l))) } };
+                    roles: arr(g.roles).map(r => ({ id: str(r.id), name: str(r.name) })), chips: P4.groupRoleChips(g.ownerId === acc.vrc_id, arr(my && my.permissions), Vrc.MOD_PERMS), links: arr(g.links).filter(l => /^https?:\/\//.test(str(l))) } };
             }
             case 'group_members': case 'group_requests': case 'group_bans': {
                 const p = { group_members: 'members', group_requests: 'requests', group_bans: 'bans' }[act];
@@ -1075,7 +1152,7 @@ class NexusApp {
             case 'avatar': {
                 const a = await call('GET', '/avatars/' + enc(valid(id, 'avtr')));
                 x.historyAdd('avatar', a.id, str(a.name), str(a.thumbnailImageUrl), str(a.authorName));
-                return { avatar: { id: a.id, name: str(a.name), author: str(a.authorName), author_id: str(a.authorId), image: str(a.imageUrl || a.thumbnailImageUrl), desc_html: U.formatText(a.description),
+                return { avatar: { id: a.id, name: str(a.name), author: str(a.authorName), author_id: str(a.authorId), mine: str(a.authorId) === acc.vrc_id, image: str(a.imageUrl || a.thumbnailImageUrl), desc_html: U.formatText(a.description),
                     status: str(a.releaseStatus), created: str(a.created_at), updated: str(a.updated_at), version: int(a.version), featured: !!a.featured, current: str(acc.me.currentAvatar) === a.id,
                     tags: arr(a.tags).filter(t => /^(author_tag_|content_)/.test(t)).map(t => t.replace(/^(author_tag_|content_)/, '')), platforms: platforms(a.unityPackages),
                     performance: arr(a.unityPackages).filter(p => p.performanceRating).map(p => (U.VRC_PLATFORM[p.platform] || '') + ': ' + p.performanceRating),

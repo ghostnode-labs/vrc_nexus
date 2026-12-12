@@ -7557,6 +7557,8 @@ require('./dnsfallback.test')(test);
 require('./loginwin.test')(test);
 // 9.8 VR-Bewegung: neue Aktionen, echte SteamVR-Belegung anzeigen, Belegung in der App ändern (Attrappen)
 require('./vrbind.test')(test);
+// 9.9.4 P4: 403-Zuordnung, Abzeichen/Tag-Chips, Boop (nur Klick), Chatbox-Leaky-Bucket, Augenhöhe, Konto-Status, Impostor
+require('./p4_994.test')(test);
 // 🐾 Fluffogotchi auf der Uhr: Spielregeln + Abgleich in Java = Webseite (gleiche Testfälle, javac)
 require('./watchpet.test')(test);
 // 9.9 Paket G: Stream-Deck-Lautstärke, Offline am PC, Vorlagen

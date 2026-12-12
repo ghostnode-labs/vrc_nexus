@@ -206,8 +206,15 @@ class OscQuery {
         const ch = t && t.CONTENTS && t.CONTENTS.change;
         const cid = ch ? str(Array.isArray(ch.VALUE) ? ch.VALUE[0] : ch.VALUE) : '';
         if (/^avtr_[0-9a-f-]{36}$/i.test(cid)) this.avatarId = cid;
+        // 9.9.4: /avatar/name, Größe (eyeheight*) und Gesichts-Tracking-Werte (neues OSC, nur wenn VRChat sie im Baum anbietet)
+        const val = n => (n && Array.isArray(n.VALUE) ? n.VALUE[0] : n && n.VALUE);
+        const ex = { name: '', eye: null, face: {} };
         const walk = n => {
             if (!n || typeof n !== 'object') return;
+            const fp = str(n.FULL_PATH);
+            if (fp === '/avatar/name') ex.name = str(val(n)).slice(0, 120);
+            else if (/^\/avatar\/eyeheight(min|max|scalingallowed)?$/.test(fp)) { ex.eye = ex.eye || {}; ex.eye[fp.slice(7)] = val(n); }
+            else if (n.TYPE && /^\/(tracking\/(face|eye)|avatar\/parameters\/(FT\/|v2\/))/i.test(fp) && Object.keys(ex.face).length < 120) ex.face[fp] = val(n);
             if (n.TYPE && n.FULL_PATH && n.FULL_PATH.startsWith('/avatar/parameters/')) {
                 const ty = String(n.TYPE)[0];
                 out[n.FULL_PATH.slice(19)] = { type: ty === 'T' || ty === 'F' ? 'bool' : ty === 'i' ? 'int' : ty === 'f' ? 'float' : 'other', value: Array.isArray(n.VALUE) ? n.VALUE[0] : n.VALUE };
@@ -215,6 +222,7 @@ class OscQuery {
             for (const c of Object.values(n.CONTENTS || {})) walk(c);
         };
         walk(t);
+        this.extra = ex;
         this.params = out; this.treeAt = Date.now();
         if (this.onParams) this.onParams(out);
         return out;

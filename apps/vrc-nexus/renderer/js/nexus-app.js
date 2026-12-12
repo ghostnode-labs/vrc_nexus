@@ -1432,7 +1432,7 @@
         const card = (o, attr) => '<button type="button" class="vx-card" ' + attr + '="' + esc(o.id) + '">' + img(o.thumb, 'vx-card-img', o.name) + '<span class="vx-card-body"><b>' + esc(o.name) + '</b><small>'
             + esc(o.author ? 'von ' + o.author : '') + '</small><span class="vx-card-meta">' + (o.occupants ? '<span>🟢 ' + UI.num(o.occupants) + '</span>' : '') + (o.favorites ? '<span>⭐ ' + UI.num(o.favorites) + '</span>' : '')
             + (o.status && o.status !== 'public' ? '<span>' + esc(o.status) + '</span>' : '') + '</span></span></button>';
-        const err = d => d.error ? '<div class="vx-error">⚠ ' + esc(d.error) + '</div>' : '';
+        const err = d => d.error ? '<div class="vx-error">⚠ ' + esc(d.error) + '</div>' : d.restricted ? '<div class="vx-empty">Nur bei deinem eigenen Profil sichtbar (VRChat zeigt Favoriten/Avatare anderer nicht).</div>' : '';
         if (t === 'p18') {
             const p = u._p18 || {}, P = window.NexusProfile18;
             pane.innerHTML = '<div class="nc-card cm-p18">' + P.factsView(p.facts) + P.nsfwView(p.nsfw_facts, p.nsfw_bio) + '</div>';
