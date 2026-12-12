@@ -246,7 +246,7 @@ class Profiles {
         for (const f of [p.file, p.file + '.tmp']) { try { fs.unlinkSync(path.join(this.dir, f)); } catch (e) { /* schon weg */ } }
         j.list = j.list.filter(x => x !== p);
         save(this.dir, j);
-        try { if (this.app.vaccounts) this.app.vaccounts.load(); } catch (e) { /* 9.9.4: gespeicherte VRChat-Konten des Profils (Sitzung, Passwort) sofort mit entfernen */ }
+        try { if (this.app.vaccounts) this.app.vaccounts.dropProfile(p.id); } catch (e) { /* 9.9.4: gespeicherte VRChat-Konten des Profils (Sitzung, Passwort) sofort mit entfernen */ }
         return Object.assign(this.list(), { msg: 'Konto „' + (p.label || p.name || p.id) + '“ und seine Daten auf diesem Gerät entfernt.' });
     }
     /** Verwalter: Name, Rolle, Kinder/Jugend und ausgeblendete Gruppen eines Profils */
