@@ -9,6 +9,7 @@
  */
 const U = require('./util');
 const Cal = require('./vrccal');
+const P4 = require('./p4');
 const { VrcAuthError, UserError, now, str, int, cut, arr, obj } = U;
 
 const VRC_API_DEFAULT = 'https://api.vrchat.cloud/api/1';
@@ -64,10 +65,12 @@ class Vrc {
         return [res.status, json];
     }
 
-    errorText(code, json) {
+    /** 9.9.4: 401/403 von VRChat – 403 ist NIE „abgemeldet“; 401 nur, wenn die Sitzung wirklich abgelaufen ist (sessionOk=false). */
+    errorText(code, json, sessionOk) {
+        if (code === 401 && sessionOk === true) code = 403;   // Sitzung gültig, aber VRChat verweigert diese Daten (z. B. „You can only browse your own avatars“)
         let msg = json && (json.error && json.error.message || json.message) || '';
         msg = (typeof msg === 'string' ? msg : JSON.stringify(msg)).replace(/^["\s]+|["\s]+$/g, '');
-        const hints = { 401: 'Nicht (mehr) angemeldet.', 403: 'Keine Berechtigung dafür.', 404: 'Nicht gefunden.', 429: 'Zu viele Anfragen – VRChat bremst gerade. Bitte kurz warten.',
+        const hints = { 401: 'Nicht (mehr) angemeldet.', 403: 'VRChat verweigert den Zugriff auf diese Daten (nicht abgemeldet).', 404: 'Nicht gefunden.', 429: 'Zu viele Anfragen – VRChat bremst gerade. Bitte kurz warten.',
             500: 'Fehler bei VRChat.', 502: 'VRChat ist gerade überlastet.', 503: 'VRChat ist gerade nicht verfügbar.' };
         return (hints[code] || 'Fehler ' + code + '.') + (msg ? ' (' + msg + ')' : '');
     }
@@ -144,6 +147,13 @@ class Vrc {
     }
     /** API-Aufruf im Namen des Kontos; bei abgelaufener Sitzung VrcAuthError */
     async call(acc, method, path, query = {}, body = null) {
+        // 9.9.4: Boop nur per Klick (Vrc.boop) – nie über Plugins, Makros, Stream Deck oder die lokale API
+        if (P4.isBoopPath(path)) throw new UserError('Boop gibt es nur per Klick im Profil einer befreundeten Person.');
+        return this._call(acc, method, path, query, body);
+    }
+    /** 9.9.4: einmaliger Boop an einen Freund (POST /users/{id}/boop) – Aufrufer prüft Klick, Freundschaft und Abklingzeit */
+    async boop(acc, userId, body) { return this._call(acc, 'POST', '/users/' + encodeURIComponent(userId) + '/boop', {}, body || {}); }
+    async _call(acc, method, path, query = {}, body = null) {
         const before = JSON.stringify(acc.cookie_jar);
         const [code, json] = await this.http(acc.cookie_jar, method, path, query, body);
         if (JSON.stringify(acc.cookie_jar) !== before) this.db.prepare('UPDATE accounts SET cookies = ? WHERE user_id = ?').run(this.crypt.encrypt(JSON.stringify(acc.cookie_jar)), UID);
@@ -154,7 +164,10 @@ class Vrc {
             if (!expired) { try { expired = (await this.http(acc.cookie_jar, 'GET', '/auth/user'))[0] === 401; } catch (e) { expired = false; } }
             if (expired) { this.expire(); throw new VrcAuthError('Die VRChat-Sitzung ist abgelaufen – du wurdest abgemeldet. Bitte neu anmelden.'); }
         }
-        if (code < 200 || code >= 300) { const err = new UserError(this.errorText(code, json)); err.code = code; throw err; }   // 9.9.4: Statuscode für „404 = gibt es nicht“
+        if (method === 'PUT' && /^\/users\/usr_[^/]+$/.test(path) && P4.textRejected(code, json && (json.error && json.error.message || json.message))) {
+            const ue = new UserError(P4.TEXT_REJECT_MSG); ue.status = code; ue.code = code; throw ue;   // 9.9.4 S2
+        }
+        if (code < 200 || code >= 300) { const ue = new UserError(this.errorText(code, json, code === 401 ? true : undefined)); ue.status = code; ue.code = code; throw ue; }   // 9.9.4: code (Kalender: 404 = gibt es nicht) + status (P4)
         return json === null ? {} : json;
     }
     /** 9.9.4: Textantwort (z. B. .ics) im Namen des Kontos; Statuscode wie bei call() am Fehler */

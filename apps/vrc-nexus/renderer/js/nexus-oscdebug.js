@@ -34,7 +34,7 @@
         if (!box.dataset.bound) {
             box.dataset.bound = '1';
             box.innerHTML = '<div class="od-head"><input type="search" class="od-q" placeholder="Parameter suchen …"><select class="od-only"><option value="all">alle</option><option value="sps">nur SPS / OGB</option><option value="recent">zuletzt geändert (10 s)</option></select>'
-                + '<button type="button" class="btn btn-sm od-pause">⏸ Anhalten</button><button type="button" class="btn btn-sm od-copy">⧉ Als JSON kopieren</button><span class="od-info"></span></div><div class="od-list"></div>';
+                + '<button type="button" class="btn btn-sm od-pause">⏸ Anhalten</button><button type="button" class="btn btn-sm od-copy">⧉ Als JSON kopieren</button><span class="od-info"></span></div><div data-p4="oscq"></div><div data-p4="eye"></div><div class="od-list"></div>';
             box.querySelector('.od-q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); if (last) render(last); });
             box.querySelector('.od-only').addEventListener('change', e => { only = e.target.value; if (last) render(last); });
             box.querySelector('.od-pause').addEventListener('click', e => { paused = !paused; e.target.textContent = paused ? '▶ Weiter' : '⏸ Anhalten'; });

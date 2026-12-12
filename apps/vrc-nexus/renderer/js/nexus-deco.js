@@ -18,6 +18,7 @@
         el.classList.remove('dc-card', 'dc-has-bg');
         ['--dc-c', '--dc-img'].forEach(k => el.style.removeProperty(k));
         el.querySelectorAll(':scope .dc-av').forEach(w => { if (w.closest('[data-user], .vx-u-head') === el) { const i = w.querySelector(AV); if (i) w.replaceWith(i); else w.remove(); } });
+        el.querySelectorAll(':scope > .dc-effect').forEach(x => x.remove());
         el.querySelectorAll('.dc-vrcp').forEach(b => { if (b.closest('[data-user], .vx-u-head') === el) b.remove(); });
         el.querySelectorAll('.dc-name').forEach(n => { n.classList.remove('dc-name'); n.style.removeProperty('--dc-n1'); n.style.removeProperty('--dc-n2'); });
         if (!d || !on) return;
@@ -34,7 +35,17 @@
             w.className = 'dc-av' + (d.frame ? ' dc-framed' : ' dc-ring');
             if (d.ring) { w.style.setProperty('--dc-r1', d.ring[0]); w.style.setProperty('--dc-r2', d.ring[1]); }
             av.replaceWith(w); w.appendChild(av);
-            if (d.frame && src(d.frame)) { const f = document.createElement('i'); f.className = 'dc-frame'; f.style.backgroundImage = src(d.frame); if (d.frame_name) w.title = d.frame_name; w.appendChild(f); }
+            // 9.9.4: Rahmen liegt VOR dem Bild (vorher dahinter und damit vom runden Bild verdeckt); animierte Fassung per CSS, bei „Bewegung reduzieren“ nur das Standbild
+            if (d.frame && src(d.frame)) {
+                const f = document.createElement('i'); f.className = 'dc-frame'; f.style.backgroundImage = src(d.frame); if (d.frame_name) w.title = d.frame_name; w.appendChild(f);
+                if (d.frame_anim && src(d.frame_anim)) { const a = document.createElement('i'); a.className = 'dc-frame dc-frame-anim'; a.style.backgroundImage = src(d.frame_anim); w.appendChild(a); }
+            }
+        }
+        // 9.9.4: Profil-Effekt (Muster-Overlay) nur in der großen Profilkarte
+        if (el.matches('.vx-u-head') && d.effect && src(d.effect)) {
+            const e = document.createElement('i'); e.className = 'dc-effect'; e.setAttribute('aria-hidden', 'true'); e.style.backgroundImage = src(d.effect);
+            el.appendChild(e);
+            if (d.effect_anim && src(d.effect_anim)) { const a = document.createElement('i'); a.className = 'dc-effect dc-effect-anim'; a.setAttribute('aria-hidden', 'true'); a.style.backgroundImage = src(d.effect_anim); el.appendChild(a); }
         }
         // Name: Verlauf des Namens-Effekts
         // genauester Treffer zuerst (Reihenfolge in NAME), damit z. B. der Status-Punkt nicht mit eingefärbt wird

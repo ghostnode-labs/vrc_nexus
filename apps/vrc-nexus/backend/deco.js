@@ -7,7 +7,7 @@
  * eine https-URL wird direkt genommen. Katalog wird 24 h zwischengespeichert.
  * 3.5.2: ohne Banner gibt es ein Ersatz-Banner – mit VRC+ das eigene Profilbild, sonst das Bild des aktuellen Avatars.
  */
-const { str, int, now, cut } = require('./util');
+const { str, int, now, cut, arr } = require('./util');
 
 const UID = 1;
 const TYPES = ['iconFrame', 'nameplateEffect', 'profileEffect', 'profileBackground'];
@@ -57,7 +57,7 @@ class Deco {
     /** Katalog laden (öffentlich, mit eigener Sitzung) → Map ID/Name → Eintrag */
     async catalog(force) {
         if (this.cat && !force && now() - this.catAt < CAT_TTL) return this.cat;
-        if (!this.cat) { try { const c = JSON.parse(this.app.db.setting('deco_catalog2', '') || 'null'); if (c && c.at && c.items) { this.cat = c.items; this.catAt = c.at; if (!force && now() - c.at < CAT_TTL) return this.cat; } } catch (e) { /* neu laden */ } }
+        if (!this.cat) { try { const c = JSON.parse(this.app.db.setting('deco_catalog3', '') || 'null'); if (c && c.at && c.items) { this.cat = c.items; this.catAt = c.at; if (!force && now() - c.at < CAT_TTL) return this.cat; } } catch (e) { /* neu laden */ } }
         if (this.busy) return this.busy;
         this.busy = (async () => {
             const items = {};
@@ -67,13 +67,16 @@ class Deco {
                 for (const x of Array.isArray(list) ? list : (list && Array.isArray(list.data) ? list.data : [])) {
                     const m = x.metadata || {};
                     // Bild: zuerst das eigentliche Asset (nur Rahmen), dann die Vorschau (die kann einen Platzhalter-Avatar in der Mitte haben)
-                    const asset = (m.assets || []).find(a => a && url(a.url) && !/sheet|anim/i.test(str(a.type))) || {};
-                    const e = { type: t, name: cut(str(x.name), 60), img: url(asset.url) || url(m.imageUrl) || url(x.imageUrl), g1: color(m.gradientStart), g2: color(m.gradientEnd), anim: !!m.animated };
+                    // Assets laut VRChat: base (still), mainAnimation (Dauerschleife), introAnimation (einmalig) – Adapted from VRCX (src/components/IconFrame.vue, f61760d), MIT, (c) 2019-2026 pypy and individual contributors
+                    const assets = arr(m.assets).filter(a => a && url(a.url));
+                    const asset = assets.find(a => str(a.type) === 'base') || assets.find(a => !/sheet|anim/i.test(str(a.type))) || {};
+                    const main = assets.find(a => str(a.type) === 'mainAnimation') || {};
+                    const e = { type: t, name: cut(str(x.name), 60), img: url(asset.url) || url(m.imageUrl) || url(x.imageUrl), anim_img: url(main.url), g1: color(m.gradientStart), g2: color(m.gradientEnd), anim: !!main.url || !!m.animated };
                     if (str(x.id)) items[str(x.id)] = e;
                     if (e.name) items['n:' + t + ':' + e.name.toLowerCase()] = e;
                 }
             }
-            if (Object.keys(items).length) { this.cat = items; this.catAt = now(); this.app.db.setSetting('deco_catalog2', JSON.stringify({ at: this.catAt, items })); }
+            if (Object.keys(items).length) { this.cat = items; this.catAt = now(); this.app.db.setSetting('deco_catalog3', JSON.stringify({ at: this.catAt, items })); }
             else if (!this.cat) { this.cat = {}; this.catAt = now() - CAT_TTL + 3600; }   // nicht erreichbar: in 1 h erneut
             return this.cat;
         })().finally(() => { this.busy = null; });
@@ -92,10 +95,10 @@ class Deco {
         const f = this.look(d.frame, 'iconFrame'), n = this.look(d.nameplate, 'nameplateEffect'), e = this.look(d.effect, 'profileEffect');
         const bg = d.banner_type && /background/i.test(d.banner_type) ? this.look(d.banner_type, 'profileBackground') : null;
         const r = {
-            frame: f ? f.img : '', frame_name: f ? f.name : d.frame ? 'Rahmen' : '',
+            frame: f ? (f.img || f.anim_img) : '', frame_anim: f ? f.anim_img || '' : '', frame_name: f ? f.name : d.frame ? 'Rahmen' : '',
             ring: f && f.g1 ? [f.g1, f.g2 || f.g1] : null,
             name_grad: n && n.g1 ? [n.g1, n.g2 || n.g1] : null,
-            effect: e ? e.img : '', effect_grad: e && e.g1 ? [e.g1, e.g2 || e.g1] : null,
+            effect: e ? (e.img || e.anim_img) : '', effect_anim: e ? e.anim_img || '' : '', effect_grad: e && e.g1 ? [e.g1, e.g2 || e.g1] : null,
             color: d.banner_color, banner: d.banner_url || (bg ? bg.img : '') || d.banner_avatar || d.banner_fb || '',
             vrcplus: !!d.vrcplus,
         };

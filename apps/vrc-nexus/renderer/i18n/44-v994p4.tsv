@@ -1,0 +1,27 @@
+Abzeichen	Badges	Badges	バッジ
+Alle sehen	See all	Tout voir	すべて見る
+angezeigt	shown	affiché	表示中
+Einen Boop senden (nur per Klick, mit Pause)	Send a boop (click only, with a cooldown)	Envoyer un boop (clic uniquement, avec pause)	ブープを送る（クリックのみ・クールダウンあり）
+Emoji für den Boop	Emoji for the boop	Emoji pour le boop	ブープ用の絵文字
+ohne Emoji	no emoji	sans emoji	絵文字なし
+Kontostatus (VRChat)	Account standing (VRChat)	État du compte (VRChat)	アカウントの状態（VRChat）
+Bereinigung in	Cleared in	Effacé dans	解除まで
+Impostor erzeugen	Create impostor	Créer l'imposteur	インポスターを作成
+Impostor löschen	Delete impostor	Supprimer l'imposteur	インポスターを削除
+Impostor dieses Avatars löschen?	Delete this avatar's impostor?	Supprimer l'imposteur de cet avatar ?	このアバターのインポスターを削除しますか？
+Warteschlange: keine Angabe von VRChat	Queue: no information from VRChat	File d'attente : aucune information de VRChat	キュー：VRChatからの情報なし
+kein Name im OSCQuery	no name in OSCQuery	aucun nom dans OSCQuery	OSCQueryに名前なし
+OSCQuery nicht verbunden	OSCQuery not connected	OSCQuery non connecté	OSCQuery未接続
+Gesichts-Tracking	Face tracking	Suivi du visage	フェイストラッキング
+Avatar-Größe (OSC)	Avatar size (OSC)	Taille de l'avatar (OSC)	アバターサイズ（OSC）
+Grenzen unbekannt (OSCQuery nicht verbunden)	Limits unknown (OSCQuery not connected)	Limites inconnues (OSCQuery non connecté)	上限・下限不明（OSCQuery未接続）
+Dieser Avatar oder diese Welt erlaubt keine Größenänderung.	This avatar or world does not allow resizing.	Cet avatar ou ce monde n'autorise pas le redimensionnement.	このアバターまたはワールドではサイズ変更できません。
+Augenhöhe in Metern	Eye height in metres	Hauteur des yeux en mètres	目の高さ（メートル）
+Erlaubt	Allowed	Autorisé	許可範囲
+Größe je Welt automatisch setzen	Set size per world automatically	Définir la taille automatiquement par monde	ワールドごとにサイズを自動設定
+Größe dieser Welt ändern	Change this world's size	Modifier la taille de ce monde	このワールドのサイズを変更
+Aktuelle Größe für diese Welt merken	Remember the current size for this world	Mémoriser la taille actuelle pour ce monde	現在のサイズをこのワールドに記憶
+Diese Person hast du gerade gebooped – bitte kurz warten.	You just booped this person – please wait a moment.	Tu viens de booper cette personne – patiente un instant.	この人には今ブープしたばかりです。少し待ってください。
+Nur bei deinem eigenen Profil sichtbar (VRChat zeigt Favoriten/Avatare anderer nicht).	Only visible on your own profile (VRChat does not show other people's favourites/avatars).	Visible uniquement sur ton propre profil (VRChat n'affiche pas les favoris/avatars des autres).	自分のプロフィールでのみ表示されます（VRChatは他の人のお気に入り・アバターを表示しません）。
+VRChat verweigert den Zugriff auf diese Daten (nicht abgemeldet).	VRChat refuses access to this data (you are not logged out).	VRChat refuse l'accès à ces données (tu n'es pas déconnecté).	VRChatがこのデータへのアクセスを拒否しました（ログアウトではありません）。
+VRChat hat den Text abgelehnt (automatische Textprüfung).	VRChat rejected the text (automatic text check).	VRChat a rejeté le texte (vérification automatique du texte).	VRChatがテキストを拒否しました（自動テキストチェック）。

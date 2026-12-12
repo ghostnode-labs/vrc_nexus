@@ -1076,7 +1076,10 @@ class Tools {
     async userTab(id, tab) {
         U.valid(id, 'usr');
         const e = encodeURIComponent(id);
-        const quiet = async fn => { try { return await fn(); } catch (x) { if (x instanceof VrcAuthError) throw x; return { error: x.message }; } };
+        // 9.9.4: VRChat zeigt Lieblingswelten/Avatare anderer nicht (401/403) – kein Fehler, kein Abmelden, ruhiger Hinweis
+        const acc0 = this.acc(), mine = !!acc0 && acc0.vrc_id === id;
+        const quiet = async fn => { try { return await fn(); } catch (x) { if (x instanceof VrcAuthError) throw x; if (x && (x.status === 401 || x.status === 403)) return { restricted: true }; return { error: x.message }; } };
+        if (!mine && (tab === 'favworlds' || tab === 'avatars')) return { restricted: true };
         switch (tab) {
             case 'mutuals': return quiet(async () => {
                 const out = [];

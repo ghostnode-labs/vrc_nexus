@@ -817,14 +817,16 @@
             + '<div class="vx-u-tags"><span class="vx-pill" style="--pc:' + esc(tcol(u)) + '">' + esc(u.trust[0]) + '</span>'
             + (u.age18 ? '<span class="vx-pill" style="--pc:#38d5e6" title="Altersverifiziert (VRChat)">🪪 18+</span>' : '')
             + (u.nexus_admin ? '<span class="vx-pill nx-admin-pill" title="Entwicklerin von VRC Nexus">👑 Nexus Admin</span>' : '') + (u.platform ? '<span class="vx-pill">' + esc(u.platform) + '</span>' : '')
-            + (u.is_friend ? '<span class="vx-pill" style="--pc:#51e57e">Freund</span>' : '') + (window.NexusWarn ? window.NexusWarn.pill(u.warn) : '') + (u.favorite ? '<span class="vx-pill rep">⭐ Favorit</span>' : '') + '</div>'
+            + (u.is_friend ? '<span class="vx-pill" style="--pc:#51e57e">Freund</span>' : '') + (u.chips || []).map(c => '<span class="vx-pill p4-chip p4-' + esc(c.kind) + '">' + esc(c.label) + '</span>').join('') + (window.NexusWarn ? window.NexusWarn.pill(u.warn) : '') + (u.favorite ? '<span class="vx-pill rep">⭐ Favorit</span>' : '') + '</div>'
             + ((u.languages || []).length ? '<div class="u-langs">' + u.languages.map(c => '<span class="u-lang">' + (LANG[c] ? LANG[c][0] + ' ' + esc(LANG[c][1]) : esc(c)) + ' <small>(' + esc(c) + ')</small></span>').join('') + '</div>' : '')
-            + ((u.badges || []).length ? '<div class="u-badges">' + u.badges.map(b => '<img src="' + esc(pic(b.img) || b.img) + '" alt="' + esc(b.name) + '" title="' + esc(b.name + (b.desc ? ' – ' + b.desc : '')) + '" loading="lazy" referrerpolicy="no-referrer">').join('') + '</div>' : '')
+            + (!(u.badge_list || []).length && (u.badges || []).length ? '<div class="u-badges">' + u.badges.map(b => '<img src="' + esc(pic(b.img) || b.img) + '" alt="' + esc(b.name) + '" title="' + esc(b.name + (b.desc ? ' – ' + b.desc : '')) + '" loading="lazy" referrerpolicy="no-referrer">').join('') + '</div>' : '')
             + (u.clone !== null && u.clone !== undefined ? '<div class="u-kv"><span>Avatar klonen</span><b>' + (u.clone ? 'erlaubt' : 'aus') + '</b></div>' : '')
             + '</div>'
             + (u.avatar_thumb ? '<div class="u-sub"><h5>Avatar</h5><div class="u-avinfo">' + img(u.avatar_thumb, 'u-avthumb', 'Avatar') + '<span class="vx-small">Aktueller Avatar</span></div></div>' : '')
             + ((u.groups || []).length ? '<div class="u-sub"><h5>Vertretene Gruppe</h5>' + (repG.length ? repG.map(g => '<button type="button" class="u-repg" data-opengroup="' + esc(g.id) + '">' + img(g.icon, 'u-gicon', g.name) + '<span><b>' + esc(g.name) + '</b><small>' + g.members + ' Mitglieder' + (mineG.has(g.id) ? ' · 🤝 gemeinsam' : '') + '</small></span></button>').join('') : '<span class="vx-small">Keine Gruppe vertreten.</span>')
                 + '<button type="button" class="btn btn-sm u-allg" data-ugroups="1">＋ Alle Gruppen (' + u.groups.length + ' · ' + u.groups.filter(g => mineG.has(g.id)).length + ' gemeinsam)</button></div>' : '')
+            + (window.NexusP4 ? window.NexusP4.badgeBlock(u) : '')
+            + (u.mine ? '<div class="u-sub" data-p4="standing"></div>' : '')
             + '</div>';
         if (l.kind === 'world') {
             h += '<div class="vx-u-loc">' + img(w.thumb, 'vx-u-world', '') + '<div><b><a href="#" data-world="' + esc(l.world) + '">' + esc((w.name) || 'Unbekannte Welt') + '</a></b><small>' + esc(l.label) + (w.author ? ' · von ' + esc(w.author) : '') + (w.capacity ? ' · max. ' + w.capacity : '') + '</small><span class="vx-u-btns">'
@@ -874,6 +876,7 @@
         h += '</div><div><h4>Verlauf</h4><div class="vx-u-feed" id="uFeed">Lade …</div>' + (window.NexusWarn ? '<div id="uWarn"></div>' : '') + '</div></div>';
         h += '<div class="vx-u-actions"><a class="btn btn-sm" href="https://vrchat.com/home/user/' + encodeURIComponent(u.id) + '" target="_blank" rel="noopener noreferrer">↗ vrchat.com</a>'
             + (myLoc && u.is_friend ? '<button type="button" class="btn btn-sm btn-gold" data-act="invite" title="In deine aktuelle Instanz einladen">📨 Zu mir einladen</button>' : '')
+            + (u.is_friend && !u.mine && window.NexusP4 ? window.NexusP4.boopButton(u) : '')
             + '<button type="button" class="btn btn-sm" data-mod="mute">🔇 Stummschalten</button><button type="button" class="btn btn-sm" data-mod="hideAvatar">🙈 Avatar ausblenden</button><button type="button" class="btn btn-sm btn-danger" data-mod="block">⛔ Blockieren</button>'
             + (u.is_friend ? '<button type="button" class="btn btn-sm btn-danger" data-act="unfriend">Freundschaft beenden</button>' : '<button type="button" class="btn btn-sm btn-gold" data-act="friend_request">＋ Freundschaftsanfrage</button>') + '</div>';
         const body = $('#userBody');
@@ -1722,7 +1725,7 @@
             if (g.member && can(g, 'group-audit-view')) tabs.push(['audit', '📋 Protokoll']);
             if (g.galleries) tabs.push(['galleries', '🖼 Galerien']);   // 9.9.4
             box.innerHTML = '<div class="panel vx-gd">' + (pic(g.banner) ? '<div class="vx-gd-banner" style="background-image:url(\'' + esc(pic(g.banner).replace(/['"()\\\s]/g, encodeURIComponent)) + '\')"></div>' : '')
-                + '<div class="vx-gd-head">' + img(g.icon, 'vx-g-icon lg', '') + '<div><h2>' + esc(g.name) + '</h2><small>' + esc(g.short) + ' · ' + g.members + ' Mitglieder' + (g.online ? ' · ' + g.online + ' online' : '') + ' · ' + esc(g.privacy) + ' · Beitritt: ' + esc(g.join_state || '–') + '</small></div>'
+                + '<div class="vx-gd-head">' + img(g.icon, 'vx-g-icon lg', '') + '<div><h2>' + esc(g.name) + ((g.chips || []).map(c => ' <span class="vx-pill p4-chip p4-' + esc(c.kind) + '">' + esc(c.label) + '</span>').join('')) + '</h2><small>' + esc(g.short) + ' · ' + g.members + ' Mitglieder' + (g.online ? ' · ' + g.online + ' online' : '') + ' · ' + esc(g.privacy) + ' · Beitritt: ' + esc(g.join_state || '–') + '</small></div>'
                 + '<span class="vx-u-btns">' + (g.member ? '<button type="button" class="btn btn-sm" id="gRep">' + (g.rep ? '★ Repräsentation entfernen' : '☆ Repräsentieren') + '</button>' + (g.owner ? '' : '<button type="button" class="btn btn-sm btn-danger" id="gLeave">Verlassen</button>')
                     : '<button type="button" class="btn btn-sm btn-gold" id="gJoin">＋ Beitreten</button>') + '<button type="button" class="btn btn-sm" id="gCopy" title="Link kopieren">⧉</button>' + (window.VRCX.discord ? '<button type="button" class="btn btn-sm" id="gShare" title="In Discord teilen">📣</button>' : '')
                     + (g.member ? '<button type="button" class="btn btn-sm" id="gCsv" title="Mitgliederliste als CSV">⬇ CSV</button>' : '')
@@ -2873,6 +2876,7 @@
                 + '<span class="vx-u-btns">' + (a.current ? '' : '<button type="button" class="btn btn-sm btn-gold" id="avSel">🎭 Anziehen</button>') + '<button type="button" class="btn btn-sm" id="avTagEdit">🏷️ Tags &amp; Notiz</button><button type="button" class="btn btn-sm" id="avFav">☆ Favorisieren</button><button type="button" class="btn btn-sm" id="avUnfav">Favorit entfernen</button>'
                 + '<a class="btn btn-sm" href="https://vrchat.com/home/avatar/' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener noreferrer">↗ vrchat.com</a></span></div>'
                 + avPerfDetail(a)
+                + (a.mine ? '<div class="u-sub" data-p4="impostor" data-id="' + esc(a.id) + '"></div>' : '')
                 + (a.desc_html ? '<h4>Beschreibung</h4><div class="fmt vx-u-bio">' + a.desc_html + '</div>' : '')
                 + '<dl class="vx-u-facts">' + (a.created ? '<dt>Erstellt</dt><dd>' + esc(isoDate(a.created)) + '</dd>' : '') + (a.updated ? '<dt>Aktualisiert</dt><dd>' + esc(isoDate(a.updated)) + '</dd>' : '')
                 + '<dt>Avatar-ID</dt><dd><code class="vx-id">' + esc(a.id) + '</code> <button type="button" class="vx-copy" data-copy="' + esc(a.id) + '">⧉</button></dd></dl>'
