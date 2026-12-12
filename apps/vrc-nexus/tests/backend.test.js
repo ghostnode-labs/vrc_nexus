@@ -727,8 +727,9 @@ test('5.6: Lizenzen 2.0 – Sperrliste der Webseite gilt überall, eigene Lizenz
         const sy2 = await own.post({ act: 'lic_sync' }, {});
         assert.ok(own.nsfw.issued()[0].revoked, 'Sperre aus der Webseite übernommen');
         assert.ok(sy2.synced >= 1);
+        const before = site.checks;   // 9.9: der 6-h-Abgleich prüft (mit Gerät) jetzt auch selbst
         const ck = await fr.post({ act: 'lic_check' }, {});
-        assert.ok(ck.online && site.checks === 1, 'Online-Prüfung');
+        assert.ok(ck.online && site.checks === before + 1, 'Online-Prüfung (genau einmal, kein zweiter Aufruf durch den Abgleich danach)');
     } finally { delete process.env.NEXUS_LIC_BASE; delete process.env.NEXUS_OWNER_HASH; srv.close(); }
 });
 
@@ -7455,6 +7456,7 @@ require('./offline.test')(test);
 require('./settingsync2.test')(test);
 // 9.9: Cloud-Sicherung mit Plugin-Daten (NXC1) – Rundreise, Manipulation, Pfad-Angriffe, Restore mit Ersatzkopie
 require('./cloudpack99.test')(test);
+require('./license99.test')(test);   // 9.9: Lizenzen 2.0 in der App (Gerät, Übersicht, Geräte entfernen)
 // 9.2 Öffnung & Föderation: Community-Übersetzungen (Prüfung, CLI, eigene Ersatz-Datei)
 require('./i18ncommunity.test')(test);
 // 9.3 Kreativ: Welt-Statistiken für eigene Welten + Welt-Planer (Mocks)
