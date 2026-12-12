@@ -109,6 +109,16 @@ class Database {
                 }
             } catch (e) { /* Original bleibt */ }
             try { fs.unlinkSync(file + '.restore'); } catch (e) { /* egal */ }
+            // 9.9: Plugin-Daten aus derselben Sicherung (NXC1) nur zusammen mit einer erfolgreich eingespielten DB freigeben –
+            // eingespielt werden sie von den Plugins beim Start (backend/cloudpack.js, alte Datenordner bleiben als Ersatzkopie)
+            try {
+                if (fs.existsSync(file + '.restore-plugins')) {
+                    if (this.restored) fs.renameSync(file + '.restore-plugins', file + '.restore-plugins.ok');
+                    else fs.unlinkSync(file + '.restore-plugins');
+                }
+            } catch (e) { /* ohne Plugin-Daten */ }
+        } else if (file && fs.existsSync(file + '.restore-plugins')) {
+            try { fs.unlinkSync(file + '.restore-plugins'); } catch (e) { /* egal */ }   // nie Plugin-Daten ohne die passende DB
         }
         const data = file && fs.existsSync(file) ? fs.readFileSync(file) : null;
         this.raw = data ? new SQL.Database(data) : new SQL.Database();

@@ -857,10 +857,11 @@
                 + (!d.linked ? '<p class="nx-hint">⚠ Erst oben die Dashboard-Verbindung einrichten (Adresse + Geräte-Token).</p>' : '')
                 + '<p class="nx-hint">Sichert die App-Daten (Spiel-Log, Notizen, Makros, Automatik, Sammlungen, Punkte, Einstellungen …) <b>verschlüsselt</b> in dein Dashboard. Ohne dein Sicherungs-Passwort kann niemand sie öffnen – auch der Server nicht.</p>'
                 + '<form class="nx-row" id="bkPass"><input type="password" name="pass" placeholder="' + (d.has_pass ? '•••••••• gespeichert – neu eingeben zum Ändern' : 'Sicherungs-Passwort (mind. 8 Zeichen)') + '" autocomplete="new-password" style="flex:1"><button class="btn btn-sm">Passwort speichern</button></form>'
-                + '<form class="nx-row" id="bkCfg"><label class="check small"><input type="checkbox" name="auto"' + (c.auto ? ' checked' : '') + '> automatisch einmal am Tag</label><label class="small">behalten: <input type="number" name="keep" value="' + c.keep + '" min="1" max="20" style="width:60px"></label><button class="btn btn-sm">Speichern</button></form>'
+                + '<form class="nx-row" id="bkCfg"><label class="check small"><input type="checkbox" name="auto"' + (c.auto ? ' checked' : '') + '> automatisch einmal am Tag</label><label class="check small"><input type="checkbox" name="plugins"' + (c.plugins !== false ? ' checked' : '') + '> Plugin-Daten mitsichern (ohne Zugangsdaten)</label><label class="small">behalten: <input type="number" name="keep" value="' + c.keep + '" min="1" max="20" style="width:60px"></label><button class="btn btn-sm">Speichern</button></form>'
                 + '<div class="nx-row"><button type="button" class="btn btn-gold" data-bk="now"' + (d.has_pass && d.linked && !d.busy ? '' : ' disabled') + '>☁ Jetzt sichern</button>'
                 + '<span class="nx-hint">' + (d.busy ? '⏳ ' + (d.busy.kind === 'upload' ? 'lädt hoch' : 'lädt herunter') + ' … ' + (d.busy.total ? Math.round(d.busy.done / d.busy.total * 100) + ' %' : '') : c.last ? 'zuletzt gesichert ' + UI.ago(c.last) : 'noch nie gesichert') + (c.last_error ? ' · ⚠ ' + esc(c.last_error) : '') + '</span></div>'
                 + (d.error ? '<p class="nx-hint">⚠ ' + esc(d.error) + '</p>' : '')
+                + (d.plugin_restore ? '<p class="nx-hint">🧩 Plugin-Daten aus der Sicherung: ' + (d.plugin_restore.applied.length ? esc(d.plugin_restore.applied.join(', ')) + ' eingespielt' : 'nichts eingespielt') + (d.plugin_restore.skipped.length ? ' · übersprungen: ' + esc(d.plugin_restore.skipped.map(x => x.id + ' (' + x.why + ')').join(', ')) : '') + '</p>' : '')
                 + (d.backups && d.backups.length ? '<table class="ol-tab"><tbody>' + d.backups.map(b => '<tr><td>' + esc(UI.isoDT(b.created * 1000)) + '</td><td>' + mb(b.size) + '</td><td class="small">' + esc(b.device) + ' · ' + esc(b.version) + (b.note ? ' · ' + esc(b.note) : '') + '</td>'
                     + '<td><button type="button" class="btn btn-sm" data-bk="restore" data-id="' + esc(b.id) + '">↩ Wiederherstellen</button><button type="button" class="nc-x" data-bk="del" data-id="' + esc(b.id) + '">✕</button></td></tr>').join('') + '</tbody></table>' : (d.linked ? '<p class="nx-hint">Noch keine Sicherungen im Dashboard.</p>' : ''));
             if (d.busy) setTimeout(() => backupPanel(), 1000);
@@ -876,13 +877,13 @@
     document.addEventListener('submit', e => {
         const f = e.target;
         if (f.id === 'bkPass') { e.preventDefault(); run('backup_pass', { pass: f.pass.value }, d => backupPanel(d.msg)).catch(() => {}); }
-        if (f.id === 'bkCfg') { e.preventDefault(); run('backup_cfg', { auto: f.auto.checked ? '1' : '', keep: f.keep.value }, () => backupPanel()).catch(() => {}); }
+        if (f.id === 'bkCfg') { e.preventDefault(); run('backup_cfg', { auto: f.auto.checked ? '1' : '', plugins: f.plugins.checked ? '1' : '0', keep: f.keep.value }, () => backupPanel()).catch(() => {}); }
     });
     document.addEventListener('click', async e => {
         const b = e.target.closest('[data-bk]');
         if (!b) return;
         if (b.dataset.bk === 'now') { setTimeout(() => backupPanel(), 300); return run('backup_now', {}, d => backupPanel(d.msg)).catch(() => backupPanel()); }
-        if (b.dataset.bk === 'restore' && (await UI.confirmAsk('Diese Sicherung wiederherstellen? Die aktuellen App-Daten werden beim nächsten Start ersetzt (die alte Datei bleibt als Reserve „nexus.sqlite.vor-wiederherstellung“).'))) return run('backup_restore', { id: b.dataset.id }, async d => { backupPanel(d.msg); (await UI.notice(d.msg)); }).catch(() => {});
+        if (b.dataset.bk === 'restore' && (await UI.confirmAsk('Diese Sicherung wiederherstellen? Die aktuellen App-Daten werden beim nächsten Start ersetzt (die alte Datei bleibt als Reserve „nexus.sqlite.vor-wiederherstellung“, alte Plugin-Daten unter „plugins/spare“).'))) return run('backup_restore', { id: b.dataset.id }, async d => { backupPanel(d.msg); (await UI.notice(d.msg)); }).catch(() => {});
         if (b.dataset.bk === 'del' && (await UI.confirmAsk('Sicherung im Dashboard löschen?'))) return run('backup_delete', { id: b.dataset.id }, () => backupPanel()).catch(() => {});
     });
     function obsHtml(s) {

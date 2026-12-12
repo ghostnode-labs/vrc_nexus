@@ -7453,6 +7453,8 @@ require('./offline.test')(test);
 
 // 9.2 Öffnung & Föderation: Einstellungs-Abgleich 2.0 (Mocks)
 require('./settingsync2.test')(test);
+// 9.9: Cloud-Sicherung mit Plugin-Daten (NXC1) – Rundreise, Manipulation, Pfad-Angriffe, Restore mit Ersatzkopie
+require('./cloudpack99.test')(test);
 // 9.2 Öffnung & Föderation: Community-Übersetzungen (Prüfung, CLI, eigene Ersatz-Datei)
 require('./i18ncommunity.test')(test);
 // 9.3 Kreativ: Welt-Statistiken für eigene Welten + Welt-Planer (Mocks)
