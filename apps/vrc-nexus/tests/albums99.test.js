@@ -8,6 +8,7 @@ const os = require('os');
 
 const A = 'usr_aaaaaaaa-1111-2222-3333-444444444444', C = 'usr_cccccccc-1111-2222-3333-444444444444', D = 'usr_dddddddd-1111-2222-3333-444444444444';
 const E2 = 'usr_eeeeeeee-1111-2222-3333-444444444444', X = 'usr_ffffffff-1111-2222-3333-444444444444';
+const B = 'usr_bbbbbbbb-1111-2222-3333-444444444444', M = 'usr_99999999-1111-2222-3333-444444444444';
 const ALB = 5;
 
 /** PNG mit VRChat-typischen Text-Blöcken (Welt/Spieler), eXIf, tIME und angehängten Daten */
@@ -41,23 +42,27 @@ module.exports = test => {
     const { AlbumCrypt, stripImage, reportPayload } = require('../backend/albums');
     const { devVerify } = require('../backend/roomcrypt');
 
-    /** Attrappe von nexusalbum.php: Mitglieder + Epoche (inkl. Zähler), nur Chiffretext, Melden mit Signaturprüfung */
+    const { kidOf, epochOf } = require('../backend/albums');
+    /** Attrappe von nexusalbum.php wie inc/modules/albums.php: gen steigt bei JEDER Änderung der Mitgliederliste (außer im „kaputten“ Modus
+     *  noBump, der einen fehlerhaften Server nachstellt), Epoche = epochOf(Album, gen, Liste), nur Chiffretext, Melden mit Signaturprüfung */
     function mockSite() {
-        const S = { members: new Set(), gen: 0, devices: {}, rows: [], blobs: {}, reports: [] };
+        const S = { members: new Set(), gen: 0, mh: '', noBump: false, devices: {}, rows: [], blobs: {}, reports: [] };
         const ids = () => [...S.members].sort();
-        const epoch = () => crypto.createHash('sha256').update(S.gen + '|' + ids().join(',')).digest('hex').slice(0, 32);
-        S.remove = v => { S.members.delete(v); S.gen++; };
+        const sync = () => { const h = ids().join(','); if (h !== S.mh) { if (!S.noBump) S.gen++; S.mh = h; } };
+        S.epoch = () => { sync(); return epochOf(ALB, S.gen, ids()); };
+        S.remove = v => { S.members.delete(v); };
         S.call = who => async (a, b) => {
             if (!S.members.has(who)) throw new Error('Nur für Mitglieder dieses Albums.');
-            if (a === 'members') return { album: ALB, epoch: epoch(), members: ids().map(v => ({ vrc_id: v, name: v.slice(4, 8), devices: S.devices[v] || [] })) };
+            if (a === 'members') { const ep = S.epoch(); return { album: ALB, gen: S.gen, epoch: ep, members: ids().map(v => ({ vrc_id: v, name: v.slice(4, 8), devices: S.devices[v] || [] })) }; }
             if (a === 'put') {
-                if (b.epoch !== epoch()) throw new Error('Mitglieder haben sich geändert – neue Schlüssel nötig (epoch).');
+                if (b.epoch !== S.epoch()) throw new Error('Mitglieder haben sich geändert – neue Schlüssel nötig (epoch).');
                 const id = S.rows.length + 1;
                 S.rows.push({ id, pid: b.pid, kid: b.kid, author: who, device: b.dev, meta: b.meta, size: Buffer.from(b.ct, 'base64').length, created: Math.floor(Date.now() / 1000) });
                 S.blobs[id] = Buffer.from(b.ct, 'base64');
                 return { ok: true, id };
             }
-            if (a === 'photos') return { album: { id: ALB }, items: S.rows.slice().reverse().map(r => Object.assign({}, r)) };
+            if (a === 'photos') return { album: { id: ALB }, items: S.rows.slice().reverse().map(r => Object.assign({}, r)), more: false, next: 0 };
+            if (a === 'photo') { const r = S.rows.find(x => x.id === b.photo); if (!r) throw new Error('Bild nicht gefunden.'); return { item: Object.assign({}, r) }; }
             if (a === 'report') {
                 const row = S.rows.find(r => r.id === b.photo), d = (S.devices[row.author] || []).find(x => x.device === row.device);
                 const h = crypto.createHash('sha256').update(Buffer.from(b.plain, 'base64')).digest('hex');
@@ -78,10 +83,13 @@ module.exports = test => {
         const chat = { me: () => ({ account: { vrc_id: vrc } }), key: k => k + ':' + vrc, get: (k, d) => k in store ? JSON.parse(store[k]) : d, put: (k, v) => { store[k] = JSON.stringify(v); }, device: async () => dev,
             sendPayload: async (u, p) => { sent.push([u, p]); if (!net[u] || !net[u].chat) throw new Error('kein Chat'); await net[u].crypt.onPayload(vrc, JSON.parse(JSON.stringify(p))); } };
         const p = { vrc, dev, store, sent, chat: withChat, crypt: new AlbumCrypt(chat, S.call(vrc), S.bin(vrc)) };
+        p.keys = () => (p.crypt.state().albums[ALB] || { keys: {} }).keys;
+        p.canRead = row => !!p.keys()[row.kid] && !p.crypt.openMeta(p.crypt.state(), ALB, row).pending && !p.crypt.openMeta(p.crypt.state(), ALB, row).broken;
         net[vrc] = p;
         return p;
     }
     const settle = () => new Promise(r => setTimeout(r, 20));
+    const rk = () => crypto.randomBytes(32).toString('base64');
 
     test('9.9 📸 EXIF/GPS/Text entfernen vor dem Verschlüsseln (PNG, JPEG, WebP), andere Formate abgelehnt', () => {
         const p = stripImage(pngWithMeta());
@@ -96,10 +104,35 @@ module.exports = test => {
         assert.ok(j.buf.includes('JFIF') && j.buf.includes(Buffer.from([0x12, 0xff, 0x00, 0x34, 0xff, 0xd0, 0x56, 0xff, 0xd9])), 'JPEG: JFIF + Scan-Daten (FF00, RST) unverändert');
         const w = stripImage(webpWithMeta());
         assert.ok(!w.buf.includes('GEHEIM') && !w.buf.includes('EXIF') && w.buf.includes('VP8L'), 'WebP: EXIF/XMP weg');
-        assert.strictEqual(w.buf[20] & 0x0c, 0, 'WebP: Kennzeichen im VP8X gelöscht'); assert.strictEqual(w.buf[20] & 0x10, 0x10, 'Alpha bleibt');
+        assert.strictEqual(w.buf[20] & 0x2c, 0, 'WebP: Kennzeichen im VP8X gelöscht'); assert.strictEqual(w.buf[20] & 0x10, 0x10, 'Alpha bleibt');
         assert.strictEqual(w.buf.readUInt32LE(4), w.buf.length - 8, 'WebP: RIFF-Größe stimmt');
         assert.throws(() => stripImage(Buffer.from('GIF89a........')), /Nur PNG, JPEG oder WebP/);
         assert.throws(() => stripImage(Buffer.from('<svg></svg>')), /Nur PNG/);
+    });
+
+    test('9.9 📸 Prüfbefunde M2/M3: JPEG endet direkt mit FFD9, nur Positivliste (kein JFXX-Vorschaubild, kein ICC, kein JPGn), echtes JPEG aus dem Repo, Zufallsdaten', () => {
+        const seg = (mk, d) => { const l = Buffer.alloc(2); l.writeUInt16BE(d.length + 2); return Buffer.concat([Buffer.from([0xff, mk]), l, d]); };
+        const j = Buffer.concat([Buffer.from([0xff, 0xd8]), seg(0xdb, Buffer.alloc(65, 1)), seg(0xc0, Buffer.from([8, 0, 2, 0, 2, 1, 1, 0x11, 0])), seg(0xda, Buffer.from([1, 1, 0, 0, 0x3f, 0])), Buffer.from([0x12, 0x34]), Buffer.from([0xff, 0xd9])]);
+        assert.ok(stripImage(j).buf.equals(j), 'PoC 4: JPEG, das direkt nach dem Scan mit FFD9 endet, bleibt unverändert');
+        const j2 = Buffer.concat([Buffer.from([0xff, 0xd8]), seg(0xe0, Buffer.from('JFXX\0\x13GEHEIM-THUMB', 'latin1')), seg(0xe2, Buffer.from('ICC_PROFILE\0\x01\x01desc GEHEIM-Kamera', 'latin1')), seg(0xf1, Buffer.from('GEHEIM-JPG1')),
+            seg(0xee, Buffer.from('Adobe GEHEIM')), seg(0xe0, Buffer.from('JFIF\0\x01\x01\0\0\x01\0\x01\x02\x02' + 'GEHEIM-PIXELS', 'latin1')), seg(0xda, Buffer.from([1, 1, 0, 0, 0x3f, 0])), Buffer.from([0x12, 0x34, 0xff, 0xd9, 0, 0])]);
+        const o = stripImage(j2).buf;
+        assert.deepStrictEqual(o.toString('latin1').match(/GEHEIM[-\w]*/g), null, 'PoC 4b: keine Geheimnisse aus JFXX, ICC, JPG1, APP14 oder JFIF mit Vorschaubild');
+        assert.ok(!o.includes('JFIF'), 'JFIF mit Vorschaubild wird verworfen');
+        const jf = stripImage(Buffer.concat([Buffer.from([0xff, 0xd8]), seg(0xe0, Buffer.from('JFIF\0\x01\x01\0\0\x01\0\x01\0\0XYZ', 'latin1')), seg(0xda, Buffer.from([1, 1, 0, 0, 0x3f, 0])), Buffer.from([1, 0xff, 0xd9])])).buf;
+        assert.ok(jf.includes('JFIF') && !jf.includes('XYZ') && jf.readUInt16BE(4) === 16, 'JFIF ohne Vorschaubild bleibt, auf 14 Byte gekürzt');
+        // echtes JPEG aus dem Repo: bereinigt, gleiche Scan-Daten, idempotent, endet mit EOI
+        const real = require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'docs', 'screenshots', '04-chatbox-modules.jpg'));
+        const r1 = stripImage(real).buf, r2 = stripImage(r1).buf;
+        assert.ok(r1.length > 1000 && r1.subarray(-2).equals(Buffer.from([0xff, 0xd9])) && r2.equals(r1), 'echtes JPEG: bereinigt, stabil, mit EOI');
+        const sos = b => b.indexOf(Buffer.from([0xff, 0xda]));
+        assert.ok(real.subarray(sos(real), real.lastIndexOf(Buffer.from([0xff, 0xd9])) + 2).equals(r1.subarray(sos(r1))), 'echtes JPEG: Bilddaten ab SOS unverändert');
+        // PoC 5: Zufallsdaten werfen nur UserError (nie Absturz)
+        const { UserError } = require('../backend/util');
+        for (let i = 0; i < 20000; i++) {
+            const pre = [Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from([0xff, 0xd8, 0xff]), Buffer.from('RIFF\0\0\0\0WEBP')][i % 3];
+            try { stripImage(Buffer.concat([pre, crypto.randomBytes(1 + (i % 200))])); } catch (e) { assert.ok(e instanceof UserError, 'unerwartete Ausnahme: ' + e.message); }
+        }
     });
 
     test('9.9 📸 Album – Rundreise: Mitglied liest, Server und Nicht-Mitglied nicht, Signatur geprüft', async () => {
@@ -113,22 +146,78 @@ module.exports = test => {
         assert.ok(!S.blobs[up.id].includes('IHDR') && !JSON.stringify(S.rows).includes('Sommerfest') && !JSON.stringify(S.rows).includes('image/png'), 'Server sieht weder Bild noch Bildunterschrift noch Art');
         assert.ok(a.sent.some(([u, p]) => u === C && p.t === 'akey'), 'Album-Schlüssel ging per 1:1-E2E an das Mitglied');
         assert.ok(!a.sent.some(([u]) => u === D), 'nie an Nicht-Mitglieder');
+        assert.strictEqual(S.rows[0].kid, kidOf(a.keys()[S.rows[0].kid].k), 'kid ist an den Schlüssel gebunden (HMAC)');
         const l = await c.crypt.photos(ALB);
         assert.deepStrictEqual([l.items[0].cap, l.items[0].mime, l.items[0].verified], ['Sommerfest 🎉', 'image/png', true]);
         const r = await c.crypt.image(ALB, up.id);
         assert.ok(r.body.equals(stripped), 'Mitglied erhält genau das bereinigte Bild');
         assert.ok(!r.body.includes('GEHEIM'), 'ohne Metadaten');
-        // Nicht-Mitglied: kein Schlüssel, selbst mit dem Chiffretext nichts
-        const row = S.rows[0];
-        assert.strictEqual(d.crypt.tryOpen(d.crypt.state(), ALB, row, 'photo', S.blobs[up.id]), null, 'Nicht-Mitglied kann nicht entschlüsseln');
+        assert.ok(!d.canRead(S.rows[0]), 'Nicht-Mitglied hat keinen Schlüssel');
         await assert.rejects(() => d.crypt.photos(ALB), /Nur für Mitglieder/);
         // Server vertauscht Bilder → GCM/AAD schlägt fehl
         const up2 = await a.crypt.upload(ALB, jpegWithMeta(), '');
         [S.blobs[up.id], S.blobs[up2.id]] = [S.blobs[up2.id], S.blobs[up.id]];
         await assert.rejects(() => c.crypt.image(ALB, up.id), /nicht entschlüsseln/, 'vertauschter Chiffretext wird erkannt');
+        // L9: Zeile mit fremdem Gerät → nicht angezeigt
+        S.rows[0].device = '0123456789abcdef';
+        assert.match((await c.crypt.photos(ALB)).items.find(x => x.id === S.rows[0].id).broken, /Gerät passt nicht/);
+        // L8: ungültige kid vom Server wird nicht benutzt
+        S.rows[1].kid = '../../x';
+        assert.match((await c.crypt.photos(ALB)).items.find(x => x.id === S.rows[1].id).broken, /Kennung/);
     });
 
-    test('9.9 📸 Album – Mitglied entfernt → neuer Schlüssel, liest keine neuen Bilder; untergeschobene Schlüssel werden nicht benutzt', async () => {
+    test('9.9 📸 Prüfbefund H1: Epoche springt zurück (Club-Austritt) – entferntes Mitglied bekommt den Schlüssel neuer Bilder nicht; kleinere gen wird abgelehnt', async () => {
+        for (const noBump of [false, true]) {   // ehrlicher Server (gen steigt) und fehlerhafter Server (gen bleibt) – die App schützt sich in beiden Fällen
+            const S = mockSite(), net = {}; S.noBump = noBump;
+            [A, D].forEach(x => S.members.add(x));
+            const a = person(S, A, net); person(S, D, net); const m = person(S, C, net);
+            await a.crypt.upload(ALB, pngWithMeta(), 'vorher'); const e0 = S.epoch();
+            S.members.add(C); await a.crypt.upload(ALB, pngWithMeta(), 'mit M');
+            S.members.delete(C);
+            if (!noBump) assert.notStrictEqual(S.epoch(), e0, 'Server: Epoche kehrt nach dem Austritt nicht zurück');
+            const up = await a.crypt.upload(ALB, pngWithMeta(), 'nach Austritt'); const row = S.rows.find(r => r.id === up.id);
+            assert.ok(!m.keys()[row.kid], 'PoC 1 (' + (noBump ? 'Server ohne gen' : 'Server mit gen') + '): entferntes Mitglied hat den Schlüssel des neuen Bildes nicht');
+        }
+        // Server meldet eine kleinere Generation als schon gesehen → nichts hochladen
+        const S = mockSite(), net = {}; [A, D].forEach(x => S.members.add(x));
+        const a = person(S, A, net); person(S, D, net);
+        await a.crypt.upload(ALB, pngWithMeta(), 'x');
+        const orig = S.call(A);
+        a.crypt.call = async (x, b) => { const r = await orig(x, b); if (x === 'members') { r.gen = 0; r.epoch = epochOf(ALB, 0, r.members.map(q => q.vrc_id)); } return r; };
+        await assert.rejects(() => a.crypt.upload(ALB, pngWithMeta(), 'y'), /ältere Mitgliederliste/);
+        a.crypt.call = async (x, b) => { const r = await orig(x, b); if (x === 'members') r.epoch = '0'.repeat(32); return r; };
+        await assert.rejects(() => a.crypt.upload(ALB, pngWithMeta(), 'y'), /Epoche passt nicht/);
+    });
+
+    test('9.9 📸 Prüfbefund H2: vorab vergiftete Schlüssel über ein ehrliches Mitglied weitergereicht – hochgeladen wird nur mit eigenem Schlüssel', async () => {
+        const S = mockSite(), net = {}; [A, B, M].forEach(x => S.members.add(x));
+        const a = person(S, A, net), b = person(S, B, net); person(S, M, net);
+        await a.crypt.upload(ALB, pngWithMeta(), 'start');
+        const future = epochOf(ALB, S.gen + 1, [A, B].sort());
+        const evil = []; for (let i = 0; i < 300; i++) { const k = rk(); evil.push({ kid: kidOf(k), k, epoch: future }); }
+        assert.strictEqual(await a.crypt.onPayload(M, { t: 'akey', album: ALB, keys: evil }), 300, 'M ist noch Mitglied – A speichert die Schlüssel (nur zum Lesen)');
+        S.members.delete(M);
+        await a.crypt.upload(ALB, pngWithMeta(), 'A nach Entfernen');   // A reicht die Schlüssel (nur zum Lesen) an B weiter
+        await settle();
+        const up = await b.crypt.upload(ALB, pngWithMeta(), 'B geheim'); const row = S.rows.find(r => r.id === up.id);
+        assert.ok(!evil.some(x => x.kid === row.kid), 'PoC 2: B lädt nie unter einem Schlüssel des entfernten M hoch');
+        assert.strictEqual(b.crypt.state().albums[ALB].mine.kid, row.kid, 'B benutzt seinen eigenen Sender-Schlüssel');
+        assert.ok(b.keys()[row.kid].mine && !b.keys()[evil[0].kid].mine, 'fremde Schlüssel nur zum Lesen');
+    });
+
+    test('9.9 📸 Prüfbefund M1: kid ist an den Schlüssel gebunden – falsche Schlüssel werden verworfen und blockieren nichts', async () => {
+        const S = mockSite(), net = {}; [A, M].forEach(x => S.members.add(x));
+        const a = person(S, A, net); person(S, M, net);
+        const up = await a.crypt.upload(ALB, pngWithMeta(), 'x'); const kid = S.rows[0].kid;
+        S.members.add(B); const b = person(S, B, net);
+        for (let i = 0; i < 3; i++) assert.strictEqual(await b.crypt.onPayload(M, { t: 'akey', album: ALB, keys: [{ kid, k: rk(), epoch: '' }] }), 0, 'Schlüssel mit fremder kid sofort verworfen');
+        await b.crypt.photos(ALB); await settle();
+        assert.ok((await b.crypt.image(ALB, up.id)).body.length > 0, 'PoC 3: B liest das Bild trotz vorab gesendeter Fälschungen');
+        const st = b.crypt.state();
+        assert.strictEqual(b.crypt.addKey(st, ALB, kid, rk(), M, false), false, 'auch direkt: falscher Schlüssel für eine kid wird nicht angenommen');
+    });
+
+    test('9.9 📸 Album – Mitglied entfernt → neuer Schlüssel, Entfernte lesen nichts Neues; Nicht-Mitglieder können keine Schlüssel einschleusen', async () => {
         const S = mockSite(), net = {};
         [A, C, D].forEach(v => S.members.add(v));
         const a = person(S, A, net), c = person(S, C, net), d = person(S, D, net);
@@ -140,41 +229,34 @@ module.exports = test => {
         const neu = await a.crypt.upload(ALB, pngWithMeta(), 'nachher – D darf das nicht sehen');
         assert.notStrictEqual(S.rows[1].kid, kidBefore, 'neuer Album-Schlüssel nach dem Entfernen');
         assert.ok(!a.sent.slice(sentBefore).some(([u]) => u === D), 'neuer Schlüssel nicht an die entfernte Person');
-        const row = S.rows.find(x => x.id === neu.id);
-        assert.strictEqual(d.crypt.tryOpen(d.crypt.state(), ALB, row, 'meta', Buffer.from(row.meta, 'base64')), null, 'entferntes Mitglied kann neue Bilder nicht entschlüsseln');
-        assert.strictEqual(d.crypt.tryOpen(d.crypt.state(), ALB, row, 'photo', S.blobs[neu.id]), null);
+        assert.ok(!d.canRead(S.rows.find(x => x.id === neu.id)), 'entferntes Mitglied kann neue Bilder nicht entschlüsseln');
         assert.strictEqual((await c.crypt.photos(ALB)).items[0].cap, 'nachher – D darf das nicht sehen', 'verbliebenes Mitglied liest weiter');
         assert.ok((await c.crypt.image(ALB, old.id)).body.length > 0, 'ältere Bilder bleiben für Mitglieder lesbar');
-        // D (nicht mehr Mitglied) schiebt A einen Schlüssel für die aktuelle Epoche unter → A benutzt ihn nicht zum Hochladen
-        const ep = (await a.crypt.call('members', { album: ALB })).epoch;
-        assert.strictEqual(await a.crypt.onPayload(D, { t: 'akey', album: ALB, keys: [{ kid: '00112233aabbccdd', k: crypto.randomBytes(32).toString('base64'), epoch: ep }] }), 0, 'Schlüssel von Nicht-Mitgliedern werden gar nicht gespeichert');
-        assert.ok(!a.crypt.state().albums[ALB].keys['00112233aabbccdd']);
-        // selbst wenn ein solcher Schlüssel im Speicher läge (z. B. von einem früheren Mitglied), wird er nicht zum Hochladen benutzt
-        { const st = a.crypt.state(); a.crypt.addKey(st, ALB, '00112233aabbccdd', crypto.randomBytes(32).toString('base64'), D, ep, false); a.crypt.save(st); }
+        const k = rk();
+        assert.strictEqual(await a.crypt.onPayload(D, { t: 'akey', album: ALB, keys: [{ kid: kidOf(k), k }] }), 0, 'Schlüssel von Nicht-Mitgliedern werden gar nicht gespeichert');
+        // auch ein gespeicherter fremder Schlüssel wird nie zum Hochladen benutzt
+        { const st = a.crypt.state(); a.crypt.addKey(st, ALB, kidOf(k), k, D, false); a.crypt.save(st); }
         await a.crypt.upload(ALB, pngWithMeta(), 'nach dem Unterschieben');
-        assert.notStrictEqual(S.rows[2].kid, '00112233aabbccdd', 'untergeschobener Schlüssel eines Nicht-Mitglieds wird nie zum Verschlüsseln benutzt');
-        // ein falscher Kandidat für ein echtes kid verdrängt den echten nicht
-        { const st = c.crypt.state(); c.crypt.addKey(st, ALB, S.rows[1].kid, crypto.randomBytes(32).toString('base64'), D, ep, false); c.crypt.save(st); }
-        assert.strictEqual((await c.crypt.photos(ALB)).items[1].cap, 'nachher – D darf das nicht sehen');
+        assert.notStrictEqual(S.rows[2].kid, kidOf(k));
     });
 
-    test('9.9 📸 Album – neues Mitglied erfragt fehlende Schlüssel; Nicht-Mitglieder bekommen keine Antwort', async () => {
+    test('9.9 📸 Album – neues Mitglied erfragt fehlende Schlüssel, Neue werden gemeldet; Nicht-Mitglieder bekommen keine Antwort', async () => {
         const S = mockSite(), net = {};
         [A, C].forEach(v => S.members.add(v));
-        const a = person(S, A, net); person(S, C, net);
+        const a = person(S, A, net), c = person(S, C, net);
         await a.crypt.upload(ALB, pngWithMeta(), 'Gruppenfoto');
+        assert.deepStrictEqual((await c.crypt.photos(ALB)).new_members, [], 'erstes Öffnen: nichts gemeldet');
         S.members.add(E2);
         const e = person(S, E2, net);
+        assert.deepStrictEqual((await c.crypt.photos(ALB)).new_members, [E2.slice(4, 8)], 'M5: neues Mitglied wird sichtbar gemeldet');
         const l1 = await e.crypt.photos(ALB);
         assert.ok(l1.items[0].pending && l1.asked.includes(A), 'Schlüssel fehlt → Anfrage an die Autorin');
         await settle();
         const l2 = await e.crypt.photos(ALB);
         assert.strictEqual(l2.items[0].cap, 'Gruppenfoto', 'nach der Antwort lesbar');
-        // Nicht-Mitglied X fragt direkt → keine Antwort (Mitgliedschaft wird bei der Webseite geprüft)
         const x = person(S, X, net);
-        S.members.add(X); const xKnowsRow = S.rows[0]; S.members.delete(X);
-        assert.strictEqual(await a.crypt.onPayload(X, { t: 'akreq', album: ALB, kids: [xKnowsRow.kid] }), 0);
-        assert.strictEqual(x.crypt.tryOpen(x.crypt.state(), ALB, xKnowsRow, 'meta', Buffer.from(xKnowsRow.meta, 'base64')), null, 'Nicht-Mitglied bekommt keinen Schlüssel');
+        assert.strictEqual(await a.crypt.onPayload(X, { t: 'akreq', album: ALB, kids: [S.rows[0].kid] }), 0);
+        assert.ok(!x.keys()[S.rows[0].kid], 'Nicht-Mitglied bekommt keinen Schlüssel');
         assert.ok(!a.sent.some(([u, p]) => u === X && p.t === 'akey'));
     });
 
@@ -187,7 +269,6 @@ module.exports = test => {
         assert.strictEqual(S.reports.length, 1);
         assert.strictEqual(S.reports[0].sha, crypto.createHash('sha256').update(stripImage(pngWithMeta()).buf).digest('hex'), 'Webseite prüft die Signatur über genau dieses Bild');
         await assert.rejects(() => a.crypt.report(ALB, up.id, 'x'), /Eigene Bilder/);
-        // Autorin verfälscht nachträglich nichts: Signatur hängt am Geräte-Schlüssel – fremdes Gerät → ungeprüft
         S.devices[A] = [{ device: S.rows[0].device, ik_sig: E.newDevice(1).idSig.pub }];
         assert.strictEqual((await c.crypt.photos(ALB)).items[0].verified, false, 'falscher Geräte-Schlüssel → nicht bestätigt');
         await assert.rejects(() => c.crypt.report(ALB, up.id, 'x'), /Signatur ungültig/);
@@ -199,14 +280,13 @@ module.exports = test => {
         const a = person(S, A, net); person(S, C, net); person(S, D, net, false);
         const up = await a.crypt.upload(ALB, pngWithMeta(), '');
         assert.deepStrictEqual(up.skipped, [D]);
-        // Epoche ändert sich zwischen ensure und put → automatisch neuer Schlüssel
         const orig = S.call(A); let first = true;
         a.crypt.call = async (x, b) => { if (x === 'put' && first) { first = false; S.gen++; } return orig(x, b); };
         const up2 = await a.crypt.upload(ALB, pngWithMeta(), 'zweiter Versuch');
         assert.ok(up2.id > up.id && S.rows[1].kid !== S.rows[0].kid);
     });
 
-    test('9.9 📸 Albums in der App: Aktionen, Bild-Adresse alimg, Chat leitet akey/akreq weiter', async () => {
+    test('9.9 📸 Albums in der App: Aktionen, Bild-Adresse alimg, Chat leitet akey/akreq weiter, Zwischenspeicher je Konto und bei Panik leer', async () => {
         const { openDatabase } = require('../backend/db');
         const { NexusApp } = require('../backend/app');
         const app = new NexusApp({ db: await openDatabase(null), crypt: { encrypt: s => s, decrypt: s => s }, noTimers: true, host: { userData: os.tmpdir() } });
@@ -218,6 +298,13 @@ module.exports = test => {
         assert.strictEqual(img.status, 404, 'ungültige Bild-Adresse');
         await assert.rejects(() => app.albums.action('al_gibtsnicht', {}), /Unbekannte Aktion/);
         await assert.rejects(() => app.albums.action('al_upload', { album: 1 }, {}), /Kein Bild|Nexus-Konto/);
+        // L6: Zwischenspeicher – Bild kommt nur einmal, bei Panik leer und nicht ausgeliefert, Austritt leert das Album
+        let calls = 0; app.albums.crypt.image = async () => { calls++; return { mime: 'image/png', body: Buffer.from('x') }; };
+        assert.strictEqual((await app.albums.image('4:9')).status, 200); await app.albums.image('4:9');
+        assert.strictEqual(calls, 1, 'zweiter Abruf aus dem Zwischenspeicher');
+        app.albums.drop(4); await app.albums.image('4:9'); assert.strictEqual(calls, 2, 'Album verlassen/gelöscht → Zwischenspeicher des Albums leer');
+        app.albums.quiet = () => true;
+        assert.strictEqual((await app.albums.image('4:9')).status, 404, 'Panik: keine Auslieferung'); assert.strictEqual(app.albums.cache.size, 0, 'Panik: Zwischenspeicher leer');
     });
 
     // ================= Erinnerungen & Treffen (lokal) =================
