@@ -13,6 +13,7 @@ const { VrcAuthError, UserError, now, str, int, cut, arr, obj } = U;
 const VRC_API_DEFAULT = 'https://api.vrchat.cloud/api/1';
 const SYNC_MIN = 45;
 const OFFLINE_SYNC = 900;
+const LIVE_SYNC = 300;   // 9.9.4: Abgleich-Abstand, solange die Live-Verbindung steht
 const FEED_KEEP_DAYS = 180;
 const UID = 1;   // die App hat genau ein Konto
 const VERSION = '9.9.0';
@@ -127,6 +128,7 @@ class Vrc {
         this.db.prepare('DELETE FROM accounts WHERE user_id = ?').run(UID);
         this.db.setSetting('vrc_logout_reason', '');
         this.db.save();
+        if (this.onGone) try { this.onGone('logout'); } catch (e) { /* 9.9.4: Live-Verbindung trennen */ }
     }
 
     /** Sitzung abgelaufen: lokal abmelden (bei VRChat ist sie ohnehin ungültig) und Grund für die Anmeldeseite merken */
@@ -135,6 +137,7 @@ class Vrc {
         this.db.prepare('DELETE FROM accounts WHERE user_id = ?').run(UID);
         this.db.setSetting('vrc_logout_reason', 'expired');
         this.db.save();
+        if (this.onGone) try { this.onGone('expired'); } catch (e) { /* 9.9.4: Live-Verbindung trennen */ }
     }
     /** API-Aufruf im Namen des Kontos; bei abgelaufener Sitzung VrcAuthError */
     async call(acc, method, path, query = {}, body = null) {
@@ -214,8 +217,10 @@ class Vrc {
         const acc = this.account();
         if (!acc) throw new VrcAuthError('Kein VRChat-Konto verbunden.');
         const age = now() - int(acc.last_sync);
-        const minWait = force ? 15 : SYNC_MIN;
-        if (age < minWait) return { synced: false, wait: minWait - age };
+        // 9.9.4: mit Live-Verbindung (backend/pipeline.js) reicht ein Abgleich alle 5 min als Sicherheitsnetz; getrennt sofort wieder 45 s
+        const live = !!(this.isLive && this.isLive());
+        const minWait = force ? 15 : (live ? LIVE_SYNC : SYNC_MIN);
+        if (age < minWait) return { synced: false, wait: minWait - age, live };
         const db = this.db;
         db.prepare('UPDATE accounts SET last_sync = ? WHERE user_id = ?').run(now(), UID);
 
@@ -243,49 +248,15 @@ class Vrc {
         const banUp = db.prepare('INSERT OR REPLACE INTO friend_banners (user_id, vrc_id, banner) VALUES (?, ?, ?)');   // 6.3: Profilbanner (großes Profilbild, VRC+)
         const worlds = [];
         const watchHits = [], watchEvents = [];
+        const ctx = { t, first, old, log, worlds, watchHits, watchEvents, up, banUp };
         db.tx(() => {
             for (const [id, f] of Object.entries(fetched)) {
-                let loc = str(f.location);
                 let state;
                 if (onlineIds.has(id)) state = 'online';
                 else if (activeIds.has(id)) state = 'active';
                 else if (offlineIds.has(id)) state = 'offline';
-                else state = loc !== '' && loc !== 'offline' ? 'online' : ((f.status || 'offline') === 'offline' ? 'offline' : 'active');
-                if (state === 'online' && (loc === '' || loc === 'offline')) loc = 'private';
-                if (state !== 'online') loc = 'offline';
-                const row = { name: str(f.displayName), state, status: str(f.status), sd: str(f.statusDescription), loc, pf: str(f.last_platform || f.platform), img: U.userImage(f),
-                    av: str(f.currentAvatarThumbnailImageUrl), tags: arr(f.tags).join(' '), bio: cut(f.bio, 2000), ll: str(f.last_login) };
-                const o = old[id];
-                if (!row.img && o && o.image) row.img = o.image;          // 3.2: bekanntes Profilbild nicht durch „leer“ ersetzen
-                if (o && loc.startsWith('traveling') && o.state === 'online') row.loc = loc = o.location;
-                let since = o ? int(o.since) : t;
-                if (o) {
-                    if (o.state !== state) {
-                        log(state === 'online' ? 'online' : state === 'offline' ? 'offline' : 'active', id, row.name, o.state === 'online' ? o.location : o.state, state === 'online' ? loc : state);
-                        since = t;
-                        if (state === 'online' && o.state !== 'online') watchHits.push(id);
-                    } else if (state === 'online' && o.location !== loc && !loc.startsWith('traveling')) {
-                        log('gps', id, row.name, o.location, loc);
-                        since = t;
-                        if (/^wrld_[^:]+:[^~]+(~region\([a-z]+\))?$/.test(loc)) watchEvents.push([id, 'public', loc]);
-                    }
-                    if (row.status === 'join me' && o.status !== 'join me' && state !== 'offline') watchEvents.push([id, 'joinme', loc]);
-                    const bothOn = o.state !== 'offline' && state !== 'offline';
-                    if (o.status !== row.status && row.status !== 'offline' && o.status !== '' && bothOn) log('status', id, row.name, o.status + '|' + o.status_desc, row.status + '|' + row.sd);
-                    else if (o.status_desc !== row.sd && bothOn) log('status', id, row.name, o.status + '|' + o.status_desc, row.status + '|' + row.sd);
-                    if (o.avatar_thumb !== '' && row.av !== '' && o.avatar_thumb !== row.av) log('avatar', id, row.name, o.avatar_thumb, row.av);
-                    if (o.display_name !== row.name && o.display_name !== '') log('name', id, row.name, o.display_name, row.name);
-                    if (o.bio !== row.bio && o.bio !== '' && row.bio !== '') log('bio', id, row.name, o.bio, row.bio);
-                    const ot = U.trust(o.tags !== '' ? o.tags.split(' ') : [])[0], nt = U.trust(f.tags)[0];
-                    if (o.tags !== '' && ot !== nt) log('trust', id, row.name, ot, nt);
-                } else if (!first) {
-                    log('friend_add', id, row.name);
-                }
-                if (state === 'online') { const l = U.location(loc); if (l.world) worlds.push(l.world); }
-                if (this.onUserData) try { this.onUserData(id, f); } catch (e) { /* Dekoration egal */ }
-                banUp.run(UID, id, U.https(f.profilePicOverride) || '');
-                up.run(UID, id, row.name, row.state, row.status, row.sd, row.loc, row.pf, row.img, row.av, row.tags, row.bio, row.ll, since, t,
-                    o ? o.fav_group : '', o ? int(o.friend_since) : (first ? 0 : t), cut(f.pronouns || (o && o.pronouns) || '', 32));
+                else state = Vrc.stateOf(f);
+                this.friendRow(ctx, id, f, state, f);
             }
             for (const [id, o] of Object.entries(old)) {
                 if (fetched[id]) continue;
@@ -299,11 +270,7 @@ class Vrc {
                     db.prepare("UPDATE friends SET state = 'offline', location = 'offline', since = ?, updated = ? WHERE user_id = ? AND vrc_id = ?").run(t, t, UID, id);
                 }
             }
-            const myloc = str(me.location);
-            if (!myloc.startsWith('traveling') && myloc !== str(acc.my_location)) {
-                if (acc.my_location !== '' && !first && (myloc !== '' || acc.my_location !== 'offline')) feed.run(UID, t, 'self', me.id, str(me.displayName), str(acc.my_location), myloc || 'offline');
-                db.prepare('UPDATE accounts SET my_location = ? WHERE user_id = ?').run(myloc || 'offline', UID);
-            }
+            this.selfLocation(acc, me, t, first, feed);
             let cOn = 0, cAct = 0;
             for (const id of Object.keys(fetched)) { if (onlineIds.has(id)) cOn++; else if (activeIds.has(id)) cAct++; }
             db.prepare('INSERT INTO stats (user_id, ts, online, active, total) VALUES (?, ?, ?, ?, ?)').run(UID, t, onlineIds.size || cOn, activeIds.size || cAct, allIds.size || Object.keys(fetched).length);
@@ -321,7 +288,70 @@ class Vrc {
             try { await this.calendarRefresh(acc); } catch (e) { if (e instanceof VrcAuthError) throw e; }
         }
         await this.fetchWorlds(acc, worlds);
-        // Beobachtete Freunde: „Join Me“ gesetzt / öffentliche Instanz betreten
+        this.watchNotify(watchHits, watchEvents);
+        return { synced: true, wait: live ? LIVE_SYNC : SYNC_MIN, live };
+    }
+
+    /** Zustand eines Freundes ohne die Listen aus /auth/user (online/active/offline) */
+    static stateOf(f) {
+        const loc = str(f && f.location);
+        return loc !== '' && loc !== 'offline' ? 'online' : ((f && f.status || 'offline') === 'offline' ? 'offline' : 'active');
+    }
+    /** Eine Zeile der Freundesliste schreiben + Verlauf (gemeinsam für sync() und die Live-Verbindung, 9.9.4) – muss in db.tx laufen.
+     *  ctx: { t, first, old, log, worlds, watchHits, watchEvents, up, banUp }; ud: Benutzer-Objekt für onUserData (oder null) */
+    friendRow(ctx, id, f, state, ud) {
+        const { t, old, log } = ctx;
+        let loc = str(f.location);
+        if (state === 'online' && (loc === '' || loc === 'offline')) loc = 'private';
+        if (state !== 'online') loc = 'offline';
+        const row = { name: str(f.displayName), state, status: str(f.status), sd: str(f.statusDescription), loc, pf: str(f.last_platform || f.platform), img: U.userImage(f),
+            av: str(f.currentAvatarThumbnailImageUrl), tags: arr(f.tags).join(' '), bio: cut(f.bio, 2000), ll: str(f.last_login) };
+        const o = old[id];
+        if (!row.img && o && o.image) row.img = o.image;          // 3.2: bekanntes Profilbild nicht durch „leer“ ersetzen
+        if (o && loc.startsWith('traveling') && o.state === 'online') row.loc = loc = o.location;
+        let since = o ? int(o.since) : t;
+        if (o) {
+            if (o.state !== state) {
+                log(state === 'online' ? 'online' : state === 'offline' ? 'offline' : 'active', id, row.name, o.state === 'online' ? o.location : o.state, state === 'online' ? loc : state);
+                since = t;
+                if (state === 'online' && o.state !== 'online') ctx.watchHits.push(id);
+            } else if (state === 'online' && o.location !== loc && !loc.startsWith('traveling')) {
+                log('gps', id, row.name, o.location, loc);
+                since = t;
+                if (/^wrld_[^:]+:[^~]+(~region\([a-z]+\))?$/.test(loc)) ctx.watchEvents.push([id, 'public', loc]);
+            }
+            if (row.status === 'join me' && o.status !== 'join me' && state !== 'offline') ctx.watchEvents.push([id, 'joinme', loc]);
+            const bothOn = o.state !== 'offline' && state !== 'offline';
+            if (o.status !== row.status && row.status !== 'offline' && o.status !== '' && bothOn) log('status', id, row.name, o.status + '|' + o.status_desc, row.status + '|' + row.sd);
+            else if (o.status_desc !== row.sd && bothOn) log('status', id, row.name, o.status + '|' + o.status_desc, row.status + '|' + row.sd);
+            if (o.avatar_thumb !== '' && row.av !== '' && o.avatar_thumb !== row.av) log('avatar', id, row.name, o.avatar_thumb, row.av);
+            if (o.display_name !== row.name && o.display_name !== '') log('name', id, row.name, o.display_name, row.name);
+            if (o.bio !== row.bio && o.bio !== '' && row.bio !== '') log('bio', id, row.name, o.bio, row.bio);
+            const ot = U.trust(o.tags !== '' ? o.tags.split(' ') : [])[0], nt = U.trust(f.tags)[0];
+            if (o.tags !== '' && ot !== nt) log('trust', id, row.name, ot, nt);
+        } else if (!ctx.first) {
+            log('friend_add', id, row.name);
+        }
+        if (state === 'online') { const l = U.location(loc); if (l.world) ctx.worlds.push(l.world); }
+        if (ud && this.onUserData) try { this.onUserData(id, ud); } catch (e) { /* Dekoration egal */ }
+        ctx.banUp.run(UID, id, U.https(f.profilePicOverride) || '');
+        ctx.up.run(UID, id, row.name, row.state, row.status, row.sd, row.loc, row.pf, row.img, row.av, row.tags, row.bio, row.ll, since, t,
+            o ? o.fav_group : '', o ? int(o.friend_since) : (ctx.first ? 0 : t), cut(f.pronouns || (o && o.pronouns) || '', 32));
+        return row;
+    }
+    /** eigener Ort (Verlauf „self“) – gemeinsam für sync() und die Live-Verbindung; muss in db.tx laufen */
+    selfLocation(acc, me, t, first, feed) {
+        const myloc = str(me.location);
+        if (!myloc.startsWith('traveling') && myloc !== str(acc.my_location)) {
+            if (acc.my_location !== '' && !first && (myloc !== '' || acc.my_location !== 'offline')) feed.run(UID, t, 'self', str(me.id), str(me.displayName), str(acc.my_location), myloc || 'offline');
+            this.db.prepare('UPDATE accounts SET my_location = ? WHERE user_id = ?').run(myloc || 'offline', UID);
+            acc.my_location = myloc || 'offline';
+            return true;
+        }
+        return false;
+    }
+    /** beobachtete Freunde: „Join Me“, öffentliche Instanz, online (Desktop-Benachrichtigung) */
+    watchNotify(watchHits, watchEvents) {
         if (watchEvents.length && this.onWatchEvent) {
             const w = this.db.prepare('SELECT vrc_id FROM notes WHERE user_id = ? AND watch = 1').column(UID);
             for (const [id, kind, l] of watchEvents) if (w.includes(id)) {
@@ -330,7 +360,6 @@ class Vrc {
                 if (f) this.onWatchEvent(f.display_name, kind, fl.world ? (this.worlds([fl.world])[fl.world] || {}).name || '' : '', l, id);
             }
         }
-        // Beobachtete Freunde: Desktop-Benachrichtigung
         if (watchHits.length && this.onWatch) {
             const w = this.db.prepare('SELECT vrc_id FROM notes WHERE user_id = ? AND watch = 1').column(UID);
             for (const id of watchHits) if (w.includes(id)) {
@@ -338,7 +367,73 @@ class Vrc {
                 if (f) { const fl = U.location(f.location); this.onWatch(f.display_name, fl.world ? (this.worlds([fl.world])[fl.world] || {}).name || '' : '', id, f.location); }
             }
         }
-        return { synced: true, wait: SYNC_MIN };
+    }
+
+    // ---------- 9.9.4: Live-Ereignisse (backend/pipeline.js) – gleiche Tabellen und Regeln wie sync() ----------
+    /** Freund aus einem Pipeline-Ereignis. kind: add|delete|online|active|offline|update|location; ev: { user, location, platform }.
+     *  → { changed, unknown } – unknown: Freund (noch) nicht in der Liste → die Live-Verbindung stößt einen Abgleich an. */
+    async liveFriend(kind, id, ev = {}) {
+        id = str(id);
+        if (!/^usr_[0-9a-f-]{8,64}$/i.test(id) || !this.account()) return { changed: false };
+        const db = this.db;
+        if (!int(db.prepare('SELECT COUNT(*) FROM friends WHERE user_id = ?').value(UID))) return { changed: false, unknown: true };   // erster Abgleich macht sync()
+        const o = db.prepare('SELECT * FROM friends WHERE user_id = ? AND vrc_id = ?').get(UID, id);
+        const t = now();
+        const feed = db.prepare('INSERT INTO feed (user_id, ts, type, vrc_id, display_name, old, new) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        if (kind === 'delete') {
+            if (!o) return { changed: false };
+            db.tx(() => {
+                feed.run(UID, t, 'friend_remove', id, o.display_name, '', '');
+                db.prepare('DELETE FROM friends WHERE user_id = ? AND vrc_id = ?').run(UID, id);
+            });
+            return { changed: true };
+        }
+        if (!o && kind !== 'add') return { changed: false, unknown: true };
+        const user = ev.user && typeof ev.user === 'object' && !Array.isArray(ev.user) ? ev.user : null;
+        if (user && user.id && str(user.id) !== id) return { changed: false };
+        // bekannte Werte als Grundlage, damit ein Teil-Objekt nichts „leert“ (sonst falsche Verlaufs-Einträge)
+        const banner = o ? str(db.prepare('SELECT banner FROM friend_banners WHERE user_id = ? AND vrc_id = ?').value(UID, id)) : '';
+        const f = o ? { displayName: o.display_name, status: o.status, statusDescription: o.status_desc, location: o.location, last_platform: o.platform,
+            currentAvatarThumbnailImageUrl: o.avatar_thumb, tags: o.tags !== '' ? o.tags.split(' ') : [], bio: o.bio, last_login: o.last_login, pronouns: o.pronouns, profilePicOverride: banner } : {};
+        if (user) for (const [k, v] of Object.entries(user)) if (v !== undefined && v !== null && k !== 'state' && k !== 'location' && k !== 'id') f[k] = v;
+        if (user && !o && user.location !== undefined) f.location = user.location;
+        // Bild wie beim Abgleich aus dem Benutzer-Objekt; fehlt es im Ereignis, das bekannte behalten (nicht aufs Avatar-Vorschaubild fallen)
+        f.userIcon = (user && U.userImage(user)) || (o ? o.image : '');
+        if (typeof ev.location === 'string') f.location = ev.location;
+        if (ev.platform) f.last_platform = str(ev.platform);
+        let state;
+        if (kind === 'online' || kind === 'location') state = 'online';
+        else if (kind === 'active') state = 'active';
+        else if (kind === 'offline') state = 'offline';
+        else if (o) { state = o.state; f.location = o.location; }   // update: nur Profil, Ort/Zustand bleiben
+        else state = Vrc.stateOf(f);
+        const ctx = { t, first: false, old: o ? { [id]: o } : {}, log: (type, uid, name, a = '', b = '') => feed.run(UID, t, type, uid, name, str(a), str(b)),
+            worlds: [], watchHits: [], watchEvents: [],
+            up: db.prepare(`INSERT OR REPLACE INTO friends (user_id, vrc_id, display_name, state, status, status_desc, location, platform, image, avatar_thumb, tags, bio, last_login, since, updated, fav_group, friend_since, pronouns)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
+            banUp: db.prepare('INSERT OR REPLACE INTO friend_banners (user_id, vrc_id, banner) VALUES (?, ?, ?)') };
+        db.tx(() => this.friendRow(ctx, id, f, state, user && user.displayName ? user : null));
+        const acc = this.account();
+        if (ctx.worlds.length && acc) await this.fetchWorlds(acc, ctx.worlds, 2);
+        this.watchNotify(ctx.watchHits, ctx.watchEvents);
+        return { changed: true };
+    }
+    /** eigenes Konto aus user-update / user-location */
+    liveMe(user, location) {
+        const acc = this.account();
+        if (!acc) return false;
+        if (user && user.id && str(user.id) !== acc.vrc_id) return false;
+        const db = this.db, t = now();
+        db.tx(() => {
+            const me = Object.assign({}, acc.me);
+            if (user && typeof user === 'object') for (const [k, v] of Object.entries(U.meSlim(user))) if (v !== undefined && v !== null && k !== 'location' && k !== 'id') me[k] = v;
+            if (typeof location === 'string' && location) {
+                me.location = location;
+                this.selfLocation(acc, { id: acc.vrc_id, displayName: me.displayName || acc.display_name, location }, t, false, db.prepare('INSERT INTO feed (user_id, ts, type, vrc_id, display_name, old, new) VALUES (?, ?, ?, ?, ?, ?, ?)'));
+            }
+            db.prepare('UPDATE accounts SET me_json = ?, display_name = ?, avatar = ? WHERE user_id = ?').run(JSON.stringify(U.meSlim(me)), str(me.displayName) || acc.display_name, U.userImage(me) || acc.avatar, UID);
+        });
+        return true;
     }
 
     async syncFavorites(acc) {

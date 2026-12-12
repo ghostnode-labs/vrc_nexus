@@ -26,6 +26,7 @@ const FIELDS = [
     ['sys.global_sample', 'system', 'Leistung', 'bool', true, 'Weltweite Spielerzahl alle 15 min messen', 'Für das Diagramm „VRChat weltweit“.'],
     ['upd.check', 'system', 'Updates', 'bool', true, 'Automatisch nach Updates suchen', 'Beim Start und alle 6 Stunden (GitHub-Releases).'],
     ['upd.mode', 'system', 'Updates', 'select', 'notify', 'Wenn ein Update da ist', 'Automatisch installieren nur, wenn VRChat gerade nicht läuft.', [['notify', 'nur Bescheid geben'], ['auto', 'automatisch herunterladen & installieren']]],
+    ['sys.vrc_live', 'system', 'Verbindung', 'bool', true, 'Live-Verbindung zu VRChat', 'Hält eine direkte Verbindung zu VRChat offen: Freunde, Orte und Benachrichtigungen kommen sofort statt alle 45 s, und die App fragt seltener nach. Dein Sitzungs-Token geht dabei nur an VRChat. Bei Trennung fragt die App automatisch wieder wie früher ab.'],
     ['sys.offline', 'system', 'Offline', 'bool', true, 'Offline-Modus', 'Ist VRChat nicht erreichbar, zeigt die App Freunde, Welten und Avatare aus dem Zwischenspeicher (mit Hinweis „Offline – letzter Stand“) und gleicht beim Wiederverbinden und beim nächsten Start ab. Es wird nie etwas gelöscht.'],
     ['sys.backup', 'system', 'Sicherung', 'select', 'weekly', 'Datenbank automatisch sichern', '', [['off', 'nie'], ['daily', 'täglich'], ['weekly', 'wöchentlich']]],
     ['sys.backup_keep', 'system', 'Sicherung', 'number', 5, 'Anzahl Sicherungen behalten', '', [1, 60]],

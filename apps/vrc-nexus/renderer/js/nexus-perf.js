@@ -41,6 +41,21 @@
             + '<div><small>⚙ ' + esc(T('CPU (10 min)')) + '</small>' + spark(live.map(x => x.cpu), 10, '#f3c262') + '</div></div>'
             + '<table class="perf-procs"><tr><th></th><th>' + esc(T('Arbeitsspeicher')) + '</th><th>CPU</th></tr>'
             + Object.entries(n.procs).map(([k, v]) => '<tr><td>' + (PROC[k] || ['•', k])[0] + ' ' + esc(T((PROC[k] || ['', k])[1])) + (v.n > 1 ? ' ×' + v.n : '') + '</td><td>' + v.mem + ' MB</td><td>' + v.cpu + ' %</td></tr>').join('') + '</table></div>';
+        // 9.9.4: Live-Verbindung zu VRChat (Zustand, seit wann, Ereignisse/min – nie Token oder Adressen)
+        if (d.live) {
+            const L = d.live, ST = { connected: ['🟢', 'verbunden'], connecting: ['🟡', 'verbindet …'], disconnected: ['🔴', 'getrennt'], paused: ['⏸', 'pausiert (Panik)'], off: ['⚪', 'aus'], unavailable: ['⚪', 'nicht verfügbar'] };
+            const WHY = { setting: 'in den Einstellungen ausgeschaltet', logout: 'nicht mit VRChat angemeldet', expired: 'Sitzung abgelaufen', custom_api: 'eigene API-Adresse eingestellt', offline: 'kein Netz – Offline-Modus', panic: 'bis zur Entwarnung' };
+            const st = ST[L.state] || ['•', L.state];
+            h += '<div class="nc-card"><h3>⚡ ' + esc(T('Live-Verbindung zu VRChat')) + '</h3><div class="perf-grid">'
+                + tile(st[0], 'Zustand', T(st[1]), (L.since ? T('seit') + ' ' + new Date(L.since).toLocaleTimeString(loc()) : '') + (WHY[L.why] ? ' · ' + T(WHY[L.why]) : ''), L.on && L.state === 'disconnected')
+                + tile('📨', 'Ereignisse pro Minute', L.events_min, L.events_hour + ' ' + T('in der letzten Stunde'), false)
+                + tile('🔁', 'Neuverbindungen', L.reconnects, L.retry_in ? T('nächster Versuch in') + ' ' + L.retry_in + ' s' : '', false)
+                + '</div>'
+                + (L.error && !L.connected ? '<p class="vx-small">⚠ ' + esc(T(L.error)) + '</p>' : '')
+                + '<p class="vx-small">' + esc(T(L.connected ? 'Solange die Verbindung steht, fragt die App Freunde nur alle 5 Minuten und Benachrichtigungen alle 10 Minuten ab.' : 'Ohne Verbindung fragt die App wie früher ab (Freunde alle 45 s, Benachrichtigungen alle 2 min).')) + '</p>'
+                + (L.on && !L.connected && L.state !== 'paused' && L.state !== 'unavailable' ? '<div class="nx-row"><button type="button" class="btn btn-sm" data-pf="liveretry">🔁 ' + esc(T('Jetzt neu verbinden')) + '</button></div>' : '')
+                + '</div>';
+        }
         // 8.0: Diagnose
         const I = { ok: '✅', warn: '⚠', bad: '❌', info: 'ℹ' };
         h += '<div class="nc-card"><h3>🩺 ' + esc(T('Diagnose-Bericht')) + '</h3><p class="vx-small">' + esc(T('Prüft Anmeldung, OSC, VR, Puls, Datenbank, Verbindung zu VRChat und GhostNode sowie die letzten Fehler. Der Bericht enthält keine Schlüssel, Passwörter, Namen oder IDs und wird nie automatisch verschickt.')) + '</p>'
@@ -80,6 +95,7 @@
         const a = b.dataset.pf;
         if (a === 'start') api('perf_start', { label: (document.getElementById('pfLabel') || {}).value || '' }).then(r => { d = r; toast(r.msg); render(); }).catch(fail);
         if (a === 'stop') api('perf_stop').then(r => { d = r; open = r.result.id; toast(r.msg); render(); }).catch(fail);
+        if (a === 'liveretry') api('vrclive_retry').then(() => load()).catch(fail);
         if (a === 'diag') { diagBusy = true; render(); api('diag_run').then(r => { diag = r; }).catch(fail).finally(() => { diagBusy = false; render(); }); }
         if (a === 'diagcopy' && diag) navigator.clipboard.writeText(diag.text).then(() => toast(T('Kopiert.'))).catch(fail);
         if (a === 'open') { open = open === b.dataset.id ? '' : b.dataset.id; render(); }
