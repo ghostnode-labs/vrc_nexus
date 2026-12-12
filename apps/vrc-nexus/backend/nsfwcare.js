@@ -121,7 +121,7 @@ class NsfwCare {
     // ---------- 9.9 Nachbesprechung (Feedback nach Szenen) ----------
     /** nach Szenen-Ende / Safeword vormerken – der Hinweis erscheint in „Vertrauen & Fürsorge“, nie als Chatbox oder Push */
     debriefDue(source, scene) {
-        if (!this.unlocked()) return null;
+        if (!this.unlocked() || this.priv()) return null;   // nie im Privat-Modus vormerken
         const d = this.load();
         d.debrief_due = { at: Date.now(), source: cut(str(source), 20), scene: cut(str(scene), 40) };
         this.save();
@@ -182,7 +182,7 @@ class NsfwCare {
 
     // ---------- Zeitsteuerung ----------
     async tick(now = Date.now()) {
-        const d = this.load(); let changed = false;
+        const d = this.load(); let changed = this.debriefPurge(now) > 0;   // 9.9: alte Nachbesprechungen auch ohne neuen Eintrag löschen
         const c = d.checkin;
         if (c && c.state === 'running' && now >= c.due) {
             c.state = 'due'; changed = true;
@@ -202,6 +202,7 @@ class NsfwCare {
 
     state() {
         const d = this.load();
+        if (this.debriefPurge() > 0) this.save();   // 9.9
         const priv = this.priv();   // 9.9: im Privat-Modus keine Nachbesprechungen in der Antwort
         return { trust: this.trustList(), levels: LEVELS, perms: PERMS, level_perms: LEVEL_PERMS, checkin: d.checkin, after: d.after, ampel: d.ampel, cfg: d.cfg, moods: d.moods.slice(-14).reverse(), mood_labels: MOODS,
             debriefs: priv ? [] : d.debriefs.slice(-30).reverse(), debrief_due: priv ? null : d.debrief_due, debrief_feel: DEBRIEF_FEEL };

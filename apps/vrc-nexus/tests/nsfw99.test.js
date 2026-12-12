@@ -135,6 +135,23 @@ module.exports = test => {
             const d = app.nsfwcare.load(); d.debriefs[0].t = Date.now() - 91 * 86400000; app.nsfwcare.save();
             await app.post({ act: 'nsfwt_debrief_save', good: 'neu' }, {});
             assert.strictEqual(app.nsfwcare.load().debriefs.length, 1, 'alter Eintrag gelöscht');
+            // auch ohne neuen Eintrag: tick() räumt auf und speichert
+            await app.post({ act: 'nsfwt_debrief_save', good: 'später alt' }, {});
+            const d2 = app.nsfwcare.load(); d2.debriefs[0].t = Date.now() - 91 * 86400000; app.nsfwcare.save();
+            await app.nsfwcare.tick();
+            assert.strictEqual(app.nsfwcare.load().debriefs.length, 1, 'tick() löscht den alten Eintrag');
+            app.nsfwcare.cache = null;
+            assert.strictEqual(app.nsfwcare.load().debriefs.length, 1, 'auch nach dem Neuladen weg');
+            app.nsfwcare.load().debriefs[0].t = Date.now() - 91 * 86400000; app.nsfwcare.save();
+            const st2 = await app.post({ act: 'nsfwt_state' }, {});
+            assert.strictEqual(st2.debriefs.length, 0, 'state() räumt ebenfalls auf');
+            app.nsfwcare.cache = null; assert.strictEqual(app.nsfwcare.load().debriefs.length, 0, 'und speichert');
+            // Privat-Modus: nichts vormerken
+            await app.post({ act: 'nsfwt_debrief_skip' }, {});
+            app.nsfw.private = true;
+            assert.strictEqual(app.nsfwcare.debriefDue('scene', 'X'), null, 'im Privat-Modus nicht vorgemerkt');
+            app.nsfw.private = false;
+            assert.ok(!app.nsfwcare.load().debrief_due);
             await app.post({ act: 'nsfwt_debrief_del', id: 'all' }, {});
             assert.strictEqual(app.nsfwcare.load().debriefs.length, 0);
             // Oberfläche: Formular maskiert alles, kein localStorage
