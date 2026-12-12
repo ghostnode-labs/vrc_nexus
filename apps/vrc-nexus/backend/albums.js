@@ -146,9 +146,15 @@ class AlbumCrypt {
         const a = this.album(s, id);
         if (a.keys[kid]) return false;
         a.keys[kid] = { k: str(k), from: str(from).toLowerCase(), at: Date.now(), mine: !!mine };
+        const byAge = (p, q) => a.keys[p].at - a.keys[q].at;
         const ks = Object.keys(a.keys);
-        if (ks.length > MAX_KEYS) for (const x of ks.filter(x => !a.keys[x].mine).sort((p, q) => a.keys[p].at - a.keys[q].at).slice(0, ks.length - MAX_KEYS)) delete a.keys[x];
-        return true;
+        if (ks.length > MAX_KEYS) {   // 9.9 Prüfbefund N1: zuerst beim Absender mit den meisten Schlüsseln kürzen – wer flutet, verdrängt nur sich selbst
+            const cnt = {};
+            for (const x of ks) if (!a.keys[x].mine) cnt[a.keys[x].from] = (cnt[a.keys[x].from] || 0) + 1;
+            const drop = ks.filter(x => !a.keys[x].mine).sort((p, q) => (cnt[a.keys[q].from] - cnt[a.keys[p].from]) || byAge(p, q));
+            for (const x of drop.slice(0, ks.length - MAX_KEYS)) delete a.keys[x];
+        }
+        return a.keys[kid] ? true : false;
     }
     /** Antwort von „members“ prüfen: Epoche nachrechnen, Generation darf nie sinken. → { ids, lh } */
     checkInfo(id, info, s) {

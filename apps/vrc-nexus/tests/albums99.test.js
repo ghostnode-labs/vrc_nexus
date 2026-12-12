@@ -217,6 +217,18 @@ module.exports = test => {
         assert.strictEqual(b.crypt.addKey(st, ALB, kid, rk(), M, false), false, 'auch direkt: falscher Schlüssel für eine kid wird nicht angenommen');
     });
 
+    test('9.9 📸 Prüfbefund N1: Schlüssel-Flut eines Mitglieds verdrängt keine Schlüssel anderer Absender', async () => {
+        const { kidOf } = require('../backend/albums');
+        const S = mockSite(), net = {}; [A, B].forEach(x => S.members.add(x));
+        const b = person(S, B, net), st = b.crypt.state();
+        const honest = rk(), hk = kidOf(honest);
+        assert.strictEqual(b.crypt.addKey(st, ALB, hk, honest, A, false), true);
+        for (let i = 0; i < 2600; i++) { const k = rk(); b.crypt.addKey(st, ALB, kidOf(k), k, M, false); }
+        const keys = st.albums[ALB].keys, fromM = Object.values(keys).filter(x => x.from === M.toLowerCase()).length;
+        assert.ok(keys[hk], 'Schlüssel des ehrlichen Absenders bleibt erhalten');
+        assert.ok(Object.keys(keys).length <= 2000 && fromM < 2000, 'Gesamtgrenze gilt, gekürzt wurde beim Flutenden: ' + fromM);
+    });
+
     test('9.9 📸 Album – Mitglied entfernt → neuer Schlüssel, Entfernte lesen nichts Neues; Nicht-Mitglieder können keine Schlüssel einschleusen', async () => {
         const S = mockSite(), net = {};
         [A, C, D].forEach(v => S.members.add(v));
