@@ -2277,3 +2277,13 @@ html[data-scheme="light"] .vx-head h1 .hud-ad-t { color: #9c1458; -webkit-text-f
 #nsfwBox .n18-wipe { margin-top: 8px; }
 #nsfwBox .n18-wipe summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; }
 @media (max-width: 520px) { #nsfwBox .n18-range { grid-template-columns: minmax(0, 1fr) 3.5em; } #nsfwBox .n18-range span { grid-column: 1 / -1; } }
+/* 9.9: Poster verwalten (Spiel & OSC → Poster) – 4-Spalten-Raster, 2 auf schmalen, 1 auf Handys */
+#psBox { margin-top: 12px; }
+.ps-h { margin: 0 0 6px; font-size: 1.05rem; }
+.ps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.ps-card { min-width: 0; display: flex; flex-direction: column; gap: 6px; } .ps-card h3 { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+.ps-img { margin-top: 10px; } .ps-img h4 { margin: 0 0 6px; font-size: 0.9rem; overflow-wrap: anywhere; }
+#psBox label.small { display: block; margin: 6px 0; } #psBox input[type="text"], #psBox textarea { width: 100%; box-sizing: border-box; min-height: 32px; }
+#psBox .btn { min-height: 32px; }
+@media (max-width: 1100px) { .ps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ps-grid { grid-template-columns: minmax(0, 1fr); } #psBox .btn { min-height: 44px; } }

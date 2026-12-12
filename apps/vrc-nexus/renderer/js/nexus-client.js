@@ -51,6 +51,7 @@
                 <button type="button" class="chip" data-sub="debug">🐞 Avatar-Debugger</button>
                 <button type="button" class="chip" data-sub="osclog">📜 OSC-Log</button>
                 <button type="button" class="chip" data-sub="osctools">🧰 OSC-Werkzeuge</button>
+                <button type="button" class="chip" data-sub="posters">🖼 Poster</button>
                 <button type="button" class="chip" data-sub="mods">🧩 Chatbox-Module</button>
                 <button type="button" class="chip" data-sub="heart">💓 Puls</button>
                 <button type="button" class="chip" data-sub="comfort">🌙 Komfort</button>
@@ -141,6 +142,7 @@
                         <button class="btn btn-sm btn-gold" form="ncCfg">💾 Speichern</button>
                     </div>
                 </section></div>
+            <div class="nc-pane" data-p="posters" hidden><div id="psBox"></div></div>
             <div class="nc-pane" data-p="osctools" hidden><div id="otBox"></div><div id="osBox" class="os-box"></div></div>
             <div class="nc-pane" data-p="tts" hidden><div id="ttsBox"></div></div>
             <div class="nc-pane" data-p="debug" hidden><div id="odBox"></div></div>
@@ -374,6 +376,7 @@
         if (name === 'live' && window.NexusOscTools) window.NexusOscTools.chat();
         if (name === 'osctools' && window.NexusOscTools) window.NexusOscTools.open();
         if (name === 'osctools' && window.NexusOscShare) window.NexusOscShare.open();   // 9.3: Szenen teilen
+        if (name === 'posters' && window.NexusPosters) window.NexusPosters.open(document.getElementById('psBox'));   // 9.9: Poster verwalten
         if (name === 'space' && window.NexusSpace) window.NexusSpace.open(document.getElementById('spBox'));
         if (name === 'heart' && window.NexusHeart) window.NexusHeart.open(document.getElementById('hrBox'));
         if (name === 'comfort' && window.NexusComfort) window.NexusComfort.open(document.getElementById('cfBox'));
