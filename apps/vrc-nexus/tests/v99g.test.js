@@ -126,6 +126,7 @@ module.exports = test => {
     test('9.9: Android – Kacheln und App-Shortcuts: install.sh trägt sie ins Manifest ein (idempotent), Ziele nur aus der Positivliste des Widgets', () => {
         const { execFileSync } = require('child_process');
         const A = path.join(__dirname, '..', '..', 'vrc-nexus-android');
+        if (!fs.existsSync(path.join(A, 'native'))) return;   // nur im vollen Checkout (Windows-Build hat nur den App-Ordner; der Test-Job prüft es)
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nx-99a-'));
         fs.cpSync(path.join(A, 'native'), path.join(tmp, 'native'), { recursive: true });
         const main = path.join(tmp, 'android', 'app', 'src', 'main');

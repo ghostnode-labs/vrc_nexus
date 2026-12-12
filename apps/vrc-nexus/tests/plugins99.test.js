@@ -194,7 +194,7 @@ module.exports = test => {
         try { fs.symlinkSync('/etc/hostname', path.join(lk, 'main.js')); assert.throws(() => sdk.readDir(lk), /Links/); } catch (e) { if (e.code !== 'EPERM') throw e; }
         // Doku liegt im Repo
         const docs = path.join(__dirname, '..', '..', '..', 'docs');
-        assert.ok(/--new/.test(fs.readFileSync(path.join(docs, 'PLUGIN-SDK.md'), 'utf8')) && /PLUGIN-SDK\.md/.test(fs.readFileSync(path.join(docs, 'PLUGINS.md'), 'utf8')));
+        if (fs.existsSync(docs)) assert.ok(/--new/.test(fs.readFileSync(path.join(docs, 'PLUGIN-SDK.md'), 'utf8')) && /PLUGIN-SDK\.md/.test(fs.readFileSync(path.join(docs, 'PLUGINS.md'), 'utf8')));
     });
 
     test('9.9 Plugin-SDK: Test-Modus nur mit Schalter, gleiche Prüfung und Rechte, startet nie automatisch', async () => {

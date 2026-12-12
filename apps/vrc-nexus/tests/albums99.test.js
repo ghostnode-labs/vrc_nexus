@@ -122,11 +122,14 @@ module.exports = test => {
         const jf = stripImage(Buffer.concat([Buffer.from([0xff, 0xd8]), seg(0xe0, Buffer.from('JFIF\0\x01\x01\0\0\x01\0\x01\0\0XYZ', 'latin1')), seg(0xda, Buffer.from([1, 1, 0, 0, 0x3f, 0])), Buffer.from([1, 0xff, 0xd9])])).buf;
         assert.ok(jf.includes('JFIF') && !jf.includes('XYZ') && jf.readUInt16BE(4) === 16, 'JFIF ohne Vorschaubild bleibt, auf 14 Byte gekürzt');
         // echtes JPEG aus dem Repo: bereinigt, gleiche Scan-Daten, idempotent, endet mit EOI
-        const real = require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'docs', 'screenshots', '04-chatbox-modules.jpg'));
-        const r1 = stripImage(real).buf, r2 = stripImage(r1).buf;
-        assert.ok(r1.length > 1000 && r1.subarray(-2).equals(Buffer.from([0xff, 0xd9])) && r2.equals(r1), 'echtes JPEG: bereinigt, stabil, mit EOI');
-        const sos = b => b.indexOf(Buffer.from([0xff, 0xda]));
-        assert.ok(real.subarray(sos(real), real.lastIndexOf(Buffer.from([0xff, 0xd9])) + 2).equals(r1.subarray(sos(r1))), 'echtes JPEG: Bilddaten ab SOS unverändert');
+        const realFile = require('path').join(__dirname, '..', '..', '..', 'docs', 'screenshots', '04-chatbox-modules.jpg');
+        if (require('fs').existsSync(realFile)) {   // nur im vollen Checkout (der Windows-Build hat nur den App-Ordner; der Test-Job prüft es)
+            const real = require('fs').readFileSync(realFile);
+            const r1 = stripImage(real).buf, r2 = stripImage(r1).buf;
+            assert.ok(r1.length > 1000 && r1.subarray(-2).equals(Buffer.from([0xff, 0xd9])) && r2.equals(r1), 'echtes JPEG: bereinigt, stabil, mit EOI');
+            const sos = b => b.indexOf(Buffer.from([0xff, 0xda]));
+            assert.ok(real.subarray(sos(real), real.lastIndexOf(Buffer.from([0xff, 0xd9])) + 2).equals(r1.subarray(sos(r1))), 'echtes JPEG: Bilddaten ab SOS unverändert');
+        }
         // PoC 5: Zufallsdaten werfen nur UserError (nie Absturz)
         const { UserError } = require('../backend/util');
         for (let i = 0; i < 20000; i++) {
