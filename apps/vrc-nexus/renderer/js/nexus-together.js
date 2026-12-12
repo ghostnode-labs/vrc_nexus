@@ -128,18 +128,31 @@
     function event(body) {
         const e = d.event;
         if (e.on) {
-            body.innerHTML = '<div class="nw-card tg-live"><h3>🎉 ' + esc(e.title) + '</h3><p class="nw-muted">' + esc(T('läuft seit')) + ' ' + esc(dt(e.since)) + (e.mute ? ' · 🔕 ' + esc(T('nur VIP-Meldungen')) : '') + '</p>'
+            body.innerHTML = '<div class="nw-card tg-live"><h3>🎉 ' + esc(e.title) + '</h3><p class="nw-muted">' + esc(T('läuft seit')) + ' ' + esc(dt(e.since)) + (e.mute ? ' · 🔕 ' + esc(T('nur VIP-Meldungen')) : '') + (e.auto ? ' · ⚙ ' + esc(T('automatisch gestartet, endet mit dem Club-Event')) : '') + '</p>'
                 + '<button type="button" class="btn btn-gold" data-off>👋 ' + esc(T('Event-Modus beenden')) + '</button></div>';
             $('[data-off]', body).onclick = () => api('tg_event_off').then(r => { d.event = r.event; toast(r.msg); render(); }).catch(fail);
             return;
         }
-        body.innerHTML = '<div class="nw-card"><p class="nw-muted">' + esc(T('Ein Schalter fürs Event: VRChat-Status mit Titel, Ansage in der Chatbox und Meldungen stumm (außer VIPs und deinen Erinnerungen). Beim Beenden kommt der alte Status zurück.')) + '</p>'
+        const au = d.auto || { on: false, status: 'busy', chatbox: true, mute: true, overlay: true, tpl: '🎉 {title}' };
+        const sel = v => '<option value="busy"' + (v === 'busy' ? ' selected' : '') + '>🔴 busy</option><option value="ask me"' + (v === 'ask me' ? ' selected' : '') + '>🟠 ask me</option><option value="active"' + (v === 'active' ? ' selected' : '') + '>🟢 active</option><option value="join me"' + (v === 'join me' ? ' selected' : '') + '>🔵 join me</option>';
+        body.innerHTML = '<div class="nw-card"><p class="nw-muted">' + esc(T('Ein Schalter fürs Event: VRChat-Status mit Titel, Ansage in der Chatbox, Info im SteamVR-Overlay und Meldungen stumm (außer VIPs und deinen Erinnerungen). Beim Beenden kommt alles wie vorher zurück. Die Panik beendet den Event-Modus sofort.')) + '</p>'
             + '<div class="cl-form"><label class="cl-wide">' + esc(T('Titel')) + '<input data-t maxlength="32" placeholder="' + esc(T('z. B. Clubnacht')) + '"></label>'
-            + '<label>' + esc(T('Status')) + '<select data-s><option value="busy">🔴 busy</option><option value="ask me">🟠 ask me</option><option value="active">🟢 active</option><option value="join me">🔵 join me</option></select></label>'
-            + '<label class="cl-chk"><input type="checkbox" data-c checked> ' + esc(T('Ansage in der Chatbox')) + '</label><label class="cl-chk"><input type="checkbox" data-m checked> ' + esc(T('Meldungen stumm')) + '</label></div>'
-            + '<div class="nw-row" style="margin-top:10px"><span class="sp"></span><button type="button" class="btn btn-gold" data-on>🎉 ' + esc(T('Event-Modus starten')) + '</button></div></div>';
-        $('[data-on]', body).onclick = () => api('tg_event_on', { title: $('[data-t]', body).value, status: $('[data-s]', body).value, chatbox: $('[data-c]', body).checked ? '1' : '0', mute: $('[data-m]', body).checked ? '1' : '0' })
+            + '<label>' + esc(T('Status')) + '<select data-s>' + sel('busy') + '</select></label>'
+            + '<label class="cl-wide">' + esc(T('Ansage in der Chatbox')) + '<input data-tpl maxlength="120" value="' + esc(au.tpl) + '"></label>'
+            + '<label class="cl-chk"><input type="checkbox" data-c checked> ' + esc(T('Ansage in der Chatbox')) + '</label><label class="cl-chk"><input type="checkbox" data-m checked> ' + esc(T('Meldungen stumm')) + '</label>'
+            + '<label class="cl-chk"><input type="checkbox" data-o checked> ' + esc(T('Event im SteamVR-Overlay zeigen')) + '</label></div>'
+            + '<div class="nw-row" style="margin-top:10px"><span class="sp"></span><button type="button" class="btn btn-gold" data-on>🎉 ' + esc(T('Event-Modus starten')) + '</button></div></div>'
+            + '<div class="nw-card"><h3>⚙ ' + esc(T('Automatisch bei Club-Events')) + '</h3><p class="nw-muted">' + esc(T('Wenn ein Club-Event läuft, bei dem du zugesagt hast, startet der Event-Modus von selbst und endet mit dem Event. Platzhalter in der Ansage: {title} {club} {place} {time}.')) + '</p>'
+            + '<div class="cl-form"><label class="cl-chk cl-wide"><input type="checkbox" data-ao' + (au.on ? ' checked' : '') + '> ' + esc(T('Event-Modus automatisch starten und beenden')) + '</label>'
+            + '<label>' + esc(T('Status')) + '<select data-as>' + sel(au.status) + '</select></label>'
+            + '<label class="cl-wide">' + esc(T('Ansage in der Chatbox')) + '<input data-atpl maxlength="120" value="' + esc(au.tpl) + '"></label>'
+            + '<label class="cl-chk"><input type="checkbox" data-ac' + (au.chatbox ? ' checked' : '') + '> ' + esc(T('Ansage in der Chatbox')) + '</label><label class="cl-chk"><input type="checkbox" data-am' + (au.mute ? ' checked' : '') + '> ' + esc(T('Meldungen stumm')) + '</label>'
+            + '<label class="cl-chk"><input type="checkbox" data-aov' + (au.overlay ? ' checked' : '') + '> ' + esc(T('Event im SteamVR-Overlay zeigen')) + '</label></div>'
+            + '<div class="nw-row" style="margin-top:10px"><span class="sp"></span><button type="button" class="btn btn-sm" data-asave>' + esc(T('Speichern')) + '</button></div></div>';
+        $('[data-on]', body).onclick = () => api('tg_event_on', { title: $('[data-t]', body).value, status: $('[data-s]', body).value, chatbox: $('[data-c]', body).checked ? '1' : '0', mute: $('[data-m]', body).checked ? '1' : '0', overlay: $('[data-o]', body).checked ? '1' : '0', tpl: $('[data-tpl]', body).value })
             .then(r => { d.event = r.event; toast(r.msg); render(); }).catch(fail);
+        $('[data-asave]', body).onclick = () => api('tg_event_auto', { on: $('[data-ao]', body).checked ? '1' : '0', status: $('[data-as]', body).value, tpl: $('[data-atpl]', body).value, chatbox: $('[data-ac]', body).checked ? '1' : '0', mute: $('[data-am]', body).checked ? '1' : '0', overlay: $('[data-aov]', body).checked ? '1' : '0' })
+            .then(r => { d.auto = r.auto; toast(r.msg); }).catch(fail);
     }
 
     // ---------- Abzeichen ----------

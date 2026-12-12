@@ -538,7 +538,10 @@ class NexusApp {
             ALL.lust = ['💗', ts.lust.v ? ts.lust.v + ' %' : '', ts.lust.edging ? 'Edging' : ''];
             ALL.toy = ['🎮', ts.devices.length ? Math.max(0, ...ts.devices.map(d => d.out)) + ' %' : '', ''];
         }
+        const evm = this.together ? this.together.hudEvent() : null;   // 9.9: Event-Modus zeigt sich im HUD
+        if (evm) ALL.event = ['🎉', evm.title, evm.min + ' min'];
         const items = str(s['vr.overlay_hud_items']).split(/[\s,;]+/).filter(k => ALL[k] && ALL[k][1] && ALL[k][1] !== '–').map(k => ({ key: k, icon: ALL[k][0], value: cut(ALL[k][1], 60), label: ALL[k][2] }));
+        if (evm && !items.some(i => i.key === 'event')) items.unshift({ key: 'event', icon: '🎉', value: cut(evm.title, 60), label: evm.min + ' min' });
         const subs = this.subs, now = Date.now();
         const lines = s['vr.overlay_hud_subs'] !== false && subs ? subs.recent().filter(l => now - l.t < 30000).slice(-3) : [];
         const c = subs ? subs.cfg() : {};

@@ -34,15 +34,29 @@ class Together {
         this.timer = null;
         this.clubAt = 0;
         this.clubSeen = new Set();
+        this.clubCal = [];          // 9.9: letzter Kalender-Abzug (für den automatischen Event-Modus)
+        this.autoDone = new Set();
         this.badgeCache = null;
     }
-    start() { if (this.timer) return; this.timer = setInterval(() => { if (this.app.energy && this.app.energy.skip('together', 60000)) return; this.tick().catch(() => {}); }, 60000); if (this.timer.unref) this.timer.unref(); }
-    stop() { if (this.timer) clearInterval(this.timer); this.timer = null; }
+    start() { if (this.timer) return; this.timer = setInterval(() => { if (this.app.energy && this.app.energy.skip('together', 60000)) return; this.tick().catch(() => {}); }, 60000); if (this.timer.unref) this.timer.unref();
+        if (!this.stageTimer) { this.stageTimer = setInterval(() => { this.stageTick().catch(() => {}); }, 10000); if (this.stageTimer.unref) this.stageTimer.unref(); } }
+    stop() { if (this.timer) clearInterval(this.timer); this.timer = null; if (this.stageTimer) clearInterval(this.stageTimer); this.stageTimer = null; }
+    /** 9.9: Bühne – im Sprachraum Zuhörer eines laufenden Club-Events bleiben stumm (alle 10 s, nur mit Sprach-Verbindung) */
+    stageTick() {
+        const v = this.app.voice2;
+        if (!v) return Promise.resolve();
+        if (!v.client || v.client.state !== 'ready') { if (v.stageLock) v.setStage(''); return Promise.resolve(); }
+        if (!this.app.comm || !this.app.account || !this.app.account.current || !this.app.account.current()) return Promise.resolve();
+        return this.app.comm.club('stage_now', { data: '{}' }).then(r => {
+            const open = (r.items || []).find(x => x.role === 'listener');
+            v.setStage(open ? str(open.title) || 'Bühne' : '');
+        }).catch(() => { /* offline: Zustand bleibt – nie versehentlich entsperren */ });
+    }
 
     load() {
         let d = {};
         try { d = JSON.parse(this.app.db.setting('together', '{}')) || {}; } catch (e) { d = {}; }
-        return Object.assign({ groups: [], plans: [], poll: null, event: null, stats: { events: 0, event_min: 0, polls: 0, games: 0, invites: 0, plans: 0 } }, d);
+        return Object.assign({ groups: [], plans: [], poll: null, event: null, auto: null, stats: { events: 0, event_min: 0, polls: 0, games: 0, invites: 0, plans: 0 } }, d);
     }
     save(d) { this.app.db.setSetting('together', JSON.stringify(d)); }
     newId() { return Date.now().toString(36) + crypto.randomBytes(3).toString('hex'); }
@@ -130,6 +144,7 @@ class Together {
             this.clubAt = t;
             try {
                 const cal = await this.app.comm.club('calendar', { data: JSON.stringify({ days: 1 }) });
+                this.clubCal = (cal.items || []).slice(0, 100).map(e => ({ id: int(e.id), title: str(e.title), starts: int(e.starts), ends: int(e.ends), mine: str(e.mine), status: str(e.status), place: str(e.place), club: e.club ? { name: str(e.club.name) } : null }));
                 for (const e of (cal.items || [])) {
                     if (e.mine !== 'going' || this.clubSeen.has(e.id)) continue;
                     if (e.starts - t <= 15 * 60 + 600 && e.starts > t - 300) {
@@ -139,6 +154,19 @@ class Together {
                 }
             } catch (e) { /* offline oder kein Konto – nächstes Mal */ }
         }
+        // 9.9: automatischer Event-Modus – zugesagtes Club-Event läuft → an, Ende erreicht → aus (nie nach einer Panik für dasselbe Event)
+        try {
+            const ev = d.event, cfg = this.autoCfg();
+            if (ev && ev.on && ev.auto && ev.until && t > ev.until) await this.eventOff();
+            else if (cfg.on && !(ev && ev.on)) {
+                const cur = (this.clubCal || []).find(e => e.mine === 'going' && e.status !== 'cancelled' && e.starts <= t && e.ends > t && !(d.blocked || []).includes(e.id) && !this.autoDone.has(e.id));
+                if (cur) {
+                    this.autoDone.add(cur.id);
+                    await this.eventOn({ title: cur.title, status: cfg.status, chatbox: cfg.chatbox ? '1' : '0', mute: cfg.mute ? '1' : '0', overlay: cfg.overlay ? '1' : '0', tpl: cfg.tpl,
+                        auto: true, club_event: cur.id, until: cur.ends, club: cur.club ? cur.club.name : '', place: cur.place, time: new Date(cur.starts * 1000).toTimeString().slice(0, 5) });
+                }
+            }
+        } catch (e) { /* nie den Takt stören */ }
     }
     alert(title, body) { if (this.app.tools && this.app.tools.alert) this.app.tools.alert(title, body); }
 
@@ -228,18 +256,44 @@ class Together {
     eventState() { const e = this.load().event; return e && e.on ? e : { on: false }; }
     /** während des Event-Modus nur VIP-Meldungen (tools.alert fragt hier nach) */
     muted() { const e = this.load().event; return !!(e && e.on && e.mute); }
+    /** 9.9: Vorlage für die Chatbox-Ansage ({title} {club} {place} {time}) – nur Text, höchstens 140 Zeichen */
+    tpl(t, v) {
+        const raw = str(t).trim() || '🎉 {title}';
+        return cut(raw.replace(/\{(title|club|place|time)\}/g, (m, k) => str(v[k])).replace(/\s+/g, ' ').trim(), 140);
+    }
+    autoCfg() { return Object.assign({ on: false, status: 'busy', chatbox: true, mute: true, overlay: true, tpl: '🎉 {title}' }, this.load().auto || {}); }
+    /** 9.9: Einstellungen des automatischen Event-Modus (beim Start eines zugesagten Club-Events) */
+    autoSave(input) {
+        const d = this.load(), c = this.autoCfg(), yes = v => v === '1' || v === true || v === 1;
+        if (input.on !== undefined) c.on = yes(input.on);
+        if (input.status !== undefined) c.status = ['join me', 'active', 'ask me', 'busy'].includes(str(input.status)) ? str(input.status) : 'busy';
+        if (input.chatbox !== undefined) c.chatbox = yes(input.chatbox);
+        if (input.mute !== undefined) c.mute = yes(input.mute);
+        if (input.overlay !== undefined) c.overlay = yes(input.overlay);
+        if (input.tpl !== undefined) c.tpl = cut(str(input.tpl).trim() || '🎉 {title}', 120);
+        d.auto = c; this.save(d);
+        return { msg: c.on ? '🎉 Automatischer Event-Modus an: startet bei zugesagten Club-Events.' : 'Automatischer Event-Modus aus.', auto: c };
+    }
     async eventOn(input) {
         const title = cut(str(input.title).trim() || 'Event', 32);
         const status = ['join me', 'active', 'ask me', 'busy'].includes(str(input.status)) ? str(input.status) : 'busy';
         const acc = this.app.tools && this.app.tools.acc ? this.app.tools.acc() : null;
         const d = this.load();
-        d.event = { on: true, title, status, mute: input.mute !== '0' && input.mute !== false, since: now(),
-            prev_status: acc && acc.me ? str(acc.me.status) : '', prev_desc: acc && acc.me ? str(acc.me.statusDescription) : '' };
+        const cfg = this.autoCfg();
+        const overlay = input.overlay === '1' || input.overlay === true || input.overlay === 1;   // Overlay (SteamVR-HUD) nur auf Wunsch – beim Beenden wie vorher
+        let prevHud = null;
+        if (overlay && this.app.settings) { try { prevHud = !!this.app.settings.all()['vr.overlay_hud']; if (!prevHud) this.app.settings.save({ 'vr.overlay_hud': true }); } catch (e) { prevHud = null; } }
+        d.event = { on: true, title, status, mute: input.mute !== '0' && input.mute !== false, since: now(), auto: !!input.auto, club_event: int(input.club_event), until: int(input.until),
+            prev_status: acc && acc.me ? str(acc.me.status) : '', prev_desc: acc && acc.me ? str(acc.me.statusDescription) : '', prev_hud: prevHud };
         d.stats.events++;
         this.save(d);
         const done = [];
         try { if (acc && await this.app.tools.setStatus(status, '🎉 ' + title, 'manual')) done.push('Status'); } catch (e) { /* egal */ }
-        if (input.chatbox !== '0' && input.chatbox !== false) { try { await this.chat('🎉 ' + title); done.push('Chatbox'); } catch (e) { /* egal */ } }
+        if (input.chatbox !== '0' && input.chatbox !== false) {
+            const text = this.tpl(input.tpl !== undefined ? input.tpl : cfg.tpl, { title, club: input.club, place: input.place, time: input.time });
+            try { await this.chat(text); done.push('Chatbox'); } catch (e) { /* egal */ }
+        }
+        if (prevHud !== null) done.push('Overlay');
         return { msg: '🎉 Event-Modus an' + (done.length ? ' (' + done.join(', ') + ')' : '') + (d.event.mute ? ' – Meldungen nur noch von VIPs.' : '.'), event: d.event };
     }
     async eventOff() {
@@ -248,9 +302,23 @@ class Together {
         if (!e || !e.on) return { msg: 'Event-Modus ist aus.', event: { on: false } };
         d.event = null; this.save(d);
         try { if (e.prev_status) await this.app.tools.setStatus(e.prev_status, e.prev_desc || '', 'manual'); } catch (x) { /* egal */ }
+        try { if (e.prev_hud === false && this.app.settings) this.app.settings.save({ 'vr.overlay_hud': false }); } catch (x) { /* egal */ }   // 9.9: Overlay wie vorher
         const min = Math.round((now() - e.since) / 60);
         return { msg: '👋 Event-Modus aus – ' + min + ' min „' + e.title + '“. Status wieder wie vorher.', event: { on: false } };
     }
+
+    /** 9.9: Panik beendet den Event-Modus sofort (Status zurück, Overlay wie vorher) – und startet dasselbe Event nicht wieder von selbst. Wirft nie. */
+    onPanic() {
+        try {
+            const d = this.load(), e = d.event;
+            if (!e || !e.on) return '';
+            if (e.club_event) { d.blocked = (d.blocked || []).concat([e.club_event]).slice(-20); this.save(d); }
+            this.eventOff().catch(() => {});
+            return 'Event-Modus beendet';
+        } catch (x) { return ''; }
+    }
+    /** 9.9: laufendes Event (für das SteamVR-HUD) */
+    hudEvent() { const e = this.eventState(); return e.on ? { title: e.title, min: Math.max(0, Math.round((now() - e.since) / 60)) } : null; }
 
     // ---------- Abzeichen ----------
     badges() {
@@ -274,7 +342,7 @@ class Together {
 
     async action(act, input) {
         switch (act) {
-            case 'tg_get': return { groups: this.groups(), plans: this.plans(), poll: this.load().poll, event: this.eventState(), badges: this.badges(), stats: this.load().stats,
+            case 'tg_get': return { groups: this.groups(), plans: this.plans(), poll: this.load().poll, event: this.eventState(), auto: this.autoCfg(), badges: this.badges(), stats: this.load().stats,
                 friends: this.friends().map(f => ({ id: f.id, name: f.name, state: f.state })).sort((a, b) => a.name.localeCompare(b.name)) };
             case 'tg_group_save': return this.groupSave(input);
             case 'tg_group_delete': return this.groupDelete(input.id);
@@ -288,6 +356,7 @@ class Together {
             case 'tg_game': return this.game(str(input.kind), input);
             case 'tg_event_on': return this.eventOn(input);
             case 'tg_event_off': return this.eventOff();
+            case 'tg_event_auto': return this.autoSave(input);   // 9.9
             case 'tg_badges': this.badgeCache = null; return { badges: this.badges() };
         }
         throw new UserError('Unbekannte Aktion.');
