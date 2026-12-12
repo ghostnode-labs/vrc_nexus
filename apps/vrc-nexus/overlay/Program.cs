@@ -6,6 +6,7 @@
 //                   Typ 2 = Befehl als JSON-Text, z. B. {"cmd":"show"} {"cmd":"hide"} {"cmd":"toggle"} {"cmd":"mode","mode":"wrist","hand":"left","width":0.28,"alpha":0.95}
 //   stdout (Text):  eine JSON-Zeile pro Ereignis: ready, error, mouse (move/down/up, x, y in Pixeln), scroll, visible, quit
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -39,13 +40,25 @@ namespace NexusOverlay
         static volatile bool running = true;
 
         static void Out(string json) { lock (Console.Out) { Console.Out.WriteLine(json); Console.Out.Flush(); } }
-        static string Q(string s) => "\"" + (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", " ") + "\"";
+        static string Q(string s)
+        {
+            var sb = new StringBuilder("\"");
+            foreach (char c in s ?? "")
+            {
+                if (c == '\\') sb.Append("\\\\");
+                else if (c == '"') sb.Append("\\\"");
+                else if (c < 0x20) sb.Append(c == '\n' || c == '\r' || c == '\t' ? " " : "?");
+                else sb.Append(c);
+            }
+            return sb.Append('"').ToString();
+        }
 
         static int Main(string[] args)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
-            string icon = args.Length > 0 ? args[0] : "";
-            bool noDash = args.Length > 1 && args[1] == "nodash";   // 3.3: nur VR-Bewegung, ohne Dashboard-Reiter
+            string icon = args.Length > 0 && args[0] != "--manifest" ? args[0] : "";
+            bool noDash = args.Skip(1).Contains("nodash");   // 3.3: nur VR-Bewegung, ohne Dashboard-Reiter
+            for (int ai = 0; ai + 1 < args.Length; ai++) if (args[ai] == "--manifest" && ManifestPathOk(args[ai + 1])) manifestOverride = args[ai + 1];   // 9.8: eigene Belegung gleich beim Start
             var err = EVRInitError.None;
             OpenVR.Init(ref err, EVRApplicationType.VRApplication_Overlay);
             if (err != EVRInitError.None) { Out("{\"ev\":\"error\",\"msg\":" + Q("SteamVR nicht erreichbar: " + err) + "}"); return 2; }
@@ -88,7 +101,12 @@ namespace NexusOverlay
                 foreach (var h in new[] { dash, hud })
                     while (ov.PollNextOverlayEvent(h, ref ev, evSize)) HandleEvent(ev);
                 while (OpenVR.System.PollNextEvent(ref ev, evSize))
+                {
                     if (ev.eventType == (uint)EVREventType.VREvent_Quit) { Out("{\"ev\":\"quit\"}"); OpenVR.System.AcknowledgeQuit_Exiting(); running = false; }
+                    else if (ev.eventType == (uint)EVREventType.VREvent_Input_BindingLoadSuccessful || ev.eventType == (uint)EVREventType.VREvent_Input_BindingLoadFailed
+                        || ev.eventType == (uint)EVREventType.VREvent_Input_ActionManifestReloaded || ev.eventType == (uint)EVREventType.VREvent_TrackedDeviceActivated) bindDirty = true;   // 9.8: echte Belegung neu lesen
+                }
+                if (bindDirty || Environment.TickCount - lastBind > 10000) { bindDirty = false; lastBind = Environment.TickCount; ReportBindings(); }   // Rückfall: alle 10 s, gesendet wird nur bei Änderung
                 PollInput();
                 try { SpaceTick(); } catch (Exception e) { Out("{\"ev\":\"space_error\",\"msg\":" + Q(e.Message) + "}"); spOn = false; }
                 if (hudVisible && gaze && Environment.TickCount - lastGaze > 100) { lastGaze = Environment.TickCount; GazeCheck(); }
@@ -355,20 +373,100 @@ namespace NexusOverlay
         }
 
         // ---------- Controller: SteamVR-Eingabeaktion „Overlay ein/aus“ (in SteamVR → Controller-Belegung änderbar) ----------
-        static void SetupInput()
+        static bool SetupInput()
         {
             try
             {
-                string manifest = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "input", "actions.json");
-                if (!File.Exists(manifest)) { Out("{\"ev\":\"input\",\"ok\":false,\"msg\":\"actions.json fehlt\"}"); return; }
+                string manifest = manifestOverride ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "input", "actions.json");
+                if (!File.Exists(manifest)) { Out("{\"ev\":\"input\",\"ok\":false,\"msg\":\"actions.json fehlt\"}"); return false; }
                 var e1 = OpenVR.Input.SetActionManifestPath(manifest);
                 var e2 = OpenVR.Input.GetActionSetHandle("/actions/nexus", ref actSet);
                 var e3 = OpenVR.Input.GetActionHandle("/actions/nexus/in/toggle", ref actToggle);
                 OpenVR.Input.GetActionHandle("/actions/nexus/in/handmenu", ref actHand);   // optional
                 SetupSpaceInput();
-                Out("{\"ev\":\"input\",\"ok\":" + (e1 == EVRInputError.None && e2 == EVRInputError.None && e3 == EVRInputError.None ? "true" : "false") + ",\"msg\":" + Q(e1 + "/" + e2 + "/" + e3) + "}");
+                bindDirty = true;
+                bool ok = e1 == EVRInputError.None && e2 == EVRInputError.None && e3 == EVRInputError.None;
+                Out("{\"ev\":\"input\",\"ok\":" + (ok ? "true" : "false") + ",\"msg\":" + Q(e1 + "/" + e2 + "/" + e3) + "}");
+                return ok;
             }
-            catch (Exception e) { Out("{\"ev\":\"input\",\"ok\":false,\"msg\":" + Q(e.Message) + "}"); }
+            catch (Exception e) { Out("{\"ev\":\"input\",\"ok\":false,\"msg\":" + Q(e.Message) + "}"); return false; }
+        }
+
+        // ---------- 9.8 eigene Belegung der App: anderes Manifest laden, Belegungs-Dialog von SteamVR öffnen, echte Belegung melden ----------
+        /** nur absolute, normalisierte Pfade auf eine vorhandene „actions.json“ */
+        static bool ManifestPathOk(string p)
+        {
+            try { return !string.IsNullOrEmpty(p) && p.Length < 400 && Path.IsPathRooted(p) && Path.GetFileName(p) == "actions.json" && string.Equals(Path.GetFullPath(p), p, StringComparison.OrdinalIgnoreCase) && File.Exists(p); }
+            catch (Exception) { return false; }
+        }
+        static void SetManifest(string path)
+        {
+            if (!ManifestPathOk(path)) { Out("{\"ev\":\"input_manifest\",\"ok\":false,\"msg\":\"Pfad ungültig oder Datei fehlt\"}"); return; }
+            string old = manifestOverride;
+            manifestOverride = path;
+            bool ok = SetupInput();   // SetActionManifestPath erneut + Handles neu holen
+            if (!ok) manifestOverride = old;
+            Out("{\"ev\":\"input_manifest\",\"ok\":" + (ok ? "true" : "false") + "}");
+        }
+        static void OpenBindingUi()
+        {
+            try
+            {
+                var e = OpenVR.Input.OpenBindingUI(null, actSet, OpenVR.k_ulInvalidInputValueHandle, true);   // null = diese App; true = auch auf dem Desktop zeigen
+                Out("{\"ev\":\"binding_ui\",\"ok\":" + (e == EVRInputError.None ? "true" : "false") + ",\"msg\":" + Q(e.ToString()) + "}");
+            }
+            catch (Exception e) { Out("{\"ev\":\"binding_ui\",\"ok\":false,\"msg\":" + Q(e.Message) + "}"); }
+        }
+        static readonly string[] NexusActions = { "toggle", "handmenu", "fly_left", "fly_right", "space_reset", "gravity", "height_up", "height_down", "boost", "turn_left", "turn_right", "snap_left", "snap_right", "walk_left", "walk_right", "move_pause", "mark_save", "mark_go" };
+        static string CtrlType(ETrackedControllerRole role)
+        {
+            uint i = OpenVR.System.GetTrackedDeviceIndexForControllerRole(role);
+            return i == OpenVR.k_unTrackedDeviceIndexInvalid ? "" : Prop(i, ETrackedDeviceProperty.Prop_ControllerType_String);
+        }
+        /** Belegung, die SteamVR wirklich benutzt (auch wenn der Nutzer in SteamVR umbelegt hat) – wird nur bei Änderung gesendet */
+        static void ReportBindings()
+        {
+            try
+            {
+                var inp = OpenVR.Input;
+                if (inp == null || OpenVR.System == null || actSet == 0) return;
+                string lt = CtrlType(ETrackedControllerRole.LeftHand), rt = CtrlType(ETrackedControllerRole.RightHand);
+                var sb = new StringBuilder("{\"ev\":\"bindings\",\"ctrl\":").Append(Q(rt != "" ? rt : lt)).Append(",\"l\":").Append(Q(lt)).Append(",\"r\":").Append(Q(rt)).Append(",\"list\":[");
+                uint size = (uint)Marshal.SizeOf(typeof(InputBindingInfo_t));
+                bool firstA = true;
+                foreach (var name in NexusActions)
+                {
+                    ulong h = 0;
+                    if (inp.GetActionHandle("/actions/nexus/in/" + name, ref h) != EVRInputError.None || h == 0) continue;
+                    var infos = new InputBindingInfo_t[16]; uint n = 0;
+                    if (inp.GetActionBindingInfo(h, infos, size, ref n) != EVRInputError.None) n = 0;
+                    n = Math.Min(n, 16u);
+                    // lesbare Namen („Rechter Controller A-Taste …“) aus den Ursprüngen der Aktion
+                    var names = new List<string>();
+                    var origins = new ulong[16];
+                    if (inp.GetActionOrigins(actSet, h, origins) == EVRInputError.None)
+                        foreach (var o in origins)
+                        {
+                            if (o == 0) continue;
+                            var nm = new StringBuilder(256);
+                            if (inp.GetOriginLocalizedName(o, nm, 256, (int)EVRInputStringBits.VRInputString_All) == EVRInputError.None) names.Add(nm.ToString());
+                        }
+                    if (!firstA) sb.Append(','); firstA = false;
+                    sb.Append("{\"a\":").Append(Q(name)).Append(",\"b\":[");
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (i > 0) sb.Append(',');
+                        sb.Append("{\"dev\":").Append(Q(infos[i].rchDevicePathName)).Append(",\"in\":").Append(Q(infos[i].rchInputPathName))
+                          .Append(",\"mode\":").Append(Q(infos[i].rchModeName)).Append(",\"slot\":").Append(Q(infos[i].rchSlotName))
+                          .Append(",\"name\":").Append(Q(names.Count == n ? names[i] : "")).Append('}');
+                    }
+                    sb.Append("]}");
+                }
+                sb.Append("]}");
+                string j = sb.ToString();
+                if (j != lastBindJson) { lastBindJson = j; Out(j); }
+            }
+            catch (Exception e) { Out("{\"ev\":\"bindings_error\",\"msg\":" + Q(e.Message) + "}"); }
         }
         static readonly VRActiveActionSet_t[] sets = new VRActiveActionSet_t[1];
         static void PollInput()
@@ -523,6 +621,12 @@ namespace NexusOverlay
         }
 
         static string Str(string json, string key) { var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value : null; }
+        /** wie Str, aber mit aufgelösten JSON-Maskierungen (\\ \" \/) – für Dateipfade */
+        static string StrU(string json, string key)
+        {
+            var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+            return m.Success ? Regex.Replace(m.Groups[1].Value, "\\\\(.)", "$1") : null;
+        }
         static float? Num(string json, string key) { var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*(-?[0-9.]+)"); return m.Success ? float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : (float?)null; }
 
         static void Command(string json)
@@ -549,6 +653,11 @@ namespace NexusOverlay
             else if (cmd == "quit") running = false;
             else if (cmd == "space") { SpaceCommand(json); return; }
             else if (cmd == "space_reset") { SpaceReset(); return; }
+            else if (cmd == "space_mark_save") { MarkSave(); return; }   // 9.8
+            else if (cmd == "space_mark_go") { MarkGo(); return; }
+            else if (cmd == "space_pause") { TogglePause(); return; }
+            else if (cmd == "input_manifest") { SetManifest(StrU(json, "path")); return; }
+            else if (cmd == "binding_ui") { OpenBindingUi(); return; }
             else if (cmd == "devices") { ReportDevices(); return; }   // 9.0 SteamVR-Werkzeuge
             else if (cmd == "haptic") { Haptic((uint)(Num(json, "index") ?? 0), (int)(Num(json, "ms") ?? 600)); return; }
             else if (cmd == "ss") { SetSupersample(Num(json, "value") ?? 0); return; }
@@ -581,6 +690,14 @@ namespace NexusOverlay
         static float flyMul = 1f, gAcc = 9.8f, turnMul = 1f, turnSmooth = 0.5f, turnStep = 0f, walkMul = 1f, walkSmooth = 0.5f;
         static HmdMatrix34_t zOrig, zCur; static bool haveOrig, spDirty, spMoved;
         static ulong aFlyL, aFlyR, aTurnL, aTurnR, aWalkL, aWalkR, aReset, aGrav;
+        // 9.8 neue Aktionen: Sofortdrehung, Boden heben/senken, Boost, Pause, Position merken / zurück
+        static ulong aSnapL, aSnapR, aHUp, aHDown, aBoost, aPause, aMarkSave, aMarkGo;
+        static float snapDeg = 45f, heightSpd = 0.5f, boostMul = 3f;
+        static bool spPaused, haveMark, prevSnapL, prevSnapR, prevPause, prevMarkSave, prevMarkGo, bindDirty;
+        static HmdMatrix34_t zMark;
+        static string manifestOverride;
+        static long lastBind;
+        static string lastBindJson = "";
         static int flyDev = -1, turnDev = -1, walkDev = -1;
         static float[] flyPrev = new float[3], vel = new float[3], walkPrevR = new float[9], walkVel = new float[3];
         static float turnPrevAng, turnPending, walkPend0, walkPend1, walkPend2;
@@ -599,6 +716,14 @@ namespace NexusOverlay
             OpenVR.Input.GetActionHandle("/actions/nexus/in/walk_right", ref aWalkR);
             OpenVR.Input.GetActionHandle("/actions/nexus/in/space_reset", ref aReset);
             OpenVR.Input.GetActionHandle("/actions/nexus/in/gravity", ref aGrav);
+            OpenVR.Input.GetActionHandle("/actions/nexus/in/snap_left", ref aSnapL);
+            OpenVR.Input.GetActionHandle("/actions/nexus/in/snap_right", ref aSnapR);
+            OpenVR.Input.GetActionHandle("/actions/nexus/in/height_up", ref aHUp);
+            OpenVR.Input.GetActionHandle("/actions/nexus/in/height_down", ref aHDown);
+            OpenVR.Input.GetActionHandle("/actions/nexus/in/boost", ref aBoost);
+            OpenVR.Input.GetActionHandle("/actions/nexus/in/move_pause", ref aPause);
+            OpenVR.Input.GetActionHandle("/actions/nexus/in/mark_save", ref aMarkSave);
+            OpenVR.Input.GetActionHandle("/actions/nexus/in/mark_go", ref aMarkGo);
         }
         static bool Dig(ulong h)
         {
@@ -683,6 +808,29 @@ namespace NexusOverlay
             Out("{\"ev\":\"space_reset\"}");
         }
 
+        /** 9.8 Pause: alle Bewegungen anhalten/fortsetzen (Position bleibt, Zurücksetzen und Marken gehen weiter) */
+        static void TogglePause()
+        {
+            if (!spOn) return;
+            spPaused = !spPaused;
+            Out("{\"ev\":\"space_pause\",\"v\":" + (spPaused ? "true" : "false") + "}");
+        }
+        /** 9.8 aktuelle Lage des Spielbereichs merken (nur hier im Speicher) */
+        static void MarkSave()
+        {
+            if (!spOn || !SpaceCapture()) return;
+            zMark = zCur; haveMark = true;
+            Out("{\"ev\":\"space_mark\",\"have\":true}");
+        }
+        /** 9.8 zur gemerkten Lage zurück (wie Zurücksetzen, nur mit der Marke als Ziel) */
+        static void MarkGo()
+        {
+            if (!spOn || !haveMark || !SpaceCapture()) return;
+            zCur = zMark; spDirty = true;
+            vel[0] = vel[1] = vel[2] = 0; walkVel[0] = walkVel[1] = walkVel[2] = 0; turnPending = 0; walkPend0 = walkPend1 = walkPend2 = 0;
+            MarkMoved(); SpaceApply();
+        }
+
         static void SpaceTick()
         {
             long now = Environment.TickCount;
@@ -692,7 +840,7 @@ namespace NexusOverlay
             if (!SpaceCapture()) return;
             uint left = OpenVR.System.GetTrackedDeviceIndexForControllerRole(ETrackedControllerRole.LeftHand);
             uint right = OpenVR.System.GetTrackedDeviceIndexForControllerRole(ETrackedControllerRole.RightHand);
-            bool fL, fR, tL, tR, wL, wR, rs, gv;
+            bool fL, fR, tL, tR, wL, wR, rs, gv, sL = false, sR = false, hU = false, hD = false, bo = false, pa = false, ms = false, mg = false;
             if (spLegacy)
             {
                 ulong bl = Buttons(left), br = Buttons(right);
@@ -703,11 +851,25 @@ namespace NexusOverlay
             else
             {
                 fL = Dig(aFlyL); fR = Dig(aFlyR); tL = Dig(aTurnL); tR = Dig(aTurnR); wL = Dig(aWalkL); wR = Dig(aWalkR); rs = Dig(aReset); gv = Dig(aGrav);
+                sL = Dig(aSnapL); sR = Dig(aSnapR); hU = Dig(aHUp); hD = Dig(aHDown); bo = Dig(aBoost); pa = Dig(aPause); ms = Dig(aMarkSave); mg = Dig(aMarkGo);   // Legacy: nur über die App-Knöpfe
             }
             if (flyHand == "left") fR = false; else if (flyHand == "right") fL = false;
             if (rs && !prevReset) SpaceReset();
             if (gv && !prevGrav && flyOn) { grav = !grav; Out("{\"ev\":\"gravity\",\"v\":" + (grav ? "true" : "false") + "}"); }
             prevReset = rs; prevGrav = gv;
+            bool eSnapL = sL && !prevSnapL, eSnapR = sR && !prevSnapR;
+            if (pa && !prevPause) TogglePause();
+            if (ms && !prevMarkSave) MarkSave();
+            if (mg && !prevMarkGo) MarkGo();
+            prevSnapL = sL; prevSnapR = sR; prevPause = pa; prevMarkSave = ms; prevMarkGo = mg;
+            if (spPaused)
+            {
+                // pausiert: nichts bewegen, Greif-Zustände zurücksetzen (kein Sprung beim Fortsetzen)
+                flyDev = turnDev = walkDev = -1; vel[0] = vel[1] = vel[2] = 0; walkVel[0] = walkVel[1] = walkVel[2] = 0; turnPending = 0; walkPend0 = walkPend1 = walkPend2 = 0;
+                SpaceApply();
+                if (now - spReport > 250) { spReport = now; SpaceReport(); }
+                return;
+            }
 
             OpenVR.System.GetDeviceToAbsoluteTrackingPose(ETrackingUniverseOrigin.TrackingUniverseRawAndUncalibrated, 0, rawPoses);
             float[] hmd = Pos(rawPoses[0].mDeviceToAbsoluteTracking);
@@ -724,7 +886,8 @@ namespace NexusOverlay
                     float[] d = { p[0] - flyPrev[0], p[1] - flyPrev[1], p[2] - flyPrev[2] };
                     // Achsensperre im Spielbereich (X/Y/Z wie in VRChat), nicht im Roh-Tracking
                     float dx = lockX ? 0 : Dot(d, ax), dy = lockY ? 0 : Dot(d, up), dz = lockZ ? 0 : Dot(d, fw);
-                    for (int i = 0; i < 3; i++) { d[i] = (ax[i] * dx + up[i] * dy + fw[i] * dz) * flyMul; vel[i] = vel[i] * 0.6f + d[i] / dt * 0.4f; }
+                    float mulNow = flyMul * (bo ? boostMul : 1f);   // 9.8 Boost: Multiplikator, solange die Taste gehalten wird
+                    for (int i = 0; i < 3; i++) { d[i] = (ax[i] * dx + up[i] * dy + fw[i] * dz) * mulNow; vel[i] = vel[i] * 0.6f + d[i] / dt * 0.4f; }
                     zCur.m3 += d[0]; zCur.m7 += d[1]; zCur.m11 += d[2];
                     if (d[0] != 0 || d[1] != 0 || d[2] != 0) { spDirty = true; MarkMoved(); }
                 }
@@ -755,6 +918,14 @@ namespace NexusOverlay
                 else { vel[0] = vel[1] = vel[2] = 0; }
             }
 
+            // ---------- 9.8 Boden heben/senken: der Spielbereich wandert entlang „oben“ (Achsensperre gilt hier nicht – die Tasten sind eine bewusste Eingabe) ----------
+            if (flyOn && (hU ^ hD))
+            {
+                float dh = (hU ? -1f : 1f) * heightSpd * dt;   // Boden hoch = Spielbereich nach unten, wie beim Greifen: „Welt nach unten ziehen“
+                zCur.m3 += up[0] * dh; zCur.m7 += up[1] * dh; zCur.m11 += up[2] * dh;
+                spDirty = true; MarkMoved();
+            }
+
             // ---------- 🔄 Space Turn (Gieren um die Kopfposition) ----------
             int td = !turnOn ? -1 : tL && left != OpenVR.k_unTrackedDeviceIndexInvalid ? (int)left : tR && right != OpenVR.k_unTrackedDeviceIndexInvalid ? (int)right : -1;
             if (td >= 0 && rawPoses[td].bPoseIsValid)
@@ -772,6 +943,14 @@ namespace NexusOverlay
                 else { apply = turnPending * (1 - Math.Min(0.95f, turnSmooth)); if (Math.Abs(turnPending) < 1e-4f) apply = turnPending; }
                 if (apply != 0) { zCur = RotateAbout(zCur, AxisRot(up, apply), hmd); turnPending -= apply; spDirty = true; MarkMoved(); }
                 if (turnDev < 0 && turnStep > 0.5f && Math.Abs(turnPending) < turnStep * Math.PI / 180f) turnPending = 0;   // Rest unter einer Stufe verwerfen
+            }
+
+            // ---------- 9.8 Sofortdrehung (steigende Flanke): um die Kopfposition, rechts = im Uhrzeigersinn von oben gesehen ----------
+            if (turnOn && (eSnapL ^ eSnapR))
+            {
+                float w = (eSnapR ? 1f : -1f) * snapDeg * (float)Math.PI / 180f;
+                zCur = RotateAbout(zCur, AxisRot(up, w), hmd);
+                spDirty = true; MarkMoved();
             }
 
             // ---------- 🧭 Space Walk (Pitch / Roll / Yaw nach der Handdrehung) ----------
@@ -839,6 +1018,7 @@ namespace NexusOverlay
             grav = B("grav", grav); gAcc = Math.Max(1f, Math.Min(30f, Num(json, "g") ?? gAcc)); lockX = B("lx", lockX); lockY = B("ly", lockY); lockZ = B("lz", lockZ);
             turnOn = B("turn", turnOn); turnMul = Math.Max(0.1f, Math.Min(4f, Num(json, "tmul") ?? turnMul)); turnSmooth = Math.Max(0f, Math.Min(0.95f, Num(json, "tsmooth") ?? turnSmooth));
             turnStep = Math.Max(0f, Math.Min(90f, Num(json, "tstep") ?? turnStep)); turnInv = B("tinv", turnInv);
+            snapDeg = Math.Max(5f, Math.Min(180f, Num(json, "tsnap") ?? snapDeg)); heightSpd = Math.Max(0.05f, Math.Min(2f, Num(json, "hspd") ?? heightSpd)); boostMul = Math.Max(1f, Math.Min(5f, Num(json, "boost") ?? boostMul));
             walkOn = B("walk", walkOn); walkMul = Math.Max(0.1f, Math.Min(4f, Num(json, "wmul") ?? walkMul)); walkSmooth = Math.Max(0f, Math.Min(0.95f, Num(json, "wsmooth") ?? walkSmooth));
             walkMom = B("wmom", walkMom); walkInv = B("winv", walkInv); lockP = B("lp", lockP); lockR = B("lr", lockR); lockYw = B("lyaw", lockYw);
             // gemerkter Ursprung aus der App (überlebt Abstürze): nur übernehmen, solange hier noch nichts bewegt wurde
@@ -854,6 +1034,7 @@ namespace NexusOverlay
                 }
             }
             if (!spOn && spMoved) SpaceReset();
+            if (!spOn && spPaused) { spPaused = false; Out("{\"ev\":\"space_pause\",\"v\":false}"); }
             Out("{\"ev\":\"space_cfg\",\"on\":" + (spOn ? "true" : "false") + "}");
         }
 

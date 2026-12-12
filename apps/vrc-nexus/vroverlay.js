@@ -9,6 +9,7 @@
  */
 const { VrSpace } = require('./backend/vrspace');
 const { areaCommand } = require('./backend/vrtools');
+const VrBind = require('./backend/vrbind');
 const { BrowserWindow } = require('electron');
 const { spawn, execFile } = require('child_process');
 const fs = require('fs');
@@ -38,6 +39,8 @@ class VrOverlay {
         this.failures = 0;
         this.saveSetting = opts.saveSetting || (() => {});
         this.space = null; this.spaceErr = ''; this.vrchat = false;
+        this.userData = opts.userData || '';   // 9.8: hier liegt steamvr-input/ (eigene Belegung)
+        this.bindings = null; this.pause = false; this.mark = false; this.bindMsg = ''; this.manifestPath = '';
     }
     /** VR-Bewegung gewünscht? (eingeschaltet oder „beim Start von VRChat in VR“ und VRChat läuft) */
     wantSpace() { const s = this.cfg; return !!s['vr.space'] || (!!s['vr.space_autostart'] && this.vrchat); }
@@ -51,15 +54,41 @@ class VrOverlay {
     spaceState() {
         const sp = this.space || {};
         return { available: true, running: !!this.proc, on: !!this.proc && this.wantSpace(), auto: !this.cfg['vr.space'] && this.wantSpace(), status: this.proc ? (this.spaceErr ? '⚠ ' + this.spaceErr : this.status) : this.status,
-            x: sp.x || 0, y: sp.y || 0, z: sp.z || 0, yaw: sp.yaw || 0, pitch: sp.pitch || 0, roll: sp.roll || 0, drag: !!sp.drag, gravity: !!this.cfg['vr.fly_gravity'] };
+            x: sp.x || 0, y: sp.y || 0, z: sp.z || 0, yaw: sp.yaw || 0, pitch: sp.pitch || 0, roll: sp.roll || 0, drag: !!sp.drag, gravity: !!this.cfg['vr.fly_gravity'],
+            pause: !!this.proc && this.pause, mark: !!this.proc && this.mark };
     }
     spaceCmd(op) {
-        if (op === 'reset') { if (!this.proc) throw new Error('Der SteamVR-Helfer läuft nicht.'); this.cmd({ cmd: 'space_reset' }); return; }
+        if (!this.proc && ['reset', 'mark_save', 'mark_go', 'pause', 'binding_ui'].includes(op)) throw new Error('Der SteamVR-Helfer läuft nicht.');
+        if (op === 'reset') { this.cmd({ cmd: 'space_reset' }); return; }
+        if (op === 'mark_save') { this.cmd({ cmd: 'space_mark_save' }); return; }   // 9.8: Marke nur im Speicher des Helfers
+        if (op === 'mark_go') { this.cmd({ cmd: 'space_mark_go' }); return; }
+        if (op === 'pause') { this.cmd({ cmd: 'space_pause' }); return; }
+        if (op === 'binding_ui') { this.cmd({ cmd: 'binding_ui' }); return; }   // SteamVR-Dialog „Controller-Belegung“
         throw new Error('Unbekannter Befehl.');
+    }
+    /** Ordner mit den mitgelieferten SteamVR-Eingabedateien (neben NexusOverlay.exe, sonst die Quellen) */
+    inputDir() {
+        const a = path.join(path.dirname(this.exe), 'input');
+        return fs.existsSync(path.join(a, 'actions.json')) ? a : path.join(__dirname, 'overlay', 'input');
+    }
+    /**
+     * 9.8 Eigene Belegung: Dateien in <userData>/steamvr-input erzeugen und dem Helfer den Pfad geben (Befehl input_manifest).
+     * Ohne eigene Belegung und ohne frühere Umstellung bleibt der Helfer bei seinen eigenen Dateien. s = aktuelle Einstellungen.
+     * Rückgabe: { path, custom, skipped } oder null, wenn nichts zu tun ist.
+     */
+    sendManifest(s, force) {
+        if (!this.userData) return null;
+        const cfg = s || this.cfg;
+        const custom = VrBind.CTRLS.some(c => cfg['vr.bind_' + c]);
+        if (!custom && !this.manifestPath && !force) return null;
+        const r = VrBind.writeManifest(this.userData, this.inputDir(), cfg);
+        this.manifestPath = custom ? r.path : '';
+        if (this.proc) this.cmd({ cmd: 'input_manifest', path: r.path });
+        return r;
     }
     state() {
         const li = this.lastInput;
-        return { space: this.spaceState(), enabled: !!this.cfg['vr.overlay'], running: !!this.proc, visible: this.visible, mode: this.cfg['vr.overlay_mode'] || 'wrist',
+        return { space: this.spaceState(), bindings: this.proc ? this.bindings : null, bindMsg: this.bindMsg, enabled: !!this.cfg['vr.overlay'], running: !!this.proc, visible: this.visible, mode: this.cfg['vr.overlay_mode'] || 'wrist',
             status: this.status + (this.proc && this.inputMsg ? ' · ⚠ Controller-Taste nicht verfügbar (' + this.inputMsg + ')' : '') + (li ? ' · letzte Laser-Eingabe ' + li.t + ' bei ' + li.x + ',' + li.y + ' (' + Math.round((Date.now() - li.at) / 1000) + ' s her)' : this.proc ? ' · noch keine Laser-Eingabe empfangen' : '') };
     }
 
@@ -97,8 +126,10 @@ class VrOverlay {
         if (this.proc || this.failures > 5) return;
         this.status = 'startet …';
         this.dash = !!this.cfg['vr.overlay'];
-        this.space = null; this.spaceErr = '';
-        const p = spawn(this.exe, this.dash ? [this.icon] : [this.icon, 'nodash'], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, cwd: path.dirname(this.exe) });
+        this.space = null; this.spaceErr = ''; this.bindings = null; this.pause = false; this.mark = false; this.bindMsg = '';
+        const args = this.dash ? [this.icon] : [this.icon, 'nodash'];
+        if (this.manifestPath && VrBind.manifestOk(this.manifestPath) && fs.existsSync(this.manifestPath)) args.push('--manifest', this.manifestPath);   // eigene Belegung gleich beim Start
+        const p = spawn(this.exe, args, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, cwd: path.dirname(this.exe) });
         this.proc = p;
         let buf = '';
         p.stdout.setEncoding('utf8');
@@ -111,7 +142,7 @@ class VrOverlay {
         p.on('exit', code => {
             if (this.proc === p) this.proc = null;
             if (this.reqs) { for (const [, r] of this.reqs) { clearTimeout(r.t); r.ok({ ok: false, msg: 'Der SteamVR-Helfer wurde beendet.' }); } this.reqs.clear(); }
-            this.visible = false;
+            this.visible = false; this.bindings = null; this.pause = false; this.mark = false;
             if (code && code !== 0) { this.failures++; this.status = this.status.startsWith('⚠') ? this.status : '⚠ beendet (Code ' + code + ')'; }
             else this.status = 'SteamVR beendet';
             this.closeWindow();
@@ -228,6 +259,7 @@ class VrOverlay {
                 this.status = 'läuft';
                 this.failures = 0;
                 this.sendSpace();
+                try { if (!this.manifestPath) this.sendManifest(this.cfg); } catch (e) { this.bindMsg = String(e.message || e).slice(0, 160); }   // eigene Belegung gilt auch nach einem Neustart des Helfers
                 if (!this.dash) break;
                 this.sendLayout();
                 this.syncHud();
@@ -240,6 +272,11 @@ class VrOverlay {
             case 'space_orig': if (/^[-0-9.,eE]+$/.test(String(m.m || ''))) this.saveSetting('vr.space_orig', String(m.m)); break;   // Ursprung merken (falls der Helfer abstürzt)
             case 'space_reset': this.space = Object.assign({}, this.space, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0 }); this.saveSetting('vr.space_orig', ''); break;
             case 'gravity': this.saveSetting('vr.fly_gravity', m.v ? '1' : '0'); break;
+            case 'space_pause': this.pause = !!m.v; break;
+            case 'space_mark': this.mark = !!m.have; break;
+            case 'bindings': this.bindings = VrOverlay.cleanBindings(m); break;   // 9.8: echte Belegung aus SteamVR
+            case 'input_manifest': this.bindMsg = m.ok ? '' : String(m.msg || 'SteamVR hat die neue Belegung nicht übernommen.').slice(0, 160); this.restartForManifest(!m.ok); break;
+            case 'binding_ui': this.bindMsg = m.ok ? '' : 'Der Belegungs-Dialog von SteamVR ließ sich nicht öffnen (' + String(m.msg || '').slice(0, 80) + ').'; break;
             case 'space_error': this.spaceErr = String(m.msg || 'Fehler'); break;
             case 'devices': this.onDevices(m); break;   // 9.0 SteamVR-Werkzeuge
             case 'area': case 'area_set': case 'find': this.answer(m); break;   // 9.0: Antworten auf Anfragen (mit id)
@@ -266,6 +303,25 @@ class VrOverlay {
                 break;
             case 'scroll': if (wc) wc.sendInputEvent({ type: 'mouseWheel', x: W / 2, y: H / 2, deltaX: 0, deltaY: Math.round(m.dy * 120), canScroll: true }); break;
         }
+    }
+    /** Hat SteamVR das neue Manifest zur Laufzeit nicht angenommen, startet der Helfer mit „--manifest“ neu (Bewegung wird dabei zurückgesetzt) */
+    restartForManifest(failed) {
+        if (!failed || !this.proc || !this.manifestPath) return;
+        this.stop();
+        this.failures = 0;
+        setTimeout(() => { try { if (!this.proc && this.wantHelper()) this.start(); } catch (e) { /* egal */ } }, this.restartDelay || 1800).unref();
+    }
+    /** Antwort des Helfers auf das nötige Maß bringen (nur bekannte Aktionen, kurze Texte, begrenzte Anzahl) */
+    static cleanBindings(m) {
+        const t = (v, n) => String(v === undefined || v === null ? '' : v).slice(0, n || 120);
+        const ids = new Set(VrBind.ACTIONS.map(a => a[0]));
+        const list = [];
+        for (const a of Array.isArray(m.list) ? m.list.slice(0, 40) : []) {
+            if (!a || !ids.has(String(a.a))) continue;
+            list.push({ a: String(a.a), b: (Array.isArray(a.b) ? a.b.slice(0, 8) : []).map(b => ({ dev: t(b && b.dev, 60), in: t(b && b.in, 60), mode: t(b && b.mode, 30), slot: t(b && b.slot, 30), name: t(b && b.name, 120) })) });
+        }
+        const ctl = v => (/^[a-z0-9_]{1,40}$/.test(String(v || '')) ? String(v) : '');
+        return { ctrl: ctl(m.ctrl), l: ctl(m.l), r: ctl(m.r), list, at: Date.now() };
     }
     /** 9.0: Geräteliste vom Helfer – Akku-Warnungen (einmal je Gerät und Schwelle, erneut nach dem Laden) */
     onDevices(m) {

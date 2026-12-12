@@ -73,6 +73,46 @@
       "name": "/actions/nexus/in/gravity",
       "type": "boolean",
       "requirement": "optional"
+    },
+    {
+      "name": "/actions/nexus/in/snap_left",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/nexus/in/snap_right",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/nexus/in/height_up",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/nexus/in/height_down",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/nexus/in/boost",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/nexus/in/move_pause",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/nexus/in/mark_save",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/nexus/in/mark_go",
+      "type": "boolean",
+      "requirement": "optional"
     }
   ],
   "localization": [
@@ -88,7 +128,15 @@
       "/actions/nexus/in/walk_right": "Space Walk (rechts)",
       "/actions/nexus/in/space_reset": "Spielbereich zurücksetzen",
       "/actions/nexus/in/gravity": "Gravitation an/aus",
-      "/actions/nexus/in/handmenu": "Handmenü öffnen"
+      "/actions/nexus/in/handmenu": "Handmenü öffnen",
+      "/actions/nexus/in/snap_left": "Sofortdrehung links",
+      "/actions/nexus/in/snap_right": "Sofortdrehung rechts",
+      "/actions/nexus/in/height_up": "Boden heben",
+      "/actions/nexus/in/height_down": "Boden senken",
+      "/actions/nexus/in/boost": "Flug-Boost (halten)",
+      "/actions/nexus/in/move_pause": "VR-Bewegung pausieren/fortsetzen",
+      "/actions/nexus/in/mark_save": "Position merken",
+      "/actions/nexus/in/mark_go": "Zur gemerkten Position"
     },
     {
       "language_tag": "en_US",
@@ -102,7 +150,15 @@
       "/actions/nexus/in/walk_right": "Space Walk (right)",
       "/actions/nexus/in/space_reset": "Reset playspace",
       "/actions/nexus/in/gravity": "Toggle gravity",
-      "/actions/nexus/in/handmenu": "Open hand menu"
+      "/actions/nexus/in/handmenu": "Open hand menu",
+      "/actions/nexus/in/snap_left": "Snap turn left",
+      "/actions/nexus/in/snap_right": "Snap turn right",
+      "/actions/nexus/in/height_up": "Raise floor",
+      "/actions/nexus/in/height_down": "Lower floor",
+      "/actions/nexus/in/boost": "Flight boost (hold)",
+      "/actions/nexus/in/move_pause": "Pause/resume VR movement",
+      "/actions/nexus/in/mark_save": "Save position",
+      "/actions/nexus/in/mark_go": "Go to saved position"
     }
   ]
 }

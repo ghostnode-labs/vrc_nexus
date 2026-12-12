@@ -225,11 +225,14 @@ const FIELDS = [
     ['vr.fly_lock_x', 'space', 'Space Flight', 'bool', false, 'X sperren', ''],
     ['vr.fly_lock_y', 'space', 'Space Flight', 'bool', false, 'Y sperren', ''],
     ['vr.fly_lock_z', 'space', 'Space Flight', 'bool', false, 'Z sperren', ''],
+    ['vr.height_speed', 'space', 'Space Flight', 'range', 50, 'Boden heben/senken (cm/s)', 'Tasten „Boden heben/senken“ (nur bei Space Flight).', [10, 200]],
+    ['vr.fly_boost', 'space', 'Space Flight', 'range', 300, 'Boost-Multiplikator (%)', 'Taste „Flug-Boost“: Drag-Multiplikator × dieser Wert, solange sie gehalten wird.', [150, 500]],
     ['vr.turn_on', 'space', 'Space Turn', 'bool', false, 'Space Turn', ''],
     ['vr.turn_mul', 'space', 'Space Turn', 'range', 100, 'Turn-Multiplikator (%)', '', [10, 400]],
     ['vr.turn_smooth', 'space', 'Space Turn', 'range', 50, 'Glättung (%)', '', [0, 95]],
     ['vr.turn_comfort', 'space', 'Space Turn', 'select', '0', 'Komfortmodus', '', [['0', 'fließend'], ['15', 'Stufen 15°'], ['30', 'Stufen 30°'], ['45', 'Stufen 45°']]],
     ['vr.turn_invert', 'space', 'Space Turn', 'bool', false, 'Richtung umkehren', ''],
+    ['vr.turn_snap', 'space', 'Space Turn', 'select', '45', 'Sofortdrehung um', 'Für die Tasten „Sofortdrehung links/rechts“ (nur bei Space Turn).', [['15', '15°'], ['30', '30°'], ['45', '45°'], ['90', '90°']]],
     ['vr.walk_on', 'space', 'Space Walk', 'bool', false, 'Space Walk', ''],
     ['vr.walk_mul', 'space', 'Space Walk', 'range', 100, 'Rotations-Multiplikator (%)', '', [10, 400]],
     ['vr.walk_smooth', 'space', 'Space Walk', 'range', 50, 'Glättung (%)', '', [0, 95]],
@@ -238,6 +241,11 @@ const FIELDS = [
     ['vr.walk_lock_pitch', 'space', 'Space Walk', 'bool', false, 'Pitch sperren', ''],
     ['vr.walk_lock_roll', 'space', 'Space Walk', 'bool', false, 'Roll sperren', ''],
     ['vr.walk_lock_yaw', 'space', 'Space Walk', 'bool', false, 'Yaw sperren', ''],
+    // eigene Belegung je Controllertyp (JSON-Kurzform, geprüft in backend/vrbind.js; leer = Standard der App)
+    ['vr.bind_knuckles', 'space', 'Belegung', 'textarea', '', 'Eigene Belegung: Valve Index', ''],
+    ['vr.bind_oculus_touch', 'space', 'Belegung', 'textarea', '', 'Eigene Belegung: Quest / Rift (Touch)', ''],
+    ['vr.bind_vive_controller', 'space', 'Belegung', 'textarea', '', 'Eigene Belegung: Vive (Zauberstab)', ''],
+    ['vr.bind_holographic_controller', 'space', 'Belegung', 'textarea', '', 'Eigene Belegung: Windows MR', ''],
     // ---------- Medien ----------
     ['media.photo_dir', 'media', 'Ordner', 'text', '', 'VRChat-Fotoordner', 'leer = Bilder\\VRChat'],
     ['media.steam_dir', 'media', 'Ordner', 'text', '', 'Steam-Screenshot-Ordner', 'leer = automatisch suchen'],
@@ -354,6 +362,7 @@ class Settings {
                 case 'textarea': v = cut(str(raw).replace(/\r/g, '').trim(), 4000); break;
                 default: v = cut(str(raw).trim(), 400);
             }
+            if (k.startsWith('vr.bind_')) v = require('./vrbind').clean(k.slice(8), raw).json;   // Belegung streng prüfen, nie ungeprüft speichern
             if (k === 'ui.font_file' && v && !/^local:\d+$/.test(str(v))) throw new UserError('Schrift-Datei ungültig.');
             if (k === 'ui.bg_image' && v && !/^(https:\/\/\S+|nexus\.php\?img=file_[0-9a-f-]{36}&v=\d+|local:\d+|builtin:[a-z-]{2,30})$/i.test(v)) throw new UserError('Bildadresse ungültig (nur https, Galerie oder eigene Datei).');
             if (k === 'adv.api_base' && v && !/^https?:\/\/[\w.-]+(:\d+)?(\/[\w./-]*)?$/.test(v)) throw new UserError('API-Adresse ungültig.');

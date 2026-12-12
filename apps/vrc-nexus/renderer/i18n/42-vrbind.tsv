@@ -1,0 +1,52 @@
+nicht belegt	not assigned	non assigné	未割り当て
+aktiv in SteamVR	active in SteamVR	actif dans SteamVR	SteamVRで有効
+Eigene Belegung – SteamVR nicht verbunden	Custom layout – SteamVR not connected	Affectation personnalisée – SteamVR non connecté	カスタム割り当て – SteamVR未接続
+Standard – SteamVR nicht verbunden	Default – SteamVR not connected	Par défaut – SteamVR non connecté	標準 – SteamVR未接続
+Die Tasten lassen sich unten ändern oder in SteamVR: Einstellungen → Controller → Belegung verwalten → VRC Nexus. Sie gelten zusätzlich zu VRChat – doppelt belegte Tasten lösen beides aus.	You can change the buttons below or in SteamVR: Settings → Controllers → Manage controller bindings → VRC Nexus. They apply in addition to VRChat – buttons used twice trigger both.	Vous pouvez modifier les boutons ci-dessous ou dans SteamVR : Paramètres → Manettes → Gérer les affectations → VRC Nexus. Ils s’appliquent en plus de VRChat – un bouton utilisé deux fois déclenche les deux.	ボタンは下で変更するか、SteamVRの「設定 → コントローラー → コントローラーの割り当てを管理 → VRC Nexus」で変更できます。VRChatでも同時に有効になり、重複したボタンは両方が動作します。
+SteamVR nutzt eine andere Belegung – in SteamVR „VRC Nexus“ auswählen.	SteamVR uses a different layout – select “VRC Nexus” in SteamVR.	SteamVR utilise une autre affectation – sélectionnez « VRC Nexus » dans SteamVR.	SteamVRは別の割り当てを使用しています – SteamVRで「VRC Nexus」を選択してください。
+In SteamVR öffnen	Open in SteamVR	Ouvrir dans SteamVR	SteamVRで開く
+Position gemerkt	Position saved	Position mémorisée	位置を記憶済み
+Pause & Marke	Pause & mark	Pause et repère	一時停止とマーク
+Pause hält alle Bewegungen an (die Position bleibt). Die Marke merkt sich die Lage des Spielbereichs, bis die VR-Bewegung getrennt wird.	Pause stops all movement (the position stays). The mark remembers the play space position until VR movement is disconnected.	La pause arrête tous les mouvements (la position reste). Le repère mémorise la position de la zone de jeu jusqu’à la déconnexion du mouvement VR.	一時停止はすべての動きを止めます（位置は維持）。マークはVR移動を切断するまでプレイエリアの位置を記憶します。
+Fortsetzen	Resume	Reprendre	再開
+Position merken	Save position	Mémoriser la position	位置を記憶
+Zur Marke	Back to mark	Retour au repère	マークへ戻る
+Im Legacy-Modus gibt es dafür keine Controller-Tasten – bitte diese Knöpfe benutzen.	There are no controller buttons for this in legacy mode – please use these buttons.	En mode hérité, il n’y a pas de boutons de manette pour cela – utilisez ces boutons.	レガシーモードではコントローラーのボタンがありません – これらのボタンを使ってください。
+Belegung ändern	Change layout	Modifier l’affectation	割り当てを変更
+Für diesen Controller gibt es hier noch keine Belegung – bitte in SteamVR ändern.	There is no layout editor for this controller yet – please change it in SteamVR.	Il n’y a pas encore d’éditeur d’affectation pour cette manette – modifiez-la dans SteamVR.	このコントローラーの割り当て編集はまだありません – SteamVRで変更してください。
+Taste	Button	Bouton	ボタン
+Auslöser	Trigger type	Déclencheur	操作方法
+Wähle je Funktion Hand, Taste und Auslöser. Die App schreibt daraus die SteamVR-Belegung „VRC Nexus“. Nicht aufgeführte Tasten (z. B. System) lassen sich nicht belegen.	For each function choose hand, button and trigger type. The app writes the SteamVR layout “VRC Nexus” from it. Buttons that are not listed (e.g. System) cannot be assigned.	Choisissez pour chaque fonction la main, le bouton et le déclencheur. L’application en génère l’affectation SteamVR « VRC Nexus ». Les boutons non listés (p. ex. Système) ne peuvent pas être affectés.	機能ごとに手・ボタン・操作方法を選びます。アプリがそこからSteamVRの割り当て「VRC Nexus」を作成します。一覧にないボタン（システムなど）は割り当てられません。
+Achtung: Die Tasten wirken zusätzlich in VRChat. Ein Doppelklick oder langer Druck gibt nur einen kurzen Impuls, zum Halten (Flug, Drehen) bitte „Klick“ wählen.	Note: the buttons also act in VRChat. A double click or long press only gives a short pulse – to hold (flight, turning) please choose “Click”.	Attention : les boutons agissent aussi dans VRChat. Un double clic ou un appui long ne donne qu’une brève impulsion – pour maintenir (vol, rotation), choisissez « Clic ».	注意: ボタンはVRChatでも動作します。ダブルクリックや長押しは短いパルスのみです。押し続ける操作（飛行・回転）には「クリック」を選んでください。
+Funktion	Function	Fonction	機能
+Doppelt belegt (gleiche Taste und gleicher Auslöser):	Assigned twice (same button and same trigger type):	Affecté deux fois (même bouton et même déclencheur) :	重複しています（同じボタンと操作方法）:
+Belegung übernehmen	Apply layout	Appliquer l’affectation	割り当てを適用
+Auf Standard zurücksetzen	Reset to default	Rétablir par défaut	標準に戻す
+Boden heben	Raise floor	Monter le sol	床を上げる
+Boden senken	Lower floor	Baisser le sol	床を下げる
+Flug-Boost (halten)	Flight boost (hold)	Boost de vol (maintenir)	飛行ブースト（長押し）
+Sofortdrehung um	Snap turn by	Rotation instantanée de	スナップ回転の角度
+Sofortdrehung links	Snap turn left	Rotation instantanée à gauche	スナップ回転（左）
+Sofortdrehung rechts	Snap turn right	Rotation instantanée à droite	スナップ回転（右）
+Bewegung pausieren/fortsetzen	Pause/resume movement	Mettre en pause/reprendre le mouvement	移動の一時停止/再開
+Zur gemerkten Position	To saved position	Vers la position mémorisée	記憶した位置へ
+Boost-Multiplikator	Boost multiplier	Multiplicateur de boost	ブースト倍率
+Boden heben/senken	Raise/lower floor	Monter/baisser le sol	床の上げ下げ
+Overlay ein/aus	Overlay on/off	Overlay activé/désactivé	オーバーレイ オン/オフ
+Handmenü öffnen	Open hand menu	Ouvrir le menu de la main	ハンドメニューを開く
+Space Flight (links greifen)	Space Flight (grab left)	Space Flight (saisir à gauche)	Space Flight（左で掴む）
+Space Flight (rechts greifen)	Space Flight (grab right)	Space Flight (saisir à droite)	Space Flight（右で掴む）
+Spielbereich zurücksetzen	Reset play space	Réinitialiser la zone de jeu	プレイエリアをリセット
+Gravitation an/aus	Gravity on/off	Gravité activée/désactivée	重力 オン/オフ
+Space Turn (links)	Space Turn (left)	Space Turn (gauche)	Space Turn（左）
+Space Turn (rechts)	Space Turn (right)	Space Turn (droite)	Space Turn（右）
+Space Walk (links)	Space Walk (left)	Space Walk (gauche)	Space Walk（左）
+Space Walk (rechts)	Space Walk (right)	Space Walk (droite)	Space Walk（右）
+Stick	Stick	Joystick	スティック
+Trackpad	Trackpad	Trackpad	トラックパッド
+Trigger	Trigger	Gâchette	トリガー
+Grip	Grip	Grip	グリップ
+Klick	Click	Clic	クリック
+Doppelklick	Double click	Double clic	ダブルクリック
+Halten	Hold	Maintenir	長押し保持
+Lang	Long	Long	長押し

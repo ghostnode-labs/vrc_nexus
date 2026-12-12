@@ -276,6 +276,9 @@ const host = {
     /** 3.4 Multiaccount: nach dem Konto-Wechsel neu starten (Datenbank wird beim Beenden gespeichert) */
     restart: () => { quitting = true; app.relaunch(); app.quit(); },
     overlayToggle: async on => { if (!vr) throw new Error('Overlay nicht verfügbar.'); return vr.toggle(on); },
+    /** 9.8: eigene Belegung als SteamVR-Eingabedateien schreiben und dem Helfer geben ({ path, custom, skipped } oder null) */
+    inputManifest: force => { if (!vr) throw new Error('SteamVR-Helfer nicht verfügbar.'); return vr.sendManifest(nexus.settings.all(), force); },
+    overlayInputDir: () => (vr ? vr.inputDir() : ''),
     spaceCmd: op => { if (!vr) throw new Error('SteamVR-Helfer nicht verfügbar.'); return vr.spaceCmd(op); },
     vrTools: (op, input) => { if (!vr) throw new Error('SteamVR-Werkzeuge gibt es nur in der Windows-App.'); return vr.vrTools(op, input || {}); },   // 9.0
     /** 6.3: freie globale Tastenkürzel */
@@ -306,7 +309,7 @@ const host = {
     },
     applySettings: (changed, s) => {
         if (changed.includes('*') || changed.some(k => k.startsWith('keys.'))) host.applyKeys(nexus && nexus.ctools ? nexus.ctools.hotkeys() : []);
-        if (vr && (changed.includes('*') || changed.some(k => /^vr\.(overlay|space|fly|turn|walk)/.test(k)))) vr.apply(s);   // inkl. vr.overlay_hud* und 3.3 VR-Bewegung
+        if (vr && (changed.includes('*') || changed.some(k => /^vr\.(overlay|space|fly|turn|walk|height)/.test(k)))) vr.apply(s);   // inkl. vr.overlay_hud* und 3.3 VR-Bewegung
         prefs = { mini_bounds: prefs.mini_bounds, win_layouts: prefs.win_layouts, 'sys.hw_accel': s['sys.hw_accel'], 'sys.close_to_tray': s['sys.close_to_tray'], 'sys.start_minimized': s['sys.start_minimized'], 'adv.devtools': s['adv.devtools'] };
         try { fs.writeFileSync(PREFS_FILE, JSON.stringify(prefs)); } catch (e) { /* egal */ }
         if (tray && changed.includes('sys.autostart')) tray.setContextMenu(trayMenu());
@@ -498,7 +501,7 @@ app.whenReady().then(async () => {
     const ovIcon = path.join(app.getPath('userData'), 'overlay-icon.png');
     try { fs.writeFileSync(ovIcon, fs.readFileSync(path.join(RENDERER, 'icon.png'))); } catch (e) { /* egal */ }
     vr = new VrOverlay({ exe: app.isPackaged ? path.join(process.resourcesPath, 'overlay', 'NexusOverlay.exe') : path.join(__dirname, 'overlay', 'bin', 'Release', 'net48', 'NexusOverlay.exe'),
-        icon: ovIcon, url: 'app://nexus/overlay.html', hudUrl: 'app://nexus/hud.html', handUrl: 'app://nexus/hand.html', notify,
+        icon: ovIcon, userData: app.getPath('userData'), url: 'app://nexus/overlay.html', hudUrl: 'app://nexus/hud.html', handUrl: 'app://nexus/hand.html', notify,
         saveSetting: (k, v) => { try { nexus.settings.save({ [k]: v }); } catch (e) { /* egal */ } } });
     vr.apply(nexus.settings.all());
     // 9.4: jede HTML-Seite bekommt eine strenge CSP (backend/appcsp.js); POST an nexus.php nur mit dem Schlüssel der App-Seiten

@@ -7525,3 +7525,5 @@ require('./sidefoot96.test')(test);
 require('./dnsfallback.test')(test);
 // 9.7.x GhostNode-Anmeldung bei DNS-Ausfall im gehärteten App-Fenster (Attrappen)
 require('./loginwin.test')(test);
+// 9.8 VR-Bewegung: neue Aktionen, echte SteamVR-Belegung anzeigen, Belegung in der App ändern (Attrappen)
+require('./vrbind.test')(test);
