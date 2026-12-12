@@ -1,0 +1,51 @@
+Alle Plugins sichern	Back up all plugins	Sauvegarder tous les plugins	すべてのプラグインをバックアップ
+Bewerten auf der Webseite	Rate on the website	Noter sur le site web	ウェブサイトで評価
+Bitte mindestens ein Plugin auswählen.	Please select at least one plugin.	Sélectionne au moins un plugin.	プラグインを1つ以上選択してください。
+Dateien übersprungen	files skipped	fichiers ignorés	件のファイルをスキップ
+Die Daten der angehakten Plugins werden ersetzt (Zugangsdaten und Rechte bleiben unverändert).	The data of the checked plugins will be replaced (credentials and permissions stay unchanged).	Les données des plugins cochés seront remplacées (identifiants et droits restent inchangés).	チェックしたプラグインのデータが置き換えられます（認証情報と権限は変更されません）。
+Die Daten der ausgewählten Plugins jetzt durch die Sicherung ersetzen?	Replace the data of the selected plugins with the backup now?	Remplacer maintenant les données des plugins sélectionnés par la sauvegarde ?	選択したプラグインのデータをバックアップで置き換えますか？
+Einstellungen und Daten dieses Plugins in eine Datei sichern	Back up this plugin’s settings and data to a file	Sauvegarder les réglages et données de ce plugin dans un fichier	このプラグインの設定とデータをファイルにバックアップ
+Entwickler-Test	Developer test	Test développeur	開発テスト
+Entwickler-Test-Modus einschalten	Switch on developer test mode	Activer le mode test développeur	開発テストモードをオンにする
+Entwickler-Test-Modus einschalten? Plugins aus lokalen Ordnern werden nicht vom Marktplatz geprüft – nur eigene Plugins laden.	Switch on developer test mode? Plugins from local folders are not reviewed by the marketplace – only load your own plugins.	Activer le mode test développeur ? Les plugins de dossiers locaux ne sont pas vérifiés par la place de marché – ne charge que tes propres plugins.	開発テストモードをオンにしますか？ローカルフォルダーのプラグインはマーケットプレイスの審査を受けていません。自作のプラグインだけを読み込んでください。
+Entwickler-Test-Modus	Developer test mode	Mode test développeur	開発テストモード
+Für Plugin-Autor:innen: lädt ein Plugin direkt aus einem Ordner auf diesem Rechner. Es läuft in derselben Sandbox und mit denselben Rechten wie jedes installierte Plugin – du bestätigst die Rechte jedes Mal, und es startet nie von selbst. Nur für eigene Plugins einschalten.	For plugin authors: loads a plugin straight from a folder on this computer. It runs in the same sandbox and with the same permissions as any installed plugin – you confirm the permissions every time, and it never starts on its own. Only switch on for your own plugins.	Pour les auteurs de plugins : charge un plugin directement depuis un dossier de cet ordinateur. Il s’exécute dans le même bac à sable et avec les mêmes droits que tout plugin installé – tu confirmes les droits à chaque fois, et il ne démarre jamais tout seul. À activer uniquement pour tes propres plugins.	プラグイン作者向け：このパソコン上のフォルダーから直接プラグインを読み込みます。インストール済みのプラグインと同じサンドボックスと権限で動作し、権限は毎回確認され、自動で起動することはありません。自作のプラグインにだけオンにしてください。
+In den Ordner oben anlegen	Create in the folder above	Créer dans le dossier ci-dessus	上のフォルダーに作成
+Neues Plugin aus Vorlage	New plugin from template	Nouveau plugin à partir d’un modèle	テンプレートから新規プラグイン
+Ordner des Plugins (vollständiger Pfad)	Plugin folder (full path)	Dossier du plugin (chemin complet)	プラグインのフォルダー（フルパス）
+Ordner erneut einlesen und prüfen	Re-read and check the folder	Relire et vérifier le dossier	フォルダーを再読み込みして検査
+Plugin-Daten sichern	Back up plugin data	Sauvegarder les données des plugins	プラグインデータのバックアップ
+Prüfen & laden	Check & load	Vérifier et charger	検査して読み込む
+Sichert Einstellungen und Daten der Plugins in eine Datei (.nxpbak). Nicht enthalten: Rechte und gespeicherte Zugangsdaten – die Datei ist nicht verschlüsselt. Beim Einspielen siehst du vorher, was überschrieben wird; der alte Stand bleibt als Kopie.	Saves the settings and data of plugins to a file (.nxpbak). Not included: permissions and stored credentials – the file is not encrypted. When restoring you see beforehand what will be overwritten; the old state stays as a copy.	Enregistre les réglages et données des plugins dans un fichier (.nxpbak). Non inclus : droits et identifiants enregistrés – le fichier n’est pas chiffré. Lors de la restauration, tu vois d’abord ce qui sera écrasé ; l’ancien état reste en copie.	プラグインの設定とデータをファイル（.nxpbak）に保存します。権限と保存済みの認証情報は含まれません。ファイルは暗号化されません。復元前に上書きされる内容を確認でき、元の状態はコピーとして残ります。
+Sicherung einspielen …	Restore a backup …	Restaurer une sauvegarde …	バックアップを復元 …
+Sicherung von Version	backup of version	sauvegarde de la version	バックアップのバージョン
+Test-Modus ist aus – Plugin läuft nicht.	Test mode is off – the plugin is not running.	Le mode test est désactivé – le plugin ne s’exécute pas.	テストモードがオフのため、プラグインは動作していません。
+Zum Weitergeben packen: node scripts/plugin-pack.js <Ordner> – siehe docs/PLUGIN-SDK.md.	To share, pack it: node scripts/plugin-pack.js <folder> – see docs/PLUGIN-SDK.md.	Pour partager, empaqueter : node scripts/plugin-pack.js <dossier> – voir docs/PLUGIN-SDK.md.	配布するにはパッケージ化：node scripts/plugin-pack.js <フォルダー> – docs/PLUGIN-SDK.md を参照。
+Beste Bewertung	Best rated	Les mieux notés	評価が高い順
+Beliebt (Downloads)	Popular (downloads)	Populaires (téléchargements)	人気（ダウンロード数）
+🛠 Werkzeuge	🛠 Tools	🛠 Outils	🛠 ツール
+💬 Chatbox	💬 Chatbox	💬 Chatbox	💬 チャットボックス
+🎛 OSC & Avatar	🎛 OSC & avatar	🎛 OSC et avatar	🎛 OSCとアバター
+👥 Freunde, Clan & Gruppen	👥 Friends, clan & groups	👥 Amis, clan et groupes	👥 フレンド・クラン・グループ
+📺 Stream	📺 Stream	📺 Stream	📺 配信
+🎒 Inventar & Loadouts	🎒 Inventory & loadouts	🎒 Inventaire et loadouts	🎒 インベントリとロードアウト
+🛡 Admin & Moderation	🛡 Admin & moderation	🛡 Admin et modération	🛡 管理とモデレーション
+🎉 Spaß	🎉 Fun	🎉 Amusement	🎉 お楽しみ
+🧩 Sonstiges	🧩 Other	🧩 Autres	🧩 その他
+Hallo Welt (ohne Rechte)	Hello world (no permissions)	Bonjour le monde (sans droits)	Hello World（権限なし）
+Chatbox senden	Send to chatbox	Envoyer dans la chatbox	チャットボックスに送信
+OSC lesen und setzen	Read and set OSC	Lire et définir OSC	OSCの読み取りと設定
+Einstellungs-Seite und eigenes Panel (Plugins 2.0)	Settings page and own panel (Plugins 2.0)	Page de réglages et panneau propre (Plugins 2.0)	設定ページと専用パネル（Plugins 2.0）
+# Plugin(s) gesichert.	# plugin(s) backed up.	# plugin(s) sauvegardé(s).	#個のプラグインをバックアップしました。
+# Plugin(s) wiederhergestellt – die alten Daten liegen als Kopie im Ordner „spare“.	# plugin(s) restored – the old data is kept as a copy in the “spare” folder.	# plugin(s) restauré(s) – les anciennes données sont conservées en copie dans le dossier « spare ».	#個のプラグインを復元しました。元のデータはコピーとして「spare」フォルダーに残っています。
+🧪 Entwickler-Test-Modus ist an.	🧪 Developer test mode is on.	🧪 Le mode test développeur est activé.	🧪 開発テストモードがオンです。
+Entwickler-Test-Modus ist aus – Test-Plugins wurden angehalten.	Developer test mode is off – test plugins were stopped.	Le mode test développeur est désactivé – les plugins de test ont été arrêtés.	開発テストモードがオフになり、テスト用プラグインを停止しました。
+Vorlage angelegt.	Template created.	Modèle créé.	テンプレートを作成しました。
+Plugin ist nicht installiert – wird übersprungen.	Plugin is not installed – skipped.	Le plugin n’est pas installé – ignoré.	プラグインがインストールされていないためスキップします。
+Enthält Zugangsdaten (secrets.enc) – wird nicht eingespielt.	Contains credentials (secrets.enc) – will not be restored.	Contient des identifiants (secrets.enc) – ne sera pas restauré.	認証情報（secrets.enc）を含むため復元しません。
+storage.json ist größer als das Speicherlimit (# KB).	storage.json is larger than the storage limit (# KB).	storage.json dépasse la limite de stockage (# Ko).	storage.jsonがストレージ上限（# KB）を超えています。
+storage.json ist kein gültiges JSON.	storage.json is not valid JSON.	storage.json n’est pas un JSON valide.	storage.jsonは有効なJSONではありません。
+storage.json muss ein JSON-Objekt sein.	storage.json must be a JSON object.	storage.json doit être un objet JSON.	storage.jsonはJSONオブジェクトである必要があります。
+settings.json ist kein gültiges JSON.	settings.json is not valid JSON.	settings.json n’est pas un JSON valide.	settings.jsonは有効なJSONではありません。
+settings.json muss ein JSON-Objekt sein.	settings.json must be a JSON object.	settings.json doit être un objet JSON.	settings.jsonはJSONオブジェクトである必要があります。
+Das Plugin hat keine Einstellungs-Seite – settings.json passt nicht.	The plugin has no settings page – settings.json does not fit.	Le plugin n’a pas de page de réglages – settings.json ne convient pas.	プラグインに設定ページがないため、settings.jsonは適合しません。

@@ -150,6 +150,8 @@ class Plugins {
     get base() { return path.join((this.app.tools && this.app.tools.userData) || require('os').tmpdir(), 'plugins'); }
     codeDir(id) { return path.join(this.base, 'installed', id); }
     dataDir(id) { return path.join(this.base, 'data', id); }
+    /** 9.9 Entwickler-Test-Modus: nur mit ausdrücklichem Schalter; Plugins aus einem lokalen Ordner laufen sonst nicht */
+    devOn() { return this.app.db.setting('plugins_dev', '') === '1'; }
     state() { try { return JSON.parse(this.app.db.setting('plugins_state', '') || '{}') || {}; } catch (e) { return {}; } }
     saveState(s) { this.app.db.setSetting('plugins_state', JSON.stringify(s)); }
     manifest(id) { try { return JSON.parse(fs.readFileSync(path.join(this.codeDir(id), '.manifest.json'), 'utf8')); } catch (e) { return null; } }
@@ -182,25 +184,28 @@ class Plugins {
         const dir = path.join(__dirname, '..', 'plugins');
         try { return fs.readdirSync(dir).filter(f => f.endsWith('.nxp') && f !== 'text-plugin.nxp').map(f => path.join(dir, f)); } catch (e) { return []; }
     }
+    bak() { if (!this._bak) { const { PluginBackup } = require('./pluginbackup'); this._bak = new PluginBackup(this); } return this._bak; }
     mk() { if (!this.market) { const { Market } = require('./market'); this.market = new Market(this.app); } return this.market; }
 
     // ---------------- Installieren ----------------
-    inspect(buf) {
+    /** dev: Quellordner des Test-Modus (9.9) – die Prüfung ist dieselbe wie bei einer Datei */
+    inspect(buf, dev) {
         const files = readZip(buf), m = checkManifest(files, this.version());
         for (const k of Object.keys(this.pending)) if (Date.now() - this.pending[k].at > 600000) delete this.pending[k];
         const token = crypto.randomBytes(12).toString('hex');
-        this.pending[token] = { files, manifest: m, at: Date.now() };
+        this.pending[token] = { files, manifest: m, at: Date.now(), dev: dev || '' };
         const old = this.manifest(m.id), prev = ((this.state()[m.id] || {}).perms) || [];
         return { token, manifest: m, files: Object.keys(files).length, size: Object.values(files).reduce((a, b) => a + b.length, 0),
             update: old ? old.version : '', perms: m.permissions.map(p => ({ id: p, icon: PERMS[p][0], label: PERMS[p][1] + (p === 'vrchat' ? ': ' + m.groups.join(', ') : ''),
                 suggest: old && (old.permissions || []).includes(p) ? prev.includes(p) : p !== 'adult', gate: p === 'adult' ? this.adultGate().reason : '' })),   // 9.4: 🔞 nie vorausgewählt
-            foreign: m.foreign.map(p => ({ id: p, app: FOREIGN[p] })), format: m.format, v2: m.format >= 2, settings: m.settings.length, panel: !!m.panel };
+            foreign: m.foreign.map(p => ({ id: p, app: FOREIGN[p] })), format: m.format, v2: m.format >= 2, settings: m.settings.length, panel: !!m.panel, dev: !!dev };
     }
     /** chosen: Liste/kommagetrennte Rechte, die der Nutzer im Dialog angehakt hat (fehlt sie: alle angefragten – wie vor 9.4) */
     async install(token, chosen) {
         const p = this.pending[str(token)];
         if (!p) throw new UserError('Die Prüfung ist abgelaufen – bitte die Datei noch einmal auswählen.');
         delete this.pending[str(token)];
+        if (p.dev && !this.devOn()) throw new UserError('Der Entwickler-Test-Modus ist aus.');
         const pick = chosen === undefined || chosen === null ? null : new Set((Array.isArray(chosen) ? chosen : str(chosen).split(',')).map(x => str(x).trim()).filter(Boolean));
         const m = p.manifest, dest = this.codeDir(m.id), tmp = dest + '.tmp-' + Date.now();
         await this.stopOne(m.id);
@@ -219,6 +224,7 @@ class Plugins {
         fs.mkdirSync(this.dataDir(m.id), { recursive: true });
         const s = this.state();
         s[m.id] = { enabled: true, perms: m.permissions.filter(x => !pick || pick.has(x)), groups: m.groups || [], installed: Date.now() };   // Rechte = genau die bestätigten
+        if (p.dev) s[m.id].dev = p.dev;   // 9.9 Test-Modus: Quelle merken, wird nie automatisch gestartet
         this.saveState(s);
         await this.startOne(m.id);
         return m;
@@ -237,7 +243,7 @@ class Plugins {
             const m = this.manifest(id), r = this.run[id] || {};
             if (!m) return null;
             const use = r.use || {}, granted = s[id].perms || [];
-            return Object.assign({}, m, { enabled: !!s[id].enabled, perms: granted.map(p => ({ id: p, icon: (PERMS[p] || ['?'])[0], label: (PERMS[p] || ['', p])[1] + (p === 'vrchat' ? ': ' + (s[id].groups || []).join(', ') : '') })),
+            return Object.assign({}, m, { dev: s[id].dev || '', enabled: !!s[id].enabled, perms: granted.map(p => ({ id: p, icon: (PERMS[p] || ['?'])[0], label: (PERMS[p] || ['', p])[1] + (p === 'vrchat' ? ': ' + (s[id].groups || []).join(', ') : '') })),
                 // 8.0.2: alle angefragten Rechte mit an/aus und Nutzung seit dem Start
                 rights: (m.permissions || []).map(p => ({ id: p, icon: (PERMS[p] || ['?'])[0], label: (PERMS[p] || ['', p])[1] + (p === 'vrchat' ? ': ' + (s[id].groups || []).join(', ') : ''), on: granted.includes(p), n: use[p] ? use[p].n : 0, last: use[p] ? use[p].last : 0 })),
                 status: r.child && r.ready ? 'running' : r.child ? 'starting' : r.error ? 'error' : 'stopped', error: r.error || '', ui: r.ui || [],
@@ -248,7 +254,7 @@ class Plugins {
     }
 
     // ---------------- Starten / Stoppen ----------------
-    start() { if (this.app.db.setting('plugins_paused', '') === '1') { this.hookOsc(); return; } for (const [id, s] of Object.entries(this.state())) if (s.enabled) this.startOne(id).catch(() => {}); this.hookOsc(); }   // 8.0.2: alle pausiert → nichts starten
+    start() { if (this.app.db.setting('plugins_paused', '') === '1') { this.hookOsc(); return; } for (const [id, s] of Object.entries(this.state())) if (s.enabled && !s.dev) this.startOne(id).catch(() => {}); this.hookOsc(); }   // 9.9: Test-Modus-Plugins starten nie von selbst   // 8.0.2: alle pausiert → nichts starten
     stop() { for (const id of Object.keys(this.run)) this.stopOne(id); }
     hookOsc() {
         const osc = this.app.game && this.app.game.osc;
@@ -269,6 +275,7 @@ class Plugins {
         const s = this.state()[id], m = this.manifest(id);
         if (!s || !m) throw new UserError('Plugin nicht gefunden.');
         if (this.run[id] && this.run[id].child) return;
+        if (s.dev && !this.devOn()) throw new UserError('Der Entwickler-Test-Modus ist aus – dieses Plugin aus einem lokalen Ordner läuft nur, wenn er eingeschaltet ist.');
         const r = this.run[id] = Object.assign(this.run[id] || { logs: [], restarts: [] }, { error: '', ready: false, ui: (this.run[id] || {}).ui || [] });
         const host = this.hostFile(), code = this.codeDir(id), data = this.dataDir(id);
         fs.mkdirSync(data, { recursive: true });
@@ -603,13 +610,49 @@ class Plugins {
                 if (host && host.openPath) host.openPath(dir);
                 return { ok: true, path: dir };
             }
-            case 'plug_list': return { items: this.list(), perms: PERMS, example: fs.existsSync(this.example()), dir: this.base, bundled: this.bundled().map(f => path.basename(f, '.nxp')), paused: this.app.db.setting('plugins_paused', '') === '1' };
+            // 9.9 Entwickler-Test-Modus: Plugin aus einem lokalen Ordner – nur mit Schalter, immer mit Rechte-Dialog, nie automatisch
+            case 'plug_dev_set': {
+                const on = input.on === '1';
+                this.app.db.setSetting('plugins_dev', on ? '1' : '');
+                if (!on) for (const [id, st] of Object.entries(this.state())) if (st.dev) await this.stopOne(id);
+                return { items: this.list(), dev: on, msg: on ? '🧪 Entwickler-Test-Modus ist an.' : 'Entwickler-Test-Modus ist aus – Test-Plugins wurden angehalten.' };
+            }
+            case 'plug_dev_inspect': {
+                if (!this.devOn()) throw new UserError('Erst den Entwickler-Test-Modus einschalten.');
+                const dir = str(input.dir).trim();
+                const st = this.state(), id0 = str(input.id);
+                const src = id0 && st[id0] && st[id0].dev ? st[id0].dev : dir;   // „Neu laden“ nimmt den gemerkten Ordner
+                if (!src || !path.isAbsolute(src)) throw new UserError('Bitte den vollständigen Pfad zum Plugin-Ordner angeben.');
+                const k = require('./pluginsdk').pack(src, this.version());
+                return this.inspect(k.zip, src);
+            }
+            case 'plug_dev_new': {
+                if (!this.devOn()) throw new UserError('Erst den Entwickler-Test-Modus einschalten.');
+                if (!path.isAbsolute(str(input.dir).trim())) throw new UserError('Bitte den vollständigen Pfad zum neuen Ordner angeben.');
+                const sdk = require('./pluginsdk'), r = sdk.scaffold(str(input.template), str(input.dir).trim(), str(input.pid) || undefined);
+                return { dir: r.dir, files: r.files, msg: 'Vorlage angelegt.' };
+            }
+            case 'plug_list': return { dev: this.devOn(), templates: require('./pluginsdk').TEMPLATES, items: this.list(), perms: PERMS, example: fs.existsSync(this.example()), dir: this.base, bundled: this.bundled().map(f => path.basename(f, '.nxp')), paused: this.app.db.setting('plugins_paused', '') === '1' };
             case 'plug_inspect': {
                 let buf = files && files.file && files.file.buffer;
                 if (input.example === '1') buf = fs.readFileSync(this.example());
                 if (input.bundled) { const f = this.bundled().find(x => path.basename(x, '.nxp') === str(input.bundled)); if (f) buf = fs.readFileSync(f); }
                 if (!buf) throw new UserError('Bitte eine .nxp-Datei auswählen.');
                 return this.inspect(buf);
+            }
+            // 9.9: Sicherung der Plugin-Daten (Datei .nxpbak; nie Rechte, nie Zugangsdaten)
+            case 'plug_bak_export': {
+                const e = this.bak().exportFile(str(input.id) ? [str(input.id)] : []);
+                return { file: e.file, b64: e.data.toString('base64'), plugins: e.plugins, skipped: e.skipped, msg: e.plugins.length + ' Plugin(s) gesichert.' };
+            }
+            case 'plug_bak_inspect': {
+                const buf = files && files.file && files.file.buffer;
+                if (!buf) throw new UserError('Bitte eine .nxpbak-Datei auswählen.');
+                return this.bak().inspect(buf);
+            }
+            case 'plug_bak_apply': {
+                const r = await this.bak().apply(input.token, input.ids);
+                return { items: this.list(), done: r.done, skipped: r.skipped, msg: r.done.length + ' Plugin(s) wiederhergestellt – die alten Daten liegen als Kopie im Ordner „spare“.' };
             }
             // 4.4: Marktplatz
             case 'plug_market': return await this.mk().list(input.refresh === '1');
@@ -639,13 +682,13 @@ class Plugins {
                 if (perm === 'adult' && input.on === '1') { delete s[id].adultRevoked; if (this.run[id]) this.run[id].toyHold = false; }   // 9.4: neu erlaubt nach Panik/Stopp
                 if (perm === 'adult' && input.on !== '1' && this.run[id]) clearTimeout(this.run[id].toyT);
                 this.saveState(s);
-                if (this.run[id] && this.run[id].child) { await this.stopOne(id); this.run[id].restarts = []; if (s[id].enabled && this.app.db.setting('plugins_paused', '') !== '1') await this.startOne(id); }
+                if (this.run[id] && this.run[id].child) { await this.stopOne(id); this.run[id].restarts = []; if (s[id].enabled && this.app.db.setting('plugins_paused', '') !== '1') await this.startOne(id).catch(() => {}); }
                 return { items: this.list(), paused: this.app.db.setting('plugins_paused', '') === '1', msg: (PERMS[perm] || ['', perm])[1] + (input.on === '1' ? ' erlaubt.' : ' entzogen.') };
             }
             case 'plug_pause_all': {
                 const on = input.on === '1';
                 this.app.db.setSetting('plugins_paused', on ? '1' : '');
-                if (on) await Promise.all(Object.keys(this.run).map(k => this.stopOne(k))); else for (const [id, st] of Object.entries(this.state())) if (st.enabled) await this.startOne(id).catch(() => {});
+                if (on) await Promise.all(Object.keys(this.run).map(k => this.stopOne(k))); else for (const [id, st] of Object.entries(this.state())) if (st.enabled && !st.dev) await this.startOne(id).catch(() => {});
                 return { items: this.list(), paused: on, msg: on ? '⏸ Alle Plugins pausiert.' : '▶ Plugins laufen wieder.' };
             }
             case 'plug_restart': { const id = str(input.id); await this.stopOne(id); if (this.run[id]) this.run[id].restarts = []; await this.startOne(id); return { items: this.list() }; }

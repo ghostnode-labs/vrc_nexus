@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "hello-world",
+  "name": "Hallo Welt",
+  "version": "1.0.0",
+  "author": "Dein Name",
+  "description": "Kleinste Vorlage: eine Oberfläche mit Knopf und Zähler, gespeichert im eigenen Speicher. Braucht keine Rechte.",
+  "icon": "👋",
+  "main": "main.js",
+  "nexus": ">=9.4.0",
+  "permissions": []
+}

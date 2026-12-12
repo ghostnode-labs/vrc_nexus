@@ -1167,6 +1167,12 @@ body.nav-side .i18n-fab.i18n-admin { flex: 0 0 36px; }   /* klein in der Mitte â
 .pl-log .warn { color: #ffc35c; }
 .pl-check { border: 1px solid var(--accent, #d4a64a); }
 .pl-plist { margin: 4px 0 10px 18px; }
+/* 9.9 Marktplatz: Sterne (nur lesen), Bilder; Sicherung der Plugin-Daten; Test-Modus */
+.pl-stars { color: var(--accent-gold, #d4a64a); letter-spacing: 1px; } .pl-stars .muted { color: inherit; opacity: .35; }
+.pl-shots { display: flex; gap: 6px; overflow-x: auto; } .pl-shots a { flex: 0 0 auto; } .pl-shots img { display: block; height: 96px; max-width: 220px; object-fit: cover; border: 1px solid var(--border-color); border-radius: 6px; }
+.pl-mk select, .pl-bak select { min-height: 28px; }
+.pl-bak, .pl-dev { margin-top: 10px; } .pl-bakcheck { margin-top: 8px; }
+.pl-dev { border: 1px dashed #ffc35c; } .pl-devbadge { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #ffc35c; color: #1a1300; font-size: 12px; font-weight: 600; }
 @media (max-width: 760px) { .pl-top { flex-wrap: wrap; } .pl-ctl { justify-content: flex-start; } }
 
 /* 3.6.1 Hinweis: Sitzung abgelaufen */

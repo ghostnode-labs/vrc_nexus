@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Panel</title>
+<style>
+  body { margin: 0; padding: 12px; font: 14px system-ui, sans-serif; background: #10161f; color: #e8edf5; }
+  #t { margin: 0 0 10px; } .big #t { font-size: 28px; }
+  button { min-height: 32px; padding: 4px 14px; border: 1px solid #4a90a4; background: #17212d; color: inherit; border-radius: 6px; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #ffc35c; outline-offset: 2px; }
+</style>
+<p id="t">…</p>
+<button id="b" type="button">Ping</button> <span id="r"></span>
+<script>
+  // Das Panel hat keinen Zugriff auf die App, das Netz oder Konten – nur Nachrichten an das eigene Plugin (docs/PLUGINS.md, „Own panel“).
+  const send = data => parent.postMessage({ nexus: 'panel', type: 'send', data }, '*');
+  window.addEventListener('message', e => {
+    if (e.source !== parent || !e.data || e.data.nexus !== 'panel') return;
+    if (e.data.type === 'hello') {                                   // Farben des aktuellen App-Themes übernehmen
+      const th = e.data.theme || {};
+      if (th.bg) document.body.style.background = th.bg;
+      if (th.text) document.body.style.color = th.text;
+      send({ type: 'ready' });
+    }
+    const m = e.data.type === 'message' ? e.data.data : null;
+    if (!m) return;
+    if (m.type === 'hello') { document.getElementById('t').textContent = m.text; document.body.classList.toggle('big', !!m.big); }
+    if (m.type === 'pong') document.getElementById('r').textContent = 'Antwort ' + new Date(m.at).toLocaleTimeString();
+  });
+  document.getElementById('b').addEventListener('click', () => send({ type: 'ping' }));
+  parent.postMessage({ nexus: 'panel', type: 'ready' }, '*');
+</script>

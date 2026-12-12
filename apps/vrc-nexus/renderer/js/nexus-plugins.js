@@ -8,7 +8,7 @@
     if (!UI) return;
     const esc = UI.esc, api = (a, d) => UI.api(a, d), toast = (m, bad) => UI.toast(m, bad);
     const T = s => (window.t ? window.t(s) : s);
-    let box = null, main = null, phost = null, d = null, check = null, logs = {}, timer = null, busy = false, mk = null, mkQ = '', gn = null, mkTag = '';
+    let box = null, main = null, phost = null, d = null, check = null, logs = {}, timer = null, busy = false, mk = null, mkQ = '', gn = null, mkTag = '', mkCat = '', mkSort = 'name', bak = null;   // 9.9: Kategorie, Sortierung, Sicherung
     const sets = {};          // 9.4: Einstellungs-Seite je Plugin { schema, values, errors, draft }
     let frame = null, frameKey = '', framePoll = null, frameIn = { sec: 0, n: 0 };   // 9.4: Panel-Rahmen (bleibt über render() hinweg bestehen)
     // 8.0.6: Tabs – ⚙ Einstellungen | 🛒 Marktplatz | je Plugin ein eigener Tab
@@ -47,6 +47,7 @@
         return '<section class="panel pl-card' + sz + (p.enabled ? '' : ' off') + '" data-plid="' + esc(p.id) + '" data-card="p-' + esc(p.id) + '">'
             + '<div class="pl-top"><span class="pl-ic">' + esc(p.icon || '🧩') + '</span><div class="pl-meta"><b>' + esc(p.name) + '</b> <small class="muted">' + esc(p.version) + (p.author ? ' · ' + esc(p.author) : '') + '</small>'
             + (badges(p) ? '<div class="pl-perms">' + badges(p) + '</div>' : '')
+            + (p.dev ? '<div class="small"><span class="pl-devbadge">🧪 ' + esc(T('Entwickler-Test')) + '</span> <code>' + esc(p.dev) + '</code>' + (d.dev ? '' : ' <span class="bad">' + esc(T('Test-Modus ist aus – Plugin läuft nicht.')) + '</span>') + '</div>' : '')
             + '<div class="small">' + st[0] + ' ' + esc(T(st[1])) + (p.error ? ' – <span class="bad">' + esc(p.error) + '</span>' : '') + '</div>'
             + (p.description ? '<div class="small muted">' + esc(p.description) + '</div>' : '')
             + (p.adult && p.adult.granted && !p.adult.open ? '<div class="small muted">🔞 ' + esc(T('Recht erteilt, aber gerade gesperrt:')) + ' ' + esc(T(p.adult.reason || '')) + '</div>' : '')
@@ -54,7 +55,8 @@
             + '<div class="pl-perms">' + ((p.rights || []).length ? p.rights.map(x => '<label class="vx-pill pl-right' + (x.on ? '' : ' off') + '" title="' + esc(T(x.label)) + (x.n ? ' · ' + x.n + '× ' + esc(T('genutzt')) + (x.last ? ', ' + esc(UI.ago(x.last / 1000)) : '') : '') + '"><input type="checkbox" data-plperm="' + esc(x.id) + '"' + (x.on ? ' checked' : '') + '> ' + x.icon + ' ' + esc(T(x.label)) + (x.n ? ' <small>' + x.n + '×</small>' : '') + '</label>').join('') : '<span class="small muted">' + esc(T('keine besonderen Rechte')) + '</span>') + '</div></div>'
             + '<div class="pl-ctl"><label class="switch" title="' + esc(T('an/aus')) + '"><input type="checkbox" data-pltoggle="1"' + (p.enabled ? ' checked' : '') + '><i></i></label>'
             + '<button type="button" class="btn btn-sm" data-plact="restart" title="' + esc(T('Neu starten')) + '">⟳</button>'
-            + '<button type="button" class="btn btn-sm" data-plact="log">📜 ' + esc(T('Protokoll')) + '</button>'
+            + '' + (p.dev && d.dev ? '<button type="button" class="btn btn-sm" data-pldevreload="' + esc(p.id) + '" title="' + esc(T('Ordner erneut einlesen und prüfen')) + '">🔄</button>' : '') + '<button type="button" class="btn btn-sm" data-plact="log">📜 ' + esc(T('Protokoll')) + '</button>'
+            + '<button type="button" class="btn btn-sm" data-plbakexp="' + esc(p.id) + '" title="' + esc(T('Einstellungen und Daten dieses Plugins in eine Datei sichern')) + '">💾</button>'
             + '<button type="button" class="btn btn-sm btn-danger" data-plact="remove">🗑</button></div></div>'
             + (page ? (p.enabled ? (p.ui && p.ui.length ? '<div class="pl-ui">' + p.ui.map(w => widget(p, w)).join('') + '</div>' : p.panel || (p.settings || []).length ? '' : '<p class="small muted">' + esc(T('Dieses Plugin hat keine eigene Oberfläche.')) + '</p>')
                 : '<p class="small muted">' + esc(T('Plugin ist aus – oben einschalten, dann erscheint hier seine Oberfläche.')) + '</p>')
@@ -77,7 +79,7 @@
             + (d.example ? '<button type="button" class="btn" data-plexample="1">📝 ' + esc(T('Beispiel: Text-Plugin')) + '</button>' : '')
             + '<button type="button" class="btn" data-plopen="1" title="' + esc(d.dir || '') + '">📂 ' + esc(T('Plugin-Ordner öffnen')) + '</button>'
             + '<label class="check small" title="' + esc(T('Stoppt alle Plugins sofort – bleibt auch nach einem Neustart so, bis du es wieder ausschaltest.')) + '"><input type="checkbox" data-plpause="1"' + (d.paused ? ' checked' : '') + '> ⏸ ' + esc(T('Alle Plugins pausieren')) + '</label>'
-            + (d.dir ? '<p class="small muted">📁 <code>' + esc(d.dir) + '</code></p>' : '') + gnBox()) : '') + '</div>'
+            + (d.dir ? '<p class="small muted">📁 <code>' + esc(d.dir) + '</code></p>' : '') + gnBox() + bakBox() + devBox()) : '') + '</div>'
             + (check ? '<div class="panel pl-check sz-xl" data-card="pruefung"><h3>' + esc(check.manifest.icon) + ' ' + esc(check.manifest.name) + ' <small class="muted">' + esc(check.manifest.version) + '</small></h3>'
                 + '<p class="small">' + (check.manifest.author ? esc(T('von')) + ' <b>' + esc(check.manifest.author) + '</b> · ' : '') + check.files + ' ' + esc(T('Dateien')) + ' · ' + Math.ceil(check.size / 1024) + ' KB'
                 + (check.update ? ' · ' + esc(T('ersetzt Version')) + ' ' + esc(check.update) : '') + '</p>'
@@ -193,6 +195,38 @@
     /** 4.4: Marktplatz – geprüfte Plugins von der GhostNode-Website */
     const PL = { chatbox: '💬', osc: '🎛', notify: '🔔', game: '🎮', net: '🌐', vrchat: '🟦', ghostnode: '◈', destiny: '💠', adult: '🔞' };
     /** 8.1: GhostNode-Konto (gemeinsam mit D2 Nexus) + mitgelieferte Plugins */
+    /** 9.9: Sicherung der Plugin-Daten (Datei .nxpbak) – Vorschau vor dem Einspielen, nie Rechte oder Zugangsdaten */
+    function download(name, b64) {
+        const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8], { type: 'application/octet-stream' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    function bakBox() {
+        const kb = n => Math.max(1, Math.round(n / 1024)) + ' KB';
+        return '<div class="panel pl-bak"><h3>💾 ' + esc(T('Plugin-Daten sichern')) + '</h3>'
+            + '<p class="small muted">' + esc(T('Sichert Einstellungen und Daten der Plugins in eine Datei (.nxpbak). Nicht enthalten: Rechte und gespeicherte Zugangsdaten – die Datei ist nicht verschlüsselt. Beim Einspielen siehst du vorher, was überschrieben wird; der alte Stand bleibt als Kopie.')) + '</p>'
+            + '<div class="nc-row"><button type="button" class="btn" data-plbakexp=""' + (d.items.length ? '' : ' disabled') + '>💾 ' + esc(T('Alle Plugins sichern')) + '</button>'
+            + '<label class="btn">📥 ' + esc(T('Sicherung einspielen …')) + '<input type="file" accept=".nxpbak" data-plbakfile="1" hidden></label></div>'
+            + (bak ? '<div class="pl-bakcheck"><p><b>' + esc(T('Vorschau')) + '</b>' + (bak.created ? ' <small class="muted">' + esc(bak.created.slice(0, 10)) + '</small>' : '') + '</p><ul class="pl-plist">'
+                + bak.plugins.map(x => '<li><label class="check"><input type="checkbox" data-plbakchk="' + esc(x.id) + '"' + (x.ok ? ' checked' : ' disabled') + '> <b>' + esc(x.name) + '</b> <small class="muted">' + x.files + ' ' + esc(T('Dateien')) + ' · ' + kb(x.size)
+                    + (x.version && x.now && x.version !== x.now ? ' · ' + esc(T('Sicherung von Version')) + ' ' + esc(x.version) + ', ' + esc(T('installiert')) + ' ' + esc(x.now) : '') + (x.settings ? ' · ⚙' : '') + '</small>'
+                    + (x.why ? ' <small class="bad">' + esc(T(x.why)) + '</small>' : '') + '</label></li>').join('') + '</ul>'
+                + '<p class="small muted">' + esc(T('Die Daten der angehakten Plugins werden ersetzt (Zugangsdaten und Rechte bleiben unverändert).')) + '</p>'
+                + '<div class="nc-row"><button type="button" class="btn btn-gold" data-plbakapply="1">✔ ' + esc(T('Einspielen')) + '</button><button type="button" class="btn" data-plbakcancel="1">' + esc(T('Abbrechen')) + '</button></div></div>' : '')
+            + '</div>';
+    }
+    /** 9.9 Entwickler-Test-Modus: Plugin aus einem lokalen Ordner (nur mit Schalter, gleiche Sandbox und Rechte, nie automatisch) */
+    function devBox() {
+        const on = !!d.dev;
+        return '<div class="panel pl-dev"><h3>🧪 ' + esc(T('Entwickler-Test-Modus')) + (on ? ' <span class="pl-devbadge">' + esc(T('AN')) + '</span>' : '') + '</h3>'
+            + '<p class="small muted">' + esc(T('Für Plugin-Autor:innen: lädt ein Plugin direkt aus einem Ordner auf diesem Rechner. Es läuft in derselben Sandbox und mit denselben Rechten wie jedes installierte Plugin – du bestätigst die Rechte jedes Mal, und es startet nie von selbst. Nur für eigene Plugins einschalten.')) + '</p>'
+            + '<label class="check"><input type="checkbox" data-pldevsw="1"' + (on ? ' checked' : '') + '> ' + esc(T('Entwickler-Test-Modus einschalten')) + '</label>'
+            + (on ? '<div class="nc-row"><label class="grow">' + esc(T('Ordner des Plugins (vollständiger Pfad)')) + ' <input type="text" data-pldevdir="1" placeholder="C:\\Plugins\\mein-plugin" spellcheck="false"></label>'
+                + '<button type="button" class="btn" data-pldevload="1">🧪 ' + esc(T('Prüfen & laden')) + '</button></div>'
+                + '<div class="nc-row"><label>' + esc(T('Neues Plugin aus Vorlage')) + ' <select data-pldevtpl="1">' + Object.keys(d.templates || {}).map(k => '<option value="' + esc(k) + '">' + esc(T(d.templates[k])) + '</option>').join('') + '</select></label>'
+                + '<button type="button" class="btn" data-pldevnew="1">＋ ' + esc(T('In den Ordner oben anlegen')) + '</button></div>'
+                + '<p class="small muted">' + esc(T('Zum Weitergeben packen: node scripts/plugin-pack.js <Ordner> – siehe docs/PLUGIN-SDK.md.')) + '</p>' : '')
+            + '</div>';
+    }
     function gnBox() {
         const g = gn || {};
         const bundled = (d.bundled || []).filter(b => !d.items.some(p => p.id === b));
@@ -206,17 +240,31 @@
             + '</div>';
     }
     function loadGn() { return api('plug_gn_status').then(r => { gn = r; render(); }).catch(() => {}); }
+    /** 9.9: Kategorien (Schlüssel wie auf der Webseite), Sterne und Bilder aus dem signierten Katalog (nur lesen) */
+    const CATL = { tools: '🛠 Werkzeuge', chatbox: '💬 Chatbox', osc: '🎛 OSC & Avatar', social: '👥 Freunde, Clan & Gruppen', stream: '📺 Stream', inventory: '🎒 Inventar & Loadouts', stats: '📊 Statistik', admin: '🛡 Admin & Moderation', fun: '🎉 Spaß', other: '🧩 Sonstiges' };
+    const SORTS = { name: 'Name A–Z', rating: 'Beste Bewertung', dl: 'Beliebt (Downloads)', new: 'Neueste zuerst' };
+    function stars(i) {
+        if (!i.votes) return '<span class="small muted">' + esc(T('noch keine Bewertung')) + '</span>';
+        const full = Math.round(i.rating);
+        return '<span class="pl-stars" role="img" aria-label="' + esc(i.rating + ' / 5') + '">' + '★'.repeat(full) + '<span class="muted">' + '★'.repeat(5 - full) + '</span></span> <small>' + String(i.rating).replace('.', ',') + ' (' + i.votes + ')</small>';
+    }
     function market() {
         if (!mk) return '<div class="panel"><div class="vx-loading">…</div></div>';
         if (mk.error) return '<div class="panel vx-error">⚠ ' + esc(mk.error) + ' <button type="button" class="btn btn-sm" data-plmkre="1">↻</button></div>';
-        const q = mkQ.trim().toLowerCase(), list = mk.items.filter(i => (!q || (i.name + ' ' + i.description + ' ' + i.author + ' ' + (i.tags || []).join(' ')).toLowerCase().includes(q)) && (!mkTag || (i.tags || []).includes(mkTag)));
+        const q = mkQ.trim().toLowerCase(), list = mk.items.filter(i => (!q || (i.name + ' ' + i.description + ' ' + i.author + ' ' + (i.tags || []).join(' ') + ' ' + T(CATL[i.cat] || '')).toLowerCase().includes(q)) && (!mkTag || (i.tags || []).includes(mkTag)) && (!mkCat || i.cat === mkCat))
+            .sort((a, b) => mkSort === 'rating' ? (b.rating - a.rating) || (b.votes - a.votes) : mkSort === 'dl' ? b.downloads - a.downloads : mkSort === 'new' ? b.updated - a.updated : a.name.localeCompare(b.name));
         const tags = {}; mk.items.forEach(i => (i.tags || []).forEach(t => { tags[t] = (tags[t] || 0) + 1; }));
         return '<div class="panel pl-mk sz-xl" data-card="marktplatz"><div class="nc-row"><h3 style="margin:0;flex:1">🛒 ' + esc(T('Marktplatz')) + '</h3><input type="search" data-plmkq="1" value="' + esc(mkQ) + '" placeholder="' + esc(T('Plugins suchen …')) + '">'
             + '<button type="button" class="btn btn-sm" data-plmkre="1" title="' + esc(T('Neu laden')) + '">↻</button></div>'
             + '<p class="small muted">' + esc(T('Alle Plugins hier wurden vor der Veröffentlichung geprüft. Der Katalog ist signiert, jedes Paket wird vor der Installation auf Echtheit geprüft – die Rechte bestätigst du trotzdem selbst.')) + '</p>'
+            + '<div class="pl-perms" role="group" aria-label="' + esc(T('Kategorien')) + '"><button type="button" class="vx-pill' + (mkCat ? '' : ' on') + '" data-plmkcat="">' + esc(T('Alle')) + ' (' + mk.items.length + ')</button>'
+            + Object.keys(mk.cats || {}).sort().map(c => '<button type="button" class="vx-pill' + (mkCat === c ? ' on' : '') + '" data-plmkcat="' + esc(c) + '">' + esc(T(CATL[c] || CATL.other)) + ' (' + mk.cats[c] + ')</button>').join('')
+            + '<label class="small">' + esc(T('Sortierung')) + ' <select data-plmksort="1">' + Object.keys(SORTS).map(k => '<option value="' + k + '"' + (mkSort === k ? ' selected' : '') + '>' + esc(T(SORTS[k])) + '</option>').join('') + '</select></label></div>'
             + (Object.keys(tags).length ? '<div class="pl-perms">' + Object.keys(tags).sort().map(t => '<button type="button" class="vx-pill' + (mkTag === t ? ' on' : '') + '" data-plmktag="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</div>' : '')
             + (list.length ? '<div class="pl-mkgrid">' + list.map(i => '<div class="pl-mkcard"><div class="pl-top"><span class="pl-ic">' + esc(i.icon) + '</span><div class="pl-meta"><b>' + esc(i.name) + '</b> <small class="muted">' + esc(i.version) + (i.author ? ' · ' + esc(i.author) : '') + '</small>'
                 + '<div class="small muted">' + esc(i.description) + '</div><div class="pl-perms">' + badges(i) + (i.apps || ['vrc']).map(a => '<span class="vx-pill">' + (a === 'd2' ? '💠 Destiny 2' : '🥽 VRChat') + '</span>').join('') + (i.tags || []).map(t => '<span class="vx-pill small">#' + esc(t) + '</span>').join('') + (i.permissions.length ? i.permissions.map(p => '<span class="vx-pill">' + (PL[p] || '?') + ' ' + esc(p) + '</span>').join('') : '<span class="small muted">' + esc(T('keine besonderen Rechte')) + '</span>') + '</div>'
+                + '<div class="small">' + stars(i) + ' · <a href="' + esc(i.page) + '" target="_blank" rel="noopener">' + esc(T('Bewerten auf der Webseite')) + ' ↗</a></div>'
+                + ((i.screenshots || []).length ? '<div class="pl-shots">' + i.screenshots.map(u => '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="' + esc(T('Screenshot')) + ' – ' + esc(i.name) + '" loading="lazy" referrerpolicy="no-referrer"></a>').join('') + '</div>' : '')
                 + '<div class="small muted">⬇ ' + i.downloads + ' · ' + Math.max(1, Math.round(i.size / 1024)) + ' KB' + (i.fits ? '' : ' · ⚠ ' + esc(T('braucht')) + ' Nexus ' + esc(i.nexus)) + '</div></div></div>'
                 + '<div class="nc-row">' + (i.installed && !i.update ? '<span class="small">✔ ' + esc(T('installiert')) + '</span>'
                     : '<button type="button" class="btn btn-sm' + (i.update ? ' btn-gold' : '') + '" data-plmkget="' + esc(i.id) + '"' + (i.fits ? '' : ' disabled') + '>' + (i.update ? '⬆ ' + esc(T('Update auf')) + ' ' + esc(i.version) : '⬇ ' + esc(T('Installieren'))) + '</button>')
@@ -234,10 +282,17 @@
     function bind() {
         window.addEventListener('message', onFrameMessage);   // 9.4: Panel-Brücke
         box.addEventListener('input', e => { const t = e.target; if (t.matches('input[type=color][data-plset]') && t.nextElementSibling) t.nextElementSibling.textContent = t.value; });
-        box.addEventListener('change', e => {
+        box.addEventListener('change', async e => {
             const t = e.target, c = t.closest('[data-plid]');
             if (t.matches('[data-plfile]') && t.files && t.files[0]) { const fd = new FormData(); fd.append('act', 'plug_inspect'); fd.append('file', t.files[0]); t.value = ''; return inspect(fd); }
             if (t.matches('[data-plmkq]')) { mkQ = t.value; return render(); }
+            if (t.matches('[data-pldevsw]')) {
+                const on = t.checked;
+                if (on && !(await UI.confirmAsk(T('Entwickler-Test-Modus einschalten? Plugins aus lokalen Ordnern werden nicht vom Marktplatz geprüft – nur eigene Plugins laden.')))) { t.checked = false; return; }
+                return api('plug_dev_set', { on: on ? '1' : '0' }).then(r => { d.dev = r.dev; upd(r); }).catch(x => { t.checked = !on; toast(x.message, true); });
+            }
+            if (t.matches('[data-plmksort]')) { mkSort = t.value; t.blur(); return render(); }
+            if (t.matches('[data-plbakfile]') && t.files && t.files[0]) { const fd = new FormData(); fd.append('act', 'plug_bak_inspect'); fd.append('file', t.files[0]); t.value = ''; return fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body: fd }).then(r => r.json()).then(r => { if (r.error) throw new Error(r.error); bak = r; render(); }).catch(x => toast('⚠ ' + x.message, true)); }
             if (t.matches('[data-plperm]') && c) return api('plug_perm', { id: c.dataset.plid, perm: t.dataset.plperm, on: t.checked ? '1' : '0' }).then(upd).catch(x => { t.checked = !t.checked; toast(x.message, true); });   // 8.0.2
             if (t.matches('[data-plpause]')) return api('plug_pause_all', { on: t.checked ? '1' : '0' }).then(r => { d.paused = r.paused; upd(r); }).catch(x => toast(x.message, true));
             if (t.matches('[data-pltoggle]') && c) return api('plug_toggle', { id: c.dataset.plid, on: t.checked ? '1' : '0' }).then(upd).catch(x => toast(x.message, true));
@@ -249,6 +304,28 @@
             if (t.closest('[data-plexample]')) { const fd = new FormData(); fd.append('act', 'plug_inspect'); fd.append('example', '1'); return inspect(fd); }
             if (t.closest('[data-plcancel]')) { check = null; return render(); }
             const bd = t.closest('[data-plbundled]'); if (bd) { const fd = new FormData(); fd.append('act', 'plug_inspect'); fd.append('bundled', bd.dataset.plbundled); return inspect(fd); }   // 8.1
+            const dl = t.closest('[data-pldevload]'), dr = t.closest('[data-pldevreload]');
+            if ((dl || dr) && !busy) {
+                const dir = (box.querySelector('[data-pldevdir]') || {}).value || '';
+                busy = true;
+                return api('plug_dev_inspect', dr ? { id: dr.dataset.pldevreload } : { dir }).then(r => { check = r; render(); box.scrollIntoView({ behavior: 'smooth' }); }).catch(x => toast(x.message, true)).finally(() => { busy = false; });
+            }
+            if (t.closest('[data-pldevnew]') && !busy) {
+                const dir = (box.querySelector('[data-pldevdir]') || {}).value || '', tpl = (box.querySelector('[data-pldevtpl]') || {}).value || '';
+                busy = true;
+                return api('plug_dev_new', { dir, template: tpl }).then(r => toast(T(r.msg))).catch(x => toast(x.message, true)).finally(() => { busy = false; });
+            }
+            const be = t.closest('[data-plbakexp]');
+            if (be && !busy) { busy = true; return api('plug_bak_export', { id: be.dataset.plbakexp }).then(r => { download(r.file, r.b64); toast(T(r.msg) + (r.skipped && r.skipped.length ? ' (' + r.skipped.length + ' ' + T('Dateien übersprungen') + ')' : '')); }).catch(x => toast(x.message, true)).finally(() => { busy = false; }); }
+            if (t.closest('[data-plbakcancel]')) { bak = null; return render(); }
+            if (t.closest('[data-plbakapply]') && bak && !busy) {
+                const ids = [...main.querySelectorAll('[data-plbakchk]')].filter(x => x.checked).map(x => x.dataset.plbakchk).join(',');
+                if (!ids) return toast(T('Bitte mindestens ein Plugin auswählen.'), true);
+                if (!(await UI.confirmAsk(T('Die Daten der ausgewählten Plugins jetzt durch die Sicherung ersetzen?')))) return;
+                busy = true; const token = bak.token;
+                return api('plug_bak_apply', { token, ids }).then(r => { bak = null; sets && Object.keys(sets).forEach(k => delete sets[k]); upd(r); }).catch(x => toast(x.message, true)).finally(() => { busy = false; });
+            }
+            const ct = t.closest('[data-plmkcat]'); if (ct) { mkCat = ct.dataset.plmkcat; return render(); }
             const tg = t.closest('[data-plmktag]'); if (tg) { mkTag = mkTag === tg.dataset.plmktag ? '' : tg.dataset.plmktag; return render(); }
             const gb = t.closest('[data-plgn]');
             if (gb && !busy) {
