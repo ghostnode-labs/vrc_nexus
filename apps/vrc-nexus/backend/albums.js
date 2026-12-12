@@ -15,7 +15,8 @@
  *   - Mitglied entfernt → Epoche ändert sich (Webseite) → das nächste hochladende Gerät erzeugt einen NEUEN Album-Schlüssel und schickt
  *     ihn nur an die verbliebenen Mitglieder: Entfernte lesen keine neuen Bilder. Wer neu dazukommt, bekommt beim nächsten Schlüsselwechsel
  *     (oder auf Anfrage {t:"akreq"}) auch die älteren Schlüssel – ein Album ist eine gemeinsame Sammlung, wie bei geteilten Alben üblich.
- *   - Schutz gegen untergeschobene Schlüssel: einen empfangenen Schlüssel benutzt das Gerät zum HOCHLADEN nur, wenn er zur aktuellen Epoche
+ *   - Schutz gegen untergeschobene Schlüssel: empfangene Schlüssel werden nur von eigenen Geräten oder von Personen gespeichert, die laut
+ *     Webseite gerade Mitglied des Albums sind. Zum HOCHLADEN benutzt das Gerät einen Schlüssel zudem nur, wenn er zur aktuellen Epoche
  *     gehört und von einem aktuellen Mitglied (laut Webseite) oder einem eigenen Gerät kam – sonst erzeugt es einen eigenen. Zum Lesen werden
  *     bis zu 3 Kandidaten je kid probiert (GCM verwirft falsche).
  *   - Alles liegt verschlüsselt auf dem Gerät (chat.get/put, gleicher Schutz wie die Chat-Schlüssel).
