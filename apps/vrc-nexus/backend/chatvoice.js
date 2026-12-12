@@ -121,9 +121,9 @@ class ChatVoice {
         if (wav.length > 8 * 1048576) throw new UserError('Aufnahme zu lang.');
         const dir = this.tmpDir();
         if (dir) { fs.mkdirSync(dir, { recursive: true, mode: 0o700 }); }
-        let r;
-        try { r = await this.app.speech.recognize(wav, Object.assign({ engine: 'local' }, dir ? { tmpdir: dir } : {})); }   // nie Cloud – auch wenn in der Sprach-Erkennung OpenAI eingestellt ist
-        finally { this.cleanTmp(); }
+        // nie Cloud – auch wenn in der Sprach-Erkennung OpenAI eingestellt ist. Die eigene WAV löscht speech.local nach dem Lauf selbst;
+        // hier wird NICHT der ganze Ordner geleert (sonst träfe es parallel laufende Transkripte) – das passiert nur beim Start und nach Panik.
+        const r = await this.app.speech.recognize(wav, Object.assign({ engine: 'local' }, dir ? { tmpdir: dir } : {}));
         if (this.blocked()) throw new UserError(this.why());   // Panik während der Erkennung → Ergebnis verwerfen
         const tx = cut(this.app.speech.clean ? this.app.speech.clean(r.text) : str(r.text), 4000);
         this.chat.patchMsg(uid, m.id, x => { if (x.voice) x.voice.tx = tx; });

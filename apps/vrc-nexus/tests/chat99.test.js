@@ -142,11 +142,13 @@ module.exports = test => {
             blob.data = orig;
             // Transkript nur lokal (whisper.cpp erzwungen), Ergebnis bleibt auf dem Gerät
             let over = null;
-            b.speech.recognize = async (w, o) => { over = o; fs.writeFileSync(path.join(o.tmpdir, 'nexus-speech-test.wav'), w); return { text: ' Hallo [BLANK_AUDIO] Welt ' }; };
+            const other = () => path.join(b.chat.voice.tmpDir(), 'nexus-speech-anderes-transkript.wav');   // läuft gerade parallel – darf nicht gelöscht werden
+            b.speech.recognize = async (w, o) => { over = o; fs.writeFileSync(other(), w); const f = path.join(o.tmpdir, 'nexus-speech-test.wav'); fs.writeFileSync(f, w); fs.rmSync(f); return { text: ' Hallo [BLANK_AUDIO] Welt ' }; };
             b.mobile = false;
             const tx = await b.post({ act: 'chat_voice_tx', uid: A, ref: got.id }, { file: { buffer: wav() } });
             assert.strictEqual(tx.text, 'Hallo Welt'); assert.strictEqual(over.engine, 'local', 'nie Cloud');
-            assert.ok(over.tmpdir.startsWith(b.tools.userData) && fs.readdirSync(over.tmpdir).length === 0, 'Transkript-WAV im App-Datenordner, danach gelöscht');
+            assert.ok(over.tmpdir.startsWith(b.tools.userData), 'Transkript-WAV im App-Datenordner');
+            assert.ok(fs.existsSync(other()), 'fremde (parallele) Transkript-Datei bleibt liegen');
             assert.strictEqual((await b.post({ act: 'chat_open', uid: A }, {})).messages.find(m => m.voice).voice.tx, 'Hallo Welt');
             assert.ok(!st.seen.some(x => x.includes('Hallo Welt')), 'Transkript nie beim Server');
             await assert.rejects(b.post({ act: 'chat_voice_tx', uid: A, ref: got.id }, { file: { buffer: Buffer.alloc(2000) } }), /fehlt/);
@@ -157,6 +159,7 @@ module.exports = test => {
             b.captureBlock(true);
             const vs = await b.post({ act: 'chat_voice_state' }, {});
             assert.ok(vs.blocked && vs.gen === g0 + 1, 'Oberfläche erkennt Panik von außen (blocked + Zähler)');
+            assert.ok(!fs.existsSync(other()), 'nach Panik: alle Transkript-Dateien weg');
             assert.strictEqual((await b.post({ act: 'chat_state' }, {})).voice_blocked, true);
             assert.strictEqual(b.chat.voice.cache.size, 0, 'Panik leert entschlüsselte Aufnahmen');
             assert.strictEqual((await b.chat.voice.play(A + ':' + got.id)).status, 423, 'Panik: Wiedergabe aus');
