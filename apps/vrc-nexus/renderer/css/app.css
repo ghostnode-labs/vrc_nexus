@@ -2374,3 +2374,8 @@ body.nav-side .vx-sidesub-items .nc-subdrop { position: static; min-width: 0; pa
 .fc-loc small { flex: 0 2 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* 9.9.5: ausgeblendete Abschnitts-Überschriften (z. B. 🔞 ohne Freischaltung) bleiben unsichtbar */
 .vx-msec[hidden] { display: none !important; }
+/* 9.9.6: Abschnitts-Überschriften in „Spiel & OSC“ – nur in der linken Leiste (wie .vx-msec); in der Reiter-Leiste oben unsichtbar */
+.nc-subsec { display: none; }
+body.nav-side .vx-sidesub-items .nc-subsec { display: block; margin: 12px 12px 4px; padding-top: 10px; border-top: 1px solid var(--border-color); font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); opacity: 0.8; }
+body.nav-side .vx-sidesub-items .nc-subsec:first-child { margin-top: 4px; }
+body.no-caps .nc-subsec { text-transform: none !important; letter-spacing: 0.2px !important; }

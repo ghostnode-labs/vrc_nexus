@@ -26,6 +26,10 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.9.6 – tidier menus
+- 🎮 **Game & OSC menu in sections:** Live · Avatar & OSC · Voice & translation · Automation & comfort · Stream & posters · History; the voice drop-down became a normal section.
+- 🫂 **Community menu in sections:** Me · Friends · Groups & events · Exchange · 🔞 *** · Moderation – instead of one long list; sections without visible entries are hidden. Chat rooms got their own icon.
+
 ### New in 9.9.5 – friend cards fix
 - 🧭 **Friend cards:** VRC+ and pronoun tags no longer break letter by letter in narrow cards – they move to their own line, names get more room, and world/instance names shorten with „…“ instead of running into the time column.
 

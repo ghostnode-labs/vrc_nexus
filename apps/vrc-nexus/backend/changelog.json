@@ -1,5 +1,10 @@
 [
  {
+  "version": "9.9.6",
+  "title": "tidier menus",
+  "body": "- 🎮 **Game & OSC menu in sections:** Live · Avatar & OSC · Voice & translation · Automation & comfort · Stream & posters · History; the voice drop-down became a normal section.\n- 🫂 **Community menu in sections:** Me · Friends · Groups & events · Exchange · 🔞 *** · Moderation – instead of one long list; sections without visible entries are hidden. Chat rooms got their own icon."
+ },
+ {
   "version": "9.9.5",
   "title": "friend cards fix",
   "body": "- 🧭 **Friend cards:** VRC+ and pronoun tags no longer break letter by letter in narrow cards – they move to their own line, names get more room, and world/instance names shorten with „…“ instead of running into the time column."

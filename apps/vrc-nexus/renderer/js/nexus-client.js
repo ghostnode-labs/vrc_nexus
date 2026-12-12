@@ -46,22 +46,29 @@
             <div class="nc-live" id="ncLive"></div>
             <div class="nc-kpis" id="ncKpis"></div>
             <nav class="nc-sub" id="ncSub">
+                <span class="nc-subsec" role="separator">Live</span>
                 <button type="button" class="chip" data-sub="live">📡 Live &amp; OSC</button>
-                <button type="button" class="chip" data-sub="params">🎚 Parameter</button>
-                <button type="button" class="chip" data-sub="debug">🐞 Avatar-Debugger</button>
-                <button type="button" class="chip" data-sub="osclog">📜 OSC-Log</button>
-                <button type="button" class="chip" data-sub="osctools">🧰 OSC-Werkzeuge</button>
-                <button type="button" class="chip" data-sub="posters">🖼 Poster</button>
                 <button type="button" class="chip" data-sub="mods">🧩 Chatbox-Module</button>
                 <button type="button" class="chip" data-sub="heart">💓 Puls</button>
-                <button type="button" class="chip" data-sub="comfort">🌙 Komfort</button>
-                <button type="button" class="chip nc-pc-only" data-sub="obs">🎥 OBS</button>
-                <button type="button" class="chip nc-pc-only" data-sub="space">🚀 VR-Bewegung</button>
                 <button type="button" class="chip" data-sub="cam">📷 Kamera</button>
+                <span class="nc-subsec" role="separator">Avatar &amp; OSC</span>
+                <button type="button" class="chip" data-sub="params">🎚 Parameter</button>
+                <button type="button" class="chip" data-sub="debug">🐞 Avatar-Debugger</button>
+                <button type="button" class="chip" data-sub="osclog">🧾 OSC-Log</button>
+                <button type="button" class="chip" data-sub="osctools">🧰 OSC-Werkzeuge</button>
+                <span class="nc-subsec" role="separator">Stimme &amp; Übersetzung</span>
+                <button type="button" class="chip" data-sub="speech">🎙 Spracheingabe</button>
+                <button type="button" class="chip" data-sub="tts">🔊 Sprachausgabe</button>
+                <button type="button" class="chip" data-sub="subs">🈯 Übersetzer</button>
+                <span class="nc-subsec" role="separator">Automatik &amp; Komfort</span>
                 <button type="button" class="chip" data-sub="macros">⚡ Makros</button>
                 <button type="button" class="chip" data-sub="auto">🤖 Automatik</button>
-                <span class="nc-subgrp"><button type="button" class="chip nc-subtop" data-subgrp="voice" aria-haspopup="true">🗣 Sprache <i>▾</i></button>
-                    <span class="nc-subdrop" role="menu"><button type="button" class="chip" data-sub="speech">🎙 Spracheingabe</button><button type="button" class="chip" data-sub="tts">🔊 Sprachausgabe</button><button type="button" class="chip" data-sub="subs">🈯 Übersetzer</button></span></span>
+                <button type="button" class="chip" data-sub="comfort">🌙 Komfort</button>
+                <button type="button" class="chip nc-pc-only" data-sub="space">🚀 VR-Bewegung</button>
+                <span class="nc-subsec" role="separator">Stream &amp; Poster</span>
+                <button type="button" class="chip nc-pc-only" data-sub="obs">🎥 OBS</button>
+                <button type="button" class="chip" data-sub="posters">🖼 Poster</button>
+                <span class="nc-subsec" role="separator">Verlauf</span>
                 <button type="button" class="chip" data-sub="log">📜 Spiel-Log</button>
                 <button type="button" class="chip" data-sub="people">🧑‍🤝‍🧑 Getroffen</button>
                 <button type="button" class="chip" data-sub="visits">🌐 Besuche</button>
