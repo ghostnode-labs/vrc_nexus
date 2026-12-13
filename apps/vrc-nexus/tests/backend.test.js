@@ -7542,6 +7542,8 @@ require('./dancebake.test')(test);
 // 9.5.x Tanz-Studio: Unity-Werkzeuge (Avatar-Tanz, Tanz-Import, Station) – Text-Prüfungen der C#-Dateien
 // 9.5.2 Chat-System neu: Reiter rechts + im Profilfenster, chat_state
 require('./chat2.test')(test);
+// Selbst-Chat: kein Chat mit sich selbst (Fehler „An dich selbst geht nicht.“)
+require('./selfchat.test')(test);
 // 9.5 Chaträume: 🔒 Kanäle (roomcrypt), rooms.js, Live-Raum-Kanal, openWith (Attrappen)
 require('./rooms.test')(test);
 // 9.5.2 Eingebaute Dialoge statt prompt()/confirm(): Electron gibt für window.prompt() nichts zurück

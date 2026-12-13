@@ -33,7 +33,8 @@ const { ChatWait } = require('./chatwait');
 
 const BASE = () => (process.env.NEXUS_CHAT_BASE || process.env.NEXUS_ACCT_BASE || process.env.NEXUS_RELAY_BASE || require('./servers').nexus()).replace(/\/+$/, '');
 const UID = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/;   // auch kurze IDs älterer Konten
-const KEEP = 500;   // Nachrichten je Unterhaltung auf dem Gerät
+const KEEP = 500;
+const SELF_MSG = 'Das bist du selbst – einen Chat mit dir selbst gibt es nicht.';   // Nachrichten je Unterhaltung auf dem Gerät
 const EMOJI = ['❤️', '😂', '👍', '😮', '😢', '🔥', '🦊', '🐾'];
 const IMG_MAX = 4 * 1048576;   // Bilder bis 4 MB (verschlüsselt ≈ gleich groß, passt sicher durch PHP-Upload-Grenzen)
 const MIME = b => b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : b.slice(0, 3).toString() === 'GIF' ? 'image/gif'
@@ -59,6 +60,8 @@ class Chat {
     // ---------- verschlüsselter Speicher ----------
     get(k, d) { try { const v = this.app.db.setting(k, ''); return v ? JSON.parse(this.crypt.decrypt(v)) : d; } catch (e) { return d; } }
     put(k, v) { this.app.db.setSetting(k, this.crypt.encrypt(JSON.stringify(v))); }
+    /** eigene VRChat-ID in Kleinschreibung (Unterhaltungen sind klein geschlüsselt; ältere 10-stellige IDs haben Großbuchstaben) */
+    selfId() { return str(this.me().account.vrc_id).toLowerCase(); }
     me() { const o = this.app.account && this.app.account.current(); if (!o) throw new UserError('Für den Chat erst das Nexus-Konto verbinden (Einstellungen → Erweitert).'); return o; }
     key(k) { return k + ':' + this.me().account.vrc_id; }   // alles getrennt je Nexus-Konto
     async call(a, body) {
@@ -142,7 +145,7 @@ class Chat {
         if (isGroup(uid)) return this.groupSend(uid.slice(2), msg);
         if (!UID.test(uid)) throw new UserError('Ungültige VRChat-User-ID.');
         const dev = await this.device(), mine = this.me().account.vrc_id;
-        if (uid === mine) throw new UserError('An dich selbst geht nicht.');
+        if (uid === str(mine).toLowerCase()) throw new UserError(SELF_MSG);
         const sess = this.sessions();
         const out = [];
         for (const target of [uid, mine]) {
@@ -302,11 +305,13 @@ class Chat {
         if (p.t === 'rkey') { if (this.app.rooms && this.app.rooms.crypt) this.app.rooms.crypt.onKey(m.from, p, mine); return false; }   // 9.5 Sender-Schlüssel für 🔒-Kanäle (nur über 1:1-E2E)   // 3.5 Gruppen-Verwaltung und Sender-Schlüssel (nur über 1:1-E2E)
         if (p.t === 'call') { if (this.app.voice) this.app.voice.signal(m.from, p, mine); return false; }   // 3.7 Sprachanruf-Signalisierung
         if (p.t === 'toykey') { if (this.app.toyremote) this.app.toyremote.onChatKey(m.from, p, mine); return false; }   // 9.4 Schlüssel je Partner-Paar für die Fernsteuerung (nur über 1:1-E2E)
-        const conv = m.from === mine ? str(p.conv).toLowerCase() : m.from;   // Abgleich von eigenen Geräten
-        if (!UID.test(conv)) return false;
+        // Abgleich von eigenen Geräten; Groß-/Kleinschreibung egal (sonst würde ein eigener Abgleich zur Unterhaltung „mit mir selbst“)
+        const self = str(mine).toLowerCase(), fromMe = str(m.from).toLowerCase() === self;
+        const conv = fromMe ? str(p.conv).toLowerCase() : str(m.from).toLowerCase();
+        if (!UID.test(conv) || conv === self) return false;   // nie eine Unterhaltung mit mir selbst anlegen
         if (!p.at) p.at = m.at * 1000;
-        const added = this.apply(conv, p, m.from === mine);
-        if (added && m.from !== mine && (p.t === 'msg' || p.t === 'hr')) { this.unreadMark(conv); return true; }
+        const added = this.apply(conv, p, fromMe);
+        if (added && !fromMe && (p.t === 'msg' || p.t === 'hr')) { this.unreadMark(conv); return true; }
         return false;
     }
     unreadMark(uid) { const u = this.get(this.key('chat_unread'), {}); u[uid] = (u[uid] || 0) + 1; this.put(this.key('chat_unread'), u); }
@@ -323,7 +328,8 @@ class Chat {
         try { for (const f of this.app.vrc.friendList()) names[f.id] = f.name; } catch (e) { /* ohne Freunde */ }
         const groups = this.groups();
         for (const g of Object.values(groups)) if (!g.left && !c['g:' + g.id]) c['g:' + g.id] = [];
-        return Object.entries(c).filter(([id]) => CONV.test(id)).map(([id, l]) => {
+        let self = ''; try { self = this.selfId(); } catch (e) { /* ohne Konto */ }
+        return Object.entries(c).filter(([id]) => CONV.test(id) && id !== self).map(([id, l]) => {
             const g = isGroup(id) ? groups[id.slice(2)] : null;
             return { uid: id, group: !!g, left: !!(g && g.left), members: g ? g.members.length : 0, name: g ? g.name : names[id] || '', last: l[l.length - 1], unread: u[id] || 0, changed: !!(k[id] && k[id].changed), verified: !!(k[id] && k[id].verified) };
         }).filter(x => !isGroup(x.uid) || groups[x.uid.slice(2)]).sort((a, b) => (b.last ? b.last.at : 0) - (a.last ? a.last.at : 0));
@@ -332,6 +338,7 @@ class Chat {
         uid = str(uid).toLowerCase();
         if (isGroup(uid)) return this.groupOpen(uid);
         if (!UID.test(uid)) throw new UserError('Ungültige VRChat-User-ID.');
+        if (uid === this.selfId()) throw new UserError(SELF_MSG);
         const dev = await this.device();
         const u = this.get(this.key('chat_unread'), {}); delete u[uid]; this.put(this.key('chat_unread'), u);
         let safety = '', devices = [], info = null;

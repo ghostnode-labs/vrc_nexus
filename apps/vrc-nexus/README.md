@@ -26,6 +26,10 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.9.7 – no chat with yourself
+- 💬 **Own profile:** your own profile no longer offers a chat tab, „Message“, „Call“, friend request, mute, hide avatar or block; clicking your own name opens the profile instead of a chat, and „New chat“ with your own ID shows a hint.
+- 🔤 **Chat with older VRChat IDs:** IDs with capital letters are compared correctly – messages from such accounts are no longer dropped, and the app never tries to „wait“ for yourself.
+
 ### New in 9.9.6 – tidier menus
 - 🎮 **Game & OSC menu in sections:** Live · Avatar & OSC · Voice & translation · Automation & comfort · Stream & posters · History; the voice drop-down became a normal section.
 - 🫂 **Community menu in sections:** Me · Friends · Groups & events · Exchange · 🔞 *** · Moderation – instead of one long list; sections without visible entries are hidden. Chat rooms got their own icon.

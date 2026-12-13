@@ -1331,6 +1331,8 @@
         document.body.appendChild(box);
     }
     // ======================= Profil: Reiter + Menü =======================
+    /** Bin das ich selbst? (Fix Selbst-Chat: einen Chat mit sich selbst bietet die Oberfläche nicht an – der Server lehnt „an dich selbst“ ab) */
+    const isSelf = id => { const me = UI.state && UI.state() && UI.state().me; return !!(me && me.id && id && String(me.id).toLowerCase() === String(id).toLowerCase()); };
     const U_TABS = [['info', 'Info'], ['chat', '💬 Chat'], ['mutuals', 'Gemeinsame Freunde'], ['groups', 'Gruppen'], ['worlds', 'Welten'], ['favworlds', 'Lieblingswelten'], ['avatars', 'Avatare'], ['activity', 'Aktivität'], ['instances', 'Frühere Instanzen'], ['json', 'JSON']];
     function userExtra(u) {
         const body = $('#userBody'), head = body.querySelector('.vx-u-head');
@@ -1340,7 +1342,8 @@
         while (head.nextSibling) info.append(head.nextSibling);
         const bar = document.createElement('div');
         bar.className = 'u-tabs';
-        bar.innerHTML = U_TABS.filter(x => x[0] !== 'chat' || window.NexusChat).map(([k, l], i) => '<button type="button" data-ut="' + k + '" class="' + (i ? '' : 'on') + '">' + esc(l) + '</button>').join('');
+        const self = isSelf(u.id);
+        bar.innerHTML = U_TABS.filter(x => x[0] !== 'chat' || (window.NexusChat && !self)).map(([k, l], i) => '<button type="button" data-ut="' + k + '" class="' + (i ? '' : 'on') + '">' + esc(l) + '</button>').join('');
         const more = document.createElement('button');
         more.type = 'button'; more.className = 'btn btn-sm u-more'; more.textContent = '⋯'; more.title = 'Mehr';
         head.append(more);
@@ -1360,8 +1363,8 @@
         const comm = document.createElement('div');
         comm.className = 'u-comm'; comm.hidden = !window.NexusCommunity;
         comm.innerHTML = '<b>🫂 ' + esc(T('Nexus Community')) + '</b><span class="u-comm-st vx-small"></span>'
-            + '<button type="button" class="btn btn-sm" data-uc="chat">💬 ' + esc(T('Nachricht')) + '</button>'
-            + (window.NexusVoice ? '<button type="button" class="btn btn-sm" data-uc="call">📞 ' + esc(T('Anrufen')) + '</button>' : '')
+            + (self ? '' : '<button type="button" class="btn btn-sm" data-uc="chat">💬 ' + esc(T('Nachricht')) + '</button>')
+            + (window.NexusVoice && !self ? '<button type="button" class="btn btn-sm" data-uc="call">📞 ' + esc(T('Anrufen')) + '</button>' : '')
             + '<button type="button" class="btn btn-sm" data-uc="prof">👤 ' + esc(T('Community-Profil')) + '</button>';
         left.insertBefore(comm, head.nextSibling);
         comm.addEventListener('click', e => { const b = e.target.closest('[data-uc]'); if (!b) return; ({ chat: toChat, call: toCall, prof: toProf })[b.dataset.uc](); });
@@ -1374,8 +1377,8 @@
             { icon: '🌐', label: 'Profil auf vrchat.com öffnen', fn: () => window.open('https://vrchat.com/home/user/' + u.id, '_blank', 'noopener') },
             ...(u.image ? [{ icon: '🖼', label: 'Profilbild groß öffnen', fn: () => bigImage(u.image, u.name) }] : []),   // 3.8.4: in der App statt neues Fenster (das blockiert Electron)
             '-',
-            { icon: '💬', label: 'Nachricht schreiben (Nexus-Chat)', fn: toChat },
-            ...(window.NexusVoice ? [{ icon: '📞', label: 'Anrufen (Nexus)', fn: toCall }] : []),
+            ...(self ? [] : [{ icon: '💬', label: 'Nachricht schreiben (Nexus-Chat)', fn: toChat }]),
+            ...(window.NexusVoice && !self ? [{ icon: '📞', label: 'Anrufen (Nexus)', fn: toCall }] : []),
             { icon: '👤', label: 'Nexus-Community-Profil', fn: toProf },
             '-',
             ...(body.querySelector('[data-act=invite]') ? [{ icon: '📨', label: 'Zu mir einladen', fn: () => clickIn('[data-act=invite]') }] : []),
@@ -1386,10 +1389,10 @@
             { icon: '🕘', label: 'Frühere Instanzen zeigen', fn: () => uTab(u, 'instances') },
             { icon: '🗺', label: 'Aktivität', fn: () => uTab(u, 'activity') },
             { icon: '{ }', label: 'JSON anzeigen', fn: () => uTab(u, 'json') },
-            '-',
+            ...(self ? [] : ['-',   // eigenes Profil: sich selbst stummschalten/ausblenden/blockieren ergibt keinen Sinn
             { icon: '🔇', label: 'Stummschalten', fn: () => clickIn('[data-mod=mute]') },
             { icon: '🙈', label: 'Avatar ausblenden', fn: () => clickIn('[data-mod=hideAvatar]') },
-            { icon: '⛔', label: 'Blockieren', bad: true, fn: () => clickIn('[data-mod=block]') },
+            { icon: '⛔', label: 'Blockieren', bad: true, fn: () => clickIn('[data-mod=block]') }]),
         ]));
         bar.addEventListener('click', e => { const b = e.target.closest('[data-ut]'); if (b) uTab(u, b.dataset.ut); });
         // 3.1.1: 🔞 18+-Profil aus der Nexus Community – Reiter direkt nach „Info“, nur wenn der Server es für mich freigibt
@@ -1416,6 +1419,7 @@
         });
     }
     function uTab(u, t) {
+        if (t === 'chat' && isSelf(u.id)) t = 'info';   // eigenes Profil: kein Chat-Reiter
         const body = $('#userBody');
         $$('.u-tabs [data-ut]', body).forEach(b => b.classList.toggle('on', b.dataset.ut === t));
         $$('.u-pane', body).forEach(p => { p.hidden = p.dataset.up !== t; });

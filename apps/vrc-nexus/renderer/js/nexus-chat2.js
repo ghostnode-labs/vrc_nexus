@@ -16,6 +16,8 @@
         favs: null, devs: null, prefs: null, host: null, draft: '', busy: false, hidePrev: ls.get('hidePrev', false), lastN: -1, reqs: [], reqErr: '', blocks: null };
     const subs = [], probes = [];
     const isGroup = id => /^g:/.test(String(id));
+    /** eigene VRChat-ID? Ein Chat mit sich selbst wird nicht angeboten (Klick auf den eigenen Namen in Räumen/Leiste, eigene ID im Feld „Neuer Chat“) */
+    const isSelf = id => { const me = UI.state && UI.state() && UI.state().me; return !!(me && me.id && id && String(me.id).toLowerCase() === String(id).toLowerCase()); };
     const friends = () => (UI.state && UI.state() && UI.state().friends) || [];
     const friendOf = id => friends().find(f => f.id === id);
     const nameOf = (id, c) => { const f = friendOf(id); return (c && c.name) || (f && f.name) || String(id).slice(0, 13) + '…'; };
@@ -152,6 +154,7 @@
     }
     /** Profilfenster: Reiter „💬 Chat“ */
     function mountPane(pane, u) {
+        if (isSelf(u.id)) { pane.innerHTML = '<p class="muted">' + esc(T('Das bist du selbst – einen Chat mit dir selbst gibt es nicht.')) + '</p>'; return; }
         if (S.host === pane && S.uid === u.id) { if (shown()) pane.querySelector('.ch-comp textarea') && pane.querySelector('.ch-comp textarea').focus(); return; }
         S.host = pane; S.view = ''; pane.classList.add('ch-host'); reset(u.id);
         pane.innerHTML = '<div class="vx-loading">…</div>';
@@ -176,6 +179,7 @@
         id = String(id || '').trim();
         if (!id) return;
         if (isGroup(id)) return openWindow('conv', id.toLowerCase());
+        if (isSelf(id)) return UI.openUser ? UI.openUser(id) : undefined;   // eigener Name → nur das Profil, kein Selbst-Chat
         if (UI.openUser) UI.openUser(id, 'chat');
     }
 
@@ -328,6 +332,7 @@
     function startWith(v) {
         v = String(v || '').trim();
         const id = v.replace(/^.*\/(usr_[0-9a-f-]{36}).*$/i, '$1');
+        if (isSelf(id)) return toast(T('Das bist du selbst – einen Chat mit dir selbst gibt es nicht.'), true);
         if (/^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/i.test(id)) return openWith(id.toLowerCase());
         const q = v.toLowerCase(), hits = q ? friends().filter(f => String(f.name).toLowerCase() === q) : [];
         const part = hits.length ? hits : q ? friends().filter(f => String(f.name).toLowerCase().includes(q)) : [];
