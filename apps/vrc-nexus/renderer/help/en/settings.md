@@ -14,7 +14,7 @@ keywords: settings interface theme language font zoom accessibility contrast men
 - **Translate** – provider (DeepL, Google), chatbox and in-app translation.
 - **Dashboard** – connection to your dashboard and the cloud backup.
 - **Integrations** – Stream Deck and local interface, Discord Rich Presence, Discord webhook, OBS overlay.
-- **Advanced** – Nexus account, unlock key, performance, data & maintenance (clear cache, optimise database, export/import settings, reset everything).
+- **Advanced** – GhostID, unlock key, performance, data & maintenance (clear cache, optimise database, export/import settings, reset everything).
 
 ## Accessibility
 Under “Interface” you find text size, more line spacing, higher contrast, a strong focus ring, Alt+digits for the menu, underlined links, reduced motion, gamepad control and a Deck mode with large targets. The app also follows the system preferences for less motion and more contrast.

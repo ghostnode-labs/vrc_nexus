@@ -23,7 +23,7 @@ läuft ab	expires	expire	有効期限
 Verlängern	Extend	Prolonger	延長
 Entziehen	Revoke	Retirer	取り消す
 Noch keine Tags vergeben.	No tags assigned yet.	Aucun tag attribué pour l'instant.	まだタグは付与されていません。
-Die Person bekommt ihre Tags automatisch über ihr Nexus-Konto (beim Start, alle 6 Stunden oder per Knopf) – nach dem Vergeben gleicht die App mit der Webseite ab.	The person receives their tags automatically via their Nexus account (at start, every 6 hours or via button) – after assigning, the app syncs with the website.	La personne reçoit ses tags automatiquement via son compte Nexus (au démarrage, toutes les 6 heures ou par bouton) – après l'attribution, l'app se synchronise avec le site.	相手はNexusアカウント経由で自動的にタグを受け取ります（起動時、6時間ごと、またはボタンで）– 付与後、アプリはWebサイトと同期します。
+Die Person bekommt ihre Tags automatisch über ihre GhostID (beim Start, alle 6 Stunden oder per Knopf) – nach dem Vergeben gleicht die App mit der Webseite ab.	The person receives their tags automatically via their GhostID (at start, every 6 hours or via button) – after assigning, the app syncs with the website.	La personne reçoit ses tags automatiquement via sa GhostID (au démarrage, toutes les 6 heures ou par bouton) – après l'attribution, l'app se synchronise avec le site.	相手はGhostID経由で自動的にタグを受け取ります（起動時、6時間ごと、またはボタンで）– 付与後、アプリはWebサイトと同期します。
 Tags entziehen? Der Schlüssel wird gesperrt – das gilt nach dem Abgleich in jeder App.	Revoke tags? The key gets blocked – after syncing this applies in every app.	Retirer les tags ? La clé sera bloquée – après synchronisation, cela s'applique dans chaque app.	タグを取り消しますか？キーは無効化され、同期後はすべてのアプリで有効になります。
 Tags entzogen.	Tags revoked.	Tags retirés.	タグを取り消しました。
 Erst eine Person wählen.	Choose a person first.	Choisis d'abord une personne.	まず人物を選んでください。
@@ -39,5 +39,5 @@ Künstler:in	Artist	Artiste	アーティスト
 Optische Tags sind Abzeichen – sie geben keine Rechte.	Cosmetic tags are badges – they grant no permissions.	Les tags visuels sont des badges – ils ne donnent aucun droit.	見た目のタグはバッジです – 権限は付与されません。
 Tags abrufen	Fetch tags	Récupérer les tags	タグを取得
 Tags zuletzt abgerufen	Tags last fetched	Tags récupérés pour la dernière fois	タグの最終取得
-Von der Besitzerin vergebene Tags kommen automatisch über dein Nexus-Konto – du musst nichts eintippen.	Tags assigned by the owner arrive automatically via your Nexus account – you don't have to type anything.	Les tags attribués par la propriétaire arrivent automatiquement via ton compte Nexus – tu n'as rien à saisir.	オーナーが付与したタグはNexusアカウント経由で自動的に届きます – 何も入力する必要はありません。
+Von der Besitzerin vergebene Tags kommen automatisch über deine GhostID – du musst nichts eintippen.	Tags assigned by the owner arrive automatically via your GhostID – you don't have to type anything.	Les tags attribués par la propriétaire arrivent automatiquement via ta GhostID – tu n'as rien à saisir.	オーナーが付与したタグはGhostID経由で自動的に届きます – 何も入力する必要はありません。
 Von der Besitzerin vergebene Tags (Abzeichen)	Tags assigned by the owner (badges)	Tags attribués par la propriétaire (badges)	オーナーが付与したタグ（バッジ）

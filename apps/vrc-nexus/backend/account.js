@@ -15,7 +15,7 @@ const { str, int, now, UserError } = require('./util');
 
 const BASE = () => (process.env.NEXUS_ACCT_BASE || process.env.NEXUS_RELAY_BASE || require('./servers').nexus()).replace(/\/+$/, '');
 const REFRESH = 3 * 3600 * 1000;
-const MOBILE_HINT = 'Auf dem Handy geht „Mit GhostNode verbinden“ noch nicht (die GhostNode-Anmeldung braucht den PC). Verbinde das Nexus-Konto in VRC Nexus am PC – oder nutze Nexus Web im Browser.';
+const MOBILE_HINT = 'Auf dem Handy geht „Mit GhostNode verbinden“ noch nicht (die GhostNode-Anmeldung braucht den PC). Verbinde die GhostID in VRC Nexus am PC – oder nutze Nexus Web im Browser.';
 
 class Account {
     constructor(app, crypt) {
@@ -135,7 +135,7 @@ class Account {
         // Das GhostNode-Token geht nur an denselben Server, der es ausgestellt hat (Herkunft vergleichen)
         const origin = u => { try { return new URL(String(u)).origin; } catch (e) { return ''; } };
         const gnBase = typeof g.base === 'function' ? g.base() : '';
-        if (!origin(gnBase) || origin(gnBase) !== origin(BASE())) throw new UserError('GhostNode-Konto und Nexus-Konto zeigen auf verschiedene Server (' + (origin(gnBase) || '?') + ' / ' + (origin(BASE()) || '?') + ') – so lässt sich nicht verbinden. Bitte die Server-Einstellungen prüfen.');
+        if (!origin(gnBase) || origin(gnBase) !== origin(BASE())) throw new UserError('GhostNode-Konto und GhostID zeigen auf verschiedene Server (' + (origin(gnBase) || '?') + ' / ' + (origin(BASE()) || '?') + ') – so lässt sich nicht verbinden. Bitte die Server-Einstellungen prüfen.');
         for (let round = 0; round < 2; round++) {
             if (!g.token()) await g.login({ admin: false });   // für das Verbinden reicht das Recht „Lesen“
             const t = g.token();
@@ -152,7 +152,7 @@ class Account {
             this.app.db.setSetting('nexus_logout_reason', '');
             this.at = Date.now(); this.error = '';
             this.notifyAccess();
-            return { account: d.account, msg: '🪪 Nexus-Konto über GhostNode verbunden.' };
+            return { account: d.account, msg: '🪪 GhostID über GhostNode verbunden.' };
         }
         throw new UserError('GhostNode-Anmeldung ungültig – bitte erneut versuchen.');
     }
@@ -174,7 +174,7 @@ class Account {
         const c = this.peers.get(uid);
         if (c && Date.now() - c.at < 300000) return c.ok;
         const o = this.current();
-        if (!o) throw new UserError('Erst das Nexus-Konto verbinden.');
+        if (!o) throw new UserError('Erst die GhostID verbinden.');
         const d = await this.call('peer', { uid }, o.token);
         this.peers.set(uid, { ok: !!d.nsfw, at: Date.now() });
         return !!d.nsfw;
@@ -185,7 +185,7 @@ class Account {
             gn: this.gnStatus(), link_url: BASE() + '/nexus.php' };
     }
     async action(act, input) {
-        const o = () => { const c = this.current(); if (!c) throw new UserError('Erst das Nexus-Konto verbinden.'); return c; };
+        const o = () => { const c = this.current(); if (!c) throw new UserError('Erst die GhostID verbinden.'); return c; };
         switch (act) {
             case 'acct_get': if (input.refresh === '1') await this.refresh(true); return this.status();
             case 'acct_connect': case 'acct_gn_connect': {   // acct_connect = alter Name, gleicher (einziger) Weg
@@ -212,7 +212,7 @@ class Account {
                 const c = this.current();
                 if (c) await this.call('logout', { device: str(input.device) }, c.token).catch(() => {});
                 if (!input.device) { this.store(null); this.notifyAccess(); }
-                return Object.assign(this.status(), { msg: input.device ? 'Gerät abgemeldet.' : 'Nexus-Konto auf diesem Gerät abgemeldet.' });
+                return Object.assign(this.status(), { msg: input.device ? 'Gerät abgemeldet.' : 'GhostID auf diesem Gerät abgemeldet.' });
             }
         }
         throw new UserError('Unbekannte Aktion.');

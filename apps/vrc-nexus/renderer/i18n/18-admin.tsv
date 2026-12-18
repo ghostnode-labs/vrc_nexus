@@ -7,7 +7,7 @@ Der Admin-Bereich der GhostNode-Webseite antwortet gerade nicht. Prüfe die Verb
 Angemeldet wird auf der Webseite selbst (mit deren Zwei-Faktor-Anmeldung) – die App speichert kein Passwort.	You sign in on the website itself (with its two-factor login) – the app never stores a password.	La connexion se fait sur le site lui-même (avec sa double authentification) – l'application n'enregistre aucun mot de passe.	ログインはウェブサイト上で行います（2 段階認証付き）。アプリはパスワードを保存しません。
 Konten, Warnliste, Community-Moderation, Chat und Lizenzen verwaltest du direkt im Admin-Bereich der Webseite – hier eingebettet.	Manage accounts, warn list, community moderation, chat and licences directly in the website admin area – embedded here.	Gère les comptes, la liste d'avertissement, la modération de la communauté, le chat et les licences directement dans l'administration du site – intégrée ici.	アカウント、警告リスト、コミュニティのモデレーション、チャット、ライセンスはウェブサイトの管理画面（ここに埋め込み）で直接管理します。
 Meldungen und Einsprüche der Warnliste bearbeitest du auch in der App unter Warnliste.	You can also handle warn list reports and appeals in the app under Warn list.	Tu peux aussi traiter les signalements et recours de la liste d'avertissement dans l'application, sous Liste d'avertissement.	警告リストの報告と異議申し立ては、アプリの「警告リスト」でも処理できます。
-Nexus-Konten	Nexus accounts	Comptes Nexus	Nexus アカウント
+GhostIDs	GhostIDs	GhostID	GhostID
 Nexus-Warnliste	Nexus warn list	Liste d'avertissement Nexus	Nexus 警告リスト
 Nexus-Chat	Nexus chat	Chat Nexus	Nexus チャット
 Lizenzen	Licences	Licences	ライセンス

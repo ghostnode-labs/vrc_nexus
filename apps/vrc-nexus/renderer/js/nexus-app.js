@@ -824,7 +824,7 @@
         const l = d.license;
         if (!l || !l.has) {   // 8.4: noch kein Schlüssel – vergebene Tags kommen trotzdem automatisch, hier auch per Knopf
             if (!l) { box.innerHTML = ''; return; }
-            box.innerHTML = '<div class="nx-row"><button type="button" class="btn btn-sm" id="licFetch">🏷 ' + esc(T('Tags abrufen')) + '</button><button type="button" class="btn btn-sm" data-lic2="load">🔑 ' + esc(T('Meine Schlüssel & Geräte')) + '</button><span class="nx-hint">' + esc(T('Von der Besitzerin vergebene Tags kommen automatisch über dein Nexus-Konto – du musst nichts eintippen.')) + (l.auto && l.auto.err ? ' ⚠ ' + esc(l.auto.err) : '') + '</span></div><div id="lic2Box"></div>';
+            box.innerHTML = '<div class="nx-row"><button type="button" class="btn btn-sm" id="licFetch">🏷 ' + esc(T('Tags abrufen')) + '</button><button type="button" class="btn btn-sm" data-lic2="load">🔑 ' + esc(T('Meine Schlüssel & Geräte')) + '</button><span class="nx-hint">' + esc(T('Von der Besitzerin vergebene Tags kommen automatisch über deine GhostID – du musst nichts eintippen.')) + (l.auto && l.auto.err ? ' ⚠ ' + esc(l.auto.err) : '') + '</span></div><div id="lic2Box"></div>';
             const bf = $('#licFetch');
             if (bf) bf.onclick = () => { bf.disabled = true; api('lic_fetch').then(x => { toast(x.msg); licCard({ license: x.license }); if (window.NexusNsfw) window.NexusNsfw.refresh(); }).catch(x => { toast(x.message, true); bf.disabled = false; }); };
             return;
@@ -1029,7 +1029,7 @@
             link: '<div class="set-sec"><h3>Geräte-Token</h3><div id="linkBox"><div class="vx-loading">Lade …</div></div></div>',
             notify: '<div class="set-sec"><h3>Test</h3><button type="button" class="btn btn-sm" data-act="test">🔔 Test-Benachrichtigung (alle eingeschalteten Wege)</button></div>',
             int: '<div class="set-sec"><h3>Status</h3><p class="vx-small">Lokale Schnittstelle: ' + esc(d.status.api) + ' · Discord: ' + esc(d.status.rpc) + '</p></div>',
-            adv: '<div class="set-sec"><h3>🪪 Nexus-Konto &amp; 🔞 NSFW</h3><div id="acctBox"></div></div>'
+            adv: '<div class="set-sec"><h3>🪪 GhostID &amp; 🔞 NSFW</h3><div id="acctBox"></div></div>'
                 + '<div class="set-sec"><h3>🔑 Freischalt-Schlüssel (Supporter / Moderator)</h3><p class="nx-hint">Rollen wie 💖 Supporter oder 🛡 Moderator – den Schlüssel bekommst du von der Besitzerin. Er gilt nur für dein VRChat-Konto. NSFW wird darüber nicht freigeschaltet.</p>'
                 + '<form class="nx-row" id="nsUnlock"><input type="password" name="token" placeholder="NXK1.…" autocomplete="off" style="flex:1"><button class="btn btn-sm btn-gold">🔓 Freischalten</button><button type="button" class="btn btn-sm" id="nsLock">Entfernen</button></form><div class="nx-hint" id="nsUnlockMsg"></div><div id="licCard"></div></div>'
                 + '<div class="set-sec"><h3>📈 ' + esc(T('Leistung')) + '</h3><div id="perfCard" class="perf-grid"></div></div>'
@@ -1403,13 +1403,13 @@
                 u._np = p;
                 if (p.theme && window.NexusPride && window.NexusPride.list[p.theme]) { const box = $('#userBody'); if (box && !box.querySelector(':scope > .nx-pride')) box.insertAdjacentHTML('afterbegin', window.NexusPride.stripe(p.theme)); }   // 4.0 Pride-Streifen oben im Profil
                 const nb = document.createElement('button');
-                nb.type = 'button'; nb.dataset.ut = 'nexus'; nb.textContent = '🫂 ' + T('Nexus-Profil');
+                nb.type = 'button'; nb.dataset.ut = 'nexus'; nb.textContent = '🫂 ' + T('GhostProfile');
                 bar.querySelector('[data-ut="info"]').after(nb);
             }
             if (!p || p.nsfw_facts === undefined || (!P.hasNsfw(p.nsfw_facts) && !p.nsfw_bio) || !document.contains(bar)) return;
             u._p18 = p;
             const b = document.createElement('button');
-            b.type = 'button'; b.dataset.ut = 'p18'; b.className = 'u-tab18'; b.textContent = '🔞 ' + (window.t ? window.t('18+-Profil') : '18+-Profil');
+            b.type = 'button'; b.dataset.ut = 'p18'; b.className = 'u-tab18'; b.textContent = '🔞 ' + (window.t ? window.t('Ghost18Profil') : 'Ghost18Profil');
             const first = bar.querySelector('[data-ut="info"]');
             first.after(b);
         }).catch(e => {

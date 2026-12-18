@@ -102,7 +102,7 @@ class NsfwCollection {
         if (input.rating !== undefined) it.rating = Math.max(0, Math.min(5, int(input.rating)));
         if (input.profile !== undefined) {
             const on = input.profile === true || input.profile === '1';
-            if (on && !it.profile && d.items.filter(x => x.profile && x.kind === it.kind).length >= MAX_PROFILE) throw new UserError('Höchstens ' + MAX_PROFILE + ' im 18+-Profil.');
+            if (on && !it.profile && d.items.filter(x => x.profile && x.kind === it.kind).length >= MAX_PROFILE) throw new UserError('Höchstens ' + MAX_PROFILE + ' im Ghost18Profil.');
             it.profile = on;
         }
     }
@@ -199,7 +199,7 @@ class NsfwCollection {
     async pushProfile() {
         const d = this.load(), pick = k => d.items.filter(x => x.kind === k && x.profile).slice(0, MAX_PROFILE).map(x => ({ id: x.id, name: x.name, note: cut(x.note, 120) }));
         const r = await this.app.comm.call('profile_items', { avatars: pick('avatar'), worlds: pick('world') });
-        return { ok: true, avatars: arr(r.avatars).length, worlds: arr(r.worlds).length, msg: '🔞 18+-Profil aktualisiert (' + arr(r.avatars).length + ' Avatare, ' + arr(r.worlds).length + ' Welten).' };
+        return { ok: true, avatars: arr(r.avatars).length, worlds: arr(r.worlds).length, msg: '🔞 Ghost18Profil aktualisiert (' + arr(r.avatars).length + ' Avatare, ' + arr(r.worlds).length + ' Welten).' };
     }
     exportJson() {
         const d = this.load();

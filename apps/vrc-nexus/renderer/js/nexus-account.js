@@ -17,7 +17,7 @@
             const gn = st.gn || {};
             return (st.expired ? '<p class="vx-expired">⏱ ' + esc(T('Deine Nexus-Anmeldung ist abgelaufen oder wurde beendet – du wurdest automatisch abgemeldet. Bitte neu verbinden.')) + '</p>' : '') + '<p class="nx-hint">' + esc(T('Ein Konto für Community, Warnliste und NSFW – an deiner VRChat-ID, ohne eigenes Passwort. Online-Dienste sind freiwillig; ohne Konto funktioniert die App wie bisher.')) + '</p>'
                 + (gn.available === false
-                    ? '<p class="nx-hint">' + esc(T('Auf dem Handy geht „Mit GhostNode verbinden“ noch nicht (die GhostNode-Anmeldung braucht den PC). Verbinde das Nexus-Konto in VRC Nexus am PC – oder nutze Nexus Web im Browser.')) + '</p>'
+                    ? '<p class="nx-hint">' + esc(T('Auf dem Handy geht „Mit GhostNode verbinden“ noch nicht (die GhostNode-Anmeldung braucht den PC). Verbinde die GhostID in VRC Nexus am PC – oder nutze Nexus Web im Browser.')) + '</p>'
                     : '<p class="nx-hint">' + esc(T('Du meldest dich mit deinem GhostNode-Konto an – dein VRChat-Konto muss auf der Webseite mit diesem GhostNode-Konto verbunden sein. Pro VRChat-Konto geht nur ein GhostNode-Konto.')) + '</p>'
                         + (gn.connected && gn.name ? '<p class="nx-hint small">' + esc(T('Angemeldet bei GhostNode als')) + ' <b>' + esc(gn.name) + '</b></p>' : '')
                         + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-acct="gn">🪪 ' + esc(T('Mit GhostNode verbinden')) + '</button>'
@@ -27,7 +27,7 @@
         const a = st.account, g = st.age;
         const agePage = '<a class="btn btn-sm" href="' + esc(st.age_page || '#') + '" target="_blank" rel="noopener">🪪 ' + esc(T('18+ auf GhostNode bestätigen')) + ' ↗</a>';
         return (st.lost && !g.verified ? '<div class="tts-help">⚠ ' + esc(T(st.lost.title)) + '<br>' + esc(T('GhostNode meldet für dein Konto keine bestätigte Altersprüfung (18+) mehr. NSFW ist gesperrt – auf deinem GhostNode-Profil neu bestätigen.')) + '</div>' : '')
-            + '<div class="vx-kpis sm"><div><b>' + esc(a.name || '–') + '</b><span>' + esc(T('Nexus-Konto')) + '</span></div>'
+            + '<div class="vx-kpis sm"><div><b>' + esc(a.name || '–') + '</b><span>' + esc(T('GhostID')) + '</span></div>'
             + '<div><b class="' + (g.verified ? 'acct-ok' : 'bad') + '">' + (g.verified ? '✔ Verified 18+' : '✖ ' + esc(T('nicht verifiziert'))) + '</b><span>' + (g.verified ? esc(T('gültig bis')) + ' ' + day(g.age_until) : esc(T('VRChat-Altersstatus'))) + '</span></div>'
             + '<div><b>' + (g.nsfw_on ? '🔞 ' + esc(T('an')) : esc(T('aus'))) + '</b><span>NSFW</span></div></div>'
             + (!g.verified ? '<p class="nx-hint">' + esc(T('18+ wird nur auf deinem GhostNode-Profil bestätigt')) + '</p><div class="nx-row">' + agePage + '</div>' : '')
@@ -46,7 +46,7 @@
         const k = b.dataset.acct;
         if (k === 'gn') { b.textContent = '⏳ ' + T((st && st.gn && st.gn.connected) ? 'Verbinde …' : 'Anmeldung im Browser …'); return run('acct_gn_connect', {}, b); }
         if (k === 'recheck') return run('acct_recheck', {}, b);
-        if (k === 'logout' && (await UI.confirmAsk(T('Nexus-Konto auf diesem Gerät abmelden? NSFW wird dabei gesperrt.')))) return run('acct_logout', {}, b);
+        if (k === 'logout' && (await UI.confirmAsk(T('GhostID auf diesem Gerät abmelden? NSFW wird dabei gesperrt.')))) return run('acct_logout', {}, b);
         if (k === 'dev') return run('acct_logout', { device: b.dataset.id }, b);
     });
     document.addEventListener('change', async e => {

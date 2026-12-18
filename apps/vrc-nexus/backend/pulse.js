@@ -88,7 +88,7 @@ class Pulse {
         try { r = await fetch(base('NEXUS_PULSE_BASE', require('./servers').LISTS.nexus[0]) + '/nexuspulse.php?a=' + a, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': UA() }, body: JSON.stringify(Object.assign(acc ? { token: acc.token } : {}, body)), signal: AbortSignal.timeout(20000) }); }
         catch (e) { throw new UserError('Reddit gerade nicht erreichbar (direkt gesperrt, GhostNode-Webseite nicht erreichbar).'); }
         let j = {}; try { j = await r.json(); } catch (e) { }
-        if (!r.ok) throw new UserError(r.status === 401 ? 'r/VRchatERP über GhostNode braucht ein angemeldetes Nexus-Konto (Konto & Sicherheit).' : 'Reddit: ' + str(j.error || ('HTTP ' + r.status)));
+        if (!r.ok) throw new UserError(r.status === 401 ? 'r/VRchatERP über GhostNode braucht eine angemeldete GhostID (Konto & Sicherheit).' : 'Reddit: ' + str(j.error || ('HTTP ' + r.status)));
         const v = (Array.isArray(j.items) ? j.items : []).map(x => ({ id: str(x.id).slice(0, 80), src: str(x.src), kind: str(x.kind), title: cut(plain(x.title), 300), url: httpsOnly(x.url), author: cut(str(x.author), 60), ts: Number(x.ts) || 0, text: cut(str(x.text), a === 'comments' ? 1500 : 400), img: imgOnly(x.img), comments: x.comments ? 1 : 0 }));
         this.cache.set(key, { t: Date.now(), v });
         return v;

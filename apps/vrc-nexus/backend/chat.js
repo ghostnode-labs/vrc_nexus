@@ -62,7 +62,7 @@ class Chat {
     put(k, v) { this.app.db.setSetting(k, this.crypt.encrypt(JSON.stringify(v))); }
     /** eigene VRChat-ID in Kleinschreibung (Unterhaltungen sind klein geschlüsselt; ältere 10-stellige IDs haben Großbuchstaben) */
     selfId() { return str(this.me().account.vrc_id).toLowerCase(); }
-    me() { const o = this.app.account && this.app.account.current(); if (!o) throw new UserError('Für den Chat erst das Nexus-Konto verbinden (Einstellungen → Erweitert).'); return o; }
+    me() { const o = this.app.account && this.app.account.current(); if (!o) throw new UserError('Für den Chat erst die GhostID verbinden (Einstellungen → Erweitert).'); return o; }
     key(k) { return k + ':' + this.me().account.vrc_id; }   // alles getrennt je Nexus-Konto
     async call(a, body) {
         const o = this.me();

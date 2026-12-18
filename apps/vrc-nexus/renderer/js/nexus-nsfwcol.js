@@ -21,7 +21,7 @@
         const ed = st.edit === x.id;
         return '<div class="n31-item' + (ed ? ' edit' : '') + '">'
             + '<button type="button" class="n31-img" ' + open + ' data-id="' + esc(x.id) + '">' + (x.image ? '<img src="' + esc(x.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span>' + (x.kind === 'world' ? '🌍' : '🎭') + '</span>') + '</button>'
-            + '<div class="n31-body"><b>' + esc(x.name) + '</b>' + (x.profile ? ' <span class="vx-pill" title="' + esc(T('im 18+-Profil')) + '">👤</span>' : '')
+            + '<div class="n31-body"><b>' + esc(x.name) + '</b>' + (x.profile ? ' <span class="vx-pill" title="' + esc(T('im Ghost18Profil')) + '">👤</span>' : '')
             + '<span class="small muted">' + esc(x.sub || '') + (x.count ? ' · ' + x.count + '× ' + esc(T(x.kind === 'world' ? 'besucht' : 'getragen')) : '') + ' · ' + esc(x.list) + '</span>'
             + '<span class="n31-stars">' + stars(x.rating, x.id) + '</span>'
             + (x.tags.length ? '<span class="n31-tags">' + x.tags.map(t => '<button type="button" class="chip small" data-n31="tag" data-v="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</span>' : '')
@@ -29,7 +29,7 @@
             + (ed ? '<div class="n31-form" data-id="' + esc(x.id) + '"><input type="text" data-f="tags" maxlength="200" value="' + esc(x.tags.join(', ')) + '" placeholder="' + esc(T('Tags, mit Komma getrennt')) + '">'
                 + '<select data-f="list">' + d.lists[x.kind].map(l => '<option' + (l === x.list ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>'
                 + '<textarea data-f="note" rows="2" maxlength="500" placeholder="' + esc(T('Notiz (nur für dich)')) + '">' + esc(x.note) + '</textarea>'
-                + '<label class="check small"><input type="checkbox" data-f="profile"' + (x.profile ? ' checked' : '') + '> 👤 ' + esc(T('im 18+-Profil zeigen')) + '</label>'
+                + '<label class="check small"><input type="checkbox" data-f="profile"' + (x.profile ? ' checked' : '') + '> 👤 ' + esc(T('im Ghost18Profil zeigen')) + '</label>'
                 + '<div class="nc-row">' + btn('save', '💾 ' + esc(T('Speichern')), ' data-id="' + esc(x.id) + '"', 'btn-gold') + btn('edit', esc(T('Abbrechen')), ' data-id=""') + btn('del', '✕ ' + esc(T('Entfernen')), ' data-id="' + esc(x.id) + '"') + '</div></div>' : '')
             + '</div><div class="n31-acts">' + (x.kind === 'world' ? btn('join', '🚪 ' + esc(T('Einladung')), ' data-id="' + esc(x.id) + '" title="' + esc(T('Einladungs-Instanz erstellen')) + '"') + btn('joing', '🔞 ' + esc(T('Gruppe')), ' data-id="' + esc(x.id) + '" title="' + esc(T('18+-Gruppeninstanz erstellen')) + '"')
                 : btn('wear', '🎭 ' + esc(T('Anziehen')), ' data-id="' + esc(x.id) + '"', 'btn-gold'))
@@ -50,14 +50,14 @@
             + '<select id="n31Min"><option value="0">' + esc(T('jede Bewertung')) + '</option>' + [3, 4, 5].map(n => '<option value="' + n + '"' + (st.min === n ? ' selected' : '') + '>★ ' + n + '+</option>').join('') + '</select></div>'
             + (d.tags.length ? '<div class="n31-tags">' + (st.tag ? '<button type="button" class="chip on" data-n31="tag" data-v="">#' + esc(st.tag) + ' ✕</button>' : d.tags.slice(0, 24).map(t => '<button type="button" class="chip small" data-n31="tag" data-v="' + esc(t.t) + '">#' + esc(t.t) + ' <small>' + t.n + '</small></button>').join('')) + '</div>' : '')
             + '<div class="nc-row">' + btn('random', '🎲 ' + esc(T(st.kind === 'world' ? 'Zufällige Welt' : 'Zufälliger Avatar'))) + btn('newlist', '＋ ' + esc(T('Liste'))) + (st.list ? btn('renlist', '✎ ' + esc(T('Liste umbenennen'))) + btn('dellist', '✕ ' + esc(T('Liste löschen'))) : '')
-            + btn('profile', '👤 ' + esc(T('18+-Profil aktualisieren')) + ' (' + d.profile + ')') + btn('export', '⇩ ' + esc(T('Export'))) + btn('import', '⇧ ' + esc(T('Import'))) + '</div></div>';
+            + btn('profile', '👤 ' + esc(T('Ghost18Profil aktualisieren')) + ' (' + d.profile + ')') + btn('export', '⇩ ' + esc(T('Export'))) + btn('import', '⇧ ' + esc(T('Import'))) + '</div></div>';
         if (d.suggest.length) h += '<div class="nc-card"><h4>💡 ' + esc(T('Vorschläge')) + ' <small class="muted">' + esc(T('mit 18+-Inhalts-Tags besucht oder getragen')) + '</small></h4>'
             + d.suggest.map(s => '<div class="n31-sug">' + (s.image ? '<img src="' + esc(s.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<b>' + esc(s.name) + '</b><span class="small muted">' + esc(s.sub) + '</span>'
                 + btn('sugadd', '＋', ' data-id="' + esc(s.id) + '" data-k="' + s.kind + '" title="' + esc(T('In die Sammlung')) + '"', 'btn-gold') + btn('sugno', '✕', ' data-id="' + esc(s.id) + '" title="' + esc(T('Nicht mehr vorschlagen')) + '"') + '</div>').join('') + '</div>';
         h += '<div class="nc-card n31-list">' + (d.items.length ? d.items.map(itemHtml).join('') : '<p class="vx-empty">' + esc(T(d.counts[st.kind] ? 'Nichts passt zum Filter.' : 'Noch leer – IDs oben eintragen oder in Welt-/Avatar-Fenstern auf „🔞 Sammlung“ tippen.')) + '</p>') + '</div>';
         h += '<div class="nc-card"><h4>⚙ ' + esc(T('Einstellungen')) + '</h4>'
             + [['suggest', 'Welten/Avatare mit 18+-Inhalts-Tags vorschlagen'], ['auto_count', 'Besuche und Tragen automatisch zählen'], ['hide_private', 'im Privat-Modus verbergen']].map(([k, n]) => '<label class="check small"><input type="checkbox" data-n31c="' + k + '"' + (d.cfg[k] ? ' checked' : '') + '> ' + esc(T(n)) + '</label>').join('')
-            + '<p class="small muted">' + esc(T('Die Sammlung liegt verschlüsselt nur auf diesem Gerät. Im 18+-Profil erscheinen nur Einträge mit 👤 – sichtbar nur für Verified 18+ mit NSFW an.')) + '</p></div>';
+            + '<p class="small muted">' + esc(T('Die Sammlung liegt verschlüsselt nur auf diesem Gerät. Im Ghost18Profil erscheinen nur Einträge mit 👤 – sichtbar nur für Verified 18+ mit NSFW an.')) + '</p></div>';
         return h;
     }
     function paint() {

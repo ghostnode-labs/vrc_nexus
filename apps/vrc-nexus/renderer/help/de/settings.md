@@ -14,7 +14,7 @@ keywords: einstellungen oberfläche theme sprache schrift zoom barrierefreiheit 
 - **Übersetzen** – Anbieter (DeepL, Google), Chatbox- und App-Übersetzung.
 - **Dashboard** – Verbindung zu deinem Dashboard und die Cloud-Sicherung.
 - **Integrationen** – Stream Deck und lokale Schnittstelle, Discord Rich Presence, Discord-Webhook, OBS-Overlay.
-- **Erweitert** – Nexus-Konto, Freischalt-Schlüssel, Leistung, Daten & Wartung (Zwischenspeicher leeren, Datenbank optimieren, Einstellungen exportieren/importieren, alles zurücksetzen).
+- **Erweitert** – GhostID, Freischalt-Schlüssel, Leistung, Daten & Wartung (Zwischenspeicher leeren, Datenbank optimieren, Einstellungen exportieren/importieren, alles zurücksetzen).
 
 ## Barrierefreiheit
 Unter „Oberfläche“ findest du Schriftgröße, mehr Zeilenabstand, höheren Kontrast, einen kräftigen Fokusrahmen, Alt+Ziffern für das Menü, unterstrichene Links, reduzierte Bewegung, Gamepad-Steuerung und einen Deck-Modus mit großen Zielen. Die App folgt außerdem den Systemwünschen für weniger Bewegung und mehr Kontrast.

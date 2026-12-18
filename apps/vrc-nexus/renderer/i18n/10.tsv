@@ -717,9 +717,9 @@ Ein Konto für Community, Warnliste und NSFW – an deiner VRChat-ID, ohne eigen
 Für NSFW: In VRChat die Altersverifizierung (18+) abschließen und im Profil sichtbar machen, dann „Neu prüfen“. Der Status wird alle 7 Tage erneut geprüft.	For NSFW: complete age verification (18+) in VRChat and make it visible on your profile, then “Re-check”. The status is re-checked every 7 days.	Pour le NSFW : termine la vérification d’âge (18+) dans VRChat et rends-la visible sur ton profil, puis « Revérifier ». Le statut est revérifié tous les 7 jours.	NSFWには：VRChatで年齢確認（18+）を完了してプロフィールに表示し、「再確認」してください。状態は7日ごとに再確認されます。
 NSFW einschalten? Damit bestätigst du, volljährig zu sein. Inhalte bleiben getrennt und lassen sich jederzeit wieder ausschalten.	Turn on NSFW? You confirm you are an adult. Content stays separate and can be turned off at any time.	Activer le NSFW ? Tu confirmes être majeur·e. Le contenu reste séparé et peut être désactivé à tout moment.	NSFWをオンにしますか？成人であることを確認します。コンテンツは分けて表示され、いつでもオフにできます。
 NSFW-Inhalte und -Werkzeuge anzeigen (freiwillig, jederzeit abschaltbar)	Show NSFW content and tools (optional, can be turned off any time)	Afficher le contenu et les outils NSFW (facultatif, désactivable à tout moment)	NSFWコンテンツとツールを表示（任意、いつでもオフ可）
-Nexus-Konto	Nexus account	Compte Nexus	Nexusアカウント
-Nexus-Konto auf diesem Gerät abmelden? NSFW wird dabei gesperrt.	Sign out of the Nexus account on this device? NSFW will be locked.	Se déconnecter du compte Nexus sur cet appareil ? Le NSFW sera verrouillé.	このデバイスでNexusアカウントからログアウトしますか？NSFWはロックされます。
-Nexus-Konto verbinden	Connect Nexus account	Connecter le compte Nexus	Nexusアカウントを接続
+GhostID	GhostID	GhostID	GhostID
+GhostID auf diesem Gerät abmelden? NSFW wird dabei gesperrt.	Sign out of your GhostID on this device? NSFW will be locked.	Se déconnecter de GhostID sur cet appareil ? Le NSFW sera verrouillé.	このデバイスでGhostIDからログアウトしますか？NSFWはロックされます。
+GhostID verbinden	Connect GhostID	Connecter ta GhostID	GhostIDを接続
 Prüfe …	Checking …	Vérification …	確認中 …
 Prüfen	Check	Vérifier	確認
 VRChat-Altersstatus	VRChat age status	Statut d’âge VRChat	VRChat年齢ステータス
@@ -727,26 +727,26 @@ abmelden	sign out	déconnecter	ログアウト
 an	on	activé	オン
 gültig bis	valid until	valable jusqu’au	有効期限
 nicht verifiziert	not verified	non vérifié	未確認
-🪪 Nexus-Konto & 🔞 NSFW	🪪 Nexus account & 🔞 NSFW	🪪 Compte Nexus & 🔞 NSFW	🪪 Nexusアカウント & 🔞 NSFW
+🪪 GhostID & 🔞 NSFW	🪪 GhostID & 🔞 NSFW	🪪 GhostID & 🔞 NSFW	🪪 GhostID & 🔞 NSFW
 🔑 Freischalt-Schlüssel (Supporter / Moderator)	🔑 Unlock key (supporter / moderator)	🔑 Clé (supporter / modérateur)	🔑 解除キー（サポーター / モデレーター）
 Rollen wie 💖 Supporter oder 🛡 Moderator – den Schlüssel bekommst du von der Besitzerin. Er gilt nur für dein VRChat-Konto. NSFW wird darüber nicht freigeschaltet.	Roles like 💖 supporter or 🛡 moderator – you get the key from the owner. It only works for your VRChat account. It does not unlock NSFW.	Rôles comme 💖 supporter ou 🛡 modérateur – la clé vient de la propriétaire. Elle ne vaut que pour ton compte VRChat. Elle ne déverrouille pas le NSFW.	💖 サポーターや 🛡 モデレーターなどの役割 – キーはオーナーから受け取ります。あなたのVRChatアカウント専用で、NSFWは解除されません。
 🔞 NSFW ist gesperrt	🔞 NSFW is locked	🔞 Le NSFW est verrouillé	🔞 NSFWはロック中
 NSFW gibt es nur mit „Verified 18+“: VRChat-Altersverifizierung abgeschlossen und im Profil sichtbar. Danach NSFW bewusst einschalten – jederzeit wieder ausschaltbar.	NSFW is only available with “Verified 18+”: VRChat age verification completed and visible on your profile. Then turn NSFW on deliberately – you can turn it off any time.	Le NSFW n’est disponible qu’avec « Verified 18+ » : vérification d’âge VRChat terminée et visible sur le profil. Active ensuite le NSFW volontairement – désactivable à tout moment.	NSFWは「Verified 18+」のみ：VRChatの年齢確認を完了しプロフィールに表示。その後NSFWを自分でオンに – いつでもオフにできます。
-Nexus-Konto nicht verbunden.	Nexus account not connected.	Compte Nexus non connecté.	Nexusアカウント未接続。
+GhostID nicht verbunden.	GhostID not connected.	GhostID non connectée.	GhostID未接続。
 Kein gültiger „Verified 18+“-Status (VRChat-Altersverifizierung sichtbar machen).	No valid “Verified 18+” status (make your VRChat age verification visible).	Pas de statut « Verified 18+ » valide (rends ta vérification d’âge VRChat visible).	有効な「Verified 18+」がありません（VRChatの年齢確認を表示してください）。
 NSFW ist ausgeschaltet.	NSFW is turned off.	Le NSFW est désactivé.	NSFWはオフです。
 💖 Supporter	💖 Supporter	💖 Supporter	💖 サポーター
-NSFW gibt es nur über Verified 18+ (Nexus-Konto), nicht per Schlüssel.	NSFW is only available via Verified 18+ (Nexus account), not via key.	Le NSFW n’est disponible que via Verified 18+ (compte Nexus), pas par clé.	NSFWはVerified 18+（Nexusアカウント）のみで、キーでは解除できません。
+NSFW gibt es nur über Verified 18+ (GhostID), nicht per Schlüssel.	NSFW is only available via Verified 18+ (GhostID), not via key.	Le NSFW n’est disponible que via Verified 18+ (GhostID), pas par clé.	NSFWはVerified 18+（GhostID）のみで、キーでは解除できません。
 Mindestens eine Rolle wählen (Supporter oder Moderator).	Choose at least one role (supporter or moderator).	Choisis au moins un rôle (supporter ou modérateur).	役割を1つ以上選んでください（サポーターまたはモデレーター）。
-🪪 Nexus-Konto verbunden.	🪪 Nexus account connected.	🪪 Compte Nexus connecté.	🪪 Nexusアカウントを接続しました。
+🪪 GhostID verbunden.	🪪 GhostID connected.	🪪 GhostID connectée.	🪪 GhostIDを接続しました。
 🔞 NSFW eingeschaltet.	🔞 NSFW turned on.	🔞 NSFW activé.	🔞 NSFWをオンにしました。
 NSFW ausgeschaltet.	NSFW turned off.	NSFW désactivé.	NSFWをオフにしました。
 ✖ Kein sichtbarer 18+-Status bei VRChat.	✖ No visible 18+ status on VRChat.	✖ Aucun statut 18+ visible sur VRChat.	✖ VRChatに表示された18+ステータスがありません。
-Erst das Nexus-Konto verbinden.	Connect the Nexus account first.	Connecte d’abord le compte Nexus.	先にNexusアカウントを接続してください。
+Erst die GhostID verbinden.	Connect your GhostID first.	Connecte d’abord ta GhostID.	先にGhostIDを接続してください。
 Absender hat keine NSFW-Freigabe (Verified 18+).	Sender has no NSFW clearance (Verified 18+).	L’expéditeur n’a pas d’accès NSFW (Verified 18+).	送信者にNSFW許可（Verified 18+）がありません。
 🔞 „Verified 18+“ ist abgelaufen	🔞 “Verified 18+” has expired	🔞 « Verified 18+ » a expiré	🔞「Verified 18+」の期限が切れました
 VRChat zeigt keinen sichtbaren 18+-Status mehr. NSFW ist gesperrt – Status in VRChat sichtbar machen und „18+ neu prüfen“.	VRChat no longer shows a visible 18+ status. NSFW is locked – make the status visible in VRChat and press “Re-check 18+”.	VRChat n’affiche plus de statut 18+ visible. Le NSFW est verrouillé – rends le statut visible dans VRChat puis « Revérifier 18+ ».	VRChatで18+ステータスが表示されなくなりました。NSFWはロック中です – VRChatで表示してから「18+を再確認」を押してください。
-18+-Profilteil (nur für Verified 18+ mit NSFW an sichtbar)	18+ profile section (only visible to Verified 18+ with NSFW on)	Section 18+ du profil (visible seulement pour Verified 18+ avec NSFW activé)	18+プロフィール欄（NSFWオンのVerified 18+のみ表示）
+Ghost18Profil (nur für Verified 18+ mit NSFW an sichtbar)	Ghost18Profil (only visible to Verified 18+ with NSFW on)	Ghost18Profil (visible seulement pour Verified 18+ avec NSFW activé)	Ghost18Profil（NSFWオンのVerified 18+のみ表示）
 Als NSFW umstufen	Reclassify as NSFW	Reclasser en NSFW	NSFWに再分類
 Ausblenden	Hide	Masquer	非表示
 Banner	Banner	Bannière	バナー
@@ -788,7 +788,7 @@ Du bist gerade stummgeschaltet.	You are currently muted.	Tu es actuellement en s
 Konto in der Community sperren?	Ban this account from the community?	Bannir ce compte de la communauté ?	このアカウントをコミュニティから禁止しますか？
 Gepostet.	Posted.	Publié.	投稿しました。
 Gepostet – das NSFW-Bild wird vor dem Erscheinen von einem Moderator geprüft.	Posted – the NSFW image will be reviewed by a moderator before it appears.	Publié – l’image NSFW sera vérifiée par un modérateur avant d’apparaître.	投稿しました – NSFW画像は表示前にモデレーターが確認します。
-Für die Community erst das Nexus-Konto verbinden (Einstellungen → Erweitert).	To use the community, connect your Nexus account first (Settings → Advanced).	Pour la communauté, connecte d’abord ton compte Nexus (Paramètres → Avancé).	コミュニティを使うには、先にNexusアカウントを接続してください（設定 → 詳細）。
+Für die Community erst die GhostID verbinden (Einstellungen → Erweitert).	To use the community, connect your GhostID first (Settings → Advanced).	Pour la communauté, connecte d’abord ta GhostID (Paramètres → Avancé).	コミュニティを使うには、先にGhostIDを接続してください（設定 → 詳細）。
 Chat	Chat	Chat	チャット
 Unterhaltungen	Conversations	Conversations	会話
 VRChat-User-ID oder Profil-Link	VRChat user ID or profile link	ID utilisateur VRChat ou lien de profil	VRChatユーザーIDまたはプロフィールリンク
@@ -806,7 +806,7 @@ Diese Person hat den Chat noch nicht eingerichtet (muss Community → Chat einma
 Verschlüsselte Nachricht …	Encrypted message …	Message chiffré …	暗号化メッセージ …
 Als verifiziert markiert.	Marked as verified.	Marqué comme vérifié.	確認済みにしました。
 Bitte eine VRChat-User-ID (usr_…) oder einen Profil-Link angeben.	Please enter a VRChat user ID (usr_…) or a profile link.	Indique un ID utilisateur VRChat (usr_…) ou un lien de profil.	VRChatユーザーID（usr_…）またはプロフィールリンクを入力してください。
-Für den Chat erst das Nexus-Konto verbinden (Einstellungen → Erweitert).	To chat, connect your Nexus account first (Settings → Advanced).	Pour discuter, connecte d’abord ton compte Nexus (Paramètres → Avancé).	チャットには先にNexusアカウントを接続してください（設定 → 詳細）。
+Für den Chat erst die GhostID verbinden (Einstellungen → Erweitert).	To chat, connect your GhostID first (Settings → Advanced).	Pour discuter, connecte d’abord ta GhostID (Paramètres → Avancé).	チャットには先にGhostIDを接続してください（設定 → 詳細）。
 Diese Person hat den Chat noch nicht eingerichtet (muss Nexus-Community → Chat einmal öffnen).	This person hasn’t set up chat yet (needs to open Nexus Community → Chat once).	Cette personne n’a pas encore configuré le chat (doit ouvrir Communauté Nexus → Chat une fois).	この人はまだチャットを設定していません（Nexusコミュニティ → チャットを一度開く必要があります）。
 Der verschlüsselte Chat kommt für Android später.	Encrypted chat for Android is coming later.	Le chat chiffré pour Android arrive plus tard.	Android版の暗号化チャットは後日対応です。
 Nexus-Knöpfe	Nexus buttons	Boutons Nexus	Nexusボタン
@@ -912,9 +912,9 @@ nein	no	non	NG
 Noch nichts angegeben.	Nothing filled in yet.	Rien de renseigné pour l’instant.	まだ何も設定されていません。
 Kann Gastgeber sein	Can host	Peut recevoir	ホスト可能
 Antippen wechselt: ♥ liebe ich → 👍 mag ich → 〜 vielleicht → 👎 nein → leer.	Tap to cycle: ♥ love it → 👍 like it → 〜 maybe → 👎 no → empty.	Touchez pour changer : ♥ j’adore → 👍 j’aime → 〜 peut-être → 👎 non → vide.	タップで切替：♥ 大好き → 👍 好き → 〜 たぶん → 👎 NG → 未設定
-18+-Profil	18+ profile	Profil 18+	18+プロフィール
-Schalte oben rechts NSFW ein, um dein 18+-Profil zu bearbeiten.	Turn on NSFW (top right) to edit your 18+ profile.	Active NSFW (en haut à droite) pour modifier ton profil 18+.	右上でNSFWをオンにすると18+プロフィールを編集できます。
-18+-Profil bearbeiten	Edit 18+ profile	Modifier le profil 18+	18+プロフィールを編集
+Ghost18Profil	Ghost18Profil	Ghost18Profil	Ghost18Profil
+Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.	Turn on NSFW (top right) to edit your Ghost18Profil.	Active NSFW (en haut à droite) pour modifier ton Ghost18Profil.	右上でNSFWをオンにするとGhost18Profilを編集できます。
+Ghost18Profil bearbeiten	Edit Ghost18Profil	Modifier le Ghost18Profil	Ghost18Profilを編集
 Weiblich	Female	Femme	女性
 Männlich	Male	Homme	男性
 Trans-weiblich	Trans female	Femme trans	トランス女性
@@ -966,10 +966,10 @@ Vaginal	Vaginal	Vaginal	Vaginal
 Roughness	Roughness	Roughness	Roughness
 Bodily Fluids	Bodily Fluids	Bodily Fluids	Bodily Fluids
 Cum Related	Cum Related	Cum Related	Cum Related
-Wer sieht mein 18+-Profil?	Who can see my 18+ profile?	Qui peut voir mon profil 18+ ?	18+プロフィールの公開範囲
+Wer sieht mein Ghost18Profil?	Who can see my Ghost18Profil?	Qui peut voir mon Ghost18Profil ?	Ghost18Profilの公開範囲
 Alle mit Verified 18+ und NSFW an	Everyone with Verified 18+ and NSFW on	Tous les Verified 18+ avec NSFW activé	Verified 18+かつNSFWオンの全員
 Nur ich	Only me	Moi seulement	自分のみ
-Die GhostNode-Webseite kennt das 18+-Profil noch nicht – sie muss erst aktualisiert werden.	The GhostNode website doesn’t support the 18+ profile yet – it needs to be updated first.	Le site GhostNode ne prend pas encore en charge le profil 18+ – il doit d’abord être mis à jour.	GhostNodeサイトはまだ18+プロフィールに対応していません。先に更新が必要です。
+Die GhostNode-Webseite kennt das Ghost18Profil noch nicht – sie muss erst aktualisiert werden.	The GhostNode website doesn’t support the Ghost18Profil yet – it needs to be updated first.	Le site GhostNode ne prend pas encore en charge le Ghost18Profil – il doit d’abord être mis à jour.	GhostNodeサイトはまだGhost18Profilに対応していません。先に更新が必要です。
 Blockiert & stumm	Blocked & muted	Bloqués & muets	ブロック＆ミュート
 Status & VRChat	Status & VRChat	Statut & VRChat	ステータス＆VRChat
 Alle Werkzeuge	All tools	Tous les outils	すべてのツール
@@ -1248,7 +1248,7 @@ Mausrad: Zoom · Ziehen: verschieben · Account ziehen: festpinnen 📌 · Klick
 Lösen (wieder frei bewegen)	Unpin (move freely again)	Détacher (bouger librement)	固定を解除（自由に動かす）
 Hier festhalten	Pin here	Épingler ici	ここに固定
 Alle lösen	Unpin all	Tout détacher	すべて固定解除
-Nexus-Profil	Nexus profile	Profil Nexus	Nexusプロフィール
+GhostProfile	GhostProfile	GhostProfile	GhostProfile
 Noch keine Community-Bio.	No community bio yet.	Pas encore de bio communauté.	コミュニティの自己紹介はまだありません。
 Im Community-Bereich öffnen	Open in Community	Ouvrir dans la communauté	コミュニティで開く
 Vertreten & gemeinsam	Represented & shared	Représenté et en commun	代表・共通
@@ -1714,10 +1714,10 @@ Spiel gestartet	Game started	Partie lancée	ゲーム開始
 Wiedergabe	Playback	Lecture	再生
 Profil gelöscht	Profile deleted	Profil supprimé	プロファイルを削除しました
 // NSFW 3.1 – Sammlung
-im 18+-Profil	in the 18+ profile	dans le profil 18+	18+プロフィールに表示
+im Ghost18Profil	in the Ghost18Profil	dans le Ghost18Profil	Ghost18Profilに表示
 Tags, mit Komma getrennt	Tags, separated by commas	Tags, séparés par des virgules	タグ(カンマ区切り)
 Notiz (nur für dich)	Note (only for you)	Note (rien que pour toi)	メモ(自分だけ)
-im 18+-Profil zeigen	show in the 18+ profile	afficher dans le profil 18+	18+プロフィールに表示する
+im Ghost18Profil zeigen	show in the Ghost18Profil	afficher dans le Ghost18Profil	Ghost18Profilに表示する
 Einladungs-Instanz erstellen	Create invite instance	Créer une instance sur invitation	招待インスタンスを作成
 18+-Gruppeninstanz erstellen	Create 18+ group instance	Créer une instance de groupe 18+	18+グループインスタンスを作成
 Sammlung verborgen	Collection hidden	Collection masquée	コレクション非表示
@@ -1736,7 +1736,7 @@ Zufällige Welt	Random world	Monde au hasard	ランダムなワールド
 Zufälliger Avatar	Random avatar	Avatar au hasard	ランダムなアバター
 Liste umbenennen	Rename list	Renommer la liste	リスト名を変更
 Liste löschen	Delete list	Supprimer la liste	リストを削除
-18+-Profil aktualisieren	Update 18+ profile	Mettre à jour le profil 18+	18+プロフィールを更新
+Ghost18Profil aktualisieren	Update Ghost18Profil	Mettre à jour le Ghost18Profil	Ghost18Profilを更新
 Vorschläge	Suggestions	Suggestions	おすすめ
 mit 18+-Inhalts-Tags besucht oder getragen	visited or worn with 18+ content tags	visités ou portés avec des tags de contenu 18+	18+コンテンツタグ付きで訪問/着用
 In die Sammlung	Add to collection	Ajouter à la collection	コレクションに追加
@@ -1746,21 +1746,21 @@ Noch leer – IDs oben eintragen oder in Welt-/Avatar-Fenstern auf „🔞 Samml
 Welten/Avatare mit 18+-Inhalts-Tags vorschlagen	Suggest worlds/avatars with 18+ content tags	Suggérer les mondes/avatars avec des tags de contenu 18+	18+コンテンツタグ付きのワールド/アバターをおすすめ
 Besuche und Tragen automatisch zählen	Count visits and wearing automatically	Compter automatiquement les visites et le port	訪問と着用を自動でカウント
 im Privat-Modus verbergen	hide in private mode	masquer en mode privé	プライベートモードで隠す
-Die Sammlung liegt verschlüsselt nur auf diesem Gerät. Im 18+-Profil erscheinen nur Einträge mit 👤 – sichtbar nur für Verified 18+ mit NSFW an	The collection is stored encrypted on this device only. Only entries with 👤 appear in the 18+ profile – visible only to Verified 18+ with NSFW on	La collection est stockée chiffrée uniquement sur cet appareil. Seules les entrées avec 👤 apparaissent dans le profil 18+ – visibles uniquement par les Verified 18+ avec NSFW activé	コレクションはこの端末にのみ暗号化して保存されます。18+プロフィールには 👤 付きの項目だけが表示され、NSFW をオンにした Verified 18+ のみが閲覧できます
+Die Sammlung liegt verschlüsselt nur auf diesem Gerät. Im Ghost18Profil erscheinen nur Einträge mit 👤 – sichtbar nur für Verified 18+ mit NSFW an	The collection is stored encrypted on this device only. Only entries with 👤 appear in the Ghost18Profil – visible only to Verified 18+ with NSFW on	La collection est stockée chiffrée uniquement sur cet appareil. Seules les entrées avec 👤 apparaissent dans le Ghost18Profil – visibles uniquement par les Verified 18+ avec NSFW activé	コレクションはこの端末にのみ暗号化して保存されます。Ghost18Profilには 👤 付きの項目だけが表示され、NSFW をオンにした Verified 18+ のみが閲覧できます
 Ungültige Welt-ID (wrld_…)	Invalid world ID (wrld_…)	ID de monde invalide (wrld_…)	無効なワールドID(wrld_…)
 Ungültige Avatar-ID (avtr_…)	Invalid avatar ID (avtr_…)	ID d’avatar invalide (avtr_…)	無効なアバターID(avtr_…)
 Name der neuen Liste:	Name of the new list:	Nom de la nouvelle liste :	新しいリストの名前:
 Liste löschen? Die Einträge wandern in die erste Liste	Delete list? Its entries move to the first list	Supprimer la liste ? Ses entrées passent dans la première liste	リストを削除しますか? 項目は最初のリストへ移動します
 Die Sammlung ist voll (#)	The collection is full (#)	La collection est pleine (#)	コレクションがいっぱいです(#)
 Höchstens # Listen	At most # lists	Au maximum # listes	リストは最大#個
-Höchstens # im 18+-Profil	At most # in the 18+ profile	Au maximum # dans le profil 18+	18+プロフィールには最大#件
+Höchstens # im Ghost18Profil	At most # in the Ghost18Profil	Au maximum # dans le Ghost18Profil	Ghost18Profilには最大#件
 Nicht in der Sammlung	Not in the collection	Pas dans la collection	コレクションにありません
 Aus der Sammlung entfernt	Removed from the collection	Retiré de la collection	コレクションから削除しました
 Liste nicht gefunden	List not found	Liste introuvable	リストが見つかりません
 Diesen Namen gibt es schon	This name already exists	Ce nom existe déjà	この名前は既にあります
 Die letzte Liste bleibt	The last list stays	La dernière liste reste	最後のリストは削除できません
 Keine gültige Sammlungs-Datei	Not a valid collection file	Fichier de collection invalide	有効なコレクションファイルではありません
-18+-Profil aktualisiert	18+ profile updated	Profil 18+ mis à jour	18+プロフィールを更新しました
+Ghost18Profil aktualisiert	Ghost18Profil updated	Ghost18Profil mis à jour	Ghost18Profilを更新しました
 // 5.2 – VRC Nexus Watch
 VRC Nexus Watch	VRC Nexus Watch	VRC Nexus Watch	VRC Nexus Watch
 Wear-OS-Uhr im Heimnetz (z. B. Galaxy Watch)	Wear OS watch on your home network (e.g. Galaxy Watch)	Montre Wear OS sur le réseau local (p. ex. Galaxy Watch)	ホームネットワーク上の Wear OS ウォッチ(例: Galaxy Watch)
@@ -1914,7 +1914,7 @@ fragt einen Consent-Check an	asks for a consent check	demande une vérif. du con
 Wartet auf Zustimmung	Waiting for agreement	En attente d'accord	同意待ち
 Session läuft	Session running	Session en cours	セッション中
 Safeword – sofort beenden	Safeword – stop now	Safeword – arrêter tout de suite	セーフワード – 今すぐ終了
-Noch keine Verbindungen – schick jemandem im 18+-Profil eine Anfrage.	No connections yet – send someone a request from their 18+ profile.	Pas encore de connexions – envoie une demande depuis un profil 18+.	まだつながりはありません – 18+プロフィールからリクエストを送ってください。
+Noch keine Verbindungen – schick jemandem im Ghost18Profil eine Anfrage.	No connections yet – send someone a request from their Ghost18Profil.	Pas encore de connexions – envoie une demande depuis un Ghost18Profil.	まだつながりはありません – Ghost18Profilからリクエストを送ってください。
 Noch zu wenig ausgefüllt	Not filled in enough yet	Pas encore assez rempli	まだ情報が足りません
 du empfängst	you receive	tu reçois	受ける側
 du gibst	you give	tu donnes	する側
@@ -2943,3 +2943,5 @@ Browser geöffnet – dort anmelden …	Browser opened – sign in there …	Nav
 Angemeldet als	Signed in as	Connecté en tant que	サインイン中：
 Dein GhostNode-Konto nutzen (Web-API mit deiner Anmeldung)	Use your GhostNode account (web API with your sign-in)	Utiliser ton compte GhostNode (API web avec ta connexion)	GhostNodeアカウントを使用（あなたのサインインでWeb API）
 Keine Antwort (Zeitüberschreitung) – bitte erneut versuchen.	No answer (timeout) – please try again.	Pas de réponse (délai dépassé) – réessaie.	応答がありません（タイムアウト）– もう一度お試しください。
+Ein gemeinsames Ghost18Profil für euch zwei. Es geht nur mit einer Person, mit der du über eine 18+-Anfrage verbunden bist – und erscheint erst, wenn ihr beide bestätigt habt. Jede spätere Änderung bestätigt ebenfalls die andere Seite.	A shared Ghost18Profil for the two of you. You can only create it with someone you’re connected to through an 18+ request. It appears once you’ve both confirmed it. The other person must also confirm any later changes.	Un Ghost18Profil pour vous deux. Tu peux uniquement le créer avec une personne avec qui tu as établi un lien via une demande 18+. Il apparaît après votre confirmation à tous les deux. Chaque modification doit également être confirmée par l’autre personne.	2人で共有するGhost18Profilです。18+リクエストでつながった相手とだけ作成でき、双方が承認すると表示されます。その後の変更にも相手の承認が必要です。
+r/VRchatERP über GhostNode braucht eine angemeldete GhostID (Konto & Sicherheit).	To access r/VRchatERP via GhostNode, sign in with your GhostID (Account & Security).	Pour accéder à r/VRchatERP via GhostNode, connecte-toi avec ta GhostID (Compte et sécurité).	GhostNode経由でr/VRchatERPを利用するには、GhostIDでログインしてください（アカウントとセキュリティ）。

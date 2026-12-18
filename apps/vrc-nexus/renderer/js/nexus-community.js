@@ -142,7 +142,7 @@
             + '<button class="btn btn-sm btn-gold" style="margin-left:auto">' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-cpedit="0">' + esc(T('Abbrechen')) + '</button></div></form>';
         // 3.2: Reiter – Profil · Status & VRChat (nur eigenes) · 🔞 18+-Profil (wie im Profil-Fenster)
         const has18 = p.nsfw_facts !== undefined || (p.own && acct && acct.age && acct.age.verified);
-        const tabs = [['main', '👤 ' + T('Profil')]].concat(p.own ? [['acct', '⚙ ' + T('Status & VRChat')]] : []).concat(has18 ? [['p18', '🔞 ' + T('18+-Profil')]] : []);
+        const tabs = [['main', '👤 ' + T('Profil')]].concat(p.own ? [['acct', '⚙ ' + T('Status & VRChat')]] : []).concat(has18 ? [['p18', '🔞 ' + T('Ghost18Profil')]] : []);
         if (!tabs.some(t => t[0] === profTab)) profTab = 'main';
         const bar = '<div class="u-tabs cm-ptabs">' + tabs.map(([k, l]) => '<button type="button" data-cptab="' + k + '" class="' + (k === profTab ? 'on' : '') + '">' + esc(l) + '</button>').join('') + '</div>';
         if (profTab === 'acct') return bar + '<div id="cmAcctSlot"></div>';
@@ -197,11 +197,11 @@
         if (!P) return '';
         const nsfwOn = !!((me && me.nsfw) || (acct && acct.age && acct.age.nsfw_on));
         // eigenes Profil ohne 18+-Teil vom Server: NSFW aus – oder die Webseite ist noch nicht auf dem Stand von 3.1.1
-        if (p.nsfw_facts === undefined) return p.own && acct && acct.age && acct.age.verified ? card('🔞 ' + esc(T('18+-Profil')), '<p class="small">' + esc(T(nsfwOn ? 'Die GhostNode-Webseite kennt das 18+-Profil noch nicht – sie muss erst aktualisiert werden.' : 'Schalte oben rechts NSFW ein, um dein 18+-Profil zu bearbeiten.')) + '</p>', 'cm-p18') : '';
+        if (p.nsfw_facts === undefined) return p.own && acct && acct.age && acct.age.verified ? card('🔞 ' + esc(T('Ghost18Profil')), '<p class="small">' + esc(T(nsfwOn ? 'Die GhostNode-Webseite kennt das Ghost18Profil noch nicht – sie muss erst aktualisiert werden.' : 'Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.')) + '</p>', 'cm-p18') : '';
         const canEdit = p.own && nsfwOn;   // ohne eingeschaltetes NSFW speichert der Server den 18+-Teil nicht
-        if (canEdit && p18Edit) return card('🔞 ' + esc(T('18+-Profil bearbeiten')), P.nsfwEditor(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
-        if (p.own && !canEdit) return card('🔞 ' + esc(T('18+-Profil')), '<p class="small">' + esc(T('Schalte oben rechts NSFW ein, um dein 18+-Profil zu bearbeiten.')) + '</p>' + P.nsfwView(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
-        return card('🔞 ' + esc(T('18+-Profil')) + (canEdit ? '<button type="button" class="btn btn-sm" data-p18e="1" style="margin-left:auto">✎ ' + esc(T('Bearbeiten')) + '</button>' : ''), linkBar(p) + P.nsfwView(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
+        if (canEdit && p18Edit) return card('🔞 ' + esc(T('Ghost18Profil bearbeiten')), P.nsfwEditor(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
+        if (p.own && !canEdit) return card('🔞 ' + esc(T('Ghost18Profil')), '<p class="small">' + esc(T('Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.')) + '</p>' + P.nsfwView(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
+        return card('🔞 ' + esc(T('Ghost18Profil')) + (canEdit ? '<button type="button" class="btn btn-sm" data-p18e="1" style="margin-left:auto">✎ ' + esc(T('Bearbeiten')) + '</button>' : ''), linkBar(p) + P.nsfwView(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
     }
     /** 6.0: Anfrage / Verbindung zu dieser Person */
     function linkBar(p) {
@@ -244,7 +244,7 @@
                     + (ready ? '<div class="l18-sess ready"><b>✅ ' + esc(T('Session läuft')) + '</b> · ' + esc(T('bis')) + ' ' + esc(new Date(ready.ends * 1000).toLocaleTimeString(window.nxLoc ? nxLoc() : 'de-DE', { hour: '2-digit', minute: '2-digit' })) + '<div class="small">' + esc(T('Du')) + ': ' + terms(ready.mine) + '</div><div class="small">' + nm(c) + ': ' + terms(ready.theirs) + '</div>'
                         + '<div class="nc-row"><button type="button" class="btn btn-sm btn-danger" data-l18="send_end" data-sid="' + ready.id + '" data-r="safeword">🛑 ' + esc(T('Safeword – sofort beenden')) + '</button><button type="button" class="btn btn-sm" data-l18="send_end" data-sid="' + ready.id + '" data-r="done">' + esc(T('Fertig')) + '</button></div></div>' : '')
                     + '</div>';
-            }).join('') : '<p class="small muted">' + esc(T('Noch keine Verbindungen – schick jemandem im 18+-Profil eine Anfrage.')) + '</p>')
+            }).join('') : '<p class="small muted">' + esc(T('Noch keine Verbindungen – schick jemandem im Ghost18Profil eine Anfrage.')) + '</p>')
             + card('📤 ' + esc(T('Gesendet')), d.outgoing.length ? d.outgoing.map(r => '<div class="l18-item">' + prof(r) + ' <span class="small muted">' + esc(dt(r.created)) + ' · ' + esc(T({ pending: 'wartet', not_accepted: 'nicht angenommen', withdrawn: 'zurückgezogen', expired: 'abgelaufen', ended: 'gelöst' }[r.status] || r.status)) + '</span>'
                 + (r.status === 'pending' ? ' <button type="button" class="btn btn-sm" data-l18="withdraw" data-rid="' + r.id + '">' + esc(T('Zurückziehen')) + '</button>' : '') + '</div>').join('') : '<p class="small muted">–</p>')
             + '</div>';
