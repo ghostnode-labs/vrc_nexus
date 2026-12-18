@@ -59,7 +59,7 @@
         if (busy || (box.contains(document.activeElement) && document.activeElement.matches('textarea, input[type=text]'))) return;
         nav();
         if (!me) { box.innerHTML = '<div class="vx-loading">' + esc(T('Lade …')) + '</div>'; return; }
-        if (me.error) { box.innerHTML = card('🫂 Community', '<p class="small">' + esc(T(me.error)) + '</p><div id="cmtAcct"></div>'); if (window.NexusAccount) window.NexusAccount.render(box.querySelector('#cmtAcct')); return; }
+        if (me.error) { box.innerHTML = card('🫂 Community', '<p class="small">' + esc(T(me.error === 'Für die Community erst das Nexus-Konto verbinden (Einstellungen → Erweitert).' ? 'Für die Community erst die GhostID verbinden (Einstellungen → Erweitert).' : me.error)) + '</p><div id="cmtAcct"></div>'); if (window.NexusAccount) window.NexusAccount.render(box.querySelector('#cmtAcct')); return; }
         if (sub === 'discover') { box.innerHTML = discoverHtml(); return; }
         if (sub === 'links18') { box.innerHTML = links18Html(); return; }
         if (FEEDS.includes(sub)) {

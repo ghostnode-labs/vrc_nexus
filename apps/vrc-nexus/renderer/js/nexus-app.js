@@ -877,7 +877,7 @@
         const box = $('#lic2Box');
         b.disabled = true;
         const done = () => { b.disabled = false; };
-        if (b.dataset.lic2 === 'load') api('lic_my').then(d => { lic2Render(d); done(); }).catch(x => { if (box) box.innerHTML = '<p class="nx-hint">⚠ ' + esc(x.message) + '</p>'; done(); });
+        if (b.dataset.lic2 === 'load') api('lic_my').then(d => { lic2Render(d); done(); }).catch(x => { if (box) box.innerHTML = '<p class="nx-hint">⚠ ' + esc(x.message === 'Erst das Nexus-Konto verbinden (Mit GhostNode verbinden).' ? T('Erst die GhostID verbinden (Mit GhostNode verbinden).') : x.message) + '</p>'; done(); });
         if (b.dataset.lic2 === 'dev') api('lic_dev', { kid: b.dataset.kid, dev: b.dataset.dev, on: b.dataset.on }).then(d => { toast(d.msg); lic2Render(d); }).catch(x => { toast(x.message, true); done(); });
     });
     /** fertige Adressen für OBS (Browser-Quelle) */
