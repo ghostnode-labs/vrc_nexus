@@ -77,11 +77,11 @@ class Verifier {
             next.set(g.id, rec);
         }
         for (const [id, g] of this.grants) { const n = next.get(id); if (!n || n.pub !== g.pub || n.cap < g.cap || n.from !== g.from) removed.push(id); }
-        this.grants = next;
-        for (const id of removed) if (!next.has(id)) delete this.last[id];
+        this.grants = next;   // Prüfung E6: Zähler („last“) bleiben – sonst ließe sich nach einer kurz leeren Liste (Netzfehler) ein ≤ 10 s alter Befehl wiederholen
         return removed;
     }
-    clear() { this.grants = new Map(); this.last = {}; }
+    /** alles vergessen (Panik, Safeword, Empfang aus): ab jetzt gelten nur Befehle, die NACH diesem Zeitpunkt signiert wurden */
+    clear() { this.grants = new Map(); this.start = Math.max(this.start, this.now()); }
     /** → { ok, why, grant, c, a } – zählt den Befehl nur, wenn alles stimmt */
     verify(m, from) {
         const no = why => ({ ok: false, why });
@@ -250,9 +250,12 @@ class G18Remote {
         if (r.c === 'pattern') {
             if (!t.patternFn || !t.patternFn(r.a.id)) return { ok: false, why: 'Unbekanntes Muster.' };
             if (cap < 0.05) return { ok: false, why: 'Fern-Höchststärke zu niedrig für Muster.' };
+            // Prüfung E6: ganze Prozent immer ABgerundet (nie über der Grenze) und nie 0 – toys.startPattern macht aus 0 sonst 60 %
+            const pct = Math.floor(Math.min(r.a.strength, cap) * 100 + 1e-9);
+            if (pct < 5) { await this.halt('Muster mit Stärke unter 5 %'); return { ok: true, seconds: 0 }; }
             const max = this.cfg().max_sec, sec = Math.min(r.a.seconds || max, max);
-            this.patRef = t.startPattern({ id: r.a.id, speed: Math.min(3, r.a.speed), strength: Math.round(Math.min(r.a.strength, cap) * 100), seconds: sec });
-            this.lastLv = Math.min(r.a.strength, cap);
+            this.patRef = t.startPattern({ id: r.a.id, speed: Math.min(3, r.a.speed), strength: pct, seconds: sec });
+            this.lastLv = pct / 100;
             return { ok: true, seconds: sec };
         }
         return this.reject('Unbekannter Befehl.', m);

@@ -211,6 +211,24 @@ module.exports = test => {
             // ohne Dauer → eigene Höchstdauer (nie unbegrenzt)
             await R.handle(sign('pattern', { id: 'puls', seconds: 0 }), FROM);
             assert.strictEqual(t.calls.filter(c => c[0] === 'pattern').pop()[1].seconds, 60);
+            // Prüfung E6: Stärke 0 (oder < 5 %) darf nie zur Standard-Stärke von startPattern (60 %) werden; Prozent nie aufgerundet
+            const nPat = t.calls.filter(c => c[0] === 'pattern').length;
+            r = await R.handle(sign('pattern', { id: 'welle', strength: 0 }), FROM);
+            assert.strictEqual(t.calls.filter(c => c[0] === 'pattern').length, nPat, 'Stärke 0 startet kein Muster');
+            r = await R.handle(sign('pattern', { id: 'welle', strength: 0.004 }), FROM);
+            assert.strictEqual(t.calls.filter(c => c[0] === 'pattern').length, nPat, 'Stärke < 5 % startet kein Muster');
+            r = await R.handle(sign('pattern', { id: 'welle', strength: 0.299 }), FROM);
+            assert.strictEqual(t.calls.filter(c => c[0] === 'pattern').pop()[1].strength, 29, 'abgerundet');
+            // Prüfung E6: kurz leere Liste (Netzfehler) oder Panik/Empfang aus → ein ≤ 10 s alter Befehl lässt sich danach nicht wiederholen
+            const rep = sign('set', { lv: 0.1 });
+            assert.strictEqual((await R.handle(rep, FROM)).ok, true);
+            R.setGrants([]); R.setGrants(grants);
+            assert.match((await R.handle(JSON.parse(JSON.stringify(rep)), FROM)).why, /doppelt/, 'Zähler bleibt über eine leere Liste');
+            const V2 = new G.Verifier(), s2 = signer(G, A.priv, GID);   // eigener Prüfer: Zähler „last“ leer, nur Startzeit zählt
+            V2.setGrants(grants);
+            const rep2 = s2('set', { lv: 0.1 }, { n: Date.now() + 5 });
+            V2.now = () => Date.now() + 10; V2.clear(); V2.now = () => Date.now(); V2.setGrants(grants);
+            assert.match(V2.verify(rep2, FROM).why, /doppelt/, 'nach Vergessen nur neu signierte Befehle');
 
             // Stopp geht immer (auch unsigniert) und beendet die laufende Fernsteuerung
             t.calls.length = 0;
