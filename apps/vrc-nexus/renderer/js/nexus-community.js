@@ -200,8 +200,8 @@
         if (p.nsfw_facts === undefined) return p.own && acct && acct.age && acct.age.verified ? card('🔞 ' + esc(T('Ghost18Profil')), '<p class="small">' + esc(T(nsfwOn ? 'Die GhostNode-Webseite kennt das Ghost18Profil noch nicht – sie muss erst aktualisiert werden.' : 'Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.')) + '</p>', 'cm-p18') : '';
         const canEdit = p.own && nsfwOn;   // ohne eingeschaltetes NSFW speichert der Server den 18+-Teil nicht
         if (canEdit && p18Edit) return card('🔞 ' + esc(T('Ghost18Profil bearbeiten')), P.nsfwEditor(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
-        if (p.own && !canEdit) return card('🔞 ' + esc(T('Ghost18Profil')), '<p class="small">' + esc(T('Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.')) + '</p>' + P.nsfwView(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
-        return card('🔞 ' + esc(T('Ghost18Profil')) + (canEdit ? '<button type="button" class="btn btn-sm" data-p18e="1" style="margin-left:auto">✎ ' + esc(T('Bearbeiten')) + '</button>' : ''), linkBar(p) + P.nsfwView(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
+        if (p.own && !canEdit) return card('🔞 ' + esc(T('Ghost18Profil')), '<p class="small">' + esc(T('Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.')) + '</p>' + P.nsfwView(p.nsfw_facts, p.nsfw_bio, p.own), 'cm-p18');
+        return card('🔞 ' + esc(T('Ghost18Profil')) + (canEdit ? '<button type="button" class="btn btn-sm" data-p18e="1" style="margin-left:auto">✎ ' + esc(T('Bearbeiten')) + '</button>' : ''), linkBar(p) + P.nsfwView(p.nsfw_facts, p.nsfw_bio, p.own), 'cm-p18');
     }
     /** 6.0: Anfrage / Verbindung zu dieser Person */
     function linkBar(p) {

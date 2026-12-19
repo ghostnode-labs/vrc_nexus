@@ -151,6 +151,8 @@ class NexusApp {
         this.toys = opts.mobile ? null : new (require('./toys').Toys)(this);
         this.remote = opts.mobile ? null : new (require('./remote').Remote)(this);
         this.toyremote = opts.mobile ? null : new (require('./toyremote').ToyRemote)(this);
+        this.g18remote = opts.mobile ? null : new (require('./g18remote').G18Remote)(this, { timers: !opts.noTimers });   // Ghost18 E6: signierte Fernsteuerung von der Webseite (nur PC)
+        this.g18kink = new (require('./g18kink').G18Kinks)(this);   // Ghost18 E6: Kink-Format der Webseite (lokal, Migration beim Start)
         this.nsfwkreativ = new (require('./nsfwkreativ').NsfwKreativ)(this, opts.crypt);   // 9.3: 🔞 Kreativ-Werkzeuge (Avatar-Check, Test-Modus, Packs, Partner-Profile, Aufnahme)
         this.noKreativTimer = !!opts.noTimers;
         this.nsfwhub = new (require('./nsfwhub').NsfwHub)(this, opts.crypt);   // 9.4: 🔞 18+-Zentrale (gemeinsame Grenzen, Einverständnis, Ein-Klick-Privat, Export/Löschen)
@@ -365,6 +367,8 @@ class NexusApp {
             if (act.startsWith('nsfwk_')) return await this.nsfwkreativ.action(act, input);   // 9.3 Kreativ-Werkzeuge (eigenes Präfix)
             if (act.startsWith('admin_')) return await this.admin.action(act, input);
             if (act.startsWith('toys_') || act.startsWith('toys3_')) { if (!this.toys) throw new UserError('Nur in der Windows-App.'); return await this.toys.action(act, input); }
+            if (act.startsWith('g18r_')) { if (!this.g18remote) throw new UserError('Nur in der Windows-App.'); return await this.g18remote.action(act, input); }   // Ghost18 E6 (Stopp/Safeword gehen immer)
+            if (act.startsWith('g18k_')) return await this.g18kink.action(act, input);
             if (act.startsWith('tremote_')) { if (!this.toyremote) throw new UserError('Nur in der Windows-App.'); return await this.toyremote.action(act, input); }
             if (act.startsWith('remote_')) { if (!this.remote) throw new UserError('Nur in der Windows-App.'); return this.remote.action(act, input); }
             // Dashboard-Verbindung & Cloud-Sicherung: nur für den Besitzer

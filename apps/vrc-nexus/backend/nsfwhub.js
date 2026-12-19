@@ -58,7 +58,7 @@ const PLUGIN_PERMS = {
 
 /** Alles, was zu „deinen 18+-Daten“ gehört (Einstellungs-Schlüssel der lokalen Datenbank) – für Export, Löschen und „streng lokal“ */
 const DATA_KEYS = ['nsfw_cfg', 'nsfw_safe', 'nsfw_care', 'nsfw_collection', 'nsfw_kreativ', 'nsfw_blocks', 'nsfw_private_persist', 'nsfw_hub',
-    'toys_cfg', 'toys_scenes', 'toy_profiles', 'toy_recordings', 'toylab_cfg', 'toylab_stats', 'toyplay_cfg', 'toyremote_cfg', 'toyremote_inbox', 'toyremote_keys', 'remote_cfg', 'sd_adult'];
+    'toys_cfg', 'toys_scenes', 'toy_profiles', 'toy_recordings', 'toylab_cfg', 'toylab_stats', 'toyplay_cfg', 'toyremote_cfg', 'toyremote_inbox', 'toyremote_keys', 'remote_cfg', 'sd_adult', 'g18remote_cfg', 'g18_kinks', 'g18_kinks_v1'];
 /** nie im Export (Rechte-/Besitzer-Schlüssel sind keine 18+-Daten und gehören nicht in eine Datei) */
 const EXPORT_DENY = /^(nsfw_token|nsfw_owner_key|nsfw_issued|nsfw_permlog|nsfw_revoked|toyremote_keys)$/;
 
@@ -156,6 +156,7 @@ class NsfwHub {
         try {
             if ((f === 'toys' || f === 'basis') && a.toys) { if (a.toys.scenes) a.toys.scenes.stop(true); Promise.resolve(a.toys.stopAll()).catch(() => {}); }
             if ((f === 'remote' || f === 'basis' || f === 'toys') && a.toyremote) a.toyremote.panic();
+            if ((f === 'remote' || f === 'basis' || f === 'toys') && a.g18remote) a.g18remote.panic();   // Ghost18 E6
             if ((f === 'kreativ' || f === 'basis') && a.nsfwkreativ) a.nsfwkreativ.halt('consent');
             if ((f === 'voice' || f === 'basis') && a.voice2 && a.voice2.onNsfwChange) a.voice2.onNsfwChange();
             if ((f === 'watch' || f === 'basis') && a.watch && a.watch.revokeAdult) a.watch.revokeAdult('manual');
@@ -173,6 +174,7 @@ class NsfwHub {
         this.save(o); this.changed();
         if (!l.allow.toys && this.app.toys) Promise.resolve(this.app.toys.stopAll()).catch(() => {});
         if (!l.allow.remote && this.app.toyremote) this.app.toyremote.panic();
+        if (!l.allow.remote && this.app.g18remote) this.app.g18remote.panic();   // Ghost18 E6
         return o;
     }
 
@@ -346,6 +348,7 @@ class NsfwHub {
             add('streamdeck', !sd.ok, 'Stream Deck 🔞 ohne Freigabe gesperrt.');
             const tr = a.toyremote ? a.toyremote.allowed() : false;
             add('remote', !tr, 'Fernsteuerung ohne Freigabe gesperrt.');
+            if (a.g18remote) add('remote18', !!a.g18remote.reason(true), 'Ghost18-Fernsteuerung ohne Freigabe gesperrt.');   // Ghost18 E6
         } finally { n.access = real; }
         // 2) Privat-Modus sperrt Inhalte
         const priv = n.private;
@@ -353,7 +356,7 @@ class NsfwHub {
         finally { n.private = priv; }
         // 3) Panik erreicht alle Empfänger (nur vorhanden + aufrufbar, nichts wird ausgelöst)
         try { if (a.watch && a.watch.hookPanic) a.watch.hookPanic(); } catch (e) { /* egal */ }
-        const recv = [['Spielzeug', a.toys && a.toys.stopAll], ['Fernsteuerung', a.toyremote && a.toyremote.panic], ['Uhr (Freigabe weg)', a.watch ? n.panic.nxWatch : true], ['Heimnetz-PCs', a.lansync ? a.lansync.panicOut : true],
+        const recv = [['Spielzeug', a.toys && a.toys.stopAll], ['Fernsteuerung', a.toyremote && a.toyremote.panic], ['Ghost18-Fernsteuerung', a.g18remote ? a.g18remote.panic : true], ['Uhr (Freigabe weg)', a.watch ? n.panic.nxWatch : true], ['Heimnetz-PCs', a.lansync ? a.lansync.panicOut : true],
             ['Sprache', a.voice2 ? a.voice2.onPanic : true], ['Kreativ', a.nsfwkreativ && a.nsfwkreativ.halt], ['Stream-Overlays', a.studio ? a.studio.onPanic : true], ['OBS', a.obs ? a.obs.onPanic : true], ['Konto (NSFW aus)', a.account && a.account.action]];
         const miss = recv.filter(([, f]) => !f).map(([x]) => x);
         add('panic', !miss.length, miss.length ? 'Panik erreicht nicht: ' + miss.join(', ') : 'Panik erreicht ' + recv.length + ' Empfänger (Spielzeug, Fernsteuerung, Uhr, Heimnetz, Sprache, Kreativ, Overlays, OBS, Konto).');
@@ -429,6 +432,7 @@ class NsfwHub {
         const a = this.app;
         try { await a.nsfw.panic(); } catch (e) { /* weiter löschen */ }
         if (a.toyremote) { try { a.toyremote.panic(); } catch (e) { /* egal */ } }
+        if (a.g18remote) { try { a.g18remote.panic(); } catch (e) { /* egal */ } }   // Ghost18 E6
         const keys = this.dataKeys();
         for (const k of keys) a.db.setSetting(k, '');
         if (a.nsfwsafe) a.nsfwsafe.cache = null;

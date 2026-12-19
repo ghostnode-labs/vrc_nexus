@@ -107,6 +107,7 @@
         if (sub === 'lust' && has('toys') && t && window.NexusNsfw2) h += window.NexusNsfw2.lustHtml(t);
         if (sub === 'col' && window.NexusNsfwCol) h += window.NexusNsfwCol.html();
         if (sub === 'x3' && has('toys') && t && window.NexusNsfw3) h += window.NexusNsfw3.html(t);
+        if (sub === 'net' && st.g18r) h += g18rHtml(st.g18r);   // Ghost18 E6
         if (sub === 'net' && st.tremote) h += netHtml(st.tremote, t);
         if (['safe2', 'fantasy', 'help'].includes(sub) && window.NexusNsfw4) h += window.NexusNsfw4.html(sub, render);   // 6.7
         if (sub === 'care' && window.NexusNsfw5) h += window.NexusNsfw5.html(sub, render);   // 7.3
@@ -206,6 +207,23 @@
         return h;
     }
     const ago = ms => { const s = Math.round((Date.now() - ms) / 1000); return s < 60 ? 'vor ' + s + ' s' : 'vor ' + Math.round(s / 60) + ' min'; };
+    /** Ghost18 E6: signierte Fernsteuerung von der GhostNode-Webseite (Freigaben legt die Webseite an – hier nur Empfang und eigene Grenzen) */
+    function g18rHtml(x) {
+        const c = x.cfg, a = x.active;
+        const num = (k, v, min, max, label) => '<label class="nc-row small">' + esc(T(label)) + ' <input type="number" min="' + min + '" max="' + max + '" value="' + v + '" data-g18r="' + k + '" style="width:84px"></label>';
+        const live = { bereit: '✔ ' + T('verbunden'), verbinde: '… ' + T('verbinde'), getrennt: '⚠ ' + T('getrennt'), aus: '○ ' + T('aus') }[x.live] || x.live;
+        return sec('🔐 ' + esc(T('Ghost18-Fernsteuerung (Webseite)')), (x.red ? '<p class="small bad" role="status">🛑 ' + esc(T('Safeword aktiv – gesperrt bis Grün.')) + ' <button type="button" class="btn btn-sm" data-ns="g18r_green">🟢 ' + esc(T('Grün')) + '</button></p>' : '')
+            + chk('g18r_recv_on', c.recv_on, '<b>' + esc(T('Signierte Befehle von der Webseite empfangen')) + '</b>')
+            + ' <button type="button" class="btn btn-sm ns-stop" data-ns="g18r_safe">🛑 ' + esc(T('Safeword')) + '</button> <button type="button" class="btn btn-sm ns-stop" data-ns="g18r_stop">⏹ ' + esc(T('Stopp')) + '</button>'
+            + (x.why ? '<p class="small bad">⚠ ' + esc(T(x.why)) + '</p>' : '')
+            + '<div class="nc-row">' + num('rmax', c.rmax, 0, 100, 'Höchststärke von außen (%)') + num('max_sec', c.max_sec, 10, 600, 'Muster höchstens (s)') + num('limit_min', c.limit_min, 0, 480, 'Zeitlimit (min, 0 = ohne)') + '</div>'
+            + '<p class="small">' + esc(T('Live-Dienst')) + ': ' + esc(live) + (x.grant_err ? ' · <span class="bad">⚠ ' + esc(x.grant_err) + '</span>' : '') + ' <button type="button" class="btn btn-sm" data-ns="g18r_refresh">↻ ' + esc(T('Freigaben neu laden')) + '</button></p>'
+            + (x.grants.length ? '<ul class="ns-log">' + x.grants.map(g => '<li><b>' + esc(g.name || g.id) + '</b> <span class="small muted">max. ' + g.cap + ' % · ' + esc(T('Schlüssel')) + ' ' + esc(g.kid) + (g.expires ? ' · ' + esc(T('bis')) + ' ' + esc(new Date(g.expires).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE')) : '') + '</span></li>').join('') + '</ul>'
+                : '<p class="muted small">' + esc(T('Keine aktiven Freigaben – sie entstehen auf der Webseite (Ghost18 → Fernsteuerung).')) + '</p>')
+            + (a ? '<div class="ns-patrun"><b>🎮 ' + esc(a.name) + '</b> <span class="small">' + esc(T('steuert gerade')) + '</span><div class="ns-bar"><i style="width:' + a.lv + '%"></i></div><button type="button" class="btn btn-sm ns-stop" data-ns="g18r_stop">⏹ ' + esc(T('Beenden')) + '</button></div>' : '')
+            + (x.log.length ? '<details class="ns-edit"><summary class="small">' + esc(T('Verlauf')) + (x.rejected ? ' · ' + x.rejected + ' ' + esc(T('verworfen')) : '') + '</summary><ul class="ns-log">' + x.log.map(l => '<li><span class="muted">' + esc(new Date(l.at).toLocaleTimeString(window.nxLoc ? nxLoc() : 'de-DE')) + '</span> ' + esc(l.t) + '</li>').join('') + '</ul></details>' : '')
+            + '<p class="muted small">' + esc(T('Nur Befehle mit gültiger Signatur der freigegebenen Person, höchstens 10 s alt und nur einmal. Stärke nie über deinen Grenzen; ohne Lebenszeichen nach 5 s aus. Stopp, Safeword und Panik gehen immer vor.')) + '</p>');
+    }
     function netHtml(x, t) {
         const c = x.cfg, L = x.listen, a = x.active, k = x.ctrl, ack = k.ack;
         const dot = (o, label) => '<span class="small ' + (o.ok ? 'ok' : o.err ? 'bad' : 'muted') + '">' + (o.ok ? '✔ ' : o.err ? '⚠ ' : '○ ') + label + (o.err ? ' – ' + esc(o.err) : '') + '</span>';
@@ -274,6 +292,7 @@
         if (simple[a]) return api(simple[a]).then(d => { toast(d.msg); if (d.nsfw_off) offUi(); else refreshAccess(); }).catch(x => toast(x.message, true));
         if (a === 'avatar') return api('nsfw_avatar', { i: b.dataset.i }).then(d => { toast(d.msg); refreshAccess(); }).catch(x => toast(x.message, true));
         if (a === 'tr_allow') return trCfg({ allow: $v('#trAllow') });
+        if (/^g18r_(stop|safe|green|refresh)$/.test(a)) return api(a === 'g18r_safe' ? 'g18r_safeword' : a).then(d => { st.g18r = d; toast(d.msg); render(); }).catch(x => toast(x.message, true));   // Ghost18 E6
         if (a === 'tr_safe') return api('tremote_safeword').then(d => { st.tremote = d; toast(d.msg); render(); }).catch(x => toast(x.message, true));
         if (a === 'tr_keys') return api('tremote_keys_sync').then(d => { st.tremote = d; toast(d.msg); render(); }).catch(x => toast(x.message, true));
         if (a === 'tr_lan_code') return api('tremote_lan_code').then(d => { st.tremote = d; toast(d.msg); render(); }).catch(x => toast(x.message, true));
@@ -321,6 +340,7 @@
         if (window.NexusKreativ && window.NexusKreativ.onChange(e, render)) return;   // 9.3
         if (window.NexusNsfw94 && window.NexusNsfw94.onChange(e, render)) return;   // 9.4
         const tm = e.target.closest('[data-tr]'); if (tm) return trCfg({ [tm.dataset.tr]: tm.value });
+        const gm = e.target.closest('[data-g18r]'); if (gm) return api('g18r_cfg', { [gm.dataset.g18r]: gm.value }).then(d => { st.g18r = d; toast(d.msg); render(); }).catch(x => toast(x.message, true));   // Ghost18 E6
         const pe = e.target.closest('[data-pc]');
         if (pe) {
             pc[pe.dataset.pc] = pe.dataset.pc === 'device' ? pe.value : Number(pe.value); lsSet('pat', pc);
@@ -333,6 +353,7 @@
         const k = el.dataset.nk, v = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value;
         if (/^panic_/.test(k)) return save({ [k]: v });
         if (k === 'tr_recv_on') return trCfg({ recv_on: v });
+        if (k === 'g18r_recv_on') return api('g18r_cfg', { recv_on: v }).then(d => { st.g18r = d; toast(d.msg); render(); }).catch(x => { toast(x.message, true); el.checked = false; });   // Ghost18 E6
         if (k === 'remote_on') return api('remote_cfg', { on: v }).then(d => { st.remote = d; toast(d.msg); setTimeout(() => refreshAccess(), 600); render(); }).catch(x => toast(x.message, true));
         return toysDo('toys_cfg', { [k]: v });
     }

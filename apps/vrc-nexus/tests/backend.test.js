@@ -7489,6 +7489,8 @@ require('./worldstats.test')(test);
 require('./lanlink.test')(test);
 // 9.4: GhostNode Live – Absender vom Dienst, Grenzen
 require('./live94.test')(test);
+require('./toyweb.test')(test);   // Ghost18 E5: Live-Dienst, Browser-Fernsteuerung
+require('./g18e6.test')(test);   // Ghost18 E6: neues Kink-Format, signierte Fernsteuerung von der Webseite (App-Empfang „toyapp“)
 // 9.3 Clip-Rückblick + Musik-Visualisierung (Attrappen: Aufnahme, Ton, Uhr)
 require('./capture.test')(test);
 require('./avatartest.test')(test);
