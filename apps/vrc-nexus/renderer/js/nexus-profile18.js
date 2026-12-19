@@ -68,20 +68,48 @@
         return (av.length ? '<div class="p18-items"><b>🎭 ' + esc(T('NSFW-Avatare')) + '</b><div class="chips">' + row(av, '🎭', 'data-p18av') + '</div></div>' : '')
             + (wo.length ? '<div class="p18-items"><b>🌍 ' + esc(T('NSFW-Welten')) + '</b><div class="chips">' + row(wo, '🌍', 'data-world') + '</div></div>' : '');
     }
+    /* Ghost18 E6: neues Kink-Format der Webseite – Stufe (liebe/mag/neugierig/nein), Rolle, Sichtbarkeit; Katalog + Umwandlung liefert backend/g18kink.js */
+    const LV2 = { liebe: ['♥', 'liebe ich', 'r-love'], mag: ['👍', 'mag ich', 'r-like'], neugierig: ['〜', 'neugierig', 'r-maybe'], nein: ['⛔', 'harte Grenze', 'r-no'] };
+    const RO2 = { beides: 'beides', gebend: 'gebend', nehmend: 'nehmend' };
+    const VI2 = { profil: '👁 im Ghost18Profil', privat: '🔒 nur ich', match: '🔀 nur Abgleich', freunde: '👥 Freunde', paar: '💞 Paar' };
+    const has2 = nf => !!(nf && nf.kinks2 && typeof nf.kinks2 === 'object' && Array.isArray(nf.k2cat));
+    const lvl2 = l => LV2[l] ? '<span class="p18-r ' + LV2[l][2] + '" title="' + esc(T(LV2[l][1])) + '">' + LV2[l][0] + '</span>' : '';
+    function kinks2View(nf, own) {
+        const kk = nf.kinks2 || {};
+        const cats = nf.k2cat.map(([, cname, , list]) => [cname, list.filter(([k]) => kk[k])]).filter(c => c[1].length);
+        if (!cats.length) return '';
+        return '<div class="p18-legend small muted">♥ ' + esc(T('liebe ich')) + ' · 👍 ' + esc(T('mag ich')) + ' · 〜 ' + esc(T('neugierig')) + ' · ⛔ ' + esc(T('harte Grenze')) + '</div>'
+            + cats.map(([cat, list]) => '<details class="p18-cat" open><summary>' + esc(T(cat)) + ' <small>' + list.length + '</small></summary>' + list.map(([k, l]) => {
+                const e = kk[k];
+                return '<div class="p18-k p18-k2"><span>' + esc(l) + '</span>' + lvl2(e.l) + '<small>' + esc(T(RO2[e.r] || '')) + (own && e.v ? ' · ' + esc(T(VI2[e.v] || '')) : '') + '</small></div>';
+            }).join('') + '</details>').join('')
+            + (own ? '' : '<div class="nc-row"><button type="button" class="btn btn-sm" data-k2cmp="' + esc(JSON.stringify(kk)) + '">🔀 ' + esc(T('Mit meinen Kinks abgleichen')) + '</button></div><div class="k2-cmp" role="status" aria-live="polite"></div>');
+    }
+    const sel2 = (name, opts, v, label) => '<select name="' + name + '" aria-label="' + esc(label) + '">' + opts.map(([val, l]) => '<option value="' + esc(val) + '"' + (val === (v || '') ? ' selected' : '') + '>' + esc(T(l)) + '</option>').join('') + '</select>';
+    function kinks2Editor(nf) {
+        const kk = nf.kinks2 || {};
+        const lvOpts = [['', '–']].concat(Object.keys(LV2).map(k => [k, LV2[k][0] + ' ' + LV2[k][1]]));
+        const roOpts = Object.keys(RO2).map(k => [k, RO2[k]]), viOpts = Object.keys(VI2).map(k => [k, VI2[k]]);
+        return '<p class="small muted">' + esc(T('Je Eintrag: Stufe, Rolle und wer ihn sieht. „im Ghost18Profil“ erscheint im Steckbrief, alles andere bleibt auf diesem Gerät.')) + '</p>'
+            + '<div class="p18-cats">' + nf.k2cat.map(([, cname, , list]) => '<details class="p18-cat"><summary>' + esc(T(cname)) + '</summary>'
+                + list.map(([k, l]) => { const e = kk[k] || {}; return '<div class="p18-k p18-k2e" data-k2="' + esc(k) + '"><span>' + esc(l) + '</span>' + sel2('k2l_' + k, lvOpts, e.l, l + ' – ' + T('Stufe'))
+                    + sel2('k2r_' + k, roOpts, e.r || 'beides', l + ' – ' + T('Rolle')) + sel2('k2v_' + k, viOpts, e.v || 'privat', l + ' – ' + T('Sichtbarkeit')) + '</div>'; }).join('') + '</details>').join('') + '</div>';
+    }
     /** 🔞 18+-Teil – Anzeige (nur gesetzte Kinks, nach Bereich) */
-    function nsfwView(nf, bio) {
+    function nsfwView(nf, bio, own) {
         nf = nf || {};
         const rows = Object.keys(NSETS).map(k => nf[k] ? [NSETS[k][0], label(NSETS, k, nf[k])] : null).filter(Boolean);
         if (nf.can_host) rows.push(['Kann Gastgeber sein', T('🏡 Du kannst mich besuchen')]);
         if (nf.visibility === 'hidden') rows.unshift(['Wer sieht mein Ghost18Profil?', '🔒 ' + T('Nur ich')]);
         const kk = nf.kinks || {};
-        const cats = KINKS.map(([cat, list]) => [cat, list.filter(([k]) => kk[k])]).filter(c => c[1].length);
+        const k2 = has2(nf) ? kinks2View(nf, own) : '';
+        const cats = k2 ? [] : KINKS.map(([cat, list]) => [cat, list.filter(([k]) => kk[k])]).filter(c => c[1].length);
         return (bio ? '<p class="p18-bio">' + esc(bio).replace(/\n/g, '<br>') + '</p>' : '')
             + (rows.length ? '<div class="p18-facts">' + rows.map(r => '<div><i>🔥</i><span>' + esc(T(r[0])) + '</span><b>' + esc(r[1]) + '</b></div>').join('') + '</div>' : '')
             + (cats.length ? '<div class="p18-legend small muted">' + esc(T('Erhalten')) + ' · ' + esc(T('Geben')) + ' — ♥ ' + esc(T('liebe ich')) + ' · 👍 ' + esc(T('mag ich')) + ' · 〜 ' + esc(T('vielleicht')) + ' · 👎 ' + esc(T('nein')) + '</div>'
                 + cats.map(([cat, list]) => '<details class="p18-cat" open><summary>' + esc(T(cat)) + ' <small>' + list.length + '</small></summary>' + list.map(([k, l]) => '<div class="p18-k"><span>' + esc(l) + '</span>' + rate(kk[k][0]) + rate(kk[k][1]) + '</div>').join('') + '</details>').join('') : '')
-            + items(nf)
-            + (!bio && !rows.length && !cats.length && !(nf.avatars || []).length && !(nf.worlds || []).length ? '<p class="vx-empty">' + esc(T('Noch nichts angegeben.')) + '</p>' : '');
+            + k2 + items(nf)
+            + (!bio && !rows.length && !cats.length && !k2 && !(nf.avatars || []).length && !(nf.worlds || []).length ? '<p class="vx-empty">' + esc(T('Noch nichts angegeben.')) + '</p>' : '');
     }
     /** 🔞 18+-Teil – Bearbeiten (Kinks: antippen wechselt ♥ → 👍 → 〜 → 👎 → leer) */
     function nsfwEditor(nf, bio) {
@@ -91,14 +119,20 @@
         return '<form class="p18-edit"><textarea name="nsfw_bio" rows="3" maxlength="1000" placeholder="🔞 ' + esc(T('Ghost18Profil (nur für Verified 18+ mit NSFW an sichtbar)')) + '">' + esc(bio || '') + '</textarea>'
             + '<fieldset class="p18-box"><legend>After Dark</legend>' + sel('nf_visibility', VIS, 'visibility', nf.visibility) + Object.keys(NSETS).map(k => sel('nf_' + k, NSETS, k, nf[k])).join('')
             + '<label class="check"><input type="checkbox" name="nf_can_host"' + (nf.can_host ? ' checked' : '') + '> 🏡 ' + esc(T('Kann Gastgeber sein')) + '</label></fieldset>'
-            + '<p class="small muted">' + esc(T('Antippen wechselt: ♥ liebe ich → 👍 mag ich → 〜 vielleicht → 👎 nein → leer.')) + '</p>'
+            + (has2(nf) ? kinks2Editor(nf) : '<p class="small muted">' + esc(T('Antippen wechselt: ♥ liebe ich → 👍 mag ich → 〜 vielleicht → 👎 nein → leer.')) + '</p>'
             + '<div class="p18-cats">' + KINKS.map(([cat, list]) => '<details class="p18-cat"><summary>' + esc(T(cat)) + '</summary><div class="p18-k p18-kh"><span></span><b>' + esc(T('Erhalten')) + '</b><b>' + esc(T('Geben')) + '</b></div>'
-                + list.map(([k, l]) => '<div class="p18-k"><span>' + esc(l) + '</span>' + cell(k, 0) + cell(k, 1) + '</div>').join('') + '</details>').join('') + '</div>'
+                + list.map(([k, l]) => '<div class="p18-k"><span>' + esc(l) + '</span>' + cell(k, 0) + cell(k, 1) + '</div>').join('') + '</details>').join('') + '</div>')
             + '<div class="nc-row"><button class="btn btn-sm btn-gold" style="margin-left:auto">' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-p18cancel="1">' + esc(T('Abbrechen')) + '</button></div></form>';
     }
     function readNsfw(form) {
         const v = n => form.elements[n] ? form.elements[n].value : '';
         const out = { visibility: v('nf_visibility'), position: v('nf_position'), behavior: v('nf_behavior'), open_contact: v('nf_open_contact'), safer: v('nf_safer'), can_host: !!(form.elements.nf_can_host && form.elements.nf_can_host.checked), kinks: {} };
+        const rows2 = form.querySelectorAll('[data-k2]');
+        if (rows2.length) {   // Ghost18 E6: neues Format – das Backend speichert lokal und schickt dem Server nur „im Ghost18Profil“ im alten Format
+            delete out.kinks; out.kinks2 = {};
+            rows2.forEach(r => { const k = r.dataset.k2, l = form.elements['k2l_' + k].value; if (l) out.kinks2[k] = { l, r: form.elements['k2r_' + k].value, v: form.elements['k2v_' + k].value }; });
+            return out;
+        }
         form.querySelectorAll('[data-p18k]').forEach(b => {
             const k = b.dataset.p18k, i = +b.dataset.p18i, val = b.dataset.v === '' ? null : +b.dataset.v;
             if (val === null) return;
@@ -115,6 +149,21 @@
         b.dataset.v = nx === null ? '' : nx;
         b.innerHTML = rate(nx);
     });
-    const hasNsfw = nf => !!(nf && (Object.keys(nf.kinks || {}).length || Object.keys(NSETS).some(k => nf[k]) || nf.can_host));
+    /** lokaler Abgleich (backend g18k_compare) – Ergebnis nur hier, nichts geht an einen Server */
+    function cmpHtml(c) {
+        const pill = (x, ico) => '<span class="vx-pill">' + ico + ' ' + esc(x[1]) + '</span>';
+        return '<div class="l18-compat"><b>🔀 ' + (c.score === null ? esc(T('Keine gemeinsamen Einträge')) : c.score + ' %') + '</b>'
+            + (c.match.length ? '<div>' + c.match.map(x => pill(x, '💚')).join('') + '</div>' : '')
+            + (c.conflict.length ? '<div><b class="small">' + esc(T('Harte Grenze – vorher besprechen')) + '</b> ' + c.conflict.map(x => pill(x, '⛔')).join('') + '</div>' : '')
+            + '<p class="small muted">' + esc(T('Verglichen wird nur auf diesem Gerät.')) + '</p></div>';
+    }
+    document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('[data-k2cmp]');
+        if (!b || !UI.api) return;
+        const out = b.parentElement && b.parentElement.nextElementSibling;
+        if (!out || !out.classList.contains('k2-cmp')) return;
+        UI.api('g18k_compare', { theirs: b.dataset.k2cmp || '{}' }).then(c => { out.innerHTML = cmpHtml(c); }).catch(x => { out.textContent = '⚠ ' + x.message; });
+    });
+    const hasNsfw = nf => !!(nf && (Object.keys(nf.kinks || {}).length || Object.keys(nf.kinks2 || {}).length || Object.keys(NSETS).some(k => nf[k]) || nf.can_host));
     window.NexusProfile18 = { factsView, factsForm, readFacts, nsfwView, nsfwEditor, readNsfw, hasNsfw, KINKS };
 })();

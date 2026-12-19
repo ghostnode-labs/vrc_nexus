@@ -63,6 +63,7 @@ class HandMenu {
         const stops = [];
         if (a.toys) stops.push(Promise.resolve().then(() => a.toys.stopAll()).then(() => done.push('Spielzeug gestoppt')).catch(() => {}));
         try { if (a.toyremote && a.toyremote.panic) a.toyremote.panic(); } catch (e) { /* weiter */ }
+        try { if (a.g18remote && a.g18remote.panic) a.g18remote.panic(); } catch (e) { /* weiter (Ghost18 E6) */ }
         await Promise.all(stops);
         let r = {};
         try { r = await a.nsfw.panicFull(); } catch (e) { r = { msg: '🚨 Panik (⚠ ' + e.message + ')' }; }

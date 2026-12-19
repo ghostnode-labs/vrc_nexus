@@ -370,6 +370,7 @@ class Nsfw {
         if (c.panic_toys && this.app.toys) { await this.app.toys.stopAll().catch(() => {}); done.push('Spielzeug gestoppt'); }
         else if (this.app.toys && this.app.toys.scenes && this.app.toys.scenes.run) { this.app.toys.scenes.stop(); await this.app.toys.stopAll().catch(() => {}); done.push('Szene beendet'); }   // 6.2: laufende Szene endet immer
         if (this.app.toyremote && this.app.toyremote.cfg().recv_on) { this.app.toyremote.panic(); done.push('Fernsteuerung aus'); }
+        if (this.app.g18remote) { try { const on = this.app.g18remote.cfg().recv_on; await this.app.g18remote.panic(); if (on) done.push('Ghost18-Fernsteuerung aus'); } catch (e) { /* darf die Panik nie aufhalten */ } }   // Ghost18 E6
         if (c.panic_private) { this.private = true; done.push('Privat-Modus an'); }
         if (c.panic_chat) {
             const g = this.app.game; g.suppressRotator = true;
@@ -432,7 +433,7 @@ class Nsfw {
         if (a.owner) { const k = this.ownerKey(); Object.assign(out, { owner_key: k ? k.pub : '', key_known: !!(k && TRUSTED.includes(k.pub)), issued: this.issuedPublic(), permlog: this.permLog().slice(0, 50), lic_synced: int(this.app.db.setting('lic_synced', '0')), server_key: this.serverKeyInfo() }); }
         if (!a.unlocked) return out;
         if (this.app.nsfwhub) { const h = this.app.nsfwhub, o = h.load(); out.hub = { consent: Object.fromEntries(Object.keys(require('./nsfwhub').FEATS).map(f => [f, h.consentOk(f, o)])), pending: o.pending.length, allow: o.limits.allow }; }   // 9.4: Einverständnis-Abfrage vor der ersten Nutzung
-        Object.assign(out, { cfg: c, current_avatar: str(this.acc() && this.acc().me && this.acc().me.currentAvatar), toys: this.app.toys ? this.app.toys.status() : null, tremote: this.app.toyremote ? this.app.toyremote.status() : null, remote: this.app.remote ? this.app.remote.status() : null });
+        Object.assign(out, { cfg: c, current_avatar: str(this.acc() && this.acc().me && this.acc().me.currentAvatar), toys: this.app.toys ? this.app.toys.status() : null, tremote: this.app.toyremote ? this.app.toyremote.status() : null, g18r: this.app.g18remote ? this.app.g18remote.status() : null, remote: this.app.remote ? this.app.remote.status() : null });
         return out;
     }
     async action(act, input) {

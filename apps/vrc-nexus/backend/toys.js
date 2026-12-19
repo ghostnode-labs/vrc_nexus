@@ -523,6 +523,7 @@ class Toys {
         if (this.app.dance) { try { this.app.dance.stop('toys'); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.5.1: Tanz endet mit jedem Stopp
         if (this.app.nsfwkreativ) { try { this.app.nsfwkreativ.halt('stop'); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.3: Test-Modus/Aufnahme enden mit jedem Stopp
         if (this.lab) this.lab.halt();   // 8.2: Ausklingen-Timer & Sanftanlauf enden mit jedem Stopp
+        if (this.app.g18remote) { try { this.app.g18remote.onToysStop(); } catch (e) { /* Stopp nie aufhalten */ } }   // Ghost18 E6: Stopp beendet auch die Fernsteuerung von der Webseite
         if (this.app.plugins) { try { this.app.plugins.onToysStop(); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.4: Plugin-Impulse enden, 🔞-Plugins angehalten
         this.linDepth.clear(); this.linkInfo.clear(); this.smoothSt.clear();   // 8.3
         this.level.clear(); this.cur.clear(); this.rule = {}; this.linkSent.clear(); this.pat = null; this.motorOv.clear(); this.manual.clear(); this.scene = null;

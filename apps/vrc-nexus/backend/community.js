@@ -97,7 +97,15 @@ class Community {
         if (a === 'feed' && body.rating === 'nsfw' && !this.app.nsfw.access().unlocked) throw new UserError('NSFW ist nicht freigegeben.');
         if (/^(req_|sess_|compat)/.test(a) && !this.app.nsfw.access().unlocked) throw new UserError('NSFW ist nicht freigegeben.');   // 6.0: 18+-Anfragen nur mit NSFW
         if (a === 'req_send') { delete body.with_limits; body.limits = ''; if (input.with_limits && this.app.nsfwsafe) { try { body.limits = this.app.nsfwsafe.limitsText().slice(0, 1500); } catch (e) { /* Profil leer */ } } }   // 7.3.2: Grenzen-Vorschau
-        return this.call(a, body);
+        // Ghost18 E6: neues Kink-Format – lokal speichern, an den Server nur die „profil“-Einträge im alten Format (der Steckbrief speichert noch das alte)
+        const K = this.app.g18kink;
+        if (a === 'profile_save' && body.nsfw_facts && body.nsfw_facts.kinks2 !== undefined) {
+            const k2 = body.nsfw_facts.kinks2; delete body.nsfw_facts.kinks2; delete body.nsfw_facts.k2cat; delete body.nsfw_facts.k2pp;
+            if (K && k2 && typeof k2 === 'object' && !Array.isArray(k2)) body.nsfw_facts.kinks = K.saveOwn(k2).legacy;
+        }
+        const d = await this.call(a, body);
+        if (K && (a === 'profile' || a === 'profile_save') && d && d.profile) { try { K.decorate(d.profile); } catch (e) { /* Anzeige im alten Format */ } }
+        return d;
     }
 }
 

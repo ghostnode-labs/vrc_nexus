@@ -36,9 +36,14 @@
  *   Browser selbst (Ende-zu-Ende zwischen den Browsern); der Dienst speichert nichts. Neu geprüft alle 30 s; die Webseite stupst über
  *   POST /toyweb {"box","ev":"stop"|"refresh"|"close"} (nur 127.0.0.1 + LIVE_SECRET) an: stop → {"t":"toyweb","ev":"stop"} an den Empfänger,
  *   refresh → sofort neu prüfen, close → Verbindungen zu. Browser- und App-Verbindungen sind strikt getrennt (keine Nachricht geht hinüber).
+ * Ghost18 E6 App-Empfang: {"t":"hello","token":<Nexus-Konto-Token>,"scope":"toyapp"} meldet VRC Nexus als reinen EMPFÄNGER der Browser-
+ *   Fernsteuerung an. Prüfweg: SITE_TOYAPP_WHO (Standard /g18live.php, Body {token, kind:"app"}, nur mit LIVE_SECRET) → {box, recv}: dieselbe
+ *   Browser-Kennung des verbundenen Webseiten-Kontos (Tor + Einwilligung prüft die Webseite). Die Verbindung liegt im Browser-Namensraum (erreichbar
+ *   nur für Browser mit Freigabe auf diese Kennung, /toyweb stop/refresh/close gilt auch für sie), darf aber NICHTS senden und bekommt nie
+ *   Nachrichten normaler App-Verbindungen. Die Signatur prüft die App selbst (backend/g18remote.js). Neu geprüft alle 30 s wie Browser.
  * Umgebung: PORT (18093), HOST (127.0.0.1), LIVE_SECRET (gemeinsam mit der Webseite), SITE_BACKEND (http://127.0.0.1:18080),
  *           SITE_HOST (Domain der Webseite, für den Host-Kopf), SITE_PUSH_WHO (Prüfweg für Push, /nexusacct.php?a=live_who),
- *           SITE_TOYWEB_WHO (Prüfweg für Browser-Fernsteuerung, /g18live.php)
+ *           SITE_TOYWEB_WHO (Prüfweg für Browser-Fernsteuerung, /g18live.php), SITE_TOYAPP_WHO (Prüfweg für den App-Empfang, /g18live.php)
  */
 const http = require('http');
 const crypto = require('crypto');
@@ -101,15 +106,25 @@ function createLive(opts = {}) {
         if (!r.ok || !HEX64.test(String(d.box || ''))) throw new Error(d.error || 'Anmeldung abgelehnt (' + r.status + ')');
         return d;
     });
+    // Ghost18 E6: Prüfweg für den App-Empfang (Nexus-Konto-Token) → { box, recv } – nur Empfang, nie Ziele
+    const toyappWho = String(opts.toyappWho ?? process.env.SITE_TOYAPP_WHO ?? '/g18live.php');
+    const toyappAuthFn = opts.toyappAuth || (async token => {
+        const r = await fetch(backend + toyappWho, { method: 'POST', signal: AbortSignal.timeout(8000),
+            headers: Object.assign({ 'Content-Type': 'application/json', 'X-GhostNode-Live': secret }, siteHost ? { Host: siteHost } : {}),
+            body: JSON.stringify({ token, kind: 'app' }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !HEX64.test(String(d.box || ''))) throw new Error(d.error || 'Anmeldung abgelehnt (' + r.status + ')');
+        return d;
+    });
     const webBoxes = new Map();  // Ghost18: box → Set(conn) – Browser-Verbindungen (getrennt von App, Push und Räumen)
     const webIds = d => new Set((Array.isArray(d && d.to) ? d.to : []).map(x => String(x).toLowerCase()).filter(x => HEX64.test(x)));
     /** Browser-Verbindung neu prüfen: Konto gleich, Empfang/Ziele aktualisieren – sonst zu (der empfangende Browser stoppt dann selbst) */
-    const webRecheck = c => { c.authAt = Date.now(); return toywebAuthFn(c.token).then(d => {   // Prüfung E5: Zeit vorher setzen – kein Überlappen, fester 30-s-Takt
+    const webRecheck = c => { c.authAt = Date.now(); return (c.toyapp ? toyappAuthFn : toywebAuthFn)(c.token).then(d => {   // Prüfung E5: Zeit vorher setzen – kein Überlappen, fester 30-s-Takt
         if (c.gone) return;
         if (String(d.box) !== c.box) return c.close(4003, 'Konto geändert');
         const recv = !!d.recv && c.wantRecv;
         if (c.recv && !recv) c.send({ t: 'toyweb', ev: 'stop' });
-        c.recv = recv; c.allowTo = webIds(d); c.allowAt = Date.now(); c.authAt = Date.now();
+        c.recv = recv; c.allowTo = c.toyapp ? new Set() : webIds(d); c.allowAt = Date.now(); c.authAt = Date.now();
     }).catch(() => { c.send({ t: 'toyweb', ev: 'stop' }); c.close(4003, 'Freigabe entzogen'); }); };
     const roomBoxes = new Map(); // 9.5: box → Set(conn) – Raum-Verbindungen (für die Grenze je Konto)
     const roomSubs = new Map();  // 9.5: Raum-ID → Set(conn)
@@ -180,24 +195,24 @@ function createLive(opts = {}) {
         if (++c.rate.n > RATE) return c.send({ t: 'error', error: 'Zu viele Nachrichten' });
         if (m.t === 'ping') return c.send({ t: 'pong', id: m.id });
         if (m.t === 'hello') {
-            const token = String(m.token || ''), push = m.scope === 'push', rooms = m.scope === 'rooms', web = m.scope === 'toyweb', min = Math.floor(Date.now() / 60000);
+            const token = String(m.token || ''), push = m.scope === 'push', rooms = m.scope === 'rooms', app18 = m.scope === 'toyapp', web = m.scope === 'toyweb' || app18, min = Math.floor(Date.now() / 60000);
             if (c.hello.m !== min) c.hello = { m: min, n: 0 };
             if (++c.hello.n > HELLO_RATE) return c.close(4029, 'Zu viele Anmeldungen');
             if (!/^[0-9a-f]{64}$/.test(token)) return c.close(4003, 'Konto fehlt');
-            if (c.authed && (!!c.push !== push || !!c.roomsScope !== rooms || !!c.web !== web)) return c.close(4003, 'Art der Verbindung fest');
+            if (c.authed && (!!c.push !== push || !!c.roomsScope !== rooms || !!c.web !== web || !!c.toyapp !== app18)) return c.close(4003, 'Art der Verbindung fest');
             if (web) {   // Ghost18 E5: Browser-Fernsteuerung – senden nur an freigegebene Kennungen, empfangen nur mit Einwilligung
                 try {
-                    const d = await toywebAuthFn(token);
+                    const d = await (app18 ? toyappAuthFn : toywebAuthFn)(token);   // E6: App-Empfang über eigenen Prüfweg
                     if (c.gone) return;
                     const box = String(d.box || '');
                     if (!HEX64.test(box)) throw new Error('Anmeldung abgelehnt');
                     if (!webBoxes.get(box)?.has(c) && (webBoxes.get(box)?.size || 0) >= BOX_CONNS) throw new Error('Zu viele Verbindungen für dieses Konto');
                     if (c.box && c.box !== box) { const o = webBoxes.get(c.box); if (o) { o.delete(c); if (!o.size) webBoxes.delete(c.box); } }   // Prüfung E5: keine leeren Einträge
                     if (!webBoxes.has(box)) webBoxes.set(box, new Set());
-                    c.box = box; c.token = token; c.authed = true; c.web = true; c.authAt = Date.now();
-                    c.wantRecv = m.recv !== false; c.recv = !!d.recv && c.wantRecv; c.allowTo = webIds(d); c.allowAt = Date.now();
+                    c.box = box; c.token = token; c.authed = true; c.web = true; c.toyapp = app18; c.authAt = Date.now();
+                    c.wantRecv = app18 ? true : m.recv !== false; c.recv = !!d.recv && c.wantRecv; c.allowTo = app18 ? new Set() : webIds(d); c.allowAt = Date.now();
                     webBoxes.get(box).add(c);
-                    c.send({ t: 'ready', box, toyweb: true, recv: c.recv });
+                    c.send(app18 ? { t: 'ready', box, toyapp: true, recv: c.recv } : { t: 'ready', box, toyweb: true, recv: c.recv });
                 } catch (e) { c.send({ t: 'error', error: String(e.message || e) }); c.close(4003, 'abgelehnt'); }
                 return;
             }
@@ -246,6 +261,7 @@ function createLive(opts = {}) {
         if (!c.authed) return c.send({ t: 'error', error: 'Erst anmelden (hello)' });
         if (c.push) return c.send({ t: 'error', id: m.id, error: 'Push-Verbindung: nur Empfang' });
         if (c.web) {   // Ghost18 E5: nur „send“ an erlaubte Kennungen, keine Warteschlange, nur an Browser-Verbindungen mit Empfang
+            if (c.toyapp) return c.send({ t: 'error', id: m.id, error: 'App-Empfang: nur Empfang' });   // E6: die App sendet hier nie
             if (m.t !== 'send') return c.send({ t: 'error', id: m.id, error: 'Unbekannt' });
             const to = String(m.to || '').toLowerCase(), raw = String(m.msg ?? '');
             if (!HEX64.test(to) || to === c.box) return c.send({ t: 'error', id: m.id, error: 'Empfänger ungültig' });
