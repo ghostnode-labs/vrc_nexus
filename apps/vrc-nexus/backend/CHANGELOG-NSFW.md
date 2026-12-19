@@ -2,7 +2,7 @@
 
 Shown in the app under “About” only when NSFW is unlocked. README, GitHub release and Discord show “🔞 ***” instead.
 
-### Pending – Ghost18 E6 (heading becomes “New in X.Y.Z” at release)
+### New in 9.9.9
 - 🔐 **Remote control from the website (Ghost18):** the app can now receive the website's browser remote control (Ghost18 → remote control). Switch it on under 18+ → 🌐 Remote control → “Ghost18 remote control (website)” – off by default. The app connects to the live service as a pure receiver (new connection type `toyapp`, separate from the app's own partner connections) and gets the active permissions of your website account (who may control you, their public key, cap, expiry).
 - ✍️ **Every command is checked on this device:** ECDSA P-256 signature with the public key of the permitted person (same protocol `g18r1` as the browser), sender set by the live service must match the permission, timestamp at most 10 s off, counter must rise (no replay, also not after a restart), values must be within the allowed range. Unsigned or invalid commands are discarded and logged with a reason only – never with strength, pattern or signature.
 - 🎚 **Your limits always win:** strength never above the lowest of: the permission's cap, your own maximum for remote control (new, default 30 %), the remote limit of the 18+ hub and your remote maximum on the website. Patterns run at most your own maximum duration (default 120 s, never unlimited); optional time limit for receiving; without a sign of life from the controlling person for 5 s everything goes to 0. A lowered cap or an ended permission stops at once.

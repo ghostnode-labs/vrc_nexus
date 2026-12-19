@@ -26,6 +26,10 @@ Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generatio
 
 ## Changelog
 
+### New in 9.9.9 – 🔞 ***
+- 🔞 *** – details in the in-app 18+ changelog (only visible with Verified 18+).
+- 🛡 Safer remote features: signed commands are checked strictly; stop, safeword and panic always come first.
+
 ### New in 9.9.8 – GhostID
 - The app now uses the new names everywhere: your Nexus account is your **GhostID**, the Nexus profile is your **GhostProfile**, the 18+ profile is called 🔞 ***. Older notices about the Nexus account are shown with the new name.
 
