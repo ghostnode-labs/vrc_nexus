@@ -116,6 +116,16 @@ module.exports = test => {
             await c3.next(m => m.t === 'ready');
             await post('/live/notify', { box: W.c, kind: 'chat' }, { 'X-GhostNode-Live': SECRET });
             await c3.none(m => m.t === 'notify');
+            // Prüfung E5: höchstens 8 Browser-Verbindungen je Konto; die abgelehnte hinterlässt keinen leeren Eintrag
+            site['e'.repeat(64)] = { box: 'e5'.repeat(32), recv: true, to: [] };
+            const many = [];
+            for (let i = 0; i < 8; i++) { const k = await open({ t: 'hello', scope: 'toyweb', token: 'e'.repeat(64), recv: true }); all.push(k); many.push(k); await k.next(m => m.t === 'ready'); }
+            const ninth = await open({ t: 'hello', scope: 'toyweb', token: 'e'.repeat(64), recv: true }); all.push(ninth);
+            assert.match((await ninth.next(m => m.t === 'error')).error, /Zu viele Verbindungen/);
+            assert.strictEqual(L.webBoxes.get('e5'.repeat(32)).size, 8);
+            for (const k of many) k.ws.close();
+            await until(() => !L.webBoxes.has('e5'.repeat(32)));
+            assert.ok(!L.webBoxes.has('e5'.repeat(32)), 'leerer Eintrag entfernt');
             const h = JSON.parse(await new Promise(res => http.get('http://127.0.0.1:' + port + '/live/health', r => { let d = ''; r.on('data', x => { d += x; }); r.on('end', () => res(d)); })));
             assert.ok(h.web >= 1 && h.ok);
         } finally { for (const c of all) { try { c.ws.close(); } catch (e) { /* zu */ } } L.server.close(); if (L.server.closeAllConnections) L.server.closeAllConnections(); }

@@ -104,13 +104,13 @@ function createLive(opts = {}) {
     const webBoxes = new Map();  // Ghost18: box → Set(conn) – Browser-Verbindungen (getrennt von App, Push und Räumen)
     const webIds = d => new Set((Array.isArray(d && d.to) ? d.to : []).map(x => String(x).toLowerCase()).filter(x => HEX64.test(x)));
     /** Browser-Verbindung neu prüfen: Konto gleich, Empfang/Ziele aktualisieren – sonst zu (der empfangende Browser stoppt dann selbst) */
-    const webRecheck = c => toywebAuthFn(c.token).then(d => {
+    const webRecheck = c => { c.authAt = Date.now(); return toywebAuthFn(c.token).then(d => {   // Prüfung E5: Zeit vorher setzen – kein Überlappen, fester 30-s-Takt
         if (c.gone) return;
         if (String(d.box) !== c.box) return c.close(4003, 'Konto geändert');
         const recv = !!d.recv && c.wantRecv;
         if (c.recv && !recv) c.send({ t: 'toyweb', ev: 'stop' });
         c.recv = recv; c.allowTo = webIds(d); c.allowAt = Date.now(); c.authAt = Date.now();
-    }).catch(() => { c.send({ t: 'toyweb', ev: 'stop' }); c.close(4003, 'Freigabe entzogen'); });
+    }).catch(() => { c.send({ t: 'toyweb', ev: 'stop' }); c.close(4003, 'Freigabe entzogen'); }); };
     const roomBoxes = new Map(); // 9.5: box → Set(conn) – Raum-Verbindungen (für die Grenze je Konto)
     const roomSubs = new Map();  // 9.5: Raum-ID → Set(conn)
     const roomIds = list => new Set((list || []).map(Number).filter(n => Number.isInteger(n) && n > 0));
@@ -191,9 +191,9 @@ function createLive(opts = {}) {
                     if (c.gone) return;
                     const box = String(d.box || '');
                     if (!HEX64.test(box)) throw new Error('Anmeldung abgelehnt');
-                    if (c.box && c.box !== box) { webBoxes.get(c.box)?.delete(c); }
+                    if (!webBoxes.get(box)?.has(c) && (webBoxes.get(box)?.size || 0) >= BOX_CONNS) throw new Error('Zu viele Verbindungen für dieses Konto');
+                    if (c.box && c.box !== box) { const o = webBoxes.get(c.box); if (o) { o.delete(c); if (!o.size) webBoxes.delete(c.box); } }   // Prüfung E5: keine leeren Einträge
                     if (!webBoxes.has(box)) webBoxes.set(box, new Set());
-                    if (!webBoxes.get(box).has(c) && webBoxes.get(box).size >= BOX_CONNS) throw new Error('Zu viele Verbindungen für dieses Konto');
                     c.box = box; c.token = token; c.authed = true; c.web = true; c.authAt = Date.now();
                     c.wantRecv = m.recv !== false; c.recv = !!d.recv && c.wantRecv; c.allowTo = webIds(d); c.allowAt = Date.now();
                     webBoxes.get(box).add(c);
