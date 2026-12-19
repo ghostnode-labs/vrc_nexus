@@ -28,8 +28,17 @@
  *   Dienst – die App holt sie mit ihrem eigenen Konto bei der Webseite (die prüft Rechte, zurückgehaltene Nachrichten usw.).
  *   {"revoke":<Briefkasten>} (z. B. Ausschluss aus dem Raum) entfernt das Abo dieses Kontos sofort ({"ev":"revoked"}).
  *   Raum-Verbindungen dürfen nichts senden.
+ * Ghost18 E5 Fernsteuerung im Browser: {"t":"hello","token":…,"scope":"toyweb","recv":bool} meldet eine Browser-Verbindung an. Die Webseite
+ *   (SITE_TOYWEB_WHO, /g18live.php, nur mit LIVE_SECRET) prüft die kurzlebige Anmeldung (an Konto + Sitzung gebunden, Tor + Einwilligung) und nennt nur:
+ *   eigene Kennung (box, eigener Namensraum – nie eine App-Kennung), ob empfangen werden darf (recv) und an welche Kennungen gesendet werden darf (to).
+ *   {"t":"send","to","msg"} nur an erlaubte Kennungen (sonst einmal neu fragen), nur an Browser-Verbindungen mit Empfang, „from“ setzt der Dienst,
+ *   KEINE Warteschlange (ist niemand da, verfällt der Befehl sofort – die Befehle sind ohnehin nur 10 s gültig). Die Signatur prüft der empfangende
+ *   Browser selbst (Ende-zu-Ende zwischen den Browsern); der Dienst speichert nichts. Neu geprüft alle 30 s; die Webseite stupst über
+ *   POST /toyweb {"box","ev":"stop"|"refresh"|"close"} (nur 127.0.0.1 + LIVE_SECRET) an: stop → {"t":"toyweb","ev":"stop"} an den Empfänger,
+ *   refresh → sofort neu prüfen, close → Verbindungen zu. Browser- und App-Verbindungen sind strikt getrennt (keine Nachricht geht hinüber).
  * Umgebung: PORT (18093), HOST (127.0.0.1), LIVE_SECRET (gemeinsam mit der Webseite), SITE_BACKEND (http://127.0.0.1:18080),
- *           SITE_HOST (Domain der Webseite, für den Host-Kopf), SITE_PUSH_WHO (Prüfweg für Push, /nexusacct.php?a=live_who)
+ *           SITE_HOST (Domain der Webseite, für den Host-Kopf), SITE_PUSH_WHO (Prüfweg für Push, /nexusacct.php?a=live_who),
+ *           SITE_TOYWEB_WHO (Prüfweg für Browser-Fernsteuerung, /g18live.php)
  */
 const http = require('http');
 const crypto = require('crypto');
@@ -40,6 +49,8 @@ const RATE = 20;   // Nachrichten pro Sekunde und Verbindung (Regler schickt hö
 const BOX_RATE = 40, BOX_CONNS = 8, HELLO_RATE = 6;   // 9.4: je Konto (Briefkasten) und Anmeldeversuche je Verbindung und Minute
 const ROOM_SUBS = 50, ROOM_REFRESH = 30 * 1000;   // 9.5: Räume je Verbindung, frühestens alle 30 s die erlaubten Räume neu fragen
 const EVRE = /^[a-z]{2,10}$/;
+const WEB_REAUTH = 30 * 1000, WEB_REFRESH = 3000;   // Ghost18: Browser-Verbindungen alle 30 s neu prüfen; unbekanntes Ziel frühestens alle 3 s neu fragen
+const HEX64 = /^[0-9a-f]{64}$/;
 const UIDRE = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/i;
 const boxOf = uid => crypto.createHash('sha256').update('vrcnx-toy|' + String(uid).toLowerCase()).digest('hex');
 /** Antwort der Webseite → { box, uid } (uid nur, wenn sie zum Briefkasten passt) */
@@ -80,6 +91,26 @@ function createLive(opts = {}) {
         if (!r.ok || !/^[0-9a-f]{64}$/.test(String(d.box || ''))) throw new Error(d.error || 'Anmeldung abgelehnt (' + r.status + ')');
         return { box: d.box, rooms: Array.isArray(d.rooms) ? d.rooms : [] };
     });
+    // Ghost18 E5: Prüfweg für Browser-Verbindungen → { box, recv, to:[Kennungen] }
+    const toywebWho = String(opts.toywebWho ?? process.env.SITE_TOYWEB_WHO ?? '/g18live.php');
+    const toywebAuthFn = opts.toywebAuth || (async token => {
+        const r = await fetch(backend + toywebWho, { method: 'POST', signal: AbortSignal.timeout(8000),
+            headers: Object.assign({ 'Content-Type': 'application/json', 'X-GhostNode-Live': secret }, siteHost ? { Host: siteHost } : {}),
+            body: JSON.stringify({ token }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !HEX64.test(String(d.box || ''))) throw new Error(d.error || 'Anmeldung abgelehnt (' + r.status + ')');
+        return d;
+    });
+    const webBoxes = new Map();  // Ghost18: box → Set(conn) – Browser-Verbindungen (getrennt von App, Push und Räumen)
+    const webIds = d => new Set((Array.isArray(d && d.to) ? d.to : []).map(x => String(x).toLowerCase()).filter(x => HEX64.test(x)));
+    /** Browser-Verbindung neu prüfen: Konto gleich, Empfang/Ziele aktualisieren – sonst zu (der empfangende Browser stoppt dann selbst) */
+    const webRecheck = c => toywebAuthFn(c.token).then(d => {
+        if (c.gone) return;
+        if (String(d.box) !== c.box) return c.close(4003, 'Konto geändert');
+        const recv = !!d.recv && c.wantRecv;
+        if (c.recv && !recv) c.send({ t: 'toyweb', ev: 'stop' });
+        c.recv = recv; c.allowTo = webIds(d); c.allowAt = Date.now(); c.authAt = Date.now();
+    }).catch(() => { c.send({ t: 'toyweb', ev: 'stop' }); c.close(4003, 'Freigabe entzogen'); });
     const roomBoxes = new Map(); // 9.5: box → Set(conn) – Raum-Verbindungen (für die Grenze je Konto)
     const roomSubs = new Map();  // 9.5: Raum-ID → Set(conn)
     const roomIds = list => new Set((list || []).map(Number).filter(n => Number.isInteger(n) && n > 0));
@@ -89,7 +120,7 @@ function createLive(opts = {}) {
     const pushBoxes = new Map(); // 9.2: box → Set(conn) – reine Empfangs-Verbindungen (Push), getrennt von der Fernsteuerung
     const queue = new Map();     // box → [{msg, exp}]
     const boxRate = new Map();   // 9.4: box → {s, n} Nachrichten je Sekunde und Konto
-    const stats = { started: Date.now(), conns: 0, sent: 0, queued: 0, pushed: 0, room: 0 };
+    const stats = { started: Date.now(), conns: 0, sent: 0, queued: 0, pushed: 0, room: 0, web: 0 };
 
     // ---------- WebSocket (RFC 6455, nur was wir brauchen) ----------
     function frame(op, payload) {
@@ -129,7 +160,7 @@ function createLive(opts = {}) {
                 return c.close(1003, 'nur Text');
             }
         });
-        const gone = () => { if (c.roomsScope) unsubAll(c); const m = c.roomsScope ? roomBoxes : c.push ? pushBoxes : boxes; if (c.box && m.has(c.box)) { m.get(c.box).delete(c); if (!m.get(c.box).size) m.delete(c.box); } stats.conns--; c.box = ''; c.gone = true; };
+        const gone = () => { if (c.roomsScope) unsubAll(c); const m = c.web ? webBoxes : c.roomsScope ? roomBoxes : c.push ? pushBoxes : boxes; if (c.box && m.has(c.box)) { m.get(c.box).delete(c); if (!m.get(c.box).size) m.delete(c.box); } stats.conns--; c.box = ''; c.gone = true; };
         sock.on('close', gone); sock.on('error', () => sock.destroy());
         const hello = setTimeout(() => { if (!c.authed) c.close(4001, 'Anmeldung fehlt'); }, 15000); hello.unref?.();
         return c;
@@ -149,11 +180,27 @@ function createLive(opts = {}) {
         if (++c.rate.n > RATE) return c.send({ t: 'error', error: 'Zu viele Nachrichten' });
         if (m.t === 'ping') return c.send({ t: 'pong', id: m.id });
         if (m.t === 'hello') {
-            const token = String(m.token || ''), push = m.scope === 'push', rooms = m.scope === 'rooms', min = Math.floor(Date.now() / 60000);
+            const token = String(m.token || ''), push = m.scope === 'push', rooms = m.scope === 'rooms', web = m.scope === 'toyweb', min = Math.floor(Date.now() / 60000);
             if (c.hello.m !== min) c.hello = { m: min, n: 0 };
             if (++c.hello.n > HELLO_RATE) return c.close(4029, 'Zu viele Anmeldungen');
             if (!/^[0-9a-f]{64}$/.test(token)) return c.close(4003, 'Konto fehlt');
-            if (c.authed && (!!c.push !== push || !!c.roomsScope !== rooms)) return c.close(4003, 'Art der Verbindung fest');
+            if (c.authed && (!!c.push !== push || !!c.roomsScope !== rooms || !!c.web !== web)) return c.close(4003, 'Art der Verbindung fest');
+            if (web) {   // Ghost18 E5: Browser-Fernsteuerung – senden nur an freigegebene Kennungen, empfangen nur mit Einwilligung
+                try {
+                    const d = await toywebAuthFn(token);
+                    if (c.gone) return;
+                    const box = String(d.box || '');
+                    if (!HEX64.test(box)) throw new Error('Anmeldung abgelehnt');
+                    if (c.box && c.box !== box) { webBoxes.get(c.box)?.delete(c); }
+                    if (!webBoxes.has(box)) webBoxes.set(box, new Set());
+                    if (!webBoxes.get(box).has(c) && webBoxes.get(box).size >= BOX_CONNS) throw new Error('Zu viele Verbindungen für dieses Konto');
+                    c.box = box; c.token = token; c.authed = true; c.web = true; c.authAt = Date.now();
+                    c.wantRecv = m.recv !== false; c.recv = !!d.recv && c.wantRecv; c.allowTo = webIds(d); c.allowAt = Date.now();
+                    webBoxes.get(box).add(c);
+                    c.send({ t: 'ready', box, toyweb: true, recv: c.recv });
+                } catch (e) { c.send({ t: 'error', error: String(e.message || e) }); c.close(4003, 'abgelehnt'); }
+                return;
+            }
             if (rooms) {   // 9.5 Chaträume: nur Empfang, nur erlaubte Räume
                 try {
                     const d = await roomsAuthFn(token);
@@ -198,6 +245,30 @@ function createLive(opts = {}) {
         }
         if (!c.authed) return c.send({ t: 'error', error: 'Erst anmelden (hello)' });
         if (c.push) return c.send({ t: 'error', id: m.id, error: 'Push-Verbindung: nur Empfang' });
+        if (c.web) {   // Ghost18 E5: nur „send“ an erlaubte Kennungen, keine Warteschlange, nur an Browser-Verbindungen mit Empfang
+            if (m.t !== 'send') return c.send({ t: 'error', id: m.id, error: 'Unbekannt' });
+            const to = String(m.to || '').toLowerCase(), raw = String(m.msg ?? '');
+            if (!HEX64.test(to) || to === c.box) return c.send({ t: 'error', id: m.id, error: 'Empfänger ungültig' });
+            if (!raw || raw.length > MAX_LEN) return c.send({ t: 'error', id: m.id, error: 'Nachricht leer oder zu lang' });
+            if (!c.allowTo.has(to) && Date.now() - c.allowAt > WEB_REFRESH) {   // vielleicht gerade freigegeben → Webseite neu fragen
+                c.allowAt = Date.now();
+                try { const d = await toywebAuthFn(c.token); if (c.gone) return; if (String(d.box) !== c.box) return c.close(4003, 'Konto geändert'); c.allowTo = webIds(d); c.recv = !!d.recv && c.wantRecv; }
+                catch (e) { return c.close(4003, 'Freigabe entzogen'); }
+            }
+            if (!c.allowTo.has(to)) return c.send({ t: 'error', id: m.id, error: 'Keine Freigabe für dieses Ziel' });
+            const br = boxRate.get('w' + c.box) || { s: 0, n: 0 };
+            if (br.s !== sec) { br.s = sec; br.n = 0; }
+            boxRate.set('w' + c.box, br);
+            if (++br.n > BOX_RATE) return c.send({ t: 'error', id: m.id, error: 'Zu viele Nachrichten' });
+            let o; try { o = JSON.parse(raw); } catch (e) { o = null; }
+            if (!o || typeof o !== 'object' || Array.isArray(o)) return c.send({ t: 'error', id: m.id, error: 'Nachricht muss ein JSON-Objekt sein' });
+            delete o.from;
+            const msg = JSON.stringify(o);
+            let n = 0;
+            for (const r of webBoxes.get(to) || []) if (r.recv) { r.send({ t: 'msg', msg, from: c.box }); n++; }
+            if (n) stats.web++;
+            return c.send({ t: 'sent', id: m.id, live: n > 0 });
+        }
         if (c.roomsScope) {   // 9.5: abonnieren / abbestellen
             if (m.t !== 'sub' && m.t !== 'unsub') return c.send({ t: 'error', id: m.id, error: 'Raum-Verbindung: nur sub/unsub' });
             const room = Number(m.room);
@@ -238,9 +309,10 @@ function createLive(opts = {}) {
     }
     // Lebenszeichen + Freigabe regelmäßig neu prüfen
     const timer = setInterval(async () => {
-        for (const set of [...boxes.values(), ...pushBoxes.values(), ...roomBoxes.values()]) for (const c of set) {
+        for (const set of [...boxes.values(), ...pushBoxes.values(), ...roomBoxes.values(), ...webBoxes.values()]) for (const c of set) {
             if (!c.alive) { c.sock.destroy(); continue; }
             c.alive = false; if (!c.sock.destroyed) c.sock.write(frame(9, ''));
+            if (c.web) { if (Date.now() - c.authAt >= WEB_REAUTH - 1000) webRecheck(c); continue; }   // Ghost18: alle 30 s
             if (Date.now() - c.authAt > REAUTH) {
                 c.authAt = Date.now();
                 if (c.roomsScope) {   // 9.5: erlaubte Räume neu – entzogene Räume sofort abbestellen
@@ -257,7 +329,7 @@ function createLive(opts = {}) {
 
     const server = http.createServer((req, res) => {
         const path = req.url.split('?')[0].replace(/^\/live/, '') || '/';
-        if (path === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, service: 'ghostnode-live', conns: stats.conns, boxes: boxes.size, push: pushBoxes.size, rooms: roomSubs.size, room_events: stats.room, pushed: stats.pushed, sent: stats.sent, queued: stats.queued, uptime_s: Math.round((Date.now() - stats.started) / 1000) })); }
+        if (path === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, service: 'ghostnode-live', conns: stats.conns, boxes: boxes.size, push: pushBoxes.size, web: webBoxes.size, rooms: roomSubs.size, room_events: stats.room, pushed: stats.pushed, sent: stats.sent, queued: stats.queued, uptime_s: Math.round((Date.now() - stats.started) / 1000) })); }
         if (path === '/room' && req.method === 'POST') {   // 9.5: Webseite meldet eine Änderung in einem Chatraum (nur IDs)
             const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['x-forwarded-for'];
             const ok = local && secret.length >= 32 && crypto.timingSafeEqual(Buffer.from(sha(String(req.headers['x-ghostnode-live'] || ''))), Buffer.from(sha(secret)));
@@ -274,6 +346,26 @@ function createLive(opts = {}) {
                     c.send({ t: 'room', room, ev, id }); n++;
                 }
                 stats.room++;
+                res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, delivered: n }));
+            });
+            return;
+        }
+        if (path === '/toyweb' && req.method === 'POST') {   // Ghost18 E5: Webseite meldet Stopp / neu prüfen / schließen für eine Browser-Kennung
+            const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['x-forwarded-for'];
+            const ok = local && secret.length >= 32 && crypto.timingSafeEqual(Buffer.from(sha(String(req.headers['x-ghostnode-live'] || ''))), Buffer.from(sha(secret)));
+            if (!ok) { res.writeHead(403); return res.end(); }
+            let b = ''; req.on('data', d => { b += d; if (b.length > 4096) req.destroy(); });
+            req.on('end', () => {
+                let o = {}; try { o = JSON.parse(b); } catch (e) { /* leer */ }
+                const box = String(o.box || ''), ev = String(o.ev || '');
+                if (!HEX64.test(box) || !['stop', 'refresh', 'close'].includes(ev)) { res.writeHead(400); return res.end(); }
+                let n = 0;
+                for (const c of [...(webBoxes.get(box) || [])]) {
+                    n++;
+                    if (ev === 'stop') c.send({ t: 'toyweb', ev: 'stop' });
+                    else if (ev === 'refresh') { c.send({ t: 'toyweb', ev: 'refresh' }); webRecheck(c); }
+                    else { c.send({ t: 'toyweb', ev: 'stop' }); c.close(4003, 'beendet'); }
+                }
                 res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, delivered: n }));
             });
             return;
@@ -305,7 +397,7 @@ function createLive(opts = {}) {
         attach(sock);
     });
     server.on('close', () => clearInterval(timer));
-    return { server, stats, boxes, pushBoxes, roomBoxes, roomSubs, queue, deliver };
+    return { server, stats, boxes, pushBoxes, roomBoxes, roomSubs, webBoxes, queue, deliver };
 }
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 
