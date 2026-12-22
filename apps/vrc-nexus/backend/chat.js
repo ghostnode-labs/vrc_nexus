@@ -4,6 +4,7 @@
  *   - Geräte-Schlüssel, Sitzungen und Nachrichtenverlauf liegen NUR auf diesem Gerät, verschlüsselt gespeichert.
  *   - Jede Nachricht geht an alle Geräte der Gegenseite und (zum Abgleich) an die eigenen anderen Geräte.
  *   - Sicherheitsnummer je Kontakt; ändern sich die Geräte-Schlüssel der Gegenseite, wird das deutlich angezeigt.
+ *   - Welche Geräte Nachrichten bekommen und senden dürfen, entscheidet die Vertrauensliste (chattrust.js); Sitzungen verwaltet chatsess.js.
  *   - Chat ist freiwillig: erst beim ersten Öffnen wird ein Geräte-Schlüssel erzeugt und veröffentlicht.
  * 8.3: Protokoll-Aushandlung – jedes Gerät veröffentlicht „protos“. Können beide Geräte „signal-v1“ (offizielle Signal-Bibliothek
  *   libsignal, PQXDH + Double Ratchet, backend/signal.js – nur Desktop), wird jede NEUE Sitzung damit aufgebaut; sonst und für
@@ -26,7 +27,15 @@
 const crypto = require('crypto');
 const E = require('./e2ee');
 const { SignalProto, PROTO: SIGNAL, remoteCapable } = require('./signal');
-const NEXUS = 'nexus-v1';
+const { Sessions, canon } = require('./chatsess');
+const { ChatTrust, same } = require('./chattrust');
+const NEXUS = 'nexus-v1', SES2 = 'nexus-ses2', DOWN = 'down';
+const PROTO_V = 2;            // Stand der veröffentlichten Protokoll-Liste (2 = mit nexus-ses2)
+const RETRY_MS = 86400000;    // Prüfung des Absender-Geräts gerade nicht möglich (Netz): Nachricht so lange im Briefkasten lassen
+const HEAL_MS = 6 * 3600000;  // Sitzung mit einem Gerät höchstens so oft von selbst neu aufbauen
+const OWN_CHECK_MS = 10 * 60000;
+const TAKE_MS = 30000;        // so lange darf das Nachfragen beim Server während eines Abrufs höchstens dauern – der Rest folgt beim nächsten
+const KEEP_FIRST = ['send', 'ack', 'publish'];
 const { str, int, cut, now, UserError } = require('./util');
 const CV = require('./chatvoice');
 const { ChatWait } = require('./chatwait');
@@ -53,18 +62,29 @@ function gNewSession() {
         sigPriv: k.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64'), sigPub: Buffer.from(k.publicKey.export({ type: 'spki', format: 'der' }).subarray(12)).toString('base64') };
 }
 const gSign = (privB64, data) => crypto.sign(null, data, crypto.createPrivateKey({ key: Buffer.from(privB64, 'base64'), format: 'der', type: 'pkcs8' })).toString('base64');
-const gVerify = (pubB64, data, sig) => { try { const raw = Buffer.from(str(pubB64), 'base64'); if (raw.length !== 32) return false; return crypto.verify(null, data, crypto.createPublicKey({ key: Buffer.concat([RAW_E, raw]), format: 'der', type: 'spki' }), Buffer.from(str(sig), 'base64')); } catch (e) { return false; } };
+const gVerify = (pubB64, data, sig) => { try { const raw = Buffer.from(str(pubB64), 'base64'); if (raw.length !== 32 || E.weakPoint(raw) || E.weakPoint(Buffer.from(str(sig), 'base64'))) return false; return crypto.verify(null, data, crypto.createPublicKey({ key: Buffer.concat([RAW_E, raw]), format: 'der', type: 'spki' }), Buffer.from(str(sig), 'base64')); } catch (e) { return false; } };
 
 class Chat {
-    constructor(app, crypt) { this.app = app; this.crypt = crypt; this.timer = null; this.error = ''; this.busy = null; this.unread = 0; this.imgs = new Map(); this.sig = new SignalProto(this); this.voice = new CV.ChatVoice(this); this.wait = new ChatWait(this); }
+    constructor(app, crypt) { this.app = app; this.crypt = crypt; this.timer = null; this.error = ''; this.busy = null; this.unread = 0; this.imgs = new Map(); this.sig = new SignalProto(this); this.trust = new ChatTrust(this); this.shown = new Map(); this.late = new Map(); this.queue = Promise.resolve(); this.voice = new CV.ChatVoice(this); this.wait = new ChatWait(this); }
     // ---------- verschlüsselter Speicher ----------
+    /** alles, was Sitzungen oder Geräte-Schlüssel liest UND ändert, läuft nacheinander (sonst benutzen zwei gleichzeitige Vorgänge denselben Stand) */
+    lock(fn) { const p = this.queue.then(fn, fn); this.queue = p.then(() => {}, () => {}); return p; }
     get(k, d) { try { const v = this.app.db.setting(k, ''); return v ? JSON.parse(this.crypt.decrypt(v)) : d; } catch (e) { return d; } }
     put(k, v) { this.app.db.setSetting(k, this.crypt.encrypt(JSON.stringify(v))); }
     /** eigene VRChat-ID in Kleinschreibung (Unterhaltungen sind klein geschlüsselt; ältere 10-stellige IDs haben Großbuchstaben) */
     selfId() { return str(this.me().account.vrc_id).toLowerCase(); }
     me() { const o = this.app.account && this.app.account.current(); if (!o) throw new UserError('Für den Chat erst die GhostID verbinden (Einstellungen → Erweitert).'); return o; }
     key(k) { return k + ':' + this.me().account.vrc_id; }   // alles getrennt je Nexus-Konto
+    /** Chat-Stand (Sitzungen, Sender-Schlüssel, Pre-Keys) sofort sichern; all = auch empfangene Nachrichten */
+    async keep(all) {
+        if (!this.app.db.keep) return;
+        try { await this.app.db.keep(all); } catch (e) { throw new UserError('Der Chat-Stand lässt sich gerade nicht speichern (Speicherplatz voll?) – zur Sicherheit wurde nichts gesendet.'); }
+    }
     async call(a, body) {
+        if (KEEP_FIRST.includes(a)) await this.keep(a === 'ack' || this.taking);   // erst auf der Platte, dann raus bzw. beim Server löschen (Empfangenes nur zusammen mit dem Verlauf)
+        try { return await this.rawCall(a, body); } catch (e) { e.net = true; throw e; }
+    }
+    async rawCall(a, body) {
         const o = this.me();
         let r;
         try { r = await fetch(BASE() + '/nexuschat.php?a=' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: o.token }, body || {})), signal: AbortSignal.timeout(20000) }); }
@@ -77,20 +97,28 @@ class Chat {
 
     // ---------- Gerät ----------
     /** force: neu veröffentlichen (9.9: nach „Mit GhostNode verbinden“ merkt sich der Server so das GhostNode-Konto des Geräts) */
-    async device(force) {
+    async device(force) { this.me(); return this.lock(() => this.ownDevice(force)); }
+    /** dieses Gerät ist beim Server mit signal-v1 angemeldet */
+    signalOn() { return !!this.get(this.key('chat_dev'), {}).sigProtos; }
+    async ownDevice(force) {
         let dev = this.get(this.key('chat_dev'), null);
+        if (this.app.db.setting(this.key('chat_restored'), '')) dev = this.afterRestore(dev);
         if (!dev) { dev = E.newDevice(50); this.put(this.key('chat_dev'), dev); }
         // 8.3 signal-v1 (libsignal) zusätzlich, wenn die Bibliothek auf diesem Gerät läuft – sonst nur nexus-v1
         const sk = await this.sig.device(dev);
         let rotated = false;
         if (Date.now() - (dev.spk.at || 0) > 7 * 86400000) { E.rotateSpk(dev); this.put(this.key('chat_dev'), dev); rotated = true; }
         const sigWant = !!sk && dev.sigProtos !== 0 && (dev.sigProtos === undefined || this.sig.needsPublish(sk));
-        if (!dev.published || force || rotated || (dev.pendingOpks || []).length || sigWant) {
+        const tell = !!sk || !this.sig.keys();   // Schlüssel da, Bibliothek gerade nicht: Protokoll-Angabe beim Server unverändert lassen
+        if (!dev.published || force || rotated || (dev.pendingOpks || []).length || sigWant || (tell && dev.protoV !== PROTO_V)) {
             const body = E.bundle(dev);
             let part = null;
-            if (sk) { part = this.sig.publishPart(sk); body.protos = [NEXUS, SIGNAL]; body.sig = part; }
+            if (tell) body.protos = [NEXUS, SES2];
+            if (sk) { part = this.sig.publishPart(sk); body.protos = [NEXUS, SIGNAL, SES2]; body.sig = part; }
+            if (dev.reset) body.reset = 1;   // nach einer eingespielten Sicherung: alte Einmal-Schlüssel beim Server löschen
             const d = await this.call('publish', body);
-            dev.id = d.device; dev.published = Date.now(); dev.pendingOpks = [];
+            dev.id = E.deviceId(dev.idSig.pub); dev.published = Date.now(); dev.pendingOpks = []; delete dev.reset;
+            if (tell) dev.protoV = PROTO_V;
             // Server ohne signal-v1-Felder (noch nicht aktualisiert) → nichts als veröffentlicht merken, später erneut versuchen
             if (sk && Array.isArray(d.protos) && d.protos.includes(SIGNAL)) { this.sig.published(sk, part); this.sig.saveKeys(sk); dev.sigProtos = 1; }
             else if (sk) { dev.sigProtos = 0; dev.sigRetry = Date.now(); }
@@ -98,16 +126,51 @@ class Chat {
         }
         return dev;
     }
-    /** Protokoll für ein Gerät der Gegenseite: bestehende Sitzung behalten, neue Sitzung = signal-v1, wenn beide es können */
-    protoFor(target, d, sess) {
-        const name = target + '.' + d.device;
-        if (this.sig.available() && this.sig.hasSession(name)) return SIGNAL;
-        if (sess[target + '|' + d.device]) return NEXUS;
-        return this.sig.available() && this.get(this.key('chat_dev'), {}).sigProtos && remoteCapable(d) ? SIGNAL : NEXUS;
+    /**
+     * Eine Sicherung wurde eingespielt (Marke aus db.js): Identität, Vertrauensliste und Verlauf bleiben, alles Fortlaufende wird neu –
+     * Sitzungen, Pre-Keys, eigene Sender-Schlüssel in Gruppen und 🔒-Kanälen. Die bisherigen Gegenstellen bekommen danach ein „hello“ (helloTick).
+     */
+    afterRestore(dev) {
+        const old = Object.keys(this.get(this.key('chat_sess_old'), {})).map(x => x.split('|')[0])
+            .concat(Object.keys(this.get(this.key('chat_sigsess_old'), {}).sessions || {}).map(x => x.split('.')[0]));
+        for (const x of ['chat_sess_old', 'chat_sess_x', 'chat_sigsess_old']) this.app.db.setSetting(this.key(x), '');
+        this.put(this.key('chat_sess'), {}); this.put(this.key('chat_sigsess'), { sessions: {}, idents: {} });
+        if (dev) {
+            const from = () => 1 + crypto.randomBytes(4).readUInt32BE(0) % (1 << 30);   // neue Nummern, die der Server noch nicht kennt
+            Object.assign(dev, { opks: {}, pendingOpks: [], nextOpk: from(), spkId: from(), published: 0, reset: 1, restoredAt: Date.now() });
+            E.rotateSpk(dev); delete dev.oldSpk;
+            E.addOpks(dev, 50);
+            delete dev.sigProtos;
+            this.put(this.key('chat_dev'), dev);
+            this.put(this.key('chat_sigreset'), 1);
+            this.put(this.key('chat_hello'), [...new Set(old)].map(u => ({ u })));
+        }
+        const g = this.groups(); for (const x of Object.values(g)) { x.my = null; x.rotate = true; } this.saveGroups(g);
+        this.dropSenderKeys();
+        this.app.db.setSetting(this.key('chat_restored'), '');
+        return dev;
     }
-    sessions() { return this.get(this.key('chat_sess'), {}); }
+    /** Protokoll für ein Gerät der Gegenseite: bestehende Sitzung behalten, neue Sitzung = signal-v1, wenn beide es können.
+     *  DOWN: dieses Gerät konnte schon signal-v1, laut Server jetzt nicht mehr → nichts senden, bis die Person zustimmt (pin.weak). */
+    protoFor(target, d, box) {
+        const name = target + '.' + d.device, pin = this.trust.pin(target, d.device) || {}, lib = this.sig.available();
+        if (lib && !pin.weak && this.sig.hasSession(name)) return pin.sig ? SIGNAL : DOWN;
+        if (box.has(target + '|' + d.device) || !lib) return NEXUS;
+        if (this.signalOn() && remoteCapable(d)) return SIGNAL;
+        return pin.sig && !pin.weak ? DOWN : NEXUS;
+    }
+    box() { return new Sessions(this.get(this.key('chat_sess'), {}), this.get(this.key('chat_sess_x'), {}), this.get(this.key('chat_eks'), null)); }
+    saveBox(b, dev) { if (dev) b.prune(dev); const d = b.dump(); this.put(this.key('chat_sess'), d.main); this.put(this.key('chat_sess_x'), d.extra); this.put(this.key('chat_eks'), b.eks); }
     convs() { return this.get(this.key('chat_msgs'), {}); }
     known() { return this.get(this.key('chat_known'), {}); }
+
+    /** Geräteliste einer Person holen und durch die Vertrauensliste prüfen (Signaturen in 🔒-Kanälen und Alben, wenn noch kein Pin da ist) */
+    async learn(uid) {
+        const dev = await this.device(), mine = this.me().account.vrc_id, low = str(uid).toLowerCase();
+        const target = low === str(mine).toLowerCase() ? mine : low;
+        if (!UID.test(target)) return;
+        this.trust.assess(target, (await this.call('devices', { uid: target })).devices.filter(d => d.device !== dev.id));
+    }
 
     // ---------- Senden ----------
     async send(uid, text, extra) {
@@ -139,46 +202,133 @@ class Chat {
         this.apply(uid, msg, true);
         return msg;
     }
-    /** opts.wait: Warte-Zustellung (9.9) – nur an Geräte des GhostNode-Kontos, das die Anfrage angenommen hat (Server filtert mit wait=1) */
+    /** opts.wait: Warte-Zustellung (9.9) – nur an Geräte des GhostNode-Kontos, das die Anfrage angenommen hat (Server filtert mit wait=1)
+     *  opts.only / opts.fresh: nur an dieses eine Gerät / mit einer neuen Sitzung (hello) */
     async sendPayload(uid, msg, opts) {
-        const w = opts && opts.wait ? { wait: 1 } : {};
+        opts = opts || {};
+        const w = opts.wait ? { wait: 1 } : {};
         if (isGroup(uid)) return this.groupSend(uid.slice(2), msg);
         if (!UID.test(uid)) throw new UserError('Ungültige VRChat-User-ID.');
-        const dev = await this.device(), mine = this.me().account.vrc_id;
-        if (uid === str(mine).toLowerCase()) throw new UserError(SELF_MSG);
-        const sess = this.sessions();
-        const out = [];
-        for (const target of [uid, mine]) {
-            const devs = (await this.call('devices', Object.assign({ uid: target }, target === uid ? w : {}))).devices.filter(d => d.device !== dev.id);
-            if (target === uid) { if (!devs.length) { const e = new UserError('Diese Person hat den Chat noch nicht eingerichtet (muss Nexus-Community → Chat einmal öffnen).'); e.code = 'NODEV'; throw e; } this.checkKeys(uid, devs); }
-            const proto = {};
-            for (const d of devs) proto[d.device] = this.protoFor(target, d, sess);
-            const need = devs.filter(d => proto[d.device] === SIGNAL ? !this.sig.hasSession(target + '.' + d.device) : !sess[target + '|' + d.device]).map(d => d.device);
-            if (need.length) {
-                const b = await this.call('bundles', Object.assign({ uid: target, skip: devs.map(d => d.device).filter(x => !need.includes(x)), sig: this.sig.available() ? 1 : 0 }, target === uid ? w : {}));
-                for (const x of b.bundles) {
-                    if (!need.includes(x.device)) continue;
-                    if (proto[x.device] === SIGNAL && x.sig) {
-                        try { await this.sig.start(target + '.' + x.device, mine + '.' + dev.id, devs.find(d => d.device === x.device), x.sig); continue; }
-                        catch (e) { proto[x.device] = NEXUS; }   // Paket unbrauchbar → auf nexus-v1 zurückfallen
-                    } else proto[x.device] = NEXUS;
-                    sess[target + '|' + x.device] = E.initiate(dev, x);
-                }
-            }
-            for (const d of devs) {
-                const plain = JSON.stringify(Object.assign({}, msg, target === mine ? { sync: 1 } : {}));
-                if (proto[d.device] === SIGNAL && this.sig.hasSession(target + '.' + d.device)) {
-                    out.push({ to: target, dev: d.device, body: JSON.stringify(await this.sig.encrypt(target + '.' + d.device, mine + '.' + dev.id, plain)) });
-                    continue;
-                }
-                const st = sess[target + '|' + d.device];
-                if (!st) continue;
-                out.push({ to: target, dev: d.device, body: JSON.stringify(E.encrypt(st, plain)) });
-            }
+        const dev = await this.device(), mine = this.me().account.vrc_id, self = uid === str(mine).toLowerCase();
+        if (self && !opts.fresh) throw new UserError(SELF_MSG);
+        const to = [];
+        for (const target of self ? [mine] : opts.fresh ? [uid] : [uid, mine]) {
+            const peer = !to.length;   // zuerst immer die Gegenseite
+            const all = (await this.call('devices', Object.assign({ uid: target }, peer ? w : {}))).devices.filter(d => d.device !== dev.id);
+            if (peer && !all.length) { const e = new UserError('Diese Person hat den Chat noch nicht eingerichtet (muss Nexus-Community → Chat einmal öffnen).'); e.code = 'NODEV'; throw e; }
+            const ok = this.trust.assess(target, all).filter(d => !opts.only || d.device === opts.only);
+            if (peer && !ok.length) throw this.trustError(uid);
+            to.push({ target, all, ok, w: peer ? w : {} });
         }
-        this.put(this.key('chat_sess'), sess);
-        if (out.length) await this.call('send', { device: dev.id, msgs: out });
+        const out = await this.lock(() => this.seal(to, msg, dev, mine, opts));
+        if (!out.some(x => x.to === to[0].target)) throw this.trustError(uid);
+        await this.call('send', { device: dev.id, msgs: out });
         return msg;
+    }
+    /** verschlüsselt die Nachricht für alle erlaubten Geräte (nur unter lock); fehlende Sitzungen werden aufgebaut */
+    async seal(to, msg, dev, mine, opts) {
+        const box = this.box(), out = [];
+        try {
+            for (const { target, all, ok: ok0, w } of to) {
+                const ok = ok0.filter(d => (this.trust.pin(target, d.device) || {}).st === 'ok');   // inzwischen anders entschieden?
+                const sk = d => target + '|' + d.device, name = d => target + '.' + d.device, others = d => all.map(x => x.device).filter(x => x !== d.device);
+                const proto = {}, why = {};
+                for (const d of ok) {
+                    const fits = await this.fitSessions(target, d, box, others(d), w);
+                    proto[d.device] = this.protoFor(target, d, box);
+                    if (proto[d.device] === DOWN) why[d.device] = DOWN; else if (!fits && proto[d.device] === NEXUS && !opts.fresh) why[d.device] = 'nokey';
+                }
+                const need = ok.filter(d => !why[d.device] && (opts.fresh || !(proto[d.device] === SIGNAL ? this.sig.hasSession(name(d)) : box.has(sk(d)))));
+                if (need.length) {
+                    const ids = need.map(d => d.device);
+                    const b = await this.call('bundles', Object.assign({ uid: target, skip: all.map(d => d.device).filter(x => !ids.includes(x)), sig: this.sig.available() ? 1 : 0 }, w));
+                    for (const d of need) {
+                        const x = (b.bundles || []).find(y => y.device === d.device), pin = this.trust.pin(target, d.device) || {};
+                        if (!x) { why[d.device] = 'nokey'; continue; }
+                        // das Paket muss zu genau dem Gerät gehören, das in der Vertrauensliste steht
+                        if (!same(x.ik_sig, pin.ik_sig) || (pin.ik_dh && !same(x.ik_dh, pin.ik_dh)) || !E.verifySpk(x)) { why[d.device] = 'bad'; continue; }
+                        this.trust.patch(target, d.device, p => { p.ik_dh = str(x.ik_dh); });
+                        if (proto[d.device] === SIGNAL) {
+                            if (!x.sig) { why[d.device] = 'nokey'; continue; }
+                            try { await this.sig.start(name(d), mine + '.' + dev.id, d, x.sig); } catch (e) { why[d.device] = 'bad'; }
+                            continue;
+                        }
+                        try { const st = E.initiate(dev, x); box.add(sk(d), st, { own: true, ek: st.pre.ek, prefer: !!opts.fresh }); } catch (e) { why[d.device] = 'bad'; }
+                    }
+                }
+                for (const d of ok) {
+                    if (why[d.device]) { this.trust.mark(target, d.device, why[d.device]); continue; }
+                    const plain = JSON.stringify(Object.assign({}, msg, target === mine ? { sync: 1 } : {}));
+                    let env;
+                    if (proto[d.device] === SIGNAL) env = await this.sig.encrypt(name(d), mine + '.' + dev.id, plain);
+                    else env = E.encrypt(box.pick(sk(d), !!(this.trust.pin(target, d.device) || {}).ses2), plain);
+                    this.trust.mark(target, d.device, '');
+                    out.push({ to: target, dev: d.device, body: JSON.stringify(env) });
+                }
+                if (target === to[0].target && !out.length) break;   // nichts für die Gegenseite → auch keine Kopien
+            }
+        } finally { this.saveBox(box); }   // auch bei einem Fehler: benutzte Schlüssel nie noch einmal verwenden
+        return out;
+    }
+    /** gespeicherte Sitzungen müssen zu den Schlüsseln der Vertrauensliste gehören – sonst verwerfen (danach wird neu aufgebaut).
+     *  false = lässt sich gerade nicht prüfen (kein Paket): Sitzung behalten, aber nichts senden */
+    async fitSessions(target, d, box, skip, w) {
+        const sk = target + '|' + d.device, name = target + '.' + d.device;
+        if (this.sig.available() && this.sig.hasSession(name)) { const p = this.trust.pin(target, d.device) || {}; if (p.sig && this.sig.ident(name) !== p.sig) this.sig.drop(name); }
+        for (const st of box.list(sk).slice()) {
+            const r = st.remote || {};
+            let p = this.trust.pin(target, d.device) || {};
+            if (same(r.ik_sig, p.ik_sig) && !p.ik_dh) {
+                if (st.own === true) this.trust.patch(target, d.device, x => { x.ik_dh = str(r.ik_dh); });   // beim Aufbau über die Signatur geprüft
+                else await this.learnDh(target, d.device, skip, w);
+                p = this.trust.pin(target, d.device) || {};
+            }
+            if (same(r.ik_sig, p.ik_sig) && !p.ik_dh) return false;
+            if (!same(r.ik_sig, p.ik_sig) || !same(r.ik_dh, p.ik_dh)) box.drop(sk, st);
+        }
+        return true;
+    }
+    /** Server liefert spk in der Geräteliste noch nicht mit: dieselbe Signatur steht im Schlüssel-Paket (einmal je Gerät, danach gemerkt) */
+    async learnDh(target, id, skip, w) {
+        const pin = this.trust.pin(target, id), b = await this.call('bundles', Object.assign({ uid: target, skip, sig: 0 }, w || {})), x = (b.bundles || []).find(y => y.device === id);
+        if (pin && x && same(x.ik_sig, pin.ik_sig) && E.verifySpk(x)) this.trust.patch(target, id, p => { p.ik_dh = str(x.ik_dh); });
+    }
+    /** warum gerade an kein Gerät gesendet wird – in Worten, mit dem nächsten Schritt */
+    trustError(uid) {
+        const why = this.trust.notices(uid).map(x => x.why);
+        const e = new UserError(why.includes('new') ? 'Nicht gesendet: Diese Person nutzt ein neues Gerät, das du noch nicht angenommen hast. Entscheide oben im Chat.'
+            : why.includes(DOWN) ? 'Nicht gesendet: Ein Gerät dieser Person bietet das Signal-Protokoll plötzlich nicht mehr an. Entscheide oben im Chat.'
+                : why.includes('bad') ? 'Nicht gesendet: Die Geräte-Schlüssel dieser Person passen nicht zusammen. Zur Sicherheit wurde nichts verschickt.'
+                    : why.includes('no') ? 'Nicht gesendet: Du hast alle Geräte dieser Person abgelehnt. Unter „Sicherheitsnummer“ kannst du sie wieder annehmen.'
+                        : 'Nicht gesendet: Für diese Person gibt es gerade keine prüfbaren Geräte-Schlüssel. Bitte später noch einmal versuchen.');
+        e.code = 'TRUST';
+        return e;
+    }
+    /** neues eigenes Gerät entdeckt → sofort Bescheid geben (Entscheidung in der Oberfläche) */
+    onOwnDevice(first) {
+        try { this.app.tools.host.notify(first ? '📱 Eigene Geräte bestätigen' : '📱 Neues Gerät in deinem Chat', first ? 'Dein Chat ist auch auf einem anderen Gerät eingerichtet. Öffne den Chat und bestätige es einmal – bis dahin bekommt es keine Kopien deiner Nachrichten.' : 'Bist du das? Öffne den Chat und bestätige es – bis dahin bekommt es keine Kopien deiner Nachrichten.', false); } catch (e) { /* ohne Oberfläche */ }
+    }
+    /** Sitzung mit einem Gerät neu aufbauen: „hello“ mit neuem Pre-Key-Kopf (die Gegenseite sieht davon nichts; ältere Apps ignorieren den Inhalt) */
+    heal(who, dev) {
+        const h = this.get(this.key('chat_heal'), {}), id = who + '|' + dev;
+        if (Date.now() - (h[id] || 0) < HEAL_MS) return;
+        for (const [k, at] of Object.entries(h)) if (Date.now() - at > HEAL_MS) delete h[k];
+        h[id] = Date.now(); this.put(this.key('chat_heal'), h);
+        const q = this.get(this.key('chat_hello'), []);
+        if (!q.some(x => str(x.u).toLowerCase() === str(who).toLowerCase() && (!x.d || x.d === dev))) this.put(this.key('chat_hello'), q.concat([{ u: who, d: dev }]).slice(-500));
+    }
+    async helloTick() {
+        if (Date.now() - (this.helloAt || 0) < 4000) return;   // in kleinen Schritten (Anfrage-Grenze des Servers)
+        this.helloAt = Date.now();
+        const todo = this.get(this.key('chat_hello'), []).slice(0, 3);
+        for (const x of todo) {
+            let again = false;
+            try { await this.sendPayload(str(x.u).toLowerCase(), { t: 'hello', v: 2, id: rid(), at: Date.now(), conv: str(x.u).toLowerCase() }, { fresh: true, only: x.d }); }
+            catch (e) { again = !!e.net && int(x.n) < 10; }
+            const q = this.get(this.key('chat_hello'), []), i = q.findIndex(y => y.u === x.u && y.d === x.d);
+            if (i >= 0) { const y = q.splice(i, 1)[0]; if (again) q.push(Object.assign(y, { n: int(y.n) + 1 })); this.put(this.key('chat_hello'), q); }
+            if (again) break;
+        }
     }
     /** eine (empfangene oder eigene) Nachricht auf den Verlauf anwenden */
     apply(conv, p, fromMe, from) {
@@ -218,21 +368,21 @@ class Chat {
         this.put(this.key('chat_msgs'), c);
         return true;
     }
-    /** Geräte-Schlüssel der Gegenseite merken – Änderung = Warnung (möglicher Mitleser) */
-    checkKeys(uid, devs) {
-        const k = this.known(), now_ = devs.map(d => d.ik_sig).sort();
-        const was = k[uid];
-        if (!was) k[uid] = { keys: now_, verified: false, changed: false };
-        else if (JSON.stringify(was.keys) !== JSON.stringify(now_)) { const added = now_.some(x => !was.keys.includes(x)); k[uid] = { keys: now_, verified: added ? false : was.verified, changed: added || was.changed }; }
-        this.put(this.key('chat_known'), k);
-        return k[uid];
-    }
     store(uid, m) {
         const c = this.convs();
         const l = c[uid] = c[uid] || [];
         if (l.some(x => x.id === m.id)) return;
         l.push(m); l.sort((a, b) => a.at - b.at);
         if (l.length > KEEP) l.splice(0, l.length - KEEP);
+        this.put(this.key('chat_msgs'), c);
+    }
+    /** nach einer eingespielten Sicherung: eine Zeile je Unterhaltung statt vieler Fehler */
+    lostLine(conv, at) {
+        const c = this.convs(), l = c[conv] = c[conv] || [], id = 'rst' + at;
+        let m = l.find(x => x.id === id);
+        if (!m) { m = { id, sys: true, text: '', at: Date.now(), n: 0 }; l.push(m); }
+        m.n = int(m.n) + 1;
+        m.text = '⚠ ' + m.n + ' Nachricht(en) aus der Zeit vor der Wiederherstellung sind hier nicht lesbar. Neue Nachrichten kommen wieder an.';
         this.put(this.key('chat_msgs'), c);
     }
 
@@ -242,65 +392,155 @@ class Chat {
         this.busy = (async () => {
             const dev = await this.device(), mine = this.me().account.vrc_id;
             const d = await this.call('fetch', { device: dev.id });
-            const sess = this.sessions(), ids = [], devCache = {};
-            let got = 0, devChanged = false;
-            for (const m of d.msgs) {
-                ids.push(m.id);
-                let env; try { env = JSON.parse(m.body); } catch (e) { continue; }
-                if (env && env.g) {   // 3.5 Gruppennachricht (Sender-Schlüssel)
-                    try { const r = this.groupRecv(m, env, mine); if (r && r.counted) { got++; this.unreadMark(r.conv); } }
-                    catch (e) { this.store('g:' + str(env.g), { id: 'err' + m.id, sys: true, text: '⚠ Gruppennachricht konnte nicht entschlüsselt werden (' + e.message + ').', at: m.at * 1000 }); }
-                    continue;
-                }
-                const sk = m.from + '|' + m.from_dev;
-                try {
-                    if (env && env.p === SIGNAL) {   // 8.3 signal-v1 (libsignal)
-                        if (!(await this.sig.ready())) throw new Error('Nachricht nutzt signal-v1 – auf diesem Gerät nicht verfügbar.');
-                        const name = m.from + '.' + m.from_dev;
-                        let expect = null;
-                        if (!this.sig.hasSession(name) || env.t === 3) {
-                            const list = devCache[m.from] = devCache[m.from] || (await this.call('devices', { uid: m.from })).devices;
-                            const rd = list.find(x => x.device === m.from_dev);
-                            if (!rd || !remoteCapable(rd)) throw new Error('Signal-Schlüssel des Absender-Geräts nicht bestätigt.');
-                            expect = rd.sig_ik;
-                        }
-                        const text = await this.sig.decrypt(name, mine + '.' + dev.id, env, expect);
-                        if (this.handle(m, JSON.parse(text), mine)) { got++; }
-                        continue;
-                    }
-                    let st = sess[sk];
-                    // neue Sitzung, wenn die Gegenseite (neu) mit Pre-Key-Kopf beginnt
-                    if (env.pre && (!st || st.preEk !== env.pre.ek)) {
-                        if (env.pre.ik_sig && E.deviceId(env.pre.ik_sig) !== m.from_dev) throw new Error('Gerät passt nicht zum Schlüssel.');
-                        const a = E.accept(dev, env.pre);
-                        if (a.opk) { delete dev.opks[a.opk]; devChanged = true; }
-                        st = a.st; st.preEk = env.pre.ek;
-                    }
-                    if (!st) throw new Error('Keine Sitzung.');
-                    const r = E.decrypt(st, env);
-                    sess[sk] = r.st;
-                    if (this.handle(m, JSON.parse(r.text), mine)) got++;
-                } catch (e) { this.store(m.from === mine ? 'system' : m.from, { id: 'err' + m.id, sys: true, text: '⚠ Nachricht konnte nicht entschlüsselt werden (' + e.message + ').', at: m.at * 1000 }); }
-            }
-            this.put(this.key('chat_sess'), sess);
-            if (devChanged) this.put(this.key('chat_dev'), dev);
+            const ids = [];
+            this.taking = d.msgs.length > 0;
+            let got = d.msgs.length ? await this.lock(() => this.take(d.msgs, ids, mine)) : 0;
             got += this.groupRetry(mine);   // Gruppennachrichten, deren Schlüssel erst jetzt angekommen ist
-            if (ids.length) await this.call('ack', { device: dev.id, ids });
-            const sk2 = this.sig.available() ? this.sig.keys() : null;
-            if (sk2 && this.sig.refill(sk2, { opks: d.sig_opks, kybers: d.sig_kybers })) this.sig.saveKeys(sk2);
-            if (d.opks < 15) { E.addOpks(dev, 40); this.put(this.key('chat_dev'), dev); }
-            if (sk2 && dev.sigProtos === 0 && Date.now() - (dev.sigRetry || 0) > 6 * 3600000) { delete dev.sigProtos; this.put(this.key('chat_dev'), dev); }   // Server inzwischen aktualisiert?
-            if (d.opks < 15 || (sk2 && dev.sigProtos !== 0 && this.sig.needsPublish(sk2)) || (sk2 && dev.sigProtos === undefined)) await this.device();
+            if (ids.length) {
+                this.put(this.key('chat_acked'), ids);   // schon verarbeitet: kommt das Löschen beim Server nicht an, wird nichts doppelt geöffnet
+                await this.call('ack', { device: dev.id, ids });
+                this.put(this.key('chat_acked'), []);
+            }
+            this.taking = false;
+            const more = await this.lock(() => {
+                const dv = this.get(this.key('chat_dev'), null) || dev, sk2 = this.sig.available() ? this.sig.keys() : null;
+                if (sk2 && this.sig.refill(sk2, { opks: d.sig_opks, kybers: d.sig_kybers })) this.sig.saveKeys(sk2);
+                if (d.opks < 15) { E.addOpks(dv, 40); this.put(this.key('chat_dev'), dv); }
+                if (sk2 && dv.sigProtos === 0 && Date.now() - (dv.sigRetry || 0) > 6 * 3600000) { delete dv.sigProtos; this.put(this.key('chat_dev'), dv); }   // Server inzwischen aktualisiert?
+                return d.opks < 15 || (sk2 && dv.sigProtos !== 0 && this.sig.needsPublish(sk2)) || (sk2 && dv.sigProtos === undefined);
+            });
+            if (more) await this.device();
             this.error = '';
+            try { if (this.get(this.key('chat_hello'), []).length) await this.helloTick(); } catch (e) { /* beim nächsten Abruf wieder */ }
+            if (Date.now() - (this.ownAt || 0) > OWN_CHECK_MS) { this.ownAt = Date.now(); await this.ownDevices().catch(() => {}); }
             try { await this.wait.tick(); } catch (e) { /* 9.9: Warte-Nachrichten – beim nächsten Abruf wieder */ }
             if (got && this.app.tools && this.app.tools.host && this.app.tools.host.notify && !this.focus) this.app.tools.host.notify('💬 Neue Nachricht', got + ' neue verschlüsselte Nachricht' + (got === 1 ? '' : 'en'), false);
             return got;
-        })().catch(e => { this.error = e.message; throw e; }).finally(() => { this.busy = null; });
+        })().catch(e => { this.error = e.message; throw e; }).finally(() => { this.busy = null; this.taking = false; });
         return this.busy;
+    }
+    /** eigene Geräteliste abfragen und prüfen (ohne dieses Gerät) */
+    async ownDevices() {
+        const dev = this.get(this.key('chat_dev'), null) || {}, mine = this.me().account.vrc_id;
+        const l = (await this.call('devices', { uid: mine })).devices;
+        this.trust.assess(mine, l.filter(d => d.device !== dev.id));
+        return l;
+    }
+    /** abgeholte Nachrichten öffnen (nur unter lock). ids = was danach beim Server gelöscht werden darf */
+    async take(msgs, ids, mine) {
+        const dev = this.get(this.key('chat_dev'), null), box = this.box(), lists = {}, wait = new Set();
+        const acked = new Set(this.get(this.key('chat_acked'), [])), t0 = Date.now();
+        let got = 0, devChanged = false, offline = null;   // offline: erster Netzfehler – danach nicht für jede Nachricht neu warten
+        /** Gerät des Absenders über die Vertrauensliste bestätigen; keys = Schlüssel der Sitzung/des Pre-Key-Kopfs, fresh = Liste neu holen */
+        const pinOf = async (who, id, keys, fresh) => {
+            let p = this.trust.pin(who, id);
+            if (!p || fresh || (keys && !p.ik_dh)) {
+                if (offline) throw offline;
+                if (Date.now() - t0 > TAKE_MS) throw Object.assign(new Error('Zeit für diesen Abruf ist um.'), { net: true, later: true });
+                if (!lists[who]) { lists[who] = (await this.call('devices', { uid: who })).devices; this.trust.assess(who, lists[who].filter(d => d.device !== dev.id)); }
+                p = this.trust.pin(who, id);
+                if (p && keys && !p.ik_dh && lists[who].some(d => d.device === id)) { await this.learnDh(who, id, lists[who].map(d => d.device).filter(x => x !== id)); p = this.trust.pin(who, id); }
+            }
+            if (!p) throw new Error('Gerät des Absenders nicht bestätigt.');
+            if (keys && (!same(keys.ik_sig, p.ik_sig) || !same(keys.ik_dh, p.ik_dh))) throw Object.assign(new Error('Gerät passt nicht zum Schlüssel.'), { alien: true });
+            return p;
+        };
+        for (const m of msgs) {
+            if (acked.has(m.id)) { ids.push(m.id); continue; }
+            let env; try { env = JSON.parse(m.body); } catch (e) { ids.push(m.id); continue; }
+            if (env && env.g) {   // 3.5 Gruppennachricht (Sender-Schlüssel)
+                ids.push(m.id);
+                try { const r = this.groupRecv(m, env, mine); if (r && r.counted) { got++; this.unreadMark(r.conv); } }
+                catch (e) { this.store('g:' + str(env.g), { id: 'err' + m.id, sys: true, text: '⚠ Gruppennachricht konnte nicht entschlüsselt werden (' + e.message + ').', at: m.at * 1000 }); }
+                continue;
+            }
+            const low = str(m.from).toLowerCase(), who = low === str(mine).toLowerCase() ? mine : low, id = str(m.from_dev), sk = who + '|' + id;
+            if (!env || typeof env !== 'object' || !UID.test(low) || !/^[0-9a-f]{16}$/.test(id)) { ids.push(m.id); continue; }
+            if (wait.has(sk)) continue;   // eine frühere Nachricht dieses Geräts wartet noch
+            let text, pin, hello = null;
+            try {
+                if (env.p === SIGNAL) {   // 8.3 signal-v1 (libsignal)
+                    if (!(await this.sig.ready())) throw new Error('Nachricht nutzt signal-v1 – auf diesem Gerät nicht verfügbar.');
+                    const name = who + '.' + id, has = this.sig.hasSession(name);
+                    pin = await pinOf(who, id, null, !has || env.t === 3 || !(this.trust.pin(who, id) || {}).sig);
+                    if (!pin.sig) throw new Error('Signal-Schlüssel des Absender-Geräts nicht bestätigt.');
+                    if (env.t !== 3 && !has) throw Object.assign(new Error('Keine Sitzung.'), { heal: true });
+                    if (env.t !== 3 && this.sig.ident(name) !== pin.sig) throw new Error('Signal-Schlüssel passt nicht zum Gerät.');
+                    text = await this.sig.decrypt(name, mine + '.' + dev.id, env, pin.sig).catch(e => { throw Object.assign(new Error(e.message), { heal: !this.sig.isRepeat(e) }); });
+                } else if (env.pre) {
+                    const pre = env.pre;
+                    // Kopf immer vollständig und zum Absender-Gerät passend – auch wenn die Sitzung schon bekannt ist
+                    if (!canon(pre.ek) || !canon(pre.ik_dh) || E.deviceId(pre.ik_sig) !== id) throw new Error('Gerät passt nicht zum Schlüssel.');
+                    const was = box.byEk(sk, pre.ek);
+                    pin = await pinOf(who, id, was ? was.remote || {} : pre);
+                    if (was) { const r = E.decrypt(was, env); box.replace(sk, was, r.st); hello = r.st; text = r.text; }
+                    else {
+                        if (box.seen(pre.ek)) throw new Error('Nachricht wurde schon einmal zugestellt.');
+                        let a, r;
+                        try { a = E.accept(dev, pre); r = E.decrypt(a.st, env); } catch (e) { throw Object.assign(e, { heal: true }); }
+                        if (a.opk) { delete dev.opks[a.opk]; devChanged = true; }   // erst nach erfolgreichem Entschlüsseln verbraucht
+                        box.remember(pre.ek, pre.spk);
+                        hello = box.add(sk, r.st, { own: false, ek: pre.ek }); text = r.text;
+                    }
+                } else {
+                    if (!box.has(sk)) await pinOf(who, id, null);   // nur mit bestätigten Geräten neu aufbauen
+                    const r = box.open(sk, env);
+                    try { pin = await pinOf(who, id, r.was.remote || {}); } catch (e) { if (e.alien) box.drop(sk, r.was); throw e; }
+                    box.replace(sk, r.was, r.st); hello = r.st; text = r.text;
+                }
+                ids.push(m.id);
+                const p = JSON.parse(text);
+                if (p && p.t === 'hello') {    // Gegenseite hat neu aufgebaut → ab jetzt diese Sitzung
+                    if (hello) box.prefer(sk, hello);
+                    if (pin.st === 'ok' && this.app.rooms && this.app.rooms.crypt) this.app.rooms.crypt.again(who);   // ihr kann ein Kanal-Schlüssel entgangen sein
+                    continue;
+                }
+                if (pin.st === 'ok') { if (this.handle(m, p, mine)) got++; }
+                else if (pin.st === 'new' && p.t !== 'call') { this.trust.hold(who, id, m, p); if (who !== mine) { got++; this.unreadMark(who); } }
+            } catch (e) {
+                if (e.net) offline = e;
+                // später erneut – nicht beim Server löschen (die Frist läuft ab dem ersten Fehlversuch, nicht ab dem Absenden: man kann tagelang offline gewesen sein)
+                if (e.net) {
+                    if (this.late.size > 2000) this.late.clear();
+                    if (!this.late.has(m.id)) this.late.set(m.id, Date.now());
+                    if (e.later || Date.now() - this.late.get(m.id) < RETRY_MS) { wait.add(sk); continue; }
+                }
+                this.late.delete(m.id);
+                if (!ids.includes(m.id)) ids.push(m.id);
+                if (e.heal && (this.trust.pin(who, id) || {}).st === 'ok') this.heal(who, id);
+                if (dev.restoredAt && !e.alien && m.at * 1000 < dev.restoredAt + 60000) this.lostLine(who === mine ? 'system' : who, dev.restoredAt);
+                else this.store(who === mine ? 'system' : who, { id: 'err' + m.id, sys: true, text: '⚠ Nachricht konnte nicht entschlüsselt werden (' + e.message + ').', at: m.at * 1000 });
+            }
+        }
+        this.saveBox(box, dev);
+        if (devChanged) this.put(this.key('chat_dev'), dev);
+        return got;
+    }
+    /** Entscheidung der Person über ein Gerät (eigenes oder eines Kontakts) – danach Zurückgehaltenes anwenden bzw. verwerfen */
+    decide(uid, id, on, weak) {
+        if (!this.trust.pin(uid, id)) throw new UserError('Gerät nicht gefunden.');
+        this.trust.decide(uid, id, on, weak);
+        if (!weak) this.release(uid, id, on);
+        this.regroup(uid);
+    }
+    release(uid, id, on) {
+        const mine = this.me().account.vrc_id;
+        for (const x of this.trust.take(uid, id)) if (on) try { this.handle(x.m, x.p, mine); } catch (e) { /* einzelne kaputte Nachricht */ }
+    }
+    /** Gruppen mit dieser Person: vor der nächsten Nachricht neue Schlüssel verteilen (jetzt auch an das angenommene Gerät) */
+    regroup(uid) { const g = this.groups(); let ch = false; for (const x of Object.values(g)) if (!x.left && x.members.some(u => str(u).toLowerCase() === str(uid).toLowerCase())) { x.rotate = true; ch = true; } if (ch) this.saveGroups(g);
+        this.dropSenderKeys();   // 🔒-Kanäle und Alben genauso (wer dabei ist, weiß nur der Server → alle)
+    }
+    /** eigene Sende-Ketten der 🔒-Kanäle und Sender-Schlüssel der Alben verwerfen (nur zum Lesen bleiben sie) – vor dem nächsten Senden neue */
+    dropSenderKeys() {
+        const rc = this.get(this.key('rc_state'), null);
+        if (rc && rc.rooms) { for (const x of Object.values(rc.rooms)) x.my = null; this.put(this.key('rc_state'), rc); }
+        const al = this.get(this.key('al_state2'), null);
+        if (al && al.albums) { for (const x of Object.values(al.albums)) x.mine = null; this.put(this.key('al_state2'), al); }
     }
     /** entschlüsselte 1:1-Nutzlast anwenden (gleich für nexus-v1 und signal-v1) → true = neue Nachricht für den Zähler */
     handle(m, p, mine) {
-        if (p.t === 'gctl') { this.groupCtl(m.from, p, mine); return false; }
+        if (p.t === 'gctl') { this.groupCtl(m.from, p, mine, m.from_dev); return false; }
         if (p.t === 'akey' || p.t === 'akreq') { if (this.app.albums && this.app.albums.crypt) { const r = this.app.albums.crypt.onPayload(m.from, p); if (r && r.catch) r.catch(() => {}); } return false; }   // 9.9 Album-Schlüssel (nur über 1:1-E2E)
         if (p.t === 'rkey') { if (this.app.rooms && this.app.rooms.crypt) this.app.rooms.crypt.onKey(m.from, p, mine); return false; }   // 9.5 Sender-Schlüssel für 🔒-Kanäle (nur über 1:1-E2E)   // 3.5 Gruppen-Verwaltung und Sender-Schlüssel (nur über 1:1-E2E)
         if (p.t === 'call') { if (this.app.voice) this.app.voice.signal(m.from, p, mine); return false; }   // 3.7 Sprachanruf-Signalisierung
@@ -331,7 +571,7 @@ class Chat {
         let self = ''; try { self = this.selfId(); } catch (e) { /* ohne Konto */ }
         return Object.entries(c).filter(([id]) => CONV.test(id) && id !== self).map(([id, l]) => {
             const g = isGroup(id) ? groups[id.slice(2)] : null;
-            return { uid: id, group: !!g, left: !!(g && g.left), members: g ? g.members.length : 0, name: g ? g.name : names[id] || '', last: l[l.length - 1], unread: u[id] || 0, changed: !!(k[id] && k[id].changed), verified: !!(k[id] && k[id].verified) };
+            return { uid: id, group: !!g, left: !!(g && g.left), members: g ? g.members.length : 0, name: g ? g.name : names[id] || '', last: l[l.length - 1], unread: u[id] || 0, changed: !!(k[id] && k[id].changed) || this.trust.open(id).length > 0, verified: !!(k[id] && k[id].verified) };
         }).filter(x => !isGroup(x.uid) || groups[x.uid.slice(2)]).sort((a, b) => (b.last ? b.last.at : 0) - (a.last ? a.last.at : 0));
     }
     async open(uid) {
@@ -341,17 +581,31 @@ class Chat {
         if (uid === this.selfId()) throw new UserError(SELF_MSG);
         const dev = await this.device();
         const u = this.get(this.key('chat_unread'), {}); delete u[uid]; this.put(this.key('chat_unread'), u);
-        let safety = '', devices = [], info = null;
+        let safety = '', devices = [], wait = false;
         const signal = [];
         try {
-            const theirs = (await this.call('devices', { uid })).devices, mine = (await this.call('devices', { uid: this.me().account.vrc_id })).devices;
+            const theirs = (await this.call('devices', { uid })).devices, mine = await this.ownDevices();
+            this.ownAt = Date.now();
+            this.trust.assess(uid, theirs);
             devices = theirs.map(d => ({ device: d.device, created: d.created }));
-            info = theirs.length ? this.checkKeys(uid, theirs) : null;
-            if (theirs.length) safety = E.safetyNumber(mine.map(d => d.ik_sig).concat(mine.some(d => d.device === dev.id) ? [] : [dev.idSig.pub]), theirs.map(d => d.ik_sig));
+            const bad = this.trust.notices(uid).some(x => x.why === 'bad');
+            // Nummer über alle Geräte beider Seiten; für dieses Gerät zählt immer der eigene Schlüssel, nicht die Angabe des Servers
+            // Eigene Geräte zählen erst, wenn sie bestätigt sind – sonst würde die Nummer auch mit einem fremden Gerät auf beiden Seiten gleich aussehen.
+            const myId = this.me().account.vrc_id, others = mine.filter(d => d.device !== dev.id), ownSt = d => (this.trust.pin(myId, d.device) || {}).st;
+            const ownKeys = others.filter(d => ownSt(d) === 'ok').map(d => d.ik_sig).concat([dev.idSig.pub]);
+            wait = others.some(d => ownSt(d) === 'new');
+            if (theirs.length && !bad && !wait) safety = E.safetyNumber(ownKeys, theirs.map(d => d.ik_sig));
+            this.shown.set(uid, { safety, ids: theirs.map(d => d.device) });
             // 8.3 Signal-Sicherheitsnummer (libsignal-Fingerprint) je Gerätepaar: dieses Gerät ↔ Gerät der Gegenseite
-            const sk = this.sig.available() ? this.sig.keys() : null, myId = this.me().account.vrc_id;
-            if (sk) for (const d of theirs) if (remoteCapable(d)) signal.push({ device: d.device, number: this.sig.safetyNumber(myId, sk.pub, uid, d.sig_ik), active: this.sig.hasSession(uid + '.' + d.device) });
-            for (const d of devices) { const t = theirs.find(x => x.device === d.device); d.proto = this.protoFor(uid, t, this.sessions()); }
+            const sk = this.sig.available() ? this.sig.keys() : null, box = this.box();
+            if (sk && !bad) for (const d of theirs) if (remoteCapable(d)) signal.push({ device: d.device, number: this.sig.safetyNumber(myId, sk.pub, uid, d.sig_ik), active: this.sig.hasSession(uid + '.' + d.device) });
+            for (const d of devices) {
+                const pin = this.trust.pin(uid, d.device);
+                d.st = pin ? pin.st : 'bad';
+                d.proto = this.protoFor(uid, theirs.find(x => x.device === d.device), box);
+                if (d.st === 'ok' && d.proto === DOWN) this.trust.mark(uid, d.device, DOWN);
+            }
+            for (const d of others) if (ownSt(d) === 'ok' && this.protoFor(myId, d, box) === DOWN) this.trust.mark(myId, d.device, DOWN);
         } catch (e) { this.error = e.message; }
         const k = this.known()[uid] || {};
         // Gelesen-Häkchen: einmal je neuem Stand, abschaltbar
@@ -362,9 +616,12 @@ class Chat {
         }
         const favs = this.favs().filter(f => f.conv === uid).map(f => f.id);
         // 9.9: ohne Gerät der Gegenseite → Text darf warten (bleibt auf diesem Gerät); Sprach-Nachrichten-Stand für die Oberfläche
-        return { uid, messages: this.convs()[uid] || [], pins: cm.pins || [], favs, emoji: EMOJI, prefs: this.prefs(), safety, signal, devices, ready: devices.length > 0, verified: !!k.verified, changed: !!k.changed, error: this.error,
+        return { uid, messages: this.convs()[uid] || [], pins: cm.pins || [], favs, emoji: EMOJI, prefs: this.prefs(), safety, safety_wait: wait, signal, devices, ready: devices.length > 0, verified: !!k.verified, changed: !!k.changed, error: this.error,
+            trust: { items: this.trust.open(uid), held: this.trust.heldCount(uid) }, own: this.ownNotices(),
             can_wait: !devices.length && !this.error, waiting: this.wait.info(uid), voice: this.voice.state() };
     }
+    /** eigene Geräte, über die noch entschieden werden muss */
+    ownNotices() { return this.trust.open(this.me().account.vrc_id); }
     meta() { return this.get(this.key('chat_meta'), {}); }
     favs() { return this.get(this.key('chat_favs'), []); }
     prefs() { return Object.assign({ receipts: true }, this.get(this.key('chat_prefs'), {})); }
@@ -426,8 +683,9 @@ class Chat {
     sysNote(gid, text) { this.store('g:' + gid, { id: 's' + rid(), sys: true, text, at: Date.now() }); }
     /** Gruppen-Steuerung an alle Mitglieder (je 1:1-E2E); wer den Chat nicht eingerichtet hat, wird übersprungen */
     async groupTell(members, payload) {
-        const mine = this.me().account.vrc_id, failed = [];
-        for (const u of members) { if (u === mine) continue; try { await this.sendPayload(u, Object.assign({ t: 'gctl', id: rid(), at: Date.now() }, payload)); } catch (e) { failed.push(u); } }
+        const mine = this.me().account.vrc_id, failed = [], wait = [];
+        for (const u of members) { if (u === mine) continue; try { await this.sendPayload(u, Object.assign({ t: 'gctl', id: rid(), at: Date.now() }, payload)); } catch (e) { failed.push(u); if (e.code === 'TRUST') wait.push(u); } }
+        if (wait.length && payload.op !== 'leave') { const n = this.names(); this.sysNote(payload.gid, '⚠ Nicht erreicht: ' + wait.map(u => n[u] || u.slice(0, 12) + '…').join(', ') + '. Öffne den Chat mit dieser Person und entscheide dort über ihr Gerät – danach liest sie hier wieder mit.'); }
         return failed;
     }
     /** eigene Sender-Sitzung (neu bei Mitgliederwechsel, nach 100 Nachrichten oder 7 Tagen) – an alle Mitglieder verteilen */
@@ -456,8 +714,8 @@ class Chat {
         const body = JSON.stringify(env), out = [];
         for (const u of g.members) {
             let devs = [];
-            try { devs = (await this.call('devices', { uid: u })).devices; } catch (e) { devs = []; }
-            for (const d of devs) if (d.device !== dev.id) out.push({ to: u, dev: d.device, body });
+            try { devs = this.trust.assess(u, (await this.call('devices', { uid: u })).devices.filter(d => d.device !== dev.id)); } catch (e) { devs = []; }   // nur an bestätigte Geräte
+            for (const d of devs) out.push({ to: u, dev: d.device, body });
         }
         for (let i = 0; i < out.length; i += 50) await this.call('send', { device: dev.id, msgs: out.slice(i, i + 50) });
         return msg;
@@ -467,7 +725,9 @@ class Chat {
         const all = this.groups(), g = all[str(env.g)];
         if (!g || g.left || !g.members.includes(m.from)) return null;
         const pk = m.from + '|' + str(env.s), peer = g.peers && g.peers[pk];
-        if (!peer) {   // Schlüssel noch nicht da – kurz aufheben und nach dem nächsten Abholen erneut versuchen
+        const st = peer && peer.dev ? (this.trust.pin(m.from, peer.dev) || {}).st : '';   // Gerät inzwischen abgelehnt oder wieder offen?
+        if (st === 'no') return null;
+        if (!peer || st === 'new') {   // Schlüssel noch nicht da – kurz aufheben und nach dem nächsten Abholen erneut versuchen
             if (!retry) { const pend = this.get(this.key('chat_gpend'), []); pend.push({ from: m.from, at: m.at, env, id: m.id }); this.put(this.key('chat_gpend'), pend.slice(-300)); }
             return { pending: true };
         }
@@ -504,7 +764,7 @@ class Chat {
         return got;
     }
     /** Gruppen-Steuerung (kommt nur über 1:1-E2E): sync = Name/Mitglieder (nur vom Admin), key = Sender-Schlüssel, leave */
-    groupCtl(from, p, mine) {
+    groupCtl(from, p, mine, dev) {
         const gid = str(p.gid);
         if (!/^[0-9a-f]{16}$/.test(gid)) return;
         const all = this.groups(), names = this.names(), nm = u => names[u] || (u === mine ? 'Du' : u.slice(0, 12) + '…');
@@ -532,7 +792,7 @@ class Chat {
             if (Buffer.from(str(p.ck), 'base64').length !== 32 || Buffer.from(str(p.sigPub), 'base64').length !== 32) return;
             g.peers = g.peers || {};
             const k = from + '|' + str(p.sid);
-            if (!g.peers[k]) g.peers[k] = { ck: str(p.ck), idx: Math.max(0, int(p.idx)), sigPub: str(p.sigPub), skipped: {} };
+            if (!g.peers[k]) g.peers[k] = { ck: str(p.ck), idx: Math.max(0, int(p.idx)), sigPub: str(p.sigPub), dev: str(dev), skipped: {} };
             this.saveGroups(all);
         } else if (p.op === 'leave') {
             if (!g || !g.members.includes(from)) return;
@@ -556,15 +816,28 @@ class Chat {
             case 'chat_list': {
                 await this.device();
                 if (input.poll === '1') { await this.poll().catch(() => {}); await this.wait.requests().catch(() => {}); }
-                return { items: this.list(), error: this.error, device: (this.get(this.key('chat_dev'), null) || {}).id || '', requests: this.wait.reqs, requests_error: this.wait.reqErr };
+                return { items: this.list(), error: this.error, own: this.ownNotices(), device: (this.get(this.key('chat_dev'), null) || {}).id || '', requests: this.wait.reqs, requests_error: this.wait.reqErr };
             }
             case 'chat_open': { this.focus = true; await this.poll().catch(() => {}); return await this.open(input.uid); }
             case 'chat_send': { const m = await this.send(input.uid, input.text); return Object.assign(await this.open(input.uid), { sent: m.id }); }
-            case 'chat_verify': { const uid = str(input.uid).toLowerCase(); const k = this.known(); if (!k[uid]) throw new UserError('Noch keine Schlüssel bekannt.'); k[uid].verified = input.on !== '0'; k[uid].changed = false; this.put(this.key('chat_known'), k); return await this.open(uid); }
+            case 'chat_verify': {
+                const uid = str(input.uid).toLowerCase(), on = input.on !== '0', sh = this.shown.get(uid);
+                if (!this.known()[uid]) throw new UserError('Noch keine Schlüssel bekannt.');
+                if (input.on === 'seen') { this.trust.seen(uid); return await this.open(uid); }   // Hinweis „Schlüssel geändert“ gelesen – nicht verglichen
+                if (on && (!sh || !sh.safety || (input.safety && str(input.safety) !== sh.safety))) throw new UserError('Die Sicherheitsnummer hat sich gerade geändert – bitte noch einmal vergleichen.');
+                const { got, lost } = this.trust.verify(uid, on, on ? sh.ids : []);
+                for (const id of got) this.release(uid, id, true);
+                if (got.length || lost.length) this.regroup(uid);
+                return await this.open(uid);
+            }
+            // Gerät eines Kontakts: annehmen / ablehnen / dem einfacheren Verfahren zustimmen
+            case 'chat_trust': { const uid = str(input.uid).toLowerCase(); this.decide(uid, str(input.device), input.on !== '0', input.weak === '1'); return await this.open(uid); }
+            // eigenes neues Gerät: „Das bin ich“ (Entfernen läuft über chat_device_remove)
+            case 'chat_device_own': { this.decide(this.me().account.vrc_id, str(input.device), true, input.weak === '1'); return Object.assign(await this.action('chat_devices', {}), input.weak === '1' ? {} : { msg: 'Gerät bestätigt – es bekommt ab jetzt Kopien deiner Nachrichten.' }); }
             case 'chat_blur': this.focus = false; return { ok: true };
             // 9.5.2: kleine Statusabfrage für die rechte Leiste – richtet nichts ein, fragt nicht den Server (nur lokale Daten)
             case 'chat_state': {
-                try { const u = this.get(this.key('chat_unread'), {}); let n = 0; for (const v of Object.values(u)) n += Math.max(0, int(v)); return { setup: !!this.get(this.key('chat_dev'), null), unread: n, error: this.error, voice_blocked: this.voice.blocked() }; }
+                try { const u = this.get(this.key('chat_unread'), {}); let n = 0; for (const v of Object.values(u)) n += Math.max(0, int(v)); return { setup: !!this.get(this.key('chat_dev'), null), own_new: this.ownNotices().length, unread: n, error: this.error, voice_blocked: this.voice.blocked() }; }
                 catch (e) { return { setup: false, unread: 0, error: '', voice_blocked: this.voice.blocked() }; }
             }
             case 'chat_voice_state': return this.voice.state();   // 9.9: nur lokal – Panik/Privat von außen (Uhr, Handy, Stream Deck, Safeword) erkennen
@@ -664,13 +937,14 @@ class Chat {
             }
             case 'chat_prefs': { const p = this.prefs(); if (input.receipts !== undefined) p.receipts = input.receipts === '1' || input.receipts === true; this.put(this.key('chat_prefs'), p); return { prefs: p, msg: 'Gespeichert.' }; }
             case 'chat_devices': {
-                const dev = await this.device(), mine = (await this.call('devices', { uid: this.me().account.vrc_id })).devices;
-                return { device: dev.id, items: mine.map(d => ({ device: d.device, created: int(d.created), last_seen: int(d.last_seen), current: d.device === dev.id })) };
+                const dev = await this.device(), mine = await this.ownDevices(), me = this.me().account.vrc_id;
+                return { device: dev.id, own: this.ownNotices(), items: mine.map(d => ({ device: d.device, created: int(d.created), last_seen: int(d.last_seen), current: d.device === dev.id, st: d.device === dev.id ? 'ok' : (this.trust.pin(me, d.device) || { st: 'bad' }).st })) };
             }
             case 'chat_device_remove': {
                 const dev = await this.device();
                 if (str(input.device) === dev.id) throw new UserError('Dieses Gerät kann sich nicht selbst entfernen.');
                 await this.call('remove', { device: str(input.device) });
+                if (this.trust.pin(this.me().account.vrc_id, str(input.device))) this.decide(this.me().account.vrc_id, str(input.device), false);   // meldet es sich wieder an, bekommt es trotzdem nichts
                 return Object.assign(await this.action('chat_devices', {}), { msg: 'Gerät entfernt – es bekommt keine Nachrichten mehr.' });
             }
             case 'chat_clear': { const c = this.convs(); delete c[str(input.uid).toLowerCase()]; this.put(this.key('chat_msgs'), c); return { items: this.list() }; }

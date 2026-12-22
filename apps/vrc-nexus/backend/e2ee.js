@@ -30,7 +30,16 @@ function dh(privDer, pubRaw) {
     return out;
 }
 const sign = (privDer, data) => crypto.sign(null, data, crypto.createPrivateKey({ key: unb64(privDer), format: 'der', type: 'pkcs8' }));
-const verify = (pubRaw, data, sig) => { try { return crypto.verify(null, data, ePub(pubRaw), unb64(sig)); } catch (e) { return false; } };
+/** y-Werte der Punkte kleiner Ordnung auf Edwards25519 (0, 1, −1, zwei der Ordnung 8), 32 Byte little-endian */
+const LOW_ORDER = new Set(['00'.repeat(32), '01' + '00'.repeat(31), 'ec' + 'ff'.repeat(30) + '7f',
+    '26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05', 'c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a']);
+/** Ed25519-Punkt (Schlüssel oder R der Signatur) kleiner Ordnung oder nicht eindeutig kodiert (y ≥ p)? Kein ehrliches Gerät erzeugt so etwas. */
+function weakPoint(b) {
+    const y = Buffer.from(b.subarray(0, 32));
+    y[31] &= 0x7f;
+    return LOW_ORDER.has(y.toString('hex')) || (y[0] >= 0xed && y[31] === 0x7f && y.subarray(1, 31).every(x => x === 0xff));
+}
+const verify = (pubRaw, data, sig) => { try { if (weakPoint(unb64(pubRaw)) || weakPoint(unb64(sig))) return false; return crypto.verify(null, data, ePub(pubRaw), unb64(sig)); } catch (e) { return false; } };
 const hkdf = (ikm, salt, info, len) => Buffer.from(crypto.hkdfSync('sha256', ikm, salt, info, len));
 const hmac = (key, data) => crypto.createHmac('sha256', key).update(data).digest();
 const ser = k => ({ pub: b64(k.pub), priv: b64(k.priv) });
@@ -70,11 +79,17 @@ function safetyNumber(myKeys, theirKeys) {
     return (a < b ? a + b : b + a).match(/.{5}/g).join(' ');
 }
 
+/** Signierter Pre-Key gültig? Die Signatur deckt spk.pub UND ik_dh ab – sie verbindet also ik_dh mit ik_sig. b = { ik_dh, ik_sig, spk: { pub, sig } } */
+function verifySpk(b) {
+    const spk = b && b.spk;
+    if (!spk || [b.ik_dh, b.ik_sig, spk.pub].some(x => unb64(x).length !== 32) || unb64(spk.sig).length !== 64) return false;
+    return verify(b.ik_sig, Buffer.concat([Buffer.from('spk'), unb64(spk.pub), unb64(b.ik_dh)]), spk.sig);
+}
+
 // ---------- X3DH ----------
 /** Absender: Sitzung mit einem Geräte-Paket des Empfängers aufbauen */
 function initiate(dev, b) {
-    const ok = verify(b.ik_sig, Buffer.concat([Buffer.from('spk'), unb64(b.spk.pub), unb64(b.ik_dh)]), b.spk.sig);
-    if (!ok) throw new Error('Signatur des Pre-Keys ungültig – Sitzung abgebrochen.');
+    if (!verifySpk(b)) throw new Error('Signatur des Pre-Keys ungültig – Sitzung abgebrochen.');
     const ek = ser(genX());
     const parts = [dh(dev.idDh.priv, b.spk.pub), dh(ek.priv, b.ik_dh), dh(ek.priv, b.spk.pub)];
     if (b.opk) parts.push(dh(ek.priv, b.opk.pub));
@@ -88,6 +103,8 @@ function initiate(dev, b) {
 }
 /** Empfänger: erste Nachricht mit Pre-Key-Kopf → Sitzung */
 function accept(dev, pre) {
+    if ([pre.ik_dh, pre.ik_sig, pre.ek].some(x => unb64(x).length !== 32)) throw new Error('Pre-Key-Kopf unvollständig.');
+    if (!Number.isInteger(pre.spk) || !(pre.opk === undefined || Number.isInteger(pre.opk))) throw new Error('Pre-Key-Nummer ungültig.');
     const spkPriv = pre.spk === dev.spk.id ? dev.spk.priv : dev.oldSpk && dev.oldSpk[pre.spk] && dev.oldSpk[pre.spk].priv;
     if (!spkPriv) throw new Error('Unbekannter signierter Pre-Key.');
     const parts = [dh(spkPriv, pre.ik_dh), dh(dev.idDh.priv, pre.ek), dh(spkPriv, pre.ek)];
@@ -176,4 +193,4 @@ function decrypt(st0, env) {
     return { st, text: p.toString('utf8') };
 }
 
-module.exports = { newDevice, rotateSpk, addOpks, bundle, deviceId, safetyNumber, initiate, accept, encrypt, decrypt, MAX_SKIP };
+module.exports = { newDevice, rotateSpk, addOpks, bundle, deviceId, verifySpk, safetyNumber, weakPoint, initiate, accept, encrypt, decrypt, MAX_SKIP };

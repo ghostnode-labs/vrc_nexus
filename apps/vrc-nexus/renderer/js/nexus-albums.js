@@ -37,6 +37,7 @@
                 + (a.kind === 'event' && a.open_until ? '<p class="small">' + esc(a.upload ? T('Offen zum Hochladen bis') + ' ' + date(a.open_until) : a.why) + '</p>' : '')
                 + '<button type="button" class="btn" data-alopen="' + a.id + '">' + esc(T('Öffnen')) + '</button></section>').join('')
                 : '<section class="panel sz-xl"><p class="nc-empty">' + esc(T('Noch keine Alben. Lege eins an und lade Freunde ein – oder öffne die Foto-Wand eines Club-Events.')) + '</p></section>')
+            + (S.mod ? '<section class="panel sz-m" data-card="alben-moderation"><h3>🛡 ' + esc(T('Gemeldete Album-Bilder')) + '</h3><p class="small muted">' + esc(T('Für die Community-Moderation: offene Meldungen aus allen Alben. Bilder siehst du erst nach einem Klick und nur mit gültigem Verified 18+.')) + '</p><button type="button" class="btn btn-sm" data-almod>' + esc(T('Meldungen ansehen')) + '</button><div id="alModReps"></div></section>' : '')
             + '</div>';
     }
     function photoHtml(p, v) {
@@ -46,7 +47,7 @@
         const src = 'nexus.php?alimg=' + a.id + ':' + p.id;
         return '<figure class="al-ph"><a class="al-img" href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="' + esc(p.cap || T('Album-Bild')) + '" loading="lazy"></a>'
             + '<figcaption class="small">' + (p.cap ? '<b>' + esc(p.cap) + '</b><br>' : '') + '<span class="muted">' + esc(name) + ' · ' + esc(date(p.created)) + '</span> '
-            + (p.verified ? '<span title="' + esc(T('Signatur des Geräts bestätigt')) + '">✔</span>' : '<span title="' + esc(T('Signatur nicht prüfbar')) + '">⚠</span>') + '</figcaption>'
+            + (p.verified ? '<span title="' + esc(T('Signatur des Geräts bestätigt')) + '">✔</span>' : '<span title="' + esc(T('Signatur nicht prüfbar')) + '">⚠ ' + esc(T('nicht bestätigt')) + '</span>') + '</figcaption>'
             + '<div class="nx-row">' + (mine || a.lead ? '<button type="button" class="btn btn-sm" data-aldel="' + p.id + '">' + esc(T('Löschen')) + '</button>' : '')
             + (!mine ? '<button type="button" class="btn btn-sm" data-alrep="' + p.id + '">' + esc(T('Melden')) + '</button>' : '') + '</div></figure>';
     }
@@ -57,6 +58,7 @@
             + '<h2>' + esc(KIND[a.kind][0] + ' ' + a.name) + '</h2></div><p class="muted small">' + esc(E2E) + '</p>'
             + (a.kind === 'event' ? '<p class="small">' + esc(a.upload ? T('Foto-Wand offen bis') + ' ' + date(a.open_until) + ' – ' + T('die Event-Leitung moderiert.') : a.why) + '</p><p class="small muted">ℹ ' + esc(T('Bei öffentlichen Events bekommt jede Person mit Zusage Zugriff auf die Foto-Wand.')) + '</p>' : '')
             + (v.new_members && v.new_members.length ? '<p class="small al-new-mem" role="status">👋 ' + esc(T('Neu im Album:')) + ' ' + esc(v.new_members.join(', ')) + '</p>' : '')
+            + (v.new_devices && v.new_devices.length ? '<p class="small al-new-mem" role="status">📱 ' + esc(T('Neues Gerät bei:')) + ' ' + esc(v.new_devices.join(', ')) + '</p>' : '')
             + (a.upload ? '<form id="alUp" class="al-form al-up"><label>' + esc(T('Bild (PNG, JPEG oder WebP)')) + '<input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label>'
                 + '<label>' + esc(T('Bildunterschrift (optional, wird mitverschlüsselt)')) + '<input name="caption" maxlength="500"></label><button class="btn btn-gold"' + (S.busy ? ' disabled' : '') + '>🔒 ' + esc(T('Verschlüsseln & hochladen')) + '</button></form>' : '')
             + (v.asked && v.asked.length ? '<p class="small" role="status">🔑 ' + esc(T('Fehlende Schlüssel angefragt – Bilder erscheinen, sobald die Autor:innen online waren.')) + '</p>' : '')
@@ -78,14 +80,38 @@
     function syncKind() { const f = box.querySelector('#alNew'); if (!f) return; const k = f.kind.value; f.querySelectorAll('[data-alfor]').forEach(x => { x.hidden = x.dataset.alfor !== k; }); }
     function loadList() {
         S.cur = 0; S.view = null;
+        if (S.mod === undefined) { S.mod = false; UI.api('comm_me').then(m => { S.mod = !!m.mod; if (S.mod && !S.cur && S.list) render(); }).catch(() => {}); }
         return Promise.all([UI.api('al_list'), UI.api('al_targets').catch(() => ({ clubs: [], events: [] }))]).then(([l, t]) => { S.list = l; S.targets = t; render(); })
             .catch(e => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });
     }
+    /** Neues bleibt sichtbar, solange das Album offen ist (die App meldet es nur einmal) */
+    const keepNews = (v, id) => { if (S.view && S.view.album.id === id) for (const k of ['new_members', 'new_devices']) v[k] = [...new Set([...(S.view[k] || []), ...(v[k] || [])])]; };
+    const REP = window.NexusReport;
+    /** Liste offener Meldungen (id 0 = Community-Moderation, alle Alben). Ein geprüftes Bild wird erst nach Klick geladen; ob die Person es
+     *  sehen darf (Leitung bzw. gültiges Verified 18+), entscheidet die Webseite. */
+    function reportsHtml(r, id) {
+        return r.items.length ? '<ul class="al-mem">' + r.items.map(x => '<li data-alrepid="' + x.id + '">#' + x.photo + (id ? '' : ' · ' + esc(T('Album')) + ' ' + x.album) + ' ' + REP.pill(x, true)
+            + (x.gone ? ' <span class="small">' + esc(T('Das Bild ist im Album schon gelöscht.')) + '</span>' : '') + ' <small class="muted">' + esc(date(x.created)) + '</small>' + REP.reason(x, x.reason)
+            + (x.image === true && !REP.unproven(x) ? '<button type="button" class="btn btn-sm" data-alrepimg="' + x.id + '">' + esc(T(id ? 'Gemeldetes Bild ansehen' : 'Gemeldetes Bild ansehen (kann 18+ sein)')) + '</button>' : '')
+            + '<button type="button" class="btn btn-sm" data-alres="' + x.id + '" data-alid="' + id + '" data-do="keep">' + esc(T(x.gone ? 'Erledigt' : 'Bleibt')) + '</button>'
+            + (x.gone ? '' : '<button type="button" class="btn btn-sm btn-danger" data-alres="' + x.id + '" data-alid="' + id + '" data-do="delete">' + esc(T('Bild löschen')) + '</button>') + '</li>').join('') + '</ul>' : '<p class="small muted">' + esc(T('Keine offenen Meldungen.')) + '</p>';
+    }
+    function loadReports(id) {
+        return UI.api('al_reports', { album: id }).then(r => { const el = box.querySelector(id ? '#alReps' : '#alModReps'); dropImages(); if (el) el.innerHTML = reportsHtml(r, id); }).catch(x => UI.toast(x.message, true));
+    }
+    const dropImages = () => box.querySelectorAll('img[data-alproof]').forEach(i => { URL.revokeObjectURL(i.src); i.remove(); });
+    function showProof(btn) {
+        btn.disabled = true;
+        return fetch('nexus.php?alrep=' + btn.dataset.alrepimg).then(async r => { if (!r.ok) throw new Error(((await r.json().catch(() => ({}))).error) || T('Bild nicht gefunden.')); return r.blob(); })
+            .then(b => { if (!btn.isConnected) return; const i = document.createElement('img'); i.dataset.alproof = '1'; i.className = 'al-proof'; i.alt = T('Gemeldetes Bild'); i.src = URL.createObjectURL(b); btn.replaceWith(i); })
+            .catch(x => { btn.disabled = false; UI.toast(T(x.message), true); });
+    }
+    document.addEventListener('nexus-nsfw-off', dropImages);   // Panik: gemeldete Bilder sofort weg
     function openAlbum(id) {
         S.cur = id;
-        return UI.api('al_photos', { album: id }).then(v => { S.view = v; render(); }).catch(e => { UI.toast(e.message, true); loadList(); });
+        return UI.api('al_photos', { album: id }).then(v => { keepNews(v, id); S.view = v; render(); }).catch(e => { UI.toast(e.message, true); loadList(); });
     }
-    const act = (a, d, after) => UI.api(a, d).then(r => { if (r.msg) UI.toast(r.msg); return after ? after(r) : null; }).catch(e => UI.toast(e.message, true));
+    const act = (a, d, after) => UI.api(a, d).then(r => { if (r.msg) UI.toast(REP.msg(r.msg)); return after ? after(r) : null; }).catch(e => UI.toast(e.message, true));
     box.addEventListener('change', e => { if (e.target.name === 'kind') syncKind(); });
     box.addEventListener('click', async e => {
         const o = e.target.closest('[data-alopen]'); if (o) return openAlbum(+o.dataset.alopen);
@@ -93,26 +119,31 @@
         const acc = e.target.closest('[data-alacc]'); if (acc) return act('al_accept', { album: acc.dataset.alacc }, () => openAlbum(+acc.dataset.alacc));
         const dec = e.target.closest('[data-aldec]'); if (dec) return act('al_decline', { album: dec.dataset.aldec }, loadList);
         if (e.target.closest('[data-almore]') && S.view && S.view.next) {
-            const v = S.view; return UI.api('al_photos', { album: S.cur, before: v.next }).then(n => { v.items = v.items.concat(n.items); v.more = n.more; v.next = n.next; render(); }).catch(x => UI.toast(x.message, true));
+            const v = S.view; return UI.api('al_photos', { album: S.cur, before: v.next }).then(n => { keepNews(n, v.album.id); v.new_members = n.new_members; v.new_devices = n.new_devices; v.items = v.items.concat(n.items); v.more = n.more; v.next = n.next; render(); }).catch(x => UI.toast(x.message, true));
         }
         const id = S.cur;
         const del = e.target.closest('[data-aldel]'); if (del) { if (await UI.confirmAsk(T('Dieses Bild löschen?'), { danger: true })) act('al_photo_delete', { album: id, photo: del.dataset.aldel }, () => openAlbum(id)); return; }
         const rep = e.target.closest('[data-alrep]');
         if (rep) {
-            const why = await UI.ask(T('Warum meldest du dieses Bild? Nur dieses eine Bild und die Signatur der Autorin/des Autors gehen an die Leitung des Albums.'), { maxLength: 300, okLabel: T('Melden') });
-            if (why && why.trim()) act('al_report', { album: id, photo: rep.dataset.alrep, reason: why.trim() });
+            const why = await REP.ask(T('Warum meldest du dieses Bild? Nur dieses eine Bild und die Signatur der Autorin/des Autors gehen an die Leitung des Albums.'));
+            if (why) act('al_report', { album: id, photo: rep.dataset.alrep, reason: why.reason, category: why.category });
             return;
         }
         const rm = e.target.closest('[data-alrm]'); if (rm) { if (await UI.confirmAsk(T('Aus dem Album entfernen? Neue Bilder sieht diese Person dann nicht mehr.'))) act('al_remove', { album: id, vrc_id: rm.dataset.alrm }, () => openAlbum(id)); return; }
         if (e.target.closest('[data-alleave]')) { if (await UI.confirmAsk(T('Album verlassen?'))) act('al_leave', { album: id }, loadList); return; }
         if (e.target.closest('[data-aldelall]')) { if (await UI.confirmAsk(T('Album mit allen Bildern endgültig löschen?'), { danger: true })) act('al_delete', { album: id }, loadList); return; }
         if (e.target.closest('[data-alreps]')) {
-            const r = await UI.api('al_reports', { album: id }).catch(x => { UI.toast(x.message, true); return null; }); if (!r) return;
-            const el = box.querySelector('#alReps');
-            el.innerHTML = r.items.length ? '<ul class="al-mem">' + r.items.map(x => '<li>#' + x.photo + ' · ' + esc(x.reason) + ' <small class="muted">' + esc(date(x.created)) + '</small> <button type="button" class="btn btn-sm" data-alres="' + x.id + '" data-do="keep">' + esc(T('Bleibt')) + '</button><button type="button" class="btn btn-sm btn-danger" data-alres="' + x.id + '" data-do="delete">' + esc(T('Bild löschen')) + '</button></li>').join('') + '</ul>' : '<p class="small muted">' + esc(T('Keine offenen Meldungen.')) + '</p>';
+            await loadReports(id);
             return;
         }
-        const res = e.target.closest('[data-alres]'); if (res) act('al_report_resolve', { id: res.dataset.alres, do: res.dataset.do }, () => openAlbum(id));
+        if (e.target.closest('[data-almod]')) return loadReports(0);
+        const pr = e.target.closest('[data-alrepimg]'); if (pr) return showProof(pr);
+        const res = e.target.closest('[data-alres]');
+        if (res) {
+            const rid = +res.dataset.alid;
+            return UI.api('al_report_resolve', { id: res.dataset.alres, do: res.dataset.do }).then(r => { UI.toast(T(r.msg)); return rid ? openAlbum(rid) : loadReports(0); })
+                .catch(x => { const gone = REP.gone(x); UI.toast(T(x.message), !gone); if (gone) loadReports(rid); });
+        }
     });
     box.addEventListener('submit', e => {
         e.preventDefault();
@@ -121,9 +152,12 @@
         if (f.id === 'alInv') return act('al_invite', { album: S.cur, vrc_id: f.vrc_id.value }, () => openAlbum(S.cur));
         if (f.id === 'alUp') {
             const file = f.file.files && f.file.files[0]; if (!file || S.busy) return;
-            const body = new FormData(); body.append('act', 'al_upload'); body.append('album', String(S.cur)); body.append('caption', f.caption.value); body.append('file', file);
+            const id = S.cur, caption = f.caption.value;
             S.busy = true; UI.toast('🔒 ' + T('Bild wird bereinigt, verschlüsselt und hochgeladen …'));
-            fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body }).then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); UI.toast(d.msg); })
+            // zuerst richtig herum drehen – die Angabe dazu steckt in den Metadaten, die gleich entfernt werden
+            window.NexusImgOrient.upright(file).catch(() => { throw new Error(T('Das Bild ließ sich nicht richtig herum drehen – nichts hochgeladen.')); })
+                .then(img => { const body = new FormData(); body.append('act', 'al_upload'); body.append('album', String(id)); body.append('caption', caption); body.append('file', img, file.name); return fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body }); })
+                .then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); UI.toast([d.msg].concat(d.hints || []).map(x => T(x)).join(' ')); })
                 .catch(x => UI.toast(x.message, true)).finally(() => { S.busy = false; openAlbum(S.cur); });
         }
     });

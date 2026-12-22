@@ -22,6 +22,8 @@ const PHOTOS = { album: ALBUM(1, 'friends', 'Sommer-Treffen am See mit einem rec
     members: [{ vrc_id: ME, name: 'Ich', devices: 1 }, { vrc_id: MIRA, name: 'Mira', devices: 2 }, { vrc_id: KAI, name: 'Kai mit sehr langem Anzeigenamen', devices: 0 }],
     items: [{ id: 11, author: ME, created: now - 100, size: 2e5, mime: 'image/png', at: now * 1000, cap: 'Sonnenuntergang', verified: true }, { id: 12, author: MIRA, created: now - 200, size: 3e5, mime: 'image/png', cap: '', verified: false },
         { id: 13, author: MIRA, created: now - 300, size: 1e5, pending: true }, { id: 14, author: KAI, created: now - 400, size: 1e5, mime: 'image/jpeg', cap: 'Eine sehr lange Bildunterschrift, die umbrechen muss, ohne aus der Kachel zu laufen – auch auf dem Handy', verified: true }] };
+const NOTICE = '⚠ Nicht bestätigt – der Text stammt von der meldenden Person und kann gefälscht sein';
+const REPORTS = [{ id: 1, photo: 12, reason: 'Beleidigend', created: now - 50, verified: true, unverified: false, notice: '', image: true, gone: true }, { id: 2, photo: 14, image: false, gone: false, reason: NOTICE + ' · Drohung im Bild', created: now - 40, verified: false, unverified: true, notice: NOTICE }];
 const seg = (h, m, len, w) => ({ s: day0 + h * 3600 + m * 60, e: day0 + h * 3600 + m * 60 + len * 60, world: w, wid: W1 });
 const MEET = { span: 'day', from: day0, to: day0 + 86400, day: new Date(day0 * 1000).toISOString().slice(0, 10), prev: '2000-01-01', next: '', total: 12000,
     persons: [{ key: MIRA, id: MIRA, name: 'Mira', friend: true, total: 7200, segs: [seg(18, 0, 60, 'Lofi Café'), seg(20, 30, 60, 'Club Nacht')] }, { key: KAI, id: KAI, name: 'Kai mit sehr langem Anzeigenamen', friend: true, total: 4800, segs: [seg(9, 0, 80, 'The Great Pug')] }] };
@@ -37,13 +39,17 @@ const TODAY = { on: true, day: MEET.day, priv: false, years: [{ ago: 1, day: '20
     const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(String(e)));
     await p.route('**/nexus.php?alimg=*', route => route.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
+    let proofs = 0;
+    await p.route('**/nexus.php?alrep=*', route => { proofs++; return route.fulfill(proofs === 1 ? { status: 403, contentType: 'application/json', body: JSON.stringify({ error: 'Gemeldete Bilder darf nur ansehen, wer ein gültiges Verified 18+ hat und 18+ eingeschaltet hat.' }) } : { status: 200, contentType: 'image/png', body: PNG }); });
     await p.route('**/nexus.php', async route => {
         const q = new URLSearchParams(route.request().postData() || ''), act = q.get('act') || '';
         const j = o => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
         if (act === 'home_data') { const r = await route.fetch(); const d = await r.json(); d.memories = { today: TODAY, points: POINTS }; return j(d); }
+        if (act === 'comm_me') return j({ vrc_id: ME, name: 'Ich', mod: true, nsfw: true, reactions: [], sanction: { banned: 0, mute_until: 0 } });
         if (act === 'al_list') return j(LIST);
         if (act === 'al_targets') return j(TARGETS);
         if (act === 'al_photos') return j(PHOTOS);
+        if (act === 'al_reports') return j({ items: REPORTS.map(r => Object.assign({ album: 1 }, r)) });
         if (act === 'mem_meet') return j(MEET);
         if (act === 'mem_points') return j(POINTS);
         if (/^(al_|mem_)/.test(act)) return j({ ok: true });
@@ -68,6 +74,20 @@ const TODAY = { on: true, day: MEET.day, priv: false, years: [{ ago: 1, day: '20
             assert.ok(await p.$('#alBox .al-pending'), 'fehlender Schlüssel sichtbar');
             assert.ok(!(await p.$('#alBox .al-ph:first-child [data-alrep]')), 'eigenes Bild nicht meldbar');
             assert.ok(await p.$('#alBox [data-alrm]') && await p.$('#alBox #alInv') && await p.$('#alBox #alUp'), 'Besitzerin: einladen, entfernen, hochladen');
+        }
+        if (name === 'Albenliste') {
+            await p.click('#alBox [data-almod]'); await p.waitForSelector('#alModReps li');
+            assert.strictEqual(proofs, 0, 'Bild erst nach Klick'); assert.strictEqual(await p.$$eval('#alModReps [data-alrepimg]', l => l.length), 1, 'nur geprüfte Meldung hat ein Bild');
+            await p.click('#alModReps [data-alrepimg]'); await p.waitForSelector('.vx-toast.bad'); assert.match(await p.$eval('.vx-toast', e => e.textContent), /Verified 18\+/);
+            await p.click('#alModReps [data-alrepimg]'); await p.waitForSelector('#alModReps img[data-alproof]');
+            await p.evaluate(() => document.dispatchEvent(new CustomEvent('nexus-nsfw-off'))); assert.ok(!(await p.$('#alModReps img')), 'Panik: Bild sofort weg');
+            await p.evaluate(() => document.querySelectorAll('.vx-toast').forEach(x => x.remove()));
+        }
+        if (name === 'Album') {
+            await p.click('#alBox [data-alreps]'); await p.waitForSelector('#alReps li');
+            const reps = await p.$$eval('#alReps li', l => l.map(e => e.textContent));
+            assert.ok(/✔ Signatur bestätigt/.test(reps[0]) && !/⚠/.test(reps[0]), 'bestätigte Meldung');
+            assert.ok(/⚠ Nicht bestätigt/.test(reps[1]) && !/✔/.test(reps[1]) && /Drohung im Bild/.test(reps[1]) && reps[1].split('icht bestätigt').length === 2 && /schon gelöscht/.test(reps[0]) && reps.every(r => /Begründung der meldenden Person:/.test(r)), 'nicht bestätigte Meldung, Hinweis einmal: ' + reps[1]);
         }
         if (name === 'Zeitleiste') assert.strictEqual(await p.$$eval('#tlMeet .mt-seg', x => x.length), 3, 'Abschnitte je Person');
         for (const th of THEMES) {

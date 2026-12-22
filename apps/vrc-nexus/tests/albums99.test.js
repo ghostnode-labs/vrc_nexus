@@ -41,6 +41,7 @@ module.exports = test => {
     const E = require('../backend/e2ee');
     const { AlbumCrypt, stripImage, reportPayload } = require('../backend/albums');
     const { devVerify } = require('../backend/roomcrypt');
+    const { ChatTrust } = require('../backend/chattrust');
 
     const { kidOf, epochOf } = require('../backend/albums');
     /** Attrappe von nexusalbum.php wie inc/modules/albums.php: gen steigt bei JEDER Änderung der Mitgliederliste (außer im „kaputten“ Modus
@@ -64,6 +65,7 @@ module.exports = test => {
             if (a === 'photos') return { album: { id: ALB }, items: S.rows.slice().reverse().map(r => Object.assign({}, r)), more: false, next: 0 };
             if (a === 'photo') { const r = S.rows.find(x => x.id === b.photo); if (!r) throw new Error('Bild nicht gefunden.'); return { item: Object.assign({}, r) }; }
             if (a === 'report') {
+                if (!b.plain) throw new Error('Bild fehlt.');
                 const row = S.rows.find(r => r.id === b.photo), d = (S.devices[row.author] || []).find(x => x.device === row.device);
                 const h = crypto.createHash('sha256').update(Buffer.from(b.plain, 'base64')).digest('hex');
                 if (!d || !devVerify(d.ik_sig, reportPayload(ALB, row.pid, b.ts, h), b.rsig)) throw new Error('Signatur ungültig');
@@ -81,7 +83,8 @@ module.exports = test => {
         if (withChat) S.devices[vrc] = [{ device: dev.id, ik_sig: dev.idSig.pub }];
         const sent = [];
         const chat = { me: () => ({ account: { vrc_id: vrc } }), key: k => k + ':' + vrc, get: (k, d) => k in store ? JSON.parse(store[k]) : d, put: (k, v) => { store[k] = JSON.stringify(v); }, device: async () => dev,
-            sendPayload: async (u, p) => { sent.push([u, p]); if (!net[u] || !net[u].chat) throw new Error('kein Chat'); await net[u].crypt.onPayload(vrc, JSON.parse(JSON.stringify(p))); } };
+            sendPayload: async (u, p) => { sent.push([u, p]); if (!net[u] || !net[u].chat) throw new Error('kein Chat'); await net[u].crypt.onPayload(vrc, JSON.parse(JSON.stringify(p))); },
+            learn: async u => new ChatTrust(chat).assess(u, S.devices[u] || []) };
         const p = { vrc, dev, store, sent, chat: withChat, crypt: new AlbumCrypt(chat, S.call(vrc), S.bin(vrc)) };
         p.keys = () => (p.crypt.state().albums[ALB] || { keys: {} }).keys;
         p.canRead = row => !!p.keys()[row.kid] && !p.crypt.openMeta(p.crypt.state(), ALB, row).pending && !p.crypt.openMeta(p.crypt.state(), ALB, row).broken;
@@ -300,7 +303,7 @@ module.exports = test => {
         await assert.rejects(() => a.crypt.report(ALB, up.id, 'x'), /Eigene Bilder/);
         S.devices[A] = [{ device: S.rows[0].device, ik_sig: E.newDevice(1).idSig.pub }];
         assert.strictEqual((await c.crypt.photos(ALB)).items[0].verified, false, 'falscher Geräte-Schlüssel → nicht bestätigt');
-        await assert.rejects(() => c.crypt.report(ALB, up.id, 'x'), /Signatur ungültig/);
+        await assert.rejects(() => c.crypt.report(ALB, up.id, 'x'), /Nicht bestätigt: Die Webseite/);
     });
 
     test('9.9 📸 Album – Mitglieder ohne Privat-Chat werden übersprungen und gemeldet; Epoche-Wechsel beim Hochladen → neuer Versuch', async () => {

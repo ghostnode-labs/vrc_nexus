@@ -2,7 +2,10 @@
 /*
  * Lokale Datenbank: SQLite als WebAssembly (sql.js) – kein Zusatzprogramm nötig.
  * Gleiches Schema wie die Server-Version (Spalte user_id ist hier immer 1), gespeichert in <Datenordner>/nexus.sqlite.
- * Änderungen werden gebündelt (spätestens nach 1,5 s) und beim Beenden auf die Platte geschrieben.
+ * Änderungen werden gebündelt (nach 1,5 bis 5 s) und beim Beenden auf die Platte geschrieben.
+ * Ausnahme Chat: Sitzungsstände müssen auf der Platte liegen, BEVOR eine Nachricht rausgeht. Dafür gibt es neben der Datenbank eine kleine
+ * Zwischen-Datei (<Datei>.chat): keep() hängt dort die seit dem letzten Speichern geänderten Chat-Einstellungen an (Werte sind schon verschlüsselt),
+ * save() macht sie überflüssig, beim Start wird sie nachgetragen, wenn sie neuer ist als die Datenbank (Zähler „keep_n“).
  */
 const fs = require('fs');
 const path = require('path');
@@ -94,6 +97,24 @@ class Statement {
     }
 }
 
+/** was keep() sichert; LATER = nur mit all (Verlauf u. Ä. – groß und zum Weiterverschlüsseln nicht nötig) */
+const CHAT = /^(?:chat_|rc_state|al_state)/, LATER = /^chat_(?:msgs|unread|meta|favs|prefs|held|gpend)/;
+
+/** Eingespielte Sicherung: Chat-Sitzungen gelten nur für den Moment, in dem sie gespeichert wurden. Sie werden stillgelegt („…_old“, nur noch
+ *  für die Liste der Gegenstellen) und jedes Chat-Gerät bekommt eine Marke – backend/chat.js baut damit alles neu auf (afterRestore).
+ *  Verlauf, Geräte-Identität und Vertrauensliste bleiben. */
+function chatFresh(SQL, bytes) {
+    const d = new SQL.Database(bytes);
+    try {
+        d.exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+        for (const [from, to] of [['chat_sess:', 'chat_sess_old:'], ['chat_sigsess:', 'chat_sigsess_old:']])
+            d.run('INSERT OR REPLACE INTO settings (key, value) SELECT ? || substr(key, ?), value FROM settings WHERE substr(key, 1, ?) = ?', [to, from.length + 1, from.length, from]);
+        for (const x of ['chat_sess:', 'chat_sess_x:', 'chat_sigsess:']) d.run('DELETE FROM settings WHERE substr(key, 1, ?) = ?', [x.length, x]);
+        d.run("INSERT OR REPLACE INTO settings (key, value) SELECT 'chat_restored:' || substr(key, 10), '1' FROM settings WHERE substr(key, 1, 9) = 'chat_dev:'");
+        return Buffer.from(d.export());
+    } finally { d.close(); }
+}
+
 class Database {
     constructor(SQL, file) {
         this.file = file;
@@ -101,9 +122,11 @@ class Database {
         this.restored = false;
         if (file && fs.existsSync(file + '.restore')) {
             try {
-                const r = fs.readFileSync(file + '.restore');
+                let r = fs.readFileSync(file + '.restore');
                 if (Buffer.from(r).subarray(0, 15).toString('latin1') === 'SQLite format 3') {
+                    r = chatFresh(SQL, r);   // laufende Chat-Sitzungen nie aus einer Sicherung weiterbenutzen (vor dem Schreiben – auch nach einem Absturz sauber)
                     if (fs.existsSync(file)) fs.writeFileSync(file + '.vor-wiederherstellung', fs.readFileSync(file));
+                    try { fs.unlinkSync(file + '.chat'); } catch (e) { /* keine da */ }
                     fs.writeFileSync(file, r);
                     this.restored = true;
                 }
@@ -129,7 +152,38 @@ class Database {
         this.raw.exec(SCHEMA);
         try { this.raw.exec("ALTER TABLE vrc_events ADD COLUMN extra TEXT NOT NULL DEFAULT ''"); } catch (e) { /* 9.9.4: Spalte gibt es schon */ }
         this.raw.exec('PRAGMA user_version = ' + SCHEMA_VERSION);
+        this.fresh = new Set();     // geänderte Chat-Einstellungen, die noch nicht auf der Platte liegen
+        this.kept = !!file && fs.existsSync(file + '.chat');
+        if (this.kept && data) { this.replay(); try { this.save(); } catch (e) { /* später (dirty) */ } }
         this.dirty();
+    }
+    /** nach einem Absturz: Chat-Stände nachtragen, die jünger sind als die Datenbank-Datei */
+    replay() {
+        for (const line of fs.readFileSync(this.file + '.chat', 'utf8').split('\n')) {
+            let x; try { x = JSON.parse(line); } catch (e) { continue; }   // Leerzeile oder halb geschrieben (dazu ging noch nichts raus)
+            if (!x || !(x.n > Number(this.setting('keep_n', '0')))) continue;
+            for (const [k, v] of Object.entries(x.kv)) this.setSetting(k, v);
+            this.setSetting('keep_n', x.n);
+        }
+    }
+    /** geänderte Chat-Stände sofort und dauerhaft sichern (kleine Datei statt der ganzen Datenbank). Wirft, wenn das nicht geht. */
+    async keep(all) {
+        const ks = this.file ? [...this.fresh].filter(k => all || !LATER.test(k)) : [];
+        if (!ks.length) return;
+        const n = Number(this.setting('keep_n', '0')) + 1, line = Buffer.from('\n' + JSON.stringify({ n, kv: Object.fromEntries(ks.map(k => [k, this.setting(k)])) }) + '\n'), j = this.file + '.chat';
+        this.setSetting('keep_n', n);
+        if (fs.__flush) {   // Android: Dateien liegen im Speicher, gesichert wird in IndexedDB
+            fs.writeFileSync(j, Buffer.concat([fs.existsSync(j) ? fs.readFileSync(j) : Buffer.alloc(0), line]));
+            this.kept = true;
+            for (const k of ks) this.fresh.delete(k);
+            try { return await fs.__flush(); } catch (e) { for (const k of ks) this.fresh.add(k); throw e; }   // nicht gesichert → beim nächsten Versuch wieder dabei
+        }
+        try {
+            const fd = fs.openSync(j, 'a', 0o600);
+            this.kept = true;
+            try { fs.writeFileSync(fd, line); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+            for (const k of ks) this.fresh.delete(k);
+        } catch (e) { this.save(); }   // z. B. Datei kurz gesperrt → dann eben die ganze Datenbank
     }
     prepare(sql) { return new Statement(this, sql); }
     exec(sql) { this.raw.exec(sql); if (/\bsettings\b/i.test(sql)) this.cache.clear(); this.dirty(); }
@@ -155,6 +209,8 @@ class Database {
         fs.writeFileSync(tmp, Buffer.from(this.raw.export()));
         fs.renameSync(tmp, this.file);
         this.savedAt = Date.now();
+        this.fresh.clear();
+        if (this.kept) { this.kept = false; try { fs.unlinkSync(this.file + '.chat'); } catch (e) { /* bleibt liegen: gilt wegen keep_n nicht mehr */ } }
     }
     close() { this.save(); this.raw.close(); }
     // ---- Einstellungen ----
@@ -165,7 +221,7 @@ class Database {
         this.cache.set(key, v);
         return v === undefined ? def : v;
     }
-    setSetting(key, value) { this.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(key, String(value)); this.cache.set(key, String(value)); }
+    setSetting(key, value) { this.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(key, String(value)); this.cache.set(key, String(value)); if (this.file && CHAT.test(key)) this.fresh.add(key); }
 }
 
 async function openDatabase(file) {

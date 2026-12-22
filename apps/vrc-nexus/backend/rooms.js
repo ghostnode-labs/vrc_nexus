@@ -8,8 +8,8 @@
  * Echtzeit über GhostNode Live (eigene Empfangs-Verbindung {"scope":"rooms"}, nur Kanal-ID + Art) mit Abfrage als Ersatz, Privat-Modus/Panik
  * (keine Vorschauen, keine Meldungen, keine Anwesenheit). Nie 18+: Kanäle sind SFW; der 🔞-Feed bleibt getrennt in community.js.
  */
-const { str, int, UserError } = require('./util');
-const { RoomCrypt } = require('./roomcrypt');
+const { str, int, clip, UserError } = require('./util');
+const { RoomCrypt, memberHints } = require('./roomcrypt');
 
 const RELAY = () => (process.env.NEXUS_RELAY_BASE || require('./servers').nexus()).replace(/\/+$/, '');
 const NOTIFY = ['all', 'mentions', 'none'];
@@ -19,7 +19,7 @@ const MIN_BACKOFF = 5000, MAX_BACKOFF = 10 * 60000;
 class Rooms {
     constructor(app, opts = {}) {
         this.app = app; this.list = null; this.dirty = new Set(); this.ws = null; this.live = false; this.liveTok = ''; this.retryAt = 0; this.backoff = MIN_BACKOFF; this.activeAt = 0;
-        this.crypt = new RoomCrypt({ me: () => app.chat.me(), key: k => app.chat.key(k), get: (k, d) => app.chat.get(k, d), put: (k, v) => app.chat.put(k, v), device: () => app.chat.device(), sendPayload: (u, p) => app.chat.sendPayload(u, p) }, (a, b) => this.call(a, b));
+        this.crypt = new RoomCrypt({ me: () => app.chat.me(), key: k => app.chat.key(k), get: (k, d) => app.chat.get(k, d), put: (k, v) => app.chat.put(k, v), keep: () => app.chat.keep(), device: () => app.chat.device(), sendPayload: (u, p) => app.chat.sendPayload(u, p), learn: u => app.chat.learn(u), get trust() { return app.chat.trust; } }, (a, b) => this.call(a, b));
         if (opts.timers !== false) { this.timer = setInterval(() => this.liveTick(), 15000); if (this.timer.unref) this.timer.unref(); }
     }
     call(a, body) { return this.app.comm.call(a, body || {}); }
@@ -89,7 +89,7 @@ class Rooms {
             case 'rooms_tick': return this.tick(room);
             case 'rooms_members': return this.call('room_members', { room });
             case 'rooms_pins': return this.call('room_pins', { room });
-            case 'rooms_mod': return this.call('room_mod', { room, do: str(i.do), id: int(i.id), vrc_id: str(i.vrc_id), minutes: int(i.minutes), secs: int(i.secs), note: str(i.note).slice(0, 300), report: int(i.report) });
+            case 'rooms_mod': return this.call('room_mod', { room, do: str(i.do), id: int(i.id), vrc_id: str(i.vrc_id), minutes: int(i.minutes), secs: int(i.secs), note: clip(i.note, 300), report: int(i.report), unverified: str(i.do) === 'queue' ? 1 : undefined });   // unverified: diese App kennzeichnet nicht bestätigte Meldungen
             case 'rooms_srv': {
                 const a = SRV_OPS[str(i.op)];
                 if (!a) throw new UserError('Unbekannte Aktion.');
@@ -104,10 +104,11 @@ class Rooms {
                 const t = str(i.t) || 'msg';
                 if (t === 'msg' && !str(i.text).trim()) throw new UserError('Leere Nachricht.');
                 const r = await this.crypt.send(room, { t, text: str(i.text), ref: str(i.ref), reply: str(i.reply), emoji: str(i.emoji) });
-                return Object.assign(r, { msg: r.skipped.length ? r.skipped.length + ' Mitglied(er) ohne eingerichteten Privat-Chat können noch nicht mitlesen.' : '' });
+                const hints = memberHints(r, 'können noch nicht mitlesen');
+                return Object.assign(r, { hints, msg: hints.join(' ') });
             }
             case 'rooms_enc_delete': return this.call('enc_delete', { room, id: int(i.id) });
-            case 'rooms_enc_report': return this.crypt.report(room, int(i.id), str(i.reason));
+            case 'rooms_enc_report': return this.crypt.report(room, int(i.id), str(i.reason), str(i.category));
         }
         throw new UserError('Unbekannte Aktion.');
     }

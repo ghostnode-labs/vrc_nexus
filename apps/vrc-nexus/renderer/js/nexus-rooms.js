@@ -49,6 +49,8 @@
         encBusy = true;
         const before = older && enc && enc.items.length ? enc.items[0].id : 0;
         return api('rooms_enc_history', { room: c.id, before }).then(d => {
+            // Neues bleibt sichtbar, solange der Kanal offen ist (die App meldet es nur einmal)
+            if (enc) for (const k of ['new_members', 'new_devices']) d[k] = [...new Set([...(enc[k] || []), ...(d[k] || [])])];
             if (before && enc) { const ids = new Set(enc.items.map(x => x.id)); d.items = d.items.filter(x => !ids.has(x.id)).concat(enc.items); }
             enc = Object.assign({ room: c.id }, d);
             const last = enc.items.length ? enc.items[enc.items.length - 1].id : 0;
@@ -131,9 +133,9 @@
         if (m.pending) return '<div class="rm-msg sys" data-rmid="' + m.id + '"><i class="muted">🔑 ' + esc(T('Schlüssel fehlt noch – kommt, sobald der Absender online ist.')) + '</i></div>';
         if (m.broken) return '<div class="rm-msg sys bad" data-rmid="' + m.id + '">⚠ ' + esc(T('Nachricht konnte nicht geprüft werden – nicht angezeigt.')) + '</div>';
         const mine = list && m.author === list.me, rep = m.reply && enc.items.find(x => x.mid === m.reply);
-        const reacts = Object.entries(m.reacts || {}).map(([e, w]) => '<button type="button" class="cm-re' + (w.includes(list.me) ? ' on' : '') + '" data-rmreact="' + esc(e) + '" data-mid="' + esc(m.mid) + '">' + e + ' <b>' + w.length + '</b></button>').join('');
+        const reacts = Object.entries(m.reacts || {}).map(([e, w]) => '<button type="button" class="cm-re' + (w.includes(list.me) ? ' on' : '') + '" data-rmreact="' + esc(e) + '" data-mid="' + esc(m.mid) + '">' + esc(e) + ' <b>' + w.length + '</b></button>').join('');
         return '<article class="rm-msg' + (mine ? ' mine' : '') + (mentions(m.text) && !mine ? ' rm-mention' : '') + '" data-rmid="' + m.id + '"><header>' + who(m.author) + ' <span class="muted small">' + esc(fmtTime(m.created)) + (m.edited ? ' · ' + esc(T('bearbeitet')) : '') + '</span>'
-            + (m.verified ? '' : ' <span class="vx-pill" title="' + esc(T('Die Signatur des Absender-Geräts passt nicht – Vorsicht.')) + '">⚠ ' + esc(T('unbestätigt')) + '</span>') + '</header>'
+            + (m.verified ? '' : ' <span class="vx-pill" title="' + esc(T('Das Absender-Gerät oder seine Signatur ist nicht bestätigt – Vorsicht.')) + '">⚠ ' + esc(T('nicht bestätigt')) + '</span>') + '</header>'
             + (rep ? '<div class="ch-quote">↩ ' + esc(String(rep.text || '').slice(0, 120)) + '</div>' : '') + '<div class="md">' + md(m.text) + '</div>'
             + '<footer><span class="cm-reacts">' + reacts + '</span><button type="button" class="nc-link" data-rmact="react" data-mid="' + esc(m.mid) + '" title="' + esc(T('Reagieren')) + '">😀</button>'
             + (c.can_write ? '<button type="button" class="nc-link" data-rmact="reply" data-mid="' + esc(m.mid) + '" title="' + esc(T('Antworten')) + '">↩</button>' : '')
@@ -149,6 +151,7 @@
         return '<div class="cm-feed chatlike rm-enc"><p class="rm-note small">🔒 ' + esc(T('Ende-zu-Ende-verschlüsselt: nur die aktuellen Mitglieder lesen mit, der Verlauf beginnt mit deinem Beitritt. Melden schickt nur die gemeldete Nachricht mit der Signatur des Absenders.')) + '</p>'
             + '<div class="nc-row cm-filter"><input type="search" data-rmq="1" placeholder="🔍 ' + esc(T('Im Kanal suchen …')) + '" value="' + esc(q) + '" style="flex:1"></div>'
             + (enc.error ? '<p class="small bad">⚠ ' + esc(T(enc.error)) + '</p>' : '')
+            + [['new_members', '👋', 'Neu dabei:'], ['new_devices', '📱', 'Neues Gerät bei:']].map(([k, i, label]) => enc[k] && enc[k].length ? '<p class="small" role="status">' + i + ' ' + esc(T(label)) + ' ' + esc(enc[k].map(nameOf).join(', ')) + '</p>' : '').join('')
             + '<div class="cm-flow rm-flow">' + (enc.items.length >= 50 ? '<button type="button" class="btn btn-sm cm-older" data-rmolder="1">↑ ' + esc(T('Ältere laden')) + '</button>' : '')
             + (items.length ? items.map(m => encMsg(m, c)).join('') : '<p class="vx-empty">' + esc(T('Noch keine Nachrichten.')) + '</p>') + '</div>'
             + (c.can_write ? '<div class="nc-card cm-dock"><form class="cm-comp rm-comp">' + (reply ? '<div class="ch-quote">↩ ' + esc(String(reply.text || '').slice(0, 120)) + ' <button type="button" class="nc-link" data-rmact="noreply">✕</button></div>' : '')
@@ -219,11 +222,12 @@
 
     // ---------- Moderation ----------
     function modLoad() {
-        const c = cur(), boxEl = document.getElementById('rmModBox'); if (!c || !boxEl) return;
+        const REP = window.NexusReport, c = cur(), boxEl = document.getElementById('rmModBox'); if (!c || !boxEl) return;
         api('rooms_mod', { room: c.id, do: 'queue' }).then(d => {
-            boxEl.innerHTML = '<div class="nc-masonry"><div class="nc-card sz-m"><h5>⚑ ' + esc(T('Meldungen')) + ' (' + d.reports.length + ')</h5>' + (d.reports.length ? d.reports.map(r => '<div class="rm-rep">' + who(r.author) + ' <span class="muted small">' + esc(r.reason) + '</span><div class="md">' + md(r.plaintext || r.text || '') + '</div>'
-                + (d.encrypted ? '<span class="vx-pill">✔ ' + esc(T('Signatur bestätigt')) + '</span>' + (r.verdict && !/^none/.test(r.verdict) ? ' <span class="vx-pill">🤖 ' + esc(r.verdict) + '</span>' : '') : '')
-                + '<div class="nc-row"><button type="button" class="btn btn-sm btn-danger" data-rmmod="delete" data-id="' + (r.enc_id || r.post_id) + '">🗑 ' + esc(T('Löschen')) + '</button>' + (d.encrypted ? '<button type="button" class="btn btn-sm" data-rmmod="report_done" data-report="' + r.id + '">✔ ' + esc(T('Erledigt')) + '</button>' : '') + '</div></div>').join('') : '<p class="small muted">–</p>') + '</div>'
+            boxEl.innerHTML = '<div class="nc-masonry"><div class="nc-card sz-m"><h5>⚑ ' + esc(T('Meldungen')) + ' (' + d.reports.length + ')</h5>' + (d.reports.length ? d.reports.map(r => '<div class="rm-rep">' + who(r.author) + (d.encrypted ? '' : ' <span class="muted small">' + esc(r.reason) + '</span>') + '<div class="md">' + md(REP.strip(r, r.plaintext || r.text)) + '</div>'
+                + (d.encrypted ? REP.pill(r) + (r.verdict && !/^none/.test(r.verdict) ? ' <span class="vx-pill">🤖 ' + esc(r.verdict) + '</span>' : '') + REP.reason(r, r.reason) : '')
+                + '<div class="nc-row"><button type="button" class="btn btn-sm btn-danger" data-rmmod="delete" data-id="' + (r.enc_id || r.post_id) + '">🗑 ' + esc(T('Löschen')) + '</button>' + (d.encrypted ? '<button type="button" class="btn btn-sm" data-rmmod="report_done" data-report="' + r.id + '">✔ ' + esc(T('Erledigt')) + '</button>' : '') + '</div></div>').join('') : '<p class="small muted">–</p>')
+                + (+d.hidden ? '<p class="small" role="status">⚠ ' + (+d.hidden) + ' ' + esc(T('nicht bestätigte Meldung(en) zeigt diese Fassung nicht an – bitte die App aktualisieren.')) + '</p>' : '') + '</div>'
                 + '<div class="nc-card sz-m"><h5>⏳ ' + esc(T('Zurückgehalten / ausgeblendet')) + ' (' + d.held.length + ')</h5>' + (d.held.length ? d.held.map(p => '<div class="rm-rep">' + who(p.author, p.name) + '<div class="md">' + md(p.text) + '</div><div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-rmmod="approve" data-id="' + p.id + '">✔ ' + esc(T('Freigeben')) + '</button><button type="button" class="btn btn-sm btn-danger" data-rmmod="delete" data-id="' + p.id + '">🗑</button></div></div>').join('') : '<p class="small muted">–</p>') + '</div>'
                 + '<div class="nc-card sz-m"><h5>🔇 ' + esc(T('Auszeiten & Sperren')) + '</h5>' + (d.sanctions.length ? d.sanctions.map(s => '<div class="nc-row">' + who(s.vrc_id, s.name) + '<span class="small">' + (+s.banned ? '⛔ ' + esc(T('gesperrt')) : '🔇 ' + esc(T('bis')) + ' ' + esc(new Date(s.mute_until * 1000).toLocaleString())) + '</span><button type="button" class="btn btn-sm" data-rmmod="unban" data-vrc="' + esc(s.vrc_id) + '">' + esc(T('Aufheben')) + '</button></div>').join('') : '<p class="small muted">–</p>')
                 + (can(c, 'manage_messages') ? '<h5>🐢 ' + esc(T('Langsam-Modus')) + '</h5><form class="rm-form" data-rmform="slow"><select name="secs">' + [0, 5, 10, 30, 60, 300, 900, 3600].map(x => '<option value="' + x + '"' + (c.slow === x ? ' selected' : '') + '>' + (x ? x + ' s' : esc(T('aus'))) + '</option>').join('') + '</select><button class="btn btn-sm">OK</button></form>' : '') + '</div></div>';
@@ -259,7 +263,7 @@
         if (vw) { view = vw.dataset.rmview; const c = cur(); if (view === 'pins' && c) { pins = null; api('rooms_pins', { room: c.id }).then(d => { pins = d; paint(); }).catch(x => toast(x.message, true)); } if (view === 'settings') { info = null; api('rooms_srv', { op: 'info', data: JSON.stringify({ server: srv }) }).then(d => { info = d; paint(); }).catch(x => toast(x.message, true)); } return view ? paint() : (c && c.enc ? paint() : hooks.render()); }
         const mm = t.closest('[data-rmmenu]'); if (mm) { e.preventDefault(); return memberMenu(mm, mm.dataset.rmmenu); }
         const md2 = t.closest('[data-rmmod]');
-        if (md2) { const c = cur(); return api('rooms_mod', { room: c.id, do: md2.dataset.rmmod, id: md2.dataset.id || 0, vrc_id: md2.dataset.vrc || '', report: md2.dataset.report || 0 }).then(r => { toast(T(r.msg)); modLoad(); if (c.enc) loadEnc(); }).catch(x => toast(x.message, true)); }
+        if (md2) { const c = cur(); return api('rooms_mod', { room: c.id, do: md2.dataset.rmmod, id: md2.dataset.id || 0, vrc_id: md2.dataset.vrc || '', report: md2.dataset.report || 0 }).then(r => { toast(T(r.msg)); modLoad(); if (c.enc) loadEnc(); }).catch(x => { const gone = md2.dataset.rmmod === 'report_done' && window.NexusReport.gone(x); toast(T(x.message), !gone); if (gone) modLoad(); }); }
         const rr = t.closest('[data-rmreact]'); if (rr) return encSend({ t: 'react', ref: rr.dataset.mid, emoji: rr.dataset.rmreact });
         if (t.closest('[data-rmolder]')) return loadEnc(true);
         const a = t.closest('[data-rmact]');
@@ -270,7 +274,7 @@
         if (act === 'noreply') { reply = null; return paint(); }
         if (act === 'edit') { const m = enc.items.find(x => x.id === id); const v = (await UI.ask(T('Nachricht bearbeiten'), { value: m ? m.text : '' })); if (v === null || !m) return; return encSend({ t: 'edit', ref: m.mid, text: v }); }
         if (act === 'del') { if (!(await UI.confirmAsk(T('Nachricht löschen?')))) return; return api('rooms_enc_delete', { room: c.id, id }).then(() => loadEnc()).catch(x => toast(x.message, true)); }
-        if (act === 'report') { const r = (await UI.ask(T('Warum meldest du diese Nachricht? (Nur diese eine Nachricht geht – mit der Signatur des Absenders – an das Team.)'))); if (!r) return; return api('rooms_enc_report', { room: c.id, id, reason: r }).then(d => toast(T(d.msg))).catch(x => toast(x.message, true)); }
+        if (act === 'report') { const r = await window.NexusReport.ask(T('Warum meldest du diese Nachricht? (Nur diese eine Nachricht geht – mit der Signatur des Absenders – an das Team.)')); if (!r) return; return api('rooms_enc_report', { room: c.id, id, reason: r.reason, category: r.category }).then(d => toast(window.NexusReport.msg(d.msg))).catch(x => toast(x.message, true)); }
         if (act === 'pin') return api('rooms_mod', { room: c.id, do: 'pin', id }).then(d => { toast(T(d.msg)); c.pins = (c.pins || 0) + 1; hooks.render(); }).catch(x => toast(x.message, true));
         if (act === 'pdel') { if (!(await UI.confirmAsk(T('Beitrag löschen?')))) return; return api('rooms_mod', { room: c.id, do: 'delete', id }).then(() => hooks.reload()).catch(x => toast(x.message, true)); }
         if (act === 'chdel') { if (!(await UI.confirmAsk(T('Diesen Kanal schließen? Die Nachrichten bleiben gespeichert.')))) return; return api('rooms_srv', { op: 'channel', data: JSON.stringify({ id: c.id, delete: 1 }) }).then(d => { toast(T(d.msg)); view = ''; return load(); }).catch(x => toast(x.message, true)); }
@@ -291,7 +295,7 @@
     function srvOp(op, data) { return api('rooms_srv', { op, data: JSON.stringify(data) }).then(d => { toast(T(d.msg || 'Gespeichert.')); info = null; return api('rooms_srv', { op: 'info', data: JSON.stringify({ server: srv }) }).then(x => { info = x; return load(true); }).then(() => paint()); }).catch(x => toast(x.message, true)); }
     function encSend(body) {
         const c = cur(); if (!c) return;
-        return api('rooms_enc_send', Object.assign({ room: c.id }, body)).then(d => { if (d.msg) toast(T(d.msg)); return loadEnc(); }).catch(x => toast(x.message, true));
+        return api('rooms_enc_send', Object.assign({ room: c.id }, body)).then(d => { if ((d.hints || []).length) toast(d.hints.map(x => T(x)).join(' ')); return loadEnc(); }).catch(x => toast(x.message, true));
     }
     document.addEventListener('submit', e => {
         const f = e.target;

@@ -11,6 +11,22 @@ const now = () => Math.floor(Date.now() / 1000);
 const str = v => (v === undefined || v === null ? '' : String(v));
 const int = v => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 /** Wie mb_substr: zählt Zeichen (auch Emojis) statt UTF-16-Einheiten */
+/** höchstens n UTF-16-Einheiten, nie mitten durch ein Ersatzpaar oder eine Zeichengruppe (Emoji-Folge) */
+const clip = (s, n) => {
+    s = str(s);
+    if (s.length <= n) return s;
+    const high = c => c >= 0xd800 && c <= 0xdbff, low = c => c >= 0xdc00 && c <= 0xdfff;
+    let end = n;
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const from = Math.max(0, n - 64), start = from > 0 && low(s.charCodeAt(from)) ? from - 1 : from;   // nur das Ende betrachten – der Text kann sehr lang sein
+        for (const g of new Intl.Segmenter('de', { granularity: 'grapheme' }).segment(s.slice(start, n + 64))) {
+            const a = start + g.index, b = a + g.segment.length;
+            if (a < n && b > n && a > start) { end = a; break; }
+        }
+    }
+    if (end > 0 && high(s.charCodeAt(end - 1)) && low(s.charCodeAt(end))) end--;
+    return s.slice(0, end);
+};
 const cut = (s, n) => { s = str(s); if (s.length <= n) return s; return Array.from(s).slice(0, n).join(''); };
 const arr = v => (Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : []);
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -107,4 +123,4 @@ function valid(v, prefix) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-module.exports = { VRC_STATUS, VRC_PLATFORM, VrcAuthError, UserError, now, str, int, cut, arr, obj, https, ts, isoDay, hourOf, startOfToday, userImage, meSlim, trust, location, formatText, imgUrl, valid, sleep };
+module.exports = { VRC_STATUS, VRC_PLATFORM, VrcAuthError, UserError, now, str, int, cut, clip, arr, obj, https, ts, isoDay, hourOf, startOfToday, userImage, meSlim, trust, location, formatText, imgUrl, valid, sleep };

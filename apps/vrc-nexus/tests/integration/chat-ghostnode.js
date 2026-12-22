@@ -26,8 +26,11 @@ const mk = async uid => {
   const UA = 'usr_00000000-0000-4000-8000-000000000001', UB = 'usr_00000000-0000-4000-8000-000000000012';
   const a = await mk(UA), b = await mk(UB), a2 = await mk(UA);   // a2 = zweites Gerät von A
   const P = (app, act, d) => app.post(Object.assign({ act }, d || {}), {});
-  await assert.rejects(P(a, 'chat_send', { uid: UB, text: 'hi' }), /noch nicht eingerichtet/);
+  { const r0 = await P(a, 'chat_open', { uid: UB }); assert.ok(!r0.ready && r0.can_wait, 'ohne Chat-Gerät der Gegenseite'); }
   await P(b, 'chat_list'); await P(a2, 'chat_list'); await P(a, 'chat_list', { poll: '1' });
+  // eigene Geräte bestätigen sich gegenseitig („Das bin ich“) – vorher bekommt keins Kopien
+  const own = async (x, y) => { const id = (await P(y, 'chat_devices')).device, d = await P(x, 'chat_devices'); assert.strictEqual(d.items.find(i => i.device === id).st, 'new'); assert.strictEqual((await P(x, 'chat_device_own', { device: id })).items.find(i => i.device === id).st, 'ok'); };
+  await own(a, a2); await own(a2, a);
   let r = await P(a, 'chat_open', { uid: UB }); assert.ok(r.ready && /\d{5}/.test(r.safety)); const safetyA = r.safety;
   await P(a, 'chat_send', { uid: UB, text: 'Hallo B 🦊' }); await P(a, 'chat_send', { uid: UB, text: 'zweite' });
   r = await P(b, 'chat_open', { uid: UA }); assert.deepStrictEqual(r.messages.map(m => m.text), ['Hallo B 🦊', 'zweite']); 

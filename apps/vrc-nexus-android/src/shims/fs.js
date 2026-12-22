@@ -19,7 +19,10 @@ async function write(keys) {
     const db = await open();
     const tx = db.transaction(STORE, 'readwrite');
     for (const p of keys) { pending.delete(p); clearTimeout(timers[p]); if (files.has(p)) tx.objectStore(STORE).put(files.get(p), p); else tx.objectStore(STORE).delete(p); }
-    await new Promise(r => { tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
+    await new Promise((ok, no) => {
+        tx.oncomplete = ok;
+        tx.onerror = tx.onabort = () => { for (const p of keys) pending.add(p); no(tx.error || new Error('Speichern fehlgeschlagen.')); };   // nicht verloren geben, Aufrufer weiß Bescheid
+    });
 }
 function persist(p) {
     if (!p.startsWith('/data/')) return;

@@ -57,4 +57,7 @@
     .al-mem li, .al-form input, .al-form select, .al-form .btn, .al-new > summary, .mt-all { min-height: 44px; }
 }
 @media (forced-colors: active) { .mt-seg { background: Highlight; } }
+.al-mem .rp-why { flex: 1 1 100%; }
+.rp-why { margin: 4px 0; overflow-wrap: anywhere; }
+.al-proof { display: block; max-width: 100%; max-height: 420px; border-radius: 6px; }
 .al-new-mem { margin: 6px 0; padding: 6px 10px; border-left: 3px solid rgb(var(--accent-rgb)); }
