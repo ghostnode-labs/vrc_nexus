@@ -195,6 +195,8 @@ class RoomCrypt {
         }
         const n = gNewSession(), skipped = [], todo = [];
         for (const x of info.members) if (str(x.vrc_id).toLowerCase() !== mine) ((x.devices || []).length ? todo : skipped).push(x.vrc_id);
+        // sonst bekämen die eigenen anderen Geräte nie eine Kopie (mit anderen Empfängern geht sie ohnehin mit)
+        if (!todo.length && info.members.some(x => str(x.vrc_id).toLowerCase() === mine && (x.devices || []).some(d => d && d.device !== dev.id))) todo.push(mine);
         r.my = { sid: n.sid, ck: n.ck, idx: 0, count: 0, created: Date.now(), epoch: info.epoch, lh, sigPriv: n.sigPriv, sigPub: n.sigPub, to: now.filter(u => u !== mine), todo, done: false };
         r.peers[mine + '|' + n.sid] = { ck0: n.ck, idx0: 0, sigPub: n.sigPub, dev: dev.id, epoch: info.epoch, at: Date.now() };   // eigene Nachrichten später lesbar
         this.save(s);

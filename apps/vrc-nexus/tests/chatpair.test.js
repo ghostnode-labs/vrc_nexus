@@ -11,6 +11,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const EXPECTED = 'a90b40dda5b84ef0ad0a7a01b676b615146fd696da0837ba183683a5f48bb7a5';
+const DEVREV = '7d1111aa069dfd53c578c918c9b08eddd8908cd32ba3bc2536c10d8dfdd377c3';
 
 module.exports = test => {
     const E = require('../backend/e2ee');
@@ -119,7 +120,13 @@ module.exports = test => {
         assert.ok(!DevCert.verify(U('c'), v.issuer.ik_sig, v.device, c) && !DevCert.verify(v.uid, v.issuer.ik_sig, v.device, Object.assign({}, c, { at: c.at + 1 })));
         assert.strictEqual(P.normalizeCode(' 0o1il-23456-789ab-cdefg '), '00111234567 89ABCDEFG'.replace(' ', ''));
         assert.strictEqual(P.normalizeCode('UUUUUUUUUUUUUUUUUUUU'), '');
-        assert.strictEqual(P.chatUrl('https://www.example.org/x'), process.env.NEXUS_GCHAT_URL || 'https://dm.example.org/gchat.php');
+        const before = process.env.NEXUS_GCHAT_URL, live = 'https://dm.ghostnode-labs.dev/gchat.php';
+        try {
+            for (const [set, want] of [['', live], ['http://evil.example/x', live], ['javascript:alert(1)', live], ['ftp://localhost/x', live], ['https://u:p@dm.example/x', live], ['kein url', live],
+                ['http://127.0.0.1:8/x', 'http://127.0.0.1:8/x'], ['http://localhost/x', 'http://localhost/x'], ['https://dm.example/gchat.php', 'https://dm.example/gchat.php']]) {
+                process.env.NEXUS_GCHAT_URL = set; assert.strictEqual(P.chatUrl(), want, set);
+            }
+        } finally { if (before === undefined) delete process.env.NEXUS_GCHAT_URL; else process.env.NEXUS_GCHAT_URL = before; }
     });
     test('E5-B8: Glücksfall – Zahl erst eintippen, dann Zertifikat, Vertrauensliste und (nur mit Häkchen) Textverlauf; Browser ist bestätigt', async () => {
         for (const history of [false, true]) {
@@ -225,6 +232,122 @@ module.exports = test => {
         a.decide(B, bid, false);
         assert.strictEqual(a.trust.pin(B, good.id).st, 'new');
     });
+    test('E5-B8 H1: m1 und m3 ohne freie Bytes – Zusatzfeld, Leerzeichen, Reihenfolge, Base64-Spielarten brechen ab (auch mit richtigem Siegel)', async () => {
+        const { x, a } = await setup();
+        /** dasselbe noch einmal mit anderem Wortlaut, richtig versiegelt: wer den Code kennt und der Server ist, kann das */
+        const reseal = (k, i, text) => { const b = Buffer.from(text).toString('base64'); return JSON.stringify({ b, mac: crypto.createHmac('sha256', k.km).update('nexus-pair-v1|m' + i + '|' + k.pid + '|' + b).digest('base64') }); };
+        /** base64 mit gesetzten Füllbits: andere Zeichen, dieselben Bytes */
+        const loose = s => { const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', i = s.indexOf('=') - 1; return s.slice(0, i) + A64[A64.indexOf(s[i]) | 1] + s.slice(i + 1); };
+        const variants = o => [JSON.stringify(Object.assign({}, o, { x: 1 })), JSON.stringify(o, null, 1), JSON.stringify(o).replace('{', '{ '), JSON.stringify(Object.fromEntries(Object.entries(o).reverse())), JSON.stringify(o) + ' ',
+            JSON.stringify(o).replace('"v":1', '"v":1.0'), JSON.stringify(o).replace('"v":1', '"v":1,"v":1')];
+        for (const step of [1, 3]) {
+            const probe = step === 1 ? 'ik_dh' : 'eb';
+            for (let n = 0; n < 8; n++) {
+                const s = await a.pair.start({}), w = browser(x, codeOf(s));
+                await w.m1();
+                if (step === 3) { await a.pair.state(); await w.m3(); }
+                const msgs = x.pairs[w.k.pid].msgs, o = P.unwrap(w.k.km, step, w.k.pid, msgs[step]).obj;
+                const text = n < 7 ? variants(o)[n] : JSON.stringify(Object.assign({}, o, { [probe]: loose(o[probe]) }));
+                if (n === 7) assert.deepStrictEqual(Buffer.from(loose(o[probe]), 'base64'), Buffer.from(o[probe], 'base64'));
+                assert.notStrictEqual(text, JSON.stringify(o));
+                msgs[step] = reseal(w.k, step, text);
+                assert.strictEqual((await a.pair.state()).step, 'failed', 'm' + step + ' Spielart ' + n);
+            }
+        }
+    });
+    test('E5-B8 M2/N1: Abbruch, Fehler oder Kontowechsel nach richtiger Zahl → Browser abgelehnt; nur Fristablauf bleibt bestätigt', async () => {
+        const run = async act => {
+            const { x, a } = await setup(), r = await toNumber(x, a);
+            await a.pair.number(r.w.key.number);
+            assert.strictEqual(a.trust.pin(A, r.w.id).st, 'ok');
+            await act(a, x, r.w);
+            return [a.trust.pin(A, r.w.id).st, a.pair.view().step];
+        };
+        assert.deepStrictEqual(await run(a => a.pair.cancel()), ['no', 'none']);
+        assert.deepStrictEqual(await run(a => a.pair.start({})), ['no', 'code']);
+        assert.deepStrictEqual(await run(async (a, x, w) => { x.pairs[w.k.pid].msgs[5] = P.wrap(w.k.km, 5, w.k.pid, P.seal(w.key.kab, 5, w.k.pid, { ok: 1 })); await a.pair.state(); }), ['no', 'failed']);
+        assert.deepStrictEqual(await run(async (a, x) => { x.pairs = {}; await a.pair.state(); }), ['no', 'failed']);
+        assert.deepStrictEqual(await run(async a => { a.pair.now = () => Date.now() + 181000; await a.pair.state(); }), ['ok', 'done']);
+        assert.deepStrictEqual(await run(async (a, x, w) => { await w.m5(); await a.pair.state(); await a.pair.cancel(); }), ['ok', 'none']);
+        // nach einer neuen Kopplung mit demselben Gerät gilt es wieder (bewusst)
+        const { x, a } = await setup(), r = await toNumber(x, a);
+        await a.pair.number(r.w.key.number); await a.pair.cancel();
+        const s = await a.pair.start({}), w = browser(x, codeOf(s), r.w.d);
+        await w.m1(); await a.pair.state(); await w.m3(); await a.pair.state(); await a.pair.number(w.key.number);
+        assert.strictEqual(a.trust.pin(A, w.id).st, 'ok');
+        // Kontowechsel: nichts übergeben; nach m4 wird beim nächsten Öffnen dieses Kontos abgelehnt
+        const one = await setup(), r1 = await toNumber(one.x, one.a), account = one.a.app.account.current;
+        one.a.app.account.current = () => ({ token: 't', account: { vrc_id: B } });
+        assert.strictEqual((await one.a.pair.number(r1.w.key.number)).step, 'failed');
+        assert.ok(!one.x.log.some(l => l.a === 'pair_put' && l.b.step === 4));
+        const two = await setup(), r2 = await toNumber(two.x, two.a), acc2 = two.a.app.account.current;
+        await two.a.pair.number(r2.w.key.number);
+        two.a.app.account.current = () => ({ token: 't', account: { vrc_id: B } });
+        assert.strictEqual((await two.a.pair.state()).step, 'failed');
+        two.a.app.account.current = acc2;
+        assert.strictEqual(two.a.trust.pin(A, r2.w.id).st, 'ok');
+        await two.a.device();
+        assert.strictEqual(two.a.trust.pin(A, r2.w.id).st, 'no');
+        one.a.app.account.current = account;
+    });
+    test('E5-B8 M1: per Zertifikat angenommene Geräte werden je Gerät einmal gemeldet (eigenes: Hinweis + Liste; Kontakt: Zeile)', async () => {
+        const { x, a, b } = await setup();
+        const ad = await a.device();
+        await b.send(A, 'hallo'); await a.sync(); await a.ownDevices();
+        const join = async (uid, issuer) => {
+            const d = E.newDevice(2), bd = E.bundle(d);
+            await x.api(uid)('publish', Object.assign({}, bd, { cert: DevCert.make(issuer.idSig.priv, E.deviceId(issuer.idSig.pub), uid, issuer.idSig.pub, bd, Date.now()) }));
+            return E.deviceId(bd.ik_sig);
+        };
+        const mine = await join(A, ad), theirs = await join(B, await b.device()), n = a.notes.length;
+        for (let i = 0; i < 3; i++) { await a.ownDevices(); await a.learn(B); }
+        const got = a.notes.slice(n).filter(v => v[0] === 'Neues Gerät in deinem Chat');
+        assert.strictEqual(got.length, 1);
+        assert.ok(got[0][1].includes(mine.slice(0, 4) + ' ' + mine.slice(4, 8)) && got[0][1].includes('bestätigt durch Gerät ' + ad.id.slice(0, 4)));
+        const lines = a.convs()[B].filter(m => m.sys && m.kind === 'cert');
+        assert.deepStrictEqual(lines.map(m => [m.id, m.text]), [['cert' + theirs, 'Neue Sicherheitsnummer, weil ein bestätigtes Gerät dazukam.']]);
+        const list = (await a.action('chat_devices', {})).items;
+        assert.strictEqual(list.find(d => d.device === mine).by, ad.id);
+        assert.strictEqual(list.find(d => d.device === ad.id).by, '');
+        assert.ok(a.trust.pin(B, theirs).told);
+    });
+    test('E5-B8 devrev: gemeinsame Vektoren; nur von bestätigten Geräten, nur strenger, nie dieses Gerät; über den Chat vom Browser', async () => {
+        const raw = fs.readFileSync(fixture('chat-e2e-devrev.json'));
+        assert.strictEqual(crypto.createHash('sha256').update(raw).digest('hex'), DEVREV);
+        const v = JSON.parse(raw), { a } = await setup(), B2 = v.person;
+        const load = () => { const k = a.known(); k[B2] = Object.assign({ keys: [], changed: false, warn: {} }, copy(v.pins)); a.put(a.key('chat_known'), k); };
+        const real = a.get(a.key('chat_dev'), null);
+        a.put(a.key('chat_dev'), Object.assign({}, real, { idSig: { pub: v.self.ik_sig, priv: real.idSig.priv } }));
+        const state = () => Object.fromEntries(Object.entries(a.known()[B2].dev).map(([id, p]) => [id, [p.st, p.how]]));
+        for (const sender of ['ffffffffffffffff', Object.keys(v.pins.dev).find(id => v.pins.dev[id].st === 'new'), Object.keys(v.pins.dev).find(id => v.pins.dev[id].st === 'no')]) {
+            load();
+            assert.strictEqual(a.trust.revoke(B2, v.payload.ik, sender), false);
+            assert.strictEqual(Object.keys(state()).length, Object.keys(v.pins.dev).length);
+        }
+        load();
+        assert.strictEqual(a.trust.revoke(B2, v.payload.ik, v.sender), true);
+        assert.deepStrictEqual(state(), v.expect);
+        assert.strictEqual(a.trust.revoke(B2, v.payload.ik, v.sender), false, 'zweimal ändert nichts');
+        a.put(a.key('chat_dev'), real);
+        // ein widerrufener Eintrag ist kein Besitz-Anspruch, ein Zertifikat hebt ihn nie auf
+        const two = await setup(), d = E.newDevice(2), bd = E.bundle(d), bid = E.deviceId(bd.ik_sig), bdev = await two.b.device(), bbid = bdev.id;
+        await two.x.api(B)('publish', Object.assign({}, bd, { cert: DevCert.make(bdev.idSig.priv, bbid, B, bdev.idSig.pub, bd, Date.now()) }));
+        await two.a.learn(B);
+        assert.strictEqual(two.a.trust.pin(B, bid).st, 'ok');
+        await two.b.sendPayload(A, { t: 'devrev', ik: [bd.ik_sig], id: '0123456789abcdef', at: Date.now() });
+        await two.a.sync();
+        assert.deepStrictEqual([two.a.trust.pin(B, bid).st, two.a.trust.pin(B, bid).how], ['no', 'rev']);
+        await two.a.learn(B);
+        assert.strictEqual(two.a.trust.pin(B, bid).st, 'no');
+    });
+    test('E5-B8 N4: beim Vergleichen zurückgestufte Geräte sind eine Entscheidung der Person – kein Zertifikat hebt sie auf', async () => {
+        const { x, a, b } = await setup(), bdev = await b.device(), d = E.newDevice(2), bd = E.bundle(d), id = E.deviceId(bd.ik_sig);
+        await x.api(B)('publish', Object.assign({}, bd, { cert: DevCert.make(bdev.idSig.priv, bdev.id, B, bdev.idSig.pub, bd, Date.now()) }));
+        await a.learn(B);
+        a.trust.verify(B, true, [bdev.id]);
+        await a.learn(B);
+        assert.deepStrictEqual([a.trust.pin(B, id).st, a.trust.pin(B, id).how], ['new', 'user']);
+    });
     test('E5-B8: 410 „removed“ – Meldung, Schlüssel verworfen, Verlauf und Vertrauensliste bleiben, neu nur auf Klick; „gone“ in publish', async () => {
         for (const via of ['fetch', 'send', 'ack', 'publish']) {
             const { x, a, b } = await setup();
@@ -280,6 +403,13 @@ module.exports = test => {
         const queued = room.again(B);
         hold = false; release(); await running; await queued; await room.flushing.get(7);
         assert.deepStrictEqual(sent.map(x => x[0]), [B, B]);
+        // kein anderes Mitglied hat ein Gerät, aber ich habe ein zweites: der Schlüssel geht trotzdem an meine Geräte
+        for (const [mine, want] of [[[{ device: '0123456789abcdef' }, { device: 'aaaaaaaaaaaaaaaa' }], [[A, { own: true }]]], [[{ device: '0123456789abcdef' }], []]]) {
+            sent.length = 0;
+            info.members = [{ vrc_id: A, devices: mine }, { vrc_id: B, devices: [] }];
+            const out = await room.ensure(7, true);
+            assert.deepStrictEqual([sent.map(x => [x[0], x[2]]), out.skipped], [want, [B]]);
+        }
         clearInterval(alive);
     });
 };

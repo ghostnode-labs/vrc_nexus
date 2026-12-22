@@ -48,6 +48,7 @@
             if (m.voice && window.NexusChatVoice) body += o ? window.NexusChatVoice.msgHtml(m, conv, o) : '<div class="muted">🎙 ' + esc(T('Sprach-Nachricht')) + '</div>';
             if (m.text) body += '<div class="md">' + md(m.text) + '</div>' + (window.NexusCards && !plain ? window.NexusCards.html(m.text) : '');
         }
+        if (m.sys && m.kind === 'cert') body = '<div class="md">' + esc(T(m.text)) + '</div>';   // Hinweis „neues bestätigtes Gerät“
         const reacts = Object.entries(m.reacts || {}).map(([e, who]) => '<button type="button" class="ch-react' + (who.includes('me') ? ' on' : '') + '"' + (o ? ' data-chreact="' + esc(e) + '" data-ref="' + esc(m.id) + '"' : '') + '>' + e + (who.length > 1 ? ' ' + who.length : '') + '</button>').join('');
         const fav = o && (o.favs || []).includes(m.id), pin = o && (o.pins || []).includes(m.id);
         const b = (a, ic, tt, on) => '<button type="button" data-chact="' + a + '" data-ref="' + esc(m.id) + '" title="' + esc(T(tt)) + '"' + (on ? ' class="on"' : '') + '>' + ic + '</button>';
@@ -117,7 +118,7 @@
         if (p.step === 'number') return head + warn + '<form class="ch-pairform"><label class="small" for="chPairNum">' + esc(T('Tippe die sechsstellige Zahl ein, die dein Browser gerade zeigt.')) + '</label>'
             + '<input type="text" id="chPairNum" name="number" inputmode="numeric" autocomplete="off" maxlength="7" required><div class="nc-row ch-pairbtns"><button class="btn btn-sm btn-gold">' + esc(T('Bestätigen')) + '</button>' + btn('data-chpaircancel', 'Abbrechen') + '</div></form>'
             + (p.error ? '<p class="small bad" role="alert">' + esc(T(p.error)) + '</p>' : '') + left;
-        if (p.step === 'sending') return head + '<p role="status">' + esc(T('Wird an den Browser übertragen …')) + '</p>' + left + cancel;
+        if (p.step === 'sending') return head + '<p role="status">' + esc(T('Wird an den Browser übertragen …')) + '</p>' + note('Bleib in dieser Ansicht, bis der Browser fertig ist. Brichst du ab, wird er wieder abgelehnt.') + left + cancel;
         if (p.step === 'done') return head + '<p role="status">' + esc(T('Fertig. Der Browser ist jetzt ein bestätigtes eigenes Gerät.')) + '</p>'
             + (p.confirmed ? '' : note('Der Browser hat den Abschluss nicht bestätigt. Prüfe dort, ob der Chat eingerichtet ist.'))
             + (p.skipped ? note('Die Vertrauensliste war zu groß: Einige unverglichene Kontakte wurden nicht übertragen.') : '') + '<div class="nc-row ch-pairbtns">' + btn('data-chpairback', 'Zu den Geräten') + '</div>';
@@ -212,7 +213,7 @@
             const dl = x => esc(new Date(x * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE'));
             return '<h4>📱 ' + esc(T('Meine Chat-Geräte')) + '</h4><p class="small muted">' + esc(T('Jedes Gerät hat eigene Schlüssel. Nachrichten gehen an alle aktiven Geräte. Entferne Geräte, die du nicht mehr nutzt.')) + '</p>'
                 + (S.devs ? ((S.devs.own || []).some(x => x.why === 'new' && !x.old) ? '<div class="tts-help">📱 ' + esc(T('Ein neues Gerät ist für deinen Chat angemeldet. Bist du das? Bis du es bestätigst, bekommt es keine Kopien deiner Nachrichten. Vergleiche die Kennung mit der auf dem anderen Gerät (Chat → Geräte).')) + '</div>' : '') + S.devs.items.map(d => '<div class="nc-row ch-dev"><span>' + (d.current ? '💻 <b>' + esc(T('Dieses Gerät')) + '</b>' : '📱 ' + esc(T('Gerät'))) + ' ' + devId(d.device) + '<small> · ' + esc(T('eingerichtet')) + ' ' + dl(d.created)
-                    + (d.last_seen ? ' · ' + esc(T('zuletzt aktiv')) + ' ' + dl(d.last_seen) : '') + '</small></span>' + (d.st && d.st !== 'ok' ? '<br><small class="bad">⚠ ' + esc(T('bekommt keine Kopien')) + '</small>' : '') + (d.current ? '' : '<span class="nc-row" style="margin-left:auto">' + ownBtns(d.device, d.st === 'new' || d.st === 'no') + '</span>') + '</div>').join('') : '<div class="vx-loading">…</div>')
+                    + (d.last_seen ? ' · ' + esc(T('zuletzt aktiv')) + ' ' + dl(d.last_seen) : '') + (d.by ? ' · ' + esc(T('bestätigt durch Gerät')) + ' ' + devId(d.by.slice(0, 8)) : '') + '</small></span>' + (d.st && d.st !== 'ok' ? '<br><small class="bad">⚠ ' + esc(T('bekommt keine Kopien')) + '</small>' : '') + (d.current ? '' : '<span class="nc-row" style="margin-left:auto">' + ownBtns(d.device, d.st === 'new' || d.st === 'no') + '</span>') + '</div>').join('') : '<div class="vx-loading">…</div>')
                 + '<div class="nc-row ch-pairbtns">' + btn('data-chpair', 'Browser koppeln', 'btn-gold') + '</div>'
                 + '<label class="check small" style="margin-top:12px"><input type="checkbox" data-chreceipts="1"' + (!S.prefs || S.prefs.receipts ? ' checked' : '') + '> ' + esc(T('Gelesen-Häkchen senden (die andere Seite sieht ✓✓, wenn du gelesen hast)')) + '</label>';
         }

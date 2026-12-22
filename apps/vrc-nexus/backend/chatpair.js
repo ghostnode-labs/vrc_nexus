@@ -15,6 +15,13 @@
  *   Kab ‖ Kba ‖ Ks = HKDF(X25519(eA, eB), Salz = Km, "nexus-pair-v1|key|" + hex(th), 96)       Zahl = uint40BE(Ks[0..5]) mod 10^6
  *   m4 (App)     { v, iv, ct }  AES-256-GCM(Kab, AAD "nexus-pair-v1|m4|" + pid) über { v, cert, own, pins, groups, history? }
  *   m5 (Browser) { v, iv, ct }  AES-256-GCM(Kba, AAD "nexus-pair-v1|m5|" + pid) über { ok: 1 }
+ *
+ * REGEL (strenge Form): m1, m2 und m3 dürfen kein einziges freies Byte haben. Ihr „b“ muss genau Base64(JSON.stringify) der oben genannten
+ * Felder in dieser Reihenfolge sein, alle mit dem richtigen Typ, Schlüssel und Zufallswerte als kanonisches Base64 fester Länge. Die Zahl
+ * hängt an b1–b3 und cb bindet nur die BYTES von eB und nB: jeder frei wählbare Rest in m3 ließe sich durchprobieren, bis die Zahl passt.
+ *
+ * Eine neue Kopplung hebt ein früheres „abgelehnt“ für diesen Browser bewusst auf (die Person hat eben selbst die Zahl eingetippt). Bricht
+ * die Kopplung danach ab oder scheitert sie, gilt er wieder als abgelehnt; läuft nur die Frist ab, bleibt er bestätigt.
  */
 const crypto = require('crypto');
 const E = require('./e2ee');
@@ -59,6 +66,23 @@ function unwrap(km, i, pid, msg) {
     if (!obj || typeof obj !== 'object' || Array.isArray(obj) || obj.v !== 1) throw new Error('format');
     return { b: m.b, obj };
 }
+const text = (v, max) => typeof v === 'string' && v.length <= max;
+/** die eine erlaubte Schreibweise einer Nachricht 1–3 (bekannte Felder, feste Reihenfolge, richtige Typen) – sonst null */
+function canonical(step, x) {
+    const key = v => !!bytes(v, 32);
+    if (step === 3) return key(x.eb) && key(x.nb) ? { v: 1, eb: x.eb, nb: x.nb } : null;
+    const s = x.spk;
+    if (!text(x.uid, 64) || !key(x.ik_dh) || !key(x.ik_sig) || !s || !Number.isSafeInteger(s.id) || s.id < 0 || !key(s.pub) || !bytes(s.sig, 64) || !text(x.name, 120)) return null;
+    const head = { v: 1, uid: x.uid, ik_dh: x.ik_dh, ik_sig: x.ik_sig, spk: { id: s.id, pub: s.pub, sig: s.sig }, name: x.name };
+    if (step === 1) return key(x.cb) ? Object.assign(head, { cb: x.cb }) : null;
+    return key(x.ea) && key(x.na) ? Object.assign(head, { ea: x.ea, na: x.na }) : null;
+}
+/** m = Ergebnis von unwrap(): genau diese Bytes und keine anderen, sonst Fehler */
+function strict(step, m) {
+    const o = canonical(step, m.obj);
+    if (!o || m.b !== b64(Buffer.from(JSON.stringify(o), 'utf8'))) throw new Error('form');
+    return o;
+}
 const commit = (eb, nb) => b64(sha(Buffer.concat([Buffer.from(P + '|cb'), eb, nb])));
 function derive(shared, km, b1, b2, b3) {
     const th = sha(Buffer.from(P + '|t|' + b1 + '|' + b2 + '|' + b3));
@@ -83,11 +107,15 @@ function open(key, step, pid, body) {
     return JSON.parse(Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]).toString('utf8'));
 }
 
-/** Adresse des Browser-Chats (eigene Unteradresse dm.<Domain>) */
-function chatUrl(base) {
-    if (process.env.NEXUS_GCHAT_URL) return process.env.NEXUS_GCHAT_URL;
-    const u = new URL(base);
-    return 'https://dm.' + u.hostname.replace(/^www\./, '') + '/gchat.php';
+/** Adresse des Browser-Chats: feste eigene Unteradresse, nie aus der (Ausweich-)Adresse des Servers abgeleitet. NEXUS_GCHAT_URL nur für
+ *  Tests bzw. eigene Server – https, oder http nur auf diesem Rechner */
+const CHAT_URL = 'https://dm.ghostnode-labs.dev/gchat.php';
+function chatUrl() {
+    try {
+        const u = new URL(process.env.NEXUS_GCHAT_URL || CHAT_URL);
+        if (!u.username && !u.password && !u.hash && (u.protocol === 'https:' || (u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname)))) return u.href;
+    } catch (e) { /* unbrauchbar */ }
+    return CHAT_URL;
 }
 
 /** Vertrauensliste EINER Person im Format des Browsers (assets/js/gchat-trust.js) – ohne alles, was nur die App kennt */
@@ -95,7 +123,7 @@ function pinRecord(e) {
     const dev = {};
     for (const [id, p] of Object.entries(e.dev || {})) {
         if (!DEV.test(id) || !bytes(p.ik_sig, 32) || !['ok', 'new', 'no'].includes(p.st)) continue;
-        const how = ['tofu', 'user', 'cert', 'pair'].includes(p.how) ? p.how : 'user';
+        const how = ['tofu', 'user', 'cert', 'pair', 'rev'].includes(p.how) ? p.how : 'user';
         dev[id] = Object.assign({ ik_sig: p.ik_sig, ik_dh: bytes(p.ik_dh, 32) ? p.ik_dh : '', st: p.st, how, at: int(p.at) }, how === 'cert' && DEV.test(str(p.by)) ? { by: p.by } : {});
     }
     return { v: 1, verified: !!e.verified, dev };
@@ -136,8 +164,7 @@ class ChatPair {
             const dev = await c.device(), code = newCode(), k = keys(code);
             try { await c.call('pair_open', { device: dev.id, pid: k.pid }); }
             catch (e) { throw new UserError(e.message || 'Die Kopplung lässt sich gerade nicht beginnen.'); }
-            const { BASE } = require('./chat');
-            const url = chatUrl(BASE()) + '#k=' + code;
+            const url = chatUrl() + '#k=' + code;
             this.s = { step: 'code', code, pid: k.pid, km: k.km, url, rows: require('./vrcaccounts').qrMatrix(url), expires: this.now() + TTL_MS, me: c.me().account.vrc_id, dev: dev.id, history: !!(opts && opts.history), tries: 0, error: '' };
             return this.view();
         });
@@ -159,6 +186,7 @@ class ChatPair {
         const s = this.s;
         if (!s || s.closed) return;
         Object.assign(s, { closed: true, step, error: error || '' });
+        if (s.trusted && step !== 'done') this.revoke(s);   // abgebrochen oder gescheitert, nachdem die Zahl stimmte: doch nicht vertrauen
         delete s.code; delete s.url; delete s.rows; delete s.km; delete s.k; delete s.eph; delete s.m4;
         try { await this.chat.call('pair_cancel', { pid: s.pid }); } catch (e) { /* läuft von selbst ab */ }
     }
@@ -169,11 +197,13 @@ class ChatPair {
         const s = this.s;
         if (!s || s.closed) return;
         // nach m4 ist die Vertrauensliste übergeben: fehlt nur die Bestätigung, gilt der Browser trotzdem (Zertifikat)
+        if (this.account() !== str(s.me)) return this.end('failed', 'Das Konto hat gewechselt – bitte neu beginnen.');
         if (this.now() >= s.expires) return this.done(false);
-        if (str(this.chat.me().account.vrc_id) !== str(s.me)) return this.end('failed', 'Das Konto hat gewechselt – bitte neu beginnen.');
         let r;
         try { r = await this.chat.call('pair_get', { pid: s.pid, device: s.dev }); }
         catch (e) {
+            // „gibt es nicht“ lange vor der Frist ist kein Fristablauf: dann nach m4 nicht vertrauen
+            if (e.code === 'gone' && s.trusted && this.now() < s.expires - 10000) return this.end('failed', 'Die Kopplung wurde beendet, bevor der Browser fertig war – bitte neu koppeln.');
             if (e.code === 'gone' || e.code === 'expired') return this.done(false);
             return;   // Netz oder Anfrage-Grenze: beim nächsten Mal
         }
@@ -193,6 +223,15 @@ class ChatPair {
                 : 'Die Antwort des Browsers passt nicht zu diesem Code. Zur Sicherheit wurde abgebrochen.');
         }
     }
+    account() { try { return str(this.chat.me().account.vrc_id); } catch (e) { return ''; } }
+    /** den gekoppelten Browser wieder ablehnen; anderes Konto oder abgemeldet → vormerken, gilt beim nächsten Öffnen dieses Kontos */
+    revoke(s) {
+        const c = this.chat;
+        try {
+            if (this.account() === str(s.me)) c.decide(s.me, s.peer.id, false);
+            else c.app.db.setSetting('chat_pair_revoke:' + s.me, s.peer.id);
+        } catch (e) { c.app.db.setSetting('chat_pair_revoke:' + s.me, s.peer.id); }
+    }
     async put(step, msg) { await this.chat.call('pair_put', { pid: this.s.pid, device: this.s.dev, step, msg }); }
     /** ohne Zeile beim Server: nach m4 nur „nicht bestätigt“, sonst abgelaufen */
     async done(confirmed) {
@@ -203,13 +242,12 @@ class ChatPair {
 
     /** m1 prüfen und mit m2 antworten */
     async hello(msg) {
-        const s = this.s, c = this.chat, m1 = unwrap(s.km, 1, s.pid, msg), x = m1.obj, spk = x.spk || {};
+        const s = this.s, c = this.chat, m1 = unwrap(s.km, 1, s.pid, msg), x = strict(1, m1);
         const bad = () => { throw new Error('m1'); };
-        if (str(x.uid).toLowerCase() !== str(s.me).toLowerCase() || !bytes(x.ik_dh, 32) || !bytes(x.ik_sig, 32) || !bytes(x.cb, 32)
-            || !bytes(spk.pub, 32) || !bytes(spk.sig, 64) || !E.verifySpk(x)) bad();
+        if (x.uid.toLowerCase() !== str(s.me).toLowerCase() || !E.verifySpk(x)) bad();
         const dev = await c.device(), id = E.deviceId(x.ik_sig);
         // nie das eigene Gerät und nie eines, das zu jemand anderem gehört
-        if (id === dev.id || Object.entries(c.known()).some(([u, e]) => u !== str(s.me).toLowerCase() && e.dev && e.dev[id])) bad();
+        if (id === dev.id || Object.entries(c.known()).some(([u, e]) => u !== str(s.me).toLowerCase() && e.dev && e.dev[id] && e.dev[id].how !== 'rev')) bad();
         const ek = crypto.generateKeyPairSync('x25519');
         s.eph = ek.privateKey;
         const m2 = { v: 1, uid: s.me, ik_dh: dev.idDh.pub, ik_sig: dev.idSig.pub, spk: { id: dev.spk.id, pub: dev.spk.pub, sig: dev.spk.sig }, name: 'VRC Nexus',
@@ -223,8 +261,8 @@ class ChatPair {
     }
     /** m3: Verpflichtung aufdecken, Schlüssel und Zahl rechnen */
     agree(msg) {
-        const s = this.s, m3 = unwrap(s.km, 3, s.pid, msg), eb = bytes(m3.obj.eb, 32), nb = bytes(m3.obj.nb, 32);
-        if (!eb || !nb || commit(eb, nb) !== s.peer.cb) throw new Error('cb');
+        const s = this.s, m3 = unwrap(s.km, 3, s.pid, msg), x = strict(3, m3), eb = bytes(x.eb, 32), nb = bytes(x.nb, 32);
+        if (commit(eb, nb) !== s.peer.cb) throw new Error('cb');
         const pub = crypto.createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b656e032100', 'hex'), eb]), format: 'der', type: 'spki' });
         const shared = Buffer.from(crypto.diffieHellman({ privateKey: s.eph, publicKey: pub }));
         if (shared.every(x => x === 0)) throw new Error('dh');
@@ -247,6 +285,8 @@ class ChatPair {
             }
             s.error = '';
             const dev = await this.chat.device();
+            // dieselbe Prüfung wie in tick(): nie die Liste eines inzwischen angemeldeten anderen Kontos übergeben
+            if (this.account() !== str(s.me) || dev.id !== s.dev) { await this.end('failed', 'Das Konto hat gewechselt – bitte neu beginnen.'); return this.view(); }
             s.m4 = wrap(s.km, 4, s.pid, this.handover(dev, s));
             s.step = 'sending';
             this.trustBrowser(s);
@@ -283,6 +323,7 @@ class ChatPair {
     trustBrowser(s) {
         const c = this.chat, mine = c.me().account.vrc_id;
         c.trust.paired(mine, s.peer.id, s.peer.ik_sig, s.peer.ik_dh);
+        s.trusted = true;
         c.release(mine, s.peer.id, true);
         c.regroup(mine);
     }
@@ -295,4 +336,4 @@ class ChatPair {
     }
 }
 
-module.exports = { ChatPair, normalizeCode, newCode, keys, wrap, unwrap, commit, derive, seal, open, chatUrl, pinRecord, historyOf, TTL_MS };
+module.exports = { ChatPair, normalizeCode, newCode, keys, wrap, unwrap, strict, commit, derive, seal, open, chatUrl, pinRecord, historyOf, TTL_MS };

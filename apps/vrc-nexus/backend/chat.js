@@ -45,6 +45,7 @@ const BASE = () => (process.env.NEXUS_CHAT_BASE || process.env.NEXUS_ACCT_BASE |
 const UID = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/;   // auch kurze IDs älterer Konten
 const KEEP = 500;
 const REMOVED = 'Dieses Gerät wurde aus deinem Chat entfernt. Die Schlüssel sind verworfen, der Verlauf bleibt. Richte den Chat neu ein, wenn du ihn hier wieder nutzen willst.';
+const CERT_LINE = 'Neue Sicherheitsnummer, weil ein bestätigtes Gerät dazukam.';
 const SELF_MSG = 'Das bist du selbst – einen Chat mit dir selbst gibt es nicht.';   // Nachrichten je Unterhaltung auf dem Gerät
 const EMOJI = ['❤️', '😂', '👍', '😮', '😢', '🔥', '🦊', '🐾'];
 const IMG_MAX = 4 * 1048576;   // Bilder bis 4 MB (verschlüsselt ≈ gleich groß, passt sicher durch PHP-Upload-Grenzen)
@@ -140,6 +141,7 @@ class Chat {
     async ownDevice(force) {
         let dev = this.get(this.key('chat_dev'), null);
         if (this.app.db.setting(this.key('chat_restored'), '')) dev = this.afterRestore(dev);
+        this.pairRevoke();
         if (!dev) {
             if (this.removed()) { const e = new UserError(REMOVED); e.code = 'removed'; throw e; }
             dev = E.newDevice(50); this.put(this.key('chat_dev'), dev);
@@ -345,6 +347,23 @@ class Chat {
                         : 'Nicht gesendet: Für diese Person gibt es gerade keine prüfbaren Geräte-Schlüssel. Bitte später noch einmal versuchen.');
         e.code = 'TRUST';
         return e;
+    }
+    /** eine abgebrochene Kopplung, die sich nicht sofort zurücknehmen ließ (Konto gewechselt): jetzt ablehnen */
+    pairRevoke() {
+        const k = 'chat_pair_revoke:' + this.me().account.vrc_id, id = this.app.db.setting(k, '');
+        if (!id) return;
+        this.app.db.setSetting(k, '');
+        if (this.trust.pin(this.me().account.vrc_id, id)) this.decide(this.me().account.vrc_id, id, false);
+    }
+    /** neu per Zertifikat angenommene Geräte (ohne Rückfrage): sichtbar machen, je Gerät einmal */
+    onCertDevice(uid, list) {
+        const own = uid === str(this.me().account.vrc_id).toLowerCase();
+        for (const x of list) {
+            const short = d => (str(d).slice(0, 8).match(/.{1,4}/g) || []).join(' ');
+            if (own) {
+                try { this.app.tools.host.notify('Neues Gerät in deinem Chat', 'Neues Gerät ' + short(x.id) + ', bestätigt durch Gerät ' + short(x.by) + '. Warst du das nicht, entferne es unter Chat → Geräte.', false); } catch (e) { /* ohne Oberfläche */ }
+            } else if (this.convs()[uid] || (this.known()[uid] || {}).verified) this.store(uid, { id: 'cert' + x.id, sys: true, kind: 'cert', text: CERT_LINE, at: Date.now() });
+        }
     }
     /** ein Zertifikat hat wartende Geräte bestätigt: Zurückgehaltenes anwenden, neue Schlüssel für Gruppen und Kanäle */
     onCertified(uid, ids) {
@@ -593,6 +612,7 @@ class Chat {
     }
     /** entschlüsselte 1:1-Nutzlast anwenden (gleich für nexus-v1 und signal-v1) → true = neue Nachricht für den Zähler */
     handle(m, p, mine) {
+        if (p.t === 'devrev') { if (this.trust.revoke(m.from, p.ik, m.from_dev)) this.regroup(m.from); return false; }   // auf einem anderen Gerät entfernt
         if (p.t === 'gctl') { this.groupCtl(m.from, p, mine, m.from_dev); return false; }
         if (p.t === 'akey' || p.t === 'akreq') { if (this.app.albums && this.app.albums.crypt) { const r = this.app.albums.crypt.onPayload(m.from, p, m.from_dev); if (r && r.catch) r.catch(() => {}); } return false; }   // 9.9 Album-Schlüssel (nur über 1:1-E2E)
         if (p.t === 'rkey') { if (this.app.rooms && this.app.rooms.crypt) this.app.rooms.crypt.onKey(m.from, p, mine); return false; }   // 9.5 Sender-Schlüssel für 🔒-Kanäle (nur über 1:1-E2E)   // 3.5 Gruppen-Verwaltung und Sender-Schlüssel (nur über 1:1-E2E)
@@ -1001,7 +1021,7 @@ class Chat {
             case 'chat_prefs': { const p = this.prefs(); if (input.receipts !== undefined) p.receipts = input.receipts === '1' || input.receipts === true; this.put(this.key('chat_prefs'), p); return { prefs: p, msg: 'Gespeichert.' }; }
             case 'chat_devices': {
                 const dev = await this.device(), mine = await this.ownDevices(), me = this.me().account.vrc_id;
-                return { device: dev.id, own: this.ownNotices(), items: mine.map(d => ({ device: d.device, created: int(d.created), last_seen: int(d.last_seen), current: d.device === dev.id, st: d.device === dev.id ? 'ok' : (this.trust.pin(me, d.device) || { st: 'bad' }).st })) };
+                return { device: dev.id, own: this.ownNotices(), items: mine.map(d => ({ device: d.device, created: int(d.created), last_seen: int(d.last_seen), current: d.device === dev.id, st: d.device === dev.id ? 'ok' : (this.trust.pin(me, d.device) || { st: 'bad' }).st, by: (p => (p && p.how === 'cert' && p.st === 'ok' ? str(p.by) : ''))(this.trust.pin(me, d.device)) })) };
             }
             case 'chat_device_remove': {
                 const dev = await this.device();

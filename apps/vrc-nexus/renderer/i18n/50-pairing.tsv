@@ -25,3 +25,8 @@ Die Übergabe ist nicht angekommen – bitte neu koppeln.	The handover did not a
 Das Konto hat gewechselt – bitte neu beginnen.	The account changed – please start again.	Le compte a changé – recommence.	アカウントが変わりました。最初からやり直してください。
 Gerade wird keine Zahl erwartet – bitte neu beginnen.	No number is expected right now – please start again.	Aucun nombre n’est attendu pour le moment – recommence.	現在、数字の入力は待っていません。最初からやり直してください。
 Bitte die sechs Ziffern eintippen.	Please type the six digits.	Saisis les six chiffres.	6桁の数字を入力してください。
+Neue Sicherheitsnummer, weil ein bestätigtes Gerät dazukam.	New safety number because a confirmed device was added.	Nouveau numéro de sécurité, car un appareil confirmé a été ajouté.	確認済みの端末が追加されたため、安全番号が新しくなりました。
+bestätigt durch Gerät	confirmed by device	confirmé par l’appareil	確認元の端末
+Neues Gerät in deinem Chat	New device in your chat	Nouvel appareil dans ton chat	チャットに新しい端末
+Bleib in dieser Ansicht, bis der Browser fertig ist. Brichst du ab, wird er wieder abgelehnt.	Stay on this view until the browser is done. If you cancel, it is rejected again.	Reste sur cette vue jusqu’à ce que le navigateur ait terminé. Si tu annules, il est de nouveau refusé.	ブラウザーが完了するまでこの画面のままにしてください。中止すると再び拒否されます。
+Die Kopplung wurde beendet, bevor der Browser fertig war – bitte neu koppeln.	Pairing ended before the browser was done – please pair again.	L’appairage s’est terminé avant que le navigateur ait fini – recommence.	ブラウザーの完了前にペアリングが終了しました。もう一度ペアリングしてください。
