@@ -10,7 +10,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const EXPECTED = '919e1b8a595aca75649b65d5ffbf2a6db502aa7962fc6bcf9773680e6a87bba8';
+const EXPECTED = 'c2df571b017a1b4286bb8a12f4d8d0499af7bbf3eb0b2e50c0008f4de6f2f481';
 
 module.exports = test => {
     test('E5-B1: Chat-Vektoren sind wiederholbar erzeugbar und unverändert', () => {

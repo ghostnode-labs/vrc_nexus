@@ -12,7 +12,8 @@
  *
  * Aufbau „scripts“: Schritte zweier Geräte. „keys“ = in diesem Schritt erzeugte X25519-Schlüssel (PKCS#8, Base64) in Erzeugungsreihenfolge,
  * damit die Gegenprobe dieselben Schlüssel verwendet und damit dieselben Bytes erzeugen muss. „reject“-Schritte müssen scheitern und
- * den Stand unverändert lassen.
+ * den Stand unverändert lassen; „heal“ = danach die Sitzung neu aufbauen (wie chat.js). „drop“ = alle Sitzungen verworfen (die Merkliste bleibt),
+ * „prefer“ beim Empfang = es war ein „hello“, ab jetzt diese Sitzung benutzen.
  */
 const crypto = require('crypto');
 const fs = require('fs');
@@ -102,28 +103,35 @@ function world(label0, A, B_, steps) {
                 if (!canon(pre.ek) || !canon(pre.ik_dh) || E.deviceId(pre.ik_sig) !== from.id) throw new Error('Gerät passt nicht zum Schlüssel.');
                 const was = box.byEk('p', pre.ek), keys = was ? was.remote : pre;
                 if (keys.ik_sig !== from.dev.idSig.pub || keys.ik_dh !== from.dev.idDh.pub) throw new Error('Gerät passt nicht zum Schlüssel.');
-                if (was) { const r = E.decrypt(was, env); box.replace('p', was, r.st); box.prune(dev); return r.text; }
-                if (box.seen(pre.ek)) throw new Error('Nachricht wurde schon einmal zugestellt.');
-                const a = E.accept(dev, pre), r = E.decrypt(a.st, env);
+                if (was) { const r = E.decrypt(was, env); box.replace('p', was, r.st); box.prune(dev); s.used = r.st; return r.text; }
+                if (box.seen(pre.ek)) throw Object.assign(new Error('Nachricht wurde schon einmal zugestellt.'), { heal: true });
+                let a, r;
+                try { a = E.accept(dev, pre); r = E.decrypt(a.st, env); } catch (e) { throw Object.assign(e, { heal: true }); }
                 if (a.opk) delete dev.opks[a.opk];
                 box.remember(pre.ek, pre.spk);
-                box.add('p', r.st, { own: false, ek: pre.ek }); box.prune(dev);
+                s.used = box.add('p', r.st, { own: false, ek: pre.ek }); box.prune(dev);
                 return r.text;
             }
-            const r = box.open('p', env); box.replace('p', r.was, r.st); box.prune(dev);
+            const r = box.open('p', env); box.replace('p', r.was, r.st); box.prune(dev); s.used = r.st;
             return r.text;
         },
-        receive(who, i, name) {
-            const m = sent[i], text = api.deliver(who, clone(m.env));
+        /** change = Umschlag vor der Zustellung verändern (muss trotzdem ankommen) */
+        receive(who, i, name, { prefer = false, change } = {}) {
+            const m = { env: clone(sent[i].env), text: sent[i].text };
+            if (change) change(m.env);
+            const text = api.deliver(who, clone(m.env));
+            if (prefer) sides[who].box.prefer('p', sides[who].used);
             const plain = Buffer.from(m.text, 'utf8').toString('utf8');
             assert.strictEqual(text, plain);
-            steps.push(Object.assign({ op: 'receive', who, message: i, env: clone(m.env), keys: takeKeys(), expect: { text: plain } }, name ? { name } : {}));
+            steps.push(Object.assign({ op: 'receive', who, message: i, env: clone(m.env), keys: takeKeys(), expect: { text: plain } }, prefer ? { prefer } : {}, name ? { name } : {}));
         },
         reject(who, name, env, code) {
             const s = sides[who], before = JSON.stringify([s.d.dev, s.box.m, s.box.eks]);
-            assert.throws(() => api.deliver(who, clone(env)), name);
+            let heal = null;
+            try { api.deliver(who, clone(env)); } catch (e) { heal = !!e.heal; }
+            assert.ok(heal !== null, name + ': nicht abgelehnt');
             assert.strictEqual(JSON.stringify([s.d.dev, s.box.m, s.box.eks]), before, name + ': Stand verändert');
-            steps.push({ op: 'reject', who, name, env: clone(env), keys: takeKeys(), code });
+            steps.push({ op: 'reject', who, name, env: clone(env), keys: takeKeys(), code, heal });
         },
         rotate(who) {
             clock += 8 * 86400000;
@@ -131,6 +139,7 @@ function world(label0, A, B_, steps) {
             const d = sides[who].d.dev;
             steps.push({ op: 'rotate', who, at: clock, keys: takeKeys(), expect: { spk: { id: d.spk.id, pub: d.spk.pub, sig: d.spk.sig } } });
         },
+        drop(who) { sides[who].box = new Sessions({}, {}, sides[who].box.eks); steps.push({ op: 'drop', who }); },
         picked(who, ses2, name) {
             const st = sides[who].box.pick('p', ses2);
             steps.push({ op: 'picked', who, ses2, name, expect: { ek: st.ek, own: st.own, dh: st.dhs.pub } });
@@ -207,7 +216,55 @@ function build() {
         w.initiate('A', { opk: 4, prefer: true });
         const h = w.send('A', '{"t":"hello","v":2}');
         w.receive('B', h);
+        w.picked('B', true, 'danach-neu-begonnen');   // auch ohne „hello“: die Gegenseite hat nach der letzten Bestätigung neu begonnen
         const x = w.send('A', 'in der neuen Sitzung'); w.receive('B', x);
+    });
+
+    script('nachzuegler', 'Eine Nachricht der alten Kette kommt erst nach dem nächsten Ratchet-Schritt (Lücke steht nur in pn); ein Nachzügler ohne Kopf bestätigt die ältere Sitzung wieder.', w => {
+        w.initiate('A');
+        const m0 = w.send('A', 'eins'), m1 = w.send('A', 'zwei'), m2 = w.send('A', 'drei');
+        w.receive('B', m0);
+        const r1 = w.send('B', 'Antwort'); w.receive('A', r1);
+        const m3 = w.send('A', 'neue Kette'); w.receive('B', m3); w.receive('B', m2, 'nur-ueber-pn'); w.receive('B', m1, 'nur-ueber-pn');
+        const r2 = w.send('B', 'Nachzügler');
+        w.initiate('B', { prefer: true });
+        const n0 = w.send('B', 'B hat neu begonnen');
+        w.receive('A', n0); w.picked('A', true, 'nach-neubeginn');
+        w.receive('A', r2); w.picked('A', true, 'nach-nachzuegler');
+    });
+
+    script('noch-ohne-antwort', 'Selbst begonnen, noch keine Antwort: es gibt keine Empfangskette. Eine Nachricht, die nur aus öffentlichen Werten und einem leeren Schlüssel gebaut ist, muss scheitern; ebenso schwache Punkte im Kopf.', w => {
+        w.initiate('A', { opk: 5 });
+        const m0 = w.send('A', 'eins'), pre = w.sent[m0].env;
+        const h = { dh: B2.out.spk.pub, pn: 0, n: 0 }, okm = hkdf(hmac(Buffer.alloc(0), 1), Buffer.alloc(32), 'NexusMessageKey-v1', 44);
+        const c = crypto.createCipheriv('aes-256-gcm', okm.subarray(0, 32), okm.subarray(32));
+        c.setAAD(Buffer.concat([A.out.idDh.pub, A.out.idSig.pub, B2.out.idDh.pub, B2.out.idSig.pub].map(un).concat([Buffer.from(JSON.stringify([h.dh, h.pn, h.n]))])));
+        w.reject('A', 'leerer-kettenschluessel', { h, c: b64(Buffer.concat([c.update('{"t":"msg"}'), c.final(), c.getAuthTag()])) }, 'crypto');
+        const low = ['01' + '00'.repeat(31), 'e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800', '5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157'].concat(['ec', 'ed', 'ee'].map(x => x + 'ff'.repeat(30) + '7f'));
+        low.forEach((x, i) => { const p = Buffer.from(x, 'hex'); if (i % 2) p[31] |= 0x80; w.reject('B', 'pre-ek-schwach-' + (i + 1), Object.assign(clone(pre), { pre: Object.assign({}, pre.pre, { ek: b64(p) }) }), 'weak'); });
+        w.receive('B', m0);
+        const m1 = w.send('A', 'zwei'); w.receive('B', m1, 'ek-mit-oberstem-bit', { change: e => { const k = un(e.pre.ek); k[31] ^= 0x80; e.pre.ek = b64(k); } });
+        const r = w.send('B', 'Antwort'); w.receive('A', r);
+    });
+
+    script('verdraengt-und-verworfen', 'Höchstens vier Sitzungen; die erste Nachricht einer verdrängten oder verworfenen Sitzung wird abgelehnt und meldet „neu aufbauen“; „hello“ entscheidet, welche Sitzung gilt.', w => {
+        const first = [];
+        for (let i = 0; i < 6; i++) {
+            w.initiate('A', { prefer: i > 0 });
+            first.push(w.send('A', '{"t":"hello","v":2,"nr":' + i + '}'));
+            w.receive('B', first[i], 'hello-' + i, { prefer: i > 0 });
+            if (i === 2) { const r = w.send('B', 'Antwort in der dritten'); w.receive('A', r); }
+            w.picked('A', true, 'wahl-A-' + i); w.picked('B', true, 'wahl-B-' + i);
+        }
+        w.reject('B', 'verdraengt', w.sent[first[0]].env, 'replay');
+        const late = w.send('A', 'schreibt weiter in der verworfenen');
+        w.drop('B');
+        w.reject('B', 'verworfen', w.sent[late].env, 'replay');
+        w.initiate('B', { prefer: true });
+        const h = w.send('B', '{"t":"hello","v":2}'); w.receive('A', h, 'hello-von-B', { prefer: true });
+        w.picked('A', true, 'wahl-A'); w.picked('B', true, 'wahl-B');
+        const x = w.send('A', 'wieder zusammen'); w.receive('B', x);
+        const y = w.send('B', 'ja'); w.receive('A', y);
     });
 
     // ---------- Signierter Pre-Key ----------
@@ -218,6 +275,7 @@ function build() {
     badSpk('fremder-ik_dh', { ik_dh: A.out.idDh.pub });
     badSpk('fremder-pre-key', { spk: Object.assign({}, good.spk, { pub: A.out.spk.pub }) });
     badSpk('ik_sig-kleine-ordnung', { ik_sig: b64(Buffer.concat([Buffer.from([1]), Buffer.alloc(31)])) });
+    badSpk('signatur-R-kleine-ordnung', { spk: Object.assign({}, good.spk, { sig: b64(Buffer.concat([Buffer.from([1]), Buffer.alloc(63)])) }) });
     badSpk('ik_dh-31-byte', { ik_dh: b64(un(good.ik_dh).subarray(1)) });
     for (const v of spk) assert.strictEqual(E.verifySpk(v.bundle), v.valid, v.name);
 
