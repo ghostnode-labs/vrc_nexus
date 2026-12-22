@@ -345,6 +345,18 @@ module.exports = test => {
         assert.match(JSON.parse((await A1.reportImage('5')).body).error, /Gemeldete Bilder/);
         panic = true; const n = calls; assert.strictEqual((await A1.reportImage('5')).status, 404); assert.strictEqual((await A1.reportImage('../x')).status, 404); assert.strictEqual(calls, n);
     });
+    test('Räume/Alben 13d: gemeldetes Bild kommt von der Webseite mit seinem Bildtyp, Chiffretext nur als octet-stream', async () => {
+        const { Albums } = require('../backend/albums'), realFetch = globalThis.fetch; let type = 'image/png', status = 200, body = png();
+        globalThis.fetch = async () => ({ ok: status === 200, status, headers: { get: () => type }, arrayBuffer: async () => body, json: async () => JSON.parse(body) });
+        try {
+            const A1 = new Albums({ comm: { auth: () => ({ token: 't' }) } }), r = await A1.reportImage('5');
+            assert.deepStrictEqual([r.status, r.headers['Content-Type'], Buffer.compare(r.body, png())], [200, 'image/png', 0]);
+            type = 'application/octet-stream'; assert.strictEqual((await A1.reportImage('5')).status, 200);
+            type = 'text/html; charset=utf-8'; body = Buffer.from('{}'); assert.strictEqual((await A1.reportImage('5')).status, 403);
+            type = 'image/png'; await assert.rejects(A1.bin('get', { album: 1, photo: 1 }));
+            type = 'application/json'; status = 400; body = Buffer.from(JSON.stringify({ error: 'Beweisbild nicht mehr vorhanden.' })); assert.match(JSON.parse((await A1.reportImage('5')).body).error, /Beweisbild/);
+        } finally { globalThis.fetch = realFetch; }
+    });
     test('Räume/Alben 14: gemeldet wird eine ältere, prüfbare Fassung → die Rückmeldung sagt das', async () => {
         const { S, a, c } = pair(), r = await a.room.send(ROOM, { text: 'harmlos' });
         await rawRow(S, a, body(a, { t: 'edit', ref: r.mid, text: 'böse', rs: WRONG }));

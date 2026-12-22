@@ -444,7 +444,8 @@ class Albums {
     }
     async bin(a, body) {
         const r = await this.raw(a, body);
-        if (!r.ok || !/octet-stream/.test(r.headers.get('content-type') || '')) { let m = ''; try { m = str((await r.json()).error); } catch (e) { /* binär */ } throw new UserError(m || 'Bild nicht gefunden.'); }
+        // Chiffretext kommt als octet-stream, das geprüfte Bild einer Meldung mit seinem Bildtyp
+        if (!r.ok || !(a === 'report_image' ? /^(?:image\/(?:png|jpeg|webp)|application\/octet-stream)\b/ : /octet-stream/).test(r.headers.get('content-type') || '')) { let m = ''; try { m = str((await r.json()).error); } catch (e) { /* binär */ } throw new UserError(m || 'Bild nicht gefunden.'); }
         return Buffer.from(await r.arrayBuffer());
     }
     /** Panik/Privat-Modus aktiv? Dann keine entschlüsselten Bilder im Arbeitsspeicher und keine Auslieferung */
