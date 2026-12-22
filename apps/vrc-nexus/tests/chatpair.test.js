@@ -49,6 +49,7 @@ module.exports = test => {
             if (a === 'fetch') { const d = mine(b.device); return { msgs: copy(x.inbox.filter(m => m.to === b.device)), opks: d.opks.length }; }
             if (a === 'ack') { mine(b.device); x.inbox = x.inbox.filter(m => !(m.to === b.device && b.ids.includes(m.id))); return { ok: true }; }
             if (a === 'remove') { const d = x.devs[b.device]; delete x.devs[b.device]; if (d && d.gone === 1) x.gone.add(b.device); return { ok: true }; }
+            if (a === 'blocks') return { items: (x.blocked && x.blocked[uid] || []).map(u => ({ uid: u })) };
             if (a === 'pair_open') { mine(b.device); x.pairs = { [b.pid]: { dev: b.device, state: 0, msgs: {} } }; return { ok: true }; }
             if (a === 'pair_cancel') { delete x.pairs[b.pid]; return { ok: true }; }
             const r = x.pairs[b.pid];
@@ -410,6 +411,94 @@ module.exports = test => {
         await a.pair.number(r2.w.key.number);
         a.pair.now = () => Date.now() + 181000; await a.pair.state();
         assert.deepStrictEqual(a.get(a.key('chat_revq'), []), []);
+    });
+    /** ein eigenes zweites App-Gerät, gegenseitig bestätigt */
+    const second = async (x, a, uid) => { const o = client(x, uid), d = await o.device(); await a.ownDevices(); await o.ownDevices(); a.decide(uid, d.id, true); o.decide(uid, (await a.device()).id, true); return { c: o, d }; };
+    test('E5-B8 S1: Kontowechsel während der Warteschlange – unter dem anderen Konto geht nichts hinaus, der Eintrag bleibt', async () => {
+        const C2 = U('c');
+        for (const when of ['devices', 'bundles', 'vorher', 'remove']) {
+            const { x, a, b } = await setup();
+            await b.send(A, 'hallo'); await a.sync();
+            const id = 'aaaaaaaaaaaaaaaa', ik = E.newDevice(0).idSig.pub;
+            const switched = () => { a.app.account.current = () => ({ token: 't', account: { vrc_id: C2 } }); };
+            const back = a.app.account.current;
+            a.announceRemoval(id, ik, when === 'remove');
+            if (when === 'bundles') a.put(a.key('chat_sess'), {});   // noch keine Sitzung: das Paket wird erst geholt
+            const sends = () => x.log.filter(l => l.a === 'send' && l.uid === A).length;
+            const before = sends(), api = a.rawCall;
+            if (when === 'vorher') a.keep = async () => {};
+            a.rawCall = async (act, body) => { const r = await api(act, body); if (act === when || (when === 'vorher' && act === 'blocks') || (when === 'remove' && act === 'blocks')) switched(); return r; };
+            await a.revTick();
+            assert.ok(when !== 'bundles' || x.log.some(l => l.a === 'bundles' && l.uid === A), 'Paket wurde geholt');
+            assert.strictEqual(sends(), before, when);
+            assert.ok(!x.log.some(l => l.a === 'remove'), when);
+            a.app.account.current = back;
+            const rest = a.get(a.key('chat_revq'), []);
+            assert.ok(rest.some(i => i.u === B) && (when !== 'remove' || rest.some(i => i.rm === id)), when + ': Einträge bleiben');
+            a.rawCall = api;
+            await a.revTick();
+            assert.ok(sends() > before, when + ': danach unter dem richtigen Konto');
+        }
+    });
+    test('E5-B8 S2: wieder angenommen oder neu gekoppelt → alte Vormerkungen zum Entfernen verfallen', async () => {
+        const { x, a } = await setup();
+        let down = true;
+        x.fail = act => (act === 'remove' && down ? err('net') : null);
+        const r = await toNumber(x, a);
+        await a.pair.number(r.w.key.number);
+        await x.api(A, true)('publish', Object.assign({}, r.w.bundle, { cert: (await r.w.m4()).cert }));
+        await a.pair.cancel(); await a.revTick();
+        assert.ok(a.get(a.key('chat_revq'), []).some(i => i.rm === r.w.id));
+        a.app.db.setSetting('chat_pair_revoke:' + A, r.w.id + ' ' + r.w.bundle.ik_sig);
+        const s = await a.pair.start({}), w = browser(x, codeOf(s), r.w.d);
+        await w.m1(); await a.pair.state(); await w.m3(); await a.pair.state(); await a.pair.number(w.key.number);
+        down = false;
+        assert.deepStrictEqual(a.get(a.key('chat_revq'), []).filter(i => i.rm === w.id || i.ik === w.bundle.ik_sig), []);
+        assert.strictEqual(a.app.db.setting('chat_pair_revoke:' + A, ''), '');
+        await w.m5(); await a.pair.state(); await a.sync(); await a.revTick();
+        assert.ok(x.devs[w.id] && a.trust.pin(A, w.id).st === 'ok', 'der neu gekoppelte Browser bleibt');
+        // von Hand wieder angenommen
+        a.announceRemoval(w.id, w.bundle.ik_sig, true);
+        a.decide(A, w.id, true);
+        assert.deepStrictEqual(a.get(a.key('chat_revq'), []), []);
+    });
+    test('E5-B8 S3: weitergemeldet wird nur ein Schlüssel, der zum entfernten Gerät passt', async () => {
+        for (const pinned of [true, false]) {
+            const { x, a } = await setup(), o = client(x, A), od = await o.device();
+            if (pinned) await a.ownDevices();
+            const real = x.devs[od.id].ik_sig;
+            x.devs[od.id].ik_sig = E.newDevice(0).idSig.pub;   // der Server schiebt unter der ID einen anderen Schlüssel unter
+            const out = await a.action('chat_device_remove', { device: od.id });
+            assert.ok(!x.devs[od.id]);
+            const q = x.log.filter(l => l.a === 'send');
+            if (pinned) assert.ok(/keine Nachrichten mehr/.test(out.msg) && a.trust.pin(A, od.id).ik_sig === real);
+            else assert.ok(/nicht benachrichtigt/.test(out.msg) && !q.length && !a.get(a.key('chat_revq'), []).length);
+        }
+    });
+    test('E5-B8 S4: „renew“ geht mit in die Übergabe an den Browser; Blockierte bekommen kein „devrev“', async () => {
+        const { x, a, b } = await setup();
+        await b.send(A, 'hallo'); await a.sync();
+        const k = a.known(); k[B].renew = true; k[B].verified = true; a.put(a.key('chat_known'), k);
+        assert.deepStrictEqual([P.pinRecord(a.known()[B]).renew, P.pinRecord(a.known()[B]).verified], [true, true]);
+        assert.strictEqual('renew' in P.pinRecord({ dev: {}, verified: false }), false);
+        const r = await toNumber(x, a);
+        await a.pair.number(r.w.key.number);
+        assert.strictEqual((await r.w.m4()).pins[B].renew, true);
+        await r.w.m5(); await a.pair.state();
+        const { d } = await second(x, a, A);
+        x.blocked = { [A]: [B] };
+        const n = x.log.filter(l => l.a === 'send').length;
+        await a.action('chat_device_remove', { device: d.id });
+        for (let i = 0; i < 3; i++) await a.revTick();
+        const sent = x.log.filter(l => l.a === 'send').slice(n).flatMap(l => l.b.msgs.map(m => m.to));
+        assert.ok(!sent.includes(B), JSON.stringify(sent));
+        assert.deepStrictEqual(a.get(a.key('chat_revq'), []), []);
+        // ohne Blockierung kommt die Meldung an
+        const again = await second(x, a, A);
+        x.blocked = {};
+        const m = x.log.filter(l => l.a === 'send').length;
+        await a.action('chat_device_remove', { device: again.d.id });
+        assert.ok(x.log.filter(l => l.a === 'send').slice(m).some(l => l.b.msgs.some(v => v.to === B)));
     });
     test('E5-B8 N4: beim Vergleichen zurückgestufte Geräte sind eine Entscheidung der Person – kein Zertifikat hebt sie auf', async () => {
         const { x, a, b } = await setup(), bdev = await b.device(), d = E.newDevice(2), bd = E.bundle(d), id = E.deviceId(bd.ik_sig);

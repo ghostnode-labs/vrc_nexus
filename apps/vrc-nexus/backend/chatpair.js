@@ -126,7 +126,7 @@ function pinRecord(e) {
         const how = ['tofu', 'user', 'cert', 'pair', 'rev'].includes(p.how) ? p.how : 'user';
         dev[id] = Object.assign({ ik_sig: p.ik_sig, ik_dh: bytes(p.ik_dh, 32) ? p.ik_dh : '', st: p.st, how, at: int(p.at) }, how === 'cert' && DEV.test(str(p.by)) ? { by: p.by } : {});
     }
-    return { v: 1, verified: !!e.verified, dev };
+    return Object.assign({ v: 1, verified: !!e.verified, dev }, e.renew ? { renew: true } : {});
 }
 const size = o => Buffer.byteLength(JSON.stringify(o), 'utf8');
 
@@ -326,6 +326,7 @@ class ChatPair {
     trustBrowser(s) {
         const c = this.chat, mine = c.me().account.vrc_id;
         c.trust.paired(mine, s.peer.id, s.peer.ik_sig, s.peer.ik_dh);
+        c.forgetRemoval(s.peer.id, s.peer.ik_sig);   // eine frühere, noch offene Entfernung darf den eben gekoppelten Browser nicht treffen
         s.trusted = true;
         c.release(mine, s.peer.id, true);
         c.regroup(mine);

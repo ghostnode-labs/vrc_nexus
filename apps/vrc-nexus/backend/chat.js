@@ -87,8 +87,10 @@ class Chat {
         if (!this.app.db.keep) return;
         try { await this.app.db.keep(all); } catch (e) { throw new UserError('Der Chat-Stand lässt sich gerade nicht speichern (Speicherplatz voll?) – zur Sicherheit wurde nichts gesendet.'); }
     }
-    async call(a, body) {
+    /** as = nur, solange noch dieses Konto angemeldet ist (geprüft unmittelbar vor der Anfrage, ohne Warten dazwischen) */
+    async call(a, body, as) {
         if (KEEP_FIRST.includes(a)) await this.keep(a === 'ack' || this.taking);   // erst auf der Platte, dann raus bzw. beim Server löschen (Empfangenes nur zusammen mit dem Verlauf)
+        this.sameAccount(as);
         try { return await this.rawCall(a, body); }
         catch (e) {
             if (e.code === 'removed') this.onRemoved(a, body || {});
@@ -96,6 +98,8 @@ class Chat {
             throw e;
         }
     }
+    account() { try { return str(this.me().account.vrc_id); } catch (e) { return ''; } }
+    sameAccount(as) { if (as && this.account() !== as) { const e = new UserError('Das Konto hat gewechselt – abgebrochen.'); e.code = 'account'; throw e; } }
     /** dieses Gerät wurde anderswo entfernt (Antwort 410 „removed“)? */
     removed() { try { return !!this.get(this.key('chat_removed'), null); } catch (e) { return false; } }
     /** Schlüssel, Sitzungen und Wartendes verwerfen – Verlauf und Vertrauensliste bleiben. Nie von selbst neu anmelden (nur auf Klick) */
@@ -249,26 +253,31 @@ class Chat {
     }
     /** opts.wait: Warte-Zustellung (9.9) – nur an Geräte des GhostNode-Kontos, das die Anfrage angenommen hat (Server filtert mit wait=1)
      *  opts.only / opts.fresh: nur an dieses eine Gerät / mit einer neuen Sitzung (hello)
-     *  opts.own: Steuernachricht an die eigenen anderen Geräte (nur bestätigte, wie sonst auch) */
+     *  opts.own: Steuernachricht an die eigenen anderen Geräte (nur bestätigte, wie sonst auch)
+     *  opts.as: nur unter diesem Konto – nach jedem Warten erneut geprüft, sonst Fehler 'account' und nichts geht hinaus */
     async sendPayload(uid, msg, opts) {
         opts = opts || {};
         const w = opts.wait ? { wait: 1 } : {};
         if (isGroup(uid)) return this.groupSend(uid.slice(2), msg);
         if (!UID.test(uid)) throw new UserError('Ungültige VRChat-User-ID.');
+        this.sameAccount(opts.as);
         const dev = await this.device(), mine = this.me().account.vrc_id, self = uid === str(mine).toLowerCase();
+        this.sameAccount(opts.as);
         if (self && !opts.fresh && !opts.own) throw new UserError(SELF_MSG);
         const to = [];
         for (const target of self ? [mine] : opts.fresh ? [uid] : [uid, mine]) {
             const peer = !to.length;   // zuerst immer die Gegenseite
             const all = (await this.call('devices', Object.assign({ uid: target }, peer ? w : {}))).devices.filter(d => d.device !== dev.id);
+            this.sameAccount(opts.as);
             if (peer && !all.length) { const e = new UserError('Diese Person hat den Chat noch nicht eingerichtet (muss Nexus-Community → Chat einmal öffnen).'); e.code = 'NODEV'; throw e; }
             const ok = this.trust.assess(target, all).filter(d => !opts.only || d.device === opts.only);
             if (peer && !ok.length) throw this.trustError(uid);
             to.push({ target, all, ok, w: peer ? w : {} });
         }
-        const out = await this.lock(() => this.seal(to, msg, dev, mine, opts));
+        const out = await this.lock(() => { this.sameAccount(opts.as); return this.seal(to, msg, dev, mine, opts); });
+        this.sameAccount(opts.as);
         if (!out.some(x => x.to === to[0].target)) throw this.trustError(uid);
-        await this.call('send', { device: dev.id, msgs: out });
+        await this.call('send', { device: dev.id, msgs: out }, opts.as);
         return msg;
     }
     /** verschlüsselt die Nachricht für alle erlaubten Geräte (nur unter lock); fehlende Sitzungen werden aufgebaut */
@@ -288,6 +297,7 @@ class Chat {
                 if (need.length) {
                     const ids = need.map(d => d.device);
                     const b = await this.call('bundles', Object.assign({ uid: target, skip: all.map(d => d.device).filter(x => !ids.includes(x)), sig: this.sig.available() ? 1 : 0 }, w));
+                    this.sameAccount(opts.as);
                     for (const d of need) {
                         const x = (b.bundles || []).find(y => y.device === d.device), pin = this.trust.pin(target, d.device) || {};
                         if (!x) { why[d.device] = 'nokey'; continue; }
@@ -313,7 +323,8 @@ class Chat {
                 }
                 if (target === to[0].target && !out.length) break;   // nichts für die Gegenseite → auch keine Kopien
             }
-        } finally { this.saveBox(box); }   // auch bei einem Fehler: benutzte Schlüssel nie noch einmal verwenden
+        } finally { if (!opts.as || this.account() === opts.as) this.saveBox(box); }   // auch bei einem Fehler: benutzte Schlüssel nie noch einmal verwenden
+        // (Konto gewechselt: nichts speichern – es wäre der Speicher des anderen Kontos; gesendet wird dann auch nichts)
         return out;
     }
     /** gespeicherte Sitzungen müssen zu den Schlüsseln der Vertrauensliste gehören – sonst verwerfen (danach wird neu aufgebaut).
@@ -369,13 +380,27 @@ class Chat {
     }
     revTick() {
         this.revBusy = this.revBusy || (async () => {
+            // Konto vom Anfang gilt für den ganzen Durchlauf: nie den Geräteschlüssel des einen Kontos unter einem anderen verschicken
+            const as = this.account();
+            if (!as) return;
             const key = this.key('chat_revq'), same = (a, b) => a.rm === b.rm && a.u === b.u && a.ik === b.ik && a.at === b.at;
-            for (const x of this.get(key, []).filter(y => !(y.next > Date.now())).slice(0, 5)) {
+            const todo = this.get(key, []).filter(y => !(y.next > Date.now())).slice(0, 5);
+            // Blockierte bekommen keine Meldung. Liste gerade nicht zu holen → Kontakte bleiben für später
+            let blocked = new Set();
+            if (todo.some(x => x.u && str(x.u).toLowerCase() !== str(as).toLowerCase())) {
+                try { blocked = new Set((await this.wait.blocks()).map(b => str(b.uid).toLowerCase())); } catch (e) { blocked = null; }
+            }
+            for (const x of todo) {
+                if (this.account() !== as) break;
+                if (!this.get(key, []).some(y => same(x, y))) continue;   // inzwischen gestrichen (Gerät wieder angenommen)
+                const to = x.u ? str(x.u).toLowerCase() : '', own = to === str(as).toLowerCase();
                 let again = false;
                 try {
-                    if (x.rm) await this.call('remove', { device: x.rm });
-                    else await this.sendPayload(str(x.u).toLowerCase(), { t: 'devrev', ik: [x.ik], id: rid(), at: x.at, conv: str(x.u).toLowerCase() }, str(x.u).toLowerCase() === this.selfId() ? { own: true } : undefined);
+                    if (x.rm) await this.call('remove', { device: x.rm }, as);
+                    else if (own || (blocked && !blocked.has(to))) await this.sendPayload(to, { t: 'devrev', ik: [x.ik], id: rid(), at: x.at, conv: to }, Object.assign({ as }, own ? { own: true } : {}));
+                    else again = !blocked && Date.now() - x.at < REV_KEEP_MS;
                 } catch (e) {
+                    if (e.code === 'account' || this.account() !== as) break;   // Eintrag bleibt für dieses Konto
                     // „nicht gefunden“: ein abgebrochen gekoppelter Browser meldet sich vielleicht erst noch an – eine Weile weiter versuchen
                     const age = Date.now() - x.at;
                     again = e.code !== 'NODEV' && age < (x.rm && /nicht gefunden/.test(str(e.message)) ? REV_ABSENT_MS : REV_KEEP_MS);
@@ -388,6 +413,13 @@ class Chat {
             }
         })().finally(() => { this.revBusy = null; });
         return this.revBusy;
+    }
+    /** die Person nimmt ein eigenes Gerät (wieder) an oder koppelt es neu: alles Vorgemerkte zu dessen Entfernung verfällt */
+    forgetRemoval(id, ik) {
+        const key = this.key('chat_revq'), q = this.get(key, []), left = q.filter(x => x.rm !== id && !(ik && x.ik === ik));
+        if (left.length !== q.length) this.put(key, left);
+        const k = 'chat_pair_revoke:' + this.me().account.vrc_id;
+        if (str(this.app.db.setting(k, '')).split(' ')[0] === id) this.app.db.setSetting(k, '');
     }
     /** eine abgebrochene Kopplung, die sich nicht sofort zurücknehmen ließ (Konto gewechselt): jetzt ablehnen */
     pairRevoke() {
@@ -634,6 +666,7 @@ class Chat {
         if (!this.trust.pin(uid, id)) throw new UserError('Gerät nicht gefunden.');
         const back = !weak && on && this.trust.pin(uid, id).st === 'no';
         this.trust.decide(uid, id, on, weak);
+        if (on && !weak && str(uid).toLowerCase() === this.selfId()) this.forgetRemoval(str(id), str((this.trust.pin(uid, id) || {}).ik_sig));
         // war abgelehnt: was es inzwischen geschickt hat (auch Schlüssel laufender Kanäle), wurde verworfen – das „hello“ lässt sie noch einmal kommen
         if (back) this.greet(str(uid).toLowerCase() === this.selfId() ? this.me().account.vrc_id : str(uid).toLowerCase(), id);
         if (!weak) this.release(uid, id, on);
@@ -1070,12 +1103,14 @@ class Chat {
             case 'chat_device_remove': {
                 const dev = await this.device();
                 if (str(input.device) === dev.id) throw new UserError('Dieses Gerät kann sich nicht selbst entfernen.');
-                const me = this.me().account.vrc_id, gone = (await this.ownDevices()).find(d => d.device === str(input.device)), pin = this.trust.pin(me, str(input.device));
-                const ik = str((gone || pin || {}).ik_sig);
-                await this.call('remove', { device: str(input.device) });
-                if (this.trust.pin(me, str(input.device))) this.decide(me, str(input.device), false);   // meldet es sich wieder an, bekommt es trotzdem nichts
-                if (ik) { this.announceRemoval(str(input.device), ik, false); await this.revTick().catch(() => {}); }
-                return Object.assign(await this.action('chat_devices', {}), { msg: 'Gerät entfernt – es bekommt keine Nachrichten mehr.' });
+                const me = this.me().account.vrc_id, id = str(input.device);
+                // weitergemeldet wird nur ein Schlüssel, der nachweislich zu genau diesem Gerät gehört: erst der Pin, sonst die geprüfte Liste
+                const fits = x => (x && x.ik_sig && E.deviceId(str(x.ik_sig)) === id ? str(x.ik_sig) : '');
+                const ik = fits(this.trust.pin(me, id)) || fits((await this.ownDevices()).find(d => d.device === id));
+                await this.call('remove', { device: id });
+                if (this.trust.pin(me, id)) this.decide(me, id, false);   // meldet es sich wieder an, bekommt es trotzdem nichts
+                if (ik && this.account() === me) { this.announceRemoval(id, ik, false); await this.revTick().catch(() => {}); }
+                return Object.assign(await this.action('chat_devices', {}), { msg: ik ? 'Gerät entfernt – es bekommt keine Nachrichten mehr.' : 'Gerät beim Server entfernt. Die Kontakte wurden nicht benachrichtigt: Der Schlüssel dieses Geräts lässt sich nicht prüfen.' });
             }
             case 'chat_clear': { const c = this.convs(); delete c[str(input.uid).toLowerCase()]; this.put(this.key('chat_msgs'), c); return { items: this.list() }; }
         }
