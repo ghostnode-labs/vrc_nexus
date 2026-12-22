@@ -343,6 +343,25 @@ module.exports = test => {
         for (const f of [p => { p.spk = String(p.spk); }, p => { p.spk = [p.spk]; }, p => { p.opk = '0'; }]) { const e = JSON.parse(good); f(e.pre); m.body = JSON.stringify(e); x.inbox = [copy(m)]; await b.sync(); assert.deepStrictEqual(b.txt(A), []); }
         x.inbox = [Object.assign(m, { body: good })]; await b.sync(); assert.deepStrictEqual(b.txt(A), ['x']); assert.strictEqual(Object.keys(b.box().eks).length, 1);
     });
+    test('Chat-Sitzungen: ohne Empfangskette wird nichts angenommen – auch nichts, das nur aus öffentlichen Werten gebaut ist', async () => {
+        const crypto = require('crypto'), un = v => Buffer.from(v, 'base64');
+        const x = mailbox(), a = client(x, A), b = client(x, B); const ia = await a.dev(), ib = await b.dev(); await a.send(B, 'x');
+        const da = x.devs[ia], db = x.devs[ib], h = { dh: db.spk.pub, pn: 0, n: 0 };
+        const mk = crypto.createHmac('sha256', Buffer.alloc(0)).update(Buffer.from([1])).digest(), o = Buffer.from(crypto.hkdfSync('sha256', mk, Buffer.alloc(32), Buffer.from('NexusMessageKey-v1'), 44));
+        const c = crypto.createCipheriv('aes-256-gcm', o.subarray(0, 32), o.subarray(32));
+        c.setAAD(Buffer.concat([un(da.ik_dh), un(da.ik_sig), un(db.ik_dh), un(db.ik_sig), Buffer.from(JSON.stringify([h.dh, h.pn, h.n]))]));
+        x.put(ia, B, ib, { h, c: Buffer.concat([c.update(msg('nicht von B')), c.final(), c.getAuthTag()]).toString('base64') });
+        await a.sync(); assert.deepStrictEqual(a.txt(B), ['x']); assert.strictEqual(a.err(B).length, 1);
+        await b.sync(); await b.send(A, 'von B'); await a.sync(); assert.ok(a.txt(B).includes('von B'), 'die echte Sitzung läuft weiter');
+    });
+    test('Chat-Sitzungen: Sitzung verworfen und „hello“ verloren – wer noch mit altem Kopf schreibt, wird durch den Neuaufbau wieder lesbar', async () => {
+        const x = mailbox(), a = client(x, A), b = client(x, B); await a.dev(); await b.dev();
+        await a.send(B, '1'); await b.sync();
+        for (const k of ['chat_sess', 'chat_sess_x']) b.put(b.key(k), {});
+        await a.send(B, '2'); await b.sync(); assert.strictEqual(b.err(A).length, 1);
+        await b.sync(); await a.sync(); await a.send(B, '3'); await b.sync();
+        assert.deepStrictEqual(b.txt(A), ['1', '3']); assert.strictEqual(b.err(A).length, 1);
+    });
     test('Chat: Sitzungsstand liegt auf der Platte, bevor etwas das Gerät verlässt – Absturz direkt nach dem Senden oder Empfangen', async () => {
         for (const signal of [false, true]) {
             const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nx-crash-')), 'nexus.sqlite'), x = mailbox(), b = client(x, B, { signal }); await b.dev();

@@ -475,7 +475,7 @@ class Chat {
                     pin = await pinOf(who, id, was ? was.remote || {} : pre);
                     if (was) { const r = E.decrypt(was, env); box.replace(sk, was, r.st); hello = r.st; text = r.text; }
                     else {
-                        if (box.seen(pre.ek)) throw new Error('Nachricht wurde schon einmal zugestellt.');
+                        if (box.seen(pre.ek)) throw Object.assign(new Error('Nachricht wurde schon einmal zugestellt.'), { heal: true });   // Sitzung dazu gibt es hier nicht mehr → neu aufbauen
                         let a, r;
                         try { a = E.accept(dev, pre); r = E.decrypt(a.st, env); } catch (e) { throw Object.assign(e, { heal: true }); }
                         if (a.opk) { delete dev.opks[a.opk]; devChanged = true; }   // erst nach erfolgreichem Entschlüsseln verbraucht
