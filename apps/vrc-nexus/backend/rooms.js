@@ -89,7 +89,7 @@ class Rooms {
             case 'rooms_tick': return this.tick(room);
             case 'rooms_members': return this.call('room_members', { room });
             case 'rooms_pins': return this.call('room_pins', { room });
-            case 'rooms_mod': return this.call('room_mod', { room, do: str(i.do), id: int(i.id), vrc_id: str(i.vrc_id), minutes: int(i.minutes), secs: int(i.secs), note: clip(i.note, 300), report: int(i.report) });
+            case 'rooms_mod': return this.call('room_mod', { room, do: str(i.do), id: int(i.id), vrc_id: str(i.vrc_id), minutes: int(i.minutes), secs: int(i.secs), note: clip(i.note, 300), report: int(i.report), unverified: str(i.do) === 'queue' ? 1 : undefined });   // unverified: diese App kennzeichnet nicht bestätigte Meldungen
             case 'rooms_srv': {
                 const a = SRV_OPS[str(i.op)];
                 if (!a) throw new UserError('Unbekannte Aktion.');
@@ -108,7 +108,7 @@ class Rooms {
                 return Object.assign(r, { hints, msg: hints.join(' ') });
             }
             case 'rooms_enc_delete': return this.call('enc_delete', { room, id: int(i.id) });
-            case 'rooms_enc_report': return this.crypt.report(room, int(i.id), str(i.reason));
+            case 'rooms_enc_report': return this.crypt.report(room, int(i.id), str(i.reason), str(i.category));
         }
         throw new UserError('Unbekannte Aktion.');
     }

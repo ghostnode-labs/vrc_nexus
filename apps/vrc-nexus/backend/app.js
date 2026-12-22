@@ -206,6 +206,7 @@ class NexusApp {
             if (q.has('img')) return await this.image(q.get('img'), int(q.get('v')) || 1, int(q.get('s')));
             if (q.has('cimg')) return await this.comm.image(q.get('cimg'));
             if (q.has('alimg')) { if (!this.albums) return { status: 404, headers: {}, body: '' }; return await this.albums.image(q.get('alimg')); }   // 9.9: verschlüsselte Album-Bilder
+            if (q.has('alrep')) { if (!this.albums) return { status: 404, headers: {}, body: '' }; return await this.albums.reportImage(q.get('alrep')); }   // gemeldetes Bild (nur nach Klick, Rechte prüft die Webseite)
             if (q.has('chvoice')) { if (!this.chat) return { status: 404, headers: {}, body: '' }; try { return await this.chat.voice.play(q.get('chvoice')); } catch (e) { return { status: 404, headers: {}, body: '' }; } }   // 9.9: verschlüsselte Sprach-Nachrichten
             if (q.has('chimg')) { if (!this.chat) return { status: 404, headers: {}, body: '' }; try { return await this.chat.image(q.get('chimg')); } catch (e) { return { status: 404, headers: {}, body: '' }; } }   // 3.4: verschlüsselte Chat-Bilder
             if (q.has('export')) return download(this.vrc.exportCsv(q.get('export') === 'feed' ? 'feed' : 'friends'), 'text/csv; charset=utf-8', 'vrc-nexus_' + (q.get('export') === 'feed' ? 'verlauf' : 'freunde') + '_' + new Date().toISOString().slice(0, 10) + '.csv');

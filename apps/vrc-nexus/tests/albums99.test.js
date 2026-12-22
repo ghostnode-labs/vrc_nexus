@@ -65,6 +65,7 @@ module.exports = test => {
             if (a === 'photos') return { album: { id: ALB }, items: S.rows.slice().reverse().map(r => Object.assign({}, r)), more: false, next: 0 };
             if (a === 'photo') { const r = S.rows.find(x => x.id === b.photo); if (!r) throw new Error('Bild nicht gefunden.'); return { item: Object.assign({}, r) }; }
             if (a === 'report') {
+                if (!b.plain) throw new Error('Bild fehlt.');
                 const row = S.rows.find(r => r.id === b.photo), d = (S.devices[row.author] || []).find(x => x.device === row.device);
                 const h = crypto.createHash('sha256').update(Buffer.from(b.plain, 'base64')).digest('hex');
                 if (!d || !devVerify(d.ik_sig, reportPayload(ALB, row.pid, b.ts, h), b.rsig)) throw new Error('Signatur ungültig');

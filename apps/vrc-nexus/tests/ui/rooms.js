@@ -40,7 +40,8 @@ const AUDIT = { items: [{ id: 1, actor: ME, actor_name: 'Ich', action: 'Kanal an
 const NOTICE = '⚠ Nicht bestätigt – der Text stammt von der meldenden Person und kann gefälscht sein';
 const QUEUE = { held: [], reports: [{ id: 1, enc_id: 5, author: NOAH, reason: 'Beleidigung', plaintext: 'gemeldeter Text', verdict: 'none', created: now - 100, verified: true, unverified: false, notice: '' },
     { id: 2, enc_id: 6, author: NOAH, reason: 'Drohung', plaintext: NOTICE + '\n\nText aus einer nicht bestätigten Meldung', verdict: '', created: now - 90, verified: false, unverified: true, notice: NOTICE },
-    { id: 3, enc_id: 7, author: MIRA, reason: 'Webseite ohne das Feld', plaintext: 'ältere Meldung', verdict: 'none', created: now - 80 }], sanctions: [{ vrc_id: NOAH, mute_until: now + 600, banned: 0, note: '', name: 'Noah' }], encrypted: true };
+    { id: 3, enc_id: 7, author: MIRA, reason: 'Webseite ohne das Feld', plaintext: 'ältere Meldung', verdict: 'none', created: now - 80 }], sanctions: [{ vrc_id: NOAH, mute_until: now + 600, banned: 0, note: '', name: 'Noah' }], encrypted: true, hidden: 2 };
+const STAFF = 'Die gemeldete Person gehört selbst zum Team – sie sieht diese Meldung nicht. Wende dich in schweren Fällen bitte zusätzlich direkt an GhostNode.';
 
 (async () => {
     const browser = await chromium.launch();
@@ -61,6 +62,8 @@ const QUEUE = { held: [], reports: [{ id: 1, enc_id: 5, author: NOAH, reason: 'B
         if (act === 'rooms_tick') return j({ live: false, dirty: [], room: false });
         if (act === 'rooms_enc_history') return j(ENC);
         if (act === 'rooms_pins') return j({ encrypted: false, items: POSTS.slice(0, 1) });
+        if (act === 'rooms_mod' && q.get('do') === 'report_done') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: 'Meldung nicht gefunden.' }) });
+        if (act === 'rooms_enc_report') { calls[calls.length - 1] = [act, q.get('reason'), q.get('category')]; return j({ ok: true, verified: false, unverified: true, msg: 'Gemeldet – als „nicht bestätigt“. Die Webseite konnte den Inhalt nicht prüfen; das Team sieht diesen Hinweis. ' + STAFF }); }
         if (act === 'rooms_mod') return j(QUEUE);
         if (act === 'rooms_srv') return j(q.get('op') === 'audit' ? AUDIT : INFO);
         return j({ ok: true });
@@ -98,6 +101,12 @@ const QUEUE = { held: [], reports: [{ id: 1, enc_id: 5, author: NOAH, reason: 'B
             assert.ok(await p.$('#cmtBox .rm-msg .vx-pill'), 'unbestätigte Signatur sichtbar markiert');
             assert.ok(!(await p.$('#cmtBox .rm-comp [data-cup]')), 'kein Bild-Knopf im 🔒-Kanal');
             assert.ok(!(await p.$('#cmtBox .cm-reacts i')) && (await p.$eval('#cmtBox .cm-reacts', e => e.textContent)).includes('<i>x</i>'), 'Reaktion ist Text, nie HTML');
+            // Melden: Grund auswählen, Rückmeldung vollständig
+            await p.click('#cmtBox .rm-msg[data-rmid="5"] [data-rmact="report"]'); await p.waitForSelector('.nx-dlg-sel');
+            await p.selectOption('.nx-dlg-sel', 'minor'); await p.fill('.nx-dlg-in', 'sagt es selbst'); await p.click('.nx-dlg-ok');
+            await p.waitForSelector('.vx-toast'); assert.deepStrictEqual(calls.filter(c => c[0] === 'rooms_enc_report'), [['rooms_enc_report', 'Möglicherweise minderjährig: sagt es selbst', 'minor']]);
+            const toast = await p.$eval('.vx-toast', e => e.textContent); assert.ok(/nicht bestätigt/.test(toast) && toast.endsWith(STAFF), toast);
+            await p.evaluate(() => document.querySelectorAll('.vx-toast').forEach(x => x.remove()));
         }
         if (name.startsWith('🛡')) {
             const reps = await p.$$eval('#rmModBox .rm-rep', l => l.slice(0, 3).map(e => e.textContent));
@@ -105,6 +114,11 @@ const QUEUE = { held: [], reports: [{ id: 1, enc_id: 5, author: NOAH, reason: 'B
             assert.ok(/⚠ Nicht bestätigt/.test(reps[1]) && !/✔ Signatur/.test(reps[1]), 'nicht bestätigte Meldung ohne Häkchen');
             assert.strictEqual(reps[1].split('icht bestätigt').length - 1, 2, 'Hinweis nur einmal (dazu das Wort in der Meldung)');
             assert.ok(/✔ Signatur bestätigt/.test(reps[2]), 'Webseite ohne das Feld: wie bisher');
+            assert.ok(reps.every(r => /Begründung der meldenden Person:/.test(r)), 'Begründung eigens beschriftet');
+            assert.match(await p.$eval('#rmModBox .nc-card', e => e.textContent), /2 nicht bestätigte Meldung\(en\)/);
+            await p.click('#rmModBox [data-rmmod="report_done"]'); await p.waitForSelector('.vx-toast');
+            assert.deepStrictEqual(await p.$eval('.vx-toast', e => [e.textContent, e.classList.contains('bad')]), ['Meldung nicht gefunden.', false], 'ruhig angezeigt');
+            await p.evaluate(() => document.querySelectorAll('.vx-toast').forEach(x => x.remove())); await p.waitForTimeout(300);
         }
         for (const th of THEMES) {
             await p.evaluate(t => { const h = document.documentElement; h.dataset.theme = t; h.dataset.scheme = ['snow', 'sakura', 'warm'].includes(t) ? 'light' : 'dark'; }, th);

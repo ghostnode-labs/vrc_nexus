@@ -37,6 +37,7 @@
                 + (a.kind === 'event' && a.open_until ? '<p class="small">' + esc(a.upload ? T('Offen zum Hochladen bis') + ' ' + date(a.open_until) : a.why) + '</p>' : '')
                 + '<button type="button" class="btn" data-alopen="' + a.id + '">' + esc(T('Öffnen')) + '</button></section>').join('')
                 : '<section class="panel sz-xl"><p class="nc-empty">' + esc(T('Noch keine Alben. Lege eins an und lade Freunde ein – oder öffne die Foto-Wand eines Club-Events.')) + '</p></section>')
+            + (S.mod ? '<section class="panel sz-m" data-card="alben-moderation"><h3>🛡 ' + esc(T('Gemeldete Album-Bilder')) + '</h3><p class="small muted">' + esc(T('Für die Community-Moderation: offene Meldungen aus allen Alben. Bilder siehst du erst nach einem Klick und nur mit gültigem Verified 18+.')) + '</p><button type="button" class="btn btn-sm" data-almod>' + esc(T('Meldungen ansehen')) + '</button><div id="alModReps"></div></section>' : '')
             + '</div>';
     }
     function photoHtml(p, v) {
@@ -79,20 +80,38 @@
     function syncKind() { const f = box.querySelector('#alNew'); if (!f) return; const k = f.kind.value; f.querySelectorAll('[data-alfor]').forEach(x => { x.hidden = x.dataset.alfor !== k; }); }
     function loadList() {
         S.cur = 0; S.view = null;
+        if (S.mod === undefined) { S.mod = false; UI.api('comm_me').then(m => { S.mod = !!m.mod; if (S.mod && !S.cur && S.list) render(); }).catch(() => {}); }
         return Promise.all([UI.api('al_list'), UI.api('al_targets').catch(() => ({ clubs: [], events: [] }))]).then(([l, t]) => { S.list = l; S.targets = t; render(); })
             .catch(e => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });
     }
     /** Neues bleibt sichtbar, solange das Album offen ist (die App meldet es nur einmal) */
     const keepNews = (v, id) => { if (S.view && S.view.album.id === id) for (const k of ['new_members', 'new_devices']) v[k] = [...new Set([...(S.view[k] || []), ...(v[k] || [])])]; };
-    /** Meldung: Häkchen nur, wenn die Webseite die Signatur geprüft hat */
-    const unproven = r => !!r.unverified || r.verified === false;
-    const repReason = r => { const t = String(r.reason || ''), n = String(r.notice || ''); return n && t.startsWith(n) ? t.slice(n.length).replace(/^[\s·]+/, '') : t; };
-    const proofPill = r => unproven(r) ? '<span class="vx-pill rep">⚠ ' + esc(T('Nicht bestätigt')) + '</span> <span class="small">' + esc(T('Der Inhalt stammt von der meldenden Person und kann gefälscht sein.')) + '</span>' : '<span class="vx-pill">✔ ' + esc(T('Signatur bestätigt')) + '</span>';
+    const REP = window.NexusReport;
+    /** Liste offener Meldungen (id 0 = Community-Moderation, alle Alben). Ein geprüftes Bild wird erst nach Klick geladen; ob die Person es
+     *  sehen darf (Leitung bzw. gültiges Verified 18+), entscheidet die Webseite. */
+    function reportsHtml(r, id) {
+        return r.items.length ? '<ul class="al-mem">' + r.items.map(x => '<li data-alrepid="' + x.id + '">#' + x.photo + (id ? '' : ' · ' + esc(T('Album')) + ' ' + x.album) + ' ' + REP.pill(x, true)
+            + (x.gone ? ' <span class="small">' + esc(T('Das Bild ist im Album schon gelöscht.')) + '</span>' : '') + ' <small class="muted">' + esc(date(x.created)) + '</small>' + REP.reason(x, x.reason)
+            + (x.image === true && !REP.unproven(x) ? '<button type="button" class="btn btn-sm" data-alrepimg="' + x.id + '">' + esc(T(id ? 'Gemeldetes Bild ansehen' : 'Gemeldetes Bild ansehen (kann 18+ sein)')) + '</button>' : '')
+            + '<button type="button" class="btn btn-sm" data-alres="' + x.id + '" data-alid="' + id + '" data-do="keep">' + esc(T(x.gone ? 'Erledigt' : 'Bleibt')) + '</button>'
+            + (x.gone ? '' : '<button type="button" class="btn btn-sm btn-danger" data-alres="' + x.id + '" data-alid="' + id + '" data-do="delete">' + esc(T('Bild löschen')) + '</button>') + '</li>').join('') + '</ul>' : '<p class="small muted">' + esc(T('Keine offenen Meldungen.')) + '</p>';
+    }
+    function loadReports(id) {
+        return UI.api('al_reports', { album: id }).then(r => { const el = box.querySelector(id ? '#alReps' : '#alModReps'); dropImages(); if (el) el.innerHTML = reportsHtml(r, id); }).catch(x => UI.toast(x.message, true));
+    }
+    const dropImages = () => box.querySelectorAll('img[data-alproof]').forEach(i => { URL.revokeObjectURL(i.src); i.remove(); });
+    function showProof(btn) {
+        btn.disabled = true;
+        return fetch('nexus.php?alrep=' + btn.dataset.alrepimg).then(async r => { if (!r.ok) throw new Error(((await r.json().catch(() => ({}))).error) || T('Bild nicht gefunden.')); return r.blob(); })
+            .then(b => { if (!btn.isConnected) return; const i = document.createElement('img'); i.dataset.alproof = '1'; i.className = 'al-proof'; i.alt = T('Gemeldetes Bild'); i.src = URL.createObjectURL(b); btn.replaceWith(i); })
+            .catch(x => { btn.disabled = false; UI.toast(T(x.message), true); });
+    }
+    document.addEventListener('nexus-nsfw-off', dropImages);   // Panik: gemeldete Bilder sofort weg
     function openAlbum(id) {
         S.cur = id;
         return UI.api('al_photos', { album: id }).then(v => { keepNews(v, id); S.view = v; render(); }).catch(e => { UI.toast(e.message, true); loadList(); });
     }
-    const act = (a, d, after) => UI.api(a, d).then(r => { if (r.msg) UI.toast(T(r.msg)); return after ? after(r) : null; }).catch(e => UI.toast(e.message, true));
+    const act = (a, d, after) => UI.api(a, d).then(r => { if (r.msg) UI.toast(REP.msg(r.msg)); return after ? after(r) : null; }).catch(e => UI.toast(e.message, true));
     box.addEventListener('change', e => { if (e.target.name === 'kind') syncKind(); });
     box.addEventListener('click', async e => {
         const o = e.target.closest('[data-alopen]'); if (o) return openAlbum(+o.dataset.alopen);
@@ -106,20 +125,25 @@
         const del = e.target.closest('[data-aldel]'); if (del) { if (await UI.confirmAsk(T('Dieses Bild löschen?'), { danger: true })) act('al_photo_delete', { album: id, photo: del.dataset.aldel }, () => openAlbum(id)); return; }
         const rep = e.target.closest('[data-alrep]');
         if (rep) {
-            const why = await UI.ask(T('Warum meldest du dieses Bild? Nur dieses eine Bild und die Signatur der Autorin/des Autors gehen an die Leitung des Albums.'), { maxLength: 300, okLabel: T('Melden') });
-            if (why && why.trim()) act('al_report', { album: id, photo: rep.dataset.alrep, reason: why.trim() });
+            const why = await REP.ask(T('Warum meldest du dieses Bild? Nur dieses eine Bild und die Signatur der Autorin/des Autors gehen an die Leitung des Albums.'));
+            if (why) act('al_report', { album: id, photo: rep.dataset.alrep, reason: why.reason, category: why.category });
             return;
         }
         const rm = e.target.closest('[data-alrm]'); if (rm) { if (await UI.confirmAsk(T('Aus dem Album entfernen? Neue Bilder sieht diese Person dann nicht mehr.'))) act('al_remove', { album: id, vrc_id: rm.dataset.alrm }, () => openAlbum(id)); return; }
         if (e.target.closest('[data-alleave]')) { if (await UI.confirmAsk(T('Album verlassen?'))) act('al_leave', { album: id }, loadList); return; }
         if (e.target.closest('[data-aldelall]')) { if (await UI.confirmAsk(T('Album mit allen Bildern endgültig löschen?'), { danger: true })) act('al_delete', { album: id }, loadList); return; }
         if (e.target.closest('[data-alreps]')) {
-            const r = await UI.api('al_reports', { album: id }).catch(x => { UI.toast(x.message, true); return null; }); if (!r) return;
-            const el = box.querySelector('#alReps');
-            el.innerHTML = r.items.length ? '<ul class="al-mem">' + r.items.map(x => '<li>#' + x.photo + ' · ' + esc(repReason(x)) + ' ' + proofPill(x) + ' <small class="muted">' + esc(date(x.created)) + '</small> <button type="button" class="btn btn-sm" data-alres="' + x.id + '" data-do="keep">' + esc(T('Bleibt')) + '</button><button type="button" class="btn btn-sm btn-danger" data-alres="' + x.id + '" data-do="delete">' + esc(T('Bild löschen')) + '</button></li>').join('') + '</ul>' : '<p class="small muted">' + esc(T('Keine offenen Meldungen.')) + '</p>';
+            await loadReports(id);
             return;
         }
-        const res = e.target.closest('[data-alres]'); if (res) act('al_report_resolve', { id: res.dataset.alres, do: res.dataset.do }, () => openAlbum(id));
+        if (e.target.closest('[data-almod]')) return loadReports(0);
+        const pr = e.target.closest('[data-alrepimg]'); if (pr) return showProof(pr);
+        const res = e.target.closest('[data-alres]');
+        if (res) {
+            const rid = +res.dataset.alid;
+            return UI.api('al_report_resolve', { id: res.dataset.alres, do: res.dataset.do }).then(r => { UI.toast(T(r.msg)); return rid ? openAlbum(rid) : loadReports(0); })
+                .catch(x => { const gone = REP.gone(x); UI.toast(T(x.message), !gone); if (gone) loadReports(rid); });
+        }
     });
     box.addEventListener('submit', e => {
         e.preventDefault();

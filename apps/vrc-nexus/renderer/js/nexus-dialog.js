@@ -2,6 +2,7 @@
 /* 9.5.2 – Eingebaute Dialoge statt prompt()/confirm()/alert(): Electron unterstützt window.prompt() nicht (gibt nichts zurück), confirm()/alert()
  * blockieren und sind unformatiert. Eigene Umsetzung, keine Bibliothek.
  *   UI.ask(text, { value, placeholder, multiline, maxLength, okLabel })  → Promise<string|null>   (null = abgebrochen)
+ *          mit choice: { label, options: [[wert, text], …] } zusätzlich eine Auswahl            → Promise<{ text, choice }|null>
  *   UI.confirmAsk(text, { danger, okLabel })                             → Promise<boolean>
  *   UI.notice(text)                                                      → Promise<void>
  * Fenster liegt zwischen den Seitenleisten (--side-l/--side-r), unterhalb der Kopfzeile (Panik-Knopf bleibt frei), Fokusfalle, Esc = abbrechen,
@@ -36,14 +37,15 @@
             const field = kind !== 'ask' ? '' : o.multiline
                 ? '<textarea class="nx-dlg-in" id="' + id + 'f" rows="5"' + ml + ph + '></textarea>'
                 : '<input class="nx-dlg-in" id="' + id + 'f" type="text" autocomplete="off"' + ml + ph + '>';
+            const pick = kind === 'ask' && o.choice ? '<label class="nx-dlg-pick"><span>' + esc(T(o.choice.label)) + '</span><select class="nx-dlg-sel">' + o.choice.options.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(T(l)) + '</option>').join('') + '</select></label>' : '';
             ov.innerHTML = '<div class="nx-dlg" role="' + (kind === 'confirm' && o.danger ? 'alertdialog' : 'dialog') + '" aria-modal="true" aria-labelledby="' + id + 't">'
-                + '<div class="nx-dlg-msg" id="' + id + 't"></div>' + field
+                + '<div class="nx-dlg-msg" id="' + id + 't"></div>' + pick + field
                 + '<div class="nx-dlg-btns">'
                 + (kind === 'notice' ? '' : '<button type="button" class="btn nx-dlg-cancel">' + esc(T('Abbrechen')) + '</button>')
                 + '<button type="button" class="btn ' + (o.danger ? 'btn-danger' : 'btn-gold') + ' nx-dlg-ok">' + esc(ok) + '</button></div></div>';
             ov.querySelector('.nx-dlg-msg').textContent = T(String(message == null ? '' : message));   // reiner Text, nie HTML
             document.body.appendChild(ov);
-            const box = ov.firstChild, inp = ov.querySelector('.nx-dlg-in'), okB = ov.querySelector('.nx-dlg-ok');
+            const box = ov.firstChild, inp = ov.querySelector('.nx-dlg-in'), sel = ov.querySelector('.nx-dlg-sel'), okB = ov.querySelector('.nx-dlg-ok');
             if (inp) inp.value = o.value == null ? '' : String(o.value);
             let done = false;
             const entry = { close: null };
@@ -56,7 +58,7 @@
                 try { if (prev && prev.focus && document.contains(prev)) prev.focus(); } catch (e) { /* Auslöser weg */ }
                 resolve(val);
             };
-            const accept = () => finish(kind === 'ask' ? inp.value : kind === 'confirm' ? true : undefined);
+            const accept = () => finish(kind === 'ask' ? (sel ? { text: inp.value, choice: sel.value } : inp.value) : kind === 'confirm' ? true : undefined);
             entry.close = () => finish(cancelVal);
             function onKey(e) {
                 if (stack[stack.length - 1] !== entry) return;   // nur der oberste Dialog reagiert

@@ -26,7 +26,7 @@
  */
 const crypto = require('crypto');
 const { str, int, clip, UserError } = require('./util');
-const { devSign, devVerify, trustedDevices, noteMembers, noteUnlisted, sendUnverified, memberHints, shownText, NOPROOF } = require('./roomcrypt');
+const { devSign, devVerify, trustedDevices, noteMembers, noteUnlisted, sendUnverified, memberHints, shownText, deviceKey, reportBody, NOPROOF } = require('./roomcrypt');
 const { ChatTrust } = require('./chattrust');
 
 const CTX = 'nexus-album-v1';   // Text der Melde-Signatur (gleich auf der Webseite, inc/modules/albums.php)
@@ -400,19 +400,19 @@ class AlbumCrypt {
         return { mime: ['image/png', 'image/jpeg', 'image/webp'].includes(o.meta.mime) ? o.meta.mime : 'application/octet-stream', body, meta: o.meta, row };
     }
     /** nachprüfbare Meldung: NUR dieses eine entschlüsselte Bild + Signatur der Autorin/des Autors gehen an die Webseite */
-    async report(id, photo, reason) {
+    async report(id, photo, reason, category) {
         const r = await this.image(id, photo);
         if (str(r.row.author).toLowerCase() === this.me()) throw new UserError('Eigene Bilder kannst du nicht melden – lösche sie einfach.');
-        const body = { album: id, photo: int(r.row.id), plain: r.body.toString('base64'), ts: int(r.meta.at), rsig: str(r.meta.rs), reason: clip(reason, 300) };
-        const who = str(r.row.author).toLowerCase(), dev = str(r.row.device);
-        let key = '';
-        try { key = str((((await this.call('members', { album: id })).members.find(m => str(m.vrc_id).toLowerCase() === who) || {}).devices || []).find(d => d.device === dev)?.ik_sig); } catch (e) { /* ohne Liste */ }
-        key = key || this.trust.signer(who, dev, '');
-        // wie die Webseite prüfen; was sie nicht nachprüfen kann, geht trotzdem hinaus – als „nicht bestätigt“
-        if (body.rsig && Math.abs(body.ts - int(r.row.created) * 1000) <= REPORT_MS && (!key || devVerify(key, reportPayload(id, r.row.pid, body.ts, sha(r.body)), body.rsig))) {
-            try { return await this.call('report', body); } catch (e) { if (!NOPROOF.test(String(e.message))) throw e; }
+        const who = str(r.row.author).toLowerCase(), rs = str(r.meta.rs), at = int(r.meta.at);
+        let list = [];
+        try { list = ((await this.call('members', { album: id })).members.find(m => str(m.vrc_id).toLowerCase() === who) || {}).devices || []; } catch (e) { /* ohne Liste */ }
+        const key = deviceKey(this.trust, who, str(r.row.device), list);
+        const body = extra => reportBody(Object.assign({ album: id, photo: int(r.row.id), ts: at, rsig: rs, reason: clip(reason, 300) }, extra), key, category);
+        if (rs && (!key || devVerify(key, reportPayload(id, r.row.pid, at, sha(r.body)), rs))) {
+            try { return await this.call('report', body({ plain: r.body.toString('base64') })); } catch (e) { if (!NOPROOF.test(String(e.message))) throw e; }
         }
-        return sendUnverified(() => this.call('report', Object.assign(body, { unverified: 1 })), 'Nicht bestätigt: Die Webseite kann Signatur oder Zeit dieses Bildes nicht prüfen und nimmt die Meldung noch nicht an. Bitte wende dich direkt an die Leitung des Albums.');
+        // nicht nachprüfbar: nur der Verweis auf das Bild und die Begründung, nie das Bild selbst
+        return sendUnverified(() => this.call('report', body({ unverified: 1 })), 'Nicht bestätigt: Die Webseite kann Signatur oder Zeit dieses Bildes nicht prüfen und nimmt die Meldung noch nicht an. Bitte wende dich direkt an die Leitung des Albums.');
     }
     forget(id) { const s = this.state(); delete s.albums[id]; this.seenPid.delete(id); this.save(s); }
 }
@@ -467,6 +467,15 @@ class Albums {
         }
         return { status: 200, headers: { 'Content-Type': c.mime, 'Cache-Control': 'no-store' }, body: c.body };
     }
+    /** gemeldetes Bild (nur geprüfte Meldungen) – nie zwischengespeichert; Fehlertext der Webseite geht als JSON an die Oberfläche */
+    async reportImage(ref) {
+        const no = (status, error) => ({ status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, body: JSON.stringify({ error }) });
+        if (!/^\d{1,12}$/.test(str(ref)) || this.quiet()) return no(404, 'Bild nicht gefunden.');
+        try {
+            const body = await this.bin('report_image', { id: int(ref) }), mime = stripImage(body).mime;   // nur PNG, JPEG oder WebP anzeigen
+            return this.quiet() ? no(404, 'Bild nicht gefunden.') : { status: 200, headers: { 'Content-Type': mime, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, body };
+        } catch (e) { return no(403, str(e && e.message) || 'Bild nicht gefunden.'); }
+    }
     async action(act, input, files) {
         const i = input || {}, album = int(i.album);
         switch (act) {
@@ -492,7 +501,7 @@ class Albums {
             case 'al_leave': { const r = await this.call('leave', { album }); this.crypt.forget(album); this.drop(album); return r; }
             case 'al_delete': { const r = await this.call('delete', { album }); this.crypt.forget(album); this.drop(album); return r; }
             case 'al_photo_delete': { this.cache.delete(this.acct() + ':' + album + ':' + int(i.photo)); return this.call('photo_delete', { album, photo: int(i.photo) }); }
-            case 'al_report': return this.crypt.report(album, int(i.photo), str(i.reason));
+            case 'al_report': return this.crypt.report(album, int(i.photo), str(i.reason), str(i.category));
             case 'al_reports': return this.call('reports', { album });
             case 'al_report_resolve': return this.call('report_resolve', { id: int(i.id), do: str(i.do) === 'delete' ? 'delete' : 'keep' });
         }

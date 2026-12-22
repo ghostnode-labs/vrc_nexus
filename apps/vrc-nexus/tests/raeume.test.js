@@ -33,12 +33,17 @@ module.exports = test => {
         const list = () => ids().map(v => ({ vrc_id: v, name: v.slice(4, 8), devices: (S.devices[v] || []).filter(d => !d.hidden).map(d => Object.assign({}, d)) }));
         const epoch = () => sha(ids().join(',')).slice(0, 32);
         const key = (who, dev) => ((S.devices[who] || []).find(x => x.device === dev) || {}).ik_sig;
-        /** Meldung prüfen wie die Webseite: mit unverified (S.unver, neue Fassung) wird auch angenommen, was sich nicht nachprüfen lässt */
+        /** Meldung prüfen wie die Webseite. S.unver = neue Fassung: Schlüssel notfalls aus ik_sig (passt zur Geräte-ID), Zeit und Länge entscheiden
+         *  nicht, mit unverified wird auch Unprüfbares angenommen (Alben: ohne Bild). Sonst die bisherige Fassung. */
+        const STAFF = ' Die gemeldete Person gehört selbst zum Team – sie sieht diese Meldung nicht. Wende dich in schweren Fällen bitte zusätzlich direkt an GhostNode.';
         const check = (b, row, text, payload) => {
-            const why = Math.abs(b.ts - row.created * 1000) > 86400000 ? 'Zeitstempel passt nicht zur Nachricht.' : !devVerify(key(row.author, row.device), payload, b.rsig) ? 'Signatur ungültig – die Meldung lässt sich nicht nachprüfen.' : '';
-            if (why && !(S.unver && b.unverified)) throw new Error(why);
-            S.reports.push({ id: b.id || b.photo, text, reason: b.reason, verified: !why });
-            return Object.assign({ ok: true, verified: !why, msg: why ? 'Gemeldet – als „nicht bestätigt“. Die Webseite konnte den Inhalt nicht prüfen; das Team sieht diesen Hinweis.' : 'Gemeldet – die Signatur ist bestätigt.' }, S.unver ? { unverified: !!why } : {});
+            const own = key(row.author, row.device), k = own || (S.unver && b.ik_sig && E.deviceId(b.ik_sig) === row.device ? b.ik_sig : ''), late = Math.abs(b.ts - row.created * 1000) > 86400000;
+            if (!S.unver && b.photo && !b.plain) throw new Error('Bild fehlt.');
+            if (!S.unver && late) throw new Error('Zeitstempel passt nicht zur Nachricht.');
+            const ok = (!b.photo || !!b.plain) && devVerify(k, payload(), b.rsig);
+            if (!ok && !(S.unver && b.unverified)) throw new Error(late ? 'Zeitstempel passt nicht zur Nachricht.' : 'Signatur ungültig – die Meldung lässt sich nicht nachprüfen.');
+            S.reports.push({ id: b.id || b.photo, text, reason: b.reason, verified: ok, plain: b.plain, category: b.category });
+            return Object.assign({ ok: true, verified: ok, msg: (ok ? 'Gemeldet – die Signatur ist bestätigt.' : 'Gemeldet – als „nicht bestätigt“. Die Webseite konnte den Inhalt nicht prüfen; das Team sieht diesen Hinweis.') + (S.staff ? STAFF : '') }, S.unver ? { unverified: !ok } : {});
         };
         S.call = who => async (a, b) => {
             if (a === 'enc_members') return { room: ROOM, epoch: epoch(), members: list() };
@@ -47,9 +52,9 @@ module.exports = test => {
             if (a === 'enc_report') {
                 const row = S.rows.find(r => r.id === b.id);
                 S.last = b;
-                return check(b, row, b.text, reportPayload(ROOM, row.mid, b.ts, b.text.slice(0, 4000)));
+                return check(b, row, b.text, () => reportPayload(ROOM, row.mid, b.ts, S.unver ? b.text : b.text.slice(0, 4000)));
             }
-            if (a === 'report') { const row = S.photos.find(r => r.id === b.photo); S.last = b; return check(b, row, b.plain, albumPayload(ALB, row.pid, b.ts, sha(Buffer.from(b.plain, 'base64')))); }
+            if (a === 'report') { const row = S.photos.find(r => r.id === b.photo); S.last = b; return check(b, row, '', () => albumPayload(ALB, row.pid, b.ts, sha(Buffer.from(b.plain, 'base64')))); }
             if (a === 'photo') return { item: S.photos.find(r => r.id === b.photo) };
             if (a === 'members') return { album: ALB, gen: S.gen, epoch: epochOf(ALB, S.gen, ids()), members: list() };
             if (a === 'put') { const id = S.photos.length + 1; S.photos.push({ id, pid: b.pid, kid: b.kid, author: who, device: b.dev, meta: b.meta, size: 1, created: Math.floor(Date.now() / 1000) }); S.blobs[id] = Buffer.from(b.ct, 'base64'); return { id }; }
@@ -299,10 +304,42 @@ module.exports = test => {
         await c.room.history(ROOM); S.members.delete(A); S.gen++;
         for (const d of [await c.room.report(ROOM, r.id, 'g'), await c.album.report(ALB, p.id, 'g')]) assert.ok(d.verified && /bestätigt\.$/.test(d.msg));
         assert.strictEqual(S.last.unverified, undefined);
-        // Gerät beim Server abgemeldet (Schlüssel weg): eine Wiederholung als „nicht bestätigt“
-        S.unver = true; S.devices[A] = [];
-        assert.strictEqual((await c.room.report(ROOM, r.id, 'g')).verified, false);
-        assert.strictEqual((await c.album.report(ALB, p.id, 'g')).verified, false);
+        // Gerät beim Server abgemeldet: der gemerkte öffentliche Schlüssel geht mit – die Webseite kann trotzdem prüfen; die bisherige nimmt es nicht an
+        S.devices[A] = [];
+        for (const go of [() => c.room.report(ROOM, r.id, 'g'), () => c.album.report(ALB, p.id, 'g')]) {
+            S.unver = false; await assert.rejects(go(), /Nicht bestätigt: Die Webseite/);
+            S.unver = true; assert.strictEqual((await go()).verified, true);
+            assert.strictEqual(S.last.ik_sig, a.dev.idSig.pub);
+        }
+    });
+    test('Räume/Alben 13b: ganzer signierter Text und jede signierte Zeit gehen zur Prüfung; unbestätigte Album-Meldung ohne Bild; Kategorie; Zusatzsatz bleibt', async () => {
+        const { S, a, c } = pair(); S.unver = true; S.staff = true;
+        const long = await rawRow(S, a, body(a, { text: 'L'.repeat(4000) + '🦊 mehr als die Anzeige' })), late = await crafted(a, { at: Date.now() - 3 * 86400000, body: { text: 'alte Zeit' } });
+        const h = await c.room.history(ROOM);
+        assert.ok(h.items.every(x => x.verified === false) && h.items[0].text.length === 4000);
+        for (const id of [long.id, late.id]) assert.strictEqual((await c.room.report(ROOM, id, 'g')).verified, true);
+        assert.match(S.reports[0].text, /mehr als die Anzeige$/);
+        const ph = await rawPhoto(S, a, WRONG), d = await c.album.report(ALB, ph.id, 'Möglicherweise minderjährig', 'minor');
+        assert.deepStrictEqual([d.verified, S.last.plain, S.last.category, S.last.reason], [false, undefined, 'minor', 'Möglicherweise minderjährig']);
+        assert.match(d.msg, /nicht bestätigt.*gehört selbst zum Team/);
+        await c.room.report(ROOM, late.id, 'g', 'quatsch'); assert.ok(!('category' in S.last));
+        // ältere prüfbare Fassung: eigener Text, Zusatz der Webseite bleibt
+        const r = await a.room.send(ROOM, { text: 'harmlos' }); await rawRow(S, a, body(a, { t: 'edit', ref: r.mid, text: 'böse', rs: WRONG })); await c.room.history(ROOM);
+        assert.match((await c.room.report(ROOM, r.id, 'g')).msg, /^Gemeldet: die letzte Fassung.*gehört selbst zum Team/);
+        // Warteschlange: Kennzeichen anfordern, sonst nichts Neues mitschicken
+        const { Rooms } = require('../backend/rooms'), sent = [], R = new Rooms({ comm: { call: async (x, b) => { sent.push([x, JSON.parse(JSON.stringify(b))]); return {}; } } }, { timers: false });
+        await R.action('rooms_mod', { room: 7, do: 'queue' }); await R.action('rooms_mod', { room: 7, do: 'report_done', report: 3 });
+        assert.strictEqual(sent[0][1].unverified, 1); assert.ok(!('unverified' in sent[1][1]));
+    });
+    test('Räume/Alben 13c: gemeldetes Bild – nur Bildformate, nie zwischengespeichert, bei Panik nichts, Ablehnung der Webseite als Text', async () => {
+        const { Albums } = require('../backend/albums'); let panic = false, calls = 0, answer = async () => png();
+        const A1 = new Albums({ nsfw: { panicActive: () => panic } }); A1.bin = async (x, b) => { calls++; assert.deepStrictEqual([x, b], ['report_image', { id: 5 }]); return answer(); };
+        const ok = await A1.reportImage('5');
+        assert.deepStrictEqual([ok.status, ok.headers['Content-Type'], ok.headers['Cache-Control']], [200, 'image/png', 'no-store']);
+        answer = async () => Buffer.from('<html>'); assert.strictEqual((await A1.reportImage('5')).status, 403);
+        answer = async () => { throw new Error('Gemeldete Bilder darf nur ansehen, wer …'); };
+        assert.match(JSON.parse((await A1.reportImage('5')).body).error, /Gemeldete Bilder/);
+        panic = true; const n = calls; assert.strictEqual((await A1.reportImage('5')).status, 404); assert.strictEqual((await A1.reportImage('../x')).status, 404); assert.strictEqual(calls, n);
     });
     test('Räume/Alben 14: gemeldet wird eine ältere, prüfbare Fassung → die Rückmeldung sagt das', async () => {
         const { S, a, c } = pair(), r = await a.room.send(ROOM, { text: 'harmlos' });

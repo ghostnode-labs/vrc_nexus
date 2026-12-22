@@ -80,7 +80,7 @@
         t.className = 'vx-toast' + (bad ? ' bad' : '');
         t.textContent = msg;
         document.body.append(t);
-        const ms = bad ? 6000 : 2600;   // 9.0: Fehlermeldungen länger lesbar (weniger zeitgesteuerte Elemente)
+        const ms = Math.max(bad ? 6000 : 2600, Math.min(12000, String(msg).length * 55));   // 9.0: Fehlermeldungen länger lesbar (weniger zeitgesteuerte Elemente); lange Texte auch
         setTimeout(() => t.classList.add('out'), ms);
         setTimeout(() => t.remove(), ms + 600);
     }

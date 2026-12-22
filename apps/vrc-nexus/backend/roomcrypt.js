@@ -54,7 +54,14 @@ function open(mk, aad, ct) {
 }
 
 /** Antworten der Webseite: Meldung nicht nachprüfbar · schon gemeldet */
-const NOPROOF = /Signatur|Zeitstempel/, AGAIN = /^Schon gemeldet/;
+const NOPROOF = /Signatur|Zeitstempel|^Bild fehlt/, AGAIN = /^Schon gemeldet/, STAFF = /\s*Die gemeldete Person gehört selbst zum Team[\s\S]*$/;
+/** öffentlicher Signaturschlüssel eines Geräts: laut Liste, sonst der gemerkte (auch wenn das Gerät inzwischen abgemeldet ist) – passt immer zur Geräte-ID */
+function deviceKey(trust, who, dev, listed) {
+    const k = str(((listed || []).find(d => d.device === dev) || {}).ik_sig) || str((trust.pin(who, dev) || {}).ik_sig);
+    return k && deviceId(k) === dev ? k : '';
+}
+/** Zusatzangaben einer Meldung; Webseiten, die sie nicht kennen, übergehen sie */
+const reportBody = (body, key, category) => Object.assign(body, key ? { ik_sig: key } : {}, category === 'minor' ? { category } : {});
 /** Meldung ohne Nachweis abgeben und genau das auch sagen; hinweis = wenn die Webseite das (noch) nicht annimmt */
 async function sendUnverified(send, hinweis) {
     let d;
@@ -348,29 +355,28 @@ class RoomCrypt {
         return out;
     }
     /**
-     * nachprüfbare Meldung: entschlüsselter Text + Signatur des Absenders gehen an die Webseite (nur diese eine Nachricht). Es zählt der angezeigte
-     * Text, also die letzte Bearbeitung. Kann die Webseite diese nicht prüfen (Zeit, Länge, Signatur), geht die letzte prüfbare Fassung hinaus und
-     * der angezeigte Text steht „nicht bestätigt“ beim Grund; gibt es keine, wird der angezeigte Text mit unverified gemeldet.
+     * nachprüfbare Meldung: entschlüsselter Text + Signatur + öffentlicher Schlüssel des Absender-Geräts gehen an die Webseite (nur diese eine
+     * Nachricht). Es zählt der angezeigte Text, also die letzte Bearbeitung. Passt deren Signatur nicht, geht die letzte Fassung mit gültiger
+     * Signatur hinaus und der angezeigte Text steht „nicht bestätigt“ beim Grund; gibt es keine, wird der angezeigte Text mit unverified gemeldet.
      */
-    async report(roomId, id, reason) {
+    async report(roomId, id, reason, category) {
         const r = this.room(this.state(), roomId), cache = r.cache, m = cache[int(id)];
         if (!m) throw new UserError('Nachricht nicht entschlüsselt – Melden geht nur mit lesbaren Nachrichten.');
         const versions = !m.t || m.t === 'msg' ? [m].concat(Object.values(cache).filter(e => e.t === 'edit' && e.ref === m.mid && str(e.author).toLowerCase() === str(m.author).toLowerCase()).sort((a, b) => a.id - b.id)) : [m];
-        const shown = versions[versions.length - 1], who = str(m.author).toLowerCase(), sentBy = r.sentBy || {};
-        let keys = null;
-        try { const info = await this.call('enc_members', { room: roomId }); keys = (info.members.find(x => str(x.vrc_id).toLowerCase() === who) || {}).devices || null; } catch (e) { /* ohne Liste */ }
-        // wie die Webseite prüfen (Schlüssel aus ihrer Liste); steht die Person dort nicht mehr, zählt der gemerkte Schlüssel ihres Geräts
-        const keysOf = v => { if (keys && keys.length) return keys.filter(k => !sentBy[v.id] || k.device === sentBy[v.id]).map(k => k.ik_sig); const k = this.trust.signer(who, str(sentBy[v.id]), ''); return k ? [k] : null; };
-        const fits = v => { if (!v.rs || !provable(v)) return false; const l = keysOf(v); return !l || l.some(k => devVerify(k, reportPayload(roomId, v.mid, int(v.at), str(v.text)), v.rs)); };
-        const pick = versions.slice().reverse().find(fits);
-        const body = (v, why) => ({ room: roomId, id: v.id, text: clip(v.text, MAX_TEXT), ts: v.at, rsig: str(v.rs), reason: clip(why, 300) });
-        if (pick) try {
-            const d = await this.call('enc_report', body(pick, (pick === shown ? '' : 'Nicht bestätigt – angezeigt wird: „' + clip(shown.text, 120) + '“. ') + str(reason)));
-            return pick === shown || AGAIN.test(str(d && d.msg)) ? d : Object.assign({}, d, { msg: 'Gemeldet: die letzte Fassung mit gültiger Signatur. Der angezeigte Text steht als „nicht bestätigt“ dabei.' });
-        } catch (e) { if (!NOPROOF.test(String(e.message))) throw e; }   // die Webseite kann die Signatur doch nicht prüfen (z. B. Gerät abgemeldet)
-        return sendUnverified(() => this.call('enc_report', Object.assign(body(shown, str(reason)), { unverified: 1 })), 'Nicht bestätigt: Die Webseite kann Signatur oder Zeit dieser Nachricht nicht prüfen und nimmt die Meldung noch nicht an. Bitte wende dich direkt an das Team des Servers.');
+        const shown = versions[versions.length - 1], who = str(m.author).toLowerCase();
+        let list = [];
+        try { const info = await this.call('enc_members', { room: roomId }); list = (info.members.find(x => str(x.vrc_id).toLowerCase() === who) || {}).devices || []; } catch (e) { /* ohne Liste */ }
+        const keyOf = v => deviceKey(this.trust, who, str((r.sentBy || {})[v.id]), list);
+        // passt die Signatur? (Schlüssel unbekannt: die Webseite entscheidet) – neueste Fassung zuerst, für die bisherige Webseite auch die neueste innerhalb ihrer Grenzen
+        const good = versions.slice().reverse().filter(v => { if (!v.rs) return false; const k = keyOf(v); return !k || devVerify(k, reportPayload(roomId, v.mid, int(v.at), str(v.text)), v.rs); });
+        const body = (v, text, why) => reportBody({ room: roomId, id: v.id, text, ts: v.at, rsig: str(v.rs), reason: clip(why, 300) }, keyOf(v), category);
+        for (const v of [...new Set([good[0], good.find(provable)])].filter(Boolean)) try {
+            const d = await this.call('enc_report', body(v, str(v.text), (v === shown ? '' : 'Nicht bestätigt – angezeigt wird: „' + clip(shown.text, 120) + '“. ') + str(reason)));   // signiert ist der ganze Text
+            return v === shown || AGAIN.test(str(d && d.msg)) ? d : Object.assign({}, d, { msg: 'Gemeldet: die letzte Fassung mit gültiger Signatur. Der angezeigte Text steht als „nicht bestätigt“ dabei.' + ((STAFF.exec(str(d && d.msg)) || [''])[0]) });
+        } catch (e) { if (!NOPROOF.test(String(e.message))) throw e; }   // die Webseite kann die Signatur doch nicht prüfen
+        return sendUnverified(() => this.call('enc_report', Object.assign(body(shown, shownText(shown.text, MAX_TEXT), str(reason)), { unverified: 1 })), 'Nicht bestätigt: Die Webseite kann Signatur oder Zeit dieser Nachricht nicht prüfen und nimmt die Meldung noch nicht an. Bitte wende dich direkt an das Team des Servers.');
     }
     forget(roomId) { const s = this.state(); delete s.rooms[roomId]; this.save(s); }
 }
 
-module.exports = { RoomCrypt, reportPayload, devVerify, devSign, keyAt, trustedDevices, noteMembers, noteUnlisted, sendUnverified, memberHints, shownText, NOPROOF };
+module.exports = { RoomCrypt, reportPayload, devVerify, devSign, keyAt, trustedDevices, noteMembers, noteUnlisted, sendUnverified, memberHints, shownText, deviceKey, reportBody, NOPROOF };
