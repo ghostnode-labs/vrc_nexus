@@ -203,14 +203,15 @@ class Chat {
         return msg;
     }
     /** opts.wait: Warte-Zustellung (9.9) – nur an Geräte des GhostNode-Kontos, das die Anfrage angenommen hat (Server filtert mit wait=1)
-     *  opts.only / opts.fresh: nur an dieses eine Gerät / mit einer neuen Sitzung (hello) */
+     *  opts.only / opts.fresh: nur an dieses eine Gerät / mit einer neuen Sitzung (hello)
+     *  opts.own: Steuernachricht an die eigenen anderen Geräte (nur bestätigte, wie sonst auch) */
     async sendPayload(uid, msg, opts) {
         opts = opts || {};
         const w = opts.wait ? { wait: 1 } : {};
         if (isGroup(uid)) return this.groupSend(uid.slice(2), msg);
         if (!UID.test(uid)) throw new UserError('Ungültige VRChat-User-ID.');
         const dev = await this.device(), mine = this.me().account.vrc_id, self = uid === str(mine).toLowerCase();
-        if (self && !opts.fresh) throw new UserError(SELF_MSG);
+        if (self && !opts.fresh && !opts.own) throw new UserError(SELF_MSG);
         const to = [];
         for (const target of self ? [mine] : opts.fresh ? [uid] : [uid, mine]) {
             const peer = !to.length;   // zuerst immer die Gegenseite
@@ -314,6 +315,10 @@ class Chat {
         if (Date.now() - (h[id] || 0) < HEAL_MS) return;
         for (const [k, at] of Object.entries(h)) if (Date.now() - at > HEAL_MS) delete h[k];
         h[id] = Date.now(); this.put(this.key('chat_heal'), h);
+        this.greet(who, dev);
+    }
+    /** „hello“ an dieses Gerät vormerken (geht mit dem nächsten Abruf hinaus) */
+    greet(who, dev) {
         const q = this.get(this.key('chat_hello'), []);
         if (!q.some(x => str(x.u).toLowerCase() === str(who).toLowerCase() && (!x.d || x.d === dev))) this.put(this.key('chat_hello'), q.concat([{ u: who, d: dev }]).slice(-500));
     }
@@ -519,7 +524,10 @@ class Chat {
     /** Entscheidung der Person über ein Gerät (eigenes oder eines Kontakts) – danach Zurückgehaltenes anwenden bzw. verwerfen */
     decide(uid, id, on, weak) {
         if (!this.trust.pin(uid, id)) throw new UserError('Gerät nicht gefunden.');
+        const back = !weak && on && this.trust.pin(uid, id).st === 'no';
         this.trust.decide(uid, id, on, weak);
+        // war abgelehnt: was es inzwischen geschickt hat (auch Schlüssel laufender Kanäle), wurde verworfen – das „hello“ lässt sie noch einmal kommen
+        if (back) this.greet(str(uid).toLowerCase() === this.selfId() ? this.me().account.vrc_id : str(uid).toLowerCase(), id);
         if (!weak) this.release(uid, id, on);
         this.regroup(uid);
     }
@@ -541,7 +549,7 @@ class Chat {
     /** entschlüsselte 1:1-Nutzlast anwenden (gleich für nexus-v1 und signal-v1) → true = neue Nachricht für den Zähler */
     handle(m, p, mine) {
         if (p.t === 'gctl') { this.groupCtl(m.from, p, mine, m.from_dev); return false; }
-        if (p.t === 'akey' || p.t === 'akreq') { if (this.app.albums && this.app.albums.crypt) { const r = this.app.albums.crypt.onPayload(m.from, p); if (r && r.catch) r.catch(() => {}); } return false; }   // 9.9 Album-Schlüssel (nur über 1:1-E2E)
+        if (p.t === 'akey' || p.t === 'akreq') { if (this.app.albums && this.app.albums.crypt) { const r = this.app.albums.crypt.onPayload(m.from, p, m.from_dev); if (r && r.catch) r.catch(() => {}); } return false; }   // 9.9 Album-Schlüssel (nur über 1:1-E2E)
         if (p.t === 'rkey') { if (this.app.rooms && this.app.rooms.crypt) this.app.rooms.crypt.onKey(m.from, p, mine); return false; }   // 9.5 Sender-Schlüssel für 🔒-Kanäle (nur über 1:1-E2E)   // 3.5 Gruppen-Verwaltung und Sender-Schlüssel (nur über 1:1-E2E)
         if (p.t === 'call') { if (this.app.voice) this.app.voice.signal(m.from, p, mine); return false; }   // 3.7 Sprachanruf-Signalisierung
         if (p.t === 'toykey') { if (this.app.toyremote) this.app.toyremote.onChatKey(m.from, p, mine); return false; }   // 9.4 Schlüssel je Partner-Paar für die Fernsteuerung (nur über 1:1-E2E)

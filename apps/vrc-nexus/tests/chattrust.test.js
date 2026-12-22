@@ -327,6 +327,39 @@ module.exports = test => {
         a.put(a.key('rc_state'), { rooms: { 5: { my: { sid: 'x' }, peers: {}, cache: {} } } }); a.decide(B, ib, false); assert.strictEqual(a.get(a.key('rc_state')).rooms[5].my, null);
         await b.send(g.uid, 'zwei'); await a.sync(); assert.deepStrictEqual(a.txt(g.uid), ['eins']);
     });
+    test('Chat-Geräteprüfung: abgelehntes Gerät wieder angenommen → „hello“, damit laufende Kanal-Schlüssel noch einmal kommen; sonst keins', async () => {
+        const x = mailbox(), a = client(x, A), b = client(x, B); await a.dev(); const ib = await b.dev(), seen = [], old = [];
+        b.app.rooms = { crypt: { again: w => seen.push(w), onKey: () => {} } };
+        await a.send(B, '1'); await b.sync(); await b.send(A, '2'); await a.sync();
+        a.decide(B, ib, true); await a.sync(); await b.sync(); assert.deepStrictEqual(seen, [], 'war nicht abgelehnt');
+        a.decide(B, ib, false); a.app.rooms = { crypt: { onKey: (f, p) => old.push(p.sid), again: () => {} } };
+        await b.sendPayload(A, { t: 'rkey', sid: 'k1' }); await a.sync(); assert.deepStrictEqual(old, [], 'abgelehnt: Schlüssel verworfen');
+        await a.sync(); await b.sync(); assert.deepStrictEqual(seen, []);
+        a.decide(B, ib, true); await a.sync(); await b.sync(); assert.deepStrictEqual(seen, [A]);
+        await b.sendPayload(A, { t: 'rkey', sid: 'k2' }); await b.send(A, '3'); await a.sync(); assert.deepStrictEqual([old, a.txt(B)], [['k2'], ['1', '2', '3']]);
+        await a.send(B, '4'); await b.sync(); assert.deepStrictEqual([b.txt(A), b.err(A), a.err(B)], [['1', '2', '3', '4'], [], []]);
+    });
+    test('Alben: ein eigenes bestätigtes zweites Gerät bekommt fehlende Schlüssel, ein unbestätigtes, abgelehntes oder fremdes nicht', async () => {
+        const { AlbumCrypt, epochOf, kidOf } = require('../backend/albums'), ALB = 5;
+        const x = mailbox(), a = client(x, A), a2 = client(x, A), a3 = client(x, A), c = client(x, C); const i1 = await a.dev(), i2 = await a2.dev(), i3 = await a3.dev(); await c.dev();
+        let ids = [A, B].sort();
+        const call = async q => { assert.strictEqual(q, 'members'); return { album: ALB, gen: 1, epoch: epochOf(ALB, 1, ids), members: ids.map(v => ({ vrc_id: v, devices: [] })) }; };
+        for (const p of [a, a2, a3, c]) p.app.albums = { crypt: new AlbumCrypt(p, call, null) };
+        const al = p => p.app.albums.crypt, keys = p => Object.keys((al(p).state().albums[ALB] || { keys: {} }).keys), done = () => new Promise(r => setTimeout(r, 20));
+        const k = require('crypto').randomBytes(32).toString('base64'), kid = kidOf(k), s = al(a).state(); al(a).addKey(s, ALB, kid, k, A, true); al(a).save(s);
+        const ask = async p => { al(p).asked.clear(); await al(p).request(ALB, { [A]: new Set([kid]) }); await a.sync(); await done(); for (const y of [a2, a3, c]) await y.sync(); await done(); };
+        // noch nicht bestätigt: wartet
+        await a2.act('chat_devices'); a2.decide(A, i1, true); await ask(a2); assert.deepStrictEqual(keys(a2), []);
+        // bestätigt → genau dieses Gerät bekommt genau diesen Schlüssel; das dritte (abgelehnt) nichts
+        await a.act('chat_devices'); a.decide(A, i3, false); await a3.act('chat_devices'); a3.decide(A, i1, true); x.inbox = x.inbox.filter(m => m.to !== i3);
+        a.decide(A, i2, true); await done(); for (const y of [a2, a3]) await y.sync(); await done();
+        assert.deepStrictEqual([keys(a2), keys(a3)], [[kid], []]); assert.strictEqual(al(a2).state().albums[ALB].keys[kid].mine, false, 'nur zum Lesen');
+        await ask(a3); assert.deepStrictEqual(keys(a3), [], 'abgelehntes eigenes Gerät');
+        assert.strictEqual(await al(a).answer(A, ALB, [kid], i3), 0); assert.strictEqual(await al(a).answer(A, ALB, [kid], ''), 0); assert.strictEqual(await al(a).answer(A, ALB, [kid], i1), 0);
+        await c.sendPayload(A, { t: 'akreq', album: ALB, kids: [kid] }).catch(() => {}); await a.sync(); await done(); await c.sync(); assert.deepStrictEqual(keys(c), [], 'kein Mitglied');
+        // selbst kein Mitglied mehr → auch an eigene Geräte nichts
+        ids = [B]; al(a).answered.clear(); assert.strictEqual(await al(a).answer(A, ALB, [kid], i2), 0);
+    });
     test('Chat: nichts geht still verloren – lange offline, Bestätigung verloren, Gerät weg vor der Entscheidung; Zurückgehaltenes hat Grenzen', async () => {
         const x = mailbox(), a = client(x, A), b = client(x, B), c = client(x, C); await a.dev(); const ib = await b.dev(); await c.dev();
         const fail = (cl, act) => { const call = cl.call; cl.call = async (q, y) => { if (q === act) throw Object.assign(new Error('Netz'), { net: true }); return call(q, y); }; return () => { cl.call = call; }; };

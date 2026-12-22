@@ -202,11 +202,11 @@ class AlbumCrypt {
         return { ids, lh: listHash(ids), gen };
     }
     /** eingehende Chat-Steuernachricht (nur über 1:1-E2E von „from“) → Promise (Anzahl übernommener/gesendeter Schlüssel) */
-    onPayload(from, p) {
+    onPayload(from, p, dev) {
         const id = int(p.album);
         if (!(id > 0)) return Promise.resolve(0);
         if (p.t === 'akey') return this.takeKeys(from, id, Array.isArray(p.keys) ? p.keys.slice(0, MAX_KEYS) : []).catch(() => 0);
-        if (p.t === 'akreq') return this.answer(from, id, Array.isArray(p.kids) ? p.kids.map(str).filter(x => KID_RE.test(x)).slice(0, MAX_KEYS) : []).catch(() => 0);
+        if (p.t === 'akreq') return this.answer(from, id, Array.isArray(p.kids) ? p.kids.map(str).filter(x => KID_RE.test(x)).slice(0, MAX_KEYS) : [], str(dev)).catch(() => 0);
         return Promise.resolve(0);
     }
     /** empfangene Schlüssel speichern (nur zum Lesen) – von eigenen Geräten sofort, von anderen nur, wenn sie laut Webseite gerade Mitglied sind */
@@ -219,11 +219,12 @@ class AlbumCrypt {
         if (n) { this.trimKeys(this.album(s, id)); this.save(s); await this.keep(); }
         return n;
     }
-    /** Schlüssel-Anfrage beantworten – nur wenn „from“ laut Webseite gerade Mitglied ist, nur die erfragten kids */
-    async answer(from, id, kids) {
+    /** Schlüssel-Anfrage beantworten – nur wenn „from“ laut Webseite gerade Mitglied ist, nur die erfragten kids. Fragt ein anderes EIGENES Gerät (dev),
+     *  geht die Antwort nur an dieses Gerät und nur, wenn es bestätigt ist (von anderen kommt hier nichts an, chat.sendPayload prüft es noch einmal). */
+    async answer(from, id, kids, dev) {
         from = str(from).toLowerCase();
-        const k = from + '|' + id, last = this.answered.get(k) || 0;
-        if (Date.now() - last < REQ_GAP || from === this.me() || !kids.length) return 0;
+        const own = from === this.me(), k = from + '|' + id + (own ? '|' + dev : ''), last = this.answered.get(k) || 0;
+        if (Date.now() - last < REQ_GAP || !kids.length || (own && ((this.trust.pin(from, dev) || {}).st !== 'ok' || dev === (await this.chat.device()).id))) return 0;
         this.answered.set(k, Date.now());
         const info = await this.call('members', { album: id });
         this.checkInfo(id, info);
@@ -232,17 +233,18 @@ class AlbumCrypt {
         const keys = kids.filter(kid => a.keys[kid]).map(kid => ({ kid, k: a.keys[kid].k }));
         if (!keys.length) return 0;
         await this.keep();
-        for (const part of chunks(keys)) await this.chat.sendPayload(from, { t: 'akey', id: hex(8), at: Date.now(), album: id, keys: part });
+        for (const part of chunks(keys)) await this.chat.sendPayload(from, { t: 'akey', id: hex(8), at: Date.now(), album: id, keys: part }, own ? { own: true, only: dev } : undefined);
         return keys.length;
     }
-    /** fehlende Schlüssel bei den Autor:innen der Bilder erfragen (je Person höchstens alle 10 Minuten) */
+    /** fehlende Schlüssel bei den Autor:innen der Bilder erfragen (je Person höchstens alle 10 Minuten); eigene Bilder bei den eigenen anderen Geräten */
     async request(id, missing) {
         const out = [];
         for (const [author, kids] of Object.entries(missing)) {
             const k = author + '|' + id;
-            if (author === this.me() || !UID_RE.test(author) || Date.now() - (this.asked.get(k) || 0) < REQ_GAP) continue;
+            const own = author === this.me();
+            if (!UID_RE.test(author) || Date.now() - (this.asked.get(k) || 0) < REQ_GAP) continue;
             this.asked.set(k, Date.now());
-            try { await this.chat.sendPayload(author, { t: 'akreq', id: hex(8), at: Date.now(), album: id, kids: [...kids].slice(0, CHUNK) }); out.push(author); } catch (e) { /* ohne Chat */ }
+            try { await this.chat.sendPayload(author, { t: 'akreq', id: hex(8), at: Date.now(), album: id, kids: [...kids].slice(0, CHUNK) }, own ? { own: true } : undefined); if (!own) out.push(author); } catch (e) { /* ohne Chat */ }
         }
         return out;
     }
@@ -425,7 +427,7 @@ class Albums {
     constructor(app) {
         this.app = app; this.cache = new Map();
         const c = () => app.chat;
-        this.crypt = new AlbumCrypt({ me: () => c().me(), key: k => c().key(k), get: (k, d) => c().get(k, d), put: (k, v) => c().put(k, v), device: () => c().device(), sendPayload: (u, p) => c().sendPayload(u, p), keep: () => c().keep(), learn: u => c().learn(u), get trust() { return c().trust; } },
+        this.crypt = new AlbumCrypt({ me: () => c().me(), key: k => c().key(k), get: (k, d) => c().get(k, d), put: (k, v) => c().put(k, v), device: () => c().device(), sendPayload: (u, p, o) => c().sendPayload(u, p, o), keep: () => c().keep(), learn: u => c().learn(u), get trust() { return c().trust; } },
             (a, b) => this.call(a, b), (a, b) => this.bin(a, b));
     }
     auth() { return this.app.comm.auth(); }
