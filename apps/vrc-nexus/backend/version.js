@@ -1,15 +1,17 @@
 'use strict';
 /*
- * Versionsnummern – zwei Schemata:
+ * Versionsnummern:
  *   • bis 9.x: Major.Minor.Patch (je Stelle 0–99), z. B. 8.0.1
- *   • ab „10“ (Entscheidung 27.11.2026): Datum + Nummer des Tages, angezeigt als v2026.11.27.1 (Jahr.Monat.Tag.Nummer)
+ *   • ab dem Release nach 9.9.9 (Entscheidung 19.12.2026): Jahr.Version.Patch, z. B. 2026.1.0 – jedes Jahr beginnt wieder bei <Jahr>.1.0
+ *   • nur noch lesbar, nie veröffentlicht (Entwurf 27.11.2026): Datum + Nummer des Tages, angezeigt als v2026.11.27.1 (Jahr.Monat.Tag.Nummer)
  *     Intern (package.json, Tags, Dateinamen): 2026.1127.1 = Jahr.MonatTag.Nummer
  *     – Windows erlaubt je Teil der Datei-Version höchstens 65535, deshalb nicht 20261127 am Stück;
  *     – MonatTag ohne führende Null (5. Januar = 105), damit es gültiges SemVer bleibt und richtig sortiert.
- *   Android-versionCode: alt a*10000+b*100+c (≤ 999999), neu (Jahr-2000)*1000000 + MonatTag*100 + Nummer – immer größer als alt.
+ *   Android-versionCode: alt a*10000+b*100+c (≤ 999999), neu (Jahr-2000)*1000000 + Version*100 + Patch – immer größer als alt.
  */
 const OLD = /^(0|[1-9]\d?)\.(0|[1-9]\d?)\.(0|[1-9]\d?)$/;
 const NEW = /^(20\d\d)\.([1-9]\d{2,3})\.([1-9]\d?)$/;
+const YEAR = /^20\d\d\.[1-9]\d?\.(0|[1-9]\d?)$/;
 
 function parts(v) { return String(v || '').replace(/^vrc-nexus-/, '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0); }
 /** Datums-Version? (prüft auch, ob das Datum existiert) */
@@ -19,8 +21,8 @@ function isDate(v) {
     if (mo < 1 || mo > 12 || d < 1) return false;
     return d <= new Date(y, mo, 0).getDate();
 }
-function valid(v) { return OLD.test(String(v || '')) && parts(v)[0] <= 9 || isDate(v); }
-/** Anzeige: alt unverändert, neu als v2026.11.27.1 */
+function valid(v) { return OLD.test(String(v || '')) && parts(v)[0] <= 9 || YEAR.test(String(v || '')) || isDate(v); }
+/** Anzeige: unverändert, nur Datums-Versionen neu als v2026.11.27.1 */
 function display(v) {
     const s = String(v || '').replace(/^vrc-nexus-/, '').replace(/^v/, '');
     if (!isDate(s)) return s;

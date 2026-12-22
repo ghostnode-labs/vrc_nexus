@@ -188,12 +188,12 @@ module.exports = function (test) {
         const base = 'https://github.com/x/releases/download/';
         const asset = (t, n, size = 10) => ({ name: n, size, browser_download_url: base + t + '/' + n });
         const lists = {
-            [base + 'b/' + S.listName('10.5.0')]: JSON.stringify(S.signList(k.priv, { version: '10.5.0', files: { 'VRC-Nexus-10.5.0-android.apk': { size: 10, sha256: sha('a') } } })),   // Setup fehlt noch
-            [base + 'a/' + S.listName('10.4.0')]: JSON.stringify(S.signList(k.priv, { version: '10.4.0', files: { 'VRC-Nexus-10.4.0-Setup.exe': { size: 10, sha256: sha('s') } } })),
+            [base + 'b/' + S.listName('2099.5.0')]: JSON.stringify(S.signList(k.priv, { version: '2099.5.0', files: { 'VRC-Nexus-2099.5.0-android.apk': { size: 10, sha256: sha('a') } } })),   // Setup fehlt noch
+            [base + 'a/' + S.listName('2099.4.0')]: JSON.stringify(S.signList(k.priv, { version: '2099.4.0', files: { 'VRC-Nexus-2099.4.0-Setup.exe': { size: 10, sha256: sha('s') } } })),
         };
         const releases = [
-            { tag_name: 'vrc-nexus-v10.5.0', draft: false, prerelease: false, assets: [asset('b', 'VRC-Nexus-10.5.0-Setup.exe'), asset('b', S.listName('10.5.0'), 300)] },
-            { tag_name: 'vrc-nexus-v10.4.0', draft: false, prerelease: false, assets: [asset('a', 'VRC-Nexus-10.4.0-Setup.exe'), asset('a', S.listName('10.4.0'), 300)] },
+            { tag_name: 'vrc-nexus-v2099.5.0', draft: false, prerelease: false, assets: [asset('b', 'VRC-Nexus-2099.5.0-Setup.exe'), asset('b', S.listName('2099.5.0'), 300)] },
+            { tag_name: 'vrc-nexus-v2099.4.0', draft: false, prerelease: false, assets: [asset('a', 'VRC-Nexus-2099.4.0-Setup.exe'), asset('a', S.listName('2099.4.0'), 300)] },
         ];
         const srv = http.createServer((req, res) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(req.url.startsWith('/repos/ghostnode-labs/vrc_nexus/releases') ? releases : [])); });
         await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -205,18 +205,18 @@ module.exports = function (test) {
             app.game.osc.stopListen();
             app.updater.fetchImpl = mockFetch(lists); app.updater.publicKey = k.pub;
             let st = await app.updater.check();
-            assert.strictEqual(st.version, '10.4.0', 'Liste von 10.5.0 enthält das Setup noch nicht');
+            assert.strictEqual(st.version, '2099.4.0', 'Liste von 2099.5.0 enthält das Setup noch nicht');
             await app.updater.install();
-            assert.deepStrictEqual(calls[0], [base + 'a/' + S.listName('10.4.0'), '', '10.4.0']);
-            // jetzt ist das Setup von 10.5.0 in der Liste
-            lists[base + 'b/' + S.listName('10.5.0')] = JSON.stringify(S.signList(k.priv, { version: '10.5.0', files: { 'VRC-Nexus-10.5.0-Setup.exe': { size: 10, sha256: sha('s') } } }));
+            assert.deepStrictEqual(calls[0], [base + 'a/' + S.listName('2099.4.0'), '', '2099.4.0']);
+            // jetzt ist das Setup von 2099.5.0 in der Liste
+            lists[base + 'b/' + S.listName('2099.5.0')] = JSON.stringify(S.signList(k.priv, { version: '2099.5.0', files: { 'VRC-Nexus-2099.5.0-Setup.exe': { size: 10, sha256: sha('s') } } }));
             app.updater.busy = false;
             st = await app.updater.check();
-            assert.strictEqual(st.version, '10.5.0');
+            assert.strictEqual(st.version, '2099.5.0');
             // fremd signierte Liste → nicht angeboten
-            lists[base + 'b/' + S.listName('10.5.0')] = JSON.stringify(S.signList(pair().priv, { version: '10.5.0', files: { 'VRC-Nexus-10.5.0-Setup.exe': { size: 10, sha256: sha('s') } } }));
+            lists[base + 'b/' + S.listName('2099.5.0')] = JSON.stringify(S.signList(pair().priv, { version: '2099.5.0', files: { 'VRC-Nexus-2099.5.0-Setup.exe': { size: 10, sha256: sha('s') } } }));
             st = await app.updater.check();
-            assert.strictEqual(st.version, '10.4.0');
+            assert.strictEqual(st.version, '2099.4.0');
             app.tools.stop();
         } finally { srv.close(); delete process.env.NEXUS_UPDATE_API; }
     });

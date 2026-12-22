@@ -1,5 +1,10 @@
 [
  {
+  "version": "2026.1.0",
+  "title": "safer encrypted chat",
+  "body": "- 🔐 **Please update soon:** this release makes the encrypted chat, channels and photo albums stricter and more reliable. For important contacts, compare the safety number once.\n- 📱 **New devices are easier to see:** if a contact uses a new device, you decide whether to accept it. Members with several devices of their own confirm them once with “That’s me”.\n- 💬 **More reliable delivery:** chats recover on their own after a restored backup, and members who join or get a new device receive the keys they need.\n- 🚩 **Reports from encrypted channels and albums** can include a reason; the report shows whether its content could be verified.\n- 🖼 **Photos in encrypted albums** keep their correct orientation (JPEG, PNG, WebP).\n- 🔢 **New version numbers:** from now on year.version.patch, for example 2026.1.0."
+ },
+ {
   "version": "9.9.9",
   "title": "🔞 ***",
   "body": "- 🔞 *** – details in the in-app 18+ changelog (only visible with Verified 18+).\n- 🛡 Safer remote features: signed commands are checked strictly; stop, safeword and panic always come first."

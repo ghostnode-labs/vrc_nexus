@@ -22,9 +22,17 @@ All data stays on your PC. Screenshots and downloads: see the [main README](../.
 
 ## Versioning
 
-Versions are **Major.Minor.Patch** (e.g. `5.4.1`): **Major** for a new generation (6.0.0, 7.0.0 …), **Minor** for new features, **Patch** for fixes. Minor and patch simply keep counting – `5.9.0` is followed by `5.10.0`, not `6.0.0` (each part up to 99).
+Versions are **Year.Version.Patch** since the end of the beta (e.g. `2026.1.0`): **Version** for new features, **Patch** for fixes; every new year starts again at `<year>.1.0`. Up to 9.9.9 the scheme was Major.Minor.Patch – updates from there work as usual.
 
 ## Changelog
+
+### New in 2026.1.0 – safer encrypted chat
+- 🔐 **Please update soon:** this release makes the encrypted chat, channels and photo albums stricter and more reliable. For important contacts, compare the safety number once.
+- 📱 **New devices are easier to see:** if a contact uses a new device, you decide whether to accept it. Members with several devices of their own confirm them once with “That’s me”.
+- 💬 **More reliable delivery:** chats recover on their own after a restored backup, and members who join or get a new device receive the keys they need.
+- 🚩 **Reports from encrypted channels and albums** can include a reason; the report shows whether its content could be verified.
+- 🖼 **Photos in encrypted albums** keep their correct orientation (JPEG, PNG, WebP).
+- 🔢 **New version numbers:** from now on year.version.patch, for example 2026.1.0.
 
 ### New in 9.9.9 – 🔞 ***
 - 🔞 *** – details in the in-app 18+ changelog (only visible with Verified 18+).

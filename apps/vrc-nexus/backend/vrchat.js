@@ -19,7 +19,7 @@ const SKIP_KEYS = new Set(['__proto__', 'constructor', 'prototype', 'state', 'lo
 const LIVE_SYNC = 300;   // 9.9.4: Abgleich-Abstand, solange die Live-Verbindung steht
 const FEED_KEEP_DAYS = 180;
 const UID = 1;   // die App hat genau ein Konto
-const VERSION = '9.9.9';
+const VERSION = '2026.1.0';
 
 class Vrc {
     /**

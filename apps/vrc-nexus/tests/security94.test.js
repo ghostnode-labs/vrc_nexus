@@ -90,8 +90,8 @@ module.exports = function (test) {
         const { openDatabase } = require('../backend/db');
         const asset = n => ({ name: n, size: 10, browser_download_url: 'https://github.com/x/releases/download/t/' + n });
         const releases = [
-            { tag_name: 'vrc-nexus-v10.5.0', draft: false, prerelease: false, assets: [asset('VRC-Nexus-10.5.0-Setup.exe')] },   // ohne .sig → am PC ignorieren
-            { tag_name: 'vrc-nexus-v10.4.0', draft: false, prerelease: false, assets: [asset('VRC-Nexus-10.4.0-Setup.exe'), asset('VRC-Nexus-10.4.0-Setup.exe.sig')] },
+            { tag_name: 'vrc-nexus-v2099.5.0', draft: false, prerelease: false, assets: [asset('VRC-Nexus-2099.5.0-Setup.exe')] },   // ohne .sig → am PC ignorieren
+            { tag_name: 'vrc-nexus-v2099.4.0', draft: false, prerelease: false, assets: [asset('VRC-Nexus-2099.4.0-Setup.exe'), asset('VRC-Nexus-2099.4.0-Setup.exe.sig')] },
         ];
         const srv = http.createServer((req, res) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(req.url.startsWith('/repos/ghostnode-labs/vrc_nexus/releases') ? releases : [])); });
         await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -102,14 +102,14 @@ module.exports = function (test) {
             const app = new NexusApp({ db: await openDatabase(null), crypt: { encrypt: s => s, decrypt: s => s }, host: { userData: os.tmpdir(), installUpdate: async (a, p, v) => { calls.push([a.setup.sig, v]); } } });
             app.game.osc.stopListen();
             const st = await app.updater.check();
-            assert.strictEqual(st.version, '10.4.0');
-            assert.ok(st.assets.setup.sig.endsWith('VRC-Nexus-10.4.0-Setup.exe.sig'));
+            assert.strictEqual(st.version, '2099.4.0');
+            assert.ok(st.assets.setup.sig.endsWith('VRC-Nexus-2099.4.0-Setup.exe.sig'));
             await app.updater.install();
-            assert.deepStrictEqual(calls[0], ['https://github.com/x/releases/download/t/VRC-Nexus-10.4.0-Setup.exe.sig', '10.4.0']);
+            assert.deepStrictEqual(calls[0], ['https://github.com/x/releases/download/t/VRC-Nexus-2099.4.0-Setup.exe.sig', '2099.4.0']);
             // alter gespeicherter Stand ohne Signatur → neu suchen, ohne Signatur kein Installieren
             releases.splice(1, 1);
             app.updater.busy = false;
-            app.db.setSetting('update_last', JSON.stringify({ version: '10.5.0', available: true, assets: { setup: { name: 'VRC-Nexus-10.5.0-Setup.exe', url: 'https://x/y', size: 10 } } }));
+            app.db.setSetting('update_last', JSON.stringify({ version: '2099.5.0', available: true, assets: { setup: { name: 'VRC-Nexus-2099.5.0-Setup.exe', url: 'https://x/y', size: 10 } } }));
             app.updater.last = null;
             await assert.rejects(app.updater.install(), /nicht signiert|neueste Version/);
             assert.strictEqual(calls.length, 1);

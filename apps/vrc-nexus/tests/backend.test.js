@@ -365,13 +365,13 @@ test('Auto-Update: neueste Version finden, Windows installieren, Android öffnen
     const http = require('http');
     const asset = (n, sz) => ({ name: n, size: sz, browser_download_url: 'https://github.com/x/releases/download/t/' + n });
     const releases = [
-        { tag_name: 'vrc-nexus-v99.0.1', draft: false, prerelease: true, assets: [] },                       // Vorabversion → ignorieren
-        { tag_name: 'vrc-nexus-v10.3.0', draft: false, prerelease: false, assets: [asset('Nexus-Pet-1.0.0.apk', 16), asset('VRC-Nexus-Watch-10.3.0-wearos.apk', 14)] },   // 6.2.1: nur Uhr-App + Nexus Pet da → Handy wartet
-        { tag_name: 'vrc-nexus-v10.2.0', draft: false, prerelease: false, assets: [asset('Nexus-Pet-1.0.0.apk', 16), asset('VRC-Nexus-10.2.0-android.apk', 13), asset('VRC-Nexus-Watch-10.2.0-wearos.apk', 15)] },     // Windows-Setup noch nicht hochgeladen; Uhr-APK nach der Handy-APK
+        { tag_name: 'vrc-nexus-v2100.0.1', draft: false, prerelease: true, assets: [] },                       // Vorabversion → ignorieren
+        { tag_name: 'vrc-nexus-v2099.3.0', draft: false, prerelease: false, assets: [asset('Nexus-Pet-1.0.0.apk', 16), asset('VRC-Nexus-Watch-2099.3.0-wearos.apk', 14)] },   // 6.2.1: nur Uhr-App + Nexus Pet da → Handy wartet
+        { tag_name: 'vrc-nexus-v2099.2.0', draft: false, prerelease: false, assets: [asset('Nexus-Pet-1.0.0.apk', 16), asset('VRC-Nexus-2099.2.0-android.apk', 13), asset('VRC-Nexus-Watch-2099.2.0-wearos.apk', 15)] },     // Windows-Setup noch nicht hochgeladen; Uhr-APK nach der Handy-APK
         { tag_name: 'anderes-v100.0.0', draft: false, prerelease: false, assets: [] },                         // anderes Projekt → ignorieren
-        { tag_name: 'vrc-nexus-v10.1.0', draft: false, prerelease: false, body: '## Neu\n**Mehr**', html_url: 'https://github.com/x/releases/tag/vrc-nexus-v10.1.0',
-          published_at: '2026-11-13T10:00:00Z', assets: [asset('VRC-Nexus-10.1.0-Setup.exe', 10), asset('VRC-Nexus-10.1.0-Setup.exe.sig', 1), asset('VRC-Nexus-10.1.0-portable.exe', 11), asset('VRC-Nexus-10.1.0-portable.exe.sig', 1), asset('VRC-Nexus-10.1.0-android.apk', 12)] },   // 9.4: mit Signaturen
-        { tag_name: 'vrc-nexus-v10.0.9', draft: false, prerelease: false, assets: [] },
+        { tag_name: 'vrc-nexus-v2099.1.0', draft: false, prerelease: false, body: '## Neu\n**Mehr**', html_url: 'https://github.com/x/releases/tag/vrc-nexus-v2099.1.0',
+          published_at: '2026-11-13T10:00:00Z', assets: [asset('VRC-Nexus-2099.1.0-Setup.exe', 10), asset('VRC-Nexus-2099.1.0-Setup.exe.sig', 1), asset('VRC-Nexus-2099.1.0-portable.exe', 11), asset('VRC-Nexus-2099.1.0-portable.exe.sig', 1), asset('VRC-Nexus-2099.1.0-android.apk', 12)] },   // 9.4: mit Signaturen
+        { tag_name: 'vrc-nexus-v2099.0.9', draft: false, prerelease: false, assets: [] },
     ];
     const srv = http.createServer((req, res) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(req.url.startsWith('/repos/ghostnode-labs/vrc_nexus/releases') ? releases : [])); });
     await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -382,11 +382,11 @@ test('Auto-Update: neueste Version finden, Windows installieren, Android öffnen
     const app = new NexusApp({ db, crypt: { encrypt: s => s, decrypt: s => s }, host: { userData: os.tmpdir(), installUpdate: async (a, p) => { p('50 %'); calls.push(a.setup.name); } } });
     app.game.osc.stopListen();
     const st = await app.updater.check();
-    assert.strictEqual(st.version, '10.1.0');           // 10.2.0 hat noch kein Setup → Windows bekommt 10.1.0 (kein „Datei fehlt“)
+    assert.strictEqual(st.version, '2099.1.0');           // 2099.2.0 hat noch kein Setup → Windows bekommt 2099.1.0 (kein „Datei fehlt“)
     assert.ok(st.available && st.assets.setup && st.assets.apk && st.assets.portable);
-    assert.ok((await app.post({ act: 'update_check' }, {})).msg.includes('10.1.0'));
+    assert.ok((await app.post({ act: 'update_check' }, {})).msg.includes('2099.1.0'));
     const r = await app.post({ act: 'update_install' }, {});
-    assert.ok(r.msg.includes('10.1.0') && calls[0] === 'VRC-Nexus-10.1.0-Setup.exe');
+    assert.ok(r.msg.includes('2099.1.0') && calls[0] === 'VRC-Nexus-2099.1.0-Setup.exe');
     // Android: Download öffnen statt installieren
     const opened = [];
     const db2 = await openDatabase(null);
@@ -394,9 +394,9 @@ test('Auto-Update: neueste Version finden, Windows installieren, Android öffnen
     mob.game.osc.stopListen();
     await mob.updater.check();
     assert.strictEqual(mob.updater.status().platform, 'android');
-    assert.strictEqual(mob.updater.status().version, '10.2.0');     // Android hat seine APK schon
+    assert.strictEqual(mob.updater.status().version, '2099.2.0');     // Android hat seine APK schon
     await mob.updater.install();
-    assert.ok(opened[0].endsWith('VRC-Nexus-10.2.0-android.apk'));   // 6.2.1: nie die Wear-OS-APK
+    assert.ok(opened[0].endsWith('VRC-Nexus-2099.2.0-android.apk'));   // 6.2.1: nie die Wear-OS-APK
     srv.close(); app.tools.stop(); mob.tools.stop();
     delete process.env.NEXUS_UPDATE_API;
 });
@@ -1265,9 +1265,14 @@ test('1.9: Sprachausgabe (Windows, Piper, Google, Azure, ElevenLabs, OpenAI) + n
     for (const k of ['NEXUS_GTTS_BASE', 'NEXUS_AZURE_BASE', 'NEXUS_EL_BASE', 'NEXUS_OPENAI_BASE', 'NEXUS_FAKE_SAPI', 'NEXUS_PIPER_BIN']) delete process.env[k];
 });
 
-test('Versionsschema: bis 9.x Major.Minor.Patch (je Stelle 0–99), ab „10“ Datum (v2026.11.27.1 = intern 2026.1127.1) – überall gleich', () => {
+test('Versionsschema: bis 9.x Major.Minor.Patch (je Stelle 0–99), danach Jahr.Version.Patch (2026.1.0) – überall gleich', () => {
     const v = require('../backend/vrchat').VERSION, V = require('../backend/version');
-    assert.ok(V.valid(v), 'Version ' + v + ' – bis 9.x wie 5.10.0, danach nur noch Datums-Versionen (release.py date)');
+    assert.ok(V.valid(v), 'Version ' + v + ' – bis 9.x wie 5.10.0, danach Jahr.Version.Patch wie 2026.1.0');
+    for (const x of ['2026.1.0', '2026.1.1', '2026.12.34', '2027.1.0']) { assert.ok(V.valid(x), x); assert.strictEqual(V.display(x), x); assert.strictEqual(V.norm('vrc-nexus-v' + x), x); }
+    assert.ok(!V.valid('2026.0.1') && !V.valid('2026.01.0') && !V.valid('2026.1') && !V.valid('2026.1.00'), 'keine führende Null, immer drei Teile');
+    assert.ok(V.newer('2026.1.0', '9.9.9') && V.newer('2026.1.0', '9.99.99') && V.newer('2026.1.1', '2026.1.0') && V.newer('2026.10.0', '2026.9.9') && V.newer('2027.1.0', '2026.99.99') && !V.newer('9.9.9', '2026.1.0'));
+    const yc = ['9.9.9', '9.99.99', '2026.1.0', '2026.1.1', '2026.2.0', '2026.99.99', '2027.1.0'].map(V.code);
+    assert.deepStrictEqual(yc.slice().sort((a, b) => a - b), yc, 'versionCode steigt auch im Jahres-Schema'); assert.strictEqual(new Set(yc).size, yc.length);
     // Datums-Schema: Anzeige, Vergleich mit alten Nummern, Android-versionCode wächst immer, Windows-Grenze 65535 je Teil
     assert.strictEqual(V.display('2026.1127.1'), 'v2026.11.27.1'); assert.strictEqual(V.display('2027.105.12'), 'v2027.01.05.12'); assert.strictEqual(V.display('8.0.1'), '8.0.1');
     assert.strictEqual(V.norm('v2026.11.27.1'), '2026.1127.1'); assert.strictEqual(V.norm('v20261127.1'), '2026.1127.1'); assert.ok(!V.valid('10.0.0'), 'statt 10.0.0 kommt das Datum');
@@ -4302,7 +4307,7 @@ test('4.4: Plugin-Marktplatz – signierter Katalog, Schlüssel merken, Prüfsum
     await pl.action('plug_market_relearn', {});
     r = await pl.action('plug_market', { refresh: '1' }); assert.strictEqual(r.items.length, 1);
     // zu neue Mindestversion
-    entry.nexus = '>=99.0.0'; pl.mk().index = null;
+    entry.nexus = '>=2099.1.0'; pl.mk().index = null;
     r = await pl.action('plug_market', {}); assert.ok(!r.items[0].fits);
     await assert.rejects(pl.action('plug_market_get', { id: 'hello-chat' }), /braucht VRC Nexus/);
     // Update-Erkennung
