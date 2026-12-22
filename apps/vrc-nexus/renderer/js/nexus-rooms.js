@@ -49,6 +49,8 @@
         encBusy = true;
         const before = older && enc && enc.items.length ? enc.items[0].id : 0;
         return api('rooms_enc_history', { room: c.id, before }).then(d => {
+            // Neues bleibt sichtbar, solange der Kanal offen ist (die App meldet es nur einmal)
+            if (enc) for (const k of ['new_members', 'new_devices']) d[k] = [...new Set([...(enc[k] || []), ...(d[k] || [])])];
             if (before && enc) { const ids = new Set(enc.items.map(x => x.id)); d.items = d.items.filter(x => !ids.has(x.id)).concat(enc.items); }
             enc = Object.assign({ room: c.id }, d);
             const last = enc.items.length ? enc.items[enc.items.length - 1].id : 0;
@@ -133,7 +135,7 @@
         const mine = list && m.author === list.me, rep = m.reply && enc.items.find(x => x.mid === m.reply);
         const reacts = Object.entries(m.reacts || {}).map(([e, w]) => '<button type="button" class="cm-re' + (w.includes(list.me) ? ' on' : '') + '" data-rmreact="' + esc(e) + '" data-mid="' + esc(m.mid) + '">' + e + ' <b>' + w.length + '</b></button>').join('');
         return '<article class="rm-msg' + (mine ? ' mine' : '') + (mentions(m.text) && !mine ? ' rm-mention' : '') + '" data-rmid="' + m.id + '"><header>' + who(m.author) + ' <span class="muted small">' + esc(fmtTime(m.created)) + (m.edited ? ' · ' + esc(T('bearbeitet')) : '') + '</span>'
-            + (m.verified ? '' : ' <span class="vx-pill" title="' + esc(T('Die Signatur des Absender-Geräts passt nicht – Vorsicht.')) + '">⚠ ' + esc(T('unbestätigt')) + '</span>') + '</header>'
+            + (m.verified ? '' : ' <span class="vx-pill" title="' + esc(T('Das Absender-Gerät oder seine Signatur ist nicht bestätigt – Vorsicht.')) + '">⚠ ' + esc(T('nicht bestätigt')) + '</span>') + '</header>'
             + (rep ? '<div class="ch-quote">↩ ' + esc(String(rep.text || '').slice(0, 120)) + '</div>' : '') + '<div class="md">' + md(m.text) + '</div>'
             + '<footer><span class="cm-reacts">' + reacts + '</span><button type="button" class="nc-link" data-rmact="react" data-mid="' + esc(m.mid) + '" title="' + esc(T('Reagieren')) + '">😀</button>'
             + (c.can_write ? '<button type="button" class="nc-link" data-rmact="reply" data-mid="' + esc(m.mid) + '" title="' + esc(T('Antworten')) + '">↩</button>' : '')
@@ -149,6 +151,7 @@
         return '<div class="cm-feed chatlike rm-enc"><p class="rm-note small">🔒 ' + esc(T('Ende-zu-Ende-verschlüsselt: nur die aktuellen Mitglieder lesen mit, der Verlauf beginnt mit deinem Beitritt. Melden schickt nur die gemeldete Nachricht mit der Signatur des Absenders.')) + '</p>'
             + '<div class="nc-row cm-filter"><input type="search" data-rmq="1" placeholder="🔍 ' + esc(T('Im Kanal suchen …')) + '" value="' + esc(q) + '" style="flex:1"></div>'
             + (enc.error ? '<p class="small bad">⚠ ' + esc(T(enc.error)) + '</p>' : '')
+            + [['new_members', '👋', 'Neu dabei:'], ['new_devices', '📱', 'Neues Gerät bei:']].map(([k, i, label]) => enc[k] && enc[k].length ? '<p class="small" role="status">' + i + ' ' + esc(T(label)) + ' ' + esc(enc[k].map(nameOf).join(', ')) + '</p>' : '').join('')
             + '<div class="cm-flow rm-flow">' + (enc.items.length >= 50 ? '<button type="button" class="btn btn-sm cm-older" data-rmolder="1">↑ ' + esc(T('Ältere laden')) + '</button>' : '')
             + (items.length ? items.map(m => encMsg(m, c)).join('') : '<p class="vx-empty">' + esc(T('Noch keine Nachrichten.')) + '</p>') + '</div>'
             + (c.can_write ? '<div class="nc-card cm-dock"><form class="cm-comp rm-comp">' + (reply ? '<div class="ch-quote">↩ ' + esc(String(reply.text || '').slice(0, 120)) + ' <button type="button" class="nc-link" data-rmact="noreply">✕</button></div>' : '')

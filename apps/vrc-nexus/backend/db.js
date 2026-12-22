@@ -98,7 +98,7 @@ class Statement {
 }
 
 /** was keep() sichert; LATER = nur mit all (Verlauf u. Ä. – groß und zum Weiterverschlüsseln nicht nötig) */
-const CHAT = /^(?:chat_|rc_state)/, LATER = /^chat_(?:msgs|unread|meta|favs|prefs|held|gpend)/;
+const CHAT = /^(?:chat_|rc_state|al_state)/, LATER = /^chat_(?:msgs|unread|meta|favs|prefs|held|gpend)/;
 
 /** Eingespielte Sicherung: Chat-Sitzungen gelten nur für den Moment, in dem sie gespeichert wurden. Sie werden stillgelegt („…_old“, nur noch
  *  für die Liste der Gegenstellen) und jedes Chat-Gerät bekommt eine Marke – backend/chat.js baut damit alles neu auf (afterRestore).

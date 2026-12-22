@@ -7550,6 +7550,7 @@ require('./chattrust.test')(test);
 require('./selfchat.test')(test);
 // 9.5 Chaträume: 🔒 Kanäle (roomcrypt), rooms.js, Live-Raum-Kanal, openWith (Attrappen)
 require('./rooms.test')(test);
+require('./raeume.test')(test);   // Härtung 🔒-Kanäle und Foto-Alben
 // 9.5.2 Eingebaute Dialoge statt prompt()/confirm(): Electron gibt für window.prompt() nichts zurück
 require('./dialogs.test')(test);
 // 9.5.3 Fenster zwischen den Seitenleisten, volle Höhe, Moderations-Auswahl

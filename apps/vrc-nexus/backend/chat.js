@@ -62,7 +62,7 @@ function gNewSession() {
         sigPriv: k.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64'), sigPub: Buffer.from(k.publicKey.export({ type: 'spki', format: 'der' }).subarray(12)).toString('base64') };
 }
 const gSign = (privB64, data) => crypto.sign(null, data, crypto.createPrivateKey({ key: Buffer.from(privB64, 'base64'), format: 'der', type: 'pkcs8' })).toString('base64');
-const gVerify = (pubB64, data, sig) => { try { const raw = Buffer.from(str(pubB64), 'base64'); if (raw.length !== 32) return false; return crypto.verify(null, data, crypto.createPublicKey({ key: Buffer.concat([RAW_E, raw]), format: 'der', type: 'spki' }), Buffer.from(str(sig), 'base64')); } catch (e) { return false; } };
+const gVerify = (pubB64, data, sig) => { try { const raw = Buffer.from(str(pubB64), 'base64'); if (raw.length !== 32 || E.weakPoint(raw) || E.weakPoint(Buffer.from(str(sig), 'base64'))) return false; return crypto.verify(null, data, crypto.createPublicKey({ key: Buffer.concat([RAW_E, raw]), format: 'der', type: 'spki' }), Buffer.from(str(sig), 'base64')); } catch (e) { return false; } };
 
 class Chat {
     constructor(app, crypt) { this.app = app; this.crypt = crypt; this.timer = null; this.error = ''; this.busy = null; this.unread = 0; this.imgs = new Map(); this.sig = new SignalProto(this); this.trust = new ChatTrust(this); this.shown = new Map(); this.late = new Map(); this.queue = Promise.resolve(); this.voice = new CV.ChatVoice(this); this.wait = new ChatWait(this); }
@@ -146,7 +146,7 @@ class Chat {
             this.put(this.key('chat_hello'), [...new Set(old)].map(u => ({ u })));
         }
         const g = this.groups(); for (const x of Object.values(g)) { x.my = null; x.rotate = true; } this.saveGroups(g);
-        const rc = this.get(this.key('rc_state'), null); if (rc && rc.rooms) { for (const x of Object.values(rc.rooms)) x.my = null; this.put(this.key('rc_state'), rc); }
+        this.dropSenderKeys();
         this.app.db.setSetting(this.key('chat_restored'), '');
         return dev;
     }
@@ -163,6 +163,14 @@ class Chat {
     saveBox(b, dev) { if (dev) b.prune(dev); const d = b.dump(); this.put(this.key('chat_sess'), d.main); this.put(this.key('chat_sess_x'), d.extra); this.put(this.key('chat_eks'), b.eks); }
     convs() { return this.get(this.key('chat_msgs'), {}); }
     known() { return this.get(this.key('chat_known'), {}); }
+
+    /** Geräteliste einer Person holen und durch die Vertrauensliste prüfen (Signaturen in 🔒-Kanälen und Alben, wenn noch kein Pin da ist) */
+    async learn(uid) {
+        const dev = await this.device(), mine = this.me().account.vrc_id, low = str(uid).toLowerCase();
+        const target = low === str(mine).toLowerCase() ? mine : low;
+        if (!UID.test(target)) return;
+        this.trust.assess(target, (await this.call('devices', { uid: target })).devices.filter(d => d.device !== dev.id));
+    }
 
     // ---------- Senden ----------
     async send(uid, text, extra) {
@@ -517,8 +525,14 @@ class Chat {
     }
     /** Gruppen mit dieser Person: vor der nächsten Nachricht neue Schlüssel verteilen (jetzt auch an das angenommene Gerät) */
     regroup(uid) { const g = this.groups(); let ch = false; for (const x of Object.values(g)) if (!x.left && x.members.some(u => str(u).toLowerCase() === str(uid).toLowerCase())) { x.rotate = true; ch = true; } if (ch) this.saveGroups(g);
-        const rc = this.get(this.key('rc_state'), null);   // 🔒-Kanäle genauso (wer im Kanal ist, weiß nur der Server → alle)
+        this.dropSenderKeys();   // 🔒-Kanäle und Alben genauso (wer dabei ist, weiß nur der Server → alle)
+    }
+    /** eigene Sende-Ketten der 🔒-Kanäle und Sender-Schlüssel der Alben verwerfen (nur zum Lesen bleiben sie) – vor dem nächsten Senden neue */
+    dropSenderKeys() {
+        const rc = this.get(this.key('rc_state'), null);
         if (rc && rc.rooms) { for (const x of Object.values(rc.rooms)) x.my = null; this.put(this.key('rc_state'), rc); }
+        const al = this.get(this.key('al_state2'), null);
+        if (al && al.albums) { for (const x of Object.values(al.albums)) x.mine = null; this.put(this.key('al_state2'), al); }
     }
     /** entschlüsselte 1:1-Nutzlast anwenden (gleich für nexus-v1 und signal-v1) → true = neue Nachricht für den Zähler */
     handle(m, p, mine) {

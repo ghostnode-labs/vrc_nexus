@@ -46,7 +46,7 @@
         const src = 'nexus.php?alimg=' + a.id + ':' + p.id;
         return '<figure class="al-ph"><a class="al-img" href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="' + esc(p.cap || T('Album-Bild')) + '" loading="lazy"></a>'
             + '<figcaption class="small">' + (p.cap ? '<b>' + esc(p.cap) + '</b><br>' : '') + '<span class="muted">' + esc(name) + ' · ' + esc(date(p.created)) + '</span> '
-            + (p.verified ? '<span title="' + esc(T('Signatur des Geräts bestätigt')) + '">✔</span>' : '<span title="' + esc(T('Signatur nicht prüfbar')) + '">⚠</span>') + '</figcaption>'
+            + (p.verified ? '<span title="' + esc(T('Signatur des Geräts bestätigt')) + '">✔</span>' : '<span title="' + esc(T('Signatur nicht prüfbar')) + '">⚠ ' + esc(T('nicht bestätigt')) + '</span>') + '</figcaption>'
             + '<div class="nx-row">' + (mine || a.lead ? '<button type="button" class="btn btn-sm" data-aldel="' + p.id + '">' + esc(T('Löschen')) + '</button>' : '')
             + (!mine ? '<button type="button" class="btn btn-sm" data-alrep="' + p.id + '">' + esc(T('Melden')) + '</button>' : '') + '</div></figure>';
     }
@@ -57,6 +57,7 @@
             + '<h2>' + esc(KIND[a.kind][0] + ' ' + a.name) + '</h2></div><p class="muted small">' + esc(E2E) + '</p>'
             + (a.kind === 'event' ? '<p class="small">' + esc(a.upload ? T('Foto-Wand offen bis') + ' ' + date(a.open_until) + ' – ' + T('die Event-Leitung moderiert.') : a.why) + '</p><p class="small muted">ℹ ' + esc(T('Bei öffentlichen Events bekommt jede Person mit Zusage Zugriff auf die Foto-Wand.')) + '</p>' : '')
             + (v.new_members && v.new_members.length ? '<p class="small al-new-mem" role="status">👋 ' + esc(T('Neu im Album:')) + ' ' + esc(v.new_members.join(', ')) + '</p>' : '')
+            + (v.new_devices && v.new_devices.length ? '<p class="small al-new-mem" role="status">📱 ' + esc(T('Neues Gerät bei:')) + ' ' + esc(v.new_devices.join(', ')) + '</p>' : '')
             + (a.upload ? '<form id="alUp" class="al-form al-up"><label>' + esc(T('Bild (PNG, JPEG oder WebP)')) + '<input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label>'
                 + '<label>' + esc(T('Bildunterschrift (optional, wird mitverschlüsselt)')) + '<input name="caption" maxlength="500"></label><button class="btn btn-gold"' + (S.busy ? ' disabled' : '') + '>🔒 ' + esc(T('Verschlüsseln & hochladen')) + '</button></form>' : '')
             + (v.asked && v.asked.length ? '<p class="small" role="status">🔑 ' + esc(T('Fehlende Schlüssel angefragt – Bilder erscheinen, sobald die Autor:innen online waren.')) + '</p>' : '')
@@ -121,9 +122,12 @@
         if (f.id === 'alInv') return act('al_invite', { album: S.cur, vrc_id: f.vrc_id.value }, () => openAlbum(S.cur));
         if (f.id === 'alUp') {
             const file = f.file.files && f.file.files[0]; if (!file || S.busy) return;
-            const body = new FormData(); body.append('act', 'al_upload'); body.append('album', String(S.cur)); body.append('caption', f.caption.value); body.append('file', file);
+            const id = S.cur, caption = f.caption.value;
             S.busy = true; UI.toast('🔒 ' + T('Bild wird bereinigt, verschlüsselt und hochgeladen …'));
-            fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body }).then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); UI.toast(d.msg); })
+            // zuerst richtig herum drehen – die Angabe dazu steckt in den Metadaten, die gleich entfernt werden
+            window.NexusImgOrient.upright(file).catch(() => { throw new Error(T('Das Bild ließ sich nicht richtig herum drehen – nichts hochgeladen.')); })
+                .then(img => { const body = new FormData(); body.append('act', 'al_upload'); body.append('album', String(id)); body.append('caption', caption); body.append('file', img, file.name); return fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body }); })
+                .then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); UI.toast(d.msg); })
                 .catch(x => UI.toast(x.message, true)).finally(() => { S.busy = false; openAlbum(S.cur); });
         }
     });

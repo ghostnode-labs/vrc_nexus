@@ -8,6 +8,7 @@ const crypto = require('crypto');
 module.exports = test => {
     const E = require('../backend/e2ee');
     const { RoomCrypt, reportPayload, devVerify } = require('../backend/roomcrypt');
+    const { ChatTrust } = require('../backend/chattrust');
     const ROOM = 7;
     /** Attrappe der Webseite für 🔒-Kanäle: Mitglieder, Epoche, Speicher nur mit Chiffretext, Meldung mit Signatur-Prüfung */
     function mockServer() {
@@ -37,7 +38,8 @@ module.exports = test => {
         const store = {};
         S.devices[vrc] = [{ device: dev.id, ik_sig: dev.idSig.pub }];
         const chat = { me: () => ({ account: { vrc_id: vrc } }), key: k => k + ':' + vrc, get: (k, d) => k in store ? JSON.parse(store[k]) : d, put: (k, v) => { store[k] = JSON.stringify(v); }, device: async () => dev,
-            sendPayload: async (u, p) => { if (!net[u]) throw new Error('kein Chat'); net[u].crypt.onKey(vrc, p); } };
+            sendPayload: async (u, p) => { if (!net[u]) throw new Error('kein Chat'); net[u].crypt.onKey(vrc, p); },
+            learn: async u => new ChatTrust(chat).assess(u, S.devices[u] || []) };
         const p = { vrc, dev, store, crypt: new RoomCrypt(chat, S.call(vrc)) };
         net[vrc] = p;
         return p;

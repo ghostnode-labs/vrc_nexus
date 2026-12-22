@@ -41,6 +41,7 @@ module.exports = test => {
     const E = require('../backend/e2ee');
     const { AlbumCrypt, stripImage, reportPayload } = require('../backend/albums');
     const { devVerify } = require('../backend/roomcrypt');
+    const { ChatTrust } = require('../backend/chattrust');
 
     const { kidOf, epochOf } = require('../backend/albums');
     /** Attrappe von nexusalbum.php wie inc/modules/albums.php: gen steigt bei JEDER Änderung der Mitgliederliste (außer im „kaputten“ Modus
@@ -81,7 +82,8 @@ module.exports = test => {
         if (withChat) S.devices[vrc] = [{ device: dev.id, ik_sig: dev.idSig.pub }];
         const sent = [];
         const chat = { me: () => ({ account: { vrc_id: vrc } }), key: k => k + ':' + vrc, get: (k, d) => k in store ? JSON.parse(store[k]) : d, put: (k, v) => { store[k] = JSON.stringify(v); }, device: async () => dev,
-            sendPayload: async (u, p) => { sent.push([u, p]); if (!net[u] || !net[u].chat) throw new Error('kein Chat'); await net[u].crypt.onPayload(vrc, JSON.parse(JSON.stringify(p))); } };
+            sendPayload: async (u, p) => { sent.push([u, p]); if (!net[u] || !net[u].chat) throw new Error('kein Chat'); await net[u].crypt.onPayload(vrc, JSON.parse(JSON.stringify(p))); },
+            learn: async u => new ChatTrust(chat).assess(u, S.devices[u] || []) };
         const p = { vrc, dev, store, sent, chat: withChat, crypt: new AlbumCrypt(chat, S.call(vrc), S.bin(vrc)) };
         p.keys = () => (p.crypt.state().albums[ALB] || { keys: {} }).keys;
         p.canRead = row => !!p.keys()[row.kid] && !p.crypt.openMeta(p.crypt.state(), ALB, row).pending && !p.crypt.openMeta(p.crypt.state(), ALB, row).broken;

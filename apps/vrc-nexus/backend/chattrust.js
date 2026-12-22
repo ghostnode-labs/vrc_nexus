@@ -39,6 +39,13 @@ class ChatTrust {
         return e;
     }
     pin(uid, dev) { const e = this.all()[this.uid(uid)]; return (e && e.dev && Object.prototype.hasOwnProperty.call(e.dev, str(dev)) && e.dev[str(dev)]) || null; }
+    /** öffentlicher Signaturschlüssel, gegen den eine Signatur dieses Geräts geprüft werden darf, sonst ''. Nur bestätigte Geräte (st „ok“).
+     *  listed = Schlüssel laut aktueller Server-Liste ('' = nicht mehr gelistet, z. B. ehemaliges Mitglied: der Pin gilt weiter, bis er widerrufen ist) */
+    signer(uid, dev, listed) {
+        const p = this.pin(uid, dev);
+        if (!p || p.st !== 'ok' || E.deviceId(p.ik_sig) !== str(dev) || (listed && !same(listed, p.ik_sig))) return '';
+        return p.ik_sig;
+    }
     /** einen Pin ändern */
     patch(uid, dev, fn) { if (!/^[0-9a-f]{16}$/.test(str(dev))) return null; const k = this.all(), e = this.entry(k, this.uid(uid)), p = e.dev[str(dev)]; if (!p) return null; fn(p, e); this.save(k); return p; }
     /** gültiges Geräte-Zertifikat (von einem schon bestätigten Gerät derselben Person)? Kommt mit der Browser-Kopplung. */
