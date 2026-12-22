@@ -187,28 +187,32 @@ class RoomCrypt {
         const lh = listHash(devMap(info.members));
         const s = this.state(), r = this.room(s, roomId);
         const m = r.my;
-        if (!force && m && m.done !== false && m.epoch === info.epoch && m.lh === lh && m.count < ROTATE_N && Date.now() - m.created < ROTATE_MS) {
-            const late = (m.todo || []).length ? await this.share(roomId, m.sid, BATCH) : { skipped: [], held: [] };   // beim letzten Mal nicht erreicht
+        const now = info.members.map(x => str(x.vrc_id).toLowerCase());
+        // m.to fehlt (Kette einer älteren Fassung): für wen sie bestimmt war, ist unbekannt → neue Kette
+        if (!force && m && m.done !== false && Array.isArray(m.to) && m.epoch === info.epoch && m.lh === lh && m.count < ROTATE_N && Date.now() - m.created < ROTATE_MS) {
+            const late = (m.todo || []).length ? await this.share(roomId, m.sid, now, BATCH) : { skipped: [], held: [] };   // beim letzten Mal nicht erreicht
             return Object.assign({ info, dev }, late);
         }
         const n = gNewSession(), skipped = [], todo = [];
         for (const x of info.members) if (str(x.vrc_id).toLowerCase() !== mine) ((x.devices || []).length ? todo : skipped).push(x.vrc_id);
-        r.my = { sid: n.sid, ck: n.ck, idx: 0, count: 0, created: Date.now(), epoch: info.epoch, lh, sigPriv: n.sigPriv, sigPub: n.sigPub, todo, done: false };
+        r.my = { sid: n.sid, ck: n.ck, idx: 0, count: 0, created: Date.now(), epoch: info.epoch, lh, sigPriv: n.sigPriv, sigPub: n.sigPub, to: now.filter(u => u !== mine), todo, done: false };
         r.peers[mine + '|' + n.sid] = { ck0: n.ck, idx0: 0, sigPub: n.sigPub, dev: dev.id, epoch: info.epoch, at: Date.now() };   // eigene Nachrichten später lesbar
         this.save(s);
         if (this.chat.keep) await this.chat.keep();   // neue Kette sichern, bevor sie verteilt wird
-        const out = await this.share(roomId, n.sid);
+        const out = await this.share(roomId, n.sid, now);
         const s2 = this.state(), my = this.room(s2, roomId).my;
         if (my && my.sid === n.sid) { my.done = true; this.save(s2); }   // vorher abgebrochen → beim nächsten Mal neue Kette
         return { info, dev, skipped: skipped.concat(out.skipped), held: out.held };
     }
-    /** Sender-Schlüssel der laufenden Kette an alle schicken, die ihn noch nicht haben (höchstens max). Netz/Server gerade nicht → bleibt vorgemerkt */
-    async share(roomId, sid, max) {
+    /** Sender-Schlüssel der laufenden Kette an alle schicken, die ihn noch nicht haben (höchstens max). Netz/Server gerade nicht → bleibt vorgemerkt.
+     *  members = gerade geholte Mitgliederliste: wer dort oder unter den Empfängern der Kette (my.to) fehlt, bekommt nichts und wird gestrichen */
+    async share(roomId, sid, members, max) {
         const r = this.state().rooms[roomId] || {}, my = r.my, peer = my && r.peers[str(this.me()).toLowerCase() + '|' + sid], skipped = [], held = [], done = [];
         if (!my || my.sid !== sid || !peer) return { skipped, held, done: 0 };
         const payload = { t: 'rkey', room: roomId, sid, ck: peer.ck0, idx: peer.idx0, sigPub: peer.sigPub, epoch: my.epoch, dev: peer.dev };
+        const may = u => members.includes(str(u).toLowerCase()) && (my.to || []).includes(str(u).toLowerCase());
         let net = 0;
-        for (const u of (my.todo || []).slice(0, max || undefined)) {
+        for (const u of (my.todo || []).filter(may).slice(0, max || undefined)) {
             try { await this.chat.sendPayload(u, Object.assign({ id: rid(), at: Date.now() }, payload)); done.push(u); net = 0; }
             catch (e) {
                 if (e.net) { if (++net >= NET_STOP) break; continue; }
@@ -217,7 +221,7 @@ class RoomCrypt {
         }
         const s = this.state(), x = s.rooms[roomId];
         if (x && x.my && x.my.sid === sid) {
-            x.my.todo = (x.my.todo || []).filter(u => !done.includes(u));
+            x.my.todo = (x.my.todo || []).filter(u => may(u) && !done.includes(u));
             noteUnlisted(x, this.trust, done.filter(u => !skipped.includes(u)).map(u => str(u).toLowerCase()));
             this.save(s);
             if (x.my.todo.length) this.flush(roomId);
@@ -225,12 +229,13 @@ class RoomCrypt {
         return { skipped, held, done: done.length };
     }
     /** Gerät dieser Person hat neu begonnen (z. B. eingespielte Sicherung): Schlüssel der laufenden Ketten noch einmal vormerken. Geschickt wird
-     *  wie immer nur, solange die Mitgliederliste dieselbe ist wie beim Anlegen der Kette. */
+     *  wie immer nur, solange die Mitgliederliste dieselbe ist wie beim Anlegen der Kette – und nur an Personen, für die diese Kette bestimmt war
+     *  (my.to). Die letzte Mitgliederliste reicht nicht: wer kurz dabei war, stünde sonst auf der alten Kette, die nach dem Austritt wieder gilt. */
     again(who) {
         who = str(who).toLowerCase();
         const s = this.state(), k = Date.now(), list = [];
         if (who === str(this.me()).toLowerCase() || k - (this.resent.get(who) || 0) < this.againMs) return;
-        for (const [id, r] of Object.entries(s.rooms)) if (r.my && r.my.done !== false && (r.known || []).includes(who) && !(r.my.todo || []).some(u => str(u).toLowerCase() === who)) { r.my.todo = (r.my.todo || []).concat(who); list.push(int(id)); }
+        for (const [id, r] of Object.entries(s.rooms)) if (r.my && r.my.done !== false && (r.my.to || []).includes(who) && !(r.my.todo || []).some(u => str(u).toLowerCase() === who)) { r.my.todo = (r.my.todo || []).concat(who); list.push(int(id)); }
         if (!list.length) return;
         this.resent.set(who, k); this.save(s);
         for (const id of list) this.flush(id);
@@ -238,7 +243,7 @@ class RoomCrypt {
     /** Rest der Verteilung im Hintergrund – nur solange Kette und Mitgliederliste noch gelten */
     flush(roomId) {
         if (this.flushing.has(roomId)) return;
-        const left = () => { const m = (this.state().rooms[roomId] || {}).my; return m && m.done !== false && (m.todo || []).length ? m : null; };
+        const left = () => { const m = (this.state().rooms[roomId] || {}).my; return m && m.done !== false && m.to && (m.todo || []).length ? m : null; };
         const run = async () => {
             try {
                 for (let idle = 0; idle < IDLE;) {
@@ -248,7 +253,7 @@ class RoomCrypt {
                         const info = await this.call('enc_members', { room: roomId }).catch(() => null);
                         if (!info) return 0;
                         if (info.epoch !== m.epoch || listHash(devMap(info.members)) !== m.lh) return -1;   // beim nächsten Senden gibt es ohnehin eine neue Kette
-                        return (await this.share(roomId, m.sid, BATCH)).done;
+                        return (await this.share(roomId, m.sid, info.members.map(x => str(x.vrc_id).toLowerCase()), BATCH)).done;
                     });
                     if (n < 0) return;
                     idle = n ? 0 : idle + 1;

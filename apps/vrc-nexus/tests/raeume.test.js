@@ -411,6 +411,24 @@ module.exports = test => {
         assert.strictEqual(a.sent.filter(x => x[1].t === 'rkey').length, 2, 'nach dem Austritt nichts mehr');
         assert.match(fs.readFileSync(path.join(__dirname, '../backend/chat.js'), 'utf8'), /pin\.st === 'ok' && .*rooms\.crypt\.again\(who\)/);
     });
+    test('Räume/Alben 17c: kurz dabei gewesen → bekommt den Schlüssel der alten, nach dem Austritt wieder gültigen Kette nie', async () => {
+        const S = site([A, B]), net = {}, a = person(S, A, net), b = person(S, B, net), c = person(S, C, net), rk1 = p => p.sent.filter(x => x[1].t === 'rkey').map(x => x[0]);
+        a.room.againMs = 0; a.room.pauseMs = 1e6;
+        await a.room.send(ROOM, { text: '1' });
+        S.members.add(C); await a.room.history(ROOM); a.room.again(C); S.members.delete(C); await a.room.history(ROOM);
+        await a.room.send(ROOM, { text: '2' });
+        assert.strictEqual(S.rows[1].env.s, S.rows[0].env.s, 'gleiche Kette'); assert.deepStrictEqual(rk1(a), [B]);
+        assert.ok(!Object.keys((c.room.state().rooms[ROOM] || { peers: {} }).peers).length);
+        // steht jemand trotzdem auf der Merkliste: beim Verschicken gegen die gerade geholte Liste und die Empfänger der Kette geprüft und gestrichen
+        let s = a.room.state(); s.rooms[ROOM].my.todo = [C]; a.room.save(s);
+        await a.room.send(ROOM, { text: '3' }); assert.deepStrictEqual([rk1(a), a.room.state().rooms[ROOM].my.todo], [[B], []]);
+        s = a.room.state(); s.rooms[ROOM].my.todo = [C]; s.rooms[ROOM].my.to.push(C); a.room.save(s);
+        await a.room.send(ROOM, { text: '4' }); assert.deepStrictEqual([rk1(a), a.room.state().rooms[ROOM].my.todo], [[B], []]);
+        // Kette einer älteren Fassung (ohne Empfänger-Liste): nichts nachreichen, neue Kette
+        s = a.room.state(); delete s.rooms[ROOM].my.to; a.room.save(s); a.room.again(B); assert.deepStrictEqual(a.room.state().rooms[ROOM].my.todo, []);
+        await a.room.send(ROOM, { text: '5' }); assert.notStrictEqual(S.rows[4].env.s, S.rows[3].env.s); assert.deepStrictEqual(a.room.state().rooms[ROOM].my.to, [B]);
+        assert.deepStrictEqual(texts(await b.room.history(ROOM)), ['1', '2', '3', '4', '5']);
+    });
     test('Räume/Alben 18: ältere IDs mit Großbuchstaben lesen eigene Nachrichten; halbe Zeichen älterer Fassungen erscheinen nicht', async () => {
         const X = 'Ab12Cd34Ef', S = site([A, X]), net = {}, x = person(S, X, net), a = person(S, A, net);
         await x.room.send(ROOM, { text: 'ich' });
