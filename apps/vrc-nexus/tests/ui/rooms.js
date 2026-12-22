@@ -26,7 +26,7 @@ const now = Math.floor(Date.now() / 1000);
 const POSTS = Array.from({ length: 14 }, (_, i) => ({ id: 100 - i, author: i % 3 ? MIRA : ME, name: i % 3 ? 'Mira' : 'Ich', rating: 'sfw', text: i === 2 ? 'Hey @Ich, schau mal: **fett** und ein langer Satz, der sich über mehrere Zeilen zieht, damit der Umbruch geprüft wird – https://ghostnode-labs.dev' : 'Beitrag Nummer ' + i + ' #vrchat',
     media: [], parent: 0, created: now - i * 600, edited: 0, status: 'visible', replies: i % 4, reactions: i % 2 ? { '❤️': 2 } : {}, mine: [], own: !(i % 3), saved: false, tags: [] }));
 const ENC = { items: [
-    { id: 1, author: MIRA, created: now - 900, t: 'msg', mid: 'aaaaaaaaaaaaaaaa', text: 'Willkommen im verschlüsselten Kanal!', verified: true, reacts: { '🔥': [ME] } },
+    { id: 1, author: MIRA, created: now - 900, t: 'msg', mid: 'aaaaaaaaaaaaaaaa', text: 'Willkommen im verschlüsselten Kanal!', verified: true, reacts: { '🔥': [ME], '<i>x</i>': [NOAH] } },
     { id: 2, author: NOAH, created: now - 800, pending: true },
     { id: 3, author: ME, created: now - 700, t: 'msg', mid: 'bbbbbbbbbbbbbbbb', text: 'Danke – ein **längerer** Text, der umbrechen muss, weil er sehr viele Wörter enthält und die Blase füllt.', verified: true, reply: 'aaaaaaaaaaaaaaaa', reacts: {} },
     { id: 4, author: NOAH, created: now - 600, deleted: true },
@@ -37,7 +37,10 @@ const MEMBERS = { room: 2, groups: [{ name: 'Besitzer:in', color: '', members: [
 const INFO = { id: 9, name: 'Testclub Nachtschicht', perms: all, top: 1000000, owner: true, labels: { view: 'Kanal sehen', send: 'Nachrichten senden', links: 'Links und Bilder', manage_messages: 'Nachrichten verwalten', ban: 'Mitglieder sperren', encrypted: '🔒 verschlüsselte Kanäle nutzen' },
     roles: [{ id: 5, name: 'Helfer', color: '#33ccff', position: 100, perms: 7, everyone: false, perm_names: ['view', 'send', 'links'] }, { id: 4, name: '@everyone', color: '', position: 0, perms: 8215, everyone: true, perm_names: ['view', 'send', 'links', 'encrypted'] }], overwrites: [] };
 const AUDIT = { items: [{ id: 1, actor: ME, actor_name: 'Ich', action: 'Kanal angelegt', target: '', target_name: '', detail: '🔒 #team', at: now - 3000 }, { id: 2, actor: ME, actor_name: 'Ich', action: 'Rolle vergeben', target: MIRA, target_name: 'Mira', detail: 'Helfer', at: now - 2000 }] };
-const QUEUE = { held: [], reports: [{ id: 1, enc_id: 5, author: NOAH, reason: 'Beleidigung', plaintext: 'gemeldeter Text', verdict: 'none', created: now - 100 }], sanctions: [{ vrc_id: NOAH, mute_until: now + 600, banned: 0, note: '', name: 'Noah' }], encrypted: true };
+const NOTICE = '⚠ Nicht bestätigt – der Text stammt von der meldenden Person und kann gefälscht sein';
+const QUEUE = { held: [], reports: [{ id: 1, enc_id: 5, author: NOAH, reason: 'Beleidigung', plaintext: 'gemeldeter Text', verdict: 'none', created: now - 100, verified: true, unverified: false, notice: '' },
+    { id: 2, enc_id: 6, author: NOAH, reason: 'Drohung', plaintext: NOTICE + '\n\nText aus einer nicht bestätigten Meldung', verdict: '', created: now - 90, verified: false, unverified: true, notice: NOTICE },
+    { id: 3, enc_id: 7, author: MIRA, reason: 'Webseite ohne das Feld', plaintext: 'ältere Meldung', verdict: 'none', created: now - 80 }], sanctions: [{ vrc_id: NOAH, mute_until: now + 600, banned: 0, note: '', name: 'Noah' }], encrypted: true };
 
 (async () => {
     const browser = await chromium.launch();
@@ -94,6 +97,14 @@ const QUEUE = { held: [], reports: [{ id: 1, enc_id: 5, author: NOAH, reason: 'B
             assert.strictEqual(await p.$$eval('#cmtBox .rm-msg', m => m.length), 5);
             assert.ok(await p.$('#cmtBox .rm-msg .vx-pill'), 'unbestätigte Signatur sichtbar markiert');
             assert.ok(!(await p.$('#cmtBox .rm-comp [data-cup]')), 'kein Bild-Knopf im 🔒-Kanal');
+            assert.ok(!(await p.$('#cmtBox .cm-reacts i')) && (await p.$eval('#cmtBox .cm-reacts', e => e.textContent)).includes('<i>x</i>'), 'Reaktion ist Text, nie HTML');
+        }
+        if (name.startsWith('🛡')) {
+            const reps = await p.$$eval('#rmModBox .rm-rep', l => l.slice(0, 3).map(e => e.textContent));
+            assert.ok(/✔ Signatur bestätigt/.test(reps[0]) && !/⚠/.test(reps[0]), 'bestätigte Meldung');
+            assert.ok(/⚠ Nicht bestätigt/.test(reps[1]) && !/✔ Signatur/.test(reps[1]), 'nicht bestätigte Meldung ohne Häkchen');
+            assert.strictEqual(reps[1].split('icht bestätigt').length - 1, 2, 'Hinweis nur einmal (dazu das Wort in der Meldung)');
+            assert.ok(/✔ Signatur bestätigt/.test(reps[2]), 'Webseite ohne das Feld: wie bisher');
         }
         for (const th of THEMES) {
             await p.evaluate(t => { const h = document.documentElement; h.dataset.theme = t; h.dataset.scheme = ['snow', 'sakura', 'warm'].includes(t) ? 'light' : 'dark'; }, th);

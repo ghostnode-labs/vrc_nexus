@@ -133,7 +133,7 @@
         if (m.pending) return '<div class="rm-msg sys" data-rmid="' + m.id + '"><i class="muted">🔑 ' + esc(T('Schlüssel fehlt noch – kommt, sobald der Absender online ist.')) + '</i></div>';
         if (m.broken) return '<div class="rm-msg sys bad" data-rmid="' + m.id + '">⚠ ' + esc(T('Nachricht konnte nicht geprüft werden – nicht angezeigt.')) + '</div>';
         const mine = list && m.author === list.me, rep = m.reply && enc.items.find(x => x.mid === m.reply);
-        const reacts = Object.entries(m.reacts || {}).map(([e, w]) => '<button type="button" class="cm-re' + (w.includes(list.me) ? ' on' : '') + '" data-rmreact="' + esc(e) + '" data-mid="' + esc(m.mid) + '">' + e + ' <b>' + w.length + '</b></button>').join('');
+        const reacts = Object.entries(m.reacts || {}).map(([e, w]) => '<button type="button" class="cm-re' + (w.includes(list.me) ? ' on' : '') + '" data-rmreact="' + esc(e) + '" data-mid="' + esc(m.mid) + '">' + esc(e) + ' <b>' + w.length + '</b></button>').join('');
         return '<article class="rm-msg' + (mine ? ' mine' : '') + (mentions(m.text) && !mine ? ' rm-mention' : '') + '" data-rmid="' + m.id + '"><header>' + who(m.author) + ' <span class="muted small">' + esc(fmtTime(m.created)) + (m.edited ? ' · ' + esc(T('bearbeitet')) : '') + '</span>'
             + (m.verified ? '' : ' <span class="vx-pill" title="' + esc(T('Das Absender-Gerät oder seine Signatur ist nicht bestätigt – Vorsicht.')) + '">⚠ ' + esc(T('nicht bestätigt')) + '</span>') + '</header>'
             + (rep ? '<div class="ch-quote">↩ ' + esc(String(rep.text || '').slice(0, 120)) + '</div>' : '') + '<div class="md">' + md(m.text) + '</div>'
@@ -221,11 +221,15 @@
     window.addEventListener('resize', fit);
 
     // ---------- Moderation ----------
+    /** Meldung aus einem 🔒-Kanal: Häkchen nur, wenn die Webseite die Signatur geprüft hat; der Hinweis steht dann nicht noch einmal im Text */
+    const unproven = r => !!r.unverified || r.verified === false;
+    const repText = r => { const t = String(r.plaintext || r.text || ''), n = String(r.notice || ''); return n && t.startsWith(n) ? t.slice(n.length).trim() : t; };
+    const proofPill = r => unproven(r) ? '<span class="vx-pill rep">⚠ ' + esc(T('Nicht bestätigt')) + '</span> <span class="small">' + esc(T('Der Inhalt stammt von der meldenden Person und kann gefälscht sein.')) + '</span>' : '<span class="vx-pill">✔ ' + esc(T('Signatur bestätigt')) + '</span>';
     function modLoad() {
         const c = cur(), boxEl = document.getElementById('rmModBox'); if (!c || !boxEl) return;
         api('rooms_mod', { room: c.id, do: 'queue' }).then(d => {
-            boxEl.innerHTML = '<div class="nc-masonry"><div class="nc-card sz-m"><h5>⚑ ' + esc(T('Meldungen')) + ' (' + d.reports.length + ')</h5>' + (d.reports.length ? d.reports.map(r => '<div class="rm-rep">' + who(r.author) + ' <span class="muted small">' + esc(r.reason) + '</span><div class="md">' + md(r.plaintext || r.text || '') + '</div>'
-                + (d.encrypted ? '<span class="vx-pill">✔ ' + esc(T('Signatur bestätigt')) + '</span>' + (r.verdict && !/^none/.test(r.verdict) ? ' <span class="vx-pill">🤖 ' + esc(r.verdict) + '</span>' : '') : '')
+            boxEl.innerHTML = '<div class="nc-masonry"><div class="nc-card sz-m"><h5>⚑ ' + esc(T('Meldungen')) + ' (' + d.reports.length + ')</h5>' + (d.reports.length ? d.reports.map(r => '<div class="rm-rep">' + who(r.author) + ' <span class="muted small">' + esc(r.reason) + '</span><div class="md">' + md(repText(r)) + '</div>'
+                + (d.encrypted ? proofPill(r) + (r.verdict && !/^none/.test(r.verdict) ? ' <span class="vx-pill">🤖 ' + esc(r.verdict) + '</span>' : '') : '')
                 + '<div class="nc-row"><button type="button" class="btn btn-sm btn-danger" data-rmmod="delete" data-id="' + (r.enc_id || r.post_id) + '">🗑 ' + esc(T('Löschen')) + '</button>' + (d.encrypted ? '<button type="button" class="btn btn-sm" data-rmmod="report_done" data-report="' + r.id + '">✔ ' + esc(T('Erledigt')) + '</button>' : '') + '</div></div>').join('') : '<p class="small muted">–</p>') + '</div>'
                 + '<div class="nc-card sz-m"><h5>⏳ ' + esc(T('Zurückgehalten / ausgeblendet')) + ' (' + d.held.length + ')</h5>' + (d.held.length ? d.held.map(p => '<div class="rm-rep">' + who(p.author, p.name) + '<div class="md">' + md(p.text) + '</div><div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-rmmod="approve" data-id="' + p.id + '">✔ ' + esc(T('Freigeben')) + '</button><button type="button" class="btn btn-sm btn-danger" data-rmmod="delete" data-id="' + p.id + '">🗑</button></div></div>').join('') : '<p class="small muted">–</p>') + '</div>'
                 + '<div class="nc-card sz-m"><h5>🔇 ' + esc(T('Auszeiten & Sperren')) + '</h5>' + (d.sanctions.length ? d.sanctions.map(s => '<div class="nc-row">' + who(s.vrc_id, s.name) + '<span class="small">' + (+s.banned ? '⛔ ' + esc(T('gesperrt')) : '🔇 ' + esc(T('bis')) + ' ' + esc(new Date(s.mute_until * 1000).toLocaleString())) + '</span><button type="button" class="btn btn-sm" data-rmmod="unban" data-vrc="' + esc(s.vrc_id) + '">' + esc(T('Aufheben')) + '</button></div>').join('') : '<p class="small muted">–</p>')
@@ -294,7 +298,7 @@
     function srvOp(op, data) { return api('rooms_srv', { op, data: JSON.stringify(data) }).then(d => { toast(T(d.msg || 'Gespeichert.')); info = null; return api('rooms_srv', { op: 'info', data: JSON.stringify({ server: srv }) }).then(x => { info = x; return load(true); }).then(() => paint()); }).catch(x => toast(x.message, true)); }
     function encSend(body) {
         const c = cur(); if (!c) return;
-        return api('rooms_enc_send', Object.assign({ room: c.id }, body)).then(d => { if (d.msg) toast(T(d.msg)); return loadEnc(); }).catch(x => toast(x.message, true));
+        return api('rooms_enc_send', Object.assign({ room: c.id }, body)).then(d => { if ((d.hints || []).length) toast(d.hints.map(x => T(x)).join(' ')); return loadEnc(); }).catch(x => toast(x.message, true));
     }
     document.addEventListener('submit', e => {
         const f = e.target;

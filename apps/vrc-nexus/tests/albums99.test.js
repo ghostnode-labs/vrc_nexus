@@ -302,7 +302,7 @@ module.exports = test => {
         await assert.rejects(() => a.crypt.report(ALB, up.id, 'x'), /Eigene Bilder/);
         S.devices[A] = [{ device: S.rows[0].device, ik_sig: E.newDevice(1).idSig.pub }];
         assert.strictEqual((await c.crypt.photos(ALB)).items[0].verified, false, 'falscher Geräte-Schlüssel → nicht bestätigt');
-        await assert.rejects(() => c.crypt.report(ALB, up.id, 'x'), /Signatur ungültig/);
+        await assert.rejects(() => c.crypt.report(ALB, up.id, 'x'), /Nicht bestätigt: Die Webseite/);
     });
 
     test('9.9 📸 Album – Mitglieder ohne Privat-Chat werden übersprungen und gemeldet; Epoche-Wechsel beim Hochladen → neuer Versuch', async () => {

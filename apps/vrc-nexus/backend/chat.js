@@ -490,7 +490,11 @@ class Chat {
                 }
                 ids.push(m.id);
                 const p = JSON.parse(text);
-                if (p && p.t === 'hello') { if (hello) box.prefer(sk, hello); continue; }   // Gegenseite hat neu aufgebaut → ab jetzt diese Sitzung
+                if (p && p.t === 'hello') {    // Gegenseite hat neu aufgebaut → ab jetzt diese Sitzung
+                    if (hello) box.prefer(sk, hello);
+                    if (pin.st === 'ok' && this.app.rooms && this.app.rooms.crypt) this.app.rooms.crypt.again(who);   // ihr kann ein Kanal-Schlüssel entgangen sein
+                    continue;
+                }
                 if (pin.st === 'ok') { if (this.handle(m, p, mine)) got++; }
                 else if (pin.st === 'new' && p.t !== 'call') { this.trust.hold(who, id, m, p); if (who !== mine) { got++; this.unreadMark(who); } }
             } catch (e) {

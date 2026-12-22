@@ -82,11 +82,17 @@
         return Promise.all([UI.api('al_list'), UI.api('al_targets').catch(() => ({ clubs: [], events: [] }))]).then(([l, t]) => { S.list = l; S.targets = t; render(); })
             .catch(e => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });
     }
+    /** Neues bleibt sichtbar, solange das Album offen ist (die App meldet es nur einmal) */
+    const keepNews = (v, id) => { if (S.view && S.view.album.id === id) for (const k of ['new_members', 'new_devices']) v[k] = [...new Set([...(S.view[k] || []), ...(v[k] || [])])]; };
+    /** Meldung: Häkchen nur, wenn die Webseite die Signatur geprüft hat */
+    const unproven = r => !!r.unverified || r.verified === false;
+    const repReason = r => { const t = String(r.reason || ''), n = String(r.notice || ''); return n && t.startsWith(n) ? t.slice(n.length).replace(/^[\s·]+/, '') : t; };
+    const proofPill = r => unproven(r) ? '<span class="vx-pill rep">⚠ ' + esc(T('Nicht bestätigt')) + '</span> <span class="small">' + esc(T('Der Inhalt stammt von der meldenden Person und kann gefälscht sein.')) + '</span>' : '<span class="vx-pill">✔ ' + esc(T('Signatur bestätigt')) + '</span>';
     function openAlbum(id) {
         S.cur = id;
-        return UI.api('al_photos', { album: id }).then(v => { S.view = v; render(); }).catch(e => { UI.toast(e.message, true); loadList(); });
+        return UI.api('al_photos', { album: id }).then(v => { keepNews(v, id); S.view = v; render(); }).catch(e => { UI.toast(e.message, true); loadList(); });
     }
-    const act = (a, d, after) => UI.api(a, d).then(r => { if (r.msg) UI.toast(r.msg); return after ? after(r) : null; }).catch(e => UI.toast(e.message, true));
+    const act = (a, d, after) => UI.api(a, d).then(r => { if (r.msg) UI.toast(T(r.msg)); return after ? after(r) : null; }).catch(e => UI.toast(e.message, true));
     box.addEventListener('change', e => { if (e.target.name === 'kind') syncKind(); });
     box.addEventListener('click', async e => {
         const o = e.target.closest('[data-alopen]'); if (o) return openAlbum(+o.dataset.alopen);
@@ -94,7 +100,7 @@
         const acc = e.target.closest('[data-alacc]'); if (acc) return act('al_accept', { album: acc.dataset.alacc }, () => openAlbum(+acc.dataset.alacc));
         const dec = e.target.closest('[data-aldec]'); if (dec) return act('al_decline', { album: dec.dataset.aldec }, loadList);
         if (e.target.closest('[data-almore]') && S.view && S.view.next) {
-            const v = S.view; return UI.api('al_photos', { album: S.cur, before: v.next }).then(n => { v.items = v.items.concat(n.items); v.more = n.more; v.next = n.next; render(); }).catch(x => UI.toast(x.message, true));
+            const v = S.view; return UI.api('al_photos', { album: S.cur, before: v.next }).then(n => { keepNews(n, v.album.id); v.new_members = n.new_members; v.new_devices = n.new_devices; v.items = v.items.concat(n.items); v.more = n.more; v.next = n.next; render(); }).catch(x => UI.toast(x.message, true));
         }
         const id = S.cur;
         const del = e.target.closest('[data-aldel]'); if (del) { if (await UI.confirmAsk(T('Dieses Bild löschen?'), { danger: true })) act('al_photo_delete', { album: id, photo: del.dataset.aldel }, () => openAlbum(id)); return; }
@@ -110,7 +116,7 @@
         if (e.target.closest('[data-alreps]')) {
             const r = await UI.api('al_reports', { album: id }).catch(x => { UI.toast(x.message, true); return null; }); if (!r) return;
             const el = box.querySelector('#alReps');
-            el.innerHTML = r.items.length ? '<ul class="al-mem">' + r.items.map(x => '<li>#' + x.photo + ' · ' + esc(x.reason) + ' <small class="muted">' + esc(date(x.created)) + '</small> <button type="button" class="btn btn-sm" data-alres="' + x.id + '" data-do="keep">' + esc(T('Bleibt')) + '</button><button type="button" class="btn btn-sm btn-danger" data-alres="' + x.id + '" data-do="delete">' + esc(T('Bild löschen')) + '</button></li>').join('') + '</ul>' : '<p class="small muted">' + esc(T('Keine offenen Meldungen.')) + '</p>';
+            el.innerHTML = r.items.length ? '<ul class="al-mem">' + r.items.map(x => '<li>#' + x.photo + ' · ' + esc(repReason(x)) + ' ' + proofPill(x) + ' <small class="muted">' + esc(date(x.created)) + '</small> <button type="button" class="btn btn-sm" data-alres="' + x.id + '" data-do="keep">' + esc(T('Bleibt')) + '</button><button type="button" class="btn btn-sm btn-danger" data-alres="' + x.id + '" data-do="delete">' + esc(T('Bild löschen')) + '</button></li>').join('') + '</ul>' : '<p class="small muted">' + esc(T('Keine offenen Meldungen.')) + '</p>';
             return;
         }
         const res = e.target.closest('[data-alres]'); if (res) act('al_report_resolve', { id: res.dataset.alres, do: res.dataset.do }, () => openAlbum(id));
@@ -127,7 +133,7 @@
             // zuerst richtig herum drehen – die Angabe dazu steckt in den Metadaten, die gleich entfernt werden
             window.NexusImgOrient.upright(file).catch(() => { throw new Error(T('Das Bild ließ sich nicht richtig herum drehen – nichts hochgeladen.')); })
                 .then(img => { const body = new FormData(); body.append('act', 'al_upload'); body.append('album', String(id)); body.append('caption', caption); body.append('file', img, file.name); return fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body }); })
-                .then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); UI.toast(d.msg); })
+                .then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); UI.toast([d.msg].concat(d.hints || []).map(x => T(x)).join(' ')); })
                 .catch(x => UI.toast(x.message, true)).finally(() => { S.busy = false; openAlbum(S.cur); });
         }
     });

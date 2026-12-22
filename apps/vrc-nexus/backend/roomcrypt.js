@@ -23,7 +23,8 @@ const { ChatTrust } = require('./chattrust');
 
 const ROTATE_N = 100, ROTATE_MS = 7 * 86400000, MAX_STEPS = 2000, KEEP_CACHE = 2000;
 const MAX_TEXT = 4000, REPORT_MS = 86400000;   // wie die Webseite bei Meldungen: längeren Text oder weiter abweichende Zeit prüft sie nicht
-const PEERS_ROOM = 500, PEERS_SENDER_ROOM = 100, PEERS_SENDER = 600, MAX_SEEN = 5000, LEARN_GAP = 10 * 60000;
+const PEERS_ROOM = 500, PEERS_SENDER_ROOM = 100, PEERS_SENDER = 600, MAX_SEEN = 5000, LEARN_GAP = 10 * 60000, LEARN_RETRY = 60000;
+const MAX_EMOJI = 8, NET_STOP = 3, BATCH = 20, PAUSE = 20000, IDLE = 5, AGAIN_MS = 10 * 60000;   // Verteilen: nach 3 Netzfehlern in Folge aufhören, Rest im Hintergrund in Schüben
 const CTX = 'nexus-room-v1';
 const RAW_E = Buffer.from('302a300506032b6570032100', 'hex');
 const rid = () => crypto.randomBytes(8).toString('hex');
@@ -52,6 +53,26 @@ function open(mk, aad, ct) {
     return JSON.parse(Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]).toString('utf8'));
 }
 
+/** Antworten der Webseite: Meldung nicht nachprüfbar · schon gemeldet */
+const NOPROOF = /Signatur|Zeitstempel/, AGAIN = /^Schon gemeldet/;
+/** Meldung ohne Nachweis abgeben und genau das auch sagen; hinweis = wenn die Webseite das (noch) nicht annimmt */
+async function sendUnverified(send, hinweis) {
+    let d;
+    try { d = await send(); } catch (e) { throw NOPROOF.test(String(e.message)) ? new UserError(hinweis) : e; }
+    if (d && (d.verified || AGAIN.test(str(d.msg)))) return d;   // die Webseite konnte es doch prüfen / kennt die Meldung schon
+    return Object.assign({}, d, { verified: false, msg: d && d.unverified && d.msg ? d.msg : 'Gemeldet – als „nicht bestätigt“.' });
+}
+
+/** Wer den Schlüssel nicht bekommen hat und warum (für die Oberfläche): kein Privat-Chat · Entscheidung über ein Gerät offen */
+function memberHints({ skipped, held }, was) {
+    const h = (held || []).length, n = (skipped || []).length - h;
+    return (n > 0 ? [n + ' Mitglied(er) ohne eingerichteten Privat-Chat ' + was + '.'] : [])
+        .concat(h ? [h + ' Mitglied(er) ' + was + ': Öffne den Privat-Chat mit ihnen und entscheide über ihr Gerät.'] : []);
+}
+
+/** empfangener Text für die Anzeige: höchstens n Einheiten, ohne halbes Zeichen am Ende (ältere Fassungen schnitten dort) */
+const shownText = (t, n) => clip(t, n).replace(/[\ud800-\udbff]$/, '');
+
 /** passt die Nachricht zu den Grenzen, in denen die Webseite eine Meldung nachprüfen kann? */
 const provable = m => str(m.text).length <= MAX_TEXT && Math.abs(int(m.at) - int(m.created) * 1000) <= REPORT_MS;
 
@@ -61,6 +82,7 @@ async function trustedDevices(chat, trust, pairs, listed, learned) {
     const out = {};
     if (!pairs.length) return out;
     const mine = str(chat.me().account.vrc_id).toLowerCase(), dev = await chat.device(), seen = new Set();
+    let off = false;   // Nachfragen gerade nicht möglich → in diesem Durchgang nicht weiter versuchen
     for (const [author, id] of pairs) {
         if (seen.has(author + '|' + id) || !/^[0-9a-f]{16}$/.test(id)) continue;
         seen.add(author + '|' + id);
@@ -68,8 +90,8 @@ async function trustedDevices(chat, trust, pairs, listed, learned) {
         let key = '';
         if (author === mine && id === dev.id) key = !srv || srv.ik_sig === dev.idSig.pub ? dev.idSig.pub : '';
         else {
-            if (!trust.pin(author, id) && chat.learn && Date.now() - (learned.get(mine + '|' + author) || 0) > LEARN_GAP) {
-                try { await chat.learn(author); learned.set(mine + '|' + author, Date.now()); } catch (e) { /* gerade nicht prüfbar → „nicht bestätigt“ */ }
+            if (!off && !trust.pin(author, id) && chat.learn && Date.now() - (learned.get(mine + '|' + author) || 0) > LEARN_GAP) {
+                try { await chat.learn(author); learned.set(mine + '|' + author, Date.now()); } catch (e) { off = true; learned.set(mine + '|' + author, Date.now() - LEARN_GAP + LEARN_RETRY); }   // gerade nicht prüfbar → „nicht bestätigt“
             }
             key = trust.signer(author, id, srv ? srv.ik_sig : '');
         }
@@ -91,13 +113,22 @@ function noteMembers(state, devs, me) {
     state.knownDev = devs;
     return news;
 }
+/** Geräte, die den Schlüssel über den Privat-Chat bekommen, in der Mitgliederliste aber fehlen → genauso als neues Gerät anzeigen */
+function noteUnlisted(state, trust, who) {
+    if (!state.news || !who.length) return;
+    const all = trust.all();
+    for (const u of who) {
+        const e = all[u], ids = ((e && e.keys) || []).map(k => deviceId(k));
+        if (ids.some(id => ((e.dev || {})[id] || {}).st === 'ok' && !((state.knownDev || {})[u] || []).includes(id)) && !state.news.d.includes(u)) state.news.d.push(u);
+    }
+}
 const devMap = members => Object.fromEntries(members.map(m => [str(m.vrc_id).toLowerCase(), (m.devices || []).map(d => d.device).sort()]));
 /** Prüfsumme über Personen UND Geräte: ändert sich eines, gibt es eine neue Sende-Kette */
 const listHash = devs => sha(Object.entries(devs).map(([u, d]) => u + ':' + d.join('+')).sort().join(',')).slice(0, 32);
 
 class RoomCrypt {
     /** call(a, body) = Anfrage an nexuscomm.php; chat = Chat-Objekt (Gerät, 1:1-Versand, verschlüsselter Speicher) */
-    constructor(chat, call) { this.chat = chat; this.call = call; this.busy = new Map(); this.learned = new Map(); this.own = null; }
+    constructor(chat, call) { this.chat = chat; this.call = call; this.busy = new Map(); this.learned = new Map(); this.flushing = new Map(); this.pauseMs = PAUSE; this.resent = new Map(); this.againMs = AGAIN_MS; this.own = null; }
     get trust() { return this.chat.trust || (this.own = this.own || new ChatTrust(this.chat)); }
     /** Senden je Kanal nacheinander */
     lock(id, fn) { const p = (this.busy.get(id) || Promise.resolve()).then(fn, fn); this.busy.set(id, p.then(() => {}, () => {})); return p; }
@@ -140,37 +171,91 @@ class RoomCrypt {
         this.save(s);
         return news;
     }
-    /** eigene Sender-Sitzung prüfen/erneuern und an die aktuellen Mitglieder verteilen. Rückgabe: { info, skipped } */
+    /** eigene Sender-Sitzung prüfen/erneuern und an die aktuellen Mitglieder verteilen.
+     *  Rückgabe: { info, dev, skipped, held } – skipped = nicht erreicht, held = davon wartet eine Entscheidung über das Gerät */
     async ensure(roomId, force) {
         const info = await this.call('enc_members', { room: roomId });
-        const mine = this.me(), dev = await this.chat.device();
+        const mine = str(this.me()).toLowerCase(), dev = await this.chat.device();
         this.note(roomId, info.members, false);
         const lh = listHash(devMap(info.members));
-        let s = this.state(), r = this.room(s, roomId);
+        const s = this.state(), r = this.room(s, roomId);
         const m = r.my;
-        if (!force && m && m.done !== false && m.epoch === info.epoch && m.lh === lh && m.count < ROTATE_N && Date.now() - m.created < ROTATE_MS) return { info, dev, skipped: [] };
-        const n = gNewSession();
-        r.my = { sid: n.sid, ck: n.ck, idx: 0, count: 0, created: Date.now(), epoch: info.epoch, lh, sigPriv: n.sigPriv, sigPub: n.sigPub, done: false };
+        if (!force && m && m.done !== false && m.epoch === info.epoch && m.lh === lh && m.count < ROTATE_N && Date.now() - m.created < ROTATE_MS) {
+            const late = (m.todo || []).length ? await this.share(roomId, m.sid, BATCH) : { skipped: [], held: [] };   // beim letzten Mal nicht erreicht
+            return Object.assign({ info, dev }, late);
+        }
+        const n = gNewSession(), skipped = [], todo = [];
+        for (const x of info.members) if (str(x.vrc_id).toLowerCase() !== mine) ((x.devices || []).length ? todo : skipped).push(x.vrc_id);
+        r.my = { sid: n.sid, ck: n.ck, idx: 0, count: 0, created: Date.now(), epoch: info.epoch, lh, sigPriv: n.sigPriv, sigPub: n.sigPub, todo, done: false };
         r.peers[mine + '|' + n.sid] = { ck0: n.ck, idx0: 0, sigPub: n.sigPub, dev: dev.id, epoch: info.epoch, at: Date.now() };   // eigene Nachrichten später lesbar
         this.save(s);
         if (this.chat.keep) await this.chat.keep();   // neue Kette sichern, bevor sie verteilt wird
-        const skipped = [];
-        const payload = { t: 'rkey', room: roomId, sid: n.sid, ck: n.ck, idx: 0, sigPub: n.sigPub, epoch: info.epoch, dev: dev.id };
-        const others = info.members.map(x => x.vrc_id).filter(v => v !== mine);
-        for (const u of others) {
-            if (!(info.members.find(x => x.vrc_id === u) || {}).devices?.length) { skipped.push(u); continue; }
-            try { await this.chat.sendPayload(u, Object.assign({ id: rid(), at: Date.now() }, payload)); } catch (e) { skipped.push(u); }
-        }
+        const out = await this.share(roomId, n.sid);
         const s2 = this.state(), my = this.room(s2, roomId).my;
         if (my && my.sid === n.sid) { my.done = true; this.save(s2); }   // vorher abgebrochen → beim nächsten Mal neue Kette
-        return { info, dev, skipped };
+        return { info, dev, skipped: skipped.concat(out.skipped), held: out.held };
+    }
+    /** Sender-Schlüssel der laufenden Kette an alle schicken, die ihn noch nicht haben (höchstens max). Netz/Server gerade nicht → bleibt vorgemerkt */
+    async share(roomId, sid, max) {
+        const r = this.state().rooms[roomId] || {}, my = r.my, peer = my && r.peers[str(this.me()).toLowerCase() + '|' + sid], skipped = [], held = [], done = [];
+        if (!my || my.sid !== sid || !peer) return { skipped, held, done: 0 };
+        const payload = { t: 'rkey', room: roomId, sid, ck: peer.ck0, idx: peer.idx0, sigPub: peer.sigPub, epoch: my.epoch, dev: peer.dev };
+        let net = 0;
+        for (const u of (my.todo || []).slice(0, max || undefined)) {
+            try { await this.chat.sendPayload(u, Object.assign({ id: rid(), at: Date.now() }, payload)); done.push(u); net = 0; }
+            catch (e) {
+                if (e.net) { if (++net >= NET_STOP) break; continue; }
+                done.push(u); skipped.push(u); if (e.code === 'TRUST') held.push(u); net = 0;
+            }
+        }
+        const s = this.state(), x = s.rooms[roomId];
+        if (x && x.my && x.my.sid === sid) {
+            x.my.todo = (x.my.todo || []).filter(u => !done.includes(u));
+            noteUnlisted(x, this.trust, done.filter(u => !skipped.includes(u)).map(u => str(u).toLowerCase()));
+            this.save(s);
+            if (x.my.todo.length) this.flush(roomId);
+        }
+        return { skipped, held, done: done.length };
+    }
+    /** Gerät dieser Person hat neu begonnen (z. B. eingespielte Sicherung): Schlüssel der laufenden Ketten noch einmal vormerken. Geschickt wird
+     *  wie immer nur, solange die Mitgliederliste dieselbe ist wie beim Anlegen der Kette. */
+    again(who) {
+        who = str(who).toLowerCase();
+        const s = this.state(), k = Date.now(), list = [];
+        if (who === str(this.me()).toLowerCase() || k - (this.resent.get(who) || 0) < this.againMs) return;
+        for (const [id, r] of Object.entries(s.rooms)) if (r.my && r.my.done !== false && (r.known || []).includes(who) && !(r.my.todo || []).some(u => str(u).toLowerCase() === who)) { r.my.todo = (r.my.todo || []).concat(who); list.push(int(id)); }
+        if (!list.length) return;
+        this.resent.set(who, k); this.save(s);
+        for (const id of list) this.flush(id);
+    }
+    /** Rest der Verteilung im Hintergrund – nur solange Kette und Mitgliederliste noch gelten */
+    flush(roomId) {
+        if (this.flushing.has(roomId)) return;
+        const left = () => { const m = (this.state().rooms[roomId] || {}).my; return m && m.done !== false && (m.todo || []).length ? m : null; };
+        const run = async () => {
+            try {
+                for (let idle = 0; idle < IDLE;) {
+                    await new Promise(r => { const t = setTimeout(r, this.pauseMs); if (t.unref) t.unref(); });
+                    const n = await this.lock(roomId, async () => {
+                        const m = left(); if (!m) return -1;
+                        const info = await this.call('enc_members', { room: roomId }).catch(() => null);
+                        if (!info) return 0;
+                        if (info.epoch !== m.epoch || listHash(devMap(info.members)) !== m.lh) return -1;   // beim nächsten Senden gibt es ohnehin eine neue Kette
+                        return (await this.share(roomId, m.sid, BATCH)).done;
+                    });
+                    if (n < 0) return;
+                    idle = n ? 0 : idle + 1;
+                }
+            } catch (e) { /* Rest beim nächsten Senden */ } finally { this.flushing.delete(roomId); }
+        };
+        this.flushing.set(roomId, run());
     }
     /** verschlüsselt senden: {t:"msg"|"edit"|"react", text, ref, emoji, reply} */
     send(roomId, body) { return this.lock(int(roomId), () => this.sendNow(roomId, body, false)); }
     async sendNow(roomId, body, retry) {
         let e = await this.ensure(roomId, retry);
         if (!this.room(this.state(), roomId).my) e = await this.ensure(roomId, true);   // währenddessen verworfen (Gerät abgelehnt …)
-        const { info, dev, skipped } = e;
+        const { info, dev, skipped, held } = e;
         const s = this.state(), r = this.room(s, roomId), my = r.my;
         if (!my) throw new UserError('Geräte haben sich gerade geändert – bitte noch einmal senden.');
         const mid = rid(), at = Date.now(), text = clip(body.text, MAX_TEXT);
@@ -192,7 +277,7 @@ class RoomCrypt {
             (r2.sentBy = r2.sentBy || {})[d.id] = dev.id;
             (r2.seen = r2.seen || {})[who + '|' + env.s + '|' + env.i] = d.id;
             this.save(s2);
-            return { id: d.id, mid, skipped };
+            return { id: d.id, mid, skipped, held };
         } catch (e) {
             if (!retry && /epoch/.test(String(e.message))) return this.sendNow(roomId, body, true);   // Mitglieder gerade geändert → neue Kette, nochmal
             throw e;
@@ -208,7 +293,7 @@ class RoomCrypt {
         const r = this.room(st, roomId);
         const sentBy = r.sentBy = r.sentBy || {};   // Nummer → Gerät laut Server (neben dem Zwischenspeicher)
         if (row.deleted) { delete r.cache[row.id]; delete sentBy[row.id]; return { id: row.id, author: row.author, created: row.created, deleted: true }; }
-        const show = m => Object.assign({}, m, { text: clip(m.text, MAX_TEXT) });   // gespeichert bleibt der signierte Text
+        const show = m => Object.assign({}, m, { text: shownText(m.text, MAX_TEXT) });   // gespeichert bleibt der signierte Text
         const old = r.cache[row.id];
         if (old) {
             sentBy[row.id] = sentBy[row.id] || str(row.device);
@@ -222,12 +307,15 @@ class RoomCrypt {
         if (ct.length < 17 || !gVerify(peer.sigPub, Buffer.concat([aad, ct]), env.sig)) return { id: row.id, author, created: row.created, broken: 'Signatur der Sitzung ungültig' };
         let p;
         try { p = open(keyAt(peer, i), aad, ct); } catch (e) { return { id: row.id, author, created: row.created, broken: e.message }; }
+        if (!p || typeof p !== 'object') return { id: row.id, author, created: row.created, broken: 'Unbekanntes Format' };
         if (str(p.mid) !== str(row.mid)) return { id: row.id, author, created: row.created, broken: 'Nachrichten-ID passt nicht' };
         const slot = author + '|' + str(env.s) + '|' + i, seen = r.seen = r.seen || {};
         if (seen[slot] !== undefined && seen[slot] !== row.id) return { id: row.id, author, created: row.created, duplicate: true };
+        // Nachrichten von vor dieser Merkliste erkennt man an ihrer (signierten) Kennung
+        if (Object.values(r.cache).some(c => c.id !== row.id && c.mid === p.mid && str(c.author).toLowerCase() === author)) return { id: row.id, author, created: row.created, duplicate: true };
         seen[slot] = row.id;
         const sk = Object.keys(seen); if (sk.length > MAX_SEEN) for (const k of sk.sort((a, b) => seen[a] - seen[b]).slice(0, sk.length - MAX_SEEN)) delete seen[k];
-        const out = { id: row.id, author, created: row.created, t: p.t, mid: p.mid, at: int(p.at), text: str(p.text), ref: p.ref || '', reply: p.reply || '', emoji: p.emoji || '', rs: str(p.rs) };
+        const out = { id: row.id, author, created: row.created, t: p.t, mid: p.mid, at: int(p.at), text: str(p.text), ref: str(p.ref), reply: str(p.reply), emoji: typeof p.emoji === 'string' ? clip(p.emoji, MAX_EMOJI) : '', rs: str(p.rs) };
         out.verified = this.check(roomId, out, str(row.device), devs);
         sentBy[row.id] = str(row.device);
         r.cache[row.id] = out;
@@ -250,12 +338,12 @@ class RoomCrypt {
     /** Steuernachrichten (edit/react) auf Nachrichten anwenden – Bearbeiten nur durch dieselbe Person; eine unbestätigte Bearbeitung macht die Nachricht unbestätigt */
     static fold(rows) {
         const byMid = new Map(), out = [];
-        for (const m of rows) if (!m.t || m.t === 'msg') { const o = Object.assign({ reacts: {} }, m); if (m.mid && !byMid.has(m.mid)) byMid.set(m.mid, o); out.push(o); }
+        for (const m of rows) if (!m.t || m.t === 'msg') { const o = Object.assign({ reacts: Object.create(null) }, m); if (m.mid && !byMid.has(m.mid)) byMid.set(m.mid, o); out.push(o); }
         for (const m of rows) {
             const to = m.ref ? byMid.get(m.ref) : null;
             if (!to) continue;
             if (m.t === 'edit' && to.author === m.author) { to.text = m.text; to.edited = m.at; if (!m.verified) to.verified = false; }
-            if (m.t === 'react' && m.emoji) { const r = to.reacts; const who = r[m.emoji] = r[m.emoji] || []; const i = who.indexOf(m.author); if (i >= 0) who.splice(i, 1); else who.push(m.author); if (!who.length) delete r[m.emoji]; }
+            if (m.t === 'react' && m.emoji) { const r = to.reacts, em = clip(m.emoji, MAX_EMOJI), who = r[em] = r[em] || []; const i = who.indexOf(m.author); if (i >= 0) who.splice(i, 1); else who.push(m.author); if (!who.length) delete r[em]; }
         }
         return out;
     }
@@ -266,27 +354,23 @@ class RoomCrypt {
      */
     async report(roomId, id, reason) {
         const r = this.room(this.state(), roomId), cache = r.cache, m = cache[int(id)];
-        if (!m || !m.rs) throw new UserError('Nachricht nicht entschlüsselt – Melden geht nur mit lesbaren Nachrichten.');
+        if (!m) throw new UserError('Nachricht nicht entschlüsselt – Melden geht nur mit lesbaren Nachrichten.');
         const versions = !m.t || m.t === 'msg' ? [m].concat(Object.values(cache).filter(e => e.t === 'edit' && e.ref === m.mid && str(e.author).toLowerCase() === str(m.author).toLowerCase()).sort((a, b) => a.id - b.id)) : [m];
-        const shown = versions[versions.length - 1], who = str(m.author).toLowerCase();
-        let keys = [];
-        try { const info = await this.call('enc_members', { room: roomId }); keys = (info.members.find(x => str(x.vrc_id).toLowerCase() === who) || {}).devices || []; } catch (e) { /* ohne Liste */ }
-        // wie die Webseite prüfen (Schlüssel aus ihrer Liste); ist die Person nicht mehr dabei, entscheidet die Webseite
-        const fits = v => !!v.rs && provable(v) && (!keys.length || keys.some(k => (!(r.sentBy || {})[v.id] || k.device === r.sentBy[v.id]) && devVerify(k.ik_sig, reportPayload(roomId, v.mid, int(v.at), str(v.text)), v.rs)));
-        const pick = versions.slice().reverse().find(fits), send = pick || shown;
-        let why = str(reason);
-        if (pick && pick !== shown) why = 'Nicht bestätigt – angezeigt wird: „' + clip(shown.text, 120) + '“. ' + why;
-        const body = { room: roomId, id: send.id, text: clip(send.text, MAX_TEXT), ts: send.at, rsig: send.rs, reason: clip(why, 300) };
-        if (pick) return this.call('enc_report', body);
-        try {
-            const d = await this.call('enc_report', Object.assign(body, { unverified: 1 }));
-            return Object.assign({}, d, { verified: false, msg: 'Gemeldet – als „nicht bestätigt“.' });
-        } catch (e) {
-            if (!/Signatur|Zeitstempel/.test(String(e.message))) throw e;
-            throw new UserError('Nicht bestätigt: Die Webseite kann Signatur oder Zeit dieser Nachricht nicht prüfen und nimmt die Meldung noch nicht an. Bitte wende dich direkt an das Team des Servers.');
-        }
+        const shown = versions[versions.length - 1], who = str(m.author).toLowerCase(), sentBy = r.sentBy || {};
+        let keys = null;
+        try { const info = await this.call('enc_members', { room: roomId }); keys = (info.members.find(x => str(x.vrc_id).toLowerCase() === who) || {}).devices || null; } catch (e) { /* ohne Liste */ }
+        // wie die Webseite prüfen (Schlüssel aus ihrer Liste); steht die Person dort nicht mehr, zählt der gemerkte Schlüssel ihres Geräts
+        const keysOf = v => { if (keys && keys.length) return keys.filter(k => !sentBy[v.id] || k.device === sentBy[v.id]).map(k => k.ik_sig); const k = this.trust.signer(who, str(sentBy[v.id]), ''); return k ? [k] : null; };
+        const fits = v => { if (!v.rs || !provable(v)) return false; const l = keysOf(v); return !l || l.some(k => devVerify(k, reportPayload(roomId, v.mid, int(v.at), str(v.text)), v.rs)); };
+        const pick = versions.slice().reverse().find(fits);
+        const body = (v, why) => ({ room: roomId, id: v.id, text: clip(v.text, MAX_TEXT), ts: v.at, rsig: str(v.rs), reason: clip(why, 300) });
+        if (pick) try {
+            const d = await this.call('enc_report', body(pick, (pick === shown ? '' : 'Nicht bestätigt – angezeigt wird: „' + clip(shown.text, 120) + '“. ') + str(reason)));
+            return pick === shown || AGAIN.test(str(d && d.msg)) ? d : Object.assign({}, d, { msg: 'Gemeldet: die letzte Fassung mit gültiger Signatur. Der angezeigte Text steht als „nicht bestätigt“ dabei.' });
+        } catch (e) { if (!NOPROOF.test(String(e.message))) throw e; }   // die Webseite kann die Signatur doch nicht prüfen (z. B. Gerät abgemeldet)
+        return sendUnverified(() => this.call('enc_report', Object.assign(body(shown, str(reason)), { unverified: 1 })), 'Nicht bestätigt: Die Webseite kann Signatur oder Zeit dieser Nachricht nicht prüfen und nimmt die Meldung noch nicht an. Bitte wende dich direkt an das Team des Servers.');
     }
     forget(roomId) { const s = this.state(); delete s.rooms[roomId]; this.save(s); }
 }
 
-module.exports = { RoomCrypt, reportPayload, devVerify, devSign, keyAt, trustedDevices, noteMembers };
+module.exports = { RoomCrypt, reportPayload, devVerify, devSign, keyAt, trustedDevices, noteMembers, noteUnlisted, sendUnverified, memberHints, shownText, NOPROOF };

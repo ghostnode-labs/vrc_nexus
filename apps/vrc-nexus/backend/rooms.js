@@ -9,7 +9,7 @@
  * (keine Vorschauen, keine Meldungen, keine Anwesenheit). Nie 18+: Kanäle sind SFW; der 🔞-Feed bleibt getrennt in community.js.
  */
 const { str, int, clip, UserError } = require('./util');
-const { RoomCrypt } = require('./roomcrypt');
+const { RoomCrypt, memberHints } = require('./roomcrypt');
 
 const RELAY = () => (process.env.NEXUS_RELAY_BASE || require('./servers').nexus()).replace(/\/+$/, '');
 const NOTIFY = ['all', 'mentions', 'none'];
@@ -104,7 +104,8 @@ class Rooms {
                 const t = str(i.t) || 'msg';
                 if (t === 'msg' && !str(i.text).trim()) throw new UserError('Leere Nachricht.');
                 const r = await this.crypt.send(room, { t, text: str(i.text), ref: str(i.ref), reply: str(i.reply), emoji: str(i.emoji) });
-                return Object.assign(r, { msg: r.skipped.length ? r.skipped.length + ' Mitglied(er) ohne eingerichteten Privat-Chat können noch nicht mitlesen.' : '' });
+                const hints = memberHints(r, 'können noch nicht mitlesen');
+                return Object.assign(r, { hints, msg: hints.join(' ') });
             }
             case 'rooms_enc_delete': return this.call('enc_delete', { room, id: int(i.id) });
             case 'rooms_enc_report': return this.crypt.report(room, int(i.id), str(i.reason));

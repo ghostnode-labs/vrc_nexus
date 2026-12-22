@@ -26,14 +26,14 @@
  */
 const crypto = require('crypto');
 const { str, int, clip, UserError } = require('./util');
-const { devSign, devVerify, trustedDevices, noteMembers } = require('./roomcrypt');
+const { devSign, devVerify, trustedDevices, noteMembers, noteUnlisted, sendUnverified, memberHints, shownText, NOPROOF } = require('./roomcrypt');
 const { ChatTrust } = require('./chattrust');
 
 const CTX = 'nexus-album-v1';   // Text der Melde-Signatur (gleich auf der Webseite, inc/modules/albums.php)
 const FMT = 2;
 const MAX_KEYS = 2000, REQ_GAP = 10 * 60000, REPORT_MS = 86400000;
 const UNUSED_FROM = 600;              // nie benutzte Schlüssel je Absender-Person und Album
-const CHUNK = 200, BATCH = 20, PAUSE = 20000;   // Schlüssel je Nachricht (Briefkasten: 30 000 Zeichen) · Nachrichten je Schub · Pause dazwischen
+const CHUNK = 200, BATCH = 20, PAUSE = 20000, IDLE = 5, NET_STOP = 3;   // Schlüssel je Nachricht (Briefkasten: 30 000 Zeichen) · Nachrichten je Schub · Pause dazwischen
 const chunks = l => Array.from({ length: Math.ceil(l.length / CHUNK) }, (_, i) => l.slice(i * CHUNK, (i + 1) * CHUNK));
 const KID_RE = /^[0-9a-f]{16}$/, PID_RE = /^[0-9a-f]{32}$/, UID_RE = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/;
 const hex = n => crypto.randomBytes(n).toString('hex');
@@ -248,10 +248,10 @@ class AlbumCrypt {
     }
     /** EIGENER Sender-Schlüssel für die aktuelle Generation + Mitglieder + Geräte – sonst neu erzeugen und an die aktuellen Mitglieder verteilen */
     ensure(id, force) {
-        const p = (this.busy.get(id) || Promise.resolve()).then(() => this.ensureNow(id, force));
-        this.busy.set(id, p.then(() => {}, () => {}));
-        return p;
+        return this.lock(id, () => this.ensureNow(id, force));
     }
+    /** Schlüsselwechsel und Verteilen je Album nacheinander */
+    lock(id, fn) { const p = (this.busy.get(id) || Promise.resolve()).then(fn); this.busy.set(id, p.then(() => {}, () => {})); return p; }
     async ensureNow(id, force) {
         await this.chat.device();   // zuerst: nach einer eingespielten Sicherung werden hier alte Sender-Schlüssel verworfen
         const info = await this.call('members', { album: id });
@@ -262,9 +262,9 @@ class AlbumCrypt {
         this.note(a, info);
         const dh = sha(Buffer.from(info.members.map(m => str(m.vrc_id).toLowerCase() + ':' + (m.devices || []).map(d => d.device).sort().join('+')).join(','), 'utf8')).slice(0, 32);
         if (!force && a.mine && a.keys[a.mine.kid] && a.mine.gen === gen && a.mine.lh === lh && a.mine.dh === dh && a.mine.epoch === info.epoch) {
-            const out = { info, kid: a.mine.kid, k: a.keys[a.mine.kid].k, skipped: [] };
+            const out = { info, kid: a.mine.kid, k: a.keys[a.mine.kid].k, skipped: [], held: [] };
             this.save(s);
-            if ((a.mine.todo || []).length && !this.flushing.has(id)) out.skipped = await this.deliver(id, out.kid);   // beim letzten Mal nicht erreicht
+            if ((a.mine.todo || []).length) Object.assign(out, await this.deliver(id, out.kid));   // beim letzten Mal nicht erreicht
             return out;
         }
         const k = crypto.randomBytes(32).toString('base64'), kid = kidOf(k);
@@ -277,42 +277,55 @@ class AlbumCrypt {
         a.mine = { kid, gen, lh, dh, epoch: info.epoch, at: Date.now(), todo };
         this.save(s);
         await this.keep();   // Schlüssel auf der Platte, bevor er das Gerät verlässt
-        return { info, kid, k, skipped: skipped.concat(await this.deliver(id, kid)) };
+        const out = await this.deliver(id, kid);
+        return { info, kid, k, skipped: skipped.concat(out.skipped), held: out.held };
     }
-    /** ein Schub der Verteilung: neuer Schlüssel zuerst, dazu (nur zum Lesen) die älteren, in Stücken. → nicht erreichte Personen */
+    /** ein Schub der Verteilung: neuer Schlüssel zuerst, dazu (nur zum Lesen) die älteren, in Stücken.
+     *  → { skipped: nicht erreicht, held: davon wartet eine Entscheidung über das Gerät, done: erledigte Personen } */
     async sendBatch(id, kid) {
-        const a = this.state().albums[id];
-        if (!a || !a.mine || a.mine.kid !== kid || !a.keys[kid]) return { failed: [], done: 0 };
+        const a = this.state().albums[id], skipped = [], held = [], done = [];
+        if (!a || !a.mine || a.mine.kid !== kid || !a.keys[kid]) return { skipped, held, done: 0 };
         const parts = chunks([{ kid, k: a.keys[kid].k }].concat(Object.entries(a.keys).filter(([x]) => x !== kid).map(([x, c]) => ({ kid: x, k: c.k }))));
-        const failed = [], done = [], later = [];
+        const later = [];
+        let net = 0;
         for (const v of (a.mine.todo || []).slice(0, Math.max(1, Math.floor(BATCH / parts.length)))) {
-            try { for (const keys of parts) await this.chat.sendPayload(v, { t: 'akey', id: hex(8), at: Date.now(), album: id, keys }); done.push(v); }
-            catch (e) { failed.push(v); (e.net ? later : done).push(v); }   // Netz/Server gerade nicht → später noch einmal
+            try { for (const keys of parts) await this.chat.sendPayload(v, { t: 'akey', id: hex(8), at: Date.now(), album: id, keys }); done.push(v); net = 0; }
+            catch (e) {
+                if (e.net) { later.push(v); if (++net >= NET_STOP) break; continue; }   // Netz/Server gerade nicht → später noch einmal
+                done.push(v); skipped.push(v); if (e.code === 'TRUST') held.push(v); net = 0;
+            }
         }
-        const s = this.state(), m = (s.albums[id] || {}).mine;
-        if (m && m.kid === kid) { m.todo = (m.todo || []).filter(v => !done.includes(v) && !later.includes(v)).concat(later); this.save(s); }
-        return { failed, done: done.length };
+        const s = this.state(), x = s.albums[id] || {}, m = x.mine;
+        if (m && m.kid === kid) { m.todo = (m.todo || []).filter(v => !done.includes(v) && !later.includes(v)).concat(later); noteUnlisted(x, this.trust, done.filter(v => !skipped.includes(v))); this.save(s); }
+        return { skipped, held, done: done.length };
     }
+    /** wartet noch jemand auf den aktuellen Schlüssel? */
+    left(id) { const m = (this.state().albums[id] || {}).mine; return m && (m.todo || []).length ? m : null; }
     /** ersten Schub sofort, den Rest nach und nach im Hintergrund – nur solange Schlüssel und Mitgliederliste noch gelten */
     async deliver(id, kid) {
         const first = await this.sendBatch(id, kid);
-        const left = () => { const m = (this.state().albums[id] || {}).mine; return m && m.kid === kid && (m.todo || []).length ? m : null; };
-        if (first.done && left() && !this.flushing.has(id)) {
-            const run = (async () => {
-                for (;;) {
-                    await new Promise(r => { const t = setTimeout(r, this.pauseMs); if (t.unref) t.unref(); });
-                    const m = left();
-                    if (!m || (await this.call('members', { album: id })).epoch !== m.epoch || !(await this.sendBatch(id, kid)).done) return;
-                }
-            })().catch(() => { /* Rest beim nächsten Hochladen */ }).finally(() => this.flushing.delete(id));
-            this.flushing.set(id, run);
-        }
-        return first.failed;
+        if (this.left(id) && !this.flushing.has(id)) this.flushing.set(id, this.flush(id));
+        return first;
+    }
+    async flush(id) {
+        try {
+            for (let idle = 0; idle < IDLE;) {
+                await new Promise(r => { const t = setTimeout(r, this.pauseMs); if (t.unref) t.unref(); });
+                const n = await this.lock(id, async () => {
+                    const m = this.left(id); if (!m) return -1;   // immer der aktuelle Schlüssel – er kann inzwischen gewechselt haben
+                    const info = await this.call('members', { album: id }).catch(() => null);
+                    if (!info) return 0;
+                    return info.epoch === m.epoch ? (await this.sendBatch(id, m.kid)).done : -1;
+                });
+                if (n < 0) return;
+                idle = n ? 0 : idle + 1;
+            }
+        } catch (e) { /* Rest beim nächsten Hochladen */ } finally { this.flushing.delete(id); }
     }
     /** Bild bereinigen, mit dem eigenen Sender-Schlüssel verschlüsseln, hochladen. Rückgabe { id, pid, skipped } */
     async upload(id, raw, caption, retry) {
         const clean = stripImage(raw);
-        const { info, kid, k, skipped } = await this.ensure(id, !!retry);
+        const { info, kid, k, skipped, held } = await this.ensure(id, !!retry);
         const dev = await this.chat.device();
         const pid = hex(16), at = Date.now(), h = sha(clean.buf);
         const meta = { v: FMT, mime: clean.mime, size: clean.buf.length, at, cap: clip(caption, 500), sha: h, dev: dev.id, rs: devSign(dev.idSig.priv, reportPayload(id, pid, at, h)) };
@@ -321,7 +334,7 @@ class AlbumCrypt {
         await this.keep();
         try {
             const d = await this.call('put', { album: id, pid, kid, epoch: info.epoch, dev: dev.id, ct: ct.toString('base64'), meta: mct.toString('base64') });
-            return { id: d.id, pid, skipped, bytes: clean.buf.length };
+            return { id: d.id, pid, skipped, held, bytes: clean.buf.length };
         } catch (e) {
             if (!retry && /epoch/.test(String(e.message))) return this.upload(id, raw, caption, true);   // Mitglieder gerade geändert → neuer Schlüssel
             throw e;
@@ -367,7 +380,7 @@ class AlbumCrypt {
             if (!o.key.used) { o.key.used = 1; used = true; }   // passt zu einem echten Bild → wird beim Kürzen zuletzt verdrängt
             const m = o.meta, dv = (devs[base.author] || []).find(x => x.device === row.device);
             const verified = !!dv && Math.abs(int(m.at) - base.created * 1000) <= REPORT_MS && devVerify(dv.ik_sig, reportPayload(id, row.pid, int(m.at), str(m.sha)), m.rs);
-            return Object.assign(base, { mime: str(m.mime), at: int(m.at), cap: str(m.cap), verified });
+            return Object.assign(base, { mime: str(m.mime), at: int(m.at), cap: shownText(m.cap, 500), verified });
         });
         if (used) this.save(s);
         const asked = opts.noRequest ? [] : await this.request(id, missing);
@@ -391,13 +404,15 @@ class AlbumCrypt {
         const r = await this.image(id, photo);
         if (str(r.row.author).toLowerCase() === this.me()) throw new UserError('Eigene Bilder kannst du nicht melden – lösche sie einfach.');
         const body = { album: id, photo: int(r.row.id), plain: r.body.toString('base64'), ts: int(r.meta.at), rsig: str(r.meta.rs), reason: clip(reason, 300) };
-        if (Math.abs(body.ts - int(r.row.created) * 1000) <= REPORT_MS) return this.call('report', body);
-        // Zeit außerhalb der Regeln: trotzdem melden, aber „nicht bestätigt“
-        try { return Object.assign({}, await this.call('report', Object.assign(body, { unverified: 1 })), { verified: false, msg: 'Gemeldet – als „nicht bestätigt“.' }); }
-        catch (e) {
-            if (!/Signatur|Zeitstempel/.test(String(e.message))) throw e;
-            throw new UserError('Nicht bestätigt: Die Webseite kann Signatur oder Zeit dieses Bildes nicht prüfen und nimmt die Meldung noch nicht an. Bitte wende dich direkt an die Leitung des Albums.');
+        const who = str(r.row.author).toLowerCase(), dev = str(r.row.device);
+        let key = '';
+        try { key = str((((await this.call('members', { album: id })).members.find(m => str(m.vrc_id).toLowerCase() === who) || {}).devices || []).find(d => d.device === dev)?.ik_sig); } catch (e) { /* ohne Liste */ }
+        key = key || this.trust.signer(who, dev, '');
+        // wie die Webseite prüfen; was sie nicht nachprüfen kann, geht trotzdem hinaus – als „nicht bestätigt“
+        if (body.rsig && Math.abs(body.ts - int(r.row.created) * 1000) <= REPORT_MS && (!key || devVerify(key, reportPayload(id, r.row.pid, body.ts, sha(r.body)), body.rsig))) {
+            try { return await this.call('report', body); } catch (e) { if (!NOPROOF.test(String(e.message))) throw e; }
         }
+        return sendUnverified(() => this.call('report', Object.assign(body, { unverified: 1 })), 'Nicht bestätigt: Die Webseite kann Signatur oder Zeit dieses Bildes nicht prüfen und nimmt die Meldung noch nicht an. Bitte wende dich direkt an die Leitung des Albums.');
     }
     forget(id) { const s = this.state(); delete s.albums[id]; this.seenPid.delete(id); this.save(s); }
 }
@@ -470,7 +485,7 @@ class Albums {
                 if (!f || !f.buffer || !f.buffer.length) throw new UserError('Kein Bild gewählt.');
                 if (f.buffer.length > 25 * 1048576) throw new UserError('Bild zu groß.');
                 const r = await this.crypt.upload(album, Buffer.from(f.buffer), str(i.caption));
-                return Object.assign(r, { msg: '🔒 Bild verschlüsselt hochgeladen (Metadaten wie Ort/EXIF entfernt).' + (r.skipped.length ? ' ' + r.skipped.length + ' Mitglied(er) ohne eingerichteten Privat-Chat sehen es erst später.' : '') });
+                return Object.assign(r, { msg: '🔒 Bild verschlüsselt hochgeladen (Metadaten wie Ort/EXIF entfernt).', hints: memberHints(r, 'sehen es erst später') });
             }
             case 'al_invite': return this.call('invite', { album, vrc_id: str(i.vrc_id).trim().toLowerCase() });
             case 'al_remove': return this.call('remove', { album, vrc_id: str(i.vrc_id).trim().toLowerCase() });

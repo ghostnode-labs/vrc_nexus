@@ -12,7 +12,7 @@ module.exports = test => {
     const realNow = Date.now;
     const E = require('../backend/e2ee');
     const { RoomCrypt, reportPayload, devVerify, devSign } = require('../backend/roomcrypt');
-    const { AlbumCrypt, stripImage, epochOf, kidOf } = require('../backend/albums');
+    const { AlbumCrypt, stripImage, epochOf, kidOf, reportPayload: albumPayload } = require('../backend/albums');
     const { ChatTrust } = require('../backend/chattrust');
     const { Chat } = require('../backend/chat');
     const U = c => 'usr_' + c.repeat(8) + '-0000-4000-8000-000000000001';
@@ -30,9 +30,16 @@ module.exports = test => {
     function site(members) {
         const S = { members: new Set(members), devices: {}, rows: [], photos: [], blobs: {}, reports: [], gen: 1 };
         const ids = () => [...S.members].sort();
-        const list = () => ids().map(v => ({ vrc_id: v, name: v.slice(4, 8), devices: (S.devices[v] || []).map(d => Object.assign({}, d)) }));
+        const list = () => ids().map(v => ({ vrc_id: v, name: v.slice(4, 8), devices: (S.devices[v] || []).filter(d => !d.hidden).map(d => Object.assign({}, d)) }));
         const epoch = () => sha(ids().join(',')).slice(0, 32);
         const key = (who, dev) => ((S.devices[who] || []).find(x => x.device === dev) || {}).ik_sig;
+        /** Meldung prüfen wie die Webseite: mit unverified (S.unver, neue Fassung) wird auch angenommen, was sich nicht nachprüfen lässt */
+        const check = (b, row, text, payload) => {
+            const why = Math.abs(b.ts - row.created * 1000) > 86400000 ? 'Zeitstempel passt nicht zur Nachricht.' : !devVerify(key(row.author, row.device), payload, b.rsig) ? 'Signatur ungültig – die Meldung lässt sich nicht nachprüfen.' : '';
+            if (why && !(S.unver && b.unverified)) throw new Error(why);
+            S.reports.push({ id: b.id || b.photo, text, reason: b.reason, verified: !why });
+            return Object.assign({ ok: true, verified: !why, msg: why ? 'Gemeldet – als „nicht bestätigt“. Die Webseite konnte den Inhalt nicht prüfen; das Team sieht diesen Hinweis.' : 'Gemeldet – die Signatur ist bestätigt.' }, S.unver ? { unverified: !!why } : {});
+        };
         S.call = who => async (a, b) => {
             if (a === 'enc_members') return { room: ROOM, epoch: epoch(), members: list() };
             if (a === 'enc_post') { const row = { id: S.rows.length + 1, author: who, device: b.dev, mid: b.mid, env: b.env, created: Math.floor(realNow() / 1000), deleted: false }; S.rows.push(row); return { id: row.id, created: row.created }; }
@@ -40,10 +47,10 @@ module.exports = test => {
             if (a === 'enc_report') {
                 const row = S.rows.find(r => r.id === b.id);
                 S.last = b;
-                if (Math.abs(b.ts - row.created * 1000) > 86400000) throw new Error('Zeitstempel passt nicht zur Nachricht.');
-                if (!devVerify(key(row.author, row.device), reportPayload(ROOM, row.mid, b.ts, b.text.slice(0, 4000)), b.rsig)) throw new Error('Signatur ungültig – die Meldung lässt sich nicht nachprüfen.');
-                S.reports.push({ id: b.id, text: b.text, reason: b.reason }); return { ok: true, verified: true };
+                return check(b, row, b.text, reportPayload(ROOM, row.mid, b.ts, b.text.slice(0, 4000)));
             }
+            if (a === 'report') { const row = S.photos.find(r => r.id === b.photo); S.last = b; return check(b, row, b.plain, albumPayload(ALB, row.pid, b.ts, sha(Buffer.from(b.plain, 'base64')))); }
+            if (a === 'photo') return { item: S.photos.find(r => r.id === b.photo) };
             if (a === 'members') return { album: ALB, gen: S.gen, epoch: epochOf(ALB, S.gen, ids()), members: list() };
             if (a === 'put') { const id = S.photos.length + 1; S.photos.push({ id, pid: b.pid, kid: b.kid, author: who, device: b.dev, meta: b.meta, size: 1, created: Math.floor(Date.now() / 1000) }); S.blobs[id] = Buffer.from(b.ct, 'base64'); return { id }; }
             if (a === 'photos') return { album: { id: ALB }, items: S.photos.slice().reverse().map(r => Object.assign({}, r)), more: false, next: 0 };
@@ -58,9 +65,10 @@ module.exports = test => {
         S.devices[vrc] = (S.devices[vrc] || []).concat([{ device: dev.id, ik_sig: dev.idSig.pub }]);
         const chat = { me: () => ({ account: { vrc_id: vrc } }), key: k => k + ':' + vrc, get: (k, d) => k in store ? JSON.parse(store[k]) : d, put: (k, v) => { store[k] = JSON.stringify(v); }, device: async () => dev,
             keep: async () => { log.push('keep'); },
-            sendPayload: async (to, p) => { log.push('send:' + p.t); sent.push([to, JSON.parse(JSON.stringify(p))]); const n = net[to]; if (!n) return; if (p.t === 'rkey') n.room.onKey(vrc, p); else await n.album.onPayload(vrc, JSON.parse(JSON.stringify(p))); },
+            sendPayload: async (to, p) => { if (chat.down && chat.down(to)) throw Object.assign(new Error('Zu viele Anfragen – kurz warten.'), { net: true }); log.push('send:' + p.t); chat.trust.assess(to, S.devices[to] || []); sent.push([to, JSON.parse(JSON.stringify(p))]); const n = net[to]; if (!n) return; if (p.t === 'rkey') n.room.onKey(vrc, p); else await n.album.onPayload(vrc, JSON.parse(JSON.stringify(p))); },
             learn: async u => { new ChatTrust(chat).assess(u, S.devices[u] || []); } };
-        const p = { vrc, dev, store, log, sent, chat, trust: new ChatTrust(chat), room: new RoomCrypt(chat, S.call(vrc)), album: new AlbumCrypt(chat, S.call(vrc), async (a, b) => S.blobs[b.photo]) };
+        chat.trust = new ChatTrust(chat);
+        const p = { vrc, dev, store, log, sent, chat, trust: chat.trust, room: new RoomCrypt(chat, S.call(vrc)), album: new AlbumCrypt(chat, S.call(vrc), async (a, b) => S.blobs[b.photo]) };
         net[vrc] = p;
         return p;
     }
@@ -197,12 +205,12 @@ module.exports = test => {
         assert.strictEqual(IO.orientation(new Uint8Array(jpg)), 6);
         assert.strictEqual(IO.orientation(new Uint8Array(png())), 1);
         const src = fs.readFileSync(path.join(__dirname, '../renderer/js/nexus-imgorient.js'), 'utf8'), calls = [];
-        const win = { createImageBitmap: async (f, o) => { calls.push(o.imageOrientation); return { width: 3, height: 4 }; },
-            document: { createElement: () => ({ getContext: () => ({ drawImage: () => calls.push('draw') }), toBlob(cb, type) { cb({ type, rotated: [this.width, this.height] }); } }) } };
-        require('vm').runInNewContext(src, { window: win, Uint8Array, Promise, Error, String });
+        const win = { Blob: class { constructor(p) { this.o = IO.orientation(p[0]); } }, createImageBitmap: async x => { calls.push(x.o); return { width: 3, height: 4 }; },
+            document: { createElement: () => ({ getContext: () => ({ setTransform: (...m) => calls.push(m.join()), drawImage: () => calls.push('draw') }), toBlob(cb, type) { cb({ type, rotated: [this.width, this.height] }); } }) } };
+        require('vm').runInNewContext(src, { window: win, Uint8Array, Promise, Error, String, Object, Math });
         const file = b => ({ type: 'image/jpeg', arrayBuffer: async () => new Uint8Array(b).buffer });
-        assert.deepStrictEqual((await win.NexusImgOrient.upright(file(jpg))).rotated, [3, 4]);
-        assert.deepStrictEqual(calls, ['from-image', 'draw']);
+        assert.deepStrictEqual((await win.NexusImgOrient.upright(file(jpg))).rotated, [4, 3]);
+        assert.deepStrictEqual(calls, [1, '0,1,-1,0,4,0', 'draw'], 'Angabe vor dem Dekodieren aufgehoben, genau einmal selbst gedreht (WebP dreht Chromium nicht)');
         const straight = file(png());
         assert.strictEqual(await win.NexusImgOrient.upright(straight), straight, 'ohne Drehung unverändert');
         assert.match(fs.readFileSync(path.join(__dirname, '../renderer/js/nexus-albums.js'), 'utf8'), /NexusImgOrient\.upright\(file\)/);
@@ -234,5 +242,136 @@ module.exports = test => {
         a.log.length = 0;
         await a.album.upload(ALB, png(), '');
         assert.ok(a.log.indexOf('keep') >= 0 && a.log.indexOf('keep') < a.log.indexOf('send:akey'), a.log.join());
+    });
+
+    // ---------- Prüfung vor der Veröffentlichung ----------
+    const { ghmac, gKeys, gSign } = require('../backend/chat');
+    /** verändertes Gerät eines Mitglieds: beliebiger Klartext in der eigenen Kette */
+    async function rawRow(S, p, make) {
+        await p.room.ensure(ROOM);
+        const st = p.room.state(), my = st.rooms[ROOM].my, ck = Buffer.from(my.ck, 'base64'), aad = Buffer.from('nexus-room|' + ROOM + '|' + my.sid + '|' + my.idx), mid = crypto.randomBytes(8).toString('hex');
+        const [key, iv] = gKeys(ghmac(ck, 1)), c = crypto.createCipheriv('aes-256-gcm', key, iv); c.setAAD(aad);
+        const ct = Buffer.concat([c.update(JSON.stringify(make(mid))), c.final(), c.getAuthTag()]);
+        const row = { id: S.rows.length + 1, author: p.vrc, device: p.dev.id, mid, env: { v: 1, s: my.sid, i: my.idx, c: ct.toString('base64'), sig: gSign(my.sigPriv, Buffer.concat([aad, ct])) }, created: Math.floor(Date.now() / 1000), deleted: false };
+        my.ck = ghmac(ck, 2).toString('base64'); my.idx++; my.count++; p.room.save(st); S.rows.push(row);
+        return row;
+    }
+    const body = (p, o) => mid => { const at = Date.now(), text = o.text || 'x'; return Object.assign({ t: 'msg', mid, at, text, dev: p.dev.id, rs: devSign(p.dev.idSig.priv, reportPayload(ROOM, mid, at, text)) }, o); };
+    /** Bild mit beliebiger Geräte-Signatur */
+    async function rawPhoto(S, p, rs) {
+        await p.album.upload(ALB, png(), '');
+        const row = S.photos[S.photos.length - 1], k = p.album.state().albums[ALB].keys[row.kid].k, meta = p.album.openMeta(p.album.state(), ALB, row).meta;
+        const o = Buffer.from(crypto.hkdfSync('sha256', Buffer.from(k, 'base64'), Buffer.from(row.pid, 'hex'), Buffer.from('nexus-album2-meta|' + ALB), 44)), c = crypto.createCipheriv('aes-256-gcm', o.subarray(0, 32), o.subarray(32));
+        c.setAAD(Buffer.from('nexus-album2|' + ALB + '|' + row.kid + '|' + row.pid + '|meta'));
+        row.meta = Buffer.concat([c.update(JSON.stringify(Object.assign({}, meta, { rs }))), c.final(), c.getAuthTag()]).toString('base64');
+        return row;
+    }
+    const WRONG = Buffer.alloc(64, 7).toString('base64');
+
+    test('Räume/Alben 12: unbrauchbarer Inhalt einer Nachricht stört die anderen nicht; Reaktionen sind kurz und werden als Text angezeigt', async () => {
+        for (const e of [null, '__proto__', 'constructor', '<img src=x>'.repeat(9), { a: 1 }]) {
+            const { S, a, c } = pair(), r = await a.room.send(ROOM, { text: 'hallo' });
+            await rawRow(S, a, e === null ? () => null : body(a, { t: 'react', ref: r.mid, emoji: e }));
+            const h = await c.room.history(ROOM);
+            assert.strictEqual(h.items[0].text, 'hallo', String(e));
+            assert.ok(Object.keys(h.items[0].reacts).every(k => k.length <= 8));
+        }
+        const ui = fs.readFileSync(path.join(__dirname, '../renderer/js/nexus-rooms.js'), 'utf8');
+        assert.ok(!/'">' \+ e \+ '/.test(ui) && /'">' \+ esc\(e\) \+ ' <b>'/.test(ui), 'Reaktion wird maskiert');
+    });
+    test('Räume/Alben 13: Melden geht auch ohne gültige Signatur und nach dem Austritt – ehrlich als „nicht bestätigt“; bisherige Webseite bleibt verständlich', async () => {
+        for (const unver of [true, false]) for (const rs of ['', WRONG]) for (const left of [false, true]) {
+            const { S, a, c } = pair(); S.unver = unver;
+            const row = await rawRow(S, a, body(a, { text: 'böse', rs })), ph = await rawPhoto(S, a, rs);
+            assert.strictEqual((await c.room.history(ROOM)).items[0].verified, false);
+            assert.strictEqual((await c.album.photos(ALB)).items[0].verified, false);
+            if (left) { S.members.delete(A); S.gen++; S.devices[A] = []; }
+            for (const go of [() => c.room.report(ROOM, row.id, 'Grund'), () => c.album.report(ALB, ph.id, 'Grund')]) {
+                if (!unver) { await assert.rejects(go(), /Nicht bestätigt: Die Webseite/); continue; }
+                const d = await go();
+                assert.strictEqual(d.verified, false); assert.match(d.msg, /nicht bestätigt/);
+            }
+            assert.deepStrictEqual(S.reports.map(x => x.verified), unver ? [false, false] : []);
+            if (unver) assert.strictEqual(S.reports[0].text, 'böse');
+        }
+        // gültig signiert: bestätigt, auch wenn die Person inzwischen weg ist – und ohne das Feld unverified
+        const { S, a, c } = pair(), r = await a.room.send(ROOM, { text: 'echt' }), p = await a.album.upload(ALB, png(), '');
+        await c.room.history(ROOM); S.members.delete(A); S.gen++;
+        for (const d of [await c.room.report(ROOM, r.id, 'g'), await c.album.report(ALB, p.id, 'g')]) assert.ok(d.verified && /bestätigt\.$/.test(d.msg));
+        assert.strictEqual(S.last.unverified, undefined);
+        // Gerät beim Server abgemeldet (Schlüssel weg): eine Wiederholung als „nicht bestätigt“
+        S.unver = true; S.devices[A] = [];
+        assert.strictEqual((await c.room.report(ROOM, r.id, 'g')).verified, false);
+        assert.strictEqual((await c.album.report(ALB, p.id, 'g')).verified, false);
+    });
+    test('Räume/Alben 14: gemeldet wird eine ältere, prüfbare Fassung → die Rückmeldung sagt das', async () => {
+        const { S, a, c } = pair(), r = await a.room.send(ROOM, { text: 'harmlos' });
+        await rawRow(S, a, body(a, { t: 'edit', ref: r.mid, text: 'böse', rs: WRONG }));
+        await c.room.history(ROOM);
+        const d = await c.room.report(ROOM, r.id, 'Grund');
+        assert.match(d.msg, /letzte Fassung.*nicht bestätigt/); assert.match(S.reports[0].reason, /böse/); assert.strictEqual(S.reports[0].text, 'harmlos');
+    });
+    test('Räume/Alben 15: Gerät nur in der Chat-Liste, nicht in der Mitgliederliste → trotzdem „neues Gerät“', async () => {
+        const { S, a } = pair();
+        await a.room.send(ROOM, { text: '1' }); await a.album.upload(ALB, png(), ''); await a.room.history(ROOM); await a.album.photos(ALB);
+        const d = E.newDevice(1); S.devices[C].push({ device: E.deviceId(d.idSig.pub), ik_sig: d.idSig.pub, hidden: true });
+        await a.room.ensure(ROOM, true); await a.album.ensure(ALB, true);
+        assert.deepStrictEqual((await a.room.history(ROOM)).new_devices, [C]);
+        assert.deepStrictEqual((await a.album.photos(ALB)).new_devices, [C.slice(4, 8)]);
+    });
+    test('Räume/Alben 16: vor dem Update gelesene Nachrichten lassen sich nicht unter neuer Nummer wiederholen', async () => {
+        const { S, a, c } = pair();
+        await a.room.send(ROOM, { text: 'alt' }); await c.room.history(ROOM);
+        const s = c.room.state(); delete s.rooms[ROOM].seen; delete s.rooms[ROOM].sentBy; c.room.save(s);
+        S.rows.push(Object.assign({}, S.rows[0], { id: 77 }));
+        assert.deepStrictEqual(texts(await c.room.history(ROOM)), ['alt']);
+    });
+    test('Räume/Alben 17: Netzfehler beim Verteilen → Schlüssel kommt nach; Schlüsselwechsel während der Verteilung lässt niemanden aus', async () => {
+        const { a, c } = pair(); let off = true;
+        a.chat.down = () => off; a.room.pauseMs = a.album.pauseMs = 5;
+        await a.room.send(ROOM, { text: '1' }); await a.album.upload(ALB, png(), '');
+        assert.ok((await c.room.history(ROOM)).items[0].pending);
+        off = false; await Promise.all([a.room.flushing.get(ROOM), a.album.flushing.get(ALB)]);
+        assert.strictEqual((await c.room.history(ROOM)).items[0].text, '1'); assert.ok(!(await c.album.photos(ALB, { noRequest: true })).items[0].pending);
+        // drei Fehler in Folge → nicht alle einzeln durchprobieren
+        const many = Array.from({ length: 45 }, (_, i) => 'usr_' + String(i).padStart(8, '0') + '-0000-4000-8000-000000000001'), S = site([A].concat(many)), b = person(S, A, {});
+        for (const v of many) { const d = E.newDevice(0); S.devices[v] = [{ device: E.deviceId(d.idSig.pub), ik_sig: d.idSig.pub }]; }
+        let tries = 0; b.chat.down = () => { tries++; return true; }; b.room.pauseMs = b.album.pauseMs = 5;
+        await b.room.ensure(ROOM); assert.strictEqual(tries, 3);
+        b.chat.down = null; await b.room.flushing.get(ROOM);
+        assert.strictEqual(new Set(b.sent.map(x => x[0])).size, 45);
+        // Mitglied geht, während der Hintergrund noch verteilt
+        await b.album.upload(ALB, png(), ''); S.members.delete(many[44]); S.gen++;
+        await b.album.upload(ALB, png(), ''); await b.album.flushing.get(ALB);
+        const kid = b.album.state().albums[ALB].mine.kid, got = new Set(b.sent.filter(x => x[1].t === 'akey' && x[1].keys[0].kid === kid).map(x => x[0]));
+        assert.ok(got.size === 44 && !got.has(many[44]), 'erreicht: ' + got.size);
+    });
+    test('Räume/Alben 17b: Gerät eines Mitglieds hat neu begonnen (Sicherung eingespielt) → bekommt den laufenden Kanal-Schlüssel noch einmal, Ausgetretene nie', async () => {
+        const { S, a, c } = pair(); a.room.pauseMs = 5;
+        await a.room.send(ROOM, { text: '1' }); const st = c.room.state(); st.rooms = {}; c.room.save(st);
+        assert.ok((await c.room.history(ROOM)).items[0].pending);
+        a.room.again(C); a.room.again(C); a.room.again(B);
+        await a.room.flushing.get(ROOM);
+        assert.strictEqual((await c.room.history(ROOM)).items[0].text, '1');
+        assert.deepStrictEqual(a.sent.filter(x => x[1].t === 'rkey').map(x => x[0]), [C, C], 'einmal nachgeschickt, Fremde bekommen nichts');
+        a.room.againMs = 0; a.room.again(C); S.members.delete(C); S.gen++; await a.room.flushing.get(ROOM);
+        assert.strictEqual(a.sent.filter(x => x[1].t === 'rkey').length, 2, 'nach dem Austritt nichts mehr');
+        assert.match(fs.readFileSync(path.join(__dirname, '../backend/chat.js'), 'utf8'), /pin\.st === 'ok' && .*rooms\.crypt\.again\(who\)/);
+    });
+    test('Räume/Alben 18: ältere IDs mit Großbuchstaben lesen eigene Nachrichten; halbe Zeichen älterer Fassungen erscheinen nicht', async () => {
+        const X = 'Ab12Cd34Ef', S = site([A, X]), net = {}, x = person(S, X, net), a = person(S, A, net);
+        await x.room.send(ROOM, { text: 'ich' });
+        const s = x.room.state(); s.rooms[ROOM].cache = {}; x.room.save(s);
+        assert.strictEqual((await x.room.history(ROOM)).items[0].text, 'ich');
+        await rawRow(S, a, body(a, { text: 'T'.repeat(3999) + '\ud83e' }));
+        const m = (await x.room.history(ROOM)).items[1];
+        assert.deepStrictEqual([m.text.length, m.verified], [3999, true]);
+    });
+    test('Räume/Alben 19: Hinweise nennen den Grund (kein Privat-Chat / Entscheidung offen) und sind übersetzt', async () => {
+        const { memberHints } = require('../backend/roomcrypt');
+        const l = memberHints({ skipped: [A, B, C], held: [C] }, 'können noch nicht mitlesen').concat(memberHints({ skipped: [A, C], held: [C] }, 'sehen es erst später'));
+        assert.strictEqual(l.length, 4); assert.deepStrictEqual(memberHints({ skipped: [], held: [] }, 'x'), []);
+        const w = {}; require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../renderer/js/i18n-dict.js'), 'utf8'), { window: w });
+        for (const lang of ['en', 'fr', 'ja']) for (const t of l.map(x => x.replace(/\d+/g, '#')).concat(['Nicht bestätigt', 'Der Inhalt stammt von der meldenden Person und kann gefälscht sein.', 'Gemeldet: die letzte Fassung mit gültiger Signatur. Der angezeigte Text steht als „nicht bestätigt“ dabei.'])) assert.ok(w.NexusDict[lang][t], lang + ': ' + t);
     });
 };
