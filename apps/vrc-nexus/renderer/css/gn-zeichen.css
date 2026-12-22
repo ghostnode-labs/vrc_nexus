@@ -1,0 +1,3 @@
+/* automatisch erzeugt von scripts/build-zeichen.js – eigene Bedien-Zeichen (Private Use Area), sonst greift die Schrift nie */
+@font-face { font-family: "GN Zeichen"; src: url("gn-zeichen.ttf") format("truetype"); unicode-range: U+E000-E1FF; font-display: block; }
+:where(button, input, select, textarea, optgroup, option) { font-family: "GN Zeichen", system-ui, sans-serif; }
