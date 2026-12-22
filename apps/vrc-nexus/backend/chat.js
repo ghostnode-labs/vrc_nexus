@@ -34,6 +34,8 @@ const PROTO_V = 2;            // Stand der veröffentlichten Protokoll-Liste (2 
 const RETRY_MS = 86400000;    // Prüfung des Absender-Geräts gerade nicht möglich (Netz): Nachricht so lange im Briefkasten lassen
 const HEAL_MS = 6 * 3600000;  // Sitzung mit einem Gerät höchstens so oft von selbst neu aufbauen
 const OWN_CHECK_MS = 10 * 60000;
+const TAKE_MS = 30000;        // so lange darf das Nachfragen beim Server während eines Abrufs höchstens dauern – der Rest folgt beim nächsten
+const KEEP_FIRST = ['send', 'ack', 'publish'];
 const { str, int, cut, now, UserError } = require('./util');
 const CV = require('./chatvoice');
 const { ChatWait } = require('./chatwait');
@@ -63,7 +65,7 @@ const gSign = (privB64, data) => crypto.sign(null, data, crypto.createPrivateKey
 const gVerify = (pubB64, data, sig) => { try { const raw = Buffer.from(str(pubB64), 'base64'); if (raw.length !== 32) return false; return crypto.verify(null, data, crypto.createPublicKey({ key: Buffer.concat([RAW_E, raw]), format: 'der', type: 'spki' }), Buffer.from(str(sig), 'base64')); } catch (e) { return false; } };
 
 class Chat {
-    constructor(app, crypt) { this.app = app; this.crypt = crypt; this.timer = null; this.error = ''; this.busy = null; this.unread = 0; this.imgs = new Map(); this.sig = new SignalProto(this); this.trust = new ChatTrust(this); this.shown = new Map(); this.queue = Promise.resolve(); this.voice = new CV.ChatVoice(this); this.wait = new ChatWait(this); }
+    constructor(app, crypt) { this.app = app; this.crypt = crypt; this.timer = null; this.error = ''; this.busy = null; this.unread = 0; this.imgs = new Map(); this.sig = new SignalProto(this); this.trust = new ChatTrust(this); this.shown = new Map(); this.late = new Map(); this.queue = Promise.resolve(); this.voice = new CV.ChatVoice(this); this.wait = new ChatWait(this); }
     // ---------- verschlüsselter Speicher ----------
     /** alles, was Sitzungen oder Geräte-Schlüssel liest UND ändert, läuft nacheinander (sonst benutzen zwei gleichzeitige Vorgänge denselben Stand) */
     lock(fn) { const p = this.queue.then(fn, fn); this.queue = p.then(() => {}, () => {}); return p; }
@@ -73,7 +75,13 @@ class Chat {
     selfId() { return str(this.me().account.vrc_id).toLowerCase(); }
     me() { const o = this.app.account && this.app.account.current(); if (!o) throw new UserError('Für den Chat erst die GhostID verbinden (Einstellungen → Erweitert).'); return o; }
     key(k) { return k + ':' + this.me().account.vrc_id; }   // alles getrennt je Nexus-Konto
+    /** Chat-Stand (Sitzungen, Sender-Schlüssel, Pre-Keys) sofort sichern; all = auch empfangene Nachrichten */
+    async keep(all) {
+        if (!this.app.db.keep) return;
+        try { await this.app.db.keep(all); } catch (e) { throw new UserError('Der Chat-Stand lässt sich gerade nicht speichern (Speicherplatz voll?) – zur Sicherheit wurde nichts gesendet.'); }
+    }
     async call(a, body) {
+        if (KEEP_FIRST.includes(a)) await this.keep(a === 'ack' || this.taking);   // erst auf der Platte, dann raus bzw. beim Server löschen (Empfangenes nur zusammen mit dem Verlauf)
         try { return await this.rawCall(a, body); } catch (e) { e.net = true; throw e; }
     }
     async rawCall(a, body) {
@@ -213,7 +221,8 @@ class Chat {
     async seal(to, msg, dev, mine, opts) {
         const box = this.box(), out = [];
         try {
-            for (const { target, all, ok, w } of to) {
+            for (const { target, all, ok: ok0, w } of to) {
+                const ok = ok0.filter(d => (this.trust.pin(target, d.device) || {}).st === 'ok');   // inzwischen anders entschieden?
                 const sk = d => target + '|' + d.device, name = d => target + '.' + d.device, others = d => all.map(x => x.device).filter(x => x !== d.device);
                 const proto = {}, why = {};
                 for (const d of ok) {
@@ -288,8 +297,8 @@ class Chat {
         return e;
     }
     /** neues eigenes Gerät entdeckt → sofort Bescheid geben (Entscheidung in der Oberfläche) */
-    onOwnDevice() {
-        try { this.app.tools.host.notify('📱 Neues Gerät in deinem Chat', 'Bist du das? Öffne den Chat und bestätige es – bis dahin bekommt es keine Kopien deiner Nachrichten.', false); } catch (e) { /* ohne Oberfläche */ }
+    onOwnDevice(first) {
+        try { this.app.tools.host.notify(first ? '📱 Eigene Geräte bestätigen' : '📱 Neues Gerät in deinem Chat', first ? 'Dein Chat ist auch auf einem anderen Gerät eingerichtet. Öffne den Chat und bestätige es einmal – bis dahin bekommt es keine Kopien deiner Nachrichten.' : 'Bist du das? Öffne den Chat und bestätige es – bis dahin bekommt es keine Kopien deiner Nachrichten.', false); } catch (e) { /* ohne Oberfläche */ }
     }
     /** Sitzung mit einem Gerät neu aufbauen: „hello“ mit neuem Pre-Key-Kopf (die Gegenseite sieht davon nichts; ältere Apps ignorieren den Inhalt) */
     heal(who, dev) {
@@ -376,9 +385,15 @@ class Chat {
             const dev = await this.device(), mine = this.me().account.vrc_id;
             const d = await this.call('fetch', { device: dev.id });
             const ids = [];
+            this.taking = d.msgs.length > 0;
             let got = d.msgs.length ? await this.lock(() => this.take(d.msgs, ids, mine)) : 0;
             got += this.groupRetry(mine);   // Gruppennachrichten, deren Schlüssel erst jetzt angekommen ist
-            if (ids.length) await this.call('ack', { device: dev.id, ids });
+            if (ids.length) {
+                this.put(this.key('chat_acked'), ids);   // schon verarbeitet: kommt das Löschen beim Server nicht an, wird nichts doppelt geöffnet
+                await this.call('ack', { device: dev.id, ids });
+                this.put(this.key('chat_acked'), []);
+            }
+            this.taking = false;
             const more = await this.lock(() => {
                 const dv = this.get(this.key('chat_dev'), null) || dev, sk2 = this.sig.available() ? this.sig.keys() : null;
                 if (sk2 && this.sig.refill(sk2, { opks: d.sig_opks, kybers: d.sig_kybers })) this.sig.saveKeys(sk2);
@@ -393,7 +408,7 @@ class Chat {
             try { await this.wait.tick(); } catch (e) { /* 9.9: Warte-Nachrichten – beim nächsten Abruf wieder */ }
             if (got && this.app.tools && this.app.tools.host && this.app.tools.host.notify && !this.focus) this.app.tools.host.notify('💬 Neue Nachricht', got + ' neue verschlüsselte Nachricht' + (got === 1 ? '' : 'en'), false);
             return got;
-        })().catch(e => { this.error = e.message; throw e; }).finally(() => { this.busy = null; });
+        })().catch(e => { this.error = e.message; throw e; }).finally(() => { this.busy = null; this.taking = false; });
         return this.busy;
     }
     /** eigene Geräteliste abfragen und prüfen (ohne dieses Gerät) */
@@ -406,12 +421,14 @@ class Chat {
     /** abgeholte Nachrichten öffnen (nur unter lock). ids = was danach beim Server gelöscht werden darf */
     async take(msgs, ids, mine) {
         const dev = this.get(this.key('chat_dev'), null), box = this.box(), lists = {}, wait = new Set();
+        const acked = new Set(this.get(this.key('chat_acked'), [])), t0 = Date.now();
         let got = 0, devChanged = false, offline = null;   // offline: erster Netzfehler – danach nicht für jede Nachricht neu warten
         /** Gerät des Absenders über die Vertrauensliste bestätigen; keys = Schlüssel der Sitzung/des Pre-Key-Kopfs, fresh = Liste neu holen */
         const pinOf = async (who, id, keys, fresh) => {
             let p = this.trust.pin(who, id);
             if (!p || fresh || (keys && !p.ik_dh)) {
                 if (offline) throw offline;
+                if (Date.now() - t0 > TAKE_MS) throw Object.assign(new Error('Zeit für diesen Abruf ist um.'), { net: true, later: true });
                 if (!lists[who]) { lists[who] = (await this.call('devices', { uid: who })).devices; this.trust.assess(who, lists[who].filter(d => d.device !== dev.id)); }
                 p = this.trust.pin(who, id);
                 if (p && keys && !p.ik_dh && lists[who].some(d => d.device === id)) { await this.learnDh(who, id, lists[who].map(d => d.device).filter(x => x !== id)); p = this.trust.pin(who, id); }
@@ -421,6 +438,7 @@ class Chat {
             return p;
         };
         for (const m of msgs) {
+            if (acked.has(m.id)) { ids.push(m.id); continue; }
             let env; try { env = JSON.parse(m.body); } catch (e) { ids.push(m.id); continue; }
             if (env && env.g) {   // 3.5 Gruppennachricht (Sender-Schlüssel)
                 ids.push(m.id);
@@ -469,7 +487,13 @@ class Chat {
                 else if (pin.st === 'new' && p.t !== 'call') { this.trust.hold(who, id, m, p); if (who !== mine) { got++; this.unreadMark(who); } }
             } catch (e) {
                 if (e.net) offline = e;
-                if (e.net && Date.now() - m.at * 1000 < RETRY_MS) { wait.add(sk); continue; }   // später erneut – nicht beim Server löschen
+                // später erneut – nicht beim Server löschen (die Frist läuft ab dem ersten Fehlversuch, nicht ab dem Absenden: man kann tagelang offline gewesen sein)
+                if (e.net) {
+                    if (this.late.size > 2000) this.late.clear();
+                    if (!this.late.has(m.id)) this.late.set(m.id, Date.now());
+                    if (e.later || Date.now() - this.late.get(m.id) < RETRY_MS) { wait.add(sk); continue; }
+                }
+                this.late.delete(m.id);
                 if (!ids.includes(m.id)) ids.push(m.id);
                 if (e.heal && (this.trust.pin(who, id) || {}).st === 'ok') this.heal(who, id);
                 if (dev.restoredAt && !e.alien && m.at * 1000 < dev.restoredAt + 60000) this.lostLine(who === mine ? 'system' : who, dev.restoredAt);
@@ -492,10 +516,13 @@ class Chat {
         for (const x of this.trust.take(uid, id)) if (on) try { this.handle(x.m, x.p, mine); } catch (e) { /* einzelne kaputte Nachricht */ }
     }
     /** Gruppen mit dieser Person: vor der nächsten Nachricht neue Schlüssel verteilen (jetzt auch an das angenommene Gerät) */
-    regroup(uid) { const g = this.groups(); let ch = false; for (const x of Object.values(g)) if (!x.left && x.members.some(u => str(u).toLowerCase() === str(uid).toLowerCase())) { x.rotate = true; ch = true; } if (ch) this.saveGroups(g); }
+    regroup(uid) { const g = this.groups(); let ch = false; for (const x of Object.values(g)) if (!x.left && x.members.some(u => str(u).toLowerCase() === str(uid).toLowerCase())) { x.rotate = true; ch = true; } if (ch) this.saveGroups(g);
+        const rc = this.get(this.key('rc_state'), null);   // 🔒-Kanäle genauso (wer im Kanal ist, weiß nur der Server → alle)
+        if (rc && rc.rooms) { for (const x of Object.values(rc.rooms)) x.my = null; this.put(this.key('rc_state'), rc); }
+    }
     /** entschlüsselte 1:1-Nutzlast anwenden (gleich für nexus-v1 und signal-v1) → true = neue Nachricht für den Zähler */
     handle(m, p, mine) {
-        if (p.t === 'gctl') { this.groupCtl(m.from, p, mine); return false; }
+        if (p.t === 'gctl') { this.groupCtl(m.from, p, mine, m.from_dev); return false; }
         if (p.t === 'akey' || p.t === 'akreq') { if (this.app.albums && this.app.albums.crypt) { const r = this.app.albums.crypt.onPayload(m.from, p); if (r && r.catch) r.catch(() => {}); } return false; }   // 9.9 Album-Schlüssel (nur über 1:1-E2E)
         if (p.t === 'rkey') { if (this.app.rooms && this.app.rooms.crypt) this.app.rooms.crypt.onKey(m.from, p, mine); return false; }   // 9.5 Sender-Schlüssel für 🔒-Kanäle (nur über 1:1-E2E)   // 3.5 Gruppen-Verwaltung und Sender-Schlüssel (nur über 1:1-E2E)
         if (p.t === 'call') { if (this.app.voice) this.app.voice.signal(m.from, p, mine); return false; }   // 3.7 Sprachanruf-Signalisierung
@@ -536,7 +563,7 @@ class Chat {
         if (uid === this.selfId()) throw new UserError(SELF_MSG);
         const dev = await this.device();
         const u = this.get(this.key('chat_unread'), {}); delete u[uid]; this.put(this.key('chat_unread'), u);
-        let safety = '', devices = [];
+        let safety = '', devices = [], wait = false;
         const signal = [];
         try {
             const theirs = (await this.call('devices', { uid })).devices, mine = await this.ownDevices();
@@ -545,11 +572,14 @@ class Chat {
             devices = theirs.map(d => ({ device: d.device, created: d.created }));
             const bad = this.trust.notices(uid).some(x => x.why === 'bad');
             // Nummer über alle Geräte beider Seiten; für dieses Gerät zählt immer der eigene Schlüssel, nicht die Angabe des Servers
-            const ownKeys = mine.filter(d => d.device !== dev.id).map(d => d.ik_sig).concat([dev.idSig.pub]);
-            if (theirs.length && !bad) safety = E.safetyNumber(ownKeys, theirs.map(d => d.ik_sig));
+            // Eigene Geräte zählen erst, wenn sie bestätigt sind – sonst würde die Nummer auch mit einem fremden Gerät auf beiden Seiten gleich aussehen.
+            const myId = this.me().account.vrc_id, others = mine.filter(d => d.device !== dev.id), ownSt = d => (this.trust.pin(myId, d.device) || {}).st;
+            const ownKeys = others.filter(d => ownSt(d) === 'ok').map(d => d.ik_sig).concat([dev.idSig.pub]);
+            wait = others.some(d => ownSt(d) === 'new');
+            if (theirs.length && !bad && !wait) safety = E.safetyNumber(ownKeys, theirs.map(d => d.ik_sig));
             this.shown.set(uid, { safety, ids: theirs.map(d => d.device) });
             // 8.3 Signal-Sicherheitsnummer (libsignal-Fingerprint) je Gerätepaar: dieses Gerät ↔ Gerät der Gegenseite
-            const sk = this.sig.available() ? this.sig.keys() : null, myId = this.me().account.vrc_id, box = this.box();
+            const sk = this.sig.available() ? this.sig.keys() : null, box = this.box();
             if (sk && !bad) for (const d of theirs) if (remoteCapable(d)) signal.push({ device: d.device, number: this.sig.safetyNumber(myId, sk.pub, uid, d.sig_ik), active: this.sig.hasSession(uid + '.' + d.device) });
             for (const d of devices) {
                 const pin = this.trust.pin(uid, d.device);
@@ -557,6 +587,7 @@ class Chat {
                 d.proto = this.protoFor(uid, theirs.find(x => x.device === d.device), box);
                 if (d.st === 'ok' && d.proto === DOWN) this.trust.mark(uid, d.device, DOWN);
             }
+            for (const d of others) if (ownSt(d) === 'ok' && this.protoFor(myId, d, box) === DOWN) this.trust.mark(myId, d.device, DOWN);
         } catch (e) { this.error = e.message; }
         const k = this.known()[uid] || {};
         // Gelesen-Häkchen: einmal je neuem Stand, abschaltbar
@@ -567,7 +598,7 @@ class Chat {
         }
         const favs = this.favs().filter(f => f.conv === uid).map(f => f.id);
         // 9.9: ohne Gerät der Gegenseite → Text darf warten (bleibt auf diesem Gerät); Sprach-Nachrichten-Stand für die Oberfläche
-        return { uid, messages: this.convs()[uid] || [], pins: cm.pins || [], favs, emoji: EMOJI, prefs: this.prefs(), safety, signal, devices, ready: devices.length > 0, verified: !!k.verified, changed: !!k.changed, error: this.error,
+        return { uid, messages: this.convs()[uid] || [], pins: cm.pins || [], favs, emoji: EMOJI, prefs: this.prefs(), safety, safety_wait: wait, signal, devices, ready: devices.length > 0, verified: !!k.verified, changed: !!k.changed, error: this.error,
             trust: { items: this.trust.open(uid), held: this.trust.heldCount(uid) }, own: this.ownNotices(),
             can_wait: !devices.length && !this.error, waiting: this.wait.info(uid), voice: this.voice.state() };
     }
@@ -676,7 +707,9 @@ class Chat {
         const all = this.groups(), g = all[str(env.g)];
         if (!g || g.left || !g.members.includes(m.from)) return null;
         const pk = m.from + '|' + str(env.s), peer = g.peers && g.peers[pk];
-        if (!peer) {   // Schlüssel noch nicht da – kurz aufheben und nach dem nächsten Abholen erneut versuchen
+        const st = peer && peer.dev ? (this.trust.pin(m.from, peer.dev) || {}).st : '';   // Gerät inzwischen abgelehnt oder wieder offen?
+        if (st === 'no') return null;
+        if (!peer || st === 'new') {   // Schlüssel noch nicht da – kurz aufheben und nach dem nächsten Abholen erneut versuchen
             if (!retry) { const pend = this.get(this.key('chat_gpend'), []); pend.push({ from: m.from, at: m.at, env, id: m.id }); this.put(this.key('chat_gpend'), pend.slice(-300)); }
             return { pending: true };
         }
@@ -713,7 +746,7 @@ class Chat {
         return got;
     }
     /** Gruppen-Steuerung (kommt nur über 1:1-E2E): sync = Name/Mitglieder (nur vom Admin), key = Sender-Schlüssel, leave */
-    groupCtl(from, p, mine) {
+    groupCtl(from, p, mine, dev) {
         const gid = str(p.gid);
         if (!/^[0-9a-f]{16}$/.test(gid)) return;
         const all = this.groups(), names = this.names(), nm = u => names[u] || (u === mine ? 'Du' : u.slice(0, 12) + '…');
@@ -741,7 +774,7 @@ class Chat {
             if (Buffer.from(str(p.ck), 'base64').length !== 32 || Buffer.from(str(p.sigPub), 'base64').length !== 32) return;
             g.peers = g.peers || {};
             const k = from + '|' + str(p.sid);
-            if (!g.peers[k]) g.peers[k] = { ck: str(p.ck), idx: Math.max(0, int(p.idx)), sigPub: str(p.sigPub), skipped: {} };
+            if (!g.peers[k]) g.peers[k] = { ck: str(p.ck), idx: Math.max(0, int(p.idx)), sigPub: str(p.sigPub), dev: str(dev), skipped: {} };
             this.saveGroups(all);
         } else if (p.op === 'leave') {
             if (!g || !g.members.includes(from)) return;
@@ -772,16 +805,17 @@ class Chat {
             case 'chat_verify': {
                 const uid = str(input.uid).toLowerCase(), on = input.on !== '0', sh = this.shown.get(uid);
                 if (!this.known()[uid]) throw new UserError('Noch keine Schlüssel bekannt.');
-                if (on && sh && (!sh.safety || (input.safety && str(input.safety) !== sh.safety))) throw new UserError('Die Sicherheitsnummer hat sich gerade geändert – bitte noch einmal vergleichen.');
-                const got = this.trust.verify(uid, on, sh ? sh.ids : []);
+                if (input.on === 'seen') { this.trust.seen(uid); return await this.open(uid); }   // Hinweis „Schlüssel geändert“ gelesen – nicht verglichen
+                if (on && (!sh || !sh.safety || (input.safety && str(input.safety) !== sh.safety))) throw new UserError('Die Sicherheitsnummer hat sich gerade geändert – bitte noch einmal vergleichen.');
+                const { got, lost } = this.trust.verify(uid, on, on ? sh.ids : []);
                 for (const id of got) this.release(uid, id, true);
-                if (got.length) this.regroup(uid);
+                if (got.length || lost.length) this.regroup(uid);
                 return await this.open(uid);
             }
             // Gerät eines Kontakts: annehmen / ablehnen / dem einfacheren Verfahren zustimmen
             case 'chat_trust': { const uid = str(input.uid).toLowerCase(); this.decide(uid, str(input.device), input.on !== '0', input.weak === '1'); return await this.open(uid); }
             // eigenes neues Gerät: „Das bin ich“ (Entfernen läuft über chat_device_remove)
-            case 'chat_device_own': { this.decide(this.me().account.vrc_id, str(input.device), true); return Object.assign(await this.action('chat_devices', {}), { msg: 'Gerät bestätigt – es bekommt ab jetzt Kopien deiner Nachrichten.' }); }
+            case 'chat_device_own': { this.decide(this.me().account.vrc_id, str(input.device), true, input.weak === '1'); return Object.assign(await this.action('chat_devices', {}), input.weak === '1' ? {} : { msg: 'Gerät bestätigt – es bekommt ab jetzt Kopien deiner Nachrichten.' }); }
             case 'chat_blur': this.focus = false; return { ok: true };
             // 9.5.2: kleine Statusabfrage für die rechte Leiste – richtet nichts ein, fragt nicht den Server (nur lokale Daten)
             case 'chat_state': {

@@ -16,11 +16,12 @@ const G = 'g:0123456789abcdef';
     let fid = '';
     const now = Date.now(), sent = [];
     // Geräteprüfung: ein eigenes neues Gerät und drei Geräte des Gegenübers mit Hinweis
-    const D = { own: [{ device: 'aaaa1111bbbb2222', why: 'new', created: 1766000000 }, { device: 'aaaa1111bbbb3333', why: 'back', created: 1766000000 }],
+    const D = { own: [{ device: 'aaaa1111bbbb2222', why: 'new', created: 1766000000 }, { device: 'aaaa1111bbbb3333', why: 'back', created: 1766000000 },
+        { device: 'aaaa1111bbbb4444', why: 'new', old: true, created: 1766000000 }, { device: 'aaaa1111bbbb5555', why: 'down', created: 1766000000 }],
         trust: { items: [{ device: 'cccc1111dddd2222', why: 'new', created: 1766000000 }, { device: 'cccc1111dddd3333', why: 'down', created: 1766000000 }, { device: 'cccc1111dddd4444', why: 'bad', created: 0 }], held: 2 } };
     const open = uid => uid === G ? { uid: G, group: { id: G.slice(2), name: 'Crew', admin: 'me', is_admin: true, left: false, members: [{ uid: 'usr_x', name: 'Ich', me: true, admin: true }, { uid: fid, name: 'Mira', me: false }] },
         messages: [{ id: 'm1', at: now - 5000, from: fid, text: 'Hi Crew' }], pins: [], favs: [], emoji: ['❤️'], names: { [fid]: 'Mira' }, ready: true, safety: '', devices: [], verified: false, changed: false }
-        : { uid, messages: [{ id: 'm1', at: now - 9000, text: 'Hallo!', me: false }].concat(sent), pins: [], favs: [], emoji: ['❤️', '👍'], names: {}, ready: true, safety: '12345 67890', devices: [{ device: 'cccc1111dddd5555', created: 1, st: 'no', proto: 'nexus-v1' }], signal: [], verified: false, changed: false, own: D.own, trust: D.trust };
+        : { uid, messages: [{ id: 'm1', at: now - 9000, text: 'Hallo!', me: false }].concat(sent), pins: [], favs: [], emoji: ['❤️', '👍'], names: {}, ready: true, safety: '12345 67890', devices: [{ device: 'cccc1111dddd5555', created: 1, st: 'no', proto: 'nexus-v1' }], signal: [], verified: false, changed: !D.seen, own: D.own, trust: D.trust, safety_wait: true };
     await p.route('**/nexus.php', async route => {
         const req = route.request();
         const body = req.postData() || '';
@@ -40,6 +41,7 @@ const G = 'g:0123456789abcdef';
         if (act === 'chat_prefs') return j({ prefs: { receipts: true } });
         if (act === 'chat_device_own') { D.own = D.own.filter(x => x.device !== q.get('device')); return j(devs()); }
         if (act === 'chat_trust') { D.trust = { items: D.trust.items.filter(x => x.device !== q.get('device')), held: 0 }; return j(open(q.get('uid'))); }
+        if (act === 'chat_verify') { D.seen = q.get('on') === 'seen'; return j(open(q.get('uid'))); }
         if (act === 'chat_open') return j(open(q.get('uid')));
         if (act === 'chat_send') { sent.push({ id: 'm' + (sent.length + 2), at: Date.now(), text: q.get('text'), me: true }); return j(open(q.get('uid'))); }
         if (act === 'chat_favs') return j({ items: [] });
@@ -78,6 +80,8 @@ const G = 'g:0123456789abcdef';
     const pane = '.u-pane[data-up="chat"] ';
     ok(/Neues eigenes Gerät/.test(await p.textContent(pane)) && /aaaa 1111 bbbb 2222/.test(await p.textContent(pane)) && await p.$(pane + '[data-chdevme="aaaa1111bbbb2222"]') && await p.$(pane + '[data-chdevrm="aaaa1111bbbb2222"]'), 'eigenes neues Gerät: Hinweis mit Kennung, „Das bin ich“ und „Entfernen“');
     ok(await p.$(pane + '[data-chtry="cccc1111dddd2222"]') && await p.$(pane + '[data-chtrw="cccc1111dddd3333"]') && !(await p.$(pane + '[data-chtry="cccc1111dddd4444"]')), 'Gerät des Gegenübers: Annehmen / Trotzdem senden, bei unpassenden Schlüsseln kein Annehmen');
+    ok(/nutzt deinen Chat schon/.test(await p.textContent(pane)) && await p.$(pane + '[data-chdevwk="aaaa1111bbbb5555"]') && !(await p.$(pane + '[data-chdevme="aaaa1111bbbb5555"]')), 'eigenes Gerät: schon vorhandenes heißt nicht „neu“, ohne Signal-Protokoll mit eigener Entscheidung');
+    await p.click(pane + '[data-chseen]'); await p.waitForFunction(() => !document.querySelector('.u-pane[data-up="chat"] [data-chseen]'), null, { timeout: 5000 }); ok(D.seen, 'Hinweis „Schlüssel geändert“ lässt sich ausblenden');
     ok(await p.$('#friendSide .ch-reqs [data-chtool="devices"]'), 'Hinweis auch über der Chat-Liste');
     if (process.env.DBG) console.log(await p.evaluate(() => ['.u-right', '.u-pane[data-up="chat"]', '.ch-conv-card', '.ch-msgs'].map(q => { const e = document.querySelector(q); const c = getComputedStyle(e); return q + ' ' + c.display + ' h=' + Math.round(e.getBoundingClientRect().height) + ' ov=' + c.overflowY + ' flex=' + c.flexGrow; })));
     // 3 Senden

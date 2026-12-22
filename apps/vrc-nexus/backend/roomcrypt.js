@@ -100,6 +100,7 @@ class RoomCrypt {
         const env = { v: 1, s: my.sid, i: my.idx, c: ct.toString('base64'), sig: gSign(my.sigPriv, Buffer.concat([aad, ct])) };
         my.ck = ghmac(ck, 2).toString('base64'); my.idx++; my.count++;
         this.save(s);
+        if (this.chat.keep) await this.chat.keep();   // Kettenstand erst auf die Platte, dann senden (db.js keep)
         try {
             const d = await this.call('enc_post', { room: roomId, mid, dev: dev.id, env, epoch: info.epoch });
             const s2 = this.state(); this.room(s2, roomId).cache[d.id] = Object.assign({ id: d.id, author: this.me(), created: d.created, verified: true }, msg); this.save(s2);

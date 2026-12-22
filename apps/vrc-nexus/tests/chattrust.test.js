@@ -299,4 +299,65 @@ module.exports = test => {
         assert.ok(a.convs()[g.uid].some(m => m.sys && /Nicht erreicht/.test(m.text)), 'sichtbar in der Gruppe');
         await a.act('chat_trust', { uid: B, device: i2, on: '1' }); assert.ok(a.groups()[g.uid.slice(2)].rotate); await a.send(g.uid, 'drei'); assert.ok(x.to(i2).length >= 2, 'Schlüssel + Nachricht');
     });
+    test('Chat-Geräteprüfung: „Stimmt überein“ gilt nur für angezeigte Geräte – beim Vergleich fehlende warten danach auf eine Entscheidung', async () => {
+        const x = mailbox(), a = client(x, A), b = client(x, B); await a.dev(); const ib = await b.dev(), b2 = client(x, B), i2 = await b2.dev(); await a.send(B, '1');
+        await assert.rejects(client(x, A, { db: a.mem }).act('chat_verify', { uid: B }), /noch einmal vergleichen/, 'ohne angezeigte Nummer kein „verifiziert“');
+        x.hook.devices = (u, l) => (u === B ? l.filter(d => d.device !== i2) : l);
+        let o = await a.act('chat_open', { uid: B }); o = await a.act('chat_verify', { uid: B, safety: o.safety }); assert.ok(o.verified);
+        x.hook = {}; x.inbox = []; await a.send(B, 'nur ans verglichene'); assert.deepStrictEqual([ib, i2].map(i => x.to(i).length), [1, 0]);
+        o = await a.act('chat_open', { uid: B }); assert.ok(o.verified); assert.deepStrictEqual(o.trust.items.map(i => [i.device, i.why]), [[i2, 'new']]);
+        // „Verstanden“ blendet nur den Hinweis aus
+        const c = client(x, A, { db: {} }); await c.dev(); await c.send(B, 'x'); await client(x, B).dev(); await c.send(B, 'y'); assert.ok(c.known()[B].changed);
+        o = await c.act('chat_verify', { uid: B, on: 'seen' }); assert.ok(!o.changed && !o.verified);
+    });
+    test('Chat-Geräteprüfung: Sicherheitsnummer zählt eigene Geräte erst nach der Bestätigung; schon vorhandene heißen nicht „neu“', async () => {
+        const x = mailbox(), a = client(x, A), b = client(x, B), a2 = client(x, A), i2 = await a2.dev(); await a.dev(); await b.dev();
+        a.put(a.key('chat_known'), { [A]: { keys: [x.devs[i2].ik_sig], verified: false, changed: false } });   // Eintrag aus der Zeit, als ein Chat mit sich selbst möglich war
+        let oa = await a.act('chat_open', { uid: B }); assert.deepStrictEqual([oa.safety, oa.safety_wait], ['', true]); assert.deepStrictEqual(oa.own.map(i => [i.why, i.old]), [['new', true]]); assert.match(a.notes[0][0], /bestätigen/);
+        await a.act('chat_device_own', { device: i2 }); oa = await a.act('chat_open', { uid: B }); assert.strictEqual(oa.safety, (await b.act('chat_open', { uid: A })).safety); assert.ok(oa.safety && !oa.safety_wait);
+        const s = stranger(); x.devs[s.id] = Object.assign({ uid: A, opks: [] }, s.entry); a.notes.length = 0; oa = await a.act('chat_open', { uid: B }); assert.deepStrictEqual(oa.own.map(i => [i.device, i.old]), [[s.id, undefined]]); assert.match(a.notes[0][0], /Neues Gerät/);
+        a.trust.decide(A, s.id, false); oa = await a.act('chat_open', { uid: B });
+        assert.ok(oa.safety && oa.safety !== (await b.act('chat_open', { uid: A })).safety, 'abgelehntes Gerät, das beim Gegenüber noch steht: Nummern weichen ab');
+    });
+    test('Chat-Geräteprüfung: Ablehnen wirkt sofort – auch mitten im Senden, in Gruppen und 🔒-Kanälen', async () => {
+        const x = mailbox(), a = client(x, A), b = client(x, B); await a.dev(); const ib = await b.dev(), b2 = client(x, B), i2 = await b2.dev(); await a.act('chat_open', { uid: B });
+        let go; const wait = new Promise(r => { go = r; }), call = a.call; a.call = async (q, y) => { const r = await call(q, y); if (q === 'devices' && y.uid === A) await wait; return r; };
+        const p = a.send(B, 'unterwegs'); await new Promise(r => setTimeout(r, 20)); a.decide(B, i2, false); go(); await p; a.call = call; assert.deepStrictEqual([ib, i2].map(i => x.to(i).length), [1, 0]);
+        const g = await a.act('chat_group_create', { name: 'G', members: B }); await b.sync(); await b.send(g.uid, 'eins'); await a.sync(); assert.deepStrictEqual(a.txt(g.uid), ['eins']);
+        a.put(a.key('rc_state'), { rooms: { 5: { my: { sid: 'x' }, peers: {}, cache: {} } } }); a.decide(B, ib, false); assert.strictEqual(a.get(a.key('rc_state')).rooms[5].my, null);
+        await b.send(g.uid, 'zwei'); await a.sync(); assert.deepStrictEqual(a.txt(g.uid), ['eins']);
+    });
+    test('Chat: nichts geht still verloren – lange offline, Bestätigung verloren, Gerät weg vor der Entscheidung; Zurückgehaltenes hat Grenzen', async () => {
+        const x = mailbox(), a = client(x, A), b = client(x, B), c = client(x, C); await a.dev(); const ib = await b.dev(); await c.dev();
+        const fail = (cl, act) => { const call = cl.call; cl.call = async (q, y) => { if (q === act) throw Object.assign(new Error('Netz'), { net: true }); return call(q, y); }; return () => { cl.call = call; }; };
+        await c.send(B, 'von vor drei Tagen'); x.to(ib)[0].at -= 3 * 86400; let ok = fail(b, 'devices'); await b.sync(); ok(); assert.deepStrictEqual(b.err(C), []); await b.sync(); assert.deepStrictEqual(b.txt(C), ['von vor drei Tagen']);
+        await a.send(B, '1'); await a.send(B, '2'); ok = fail(b, 'ack'); await assert.rejects(b.sync()); ok(); await b.sync(); assert.deepStrictEqual([b.txt(A), b.err(A), x.to(ib).length], [['1', '2'], [], 0], 'zweite Zustellung ohne Fehlerzeile');
+        let o = await a.act('chat_open', { uid: B }); await a.act('chat_verify', { uid: B, safety: o.safety }); const b2 = client(x, B), i2 = await b2.dev(); await b2.send(A, 'vom neuen Gerät'); await a.sync(); delete x.devs[i2];
+        o = await a.act('chat_open', { uid: B }); assert.deepStrictEqual(o.trust.items.map(i => i.why), ['new']); o = await a.act('chat_trust', { uid: B, device: i2, on: '1' }); assert.ok(o.messages.some(m => m.text === 'vom neuen Gerät') && !o.trust.items.length);
+        const t = a.trust, id = i => i.toString(16).padStart(16, '0'); for (let i = 0; i < 60; i++) t.hold(B, id(i), { id: i }, {}); assert.strictEqual(Object.keys(t.held()).length, 50); assert.ok(t.held()[B + '|' + id(59)]);
+        const h = t.held(); for (const l of Object.values(h)) l[0].t = Date.now() - 31 * 86400000; a.put(a.key('chat_held'), h); t.hold(B, id(1), { id: 1 }, {}); assert.strictEqual(t.heldCount(B), 1);
+    });
+    test('Chat-Sitzungen: Nummern im Pre-Key-Kopf müssen Zahlen sein (sonst fehlte der Eintrag in der Merkliste)', async () => {
+        const x = mailbox(), a = client(x, A), b = client(x, B); await a.dev(); const ib = await b.dev(); x.devs[ib].opks = []; await a.send(B, 'x');
+        const dev = b.get(b.key('chat_dev')); E.rotateSpk(dev); b.put(b.key('chat_dev'), dev); const m = x.to(ib)[0], good = m.body;
+        for (const f of [p => { p.spk = String(p.spk); }, p => { p.spk = [p.spk]; }, p => { p.opk = '0'; }]) { const e = JSON.parse(good); f(e.pre); m.body = JSON.stringify(e); x.inbox = [copy(m)]; await b.sync(); assert.deepStrictEqual(b.txt(A), []); }
+        x.inbox = [Object.assign(m, { body: good })]; await b.sync(); assert.deepStrictEqual(b.txt(A), ['x']); assert.strictEqual(Object.keys(b.box().eks).length, 1);
+    });
+    test('Chat: Sitzungsstand liegt auf der Platte, bevor etwas das Gerät verlässt – Absturz direkt nach dem Senden oder Empfangen', async () => {
+        for (const signal of [false, true]) {
+            const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nx-crash-')), 'nexus.sqlite'), x = mailbox(), b = client(x, B, { signal }); await b.dev();
+            const start = async () => { const db = await openDatabase(file), a = client(x, A, { db, signal }); delete a.call; a.rawCall = x.api(A); a.db = db; return a; };
+            let a = await start(); await a.dev(); await a.send(B, '1'); const g = await a.act('chat_group_create', { name: 'G', members: B }); await a.send(g.uid, 'g1'); await b.sync(); a.db.save(); assert.ok(!fs.existsSync(file + '.chat'));
+            await a.send(B, '2'); await a.send(g.uid, 'g2'); clearTimeout(a.db.timer);   // Absturz: die Datenbank selbst wurde nicht mehr geschrieben
+            fs.appendFileSync(file + '.chat', '\n{"n":99,"kv":{"chat_se');               // letzte Zeile nur halb geschrieben
+            a = await start(); assert.ok(!fs.existsSync(file + '.chat'), 'nachgetragen und in der Datenbank'); await a.send(B, '3'); await a.send(g.uid, 'g3'); await b.sync();
+            assert.deepStrictEqual([b.txt(A), b.txt(g.uid), b.err(A)], [['1', '2', '3'], ['g1', 'g2', 'g3'], []]); assert.strictEqual(twice(x), 0);
+            const gi = x.log.flatMap(l => (l.a === 'send' ? l.b.msgs : [])).map(m => JSON.parse(m.body)).filter(e => e.g).map(e => e.s + e.i); assert.strictEqual(new Set(gi).size, gi.length);
+            // Empfangenes ist gesichert, bevor es beim Server gelöscht wird; eine ältere Zwischen-Datei zählt nicht
+            a.db.save(); await b.send(A, 'Antwort'); await a.sync(); const old = fs.readFileSync(file + '.chat'); clearTimeout(a.db.timer); a = await start(); assert.ok(a.txt(B).includes('Antwort'));
+            await a.send(B, '4'); a.db.save(); fs.writeFileSync(file + '.chat', old); clearTimeout(a.db.timer); a = await start(); await a.send(B, '5'); await b.sync(); assert.strictEqual(twice(x), 0); assert.deepStrictEqual(b.err(A), []); assert.ok(b.txt(A).includes('5'));
+            // Speichern geht nicht → es wird nichts verschickt
+            const n = x.inbox.length; a.db.keep = async () => { throw new Error('ENOSPC'); }; await assert.rejects(a.send(B, '6'), /nicht speichern/); assert.strictEqual(x.inbox.length, n); clearTimeout(a.db.timer);
+        }
+    });
 };

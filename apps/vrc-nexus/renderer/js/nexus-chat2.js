@@ -70,9 +70,15 @@
         if (!(items || []).length) return '';
         const txt = { new: T('Ein neues Gerät ist für deinen Chat angemeldet. Bist du das? Bis du es bestätigst, bekommt es keine Kopien deiner Nachrichten. Vergleiche die Kennung mit der auf dem anderen Gerät (Chat → Geräte).'),
             back: T('Ein Gerät, das du entfernt hast, hat sich wieder angemeldet. Es bekommt keine Kopien. Warst du das nicht, ändere das Passwort deiner GhostID.'),
+            down: T('Dieses Gerät bietet das Signal-Protokoll plötzlich nicht mehr an. Bis du entscheidest, bekommt es keine Kopien.'),
+            nokey: T('Für dieses Gerät gibt es gerade keine prüfbaren Schlüssel. Nexus versucht es bei der nächsten Nachricht wieder.'),
             bad: T('Die Schlüssel dieses Geräts passen nicht zusammen. Es bekommt keine Kopien.') };
-        return '<div class="nc-card ch-reqs" role="region" aria-label="' + esc(T('Neues eigenes Gerät')) + '"><b>📱 ' + esc(T('Neues eigenes Gerät')) + '</b>' + items.map(x => '<div class="ch-req"><p class="small">' + esc(txt[x.why] || txt.bad) + '</p><span class="small">' + devId(x.device) + devDate(x.created) + '</span><div class="nc-row">' + ownBtns(x.device, x.why !== 'bad') + '</div></div>').join('') + '</div>';
+        const old = T('Dieses Gerät nutzt deinen Chat schon. Eigene Geräte bestätigst du einmal selbst: Gehört es dir? Bis dahin bekommt es keine Kopien deiner Nachrichten. Vergleiche die Kennung mit der auf dem anderen Gerät (Chat → Geräte).');
+        return '<div class="nc-card ch-reqs" role="region" aria-label="' + esc(ownTitle(items)) + '"><b>📱 ' + esc(ownTitle(items)) + '</b>' + items.map(x => '<div class="ch-req"><p class="small">' + esc(x.old ? old : txt[x.why] || txt.bad) + '</p><span class="small">' + devId(x.device) + devDate(x.created) + '</span><div class="nc-row">'
+            + (x.why === 'down' ? devBtn('data-chdevwk', x.device, esc(T('Trotzdem senden'))) : '') + ownBtns(x.device, x.why === 'new' || x.why === 'back') + '</div></div>').join('') + '</div>';
     }
+    /** „neu“ steht nur da, wenn wirklich ein Gerät dazugekommen ist */
+    const ownTitle = items => T(items.some(x => (x.why === 'new' && !x.old) || x.why === 'back') ? 'Neues eigenes Gerät' : items.some(x => x.why === 'new') ? 'Eigenes Gerät bestätigen' : 'Gerät prüfen');
     /** Geräte des Gegenübers, an die gerade nichts geht */
     function peerHtml(tr) {
         const items = (tr && tr.items) || [];
@@ -107,7 +113,7 @@
         const safety = !S.showSafety ? '' : '<div class="tts-help">'
             + ((o.signal || []).length ? '<b>🔐 ' + esc(T('Signal-Sicherheitsnummer')) + '</b><br>' + o.signal.map(x => '<span class="small muted">' + esc(T('Dieses Gerät ↔ Gerät')) + ' ' + esc(x.device.slice(0, 6)) + (x.active ? ' · ' + esc(T('Signal-Protokoll aktiv')) : '') + '</span><br><code class="ch-sn">' + esc(x.number) + '</code><br>').join('')
                 + '<span class="small">' + esc(T('Diese Nummer berechnet die Signal-Bibliothek (libsignal) – die Gegenseite sieht für dieses Gerätepaar dieselbe.')) + '</span><br><br><b>' + esc(T('Alle Geräte')) + '</b><br>' : '<b>' + esc(T('Sicherheitsnummer')) + '</b><br>')
-            + '<code class="ch-sn">' + esc(o.safety || '–') + '</code><br><span class="small">' + esc(T('Vergleicht die Nummer persönlich (z. B. in VRChat). Stimmt sie überein, liest niemand mit.')) + '</span>'
+            + '<code class="ch-sn">' + esc(o.safety || '–') + '</code><br>' + (o.safety_wait ? '<span class="small">📱 ' + esc(T('Entscheide zuerst über dein eigenes Gerät (oben im Chat) – danach steht hier die Nummer.')) + '</span><br>' : '') + '<span class="small">' + esc(T('Vergleicht die Nummer persönlich (z. B. in VRChat). Stimmt sie überein, liest niemand mit.')) + '</span>'
             + ((o.devices || []).length ? '<br><span class="small muted">' + o.devices.map(x => esc(x.device.slice(0, 6)) + ': ' + esc(x.proto === 'signal-v1' ? T('Signal-Protokoll (libsignal)') : T('Nexus-Protokoll'))).join(' · ') + '</span>' : '')
             + (o.devices || []).filter(x => x.st === 'no').map(x => '<div class="nc-row ch-req"><span class="small">' + esc(T('Abgelehnt')) + ': ' + devId(x.device) + '</span>' + devBtn('data-chtry', x.device, esc(T('Annehmen'))) + '</div>').join('')
             + '<div class="nc-row"><button type="button" class="btn btn-sm btn-gold"' + (o.safety ? '' : ' disabled') + ' data-chverify="1">✔ ' + esc(T('Stimmt überein')) + '</button></div></div>';
@@ -115,7 +121,7 @@
         const vc = window.NexusChatVoice;
         const hint = ownHtml(o.own) + peerHtml(o.trust);
         return head + gmem + (hint ? '<div class="ch-hints" tabindex="0" role="group" aria-label="' + esc(T('Gerät prüfen')) + '">' + hint + '</div>' : '')
-            + (o.changed ? '<div class="tts-help">⚠ ' + esc(T('Die Schlüssel dieser Person haben sich geändert (neues Gerät oder neu eingerichtet). Vergleiche die Sicherheitsnummer, bevor du Vertrauliches schreibst.')) + '</div>' : '') + safety
+            + (o.changed ? '<div class="tts-help">⚠ ' + esc(T('Die Schlüssel dieser Person haben sich geändert (neues Gerät oder neu eingerichtet). Vergleiche die Sicherheitsnummer, bevor du Vertrauliches schreibst.')) + ' <button type="button" class="btn btn-sm" data-chseen="1">' + esc(T('Verstanden')) + '</button></div>' : '') + safety
             + (!o.ready && !g && !o.can_wait ? '<p class="small bad">' + esc(T('Diese Person hat den Chat noch nicht eingerichtet (muss Community → Chat einmal öffnen).')) + '</p>' : '')
             + (!o.ready && !g && o.can_wait ? '<div class="tts-help ch-waitinfo">⏳ <b>' + esc(T('Diese Person nutzt Nexus (noch) nicht.')) + '</b> '
                 + esc(T('Deine Textnachricht bleibt verschlüsselt auf diesem Gerät. Zugestellt wird sie erst, wenn die Person Nexus nutzt, ihr VRChat-Konto über GhostNode verbindet und deine Anfrage annimmt – sonst verfällt sie nach 30 Tagen. GhostNode erfährt nur, dass du wartest, nie den Inhalt. Über VRChat wird nichts gesendet.'))
@@ -150,7 +156,7 @@
         if (v === 'devices') {
             const dl = x => esc(new Date(x * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE'));
             return '<h4>📱 ' + esc(T('Meine Chat-Geräte')) + '</h4><p class="small muted">' + esc(T('Jedes Gerät hat eigene Schlüssel. Nachrichten gehen an alle aktiven Geräte. Entferne Geräte, die du nicht mehr nutzt.')) + '</p>'
-                + (S.devs ? ((S.devs.own || []).some(x => x.why === 'new') ? '<div class="tts-help">📱 ' + esc(T('Ein neues Gerät ist für deinen Chat angemeldet. Bist du das? Bis du es bestätigst, bekommt es keine Kopien deiner Nachrichten. Vergleiche die Kennung mit der auf dem anderen Gerät (Chat → Geräte).')) + '</div>' : '') + S.devs.items.map(d => '<div class="nc-row ch-dev"><span>' + (d.current ? '💻 <b>' + esc(T('Dieses Gerät')) + '</b>' : '📱 ' + esc(T('Gerät'))) + ' ' + devId(d.device) + '<small> · ' + esc(T('eingerichtet')) + ' ' + dl(d.created)
+                + (S.devs ? ((S.devs.own || []).some(x => x.why === 'new' && !x.old) ? '<div class="tts-help">📱 ' + esc(T('Ein neues Gerät ist für deinen Chat angemeldet. Bist du das? Bis du es bestätigst, bekommt es keine Kopien deiner Nachrichten. Vergleiche die Kennung mit der auf dem anderen Gerät (Chat → Geräte).')) + '</div>' : '') + S.devs.items.map(d => '<div class="nc-row ch-dev"><span>' + (d.current ? '💻 <b>' + esc(T('Dieses Gerät')) + '</b>' : '📱 ' + esc(T('Gerät'))) + ' ' + devId(d.device) + '<small> · ' + esc(T('eingerichtet')) + ' ' + dl(d.created)
                     + (d.last_seen ? ' · ' + esc(T('zuletzt aktiv')) + ' ' + dl(d.last_seen) : '') + '</small></span>' + (d.st && d.st !== 'ok' ? '<br><small class="bad">⚠ ' + esc(T('bekommt keine Kopien')) + '</small>' : '') + (d.current ? '' : '<span class="nc-row" style="margin-left:auto">' + ownBtns(d.device, d.st === 'new' || d.st === 'no') + '</span>') + '</div>').join('') : '<div class="vx-loading">…</div>')
                 + '<label class="check small" style="margin-top:12px"><input type="checkbox" data-chreceipts="1"' + (!S.prefs || S.prefs.receipts ? ' checked' : '') + '> ' + esc(T('Gelesen-Häkchen senden (die andere Seite sieht ✓✓, wenn du gelesen hast)')) + '</label>';
         }
@@ -253,7 +259,7 @@
         if (opts.noList) return h;
         if (S.setup === false) return h + '<div class="nc-card"><p class="small">' + esc(T('Der Chat ist auf diesem Gerät noch nicht eingerichtet. Beim Einrichten wird ein Geräte-Schlüssel erzeugt – nur du und dein Gegenüber können Nachrichten lesen.')) + '</p><button type="button" class="btn btn-sm btn-gold" data-chsetup="1">🔐 ' + esc(T('Chat einrichten')) + '</button></div>';
         if (!S.list) return h + '<div class="fs-empty">' + (S.err ? '⚠ ' + esc(S.err) : esc(T('Lade …'))) + '</div>';
-        if ((S.own || []).length) h += '<div class="nc-card ch-reqs" role="region" aria-label="' + esc(T('Neues eigenes Gerät')) + '"><b>📱 ' + esc(T('Neues eigenes Gerät')) + '</b><div class="ch-req"><p class="small">' + esc(T('Bist du das? Bis du es bestätigst, bekommt es keine Kopien deiner Nachrichten.')) + '</p><div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-chtool="devices">' + esc(T('Gerät prüfen')) + '</button></div></div></div>';
+        if ((S.own || []).length) h += '<div class="nc-card ch-reqs" role="region" aria-label="' + esc(ownTitle(S.own)) + '"><b>📱 ' + esc(ownTitle(S.own)) + '</b><div class="ch-req"><p class="small">' + esc(T('Bist du das? Bis du es bestätigst, bekommt es keine Kopien deiner Nachrichten.')) + '</p><div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-chtool="devices">' + esc(T('Gerät prüfen')) + '</button></div></div></div>';
         h += reqHtml();
         const list = S.list.filter(c => !q || nameOf(c.uid, c).toLowerCase().includes(q));
         return h + (list.length ? '<div class="ch-rows">' + list.map(row).join('') + '</div>' : '<p class="fs-empty">' + esc(T(q ? 'Keine Treffer.' : 'Noch keine Unterhaltungen.')) + '</p>')
@@ -323,6 +329,9 @@
             if (!(await UI.confirmAsk(T('Ist das wirklich dein Gerät? Es bekommt dann Kopien aller neuen Nachrichten.')))) return;
             return api('chat_device_own', { device: me.dataset.chdevme }).then(d => { S.devs = d; S.own = d.own || []; toast(T(d.msg)); if (S.uid && !S.view) loadConv(); else render(); emit(); }).catch(x => toast(x.message, true));
         }
+        const dw = t.closest('[data-chdevwk]');
+        if (dw) { if (!(await UI.confirmAsk(T('An dieses Gerät mit dem Nexus-Protokoll senden? Die Nachrichten bleiben Ende-zu-Ende-verschlüsselt, nur ohne das Signal-Protokoll.')))) return; return api('chat_device_own', { device: dw.dataset.chdevwk, weak: '1' }).then(d => { S.devs = d; S.own = d.own || []; if (S.uid && !S.view) loadConv(); else render(); emit(); }).catch(x => toast(x.message, true)); }
+        if (t.closest('[data-chseen]')) return api('chat_verify', { uid: S.uid, on: 'seen' }).then(after).catch(x => toast(x.message, true));
         const ty = t.closest('[data-chtry]'), tn = t.closest('[data-chtrn]'), tw = t.closest('[data-chtrw]');
         if (ty) return api('chat_trust', { uid: S.uid, device: ty.dataset.chtry, on: '1' }).then(after).catch(x => toast(x.message, true));
         if (tn) return api('chat_trust', { uid: S.uid, device: tn.dataset.chtrn, on: '0' }).then(after).catch(x => toast(x.message, true));

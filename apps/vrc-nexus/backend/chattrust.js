@@ -19,7 +19,7 @@ const { str, int } = require('./util');
 
 const raw = s => Buffer.from(str(s), 'base64');
 const same = (a, b) => { const x = raw(a), y = raw(b); return x.length === 32 && x.equals(y); };
-const HELD_MAX = 200;
+const HELD_MAX = 200, HELD_DEVS = 50, HELD_MS = 30 * 86400000;
 
 class ChatTrust {
     /** chat: get/put/key/me (verschlüsselter Speicher je Konto) */
@@ -28,12 +28,12 @@ class ChatTrust {
     save(k) { this.chat.put(this.chat.key('chat_known'), k); }
     uid(u) { return str(u).toLowerCase(); }
     isOwn(u) { return this.uid(u) === this.uid(this.chat.me().account.vrc_id); }
-    /** Eintrag der Person; bisherige Schlüssel-Liste einmalig als Pins übernehmen (dorthin wurde schon gesendet) */
+    /** Eintrag der Person; bisherige Schlüssel-Liste einmalig als Pins übernehmen (dorthin wurde schon gesendet; eigene Geräte nie) */
     entry(k, uid) {
         const e = k[uid] = k[uid] || { keys: [], verified: false, changed: false };
         if (!e.dev) {
             e.dev = {};
-            for (const x of e.keys || []) if (raw(x).length === 32) e.dev[E.deviceId(x)] = { ik_sig: x, ik_dh: '', at: Date.now(), how: 'tofu', st: 'ok' };
+            if (!this.isOwn(uid)) for (const x of e.keys || []) if (raw(x).length === 32) e.dev[E.deviceId(x)] = { ik_sig: x, ik_dh: '', at: Date.now(), how: 'tofu', st: 'ok' };
         }
         e.warn = e.warn || {};
         return e;
@@ -53,7 +53,7 @@ class ChatTrust {
     /** Geräteliste vom Server prüfen und Pins fortschreiben. → Geräte, an die gesendet werden darf */
     assess(uid, devs) {
         uid = this.uid(uid);
-        const k = this.all(), before = JSON.stringify(k), e = this.entry(k, uid), own = this.isOwn(uid), had = Object.keys(e.dev).length > 0, ok = [], warn = {};
+        const k = this.all(), before = JSON.stringify(k), first = !(k[uid] && k[uid].dev), e = this.entry(k, uid), own = this.isOwn(uid), had = Object.keys(e.dev).length > 0, ok = [], warn = {};
         let fresh = 0;
         for (const d of devs) {
             const id = str(d.device);
@@ -68,6 +68,7 @@ class ChatTrust {
                 if (Object.entries(k).some(([u, x]) => u !== uid && ((x.dev && x.dev[id]) || (x.keys || []).some(y => same(y, d.ik_sig))))) { bad(); continue; }
                 const cert = this.certified(e, d);
                 p = e.dev[id] = { ik_sig: str(d.ik_sig), ik_dh: '', at: Date.now(), how: cert ? 'cert' : 'tofu', st: cert || !(own || e.verified) ? 'ok' : 'new' };
+                if (own && first) p.old = 1;   // war schon da, als dieses Gerät die Liste zum ersten Mal geprüft hat
                 if (p.st === 'new') fresh++;
                 else if (had && !cert) e.changed = true;
             }
@@ -81,7 +82,7 @@ class ChatTrust {
         e.keys = devs.map(d => str(d.ik_sig)).filter(x => raw(x).length === 32).sort();
         e.warn = warn;
         if (JSON.stringify(k) !== before) this.save(k);
-        if (own && fresh && this.chat.onOwnDevice) this.chat.onOwnDevice(fresh);
+        if (own && fresh && this.chat.onOwnDevice) this.chat.onOwnDevice(first);
         return ok;
     }
     /** Hinweis aus dem Senden: 'down' (signal-v1 fehlt plötzlich), 'bad' (Paket passt nicht), 'nokey' (kein Paket) – '' = wieder in Ordnung */
@@ -94,9 +95,13 @@ class ChatTrust {
     }
     /** offene Hinweise für die Oberfläche */
     notices(uid) {
-        const e = this.all()[this.uid(uid)];
+        uid = this.uid(uid);
+        const e = this.all()[uid];
         if (!e || !e.dev) return [];
-        return Object.entries(e.warn || {}).map(([device, why]) => ({ device, why: this.isOwn(uid) && why === 'no' ? 'back' : why, created: int((e.dev[device] || {}).created) }));
+        const warn = Object.assign({}, e.warn);
+        // Gerät steht nicht mehr in der Liste, hat aber noch zurückgehaltene Nachrichten → weiter zur Entscheidung anbieten
+        for (const id of Object.keys(this.held())) { const [u, d] = id.split('|'); if (u === uid && !warn[d] && (e.dev[d] || {}).st === 'new') warn[d] = 'new'; }
+        return Object.entries(warn).map(([device, why]) => { const p = e.dev[device] || {}; return Object.assign({ device, why: this.isOwn(uid) && why === 'no' ? 'back' : why, created: int(p.created) }, p.old && why === 'new' ? { old: true } : {}); });
     }
     /** Hinweise, die eine Entscheidung oder Aufmerksamkeit brauchen (abgelehnte Geräte von Kontakten nicht) */
     open(uid) { return this.notices(uid).filter(x => x.why !== 'no'); }
@@ -112,23 +117,33 @@ class ChatTrust {
             if (on && !own && e.verified) { e.verified = false; e.changed = true; }   // angenommen, aber die (neue) Sicherheitsnummer ist noch nicht verglichen
         });
     }
-    /** Sicherheitsnummer verglichen: gilt genau für die Geräte, die dabei angezeigt wurden */
+    /** Sicherheitsnummer verglichen: gilt genau für die Geräte, die dabei angezeigt wurden – alle anderen warten wieder auf eine Entscheidung.
+     *  → { got: angenommene, lost: zurückgestufte Geräte } */
     verify(uid, on, shown) {
         const k = this.all(); uid = this.uid(uid);
         if (!k[uid]) return null;
-        const e = this.entry(k, uid), got = [];
+        const e = this.entry(k, uid), got = [], lost = [];
         e.verified = !!on; e.changed = false;
-        if (on) for (const id of shown || []) { const p = e.dev[id]; if (p && p.st === 'new') { p.st = 'ok'; p.how = 'user'; p.at = Date.now(); delete e.warn[id]; got.push(id); } }
+        if (on) for (const [id, p] of Object.entries(e.dev)) {
+            if (shown.includes(id)) { if (p.st === 'new') { p.st = 'ok'; p.how = 'user'; p.at = Date.now(); delete e.warn[id]; got.push(id); } }
+            else if (p.st === 'ok') { p.st = 'new'; lost.push(id); }
+        }
         this.save(k);
-        return got;
+        return { got, lost };
     }
+
+    /** Hinweis auf geänderte Schlüssel ausblenden (am Vertrauen ändert sich nichts) */
+    seen(uid) { const k = this.all(), e = k[this.uid(uid)]; if (e && e.changed) { e.changed = false; this.save(k); } }
 
     // ---------- Zurückgehaltenes von noch nicht bestätigten Geräten (bleibt verschlüsselt auf diesem Gerät) ----------
     held() { return this.chat.get(this.chat.key('chat_held'), {}); }
     hold(uid, dev, m, p) {
         const h = this.held(), id = this.uid(uid) + '|' + dev, l = h[id] = h[id] || [];
-        l.push({ m: { id: m.id, from: m.from, from_dev: m.from_dev, at: m.at }, p });
+        l.push({ m: { id: m.id, from: m.from, from_dev: m.from_dev, at: m.at }, p, t: Date.now() });
         if (l.length > HELD_MAX) l.splice(0, l.length - HELD_MAX);
+        // aufräumen: 30 Tage ohne Entscheidung (länger hält auch der Briefkasten nichts), höchstens HELD_DEVS Geräte
+        for (const [k, v] of Object.entries(h)) { h[k] = v.filter(x => Date.now() - (x.t || 0) < HELD_MS); if (!h[k].length) delete h[k]; }
+        for (const k of Object.keys(h).filter(x => x !== id).slice(0, Math.max(0, Object.keys(h).length - HELD_DEVS))) delete h[k];
         this.chat.put(this.chat.key('chat_held'), h);
     }
     heldCount(uid) { const u = this.uid(uid) + '|'; return Object.entries(this.held()).reduce((n, [k, l]) => n + (k.startsWith(u) ? l.length : 0), 0); }

@@ -243,7 +243,7 @@ class Profiles {
         if (p.id === 'main') throw new UserError('Das erste Konto bleibt erhalten (dort liegen deine bisherigen Daten).');
         this.needOwner();
         if (p.role === 'owner' && j.list.filter(x => x.role === 'owner').length < 2) throw new UserError('Der letzte Verwalter kann nicht entfernt werden.');
-        for (const f of [p.file, p.file + '.tmp']) { try { fs.unlinkSync(path.join(this.dir, f)); } catch (e) { /* schon weg */ } }
+        for (const f of [p.file, p.file + '.tmp', p.file + '.chat']) { try { fs.unlinkSync(path.join(this.dir, f)); } catch (e) { /* schon weg */ } }
         j.list = j.list.filter(x => x !== p);
         save(this.dir, j);
         try { if (this.app.vaccounts) this.app.vaccounts.dropProfile(p.id); } catch (e) { /* 9.9.4: gespeicherte VRChat-Konten des Profils (Sitzung, Passwort) sofort mit entfernen */ }

@@ -95,6 +95,7 @@ function initiate(dev, b) {
 /** Empfänger: erste Nachricht mit Pre-Key-Kopf → Sitzung */
 function accept(dev, pre) {
     if ([pre.ik_dh, pre.ik_sig, pre.ek].some(x => unb64(x).length !== 32)) throw new Error('Pre-Key-Kopf unvollständig.');
+    if (!Number.isInteger(pre.spk) || !(pre.opk === undefined || Number.isInteger(pre.opk))) throw new Error('Pre-Key-Nummer ungültig.');
     const spkPriv = pre.spk === dev.spk.id ? dev.spk.priv : dev.oldSpk && dev.oldSpk[pre.spk] && dev.oldSpk[pre.spk].priv;
     if (!spkPriv) throw new Error('Unbekannter signierter Pre-Key.');
     const parts = [dh(spkPriv, pre.ik_dh), dh(dev.idDh.priv, pre.ek), dh(spkPriv, pre.ek)];

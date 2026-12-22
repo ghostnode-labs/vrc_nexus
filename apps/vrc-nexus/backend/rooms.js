@@ -19,7 +19,7 @@ const MIN_BACKOFF = 5000, MAX_BACKOFF = 10 * 60000;
 class Rooms {
     constructor(app, opts = {}) {
         this.app = app; this.list = null; this.dirty = new Set(); this.ws = null; this.live = false; this.liveTok = ''; this.retryAt = 0; this.backoff = MIN_BACKOFF; this.activeAt = 0;
-        this.crypt = new RoomCrypt({ me: () => app.chat.me(), key: k => app.chat.key(k), get: (k, d) => app.chat.get(k, d), put: (k, v) => app.chat.put(k, v), device: () => app.chat.device(), sendPayload: (u, p) => app.chat.sendPayload(u, p) }, (a, b) => this.call(a, b));
+        this.crypt = new RoomCrypt({ me: () => app.chat.me(), key: k => app.chat.key(k), get: (k, d) => app.chat.get(k, d), put: (k, v) => app.chat.put(k, v), keep: () => app.chat.keep(), device: () => app.chat.device(), sendPayload: (u, p) => app.chat.sendPayload(u, p) }, (a, b) => this.call(a, b));
         if (opts.timers !== false) { this.timer = setInterval(() => this.liveTick(), 15000); if (this.timer.unref) this.timer.unref(); }
     }
     call(a, body) { return this.app.comm.call(a, body || {}); }
