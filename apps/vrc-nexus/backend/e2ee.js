@@ -122,8 +122,10 @@ function accept(dev, pre) {
 }
 
 // ---------- Double Ratchet ----------
-function kdfRk(rk, dhOut) { const o = hkdf(dhOut, unb64(rk), INFO_RK, 64); return [b64(o.subarray(0, 32)), b64(o.subarray(32))]; }
-function kdfCk(ck) { const k = unb64(ck); return [b64(hmac(k, Buffer.from([1]))), b64(hmac(k, Buffer.from([2])))]; }   // [Nachrichtenschlüssel, nächste Kette]
+/** 32-Byte-Schlüssel einer Kette; fehlt er (z. B. noch keine Empfangskette), darf nie mit einem leeren Schlüssel gerechnet werden */
+function chainKey(k) { const b = unb64(k); if (b.length !== 32) throw new Error('Keine Schlüsselkette für diese Nachricht.'); return b; }
+function kdfRk(rk, dhOut) { const o = hkdf(dhOut, chainKey(rk), INFO_RK, 64); return [b64(o.subarray(0, 32)), b64(o.subarray(32))]; }
+function kdfCk(ck) { const k = chainKey(ck); return [b64(hmac(k, Buffer.from([1]))), b64(hmac(k, Buffer.from([2])))]; }   // [Nachrichtenschlüssel, nächste Kette]
 function ratchetInitA(sk, bobPub) {
     const dhs = ser(genX());
     const [rk, cks] = kdfRk(b64(sk), dh(dhs.priv, bobPub));

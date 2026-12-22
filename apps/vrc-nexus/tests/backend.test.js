@@ -7584,3 +7584,7 @@ require('./pipeline994.test')(test);   // 9.9.4 Live-Verbindung zu VRChat (Mock-
 require('./credits994.test')(test);   // 9.9.4 Herkunftsangaben (ⓘ je Seite, THIRD_PARTY_NOTICES)
 // 9.9.4 P6 VRChat-Anmeldung: gespeicherte Konten, Kontowechsel, QR-Anmeldung, Passwort nur auf Wunsch (Attrappen)
 require('./vrcaccounts994.test')(test);
+// GhostCommunity E6-V: Testvektoren für 🔒-Kanäle und Foto-Alben im Browser
+require('./gc-vectors.test')(test);
+// GhostCommunity E5-B1: Testvektoren für den 1:1-Chat im Browser (nexus-v1)
+require('./e2e-vectors.test')(test);
