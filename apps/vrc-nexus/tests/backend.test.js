@@ -6698,7 +6698,7 @@ test('8.3: Privat-Chat mit libsignal (signal-v1) – PQXDH-Pre-Key-Nachricht, An
         let a = await mk(A), b = await mk(B);
         await a.post({ act: 'chat_list' }, {}); await b.post({ act: 'chat_list' }, {});
         const dA = Object.keys(devs).find(id => devs[id].uid === A);
-        assert.deepStrictEqual(devs[dA].protos, ['nexus-v1', 'signal-v1'], 'Gerät veröffentlicht beide Protokolle');
+        assert.deepStrictEqual(devs[dA].protos, ['nexus-v1', 'signal-v1', 'nexus-ses2'], 'Gerät veröffentlicht beide Protokolle');
         assert.ok(kybers[dA].length >= 10 && devs[dA].sig.kyber.pub.length > 2000, 'Kyber-Pre-Keys (PQXDH) veröffentlicht');
         await a.post({ act: 'chat_send', uid: B, text: 'Hallo über Signal' }, {});
         let env = lastBody(A, B);
@@ -6767,7 +6767,7 @@ test('8.3: Privat-Chat mit libsignal (signal-v1) – PQXDH-Pre-Key-Nachricht, An
         assert.deepStrictEqual(texts(r2), ['alt 1', 'alt 2 (unterwegs)'], 'Verlauf + Nachricht unterwegs lesbar');
         await c.post({ act: 'chat_list' }, {});
         const dC = Object.keys(devs).find(id => devs[id].uid === C);
-        assert.deepStrictEqual(devs[dC].protos, ['nexus-v1', 'signal-v1'], 'nach dem Update signal-v1 veröffentlicht');
+        assert.deepStrictEqual(devs[dC].protos, ['nexus-v1', 'signal-v1', 'nexus-ses2'], 'nach dem Update signal-v1 veröffentlicht');
         const b3 = await mk(B);   // ganz neues Desktop-Gerät von B (nach dem Update)
         await b3.post({ act: 'chat_list' }, {});
         const dB3 = E.deviceId(b3.chat.get(b3.chat.key('chat_dev'), null).idSig.pub), dB1 = E.deviceId(b.chat.get(b.chat.key('chat_dev'), null).idSig.pub);
@@ -7544,6 +7544,8 @@ require('./dancebake.test')(test);
 // 9.5.x Tanz-Studio: Unity-Werkzeuge (Avatar-Tanz, Tanz-Import, Station) – Text-Prüfungen der C#-Dateien
 // 9.5.2 Chat-System neu: Reiter rechts + im Profilfenster, chat_state
 require('./chat2.test')(test);
+// Chat: Geräteprüfung, mehrere Sitzungen je Gerätepaar, Neuaufbau nach eingespielter Sicherung (Briefkasten gemockt)
+require('./chattrust.test')(test);
 // Selbst-Chat: kein Chat mit sich selbst (Fehler „An dich selbst geht nicht.“)
 require('./selfchat.test')(test);
 // 9.5 Chaträume: 🔒 Kanäle (roomcrypt), rooms.js, Live-Raum-Kanal, openWith (Attrappen)

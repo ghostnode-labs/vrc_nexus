@@ -94,6 +94,21 @@ class Statement {
     }
 }
 
+/** Eingespielte Sicherung: Chat-Sitzungen gelten nur für den Moment, in dem sie gespeichert wurden. Sie werden stillgelegt („…_old“, nur noch
+ *  für die Liste der Gegenstellen) und jedes Chat-Gerät bekommt eine Marke – backend/chat.js baut damit alles neu auf (afterRestore).
+ *  Verlauf, Geräte-Identität und Vertrauensliste bleiben. */
+function chatFresh(SQL, bytes) {
+    const d = new SQL.Database(bytes);
+    try {
+        d.exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+        for (const [from, to] of [['chat_sess:', 'chat_sess_old:'], ['chat_sigsess:', 'chat_sigsess_old:']])
+            d.run('INSERT OR REPLACE INTO settings (key, value) SELECT ? || substr(key, ?), value FROM settings WHERE substr(key, 1, ?) = ?', [to, from.length + 1, from.length, from]);
+        for (const x of ['chat_sess:', 'chat_sess_x:', 'chat_sigsess:']) d.run('DELETE FROM settings WHERE substr(key, 1, ?) = ?', [x.length, x]);
+        d.run("INSERT OR REPLACE INTO settings (key, value) SELECT 'chat_restored:' || substr(key, 10), '1' FROM settings WHERE substr(key, 1, 9) = 'chat_dev:'");
+        return Buffer.from(d.export());
+    } finally { d.close(); }
+}
+
 class Database {
     constructor(SQL, file) {
         this.file = file;
@@ -101,8 +116,9 @@ class Database {
         this.restored = false;
         if (file && fs.existsSync(file + '.restore')) {
             try {
-                const r = fs.readFileSync(file + '.restore');
+                let r = fs.readFileSync(file + '.restore');
                 if (Buffer.from(r).subarray(0, 15).toString('latin1') === 'SQLite format 3') {
+                    r = chatFresh(SQL, r);   // laufende Chat-Sitzungen nie aus einer Sicherung weiterbenutzen (vor dem Schreiben – auch nach einem Absturz sauber)
                     if (fs.existsSync(file)) fs.writeFileSync(file + '.vor-wiederherstellung', fs.readFileSync(file));
                     fs.writeFileSync(file, r);
                     this.restored = true;

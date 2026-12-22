@@ -15,9 +15,12 @@ const G = 'g:0123456789abcdef';
     p.on('pageerror', e => errs.push(String(e)));
     let fid = '';
     const now = Date.now(), sent = [];
+    // Geräteprüfung: ein eigenes neues Gerät und drei Geräte des Gegenübers mit Hinweis
+    const D = { own: [{ device: 'aaaa1111bbbb2222', why: 'new', created: 1766000000 }, { device: 'aaaa1111bbbb3333', why: 'back', created: 1766000000 }],
+        trust: { items: [{ device: 'cccc1111dddd2222', why: 'new', created: 1766000000 }, { device: 'cccc1111dddd3333', why: 'down', created: 1766000000 }, { device: 'cccc1111dddd4444', why: 'bad', created: 0 }], held: 2 } };
     const open = uid => uid === G ? { uid: G, group: { id: G.slice(2), name: 'Crew', admin: 'me', is_admin: true, left: false, members: [{ uid: 'usr_x', name: 'Ich', me: true, admin: true }, { uid: fid, name: 'Mira', me: false }] },
         messages: [{ id: 'm1', at: now - 5000, from: fid, text: 'Hi Crew' }], pins: [], favs: [], emoji: ['❤️'], names: { [fid]: 'Mira' }, ready: true, safety: '', devices: [], verified: false, changed: false }
-        : { uid, messages: [{ id: 'm1', at: now - 9000, text: 'Hallo!', me: false }].concat(sent), pins: [], favs: [], emoji: ['❤️', '👍'], names: {}, ready: true, safety: '12345 67890', devices: [], signal: [], verified: false, changed: false };
+        : { uid, messages: [{ id: 'm1', at: now - 9000, text: 'Hallo!', me: false }].concat(sent), pins: [], favs: [], emoji: ['❤️', '👍'], names: {}, ready: true, safety: '12345 67890', devices: [{ device: 'cccc1111dddd5555', created: 1, st: 'no', proto: 'nexus-v1' }], signal: [], verified: false, changed: false, own: D.own, trust: D.trust };
     await p.route('**/nexus.php', async route => {
         const req = route.request();
         const body = req.postData() || '';
@@ -27,11 +30,16 @@ const G = 'g:0123456789abcdef';
         if (!/^chat_/.test(act)) return route.continue();
         const q = new URLSearchParams(body); calls.push(act);
         const j = o => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
-        if (act === 'chat_state') return j({ setup: true, unread: 2 });
+        if (act === 'chat_state') return j({ setup: true, unread: 2, own_new: D.own.length });
         if (act === 'chat_list') return j({ items: [
             { uid: fid, group: false, members: 0, name: 'Mira', last: { me: false, text: 'Hallo!', at: now - 9000 }, unread: 2, changed: false, verified: true },
             { uid: G, group: true, members: 2, name: 'Crew', last: { me: false, text: 'Hi Crew', at: now - 5000 }, unread: 0 },
-            { uid: 'usr_00000000-0000-4000-8000-0000000000aa', group: false, members: 0, name: 'Heimlich', last: { me: true, text: '🔞 geheim', at: now - 99000 }, unread: 0 }], error: '' });
+            { uid: 'usr_00000000-0000-4000-8000-0000000000aa', group: false, members: 0, name: 'Heimlich', last: { me: true, text: '🔞 geheim', at: now - 99000 }, unread: 0 }], own: D.own, error: '' });
+        const devs = () => ({ device: 'eeee1111ffff2222', own: D.own, msg: 'Gerät bestätigt – es bekommt ab jetzt Kopien deiner Nachrichten.', items: [{ device: 'eeee1111ffff2222', created: 1766000000, last_seen: 1766000000, current: true, st: 'ok' }].concat(D.own.map(x => ({ device: x.device, created: x.created, last_seen: x.created, current: false, st: x.why === 'new' ? 'new' : 'no' }))) });
+        if (act === 'chat_devices') return j(devs());
+        if (act === 'chat_prefs') return j({ prefs: { receipts: true } });
+        if (act === 'chat_device_own') { D.own = D.own.filter(x => x.device !== q.get('device')); return j(devs()); }
+        if (act === 'chat_trust') { D.trust = { items: D.trust.items.filter(x => x.device !== q.get('device')), held: 0 }; return j(open(q.get('uid'))); }
         if (act === 'chat_open') return j(open(q.get('uid')));
         if (act === 'chat_send') { sent.push({ id: 'm' + (sent.length + 2), at: Date.now(), text: q.get('text'), me: true }); return j(open(q.get('uid'))); }
         if (act === 'chat_favs') return j({ items: [] });
@@ -66,6 +74,11 @@ const G = 'g:0123456789abcdef';
     const box = await p.evaluate(() => { const m = document.getElementById('userModal').getBoundingClientRect(), s = document.getElementById('friendSide').getBoundingClientRect(), n = document.getElementById('tabs').getBoundingClientRect(); return { r: m.right <= s.left + 1, l: m.left >= n.right - 1 }; });
     ok(box.r && box.l, 'Fenster liegt zwischen den Leisten');
     await shot('profile-chat');
+    // Geräteprüfung: Hinweise mit Entscheidung
+    const pane = '.u-pane[data-up="chat"] ';
+    ok(/Neues eigenes Gerät/.test(await p.textContent(pane)) && /aaaa 1111 bbbb 2222/.test(await p.textContent(pane)) && await p.$(pane + '[data-chdevme="aaaa1111bbbb2222"]') && await p.$(pane + '[data-chdevrm="aaaa1111bbbb2222"]'), 'eigenes neues Gerät: Hinweis mit Kennung, „Das bin ich“ und „Entfernen“');
+    ok(await p.$(pane + '[data-chtry="cccc1111dddd2222"]') && await p.$(pane + '[data-chtrw="cccc1111dddd3333"]') && !(await p.$(pane + '[data-chtry="cccc1111dddd4444"]')), 'Gerät des Gegenübers: Annehmen / Trotzdem senden, bei unpassenden Schlüsseln kein Annehmen');
+    ok(await p.$('#friendSide .ch-reqs [data-chtool="devices"]'), 'Hinweis auch über der Chat-Liste');
     if (process.env.DBG) console.log(await p.evaluate(() => ['.u-right', '.u-pane[data-up="chat"]', '.ch-conv-card', '.ch-msgs'].map(q => { const e = document.querySelector(q); const c = getComputedStyle(e); return q + ' ' + c.display + ' h=' + Math.round(e.getBoundingClientRect().height) + ' ov=' + c.overflowY + ' flex=' + c.flexGrow; })));
     // 3 Senden
     await p.fill('.u-pane[data-up="chat"] .ch-comp textarea', 'Test 123'); await p.click('.u-pane[data-up="chat"] .ch-comp .btn-gold');
@@ -81,6 +94,12 @@ const G = 'g:0123456789abcdef';
     await p.click('.ch-win [data-chgmem]'); ok(await p.isVisible('.ch-win .ch-gadd'), 'Mitgliederverwaltung (Admin)');
     await p.keyboard.press('Escape');
     // 5 Werkzeuge
+    await p.click('#friendSide .ch-reqs [data-chtool="devices"]'); await p.waitForSelector('.ch-win [data-chdevme]', { timeout: 5000 }); await shot('devices');
+    ok(/eeee 1111 ffff 2222/.test(await p.textContent('.ch-win')), 'Geräte: Kennung des eigenen Geräts zum Vergleichen');
+    await p.click('.ch-win [data-chdevme="aaaa1111bbbb2222"]'); await p.click('.nx-dlg-ok');
+    await p.waitForFunction(() => !document.querySelector('.ch-win [data-chdevme="aaaa1111bbbb2222"]'), null, { timeout: 5000 }); ok(calls.includes('chat_device_own'), '„Das bin ich“ nach Rückfrage');
+    D.own.push({ device: 'aaaa1111bbbb2222', why: 'new', created: 1766000000 });
+    await p.keyboard.press('Escape');
     await p.click('[data-chtool="favs"]'); await p.waitForSelector('#userModal:not([hidden]) .ch-win', { timeout: 5000 }); ok((await p.textContent('.ch-win')).includes('Gemerkte'), 'Werkzeug „Gemerkt“ im Fenster');
     await p.keyboard.press('Escape');
     // 6 alte Seite + Links

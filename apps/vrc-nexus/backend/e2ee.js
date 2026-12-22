@@ -70,11 +70,17 @@ function safetyNumber(myKeys, theirKeys) {
     return (a < b ? a + b : b + a).match(/.{5}/g).join(' ');
 }
 
+/** Signierter Pre-Key gültig? Die Signatur deckt spk.pub UND ik_dh ab – sie verbindet also ik_dh mit ik_sig. b = { ik_dh, ik_sig, spk: { pub, sig } } */
+function verifySpk(b) {
+    const spk = b && b.spk;
+    if (!spk || [b.ik_dh, b.ik_sig, spk.pub].some(x => unb64(x).length !== 32) || unb64(spk.sig).length !== 64) return false;
+    return verify(b.ik_sig, Buffer.concat([Buffer.from('spk'), unb64(spk.pub), unb64(b.ik_dh)]), spk.sig);
+}
+
 // ---------- X3DH ----------
 /** Absender: Sitzung mit einem Geräte-Paket des Empfängers aufbauen */
 function initiate(dev, b) {
-    const ok = verify(b.ik_sig, Buffer.concat([Buffer.from('spk'), unb64(b.spk.pub), unb64(b.ik_dh)]), b.spk.sig);
-    if (!ok) throw new Error('Signatur des Pre-Keys ungültig – Sitzung abgebrochen.');
+    if (!verifySpk(b)) throw new Error('Signatur des Pre-Keys ungültig – Sitzung abgebrochen.');
     const ek = ser(genX());
     const parts = [dh(dev.idDh.priv, b.spk.pub), dh(ek.priv, b.ik_dh), dh(ek.priv, b.spk.pub)];
     if (b.opk) parts.push(dh(ek.priv, b.opk.pub));
@@ -88,6 +94,7 @@ function initiate(dev, b) {
 }
 /** Empfänger: erste Nachricht mit Pre-Key-Kopf → Sitzung */
 function accept(dev, pre) {
+    if ([pre.ik_dh, pre.ik_sig, pre.ek].some(x => unb64(x).length !== 32)) throw new Error('Pre-Key-Kopf unvollständig.');
     const spkPriv = pre.spk === dev.spk.id ? dev.spk.priv : dev.oldSpk && dev.oldSpk[pre.spk] && dev.oldSpk[pre.spk].priv;
     if (!spkPriv) throw new Error('Unbekannter signierter Pre-Key.');
     const parts = [dh(spkPriv, pre.ik_dh), dh(dev.idDh.priv, pre.ek), dh(spkPriv, pre.ek)];
@@ -176,4 +183,4 @@ function decrypt(st0, env) {
     return { st, text: p.toString('utf8') };
 }
 
-module.exports = { newDevice, rotateSpk, addOpks, bundle, deviceId, safetyNumber, initiate, accept, encrypt, decrypt, MAX_SKIP };
+module.exports = { newDevice, rotateSpk, addOpks, bundle, deviceId, verifySpk, safetyNumber, initiate, accept, encrypt, decrypt, MAX_SKIP };

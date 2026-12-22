@@ -84,7 +84,7 @@ class ChatWait {
                 // angenommen + Gerät da → jetzt E2E, in der ursprünglichen Reihenfolge
                 for (const m of e.msgs.slice()) {
                     try { await this.chat.sendPayload(uid, m, { wait: true }); }   // nur an Geräte des annehmenden GhostNode-Kontos
-                    catch (err) { if (err && err.code === 'NODEV') break; throw err; }
+                    catch (err) { if (err && (err.code === 'NODEV' || err.code === 'TRUST')) break; throw err; }   // TRUST: wartet weiter, Hinweis steht im Chat
                     const cur = this.q();
                     if (cur[uid]) { cur[uid].msgs = cur[uid].msgs.filter(x => x.id !== m.id); if (!cur[uid].msgs.length) delete cur[uid]; this.saveQ(cur); }
                     this.chat.patchConv(uid, l => { const x = l.find(y => y.id === m.id); if (x) delete x.wait; });

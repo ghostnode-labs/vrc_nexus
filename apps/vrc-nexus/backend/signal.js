@@ -73,6 +73,16 @@ class SignalProto {
             this.addKybers(k, KYBER_BATCH);
             this.saveKeys(k);
         }
+        // nach einer eingespielten Sicherung (chat.js afterRestore): alle Pre-Keys neu, neue Nummern – die Identität bleibt
+        else if (this.chat.get(this.chat.key('chat_sigreset'), 0)) {
+            const from = () => 1 + crypto.randomInt(1 << 23);
+            Object.assign(k, { spks: {}, kybers: {}, oneTime: {}, opks: {}, usedLR: {}, pending: { opks: [], kybers: [] }, next: { opk: from(), spk: from(), kyber: from() } });
+            this.rotate(k, true);
+            this.addOpks(k, OPK_BATCH);
+            this.addKybers(k, KYBER_BATCH);
+            this.saveKeys(k);
+            this.chat.put(this.chat.key('chat_sigreset'), 0);
+        }
         if (Date.now() - (k.spkAt || 0) > ROTATE_MS) { this.rotate(k, false); this.saveKeys(k); }
         return k;
     }
@@ -181,6 +191,12 @@ class SignalProto {
         if (!v || !this.S) return false;
         try { return this.S.SessionRecord.deserialize(unb64(v)).hasCurrentState(); } catch (e) { return false; }
     }
+    /** Fehler = Nachricht wurde schon einmal gelesen (kein Grund, die Sitzung neu aufzubauen) */
+    isRepeat(e) { return !!this.S && !!this.S.ErrorCode && e.code === this.S.ErrorCode.DuplicatedMessage; }
+    /** gemerkte libsignal-Identität der Gegenstelle ('' = keine) */
+    ident(name) { return this.sess().idents[name] || ''; }
+    /** Sitzung verwerfen (z. B. Identität passt nicht mehr zum bestätigten Gerät) */
+    drop(name) { const s = this.sess(); delete s.sessions[name]; delete s.idents[name]; this.saveSess(s); delete this.expect[name]; }
     /** Sitzung aus einem Paket vom Server aufbauen (prüft Bindung an das Nexus-Gerät) */
     async start(name, local, remoteDev, b) {
         const S = this.S;
