@@ -210,19 +210,20 @@ class RoomCrypt {
         const r = this.state().rooms[roomId] || {}, my = r.my, peer = my && r.peers[str(this.me()).toLowerCase() + '|' + sid], skipped = [], held = [], done = [];
         if (!my || my.sid !== sid || !peer) return { skipped, held, done: 0 };
         const payload = { t: 'rkey', room: roomId, sid, ck: peer.ck0, idx: peer.idx0, sigPub: peer.sigPub, epoch: my.epoch, dev: peer.dev };
-        const may = u => members.includes(str(u).toLowerCase()) && (my.to || []).includes(str(u).toLowerCase());
+        const me = str(this.me()).toLowerCase(), own = u => str(u).toLowerCase() === me;   // „ich“ = meine anderen bestätigten Geräte
+        const may = u => members.includes(str(u).toLowerCase()) && (own(u) || (my.to || []).includes(str(u).toLowerCase()));
         let net = 0;
         for (const u of (my.todo || []).filter(may).slice(0, max || undefined)) {
-            try { await this.chat.sendPayload(u, Object.assign({ id: rid(), at: Date.now() }, payload)); done.push(u); net = 0; }
+            try { await this.chat.sendPayload(u, Object.assign({ id: rid(), at: Date.now() }, payload), own(u) ? { own: true } : undefined); done.push(u); net = 0; }
             catch (e) {
                 if (e.net) { if (++net >= NET_STOP) break; continue; }
-                done.push(u); skipped.push(u); if (e.code === 'TRUST') held.push(u); net = 0;
+                done.push(u); if (!own(u)) { skipped.push(u); if (e.code === 'TRUST') held.push(u); } net = 0;
             }
         }
         const s = this.state(), x = s.rooms[roomId];
         if (x && x.my && x.my.sid === sid) {
             x.my.todo = (x.my.todo || []).filter(u => may(u) && !done.includes(u));
-            noteUnlisted(x, this.trust, done.filter(u => !skipped.includes(u)).map(u => str(u).toLowerCase()));
+            noteUnlisted(x, this.trust, done.filter(u => !own(u) && !skipped.includes(u)).map(u => str(u).toLowerCase()));
             this.save(s);
             if (x.my.todo.length) this.flush(roomId);
         }
@@ -233,12 +234,21 @@ class RoomCrypt {
      *  (my.to). Die letzte Mitgliederliste reicht nicht: wer kurz dabei war, stünde sonst auf der alten Kette, die nach dem Austritt wieder gilt. */
     again(who) {
         who = str(who).toLowerCase();
-        const s = this.state(), k = Date.now(), list = [];
-        if (who === str(this.me()).toLowerCase() || k - (this.resent.get(who) || 0) < this.againMs) return;
-        for (const [id, r] of Object.entries(s.rooms)) if (r.my && r.my.done !== false && (r.my.to || []).includes(who) && !(r.my.todo || []).some(u => str(u).toLowerCase() === who)) { r.my.todo = (r.my.todo || []).concat(who); list.push(int(id)); }
-        if (!list.length) return;
-        this.resent.set(who, k); this.save(s);
-        for (const id of list) this.flush(id);
+        const k = Date.now(), own = who === str(this.me()).toLowerCase();
+        if (k - (this.resent.get(who) || 0) < this.againMs) return Promise.resolve();
+        // eigenes wieder angenommenes Gerät: jede eigene laufende Kette ist auch für dieses bestimmt
+        const fits = r => r.my && r.my.done !== false && (own || (r.my.to || []).includes(who));
+        const list = Object.entries(this.state().rooms).filter(([, r]) => fits(r)).map(([id]) => int(id));
+        if (!list.length) return Promise.resolve();
+        this.resent.set(who, k);
+        // erst vormerken, wenn kein share() dieses Kanals mehr läuft: es schriebe sonst seine alte Liste darüber (nie hier darauf warten –
+        // der Aufrufer hält die Chat-Sperre, die share() zum Senden braucht)
+        return Promise.all(list.map(id => this.lock(id, () => {
+            const s = this.state(), r = s.rooms[id];
+            if (!r || !fits(r) || (r.my.todo || []).some(u => str(u).toLowerCase() === who)) return;
+            r.my.todo = (r.my.todo || []).concat(who);
+            this.save(s);
+        }).then(() => this.flush(id)).catch(() => {})));
     }
     /** Rest der Verteilung im Hintergrund – nur solange Kette und Mitgliederliste noch gelten */
     flush(roomId) {

@@ -403,11 +403,11 @@ module.exports = test => {
         const { S, a, c } = pair(); a.room.pauseMs = 5;
         await a.room.send(ROOM, { text: '1' }); const st = c.room.state(); st.rooms = {}; c.room.save(st);
         assert.ok((await c.room.history(ROOM)).items[0].pending);
-        a.room.again(C); a.room.again(C); a.room.again(B);
+        await Promise.all([a.room.again(C), a.room.again(C), a.room.again(B)]);   // vorgemerkt wird unter der Sende-Sperre
         await a.room.flushing.get(ROOM);
         assert.strictEqual((await c.room.history(ROOM)).items[0].text, '1');
         assert.deepStrictEqual(a.sent.filter(x => x[1].t === 'rkey').map(x => x[0]), [C, C], 'einmal nachgeschickt, Fremde bekommen nichts');
-        a.room.againMs = 0; a.room.again(C); S.members.delete(C); S.gen++; await a.room.flushing.get(ROOM);
+        a.room.againMs = 0; const queued = a.room.again(C); S.members.delete(C); S.gen++; await queued; await a.room.flushing.get(ROOM);
         assert.strictEqual(a.sent.filter(x => x[1].t === 'rkey').length, 2, 'nach dem Austritt nichts mehr');
         assert.match(fs.readFileSync(path.join(__dirname, '../backend/chat.js'), 'utf8'), /pin\.st === 'ok' && .*rooms\.crypt\.again\(who\)/);
     });
