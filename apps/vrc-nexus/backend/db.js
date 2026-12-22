@@ -176,7 +176,7 @@ class Database {
             fs.writeFileSync(j, Buffer.concat([fs.existsSync(j) ? fs.readFileSync(j) : Buffer.alloc(0), line]));
             this.kept = true;
             for (const k of ks) this.fresh.delete(k);
-            return fs.__flush();
+            try { return await fs.__flush(); } catch (e) { for (const k of ks) this.fresh.add(k); throw e; }   // nicht gesichert → beim nächsten Versuch wieder dabei
         }
         try {
             const fd = fs.openSync(j, 'a', 0o600);
