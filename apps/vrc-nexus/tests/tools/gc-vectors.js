@@ -198,7 +198,9 @@ async function raumnachricht() {
     await add('antwort', C, { reply: first.mid, text: 'TEST Antwort' });
     await add('laenge-4000', A, { text: 'ä€🦊x'.repeat(800) }, 'Größte Länge: 4000 UTF-16-Einheiten (String.length).');
     await add('laenge-4001-gekuerzt', A, { text: 'T'.repeat(4000) + 'Z' }, 'Alles über 4000 UTF-16-Einheiten schneidet der Sender ab.');
-    await add('kuerzung-teilt-emoji', A, { text: 'T'.repeat(3999) + '🦊' }, 'Die Kürzung teilt ein Ersatzpaar: im JSON steht \\ud83e, beim Hashen (UTF-8) wird daraus U+FFFD.');
+    await add('kuerzung-teilt-emoji', A, { text: 'T'.repeat(3999) + '🦊' }, 'Die Kürzung teilt nie ein Zeichen: 3999 UTF-16-Einheiten, das angeschnittene Emoji fällt ganz weg (wie GcE2ECore.cut).');
+    assert.strictEqual(JSON.parse(vectors[vectors.length - 1].steps.plaintext_json).text.length, 3999);
+    await add('halbes-zeichen-aeltere-app', A, { text: 'T'.repeat(3999) + '\ud83e' }, 'So senden App-Fassungen bis 9.9.9: im JSON steht \\ud83e, beim Hashen (UTF-8) wird daraus U+FFFD. Nur zum Empfangen – angezeigt wird ohne das halbe Zeichen.');
     assert.strictEqual(JSON.parse(vectors[vectors.length - 1].steps.plaintext_json).text.length, 4000);
 
     // Melden
@@ -381,7 +383,8 @@ async function albumbild() {
     await add('umlaute-emoji', png, 'TEST Grüße aus „Köln“ 🦊📸\n2. Zeile');
     await add('leere-unterschrift', png, '');
     await add('unterschrift-500', png, 'ü'.repeat(498) + '🦊', 'Größte Länge: 500 UTF-16-Einheiten.');
-    await add('unterschrift-zu-lang', png, 'T'.repeat(499) + '🦊', 'Kürzung teilt ein Ersatzpaar (\\ud83e bleibt stehen).');
+    await add('unterschrift-zu-lang', png, 'T'.repeat(499) + '🦊', 'Die Kürzung teilt nie ein Zeichen: 499 UTF-16-Einheiten.');
+    await add('unterschrift-halbes-zeichen-aeltere-app', png, 'T'.repeat(499) + '\ud83e', 'So senden App-Fassungen bis 9.9.9 (\\ud83e bleibt stehen). Nur zum Empfangen.');
 
     // größtes Bild, das die Webseite annimmt: Chiffretext = 12 MB
     const size = 12 * 1048576 - 16;
