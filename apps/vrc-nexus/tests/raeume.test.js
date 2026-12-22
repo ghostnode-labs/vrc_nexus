@@ -429,6 +429,18 @@ module.exports = test => {
         await a.room.send(ROOM, { text: '5' }); assert.notStrictEqual(S.rows[4].env.s, S.rows[3].env.s); assert.deepStrictEqual(a.room.state().rooms[ROOM].my.to, [B]);
         assert.deepStrictEqual(texts(await b.room.history(ROOM)), ['1', '2', '3', '4', '5']);
     });
+    test('Räume/Alben 17d: fehlender oder zu kurzer Schlüssel wird in Gruppen, Kanälen und Alben nie als leerer Schlüssel benutzt', async () => {
+        const { ghmac, gKeys } = require('../backend/chat'), { keyAt } = require('../backend/roomcrypt');
+        for (const k of [Buffer.alloc(0), Buffer.alloc(31), '', undefined, null]) { assert.throws(() => ghmac(k, 1), /fehlt/); assert.throws(() => gKeys(k), /fehlt/); }
+        for (const ck0 of ['', 'AAAA']) assert.throws(() => keyAt({ ck0, idx0: 0 }, 0), /fehlt/);
+        const { S, a, c } = pair();
+        await a.room.send(ROOM, { text: '1' }); await a.album.upload(ALB, png(), '');
+        const s = c.room.state(); for (const p of Object.values(s.rooms[ROOM].peers)) p.ck0 = ''; c.room.save(s);
+        assert.ok((await c.room.history(ROOM)).items[0].broken);
+        assert.strictEqual(c.album.addKey(c.album.state(), ALB, kidOf(''), '', A), false);
+        const t = c.album.state(); for (const k of Object.values(t.albums[ALB].keys)) k.k = ''; c.album.save(t);
+        assert.ok((await c.album.photos(ALB)).items[0].broken); await assert.rejects(c.album.image(ALB, S.photos[0].id));
+    });
     test('Räume/Alben 18: ältere IDs mit Großbuchstaben lesen eigene Nachrichten; halbe Zeichen älterer Fassungen erscheinen nicht', async () => {
         const X = 'Ab12Cd34Ef', S = site([A, X]), net = {}, x = person(S, X, net), a = person(S, A, net);
         await x.room.send(ROOM, { text: 'ich' });

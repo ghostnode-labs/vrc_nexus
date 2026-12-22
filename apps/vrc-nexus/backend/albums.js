@@ -44,7 +44,9 @@ const epochOf = (album, gen, ids) => sha(Buffer.from('nexus-album-epoch|' + albu
 const reportPayload = (album, pid, ts, shaHex) => CTX + '\n' + album + '\n' + pid + '\n' + ts + '\n' + shaHex;
 const aadOf = (album, kid, pid, part) => Buffer.from('nexus-album2|' + album + '|' + kid + '|' + pid + '|' + part);
 function keysFor(k, album, pid, part) {
-    const o = Buffer.from(crypto.hkdfSync('sha256', Buffer.from(k, 'base64'), Buffer.from(pid, 'hex'), Buffer.from('nexus-album2-' + part + '|' + album), 44));
+    const raw = Buffer.from(str(k), 'base64');
+    if (raw.length !== 32) throw new Error('Schlüssel für dieses Bild fehlt.');   // nie mit einem leeren Schlüssel rechnen
+    const o = Buffer.from(crypto.hkdfSync('sha256', raw, Buffer.from(pid, 'hex'), Buffer.from('nexus-album2-' + part + '|' + album), 44));
     return [o.subarray(0, 32), o.subarray(32)];
 }
 function seal(k, album, kid, pid, part, plain) {

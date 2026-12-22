@@ -137,14 +137,14 @@ function ratchetInitB(sk, spk, spkPriv) {
 }
 const headerBytes = h => Buffer.from(JSON.stringify([h.dh, h.pn, h.n]));
 function seal(mk, plain, ad) {
-    const o = hkdf(unb64(mk), Buffer.alloc(32), INFO_MK, 44);
+    const o = hkdf(chainKey(mk), Buffer.alloc(32), INFO_MK, 44);
     const c = crypto.createCipheriv('aes-256-gcm', o.subarray(0, 32), o.subarray(32));
     c.setAAD(ad);
     const ct = Buffer.concat([c.update(plain), c.final()]);
     return b64(Buffer.concat([ct, c.getAuthTag()]));
 }
 function open(mk, ct64, ad) {
-    const o = hkdf(unb64(mk), Buffer.alloc(32), INFO_MK, 44), ct = unb64(ct64);
+    const o = hkdf(chainKey(mk), Buffer.alloc(32), INFO_MK, 44), ct = unb64(ct64);
     if (ct.length < 16) throw new Error('Nachricht beschädigt.');
     const d = crypto.createDecipheriv('aes-256-gcm', o.subarray(0, 32), o.subarray(32));
     d.setAAD(ad); d.setAuthTag(ct.subarray(ct.length - 16));

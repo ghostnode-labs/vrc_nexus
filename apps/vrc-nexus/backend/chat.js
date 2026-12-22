@@ -54,8 +54,10 @@ const isGroup = c => /^g:[0-9a-f]{16}$/.test(str(c));
 const GMAX = 50;              // Mitglieder je Gruppe
 const G_ROTATE_N = 100, G_ROTATE_MS = 7 * 86400000;
 const RAW_E = Buffer.from('302a300506032b6570032100', 'hex');
-const ghmac = (k, b) => crypto.createHmac('sha256', k).update(Buffer.from([b])).digest();
-function gKeys(mk) { const o = Buffer.from(crypto.hkdfSync('sha256', mk, Buffer.alloc(32), Buffer.from('NexusGroupMsg-v1'), 44)); return [o.subarray(0, 32), o.subarray(32)]; }
+/** Ketten- und Nachrichtenschlüssel haben immer 32 Byte – fehlt einer, wird nie mit einem leeren oder zu kurzen gerechnet */
+const gKey = k => { if (!Buffer.isBuffer(k) || k.length !== 32) throw new Error('Schlüssel für diese Nachricht fehlt.'); return k; };
+const ghmac = (k, b) => crypto.createHmac('sha256', gKey(k)).update(Buffer.from([b])).digest();
+function gKeys(mk) { const o = Buffer.from(crypto.hkdfSync('sha256', gKey(mk), Buffer.alloc(32), Buffer.from('NexusGroupMsg-v1'), 44)); return [o.subarray(0, 32), o.subarray(32)]; }
 function gNewSession() {
     const k = crypto.generateKeyPairSync('ed25519');
     return { sid: rid(), ck: crypto.randomBytes(32).toString('base64'), idx: 0, count: 0, created: Date.now(),
@@ -674,6 +676,7 @@ class Chat {
         if (!body) {
             const ct = await this.blob(m.img.b);
             if (!ct) return { status: 404, headers: {}, body: '' };
+            if (ct.length < 17) return { status: 422, headers: {}, body: '' };   // sonst gälte ein zu kurzes Prüfsiegel
             try {
                 const d = crypto.createDecipheriv('aes-256-gcm', Buffer.from(m.img.k, 'base64'), Buffer.from(m.img.n, 'base64'));
                 d.setAuthTag(ct.subarray(ct.length - 16));
