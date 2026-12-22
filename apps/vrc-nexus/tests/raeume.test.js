@@ -281,6 +281,10 @@ module.exports = test => {
             assert.strictEqual(h.items[0].text, 'hallo', String(e));
             assert.ok(Object.keys(h.items[0].reacts).every(k => k.length <= 8));
         }
+        // auch unsinnige Angaben zur Autorin/zum Autor halten die Listen nicht auf
+        const { S, a, c } = pair(); await a.room.send(ROOM, { text: 'hallo' }); await a.album.upload(ALB, png(), 'bild');
+        S.rows.push(Object.assign({}, S.rows[0], { id: 2, author: '__proto__' })); S.photos.push(Object.assign({}, S.photos[0], { id: 2, pid: 'f'.repeat(32), author: '__proto__' }), Object.assign({}, S.photos[0], { id: 3, pid: 'e'.repeat(32), kid: 'a'.repeat(16), author: '__proto__' }));
+        assert.strictEqual((await c.room.history(ROOM)).items[0].verified, true); assert.strictEqual((await c.album.photos(ALB)).items.find(x => x.id === 1).verified, true);
         const ui = fs.readFileSync(path.join(__dirname, '../renderer/js/nexus-rooms.js'), 'utf8');
         assert.ok(!/'">' \+ e \+ '/.test(ui) && /'">' \+ esc\(e\) \+ ' <b>'/.test(ui), 'Reaktion wird maskiert');
     });

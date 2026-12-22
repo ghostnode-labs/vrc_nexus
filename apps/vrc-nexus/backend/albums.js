@@ -363,7 +363,7 @@ class AlbumCrypt {
         const news = this.note(a, info);
         a.news = { m: [], d: [] };
         this.save(s);
-        const missing = {}; let used = false;
+        const missing = Object.create(null); let used = false;
         // Doppelte Zeilen und dasselbe Bild (pid) unter zweiter Nummer verwerfen; bei Doppelten zählt die ältere
         const pids = this.seenPid.get(id) || new Map(); this.seenPid.set(id, pids);
         const ids = new Set(), keep = new Set();
