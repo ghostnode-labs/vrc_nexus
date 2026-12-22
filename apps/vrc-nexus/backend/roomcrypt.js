@@ -86,7 +86,7 @@ const provable = m => str(m.text).length <= MAX_TEXT && Math.abs(int(m.at) - int
 /** Schlüssel, gegen die geprüft werden darf (Vertrauensliste, nicht bloß die Liste vom Server). pairs = [[person, gerät]] der angezeigten
  *  Einträge, listed = { person: [{device, ik_sig}] }, learned = Merker „schon nachgefragt“. → { person: [{device, ik_sig}] } */
 async function trustedDevices(chat, trust, pairs, listed, learned) {
-    const out = {};
+    const out = Object.create(null);
     if (!pairs.length) return out;
     const mine = str(chat.me().account.vrc_id).toLowerCase(), dev = await chat.device(), seen = new Set();
     let off = false;   // Nachfragen gerade nicht möglich → in diesem Durchgang nicht weiter versuchen
