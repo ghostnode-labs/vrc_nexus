@@ -11,10 +11,12 @@
  *     Pin ab, wird an dieses Gerät nie gesendet und von ihm nichts angenommen.
  *   - Neues Gerät eines nicht verifizierten Kontakts: merken + Hinweis (wie bisher). Eines verifizierten Kontakts: erst nach „Annehmen“.
  *   - Neues EIGENES Gerät: bekommt nie Kopien, bis die Person „Das bin ich“ sagt.
- *   - „cert“/„pair“ (Geräte-Zertifikat, Kopplung) sind vorgesehen: certified() ist die eine Stelle dafür und sagt bis dahin immer nein.
+ *   - „cert“: ein schon bestätigtes Gerät DERSELBEN Person hat das neue unterschrieben (devcert.js) → ohne Rückfrage angenommen. Wird der
+ *     Aussteller abgelehnt, warten seine Bestätigten wieder. „pair“: diese App hat den Browser selbst gekoppelt (chatpair.js).
  */
 const E = require('./e2ee');
 const { remoteCapable } = require('./signal');
+const DevCert = require('./devcert');
 const { str, int } = require('./util');
 
 const raw = s => Buffer.from(str(s), 'base64');
@@ -48,8 +50,17 @@ class ChatTrust {
     }
     /** einen Pin ändern */
     patch(uid, dev, fn) { if (!/^[0-9a-f]{16}$/.test(str(dev))) return null; const k = this.all(), e = this.entry(k, this.uid(uid)), p = e.dev[str(dev)]; if (!p) return null; fn(p, e); this.save(k); return p; }
-    /** gültiges Geräte-Zertifikat (von einem schon bestätigten Gerät derselben Person)? Kommt mit der Browser-Kopplung. */
-    certified() { return false; }
+    /** gültiges Geräte-Zertifikat von einem schon bestätigten Gerät derselben Person (e = ihr Eintrag)? → Aussteller-ID oder '' */
+    certified(e, d, uid) {
+        const c = d.cert;
+        if (!c || typeof c.by !== 'string' || c.by === str(d.device)) return '';
+        let issuer = Object.prototype.hasOwnProperty.call(e.dev, c.by) ? e.dev[c.by] : null;
+        if (this.isOwn(uid)) {   // dieses Gerät selbst steht nicht in seiner eigenen Liste
+            const self = this.chat.get(this.chat.key('chat_dev'), null);
+            if (self && self.idSig && E.deviceId(self.idSig.pub) === c.by) issuer = { ik_sig: self.idSig.pub, st: 'ok' };
+        }
+        return issuer && issuer.st === 'ok' && DevCert.verify(uid, issuer.ik_sig, d, c) ? c.by : '';
+    }
 
     /** Signatur des signierten Pre-Keys (Ergebnis kurz gemerkt – die Liste wird bei offenem Chat alle paar Sekunden geholt) */
     bound(d) {
@@ -62,6 +73,7 @@ class ChatTrust {
         uid = this.uid(uid);
         const k = this.all(), before = JSON.stringify(k), first = !(k[uid] && k[uid].dev), e = this.entry(k, uid), own = this.isOwn(uid), had = Object.keys(e.dev).length > 0, ok = [], warn = {};
         let fresh = 0;
+        const upgraded = [];
         for (const d of devs) {
             const id = str(d.device);
             const bad = () => { warn[id] = 'bad'; };
@@ -73,11 +85,15 @@ class ChatTrust {
             if (!p) {
                 // ein Gerät gehört immer zu genau einem Konto
                 if (Object.entries(k).some(([u, x]) => u !== uid && ((x.dev && x.dev[id]) || (x.keys || []).some(y => same(y, d.ik_sig))))) { bad(); continue; }
-                const cert = this.certified(e, d);
+                const cert = bound ? this.certified(e, d, uid) : '';
                 p = e.dev[id] = { ik_sig: str(d.ik_sig), ik_dh: '', at: Date.now(), how: cert ? 'cert' : 'tofu', st: cert || !(own || e.verified) ? 'ok' : 'new' };
+                if (cert) p.by = cert;
                 if (own && first) p.old = 1;   // war schon da, als dieses Gerät die Liste zum ersten Mal geprüft hat
                 if (p.st === 'new') fresh++;
                 else if (had && !cert) e.changed = true;
+            } else if (bound && p.st === 'new' && p.how === 'tofu') {   // das Zertifikat kam erst jetzt (oder sein Aussteller ist erst jetzt bestätigt)
+                const by = this.certified(e, d, uid);
+                if (by) { Object.assign(p, { st: 'ok', how: 'cert', by }); delete p.old; upgraded.push(id); }
             }
             if (bound) p.ik_dh = str(d.ik_dh);
             if (remoteCapable(d)) { p.sig = str(d.sig_ik); if (this.chat.signalOn()) delete p.weak; }
@@ -90,6 +106,7 @@ class ChatTrust {
         e.warn = warn;
         if (JSON.stringify(k) !== before) this.save(k);
         if (own && fresh && this.chat.onOwnDevice) this.chat.onOwnDevice(first);
+        if (upgraded.length && this.chat.onCertified) this.chat.onCertified(uid, upgraded);
         return ok;
     }
     /** Hinweis aus dem Senden: 'down' (signal-v1 fehlt plötzlich), 'bad' (Paket passt nicht), 'nokey' (kein Paket) – '' = wieder in Ordnung */
@@ -119,10 +136,22 @@ class ChatTrust {
         const own = this.isOwn(uid);
         return this.patch(uid, dev, (p, e) => {
             if (weak) { p.weak = 1; delete e.warn[dev]; return; }
-            p.st = on ? 'ok' : 'no'; p.how = 'user'; p.at = Date.now();
+            p.st = on ? 'ok' : 'no'; p.how = 'user'; p.at = Date.now(); delete p.by;
+            if (!on) this.distrust(e, str(dev));
             if (on) delete e.warn[dev]; else e.warn[dev] = 'no';
             if (on && !own && e.verified) { e.verified = false; e.changed = true; }   // angenommen, aber die (neue) Sicherheitsnummer ist noch nicht verglichen
         });
+    }
+    /** was ein abgelehntes Gerät bestätigt hat, wartet wieder auf eine Entscheidung (auch weiter in der Kette) */
+    distrust(e, id) {
+        for (const [k, q] of Object.entries(e.dev)) if (q.how === 'cert' && q.by === id && q.st === 'ok') { q.st = 'new'; q.how = 'user'; e.warn[k] = 'new'; this.distrust(e, k); }
+    }
+    /** eben gekoppelter eigener Browser (Zahl eingetippt): bestätigt */
+    paired(uid, dev, ikSig, ikDh) {
+        const k = this.all(), e = this.entry(k, this.uid(uid)), had = e.dev[dev];
+        e.dev[dev] = { ik_sig: ikSig, ik_dh: ikDh, at: Date.now(), how: 'pair', st: 'ok', ses2: had ? had.ses2 : true, created: had ? had.created : 0 };
+        delete e.warn[dev];
+        this.save(k);
     }
     /** Sicherheitsnummer verglichen: gilt genau für die Geräte, die dabei angezeigt wurden – alle anderen warten wieder auf eine Entscheidung.
      *  → { got: angenommene, lost: zurückgestufte Geräte } */

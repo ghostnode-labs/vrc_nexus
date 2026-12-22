@@ -22,7 +22,14 @@
 .ch-req .nc-row { gap: 4px; flex-wrap: wrap; margin-top: 4px; }
 .ch-req .btn { min-height: 28px; }
 .ch-hints { max-height: min(38vh, 340px); overflow-y: auto; flex: none; }   /* Hinweise zur Geräteprüfung: Verlauf und Eingabe bleiben sichtbar */
+/* Browser koppeln */
+.ch-qr { display: block; width: min(260px, 100%); height: auto; margin: 8px 0; border-radius: 8px; }
+.ch-paircode { font-family: var(--font-mono, monospace); font-size: 1.15rem; letter-spacing: 0.08em; user-select: all; overflow-wrap: anywhere; }
+.ch-pairnote { border-left: 3px solid var(--accent-gold); padding: 4px 0 4px 10px; line-height: 1.45; }
+.ch-pairform input { display: block; width: 10ch; max-width: 100%; margin: 6px 0; font-size: 1.5rem; letter-spacing: 0.15em; text-align: center; }
+.ch-pairbtns { flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ch-pairbtns .btn { min-height: 28px; }
 @media (pointer: coarse) {
-    .ch-voice .btn, .ch-vrec, .ch-req .btn { min-height: 44px; min-width: 44px; }
+    .ch-voice .btn, .ch-vrec, .ch-req .btn, .ch-pairbtns .btn { min-height: 44px; min-width: 44px; }
 }
 @media (forced-colors: active) { .ch-wave i { background: CanvasText; } .ch-wave i.on { background: Highlight; } }

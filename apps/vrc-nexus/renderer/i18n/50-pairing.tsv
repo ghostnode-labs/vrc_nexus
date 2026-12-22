@@ -1,0 +1,27 @@
+// Chat: Browser koppeln, entferntes Gerät
+QR-Code zum Koppeln	Pairing QR code	Code QR d’appairage	ペアリング用QRコード
+Noch gültig	Valid for	Encore valable	有効期限
+Browser koppeln	Pair a browser	Appairer un navigateur	ブラウザーをペアリング
+Kopple nur, wenn du gerade selbst im Browser koppelst. Diesen Code bekommt nur dein eigener Browser – niemand vom Team fragt danach.	Only pair if you are doing it yourself in your browser right now. This code is only for your own browser – nobody from the team will ask for it.	N’appaire que si tu le fais toi-même dans ton navigateur en ce moment. Ce code est uniquement pour ton navigateur – personne de l’équipe ne te le demandera.	今あなた自身がブラウザーでペアリングしている場合だけ実行してください。このコードはあなたのブラウザー専用です。チームの誰も尋ねることはありません。
+Öffne den Chat im Browser und gib dort diesen Code ein – oder scanne den QR-Code mit dem Handy.	Open the chat in your browser and enter this code there – or scan the QR code with your phone.	Ouvre le chat dans le navigateur et saisis-y ce code – ou scanne le code QR avec ton téléphone.	ブラウザーでチャットを開いてこのコードを入力するか、スマートフォンでQRコードを読み取ってください。
+Browser verbunden – einen Moment …	Browser connected – one moment …	Navigateur connecté – un instant …	ブラウザーが接続されました。しばらくお待ちください…
+Tippe die sechsstellige Zahl ein, die dein Browser gerade zeigt.	Type the six-digit number your browser is showing now.	Saisis le nombre à six chiffres affiché par ton navigateur.	ブラウザーに表示されている6桁の数字を入力してください。
+Wird an den Browser übertragen …	Transferring to the browser …	Transfert vers le navigateur …	ブラウザーへ転送中…
+Fertig. Der Browser ist jetzt ein bestätigtes eigenes Gerät.	Done. The browser is now one of your confirmed devices.	Terminé. Le navigateur est maintenant un de tes appareils confirmés.	完了しました。ブラウザーは確認済みの自分の端末になりました。
+Der Browser hat den Abschluss nicht bestätigt. Prüfe dort, ob der Chat eingerichtet ist.	The browser did not confirm completion. Check there whether the chat is set up.	Le navigateur n’a pas confirmé la fin. Vérifie là-bas que le chat est configuré.	ブラウザーから完了の確認がありません。ブラウザー側でチャットが設定されたか確認してください。
+Die Vertrauensliste war zu groß: Einige unverglichene Kontakte wurden nicht übertragen.	The trust list was too large: some unverified contacts were not transferred.	La liste de confiance était trop grande : certains contacts non vérifiés n’ont pas été transférés.	信頼リストが大きすぎたため、未確認の連絡先の一部は転送されませんでした。
+Zu den Geräten	To the devices	Vers les appareils	端末一覧へ
+Auch den Textverlauf der letzten 30 Tage übertragen (nur auf deinem eigenen Rechner)	Also transfer the text history of the last 30 days (only on your own computer)	Transférer aussi l’historique texte des 30 derniers jours (uniquement sur ton propre ordinateur)	直近30日のテキスト履歴も転送する（自分のパソコンでのみ）
+Code anzeigen	Show code	Afficher le code	コードを表示
+Dieses Gerät wurde aus deinem Chat entfernt. Die Schlüssel sind verworfen, der Verlauf bleibt. Richte den Chat neu ein, wenn du ihn hier wieder nutzen willst.	This device was removed from your chat. The keys are discarded, the history stays. Set up the chat again if you want to use it here.	Cet appareil a été retiré de ton chat. Les clés sont supprimées, l’historique reste. Reconfigure le chat si tu veux l’utiliser ici.	この端末はチャットから削除されました。鍵は破棄され、履歴は残ります。ここで再び使うにはチャットを設定し直してください。
+Chat neu einrichten	Set up chat again	Reconfigurer le chat	チャットを設定し直す
+Chat neu eingerichtet.	Chat set up again.	Chat reconfiguré.	チャットを設定し直しました。
+Die Zahl stimmt nicht. Vergleiche sie genau mit der im Browser.	The number does not match. Compare it carefully with the one in the browser.	Le nombre ne correspond pas. Compare-le attentivement avec celui du navigateur.	数字が一致しません。ブラウザーの数字とよく比べてください。
+Dreimal falsch – zur Sicherheit wurde abgebrochen.	Wrong three times – aborted for safety.	Trois erreurs – interrompu par sécurité.	3回間違えたため、安全のため中止しました。
+Der Code ist abgelaufen oder ungültig – bitte neu erzeugen.	The code has expired or is invalid – please create a new one.	Le code a expiré ou n’est pas valide – génères-en un nouveau.	コードの有効期限が切れたか無効です。新しく作成してください。
+Dieser Code wurde schon benutzt – bitte neu erzeugen.	This code has already been used – please create a new one.	Ce code a déjà été utilisé – génères-en un nouveau.	このコードは使用済みです。新しく作成してください。
+Die Antwort des Browsers passt nicht zu diesem Code. Zur Sicherheit wurde abgebrochen.	The browser’s reply does not match this code. Aborted for safety.	La réponse du navigateur ne correspond pas à ce code. Interrompu par sécurité.	ブラウザーの応答がこのコードと一致しません。安全のため中止しました。
+Die Übergabe ist nicht angekommen – bitte neu koppeln.	The handover did not arrive – please pair again.	Le transfert n’est pas arrivé – refais l’appairage.	引き継ぎが届きませんでした。もう一度ペアリングしてください。
+Das Konto hat gewechselt – bitte neu beginnen.	The account changed – please start again.	Le compte a changé – recommence.	アカウントが変わりました。最初からやり直してください。
+Gerade wird keine Zahl erwartet – bitte neu beginnen.	No number is expected right now – please start again.	Aucun nombre n’est attendu pour le moment – recommence.	現在、数字の入力は待っていません。最初からやり直してください。
+Bitte die sechs Ziffern eintippen.	Please type the six digits.	Saisis les six chiffres.	6桁の数字を入力してください。

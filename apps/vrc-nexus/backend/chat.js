@@ -38,11 +38,13 @@ const TAKE_MS = 30000;        // so lange darf das Nachfragen beim Server währe
 const KEEP_FIRST = ['send', 'ack', 'publish'];
 const { str, int, cut, now, UserError } = require('./util');
 const CV = require('./chatvoice');
+const { ChatPair } = require('./chatpair');
 const { ChatWait } = require('./chatwait');
 
 const BASE = () => (process.env.NEXUS_CHAT_BASE || process.env.NEXUS_ACCT_BASE || process.env.NEXUS_RELAY_BASE || require('./servers').nexus()).replace(/\/+$/, '');
 const UID = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/;   // auch kurze IDs älterer Konten
 const KEEP = 500;
+const REMOVED = 'Dieses Gerät wurde aus deinem Chat entfernt. Die Schlüssel sind verworfen, der Verlauf bleibt. Richte den Chat neu ein, wenn du ihn hier wieder nutzen willst.';
 const SELF_MSG = 'Das bist du selbst – einen Chat mit dir selbst gibt es nicht.';   // Nachrichten je Unterhaltung auf dem Gerät
 const EMOJI = ['❤️', '😂', '👍', '😮', '😢', '🔥', '🦊', '🐾'];
 const IMG_MAX = 4 * 1048576;   // Bilder bis 4 MB (verschlüsselt ≈ gleich groß, passt sicher durch PHP-Upload-Grenzen)
@@ -67,7 +69,7 @@ const gSign = (privB64, data) => crypto.sign(null, data, crypto.createPrivateKey
 const gVerify = (pubB64, data, sig) => { try { const raw = Buffer.from(str(pubB64), 'base64'); if (raw.length !== 32 || E.weakPoint(raw) || E.weakPoint(Buffer.from(str(sig), 'base64'))) return false; return crypto.verify(null, data, crypto.createPublicKey({ key: Buffer.concat([RAW_E, raw]), format: 'der', type: 'spki' }), Buffer.from(str(sig), 'base64')); } catch (e) { return false; } };
 
 class Chat {
-    constructor(app, crypt) { this.app = app; this.crypt = crypt; this.timer = null; this.error = ''; this.busy = null; this.unread = 0; this.imgs = new Map(); this.sig = new SignalProto(this); this.trust = new ChatTrust(this); this.shown = new Map(); this.late = new Map(); this.queue = Promise.resolve(); this.voice = new CV.ChatVoice(this); this.wait = new ChatWait(this); }
+    constructor(app, crypt) { this.app = app; this.crypt = crypt; this.timer = null; this.error = ''; this.busy = null; this.unread = 0; this.imgs = new Map(); this.sig = new SignalProto(this); this.trust = new ChatTrust(this); this.shown = new Map(); this.late = new Map(); this.queue = Promise.resolve(); this.voice = new CV.ChatVoice(this); this.wait = new ChatWait(this); this.pair = new ChatPair(this); }
     // ---------- verschlüsselter Speicher ----------
     /** alles, was Sitzungen oder Geräte-Schlüssel liest UND ändert, läuft nacheinander (sonst benutzen zwei gleichzeitige Vorgänge denselben Stand) */
     lock(fn) { const p = this.queue.then(fn, fn); this.queue = p.then(() => {}, () => {}); return p; }
@@ -84,7 +86,35 @@ class Chat {
     }
     async call(a, body) {
         if (KEEP_FIRST.includes(a)) await this.keep(a === 'ack' || this.taking);   // erst auf der Platte, dann raus bzw. beim Server löschen (Empfangenes nur zusammen mit dem Verlauf)
-        try { return await this.rawCall(a, body); } catch (e) { e.net = true; throw e; }
+        try { return await this.rawCall(a, body); }
+        catch (e) {
+            if (e.code === 'removed') this.onRemoved(a, body || {});
+            else e.net = true;
+            throw e;
+        }
+    }
+    /** dieses Gerät wurde anderswo entfernt (Antwort 410 „removed“)? */
+    removed() { try { return !!this.get(this.key('chat_removed'), null); } catch (e) { return false; } }
+    /** Schlüssel, Sitzungen und Wartendes verwerfen – Verlauf und Vertrauensliste bleiben. Nie von selbst neu anmelden (nur auf Klick) */
+    onRemoved(a, body) {
+        const dev = this.get(this.key('chat_dev'), null);
+        // nur, wenn die Antwort wirklich dieses Gerät meint (nicht eine alte Anfrage von vor dem neuen Einrichten)
+        if (!dev || !(a === 'publish' ? dev.idSig && body.ik_sig === dev.idSig.pub : ['fetch', 'send', 'ack', 'pair_open'].includes(a) && body.device === dev.id)) return;
+        this.put(this.key('chat_removed'), { at: Date.now() });
+        this.discardKeys();
+        this.lock(() => { if (this.removed()) this.discardKeys(); }).catch(() => {});   // was ein laufender Vorgang noch zurückschreibt
+        this.error = REMOVED;
+        try { this.app.tools.host.notify('Chat: Gerät entfernt', REMOVED, false); } catch (e) { /* ohne Oberfläche */ }
+    }
+    discardKeys() {
+        for (const x of ['chat_dev', 'chat_sess', 'chat_sess_x', 'chat_sess_old', 'chat_sigsess', 'chat_sigsess_old', 'chat_sig', 'chat_eks', 'chat_hello', 'chat_heal', 'chat_acked', 'chat_gpend']) this.app.db.setSetting(this.key(x), '');
+        const g = this.groups(); for (const x of Object.values(g)) { x.my = null; x.rotate = true; } this.saveGroups(g);
+        this.dropSenderKeys();
+    }
+    /** Klick „neu einrichten“: neue Schlüssel, neues Gerät */
+    async setupAgain() {
+        if (this.removed()) { this.app.db.setSetting(this.key('chat_removed'), ''); this.error = ''; }
+        await this.device();
     }
     async rawCall(a, body) {
         const o = this.me();
@@ -93,7 +123,12 @@ class Chat {
         catch (e) { throw new UserError('GhostNode-Webseite nicht erreichbar.'); }
         const d = await require('./servers').readJson(r, 'nexuschat.php');
         if (r.status === 401 && this.app.account && this.app.account.expired) this.app.account.expired();   // 3.7.1 Zugang abgelaufen → abmelden
-        if (!r.ok || d.error) throw new UserError(str(d.error) || 'Fehler ' + r.status + '.');
+        if (!r.ok || d.error) {
+            const e = new UserError(str(d.error) || 'Fehler ' + r.status + '.');
+            // „removed“ verwirft die Schlüssel: nur als 410 ernst nehmen
+            if (str(d.code) && (d.code !== 'removed' || r.status === 410)) e.code = str(d.code);
+            throw e;
+        }
         return d;
     }
 
@@ -105,21 +140,25 @@ class Chat {
     async ownDevice(force) {
         let dev = this.get(this.key('chat_dev'), null);
         if (this.app.db.setting(this.key('chat_restored'), '')) dev = this.afterRestore(dev);
-        if (!dev) { dev = E.newDevice(50); this.put(this.key('chat_dev'), dev); }
+        if (!dev) {
+            if (this.removed()) { const e = new UserError(REMOVED); e.code = 'removed'; throw e; }
+            dev = E.newDevice(50); this.put(this.key('chat_dev'), dev);
+        }
         // 8.3 signal-v1 (libsignal) zusätzlich, wenn die Bibliothek auf diesem Gerät läuft – sonst nur nexus-v1
         const sk = await this.sig.device(dev);
         let rotated = false;
         if (Date.now() - (dev.spk.at || 0) > 7 * 86400000) { E.rotateSpk(dev); this.put(this.key('chat_dev'), dev); rotated = true; }
         const sigWant = !!sk && dev.sigProtos !== 0 && (dev.sigProtos === undefined || this.sig.needsPublish(sk));
         const tell = !!sk || !this.sig.keys();   // Schlüssel da, Bibliothek gerade nicht: Protokoll-Angabe beim Server unverändert lassen
-        if (!dev.published || force || rotated || (dev.pendingOpks || []).length || sigWant || (tell && dev.protoV !== PROTO_V)) {
+        if (!dev.published || force || rotated || (dev.pendingOpks || []).length || sigWant || (tell && dev.protoV !== PROTO_V) || dev.goneV !== 1) {
             const body = E.bundle(dev);
+            body.gone = 1;   // diese App versteht 410 „removed“ (ältere Webseiten lassen das Feld liegen)
             let part = null;
             if (tell) body.protos = [NEXUS, SES2];
             if (sk) { part = this.sig.publishPart(sk); body.protos = [NEXUS, SIGNAL, SES2]; body.sig = part; }
             if (dev.reset) body.reset = 1;   // nach einer eingespielten Sicherung: alte Einmal-Schlüssel beim Server löschen
             const d = await this.call('publish', body);
-            dev.id = E.deviceId(dev.idSig.pub); dev.published = Date.now(); dev.pendingOpks = []; delete dev.reset;
+            dev.id = E.deviceId(dev.idSig.pub); dev.published = Date.now(); dev.pendingOpks = []; dev.goneV = 1; delete dev.reset;
             if (tell) dev.protoV = PROTO_V;
             // Server ohne signal-v1-Felder (noch nicht aktualisiert) → nichts als veröffentlicht merken, später erneut versuchen
             if (sk && Array.isArray(d.protos) && d.protos.includes(SIGNAL)) { this.sig.published(sk, part); this.sig.saveKeys(sk); dev.sigProtos = 1; }
@@ -306,6 +345,10 @@ class Chat {
                         : 'Nicht gesendet: Für diese Person gibt es gerade keine prüfbaren Geräte-Schlüssel. Bitte später noch einmal versuchen.');
         e.code = 'TRUST';
         return e;
+    }
+    /** ein Zertifikat hat wartende Geräte bestätigt: Zurückgehaltenes anwenden, neue Schlüssel für Gruppen und Kanäle */
+    onCertified(uid, ids) {
+        Promise.resolve().then(() => this.lock(() => { for (const id of ids) this.release(uid, id, true); this.regroup(uid); })).catch(() => {});
     }
     /** neues eigenes Gerät entdeckt → sofort Bescheid geben (Entscheidung in der Oberfläche) */
     onOwnDevice(first) {
@@ -824,12 +867,21 @@ class Chat {
     parseMembers(v) { return [...new Set(str(v).split(/[\s,;]+/).map(x => x.trim().replace(/^.*\/(usr_[0-9a-f-]{36}).*$/i, '$1').toLowerCase()).filter(Boolean))]; }
     async action(act, input, files) {
         switch (act) {
+            case 'chat_setup_again': { await this.setupAgain(); return Object.assign(await this.action('chat_list', {}), { msg: 'Chat neu eingerichtet.' }); }
+            // ---- Browser koppeln (chatpair.js) ----
+            case 'chat_pair_start': return await this.pair.start({ history: input.history === '1' || input.history === true });
+            case 'chat_pair_state': return await this.pair.state();
+            case 'chat_pair_number': return await this.pair.number(input.number);
+            case 'chat_pair_cancel': return await this.pair.cancel();
             case 'chat_list': {
+                if (this.removed()) return { items: this.list(), error: '', own: [], device: '', requests: [], requests_error: '', removed: true };
                 await this.device();
                 if (input.poll === '1') { await this.poll().catch(() => {}); await this.wait.requests().catch(() => {}); }
                 return { items: this.list(), error: this.error, own: this.ownNotices(), device: (this.get(this.key('chat_dev'), null) || {}).id || '', requests: this.wait.reqs, requests_error: this.wait.reqErr };
             }
-            case 'chat_open': { this.focus = true; await this.poll().catch(() => {}); return await this.open(input.uid); }
+            case 'chat_open': {
+                if (this.removed()) { const uid = str(input.uid).toLowerCase(); return { uid, messages: this.convs()[uid] || [], removed: true, ready: false, devices: [], emoji: EMOJI, prefs: this.prefs(), pins: [], favs: [], safety: '', verified: false, changed: false, error: REMOVED, can_wait: false, waiting: null, trust: { items: [], held: 0 }, own: [], voice: this.voice.state() }; }
+                this.focus = true; await this.poll().catch(() => {}); return await this.open(input.uid); }
             case 'chat_send': { const m = await this.send(input.uid, input.text); return Object.assign(await this.open(input.uid), { sent: m.id }); }
             case 'chat_verify': {
                 const uid = str(input.uid).toLowerCase(), on = input.on !== '0', sh = this.shown.get(uid);
@@ -848,7 +900,7 @@ class Chat {
             case 'chat_blur': this.focus = false; return { ok: true };
             // 9.5.2: kleine Statusabfrage für die rechte Leiste – richtet nichts ein, fragt nicht den Server (nur lokale Daten)
             case 'chat_state': {
-                try { const u = this.get(this.key('chat_unread'), {}); let n = 0; for (const v of Object.values(u)) n += Math.max(0, int(v)); return { setup: !!this.get(this.key('chat_dev'), null), own_new: this.ownNotices().length, unread: n, error: this.error, voice_blocked: this.voice.blocked() }; }
+                try { const u = this.get(this.key('chat_unread'), {}); let n = 0; for (const v of Object.values(u)) n += Math.max(0, int(v)); return { removed: this.removed(), setup: !!this.get(this.key('chat_dev'), null), own_new: this.ownNotices().length, unread: n, error: this.error, voice_blocked: this.voice.blocked() }; }
                 catch (e) { return { setup: false, unread: 0, error: '', voice_blocked: this.voice.blocked() }; }
             }
             case 'chat_voice_state': return this.voice.state();   // 9.9: nur lokal – Panik/Privat von außen (Uhr, Handy, Stream Deck, Safeword) erkennen
@@ -964,4 +1016,4 @@ class Chat {
     }
 }
 
-module.exports = { Chat, gNewSession, ghmac, gKeys, gSign, gVerify };   // 9.5: Gruppen-Bausteine auch für 🔒-Kanäle (roomcrypt.js)
+module.exports = { Chat, BASE, gNewSession, ghmac, gKeys, gSign, gVerify };   // 9.5: Gruppen-Bausteine auch für 🔒-Kanäle (roomcrypt.js)

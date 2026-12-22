@@ -14,7 +14,7 @@
     const ls = { get(k, d) { try { const v = localStorage.getItem('nxc:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('nxc:' + k, JSON.stringify(v)); } catch (e) { /* egal */ } } };
     const md = t => (window.NexusMD ? window.NexusMD.render(t) : esc(t).replace(/\n/g, '<br>'));
     const S = { list: null, setup: null, unread: 0, err: '', uid: '', open: null, view: '', reply: null, editing: null, showSafety: false, showMembers: false,
-        favs: null, devs: null, prefs: null, host: null, draft: '', busy: false, hidePrev: ls.get('hidePrev', false), lastN: -1, reqs: [], reqErr: '', blocks: null, own: [], own0: 0 };
+        favs: null, devs: null, pair: null, pairHist: false, removed: false, prefs: null, host: null, draft: '', busy: false, hidePrev: ls.get('hidePrev', false), lastN: -1, reqs: [], reqErr: '', blocks: null, own: [], own0: 0 };
     const subs = [], probes = [];
     const isGroup = id => /^g:/.test(String(id));
     /** eigene VRChat-ID? Ein Chat mit sich selbst wird nicht angeboten (Klick auf den eigenen Namen in Räumen/Leiste, eigene ID im Feld „Neuer Chat“) */
@@ -93,6 +93,60 @@
     }
 
     /** offene Unterhaltung (Kopf, Hinweise, angeheftet, Verlauf, Eingabe) */
+    // ---------- Browser koppeln (backend/chatpair.js) ----------
+    /** die App zeigt Code und QR, der Browser zeigt die Zahl, und sie wird HIER eingetippt (ohne Symbole, wie von der Besitzerin gewünscht) */
+    const pairLive = p => !!p && ['code', 'connect', 'number', 'sending'].includes(p.step);
+    const btn = (attr, label, cls) => '<button type="button" class="btn btn-sm' + (cls ? ' ' + cls : '') + '" ' + attr + '="1">' + esc(T(label)) + '</button>';
+    const note = text => '<p class="small ch-pairnote" role="note">' + esc(T(text)) + '</p>';
+    function qrSvg(rows) {
+        const q = 4, size = rows.length + q * 2;
+        let d = '';
+        rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '1') d += 'M' + (x + q) + ' ' + (y + q) + 'h1v1h-1z'; });
+        return '<svg class="ch-qr" viewBox="0 0 ' + size + ' ' + size + '" shape-rendering="crispEdges" role="img" aria-label="' + esc(T('QR-Code zum Koppeln')) + '"><rect width="' + size + '" height="' + size + '" fill="#ffffff"/><path d="' + d + '" fill="#000000"/></svg>';
+    }
+    const leftText = p => T('Noch gültig') + ': ' + Math.floor(p.expires_in / 60) + ':' + String(p.expires_in % 60).padStart(2, '0');
+    function pairHtml() {
+        const p = S.pair || { step: 'none' };
+        const head = '<h4>' + esc(T('Browser koppeln')) + '</h4>';
+        const warn = note('Kopple nur, wenn du gerade selbst im Browser koppelst. Diesen Code bekommt nur dein eigener Browser – niemand vom Team fragt danach.');
+        const left = pairLive(p) ? '<p class="small muted" data-chpairleft="1">' + esc(leftText(p)) + '</p>' : '';
+        const cancel = '<div class="nc-row ch-pairbtns">' + btn('data-chpaircancel', 'Abbrechen') + '</div>';
+        if (p.step === 'code') return head + warn + '<p class="small">' + esc(T('Öffne den Chat im Browser und gib dort diesen Code ein – oder scanne den QR-Code mit dem Handy.')) + '</p>' + qrSvg(p.rows)
+            + '<p class="ch-paircode" data-no-i18n>' + esc(p.code) + '</p><p><a class="btn btn-sm btn-gold" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + esc(T('Im Browser öffnen')) + '</a></p>' + left + cancel;
+        if (p.step === 'connect') return head + warn + '<p role="status">' + esc(T('Browser verbunden – einen Moment …')) + '</p>' + left + cancel;
+        if (p.step === 'number') return head + warn + '<form class="ch-pairform"><label class="small" for="chPairNum">' + esc(T('Tippe die sechsstellige Zahl ein, die dein Browser gerade zeigt.')) + '</label>'
+            + '<input type="text" id="chPairNum" name="number" inputmode="numeric" autocomplete="off" maxlength="7" required><div class="nc-row ch-pairbtns"><button class="btn btn-sm btn-gold">' + esc(T('Bestätigen')) + '</button>' + btn('data-chpaircancel', 'Abbrechen') + '</div></form>'
+            + (p.error ? '<p class="small bad" role="alert">' + esc(T(p.error)) + '</p>' : '') + left;
+        if (p.step === 'sending') return head + '<p role="status">' + esc(T('Wird an den Browser übertragen …')) + '</p>' + left + cancel;
+        if (p.step === 'done') return head + '<p role="status">' + esc(T('Fertig. Der Browser ist jetzt ein bestätigtes eigenes Gerät.')) + '</p>'
+            + (p.confirmed ? '' : note('Der Browser hat den Abschluss nicht bestätigt. Prüfe dort, ob der Chat eingerichtet ist.'))
+            + (p.skipped ? note('Die Vertrauensliste war zu groß: Einige unverglichene Kontakte wurden nicht übertragen.') : '') + '<div class="nc-row ch-pairbtns">' + btn('data-chpairback', 'Zu den Geräten') + '</div>';
+        return head + (p.error ? '<p class="small bad" role="alert">' + esc(T(p.error)) + '</p>' : '') + warn
+            + '<label class="check small"><input type="checkbox" data-chpairhist="1"' + (S.pairHist ? ' checked' : '') + '> ' + esc(T('Auch den Textverlauf der letzten 30 Tage übertragen (nur auf deinem eigenen Rechner)')) + '</label>'
+            + '<div class="nc-row ch-pairbtns">' + btn('data-chpairstart', 'Code anzeigen', 'btn-gold') + btn('data-chpairback', 'Zurück') + '</div>';
+    }
+    let pairTimer = null;
+    function pairShow(d) {
+        const before = S.pair || {};
+        S.pair = d;
+        if (S.view !== 'pair') return;
+        // nur bei echtem Wechsel neu zeichnen (sonst ginge das Getippte verloren)
+        const el = S.host && S.host.querySelector('[data-chpairleft]');
+        if (before.step === d.step && before.error === d.error && before.tries_left === d.tries_left && el) el.textContent = leftText(d);
+        else render();
+    }
+    function pairPoll() {
+        clearTimeout(pairTimer);
+        pairTimer = setTimeout(async () => {
+            if (!pairLive(S.pair)) return;
+            // Ansicht verlassen → Kopplung beenden (ein Code ohne Zuschauer soll nicht offen bleiben)
+            if (S.view !== 'pair' || !live()) { S.pair = null; api('chat_pair_cancel').catch(() => {}); return; }
+            try { pairShow(await api('chat_pair_state')); } catch (e) { /* beim nächsten Mal */ }
+            pairPoll();
+        }, 2000);
+    }
+    const pairFail = x => { toast(x.message, true); };
+
     function convHtml() {
         const o = S.open;
         if (!o) return '<p class="vx-empty">' + (S.err ? '⚠ ' + esc(S.err) : esc(T('Lade …'))) + '</p>';
@@ -153,11 +207,13 @@
         if (v === 'blocks') return '<h4>🚫 ' + esc(T('Blockiert')) + '</h4><p class="small muted">' + esc(T('Blockierte Personen können dir keine Nachrichten und keine Anfragen schicken. Sie erfahren nicht, dass du sie blockiert hast.')) + '</p>'
             + (S.blocks ? (S.blocks.length ? S.blocks.map(b => '<div class="nc-row ch-dev"><span><b data-no-i18n>' + esc(b.name || nameOf(b.uid)) + '</b>' + (b.reported ? ' <small class="muted">· ' + esc(T('gemeldet')) + '</small>' : '') + '</span><button type="button" class="btn btn-sm" data-chunblock="' + esc(b.uid) + '" style="margin-left:auto">' + esc(T('Aufheben')) + '</button></div>').join('')
                 : '<p class="vx-empty">' + esc(T('Niemand blockiert.')) + '</p>') : '<div class="vx-loading">…</div>');
+        if (v === 'pair') return pairHtml();
         if (v === 'devices') {
             const dl = x => esc(new Date(x * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE'));
             return '<h4>📱 ' + esc(T('Meine Chat-Geräte')) + '</h4><p class="small muted">' + esc(T('Jedes Gerät hat eigene Schlüssel. Nachrichten gehen an alle aktiven Geräte. Entferne Geräte, die du nicht mehr nutzt.')) + '</p>'
                 + (S.devs ? ((S.devs.own || []).some(x => x.why === 'new' && !x.old) ? '<div class="tts-help">📱 ' + esc(T('Ein neues Gerät ist für deinen Chat angemeldet. Bist du das? Bis du es bestätigst, bekommt es keine Kopien deiner Nachrichten. Vergleiche die Kennung mit der auf dem anderen Gerät (Chat → Geräte).')) + '</div>' : '') + S.devs.items.map(d => '<div class="nc-row ch-dev"><span>' + (d.current ? '💻 <b>' + esc(T('Dieses Gerät')) + '</b>' : '📱 ' + esc(T('Gerät'))) + ' ' + devId(d.device) + '<small> · ' + esc(T('eingerichtet')) + ' ' + dl(d.created)
                     + (d.last_seen ? ' · ' + esc(T('zuletzt aktiv')) + ' ' + dl(d.last_seen) : '') + '</small></span>' + (d.st && d.st !== 'ok' ? '<br><small class="bad">⚠ ' + esc(T('bekommt keine Kopien')) + '</small>' : '') + (d.current ? '' : '<span class="nc-row" style="margin-left:auto">' + ownBtns(d.device, d.st === 'new' || d.st === 'no') + '</span>') + '</div>').join('') : '<div class="vx-loading">…</div>')
+                + '<div class="nc-row ch-pairbtns">' + btn('data-chpair', 'Browser koppeln', 'btn-gold') + '</div>'
                 + '<label class="check small" style="margin-top:12px"><input type="checkbox" data-chreceipts="1"' + (!S.prefs || S.prefs.receipts ? ' checked' : '') + '> ' + esc(T('Gelesen-Häkchen senden (die andere Seite sieht ✓✓, wenn du gelesen hast)')) + '</label>';
         }
         return '';
@@ -220,10 +276,10 @@
 
     // ---------- Liste ----------
     function loadList(poll) {
-        return api('chat_list', poll ? { poll: '1' } : {}).then(d => { S.list = d.items; S.setup = true; S.err = d.error || ''; S.reqs = d.requests || []; S.reqErr = d.requests_error || ''; S.own = d.own || []; emit(); }).catch(e => { S.err = e.message; emit(); });
+        return api('chat_list', poll ? { poll: '1' } : {}).then(d => { S.list = d.items; S.setup = !d.removed; S.removed = !!d.removed; S.err = d.error || ''; S.reqs = d.requests || []; S.reqErr = d.requests_error || ''; S.own = d.own || []; emit(); }).catch(e => { S.err = e.message; emit(); });
     }
     function loadState() {
-        return api('chat_state').then(d => { S.setup = !!d.setup; S.unread = d.unread || 0; if (d.error) S.err = d.error; return d; }).catch(() => ({ setup: false }));
+        return api('chat_state').then(d => { S.setup = !!d.setup; S.removed = !!d.removed; S.unread = d.unread || 0; if (d.error) S.err = d.error; return d; }).catch(() => ({ setup: false }));
     }
     function row(c) {
         const f = friendOf(c.uid), nm = nameOf(c.uid, c), live = window.NexusVoice && window.NexusVoice.peer && window.NexusVoice.peer() === c.uid;
@@ -257,6 +313,8 @@
         const q = String(opts.q || '').trim().toLowerCase();
         let h = newHtml() + toolsHtml();
         if (opts.noList) return h;
+        if (S.removed) return h + '<div class="nc-card" role="alert"><p class="small">' + esc(T('Dieses Gerät wurde aus deinem Chat entfernt. Die Schlüssel sind verworfen, der Verlauf bleibt. Richte den Chat neu ein, wenn du ihn hier wieder nutzen willst.')) + '</p>' + btn('data-chagain', 'Chat neu einrichten', 'btn-gold') + '</div>'
+            + (S.list && S.list.length ? '<div class="ch-rows">' + S.list.map(row).join('') + '</div>' : '');
         if (S.setup === false) return h + '<div class="nc-card"><p class="small">' + esc(T('Der Chat ist auf diesem Gerät noch nicht eingerichtet. Beim Einrichten wird ein Geräte-Schlüssel erzeugt – nur du und dein Gegenüber können Nachrichten lesen.')) + '</p><button type="button" class="btn btn-sm btn-gold" data-chsetup="1">🔐 ' + esc(T('Chat einrichten')) + '</button></div>';
         if (!S.list) return h + '<div class="fs-empty">' + (S.err ? '⚠ ' + esc(S.err) : esc(T('Lade …'))) + '</div>';
         if ((S.own || []).length) h += '<div class="nc-card ch-reqs" role="region" aria-label="' + esc(ownTitle(S.own)) + '"><b>📱 ' + esc(ownTitle(S.own)) + '</b><div class="ch-req"><p class="small">' + esc(T('Bist du das? Bis du es bestätigst, bekommt es keine Kopien deiner Nachrichten.')) + '</p><div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-chtool="devices">' + esc(T('Gerät prüfen')) + '</button></div></div></div>';
@@ -309,9 +367,10 @@
         if (co) { if (co.disabled) return; e.preventDefault(); return openWith(co.dataset.chopen); }
         const tool = t.closest('[data-chtool]');
         if (tool) { e.preventDefault(); return openWindow(tool.dataset.chtool); }
-        if (t.closest('[data-chwinback]')) { S.view = ''; if (S.uid) { render(); return loadConv(); } UI.closeModal(); return; }
+        if (t.closest('[data-chwinback]')) { if (pairLive(S.pair)) api('chat_pair_cancel').catch(() => {}); S.pair = null; S.view = ''; if (S.uid) { render(); return loadConv(); } UI.closeModal(); return; }
         if (t.closest('[data-chsidetab]')) { if (window.NexusSide && window.NexusSide.showChat) window.NexusSide.showChat(); return; }
         if (t.closest('[data-chprev]')) { S.hidePrev = !S.hidePrev; ls.set('hidePrev', S.hidePrev); emit(); return; }
+        if (t.closest('[data-chagain]')) return api('chat_setup_again').then(d => { S.list = d.items; S.removed = false; S.setup = true; S.err = ''; toast(T(d.msg)); emit(); if (S.uid && !S.view) loadConv(); }).catch(pairFail);
         if (t.closest('[data-chsetup]')) { return loadList(true).then(() => { toast('🔐 ' + T('Chat eingerichtet.')); }); }
         const rq = t.closest('[data-chreq]');
         if (rq) {
@@ -322,6 +381,10 @@
             return api('chat_request_answer', { from, answer: a, note }).then(d => { S.reqs = d.items || []; toast(T(d.msg || 'Gespeichert.')); emit(); if (a === 'accept') loadList(true); }).catch(x => toast(x.message, true));
         }
         if (!t.closest('.ch-host')) return;
+        if (t.closest('[data-chpair]')) { S.view = 'pair'; S.pair = null; S.pairHist = false; render(); return; }
+        if (t.closest('[data-chpairstart]')) return api('chat_pair_start', { history: S.pairHist ? '1' : '0' }).then(d => { pairShow(d); pairPoll(); }).catch(pairFail);
+        if (t.closest('[data-chpaircancel]')) return api('chat_pair_cancel').then(pairShow).catch(pairFail);
+        if (t.closest('[data-chpairback]')) { S.pair = null; return toolLoad('devices'); }
         const rm = t.closest('[data-chdevrm]');
         if (rm) { if (!(await UI.confirmAsk(T('Dieses Gerät aus dem Chat entfernen? Es bekommt dann keine Nachrichten mehr.')))) return; return api('chat_device_remove', { device: rm.dataset.chdevrm }).then(d => { S.devs = d; S.own = d.own || []; toast(T(d.msg)); if (S.uid && !S.view) loadConv(); else render(); emit(); }).catch(x => toast(x.message, true)); }
         const me = t.closest('[data-chdevme]');
@@ -369,6 +432,7 @@
         if (t.closest('[data-chverify]')) return api('chat_verify', { uid: S.uid, safety: (S.open && S.open.safety) || '' }).then(d => { S.open = d; S.showSafety = false; render(); loadList(); toast(T('Als verifiziert markiert.')); }).catch(x => toast(x.message, true));
     }
     function onChange(e) {
+        if (e.target.closest('[data-chpairhist]')) { S.pairHist = e.target.checked; return; }
         if (e.target.closest('[data-chreceipts]')) return api('chat_prefs', { receipts: e.target.checked ? '1' : '0' }).then(d => { S.prefs = d.prefs; toast(d.msg); }).catch(x => toast(x.message, true));
         if (e.target.closest('[data-chimg]') && e.target.files && e.target.files[0]) {
             const file = e.target.files[0], ta = S.host.querySelector('.ch-comp textarea'), body = new FormData();
@@ -401,6 +465,7 @@
             S.busy = true;
             return api('chat_group_create', { name: f.name.value, members }).then(d => { S.view = ''; reset(d.uid); S.open = d; toast(T(d.msg)); loadList(); }).catch(x => toast(x.message, true)).finally(() => { S.busy = false; render(); });
         }
+        if (f.matches('.ch-pairform')) return api('chat_pair_number', { number: f.number.value }).then(d => { pairShow(d); if (d.error) toast(T(d.error), true); pairPoll(); }).catch(pairFail);
         if (f.matches('.ch-gadd')) return api('chat_group_members', { uid: S.uid, add: f.add.value }).then(after).catch(x => toast(x.message, true));
         if (f.matches('.ch-gren')) return api('chat_group_members', { uid: S.uid, name: f.name.value }).then(d => { after(d); toast(T('Gespeichert.')); }).catch(x => toast(x.message, true));
         if (f.matches('.ch-comp')) {
