@@ -14,7 +14,11 @@
  *   - „cert“: ein schon bestätigtes Gerät DERSELBEN Person hat das neue unterschrieben (devcert.js) → ohne Rückfrage angenommen. Wird der
  *     Aussteller abgelehnt, warten seine Bestätigten wieder. „pair“: diese App hat den Browser selbst gekoppelt (chatpair.js).
  *     Jedes so angenommene Gerät wird einmal gemeldet (chat.onCertDevice, Merker „told“). „rev“: von der Person selbst auf einem anderen
- *     Gerät entfernt (Ereignis „devrev“, revoke()) – nimmt nur Vertrauen weg und ist kein Besitz-Anspruch.
+ *     Gerät entfernt (Ereignis „devrev“, revoke()) – nimmt nur Vertrauen weg und ist kein Besitz-Anspruch. Bei Kontakten gilt die
+ *     Sicherheitsnummer danach als geändert (changed, renew: „verifiziert“ wird bis zum neuen Vergleich nicht angezeigt; der Schutz vor
+ *     neuen Geräten bleibt). Eine Wiederholung derselben Nachricht verhindert die Sitzung (jeder Schlüssel gilt einmal). Ihr Feld „at“ ist
+ *     die Uhr des Absenders: es wird NICHT gegen eigene Entscheidungen abgewogen – eine falsch gehende Uhr ließe sonst einen echten Widerruf
+ *     verfallen. Wer ein Gerät nach dem Widerruf selbst wieder annimmt und dann eine verspätete Meldung bekommt, muss es erneut annehmen.
  */
 const E = require('./e2ee');
 const { remoteCapable } = require('./signal');
@@ -147,26 +151,29 @@ class ChatTrust {
         });
     }
     /** „devrev“: ein bestätigtes Gerät DERSELBEN Person (from) meldet entfernte Geräte (keys = ihre ik_sig). Wie assets/js/gchat-trust.js:
-     *  abgelehnt gewinnt immer, nie eine Freigabe, nie dieses Gerät selbst; auch nie gesehene werden gemerkt (begrenzt). → geändert? */
+     *  abgelehnt gewinnt immer, nie eine Freigabe, nie dieses Gerät selbst; auch nie gesehene werden gemerkt (begrenzt).
+     *  → IDs der bisher bekannten Geräte, die dadurch entfernt wurden (nie gesehene ändern nichts Sichtbares und stehen nicht darin) */
     revoke(uid, keys, from) {
         uid = this.uid(uid);
         const k = this.all(), e = this.entry(k, uid), sender = Object.prototype.hasOwnProperty.call(e.dev, str(from)) ? e.dev[str(from)] : null;
-        if (!sender || sender.st !== 'ok') return false;
+        if (!sender || sender.st !== 'ok') return [];
         const me = this.chat.get(this.chat.key('chat_dev'), null), self = me && me.idSig ? E.deviceId(me.idSig.pub) : '';   // nie dieses Gerät
+        const gone = [];
         let changed = false, unseen = Object.values(e.dev).filter(p => p.how === 'rev' && !p.ik_dh).length;
         for (const key of (Array.isArray(keys) ? keys : []).slice(0, REV_MAX)) {
             if (typeof key !== 'string' || raw(key).length !== 32 || raw(key).toString('base64') !== key) continue;
             const id = E.deviceId(key), p = Object.prototype.hasOwnProperty.call(e.dev, id) ? e.dev[id] : null;
             if (id === self || (p && p.st === 'no') || (!p && unseen >= REV_SEEN_MAX)) continue;
-            if (!p) unseen++;
+            if (!p) unseen++; else gone.push(id);
             e.dev[id] = Object.assign(p || { ik_sig: key, ik_dh: '' }, { st: 'no', how: 'rev', at: Date.now() });
             delete e.warn[id];
             this.distrust(e, id);
             this.take(uid, id);   // Zurückgehaltenes dieses Geräts wird verworfen
             changed = true;
         }
+        if (gone.length && !this.isOwn(uid)) { e.changed = true; e.renew = true; }
         if (changed) this.save(k);
-        return changed;
+        return gone;
     }
     /** was ein abgelehntes Gerät bestätigt hat, wartet wieder auf eine Entscheidung (auch weiter in der Kette) */
     distrust(e, id) {
@@ -185,7 +192,7 @@ class ChatTrust {
         const k = this.all(); uid = this.uid(uid);
         if (!k[uid]) return null;
         const e = this.entry(k, uid), got = [], lost = [];
-        e.verified = !!on; e.changed = false;
+        e.verified = !!on; e.changed = false; delete e.renew;
         if (on) for (const [id, p] of Object.entries(e.dev)) {
             if (shown.includes(id)) { if (p.st === 'new') { p.st = 'ok'; p.how = 'user'; p.at = Date.now(); delete e.warn[id]; got.push(id); } }
             else if (p.st === 'ok') { p.st = 'new'; p.how = 'user'; p.at = Date.now(); delete p.by; e.warn[id] = 'new'; lost.push(id); }   // 'user': auch kein Zertifikat hebt das auf

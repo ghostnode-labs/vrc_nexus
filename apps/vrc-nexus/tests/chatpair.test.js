@@ -321,13 +321,15 @@ module.exports = test => {
         const state = () => Object.fromEntries(Object.entries(a.known()[B2].dev).map(([id, p]) => [id, [p.st, p.how]]));
         for (const sender of ['ffffffffffffffff', Object.keys(v.pins.dev).find(id => v.pins.dev[id].st === 'new'), Object.keys(v.pins.dev).find(id => v.pins.dev[id].st === 'no')]) {
             load();
-            assert.strictEqual(a.trust.revoke(B2, v.payload.ik, sender), false);
+            assert.deepStrictEqual(a.trust.revoke(B2, v.payload.ik, sender), []);
             assert.strictEqual(Object.keys(state()).length, Object.keys(v.pins.dev).length);
         }
         load();
-        assert.strictEqual(a.trust.revoke(B2, v.payload.ik, v.sender), true);
+        const known = Object.keys(v.pins.dev).filter(id => v.expect[id][1] === 'rev').sort();
+        assert.deepStrictEqual(a.trust.revoke(B2, v.payload.ik, v.sender).sort(), known);
         assert.deepStrictEqual(state(), v.expect);
-        assert.strictEqual(a.trust.revoke(B2, v.payload.ik, v.sender), false, 'zweimal ändert nichts');
+        assert.deepStrictEqual([a.known()[B2].changed, a.known()[B2].renew, a.known()[B2].verified], [true, true, true], 'angezeigt als geändert, Schutz bleibt');
+        assert.deepStrictEqual(a.trust.revoke(B2, v.payload.ik, v.sender), [], 'zweimal ändert nichts');
         a.put(a.key('chat_dev'), real);
         // ein widerrufener Eintrag ist kein Besitz-Anspruch, ein Zertifikat hebt ihn nie auf
         const two = await setup(), d = E.newDevice(2), bd = E.bundle(d), bid = E.deviceId(bd.ik_sig), bdev = await two.b.device(), bbid = bdev.id;
@@ -339,6 +341,75 @@ module.exports = test => {
         assert.deepStrictEqual([two.a.trust.pin(B, bid).st, two.a.trust.pin(B, bid).how], ['no', 'rev']);
         await two.a.learn(B);
         assert.strictEqual(two.a.trust.pin(B, bid).st, 'no');
+    });
+    test('E5-B8 R1: Widerruf eines Kontakts ist sichtbar (Zeile, geändert, nicht mehr verifiziert angezeigt), eigener: Benachrichtigung', async () => {
+        const { x, a, b } = await setup(), bdev = await b.device();
+        const d = E.newDevice(2), bd = E.bundle(d), id = E.deviceId(bd.ik_sig);
+        await x.api(B)('publish', Object.assign({}, bd, { cert: DevCert.make(bdev.idSig.priv, bdev.id, B, bdev.idSig.pub, bd, Date.now()) }));
+        await b.send(A, 'hallo'); await a.sync();
+        const open = await a.open(B);
+        await a.action('chat_verify', { uid: B, safety: open.safety });
+        assert.strictEqual(a.list()[0].verified, true);
+        await b.sendPayload(A, { t: 'devrev', ik: [bd.ik_sig], id: '0123456789abcdef', at: Date.now() });
+        delete x.devs[id];
+        await a.sync();
+        assert.deepStrictEqual(a.convs()[B].filter(m => m.kind === 'rev').map(m => [m.id, m.text]), [['rev' + id, 'Diese Person hat ein Gerät entfernt – neue Sicherheitsnummer.']]);
+        let now = await a.open(B);
+        assert.deepStrictEqual([now.verified, now.changed, a.list()[0].verified, a.list()[0].changed, a.known()[B].verified], [false, true, false, true, true]);
+        await a.action('chat_verify', { uid: B, on: 'seen' });
+        assert.strictEqual((await a.open(B)).verified, false, 'gelesen ist nicht verglichen');
+        now = await a.open(B);
+        now = await a.action('chat_verify', { uid: B, safety: now.safety });
+        assert.deepStrictEqual([now.verified, now.changed], [true, false]);
+        // eigenes Gerät, auf einem anderen entfernt
+        const other = client(x, A), o = await other.device(), mine = E.newDevice(2), md = E.bundle(mine), mid = E.deviceId(md.ik_sig), ad = await a.device();
+        await x.api(A)('publish', Object.assign({}, md, { cert: DevCert.make(ad.idSig.priv, ad.id, A, ad.idSig.pub, md, Date.now()) }));
+        await a.ownDevices(); await other.ownDevices();
+        other.decide(A, ad.id, true); a.decide(A, o.id, true);
+        const n = a.notes.length;
+        await other.sendPayload(A, { t: 'devrev', ik: [md.ik_sig], id: 'aabbccddeeff0011', at: Date.now(), conv: A }, { own: true });
+        await a.sync();
+        assert.strictEqual(a.trust.pin(A, mid).st, 'no');
+        assert.deepStrictEqual(a.notes.slice(n).filter(v => v[0] === 'Gerät aus deinem Chat entfernt').length, 1);
+    });
+    test('E5-B8 R2: Entfernen in der App meldet „devrev“ an Kontakte und eigene Geräte; Abbruch nach der Zahl entfernt auch beim Server, mit Wiederholung', async () => {
+        const { x, a, b } = await setup();
+        await b.send(A, 'hallo'); await a.sync();
+        const other = client(x, A), o = await other.device();
+        await a.ownDevices(); a.decide(A, o.id, true); await other.ownDevices(); other.decide(A, (await a.device()).id, true);
+        const third = client(x, A), t = await third.device(), tk = t.idSig.pub;
+        await a.ownDevices(); a.decide(A, t.id, true);
+        await b.learn(A); await other.ownDevices(); other.decide(A, t.id, true);
+        assert.deepStrictEqual([b.trust.pin(A, t.id).st, other.trust.pin(A, t.id).st], ['ok', 'ok']);
+        await a.action('chat_device_remove', { device: t.id });
+        await a.revTick();
+        await b.sync(); await other.sync();
+        for (const c of [b, other]) assert.deepStrictEqual([c.trust.pin(A, t.id).st, c.trust.pin(A, t.id).how], ['no', 'rev']);
+        assert.deepStrictEqual(a.get(a.key('chat_revq'), []), []);
+        assert.ok(x.log.some(l => l.a === 'send'));
+        // Abbruch nach richtiger Zahl: remove scheitert zuerst (Netz), bleibt „nein“ und wird später nachgeholt
+        const r = await toNumber(x, a);
+        await a.pair.number(r.w.key.number);
+        await x.api(A, true)('publish', Object.assign({}, r.w.bundle, { cert: (await r.w.m4()).cert }));
+        await b.learn(A);
+        assert.strictEqual(b.trust.pin(A, r.w.id).st, 'ok');
+        let down = true;
+        x.fail = act => (act === 'remove' && down ? err('net') : null);
+        await a.pair.cancel(); await a.revTick();
+        assert.ok(x.devs[r.w.id], 'Server noch nicht erreicht');
+        assert.strictEqual(a.trust.pin(A, r.w.id).st, 'no');
+        assert.strictEqual(a.get(a.key('chat_revq'), []).filter(i => i.rm === r.w.id).length, 1);
+        down = false;
+        const q = a.get(a.key('chat_revq'), []); for (const i of q) delete i.next; a.put(a.key('chat_revq'), q);
+        for (let i = 0; i < 4 && a.get(a.key('chat_revq'), []).length; i++) await a.revTick();
+        assert.ok(!x.devs[r.w.id] && !a.get(a.key('chat_revq'), []).length);
+        await b.sync();
+        assert.strictEqual(b.trust.pin(A, r.w.id).st, 'no');
+        // reiner Fristablauf meldet nichts
+        const r2 = await toNumber(x, a);
+        await a.pair.number(r2.w.key.number);
+        a.pair.now = () => Date.now() + 181000; await a.pair.state();
+        assert.deepStrictEqual(a.get(a.key('chat_revq'), []), []);
     });
     test('E5-B8 N4: beim Vergleichen zurückgestufte Geräte sind eine Entscheidung der Person – kein Zertifikat hebt sie auf', async () => {
         const { x, a, b } = await setup(), bdev = await b.device(), d = E.newDevice(2), bd = E.bundle(d), id = E.deviceId(bd.ik_sig);

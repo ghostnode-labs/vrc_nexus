@@ -226,11 +226,14 @@ class ChatPair {
     account() { try { return str(this.chat.me().account.vrc_id); } catch (e) { return ''; } }
     /** den gekoppelten Browser wieder ablehnen; anderes Konto oder abgemeldet → vormerken, gilt beim nächsten Öffnen dieses Kontos */
     revoke(s) {
-        const c = this.chat;
+        const c = this.chat, later = () => c.app.db.setSetting('chat_pair_revoke:' + s.me, s.peer.id + ' ' + s.peer.ik_sig);
         try {
-            if (this.account() === str(s.me)) c.decide(s.me, s.peer.id, false);
-            else c.app.db.setSetting('chat_pair_revoke:' + s.me, s.peer.id);
-        } catch (e) { c.app.db.setSetting('chat_pair_revoke:' + s.me, s.peer.id); }
+            if (this.account() !== str(s.me)) return later();
+            c.decide(s.me, s.peer.id, false);
+            // der Browser hat vielleicht schon alles: beim Server entfernen und den anderen melden
+            c.announceRemoval(s.peer.id, s.peer.ik_sig, true);
+            c.revTick().catch(() => {});
+        } catch (e) { later(); }
     }
     async put(step, msg) { await this.chat.call('pair_put', { pid: this.s.pid, device: this.s.dev, step, msg }); }
     /** ohne Zeile beim Server: nach m4 nur „nicht bestätigt“, sonst abgelaufen */

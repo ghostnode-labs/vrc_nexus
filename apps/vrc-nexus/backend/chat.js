@@ -46,6 +46,8 @@ const UID = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/;   // auch kurze IDs älterer
 const KEEP = 500;
 const REMOVED = 'Dieses Gerät wurde aus deinem Chat entfernt. Die Schlüssel sind verworfen, der Verlauf bleibt. Richte den Chat neu ein, wenn du ihn hier wieder nutzen willst.';
 const CERT_LINE = 'Neue Sicherheitsnummer, weil ein bestätigtes Gerät dazukam.';
+const REV_LINE = 'Diese Person hat ein Gerät entfernt – neue Sicherheitsnummer.';
+const REV_KEEP_MS = 7 * 86400000, REV_ABSENT_MS = 10 * 60000;   // Meldungen über entfernte Geräte: so lange wird wiederholt
 const SELF_MSG = 'Das bist du selbst – einen Chat mit dir selbst gibt es nicht.';   // Nachrichten je Unterhaltung auf dem Gerät
 const EMOJI = ['❤️', '😂', '👍', '😮', '😢', '🔥', '🦊', '🐾'];
 const IMG_MAX = 4 * 1048576;   // Bilder bis 4 MB (verschlüsselt ≈ gleich groß, passt sicher durch PHP-Upload-Grenzen)
@@ -348,12 +350,53 @@ class Chat {
         e.code = 'TRUST';
         return e;
     }
+    /** „devrev“ hat bekannte Geräte entfernt: sichtbar machen (eigene: Benachrichtigung, Kontakt: Zeile im Verlauf) */
+    onRevoked(from, ids, mine) {
+        if (!ids.length) return;
+        this.regroup(from);
+        const uid = str(from).toLowerCase();
+        if (uid === str(mine).toLowerCase()) {
+            try { this.app.tools.host.notify('Gerät aus deinem Chat entfernt', 'Gerät ' + (ids[0].slice(0, 8).match(/.{4}/g) || []).join(' ') + ' wurde auf einem deiner Geräte entfernt.', false); } catch (e) { /* ohne Oberfläche */ }
+        } else if (this.convs()[uid] || (this.known()[uid] || {}).verified) this.store(uid, { id: 'rev' + ids[0], sys: true, kind: 'rev', text: REV_LINE, at: Date.now() });
+    }
+    /** ein eigenes Gerät ist entfernt: den eigenen anderen Geräten und den Kontakten melden („devrev“, Format wie der Browser); remove = auch
+     *  noch beim Server entfernen. Nur vorgemerkt – revTick() sendet in kleinen Schritten und wiederholt */
+    announceRemoval(id, ik, remove) {
+        const mine = this.me().account.vrc_id, low = str(mine).toLowerCase(), k = this.known(), at = Date.now();
+        const who = [mine].concat(Object.keys(k).filter(u => u !== low && UID.test(u) && Object.keys(k[u].dev || {}).length));
+        const q = this.get(this.key('chat_revq'), []).concat(remove ? [{ rm: id, at }] : [], who.map(u => ({ u, ik, at })));
+        this.put(this.key('chat_revq'), q.slice(-2000));
+    }
+    revTick() {
+        this.revBusy = this.revBusy || (async () => {
+            const key = this.key('chat_revq'), same = (a, b) => a.rm === b.rm && a.u === b.u && a.ik === b.ik && a.at === b.at;
+            for (const x of this.get(key, []).filter(y => !(y.next > Date.now())).slice(0, 5)) {
+                let again = false;
+                try {
+                    if (x.rm) await this.call('remove', { device: x.rm });
+                    else await this.sendPayload(str(x.u).toLowerCase(), { t: 'devrev', ik: [x.ik], id: rid(), at: x.at, conv: str(x.u).toLowerCase() }, str(x.u).toLowerCase() === this.selfId() ? { own: true } : undefined);
+                } catch (e) {
+                    // „nicht gefunden“: ein abgebrochen gekoppelter Browser meldet sich vielleicht erst noch an – eine Weile weiter versuchen
+                    const age = Date.now() - x.at;
+                    again = e.code !== 'NODEV' && age < (x.rm && /nicht gefunden/.test(str(e.message)) ? REV_ABSENT_MS : REV_KEEP_MS);
+                }
+                const q = this.get(key, []), i = q.findIndex(y => same(x, y));
+                if (i < 0) continue;
+                const [y] = q.splice(i, 1);
+                if (again) q.push(Object.assign(y, { n: int(y.n) + 1, next: Date.now() + Math.min(3600000, 30000 * 2 ** int(y.n)) }));
+                this.put(key, q);
+            }
+        })().finally(() => { this.revBusy = null; });
+        return this.revBusy;
+    }
     /** eine abgebrochene Kopplung, die sich nicht sofort zurücknehmen ließ (Konto gewechselt): jetzt ablehnen */
     pairRevoke() {
-        const k = 'chat_pair_revoke:' + this.me().account.vrc_id, id = this.app.db.setting(k, '');
-        if (!id) return;
+        const k = 'chat_pair_revoke:' + this.me().account.vrc_id, v = this.app.db.setting(k, '');
+        if (!v) return;
         this.app.db.setSetting(k, '');
+        const [id, ik] = v.split(' ');
         if (this.trust.pin(this.me().account.vrc_id, id)) this.decide(this.me().account.vrc_id, id, false);
+        if (ik) this.announceRemoval(id, ik, true);
     }
     /** neu per Zertifikat angenommene Geräte (ohne Rückfrage): sichtbar machen, je Gerät einmal */
     onCertDevice(uid, list) {
@@ -481,6 +524,7 @@ class Chat {
             if (more) await this.device();
             this.error = '';
             try { if (this.get(this.key('chat_hello'), []).length) await this.helloTick(); } catch (e) { /* beim nächsten Abruf wieder */ }
+            try { if (this.get(this.key('chat_revq'), []).length) await this.revTick(); } catch (e) { /* beim nächsten Abruf wieder */ }
             if (Date.now() - (this.ownAt || 0) > OWN_CHECK_MS) { this.ownAt = Date.now(); await this.ownDevices().catch(() => {}); }
             try { await this.wait.tick(); } catch (e) { /* 9.9: Warte-Nachrichten – beim nächsten Abruf wieder */ }
             if (got && this.app.tools && this.app.tools.host && this.app.tools.host.notify && !this.focus) this.app.tools.host.notify('💬 Neue Nachricht', got + ' neue verschlüsselte Nachricht' + (got === 1 ? '' : 'en'), false);
@@ -612,7 +656,7 @@ class Chat {
     }
     /** entschlüsselte 1:1-Nutzlast anwenden (gleich für nexus-v1 und signal-v1) → true = neue Nachricht für den Zähler */
     handle(m, p, mine) {
-        if (p.t === 'devrev') { if (this.trust.revoke(m.from, p.ik, m.from_dev)) this.regroup(m.from); return false; }   // auf einem anderen Gerät entfernt
+        if (p.t === 'devrev') { this.onRevoked(m.from, this.trust.revoke(m.from, p.ik, m.from_dev), mine); return false; }   // auf einem anderen Gerät entfernt
         if (p.t === 'gctl') { this.groupCtl(m.from, p, mine, m.from_dev); return false; }
         if (p.t === 'akey' || p.t === 'akreq') { if (this.app.albums && this.app.albums.crypt) { const r = this.app.albums.crypt.onPayload(m.from, p, m.from_dev); if (r && r.catch) r.catch(() => {}); } return false; }   // 9.9 Album-Schlüssel (nur über 1:1-E2E)
         if (p.t === 'rkey') { if (this.app.rooms && this.app.rooms.crypt) this.app.rooms.crypt.onKey(m.from, p, mine); return false; }   // 9.5 Sender-Schlüssel für 🔒-Kanäle (nur über 1:1-E2E)   // 3.5 Gruppen-Verwaltung und Sender-Schlüssel (nur über 1:1-E2E)
@@ -644,7 +688,7 @@ class Chat {
         let self = ''; try { self = this.selfId(); } catch (e) { /* ohne Konto */ }
         return Object.entries(c).filter(([id]) => CONV.test(id) && id !== self).map(([id, l]) => {
             const g = isGroup(id) ? groups[id.slice(2)] : null;
-            return { uid: id, group: !!g, left: !!(g && g.left), members: g ? g.members.length : 0, name: g ? g.name : names[id] || '', last: l[l.length - 1], unread: u[id] || 0, changed: !!(k[id] && k[id].changed) || this.trust.open(id).length > 0, verified: !!(k[id] && k[id].verified) };
+            return { uid: id, group: !!g, left: !!(g && g.left), members: g ? g.members.length : 0, name: g ? g.name : names[id] || '', last: l[l.length - 1], unread: u[id] || 0, changed: !!(k[id] && k[id].changed) || this.trust.open(id).length > 0, verified: !!(k[id] && k[id].verified && !k[id].renew) };
         }).filter(x => !isGroup(x.uid) || groups[x.uid.slice(2)]).sort((a, b) => (b.last ? b.last.at : 0) - (a.last ? a.last.at : 0));
     }
     async open(uid) {
@@ -689,7 +733,7 @@ class Chat {
         }
         const favs = this.favs().filter(f => f.conv === uid).map(f => f.id);
         // 9.9: ohne Gerät der Gegenseite → Text darf warten (bleibt auf diesem Gerät); Sprach-Nachrichten-Stand für die Oberfläche
-        return { uid, messages: this.convs()[uid] || [], pins: cm.pins || [], favs, emoji: EMOJI, prefs: this.prefs(), safety, safety_wait: wait, signal, devices, ready: devices.length > 0, verified: !!k.verified, changed: !!k.changed, error: this.error,
+        return { uid, messages: this.convs()[uid] || [], pins: cm.pins || [], favs, emoji: EMOJI, prefs: this.prefs(), safety, safety_wait: wait, signal, devices, ready: devices.length > 0, verified: !!k.verified && !k.renew, changed: !!k.changed, error: this.error,
             trust: { items: this.trust.open(uid), held: this.trust.heldCount(uid) }, own: this.ownNotices(),
             can_wait: !devices.length && !this.error, waiting: this.wait.info(uid), voice: this.voice.state() };
     }
@@ -1026,8 +1070,11 @@ class Chat {
             case 'chat_device_remove': {
                 const dev = await this.device();
                 if (str(input.device) === dev.id) throw new UserError('Dieses Gerät kann sich nicht selbst entfernen.');
+                const me = this.me().account.vrc_id, gone = (await this.ownDevices()).find(d => d.device === str(input.device)), pin = this.trust.pin(me, str(input.device));
+                const ik = str((gone || pin || {}).ik_sig);
                 await this.call('remove', { device: str(input.device) });
-                if (this.trust.pin(this.me().account.vrc_id, str(input.device))) this.decide(this.me().account.vrc_id, str(input.device), false);   // meldet es sich wieder an, bekommt es trotzdem nichts
+                if (this.trust.pin(me, str(input.device))) this.decide(me, str(input.device), false);   // meldet es sich wieder an, bekommt es trotzdem nichts
+                if (ik) { this.announceRemoval(str(input.device), ik, false); await this.revTick().catch(() => {}); }
                 return Object.assign(await this.action('chat_devices', {}), { msg: 'Gerät entfernt – es bekommt keine Nachrichten mehr.' });
             }
             case 'chat_clear': { const c = this.convs(); delete c[str(input.uid).toLowerCase()]; this.put(this.key('chat_msgs'), c); return { items: this.list() }; }
