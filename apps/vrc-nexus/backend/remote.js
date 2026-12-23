@@ -146,7 +146,7 @@ $('#pairs').innerHTML=d.pairs.map((p,i)=>'<button data-i="'+i+'" class="'+(p.nsf
 $('#bnd').hidden=!d.boundaries;
 const t=d.toys;if(!drag)$('#toys').innerHTML=!t||!t.connected?'<small>Intiface nicht verbunden – in VRC Nexus verbinden.</small>':!t.devices.length?'<small>Keine Geräte gefunden.</small>':
 '<div class="dev"><b>Alle <span id="lv-all"></span></b><input type="range" min="0" max="100" value="0" data-dev="all"></div>'+t.devices.map(x=>'<div class="dev"><b>'+E(x.name)+' <span>'+x.level+' %</span></b><input type="range" min="0" max="100" value="'+x.level+'" data-dev="'+x.index+'"></div>').join('');
-$('#pat').innerHTML=t&&t.connected&&t.devices.length?(t.patterns||[]).map(p=>'<button data-p="'+p.id+'" class="'+(t.pattern&&t.pattern.id===p.id&&!t.pattern.name.includes('🎁')?'on':'')+'">'+E(p.name)+'</button>').join('')+(t.pattern?'<button data-p="">⏸ Muster aus</button>':''):'';
+$('#pat').innerHTML=t&&t.connected&&t.devices.length?(t.patterns||[]).map(p=>'<button data-p="'+p.id+'" class="'+(t.pattern&&t.pattern.id===p.id&&!t.pattern.surprise?'on':'')+'">'+E(p.name)+'</button>').join('')+(t.pattern?'<button data-p="">⏸ Muster aus</button>':''):'';
 $('#st').textContent=d.world?'🌐 '+d.world:'verbunden';$('#err').textContent=''}catch(e){$('#err').textContent='⚠ '+e.message}}
 $('#panic').onclick=()=>act('nsfw_panic_full');$('#priv').onclick=()=>act('nsfw_private');$('#bnd').onclick=()=>act('nsfw_boundaries');$('#stop').onclick=()=>act('toys_stop');$('#surp').onclick=()=>act('toys_surprise');$('#cons').onclick=()=>act('nsfw_consent');
 $('#pat').onclick=e=>{const b=e.target.closest('[data-p]');if(b)act(b.dataset.p?'toys_pattern':'toys_pattern_stop',{id:b.dataset.p,speed:1,strength:60})};

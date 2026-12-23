@@ -18,6 +18,7 @@
 const crypto = require('crypto');
 const os = require('os');
 const { str, int, cut, UserError } = require('./util');
+const Z = require('./zeichen');
 
 /** Funktionen mit eigener Einwilligung (v = Fassung des Textes; neue Fassung → neu fragen) */
 const FEATS = {
@@ -102,7 +103,7 @@ class NsfwHub {
         this.memo = { raw, j: JSON.stringify(out) };
         return out;
     }
-    save(o) { const j = JSON.stringify(o), raw = this.crypt.encrypt(j); this.app.db.setSetting('nsfw_hub', raw); this.memo = { raw, j }; return o; }
+    save(o) { const j = JSON.stringify(Z.klarAlles(o)), raw = this.crypt.encrypt(j); this.app.db.setSetting('nsfw_hub', raw); this.memo = { raw, j }; return o; }
     num(k, v, def) { const [lo, hi] = NUMS[k]; const n = v === undefined || v === null || v === '' ? def : int(v); return Math.max(lo, Math.min(hi, n)); }
     note(o, text) { o.log.unshift({ at: Date.now(), text: cut(str(text), 160) }); o.log = o.log.slice(0, 60); }
     /** lokale Änderung → neue Fassung (damit der Abgleich sie als neueste erkennt, auch wenn nur ein Vorschlag abgelehnt wurde) */

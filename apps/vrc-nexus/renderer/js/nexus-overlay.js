@@ -25,7 +25,7 @@
     let pos = null;     // 3.8.4 Lage
     let tab = 'friends', data = null, cfg = { phrases: [] }, text = '';
     const EMOJI = ['👋', '😊', '😂', '❤️', '👍', '🎉', '😴', '🦊', '✨', '🙏', '😭', '🔥'];
-    const EMO_NAME = { '\uE039': 'Winken', '\uE06E': 'Lächeln', '\uE06E': 'Lachen', '\uE02F': 'Herz', '\uE00C': 'Daumen hoch', '\uE071': 'Feier', '\uE068': 'Müde', '\uE06D': 'Fuchs', '\uE071': 'Funkeln', '\uE02F': 'Bitte', '😭': 'Weinen', '\uE066': 'Feuer' };
+    const EMO_NAME = { '👋': 'Winken', '😊': 'Lächeln', '😂': 'Lachen', '❤️': 'Herz', '👍': 'Daumen hoch', '🎉': 'Feier', '😴': 'Müde', '🦊': 'Fuchs', '✨': 'Funkeln', '🙏': 'Bitte', '😭': 'Weinen', '🔥': 'Feuer' };
 
     let armed = 0;   // 8.0.5: Panik im Handmenü = zweimal tippen (Laser rutscht leicht ab)
     const V = {
@@ -82,7 +82,7 @@
             const sel = (k, opts) => opts.map(([v, l]) => '<button class="btn sm' + (pos[k] === v ? ' on' : '') + '" data-a="pos_set" data-k="' + k + '" data-v="' + v + '">' + l + '</button>').join('');
             const row = (k, l, st, u) => '<div class="ov-pv"><span>' + l + '</span><button class="btn" data-a="pos_step" data-k="' + k + '" data-v="' + (-st) + '">−</button><b>' + esc(pos[k]) + ' ' + u + '</b><button class="btn" data-a="pos_step" data-k="' + k + '" data-v="' + st + '">+</button><button class="btn sm" data-a="pos_reset" data-k="' + k + '" title="Standard" aria-label="Auf Standard zurücksetzen">↺</button></div>';
             const head = pos['vr.overlay_hud_place'] === 'head';
-            return '<h3>Fenster</h3><div class="ov-grid">' + sel('vr.overlay_mode', [['wrist', '\uE02A Handgelenk'], ['front', '\uE05A Vor mir'], ['off', '\uE05E Dashboard']]) + '</div>'
+            return '<h3>Fenster</h3><div class="ov-grid">' + sel('vr.overlay_mode', [['wrist', '\uE02A Handgelenk'], ['front', '\uE077 Vor mir'], ['off', '\uE05E Dashboard']]) + '</div>'
                 + '<div class="ov-pos" style="margin-top:10px">' + row('vr.overlay_width', 'Breite', 2, 'cm') + row('vr.overlay_alpha', 'Deckkraft', 5, '%')
                 + (pos['vr.overlay_mode'] === 'front' ? row('vr.overlay_distance', 'Abstand', 10, 'cm') + row('vr.overlay_front_y', 'Höhe', 5, 'cm')
                     : row('vr.overlay_tilt', 'Neigung', 5, '°') + row('vr.overlay_off_x', 'Versatz X', 1, 'cm') + row('vr.overlay_off_y', 'Versatz Y', 1, 'cm') + row('vr.overlay_off_z', 'Versatz Z', 1, 'cm')) + '</div>'

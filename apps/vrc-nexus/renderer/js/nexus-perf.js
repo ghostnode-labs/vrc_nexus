@@ -10,7 +10,7 @@
     const toast = (m, bad) => UI.toast(m, bad);
     const fail = e => toast('\uE01E ' + (e.message || e), true);
     const loc = () => (window.nxLoc ? window.nxLoc() : 'de-DE');
-    const PROC = { main: ['\uE06B', 'Hauptprozess (Backend)'], window: ['\uE05A', 'Fenster'], gpu: ['\uE06A', 'Grafik (GPU)'], helper: ['\uE03C', 'Helfer'] };
+    const PROC = { main: ['\uE06B', 'Hauptprozess (Backend)'], window: ['\uE077', 'Fenster'], gpu: ['\uE06A', 'Grafik (GPU)'], helper: ['\uE03C', 'Helfer'] };
     const LV = { ok: 'perf-ok', mid: 'perf-mid', high: 'perf-high' };
     let d = null, timer = null, open = '', diag = null, diagBusy = false;
 

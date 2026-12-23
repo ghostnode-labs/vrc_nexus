@@ -59,7 +59,7 @@
             if (D.adult && D.adult.pairs.length) c.push(card('m', '18+ ***', '<div class="vh-row">' + D.adult.pairs.map(p => btn('adult_avatar', '\uE00D ' + esc(p.label), '', ' data-i="' + p.i + '"')).join('') + '</div>'));
             if (vr) c.push(card('s', '\uE024', '<div class="vh-row">' + btn('close', '✕ ' + esc(T('Schließen'))) + '</div>'));
             const f = document.activeElement, keep = f && el.contains(f) ? (f.id || f.dataset.hm) : '';
-            el.innerHTML = (D.kids ? '<p class="vh-meta vh-kids">\uE039 ' + esc(T('Kinder-/Jugendprofil')) + '</p>' : '') + '<div class="nc-grid vh-grid">' + c.join('') + '</div>';
+            el.innerHTML = (D.kids ? '<p class="vh-meta vh-kids">\uE076 ' + esc(T('Kinder-/Jugendprofil')) + '</p>' : '') + '<div class="nc-grid vh-grid">' + c.join('') + '</div>';
             if (keep) { const n = el.querySelector('#' + CSS.escape(keep)) || el.querySelector('[data-hm="' + CSS.escape(keep) + '"]'); if (n) n.focus(); }
         }
         function load() { return api('hm_state').then(d => { D = d; if (!busy) render(); }).catch(e => { el.innerHTML = '<div class="vh-meta">\uE01E ' + esc(e.message) + '</div>'; }); }

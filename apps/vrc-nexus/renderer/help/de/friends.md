@@ -17,6 +17,6 @@ Mit dem Auge **** beobachtest du einen Freund: Kommt er online, bekommst du e
 Der **Verlauf** schreibt mit, was sich bei deinen Freunden ändert: online/offline, Ortswechsel, Status, Avatar, Name, Bio und Vertrauensstufe. Der Freundes-Log zeigt neue und beendete Freundschaften.
 
 ## Rückblick & Freunde-Pflege
-Unter „Diagramme → Rückblick & Freunde-Pflege“ findest du Freundschafts-Jahrestage, Geburtstage, Freunde, die lange nicht online waren, und den Namensverlauf. Geburtstage liest die App aus der Notiz, z. B. „Geburtstag 24.12.“ oder „ 24.12.“.
+Unter „Diagramme → Rückblick & Freunde-Pflege“ findest du Freundschafts-Jahrestage, Geburtstage, Freunde, die lange nicht online waren, und den Namensverlauf. Geburtstage liest die App aus der Notiz, z. B. „Geburtstag 24.12.“ oder „🎂 24.12.“.
 
 Alles bleibt auf deinem Gerät.

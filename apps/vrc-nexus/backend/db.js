@@ -9,6 +9,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const Z = require('./zeichen');
 
 const SCHEMA_VERSION = 9;
 
@@ -221,7 +222,8 @@ class Database {
         this.cache.set(key, v);
         return v === undefined ? def : v;
     }
-    setSetting(key, value) { this.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(key, String(value)); this.cache.set(key, String(value)); if (this.file && CHAT.test(key)) this.fresh.add(key); }
+    // Eigene Zeichen (Schrift der Oberfläche) werden nie gespeichert: nur-Zeichen-Werte als Emoji, sonst ohne Zeichen
+    setSetting(key, value) { value = Z.eingabe(String(value)); this.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(key, String(value)); this.cache.set(key, String(value)); if (this.file && CHAT.test(key)) this.fresh.add(key); }
 }
 
 async function openDatabase(file) {

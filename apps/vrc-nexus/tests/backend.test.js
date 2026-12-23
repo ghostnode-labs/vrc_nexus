@@ -3321,8 +3321,11 @@ test('8.1: gemeinsames Plugin-Format mit D2 Nexus – apps, fremde Rechte, Ghost
     assert.deepStrictEqual(m.apps, ['vrc', 'd2']);
     assert.ok(FOREIGN.destiny && !checkManifest(man({}), '8.1.0').foreign.length, 'ohne "apps" = VRC-Plugin wie bisher');
     // gleiche Datei in beiden Apps
+    const d2 = process.env.D2_NEXUS_BACKEND || path.join(__dirname, '../../../../d2_nexus/backend');   // D2_NEXUS_BACKEND: Klon liegt woanders
+    if (process.env.D2_NEXUS_BACKEND) assert.ok(fs.existsSync(path.join(d2, 'gnaccount.js')), 'D2_NEXUS_BACKEND zeigt nicht auf d2_nexus/backend');
+    else if (!fs.existsSync(d2)) console.log('   Hinweis: kein d2_nexus gefunden – Vergleich der gemeinsamen Dateien übersprungen (D2_NEXUS_BACKEND setzen)');
     for (const f of ['plugin-host.js', 'gnaccount.js']) {
-        const other = path.join(__dirname, '../../../../d2_nexus/backend', f);
+        const other = path.join(d2, f);
         if (fs.existsSync(other)) assert.strictEqual(fs.readFileSync(other, 'utf8'), fs.readFileSync(path.join(__dirname, '../backend', f), 'utf8'), f + ' gleich wie in D2 Nexus');
     }
     // Konto: Token verschlüsselt, nur erlaubte Pfade

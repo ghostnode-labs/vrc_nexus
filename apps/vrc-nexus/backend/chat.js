@@ -78,7 +78,11 @@ class Chat {
     /** alles, was Sitzungen oder Geräte-Schlüssel liest UND ändert, läuft nacheinander (sonst benutzen zwei gleichzeitige Vorgänge denselben Stand) */
     lock(fn) { const p = this.queue.then(fn, fn); this.queue = p.then(() => {}, () => {}); return p; }
     get(k, d) { try { const v = this.app.db.setting(k, ''); return v ? JSON.parse(this.crypt.decrypt(v)) : d; } catch (e) { return d; } }
-    put(k, v) { this.app.db.setSetting(k, this.crypt.encrypt(JSON.stringify(v))); }
+    put(k, v) {
+        // verschlüsselt gespeichert → hier schon ohne eigene Zeichen (Systemzeilen; Nachrichten von Menschen bleiben, wie sie sind)
+        if (String(k).startsWith('chat_msgs')) for (const l of Object.values(v || {})) for (const m of l || []) if (m && m.sys) m.text = Z.klar(m.text);
+        this.app.db.setSetting(k, this.crypt.encrypt(JSON.stringify(v)));
+    }
     /** eigene VRChat-ID in Kleinschreibung (Unterhaltungen sind klein geschlüsselt; ältere 10-stellige IDs haben Großbuchstaben) */
     selfId() { return str(this.me().account.vrc_id).toLowerCase(); }
     me() { const o = this.app.account && this.app.account.current(); if (!o) throw new UserError('Für den Chat erst die GhostID verbinden (Einstellungen → Erweitert).'); return o; }

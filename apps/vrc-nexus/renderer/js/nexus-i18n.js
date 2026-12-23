@@ -38,10 +38,18 @@
         const t = text.trim().replace(/\s+/g, ' ');     // Zeilenumbrüche/Einrückung aus dem HTML zusammenfassen
         if (!t) return null;
         if (d[t] !== undefined) return d[t];
-        // eigene Zeichen mitten im Satz stehen nicht im Wörterbuch → ohne sie nachschlagen (vorne/hinten bleiben sie erhalten, s. u.)
+        // Eigene Zeichen stehen nicht im Wörterbuch. Vorne/hinten: den Rest als Ganzes übersetzen (auch Schlüssel mit „.“ oder „)“ am Ende)
+        // und die Zeichen wieder anfügen. Mitten im Satz ohne eigenen Eintrag: ohne Zeichen nachschlagen.
+        const vorn = (t.match(/^(?:[\uE000-\uE1FF]\s*)+/) || [''])[0], hinten = (t.slice(vorn.length).match(/(?:\s*[\uE000-\uE1FF])+$/) || [''])[0];
+        if ((vorn || hinten) && depth < 4) {
+            const x = tr(t.slice(vorn.length, t.length - hinten.length), depth + 1);
+            if (x !== null) return vorn + x + hinten;
+        }
         const ohne = window.GN_Z ? window.GN_Z.klar(t) : t;
-        const innen = ohne !== t && !/^[\uE000-\uE1FF]/.test(t) && !/[\uE000-\uE1FF]$/.test(t);
-        if (innen && d[ohne.replace(/\s+/g, ' ').trim()] !== undefined) return d[ohne.replace(/\s+/g, ' ').trim()];
+        if (ohne !== t && !vorn && !hinten && depth < 4) { const x = tr(ohne, depth + 1); if (x !== null) return x; }
+        // Zahlen als Platzhalter auch für den ganzen Text (Schlüssel mit Satzzeichen am Ende)
+        const gz = [], gk = t.replace(/\d+(?:[.,:]\d+)*/g, m => { gz.push(m); return '#'; });
+        if (gz.length && d[gk] !== undefined) { let i = 0; return d[gk].replace(/#/g, () => gz[i++] ?? ''); }
         const tp = /^(.+?)([.!?])$/.exec(t);   // Schlüssel ohne Schlusspunkt (z. B. Text endet auf „…“.)
         if (tp && d[tp[1]] !== undefined) return d[tp[1]] + tp[2];
         const h = (t.match(HEAD) || [''])[0], rest = t.slice(h.length);

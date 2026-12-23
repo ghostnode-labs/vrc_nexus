@@ -1235,7 +1235,7 @@
         const share = async rating => {
             const note = (await UI.ask(T('Kommentar zum Teilen (optional, Markdown möglich):'), { value: '' }));
             if (note === null) return;
-            api('comm_post', { text: (note.trim() ? note.trim() + '\n\n' : '') + '\uE03D **' + name + '**\n' + url, rating }).then(() => toast(T('Geteilt.'))).catch(e => toast('\uE01E ' + e.message, true));
+            api('comm_post', { text: (note.trim() ? note.trim() + '\n\n' : '') + '🌍 **' + name + '**\n' + url, rating }).then(() => toast(T('Geteilt.'))).catch(e => toast('\uE01E ' + e.message, true));
         };
         row.addEventListener('click', e => {
             const b = e.target.closest('[data-wc]'); if (!b) return;

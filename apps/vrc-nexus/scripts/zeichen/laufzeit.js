@@ -27,10 +27,10 @@
         const out = t.replace(/ ?[(（][\uE000-\uE1FF\s]+[)）]/g, '').replace(/[\uE000-\uE1FF] ?/g, '');   // „(Zeichen)“ verschwindet samt Klammern
         return out.trim() ? out.replace(/ +$/, '') : '';
     }
-    // Zeichen → Ausgangs-Emoji (erstes je Zeichen): Ein Wert, der NUR aus einem Zeichen besteht, ist eine gespeicherte Angabe
+    // Zeichen → festes Haupt-Emoji (motive.js HAUPT): Ein Wert, der NUR aus einem Zeichen besteht, ist eine gespeicherte Angabe
     // (Symbol eines Knopfs, Arbeitsbereichs …). Sie bleibt als Emoji erhalten – angezeigt wird sie über sym() wieder als Zeichen.
     const rueck = {};
-    for (const [e, n] of Object.entries(D.map)) { const z = Object.hasOwn(D.code, n) && String.fromCharCode(D.code[n]); if (z && !rueck[z]) rueck[z] = e; }
+    for (const [n, e] of Object.entries(D.haupt)) if (Object.hasOwn(D.code, n)) rueck[String.fromCharCode(D.code[n])] = e;
     for (const [e, [z]] of Object.entries(D.dots)) rueck[z] = e;
     const wert = s => [...s.trim()].map(z => rueck[z] || '').join('');
     /** Parameter aus der Oberfläche: nur-Zeichen-Werte (auch in JSON) zurück zum Emoji, Zeichen in Sätzen entfernen */
@@ -42,7 +42,7 @@
     /** wie eingabe(), für ganze Datensätze */
     function klarAlles(v, tiefe = 0) {
         if (typeof v === 'string') return eingabe(v);
-        if (!v || typeof v !== 'object' || tiefe > 6) return v;
+        if (!v || typeof v !== 'object' || tiefe > 12) return v;
         if (Array.isArray(v)) return v.map(x => klarAlles(x, tiefe + 1));
         if (Object.getPrototypeOf(v) !== Object.prototype && Object.getPrototypeOf(v) !== null) return v;
         const o = {};
@@ -63,8 +63,13 @@
         return String(s || '').replace(/\u{1F51E}\uFE0F? ?(?=18)/gu, '').replace(/\u{1F51E}\uFE0F?/gu, '18+')
             .replace(/(?:(?![©®™‼⁉↔↕↖↗↘↙↩↪▪▫▶◀◻◼◽◾✓✕✗★☆])\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u20E3|\u200D\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])* ?/gu, '');
     }
-    const api = { klar, klarAlles, eingabe, ohne, sym, zeichen, name: z => name[z] || '' };
-    if (typeof module === 'object' && module.exports) module.exports = api;
+    // Eingabefelder für gespeicherte Symbole zeigen das Zeichen, merken sich aber das Original (data-orig). Nur wenn das Feld
+    // wirklich geändert wurde, gilt der neue Inhalt – ein Emoji, das jemand selbst gewählt hat, wird beim Speichern nie ausgetauscht.
+    const feld = el => (el.dataset && el.dataset.orig !== undefined && el.value === sym(el.dataset.orig) ? el.dataset.orig : el.value);
+    const api = { klar, klarAlles, eingabe, ohne, feld, sym, zeichen, name: z => name[z] || '' };
+    // Als Modul geladen (Hauptprozess, Tests, Android-Bündel) nur die Funktionen: Auf der Seite arbeitet allein js/gn-zeichen.js –
+    // sonst würden dieselben Elemente zweimal beobachtet und die Grenzen nach außen zweimal umgesetzt.
+    if (typeof module === 'object' && module.exports) { module.exports = api; return; }
     global.GN_Z = api;
     const doc = global.document;
     if (!doc || !global.MutationObserver) return;

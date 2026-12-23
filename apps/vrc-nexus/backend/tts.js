@@ -14,7 +14,7 @@ const { str, int, cut, UserError } = require('./util');
 const { download, findFile } = require('./speech');
 
 const PROVIDERS = {
-    windows: ['\uE05A Windows-Stimmen', 'Offline und kostenlos – nutzt die in Windows installierten Stimmen (SAPI).', false],
+    windows: ['\uE077 Windows-Stimmen', 'Offline und kostenlos – nutzt die in Windows installierten Stimmen (SAPI).', false],
     piper: ['\uE06D Piper', 'Offline, kostenlos, natürlich klingend – Programm + Stimme werden einmal heruntergeladen (~25–65 MB je Stimme).', false],
     google: ['\uE107 Google Cloud TTS', 'Sehr viele Sprachen und Stimmen (WaveNet/Neural2). Monatliches Freikontingent, eigener API-Schlüssel.', true],
     azure: ['\uE02C Microsoft Azure', 'Über 600 neuronale Stimmen in 150+ Sprachen. Freikontingent, Schlüssel + Region.', true],

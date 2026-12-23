@@ -17,6 +17,6 @@ The eye **** watches a friend: when they come online you get a notification (
 The **history** records what changes for your friends: online/offline, location changes, status, avatar, name, bio and trust level. The friend log shows new and ended friendships.
 
 ## Recap & friend care
-Under “Charts → Recap & friend care” you find friendship anniversaries, birthdays, friends who have not been online for a long time and the name history. The app reads birthdays from the note, e.g. “Birthday 24.12.” or “ 24.12.”.
+Under “Charts → Recap & friend care” you find friendship anniversaries, birthdays, friends who have not been online for a long time and the name history. The app reads birthdays from the note, e.g. “Birthday 24.12.” or “🎂 24.12.”.
 
 Everything stays on your device.

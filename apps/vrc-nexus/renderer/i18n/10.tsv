@@ -499,7 +499,7 @@ heute nur SFW	SFW only today	SFW seulement aujourd’hui	今日はSFWのみ
 DMs offen	DMs open	DM ouverts	DM受付中
 schüchtern – sprich mich an	shy – talk to me	timide – parle-moi	人見知り – 話しかけて
 gleich weg	leaving soon	je pars bientôt	もうすぐ落ちます
-Fragt in der Chatbox nach: „Alles okay für dich? Grün = weiter · Gelb = langsamer · Rot = stopp“. Auch auf dem Handy	Asks in the chatbox: “Are you okay?  go on · Yellow = slower · Red = stop”. Also on the phone	Demande dans la chatbox : « Ça va pour toi ? Vert = continuer ·  plus lent · Rouge = stop ». Aussi sur le téléphone	チャットボックスで確認：「大丈夫？ 続けて・黄 = ゆっくり・ ストップ」。スマホからも
+Fragt in der Chatbox nach: „Alles okay für dich? Grün = weiter · Gelb = langsamer · Rot = stopp“. Auch auf dem Handy	Asks in the chatbox: “Are you okay? Green = go on · Yellow = slower · Red = stop”. Also on the phone	Demande dans la chatbox : « Ça va pour toi ? Vert = continuer · Jaune = plus lent · Rouge = stop ». Aussi sur le téléphone	チャットボックスで確認：「大丈夫？ 緑 = 続けて・黄 = ゆっくり・赤 = ストップ」。スマホからも
 Zieh eine Karte – sie wird erst auf Klick in die Chatbox geschickt	Draw a card – it is only sent to the chatbox when you click	Tire une carte – elle n’est envoyée dans la chatbox qu’au clic	カードを引く – クリックするまで送信されません
 Würfelt eine Aktion und eine Stelle	Rolls an action and a spot	Lance une action et un endroit	アクションと場所をランダムに決めます
 Zählt in der Chatbox runter	Counts down in the chatbox	Compte à rebours dans la chatbox	チャットボックスでカウントダウン
@@ -1430,7 +1430,7 @@ Wasser trinken	Drink water	Boire de l'eau	水を飲む
 Nachfragen: Wie war es für dich?	Check in: how was it for you?	Demander : c'était comment pour toi ?	確認：どうだった？
 Grenzen für nächstes Mal besprechen	Talk about limits for next time	Parler des limites pour la prochaine fois	次回の境界線を話し合う
 Lust & PCS	Lust & PCS	Désir & PCS	興奮 & PCS
-Rot = stoppt sofort alles und blockiert bis Grün,  dämpft auf den eingestellten Anteil. Setzt den Avatar-Parameter (0 = grün, 1 = gelb, 2 = rot) – damit kann dein Avatar z. B. ein Lämpchen zeigen.	Red = stops everything at once and blocks until green,  dampens to the set share. Sets the avatar parameter (0 = green, 1 = yellow, 2 = red) – so your avatar can show a light, for example.	arrête tout immédiatement et bloque jusqu'au vert,  atténue à la part réglée. Définit le paramètre d'avatar (0 = vert, 1 = jaune, 2 = rouge) – ton avatar peut par ex. afficher un voyant.	すべて即停止し緑まで遮断、 設定した割合に抑制。アバターパラメーター（0 = 緑、1 = 黄、2 = 赤）を設定 – アバターでランプ表示などが可能。
+stoppt sofort alles und blockiert bis Grün,  dämpft auf den eingestellten Anteil. Setzt den Avatar-Parameter (0 = grün, 1 = gelb, 2 = rot) – damit kann dein Avatar z. B. ein Lämpchen zeigen.	stops everything at once and blocks until green,  dampens to the set share. Sets the avatar parameter (0 = green, 1 = yellow, 2 = red) – so your avatar can show a light, for example.	arrête tout immédiatement et bloque jusqu'au vert,  atténue à la part réglée. Définit le paramètre d'avatar (0 = vert, 1 = jaune, 2 = rouge) – ton avatar peut par ex. afficher un voyant.	すべて即停止し緑まで遮断、 設定した割合に抑制。アバターパラメーター（0 = 緑、1 = 黄、2 = 赤）を設定 – アバターでランプ表示などが可能。
 Kurz durchatmen	Take a breath	Respirer un instant	一息つく
 Geräte im Detail	Device details	Détails des appareils	デバイス詳細
 Kuscheln / Nähe	Cuddles / closeness	Câlins / proximité	寄り添う

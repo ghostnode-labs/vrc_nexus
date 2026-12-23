@@ -434,8 +434,8 @@ class NsfwKreativ {
             st.forEach((s, i) => add(s.param || 'NX/Stage' + (i + 1), 'bool', false, 'Lust-Stufe „' + cut(str(s.name), 24) + '“ aktiv', 'nexus→avatar', 'Anzeige / Animation', root + '/Stufen/' + cut(str(s.name), 24), 'An, solange die Stufe gilt.'));
         }
         if (has('climax')) add((c && c.lust.climax_param) || 'NX/Climax', 'bool', false, 'Höhepunkt (3 s an)', 'nexus→avatar', 'Animation / Effekt', root + '/Höhepunkt', 'Nexus schaltet ihn für 3 Sekunden ein.');
-        if (has('strength')) add('NX/Strength', 'float', 0, 'Stärke aus dem Avatar-Menü', 'avatar→nexus', 'Radial-Regler (Radial Puppet)', root + '/Stärke einstellen', 'In Nexus unter \uE05C Spielzeug → Eigene Regeln „NX/Strength | all | 0 | 1“ eintragen.');
-        if (has('safeword')) add(sw.param || 'NX/Safeword', 'bool', false, 'Safeword-Geste', 'avatar→nexus', 'Knopf (Button)', root + '/\uE024 Safeword', 'In \uE029 Grenzen & Sicherheit als Safeword-Parameter eintragen (Wert ' + (sw.param_value || '1') + ').');
+        if (has('strength')) add('NX/Strength', 'float', 0, 'Stärke aus dem Avatar-Menü', 'avatar→nexus', 'Radial-Regler (Radial Puppet)', root + '/Stärke einstellen', 'In Nexus unter Spielzeug → Eigene Regeln „NX/Strength | all | 0 | 1“ eintragen.');
+        if (has('safeword')) add(sw.param || 'NX/Safeword', 'bool', false, 'Safeword-Geste', 'avatar→nexus', 'Knopf (Button)', root + '/Safeword', 'In Grenzen & Sicherheit als Safeword-Parameter eintragen (Wert ' + (sw.param_value || '1') + ').');
         if (has('haptics')) add('OGB/Enabled', 'bool', false, 'Freigabe der Haptik-Kontakte', 'nexus→avatar', '– (setzt Nexus)', '(kein Menüeintrag)', 'Nur nötig, wenn das Kontakt-System diesen Schalter nutzt; Nexus setzt ihn selbst.');
         if (!params.length) throw new UserError('Mindestens einen Baustein wählen.');
         const bits = params.reduce((n, p) => n + (p.type === 'bool' ? 1 : 8), 0);
@@ -594,7 +594,7 @@ class NsfwKreativ {
         const pts = simplify(r.samples.map(([t, v]) => [Math.round((t - t0) * 10) / 10, v]), 60);
         const { normTimeline } = require('./toylab');
         const id = 'r' + crypto.randomBytes(3).toString('hex').slice(0, 5);
-        const tl = normTimeline({ id, name: cut(str(input.name).trim(), 30) || '\uE037 Aufnahme ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), points: pts, loop: false }, 0);
+        const tl = normTimeline({ id, name: cut(str(input.name).trim(), 30) || 'Aufnahme ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), points: pts, loop: false }, 0);
         if (!tl) throw new UserError('Aufnahme ohne Verlauf.');
         if (this.toys && this.toys.lab && input.save !== '0') {
             const list = this.toys.lab.cfg().timelines;

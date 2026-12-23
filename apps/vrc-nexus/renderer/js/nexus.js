@@ -612,7 +612,7 @@
         e.preventDefault(); e.stopPropagation();
         api('prof_list').then(d => {
             const go = (act, data) => api(act, data).then(r => { if (r.msg) toast(r.msg); if (r.restart && !(window.VRCX && window.VRCX.app)) setTimeout(() => location.reload(), 600); }).catch(x => toast(x.message, true));
-            const items = [{ head: 'Konten' }].concat(d.items.map(p => ({ label: (p.current ? '\uE00C ' : p.kids ? '\uE039 ' : '\uE039 ') + (p.label || p.name || 'Neues Konto (noch nicht angemeldet)') + (p.pin ? ' \uE026' : ''), fn: p.current ? () => {} : () => go('prof_switch', { id: p.id }) })));
+            const items = [{ head: 'Konten' }].concat(d.items.map(p => ({ label: (p.current ? '\uE00C ' : p.kids ? '\uE076 ' : '\uE039 ') + (p.label || p.name || 'Neues Konto (noch nicht angemeldet)') + (p.pin ? ' \uE026' : ''), fn: p.current ? () => {} : () => go('prof_switch', { id: p.id }) })));
             if (d.items.length < d.max && d.role !== 'guest') items.push({ label: '＋ Weiteres VRChat-Konto anmelden', fn: async () => { if ((await UI.confirmAsk('Weiteres Konto hinzufügen? VRC Nexus startet dafür neu und zeigt die Anmeldung. Deine bisherigen Daten bleiben beim jetzigen Konto.'))) go('prof_add'); } });
             const others = d.items.filter(p => !p.current && p.id !== 'main');
             // 9.4 Familien-Profile: verwalten und sofort sperren
@@ -2818,7 +2818,7 @@
         ['\uE005', 'Zwischenablage prüfen', () => readClipboard(false)],
         // 6.3: Schnellaktionen
         ['\uE068', 'Schlafmodus an/aus', () => palAct('sleep')], ['\uE00D', 'Chatbox-Rotator an/aus', () => palAct('rotator')], ['\uE04A', 'Stummschalten (VRChat)', () => palAct('mute')],
-        ['\uE001', 'Chatbox leeren', () => palAct('chatbox_clear')], ['\uE05A', 'Mini-Modus ein/aus', () => palAct('mini')], ['\uE03B', 'Einstellungen öffnen', () => tab('settings')],
+        ['\uE001', 'Chatbox leeren', () => palAct('chatbox_clear')], ['\uE077', 'Mini-Modus ein/aus', () => palAct('mini')], ['\uE03B', 'Einstellungen öffnen', () => tab('settings')],
         ...TABS.map(t => ['\uE00F', 'Reiter: ' + $('[data-tab=' + t + ']').textContent.trim(), () => tab(t)]),
     ];
     function palAct(k) { api('ctools_hotkey', { key: 'keys.' + k }).then(r => toast((r && r.msg) || '✓')).catch(e => toast(e.message, true)); }

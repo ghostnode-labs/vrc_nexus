@@ -232,7 +232,7 @@ class Toys {
         return { state: this.state, error: this.error, connected: !!(this.ws && this.ws.readyState === 1), cfg: c, server: this.server, scanning: this.scanning,
             ogb_params: [...(this.ogbSeen || [])].slice(0, 30),
             zones: Object.assign(Object.fromEntries(Object.entries(this.zones).map(([k, m]) => [k, Object.keys(m).sort()])), { pcs: PCS_ZONES }), link_levels: Object.fromEntries(this.linkLevel || []),
-            pattern: this.pat ? { id: this.pat.id, name: this.pat.surprise ? '\uE062 Überraschung' : (this.allPatterns().find(x => x.id === this.pat.id) || { name: '?' }).name, speed: this.pat.speed, strength: Math.round(this.pat.strength * 100), device: this.pat.device,
+            pattern: this.pat ? { id: this.pat.id, surprise: !!this.pat.surprise, name: this.pat.surprise ? '\uE062 Überraschung' : (this.allPatterns().find(x => x.id === this.pat.id) || { name: '?' }).name, speed: this.pat.speed, strength: Math.round(this.pat.strength * 100), device: this.pat.device,
                 left: this.pat.until ? Math.max(0, Math.round((this.pat.until - Date.now()) / 1000)) : 0, level: Math.round((this.pat.last || 0) * 100) } : null,
             patterns: this.allPatterns(),
             stats: { active: Math.round(this.stats.active), peak: Math.round(this.stats.peak * 100), patterns: this.stats.patterns, since: this.stats.since },
@@ -958,7 +958,7 @@ class Toys {
     }
     async setConsent(light) {
         if (!['green', 'yellow', 'red'].includes(light)) throw new UserError('Ampel: green, yellow oder red.');
-        if (this.consent !== light && this.app.nsfwsafe) this.app.nsfwsafe.log('ampel', { green: '\uE100', yellow: '\uE101', red: '\uE103' }[light]);   // 6.7
+        if (this.consent !== light && this.app.nsfwsafe) this.app.nsfwsafe.log('ampel', { green: 'Grün', yellow: 'Gelb', red: 'Rot' }[light]);   // 6.7
         this.consent = light;
         const c = this.cfg().consent, g = this.app.game;
         if (light === 'red') await this.stopAll();

@@ -297,7 +297,7 @@
         if (a === 'afterdone') { after = {}; toysDo('toys_aftercare_done'); return true; }
         if (a === 'pauseend') { toysDo('toys_pause_end'); return true; }
         if (a === 'scenegen') { scene = { ort: pick(SCENE.ort), rolle: pick(SCENE.rolle), stimmung: pick(SCENE.stimmung), twist: pick(SCENE.twist) }; scene.title = T(scene.rolle).slice(0, 40); render(); return true; }
-        if (a === 'scenechat' && scene) { api('nsfw_chat', { text: '\uE06E ' + T(scene.rolle) + ' – ' + T(scene.ort) + ' · ' + T(scene.stimmung) }).then(d => toast(d.msg)).catch(x => toast(x.message, true)); return true; }
+        if (a === 'scenechat' && scene) { api('nsfw_chat', { text: '🎭 ' + T(scene.rolle) + ' – ' + T(scene.ort) + ' · ' + T(scene.stimmung) }).then(d => toast(d.msg)).catch(x => toast(x.message, true)); return true; }
         if (a === 'scenesend' && scene) { toysDo('toys_scene', { name: scene.title, minutes: 20 }); return true; }
         if (a === 'patsave') {
             const name = (document.getElementById('n2PatName') || {}).value || '', steps = ((document.getElementById('n2PatSteps') || {}).value || '').split(/[\s,;]+/).filter(Boolean).map(Number).filter(n => !isNaN(n));

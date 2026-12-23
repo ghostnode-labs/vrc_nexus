@@ -33,8 +33,8 @@ const HOTKEYS = [
     ['keys.mute', '\uE04A Stummschalten (VRChat)', 'input', { name: 'Voice' }],   // kurzer Druck wie die Taste in VRChat
     ['keys.chatbox_clear', '\uE001 Chatbox leeren', 'chatbox', { text: '' }],
     ['keys.overlay', '\uE05D VR-Overlay ein/aus', 'overlay'],
-    ['keys.show', '\uE05A VRC Nexus nach vorne holen', 'show'],
-    ['keys.mini', '\uE05A Mini-Modus ein/aus', 'mini'],
+    ['keys.show', '\uE077 VRC Nexus nach vorne holen', 'show'],
+    ['keys.mini', '\uE077 Mini-Modus ein/aus', 'mini'],
     ['keys.clip', '\uE047 Clip der letzten Minuten speichern', 'clip'],
     ['keys.musicviz', '\uE048 Musik-Visualisierung an/aus', 'musicviz'],
     ['keys.studio', '\uE034 Nächste Nexus-Szene (Stream-Studio)', 'studio_next'],
@@ -95,7 +95,7 @@ class ClientTools {
         if (action === 'safeword') return await this.app.post({ act: 'nsfwx_safeword', source: 'Tastenkürzel' }, {});
         if (action === 'overlay') { if (!host.overlayToggle) throw new UserError('Overlay nur in der Windows-App.'); return { msg: label, on: await host.overlayToggle() }; }
         if (action === 'show') { if (host.show) host.show(); return { msg: label }; }
-        if (action === 'mini') { if (!host.miniToggle) throw new UserError('Mini-Modus nur in der Windows-App.'); return { msg: host.miniToggle() ? '\uE05A Mini-Modus an' : '\uE05A Mini-Modus aus' }; }
+        if (action === 'mini') { if (!host.miniToggle) throw new UserError('Mini-Modus nur in der Windows-App.'); return { msg: host.miniToggle() ? '\uE077 Mini-Modus an' : '\uE077 Mini-Modus aus' }; }
         return await this.app.tools.apiAction(action, Object.assign({}, data || {}));
     }
 

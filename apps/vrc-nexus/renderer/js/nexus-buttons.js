@@ -26,7 +26,7 @@
         }
         if (d.kinds[b.kind] && d.kinds[b.kind][2] === 'Anzeige') f += '<p class="nx-hint">' + esc(T('Zeigt den aktuellen Wert und öffnet beim Antippen den passenden Bereich.')) +  '</p>';
         return '<form class="nc-card bt-form"><h4>✎ ' + esc(T('Knopf')) + '</h4>'
-            + '<div class="nc-row"><input type="text" name="icon" maxlength="4" value="' + esc(window.GN_Z.sym(b.icon)) + '" style="width:64px;text-align:center"><input type="text" name="label" maxlength="30" placeholder="' + esc(T('Beschriftung')) + '" value="' + esc(b.label) + '" style="flex:1"></div>'
+            + '<div class="nc-row"><input type="text" name="icon" maxlength="4" value="' + esc(window.GN_Z.sym(b.icon)) + '" data-orig="' + esc(b.icon) + '" style="width:64px;text-align:center"><input type="text" name="label" maxlength="30" placeholder="' + esc(T('Beschriftung')) + '" value="' + esc(b.label) + '" style="flex:1"></div>'
             + '<div class="bt-colors">' + d.colors.map(c => '<button type="button" class="bt-c bt-' + (c || 'none') + (c === b.color ? ' on' : '') + '" data-bcol="' + c + '" title="' + esc(c || T('Standard')) + '"></button>').join('') + '</div>'
             + '<select name="kind">' + Object.entries(k).map(([key, v]) => '<option value="' + key + '"' + (key === b.kind ? ' selected' : '') + '>' + v[0] + ' ' + esc(T(v[1])) + ' (' + esc(T(v[2])) + ')</option>').join('') + '</select>' + f
             + '<div class="nc-row"><button type="button" class="btn btn-sm" data-bmv="-1">◀</button><button type="button" class="btn btn-sm" data-bmv="1">▶</button>'
@@ -50,7 +50,7 @@
             + '<p class="vx-small">' + esc(T('Status, Avatar, Freunde und Instanzen laufen über die VRChat-API, OSC-Knöpfe über die eigene OSC-Verbindung des Handys (Menü → \uE057 OSC).')) + ' · ' + esc(T('Idee von Natsu')) + ' \uE06B</p>';
     }
     function readForm(f, b) {
-        const v = n => f.elements[n] ? (f.elements[n].type === 'checkbox' ? f.elements[n].checked : f.elements[n].value) : undefined;
+        const v = n => f.elements[n] ? (f.elements[n].type === 'checkbox' ? f.elements[n].checked : n === 'icon' ? window.GN_Z.feld(f.elements[n]) : f.elements[n].value) : undefined;
         Object.assign(b, { icon: v('icon'), label: v('label'), kind: v('kind') });
         const extra = ((d.fields && d.fields[b.kind]) || []).map(x => x[0]);
         for (const n of ['text', 'on', 'name', 'mode', 'ptype', 'value', 'status', 'desc', 'tab'].concat(extra)) if (v(n) !== undefined) b[n] = v(n);

@@ -99,7 +99,7 @@
     async function vCalendar() {
         const d = await api('kit_calendar');
         const mon = m => new Date(2024, m - 1, 1).toLocaleDateString(loc(), { month: 'short' });
-        set(card('\uE04D ' + esc(T('Geburtstage & Freundschaftstage')), '<p class="small muted">' + esc(T('Geburtstage kommen aus deinen Notizen zu Freunden („Geburtstag 24.12.“ oder „\uE062 24.12.“), Freundschaftstage aus dem Datum, seit dem ihr befreundet seid.')) + '</p>'
+        set(card('\uE04D ' + esc(T('Geburtstage & Freundschaftstage')), '<p class="small muted">' + esc(T('Geburtstage kommen aus deinen Notizen zu Freunden („Geburtstag 24.12.“ oder „🎂 24.12.“), Freundschaftstage aus dem Datum, seit dem ihr befreundet seid.')) + '</p>'
             + '<div class="nc-row"><a class="btn btn-sm btn-gold" href="nexus.php?kit_ics=1" download="vrc-nexus-geburtstage.ics">\uE006 ' + esc(T('Als Kalender (ICS)')) + '</a><span class="small muted">' + esc(T('jährlich wiederkehrend – in Google, Outlook oder Apple Kalender importieren')) + '</span></div>')
             + card('\uE062 ' + d.events.length + ' ' + esc(T('Einträge')), d.events.length ? d.events.map(x => '<div class="nc-mrow"><span style="width:64px">' + x.day + '. ' + esc(mon(x.month)) + '</span><b>' + (x.kind === 'birthday' ? '\uE062 ' : '\uE02F ') + esc(x.name) + '</b>'
                 + '<span class="small muted">' + esc(x.kind === 'birthday' ? T('Geburtstag') : T('Freunde seit') + ' ' + x.year) + '</span></div>').join('') : '<p class="small muted">' + esc(T('Noch keine Einträge.')) + '</p>', true));

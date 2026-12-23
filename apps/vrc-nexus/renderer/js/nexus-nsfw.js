@@ -258,7 +258,7 @@
     async function countdown(n) {
         if (cdRun) return; cdRun = true;
         const end = $v('#nsCdEnd') || 'Los!'; lsSet('cdend', end);
-        try { for (let i = n; i > 0; i--) { await api('nsfw_chat', { text: '\uE02B ' + i + ' …', sound: '0' }); await new Promise(r => setTimeout(r, 1600)); } await api('nsfw_chat', { text: end }); toast('\uE02B Countdown fertig.'); }
+        try { for (let i = n; i > 0; i--) { await api('nsfw_chat', { text: '⏳ ' + i + ' …', sound: '0' }); await new Promise(r => setTimeout(r, 1600)); } await api('nsfw_chat', { text: end }); toast('\uE02B Countdown fertig.'); }
         catch (x) { toast(x.message, true); } finally { cdRun = false; }
     }
     const patStart = (id, extra) => toysDo('toys_pattern', Object.assign({ id, speed: pc.speed, strength: pc.strength, seconds: pc.secs, device: pc.device }, extra || {}));
@@ -280,7 +280,7 @@
         const sb = e.target.closest('[data-nsub]'); if (sb) { e.preventDefault(); sub = sb.dataset.nsub; lsSet('sub', sub); return render(); }
         const pb = e.target.closest('[data-pat]'); if (pb) return patStart(pb.dataset.pat);
         const mb = e.target.closest('[data-mood]'); if (mb) return chat(MOODS[+mb.dataset.mood]);
-        const tb = e.target.closest('[data-tod]'); if (tb) { tod = (tb.dataset.tod === 't' ? '\uE03F Wahrheit: ' : '\uE066 Pflicht: ') + pick(tb.dataset.tod === 't' ? TRUTH : DARE); return render(); }
+        const tb = e.target.closest('[data-tod]'); if (tb) { tod = (tb.dataset.tod === 't' ? '💭 Wahrheit: ' : '🔥 Pflicht: ') + pick(tb.dataset.tod === 't' ? TRUTH : DARE); return render(); }
         const cb = e.target.closest('[data-cd]'); if (cb) return countdown(+cb.dataset.cd);
         const tp = e.target.closest('[data-trpat]'); if (tp) return trSend('pattern', { id: tp.dataset.trpat, speed: pc.speed, strength: pc.strength, seconds: 300 });
         const b = e.target.closest('[data-ns]');
@@ -308,7 +308,7 @@
         if (a === 'consent') return api('nsfw_consent').then(d => toast(d.msg)).catch(x => toast(x.message, true));
         if (a === 'mood_own') { const v = $v('#nsMood').trim(); if (v) chat(v); return; }
         if (a === 'tod_send' && tod) return chat(tod);
-        if (a === 'dice') { dice = '\uE06F ' + pick(D_ACT) + ' · ' + pick(D_SPOT); return render(); }
+        if (a === 'dice') { dice = '🎲 ' + pick(D_ACT) + ' · ' + pick(D_SPOT); return render(); }
         if (a === 'dice_send' && dice) return chat(dice);
         if (a === 'save_av') {
             const pairs = $v('#nsPairs').split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p.length >= 3).map(p => ({ name: p[0], sfw: p[1], nsfw: p[2] }));

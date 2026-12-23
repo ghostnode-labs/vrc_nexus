@@ -167,7 +167,7 @@
         const so = startOpts();
         return '<div class="nxw-dlg"><h2>✎ ' + esc(T('Arbeitsbereich bearbeiten')) + '</h2>'
             + '<div class="nxw-f"><label for="nxwName">' + esc(T('Name')) + '</label><input type="text" id="nxwName" maxlength="40" value="' + esc(w.builtin && !w.edited ? T(w.name) : w.name) + '">'
-            + '<label for="nxwIcon">' + esc(T('Symbol')) + '</label><input type="text" id="nxwIcon" maxlength="8" value="' + esc(window.GN_Z.sym(w.icon)) + '" class="nxw-icin">'
+            + '<label for="nxwIcon">' + esc(T('Symbol')) + '</label><input type="text" id="nxwIcon" maxlength="8" value="' + esc(window.GN_Z.sym(w.icon)) + '" data-orig="' + esc(w.icon) + '" class="nxw-icin">'
             + '<label for="nxwStart">' + esc(T('Startseite beim Wechsel')) + '</label><select id="nxwStart"><option value="">' + esc(T('– Seite nicht wechseln –')) + '</option>'
             + so.map(o => '<option value="' + esc(o.k) + '"' + (o.k === w.start ? ' selected' : '') + '>' + esc(o.l) + '</option>').join('') + '</select></div>'
             + '<fieldset class="nxw-fs"><legend>' + esc(T('Menü-Einträge (Reihenfolge mit ↑ ↓)')) + '</legend><div class="nxw-menu" id="nxwMenu">'
@@ -182,7 +182,7 @@
     function openEditor() { draft = null; UI.openModal(editorHtml()); }
     function openForm(w) { draft = JSON.parse(JSON.stringify(w)); UI.openModal(formHtml(draft)); const n = document.getElementById('nxwName'); if (n) n.focus(); }
     function readForm() {
-        const name = (document.getElementById('nxwName').value || '').trim(), icon = (document.getElementById('nxwIcon').value || '').trim() || '\uE043';
+        const name = (document.getElementById('nxwName').value || '').trim(), icon = (window.GN_Z.feld(document.getElementById('nxwIcon')) || '').trim() || '\uE043';
         if (!name) throw new Error(T('Bitte einen Namen eingeben.'));
         const menuKeys = $$('#nxwMenu .nxw-mi', body()).filter(r => r.querySelector('input').checked).map(r => r.dataset.k);
         if (!menuKeys.length) throw new Error(T('Mindestens einen Menü-Eintrag wählen.'));

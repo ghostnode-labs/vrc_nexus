@@ -15,26 +15,31 @@ const APP = S.APP, R = path.join(APP, 'renderer');
  */
 const CHATBOX = 'Text für VRChat-Chatbox/Status oder Chat-Antwort', NOTIZ = 'System-Benachrichtigung/Webhook (reiner Text)', WAHL = 'Emoji-Auswahl/Reaktionen von Menschen';
 const AUSNAHMEN = {
+    // Geburtstags-Hinweis: das 🎂 ist eine EINGABE, die in Freundes-Notizen erkannt wird (backend/insights.js) – es muss wörtlich dastehen
+    'vrc-nexus/renderer/js/nexus-recap.js': [1, 'Geburtstags-Hinweis: Eingabe wird am Zeichen erkannt'],
+    'vrc-nexus/renderer/i18n/11.tsv': [4, 'derselbe Geburtstags-Hinweis in vier Sprachen'],
+    'vrc-nexus/renderer/help/de/friends.md': [1, 'Geburtstags-Hinweis (Eingabe)'], 'vrc-nexus/renderer/help/en/friends.md': [1, 'Geburtstags-Hinweis (Eingabe)'],
     'vrc-nexus/renderer/js/nexus-a11y.js': [22, 'Namen der Emoji-Auswahl für Screenreader; Filter-Muster'],
-    'vrc-nexus/renderer/js/nexus-app.js': [1, 'Text einer Chat-Nachricht'],
+    'vrc-nexus/renderer/js/nexus-app.js': [2, 'Text einer Chat-Nachricht und eines Community-Beitrags'],
     'vrc-nexus/renderer/js/nexus-buttons.js': [1, 'gespeicherter Vorgabewert alter Knöpfe'],
     'vrc-nexus/renderer/js/nexus-chat2.js': [1, 'Muster: 18+ nie in Vorschauen (fremde Texte)'],
     'vrc-nexus/renderer/js/nexus-client.js': [30, 'Makro-Vorlagen und Platzhalter-Beispiele: ' + CHATBOX],
     'vrc-nexus/renderer/js/nexus-intent.js': [1, 'Muster: 18+ in eingegebenen Texten'],
-    'vrc-nexus/renderer/js/nexus-kit.js': [4, CHATBOX],
-    'vrc-nexus/renderer/js/nexus-nsfw.js': [18, CHATBOX],
+    'vrc-nexus/renderer/js/nexus-kit.js': [5, CHATBOX + '; Geburtstags-Hinweis (Eingabe)'],
+    'vrc-nexus/renderer/js/nexus-nsfw.js': [21, CHATBOX],
+    'vrc-nexus/renderer/js/nexus-nsfw2.js': [1, CHATBOX],
     'vrc-nexus/renderer/js/nexus-nsfw8.js': [4, 'von Menschen änderbare Stufen-Zeichen (gespeichert)'],
     'vrc-nexus/renderer/js/nexus-osctools.js': [4, CHATBOX],
-    'vrc-nexus/renderer/js/nexus-overlay.js': [13, WAHL],
+    'vrc-nexus/renderer/js/nexus-overlay.js': [24, WAHL + ' samt ihren Namen'],
     'vrc-nexus/renderer/js/nexus-photocore.js': [12, 'Foto-Sticker (Bildinhalt)'],
     'vrc-nexus/renderer/js/nexus-rooms.js': [8, WAHL],
     'vrc-nexus/renderer/js/nexus-stream.js': [10, CHATBOX],
     'vrc-nexus/renderer/js/nexus-studio.js': [1, CHATBOX],
     'vrc-nexus/renderer/js/nexus-together.js': [2, CHATBOX + ', gespeichertes Gruppen-Zeichen'],
-    'vrc-nexus/renderer/js/nexus-tools9.js': [1, NOTIZ],
+    'vrc-nexus/renderer/js/nexus-tools9.js': [2, NOTIZ + ', Vorgabe-Text des Timers in der Chatbox'],
     'vrc-nexus/renderer/js/nexus-translate.js': [16, WAHL],
     'vrc-nexus/renderer/js/nexus.js': [2, NOTIZ],
-    'vrc-nexus/backend/account.js': [1, NOTIZ], 'vrc-nexus/backend/admin.js': [31, CHATBOX], 'vrc-nexus/backend/app.js': [6, NOTIZ + '; 18+-Zeile im Changelog'],
+    'vrc-nexus/backend/account.js': [1, NOTIZ], 'vrc-nexus/backend/gnaccount.js': [1, 'Seite im externen Browser; Datei gleich wie in D2 Nexus'], 'vrc-nexus/backend/admin.js': [31, CHATBOX], 'vrc-nexus/backend/app.js': [6, NOTIZ + '; 18+-Zeile im Changelog'],
     'vrc-nexus/backend/buttons.js': [6, 'gespeicherte Vorgabe-Knöpfe (Anzeige über GN_Z.sym)'], 'vrc-nexus/backend/chat.js': [24, 'Chat-Verlauf und Zitate (Nachrichten)'],
     'vrc-nexus/backend/chatmods.js': [60, CHATBOX], 'vrc-nexus/backend/clips.js': [1, NOTIZ], 'vrc-nexus/backend/coach.js': [12, NOTIZ], 'vrc-nexus/backend/comfort.js': [8, NOTIZ + ', ' + CHATBOX],
     'vrc-nexus/backend/companion.js': [14, CHATBOX], 'vrc-nexus/backend/diag.js': [5, 'Export-Bericht'], 'vrc-nexus/backend/diary.js': [18, 'Stimmungen von Menschen, Export-Datei'],
@@ -43,7 +48,7 @@ const AUSNAHMEN = {
     'vrc-nexus/backend/livepush.js': [4, NOTIZ], 'vrc-nexus/backend/localapi.js': [28, 'OBS-Quellen (außerhalb der App, ohne unsere Schrift)'], 'vrc-nexus/backend/market.js': [1, 'Vorgabe-Zeichen eines Plugins'],
     'vrc-nexus/backend/modtools.js': [1, NOTIZ], 'vrc-nexus/backend/nsfw.js': [8, CHATBOX], 'vrc-nexus/backend/nsfwcare.js': [23, 'an andere Personen verschickt'], 'vrc-nexus/backend/nsfwsafe.js': [14, 'geteilte Texte (werden wieder eingelesen), ' + NOTIZ],
     'vrc-nexus/backend/obs.js': [2, 'Vorgabe der OBS-Textquelle'], 'vrc-nexus/backend/perfmon.js': [1, 'Export-Bericht'], 'vrc-nexus/backend/pipeline.js': [1, NOTIZ], 'vrc-nexus/backend/plugins.js': [1, 'Vorgabe-Zeichen eines Plugins'],
-    'vrc-nexus/backend/remote.js': [20, 'Handy-Webseite der Fernbedienung (ohne unsere Schrift)'], 'vrc-nexus/backend/safety.js': [5, 'an andere Personen verschickt'], 'vrc-nexus/backend/settings.js': [3, 'Vorgaben: ' + CHATBOX],
+    'vrc-nexus/backend/remote.js': [20, 'Handy-Webseite der Fernbedienung (ohne unsere Schrift)'], 'vrc-nexus/backend/safety.js': [5, 'an andere Personen verschickt'], 'vrc-nexus/backend/settings.js': [4, 'Vorgaben: ' + CHATBOX + '; Geburtstags-Hinweis (Eingabe)'],
     'vrc-nexus/backend/speech.js': [1, CHATBOX], 'vrc-nexus/backend/streambot.js': [60, CHATBOX], 'vrc-nexus/backend/subtitles.js': [71, CHATBOX], 'vrc-nexus/backend/templates.js': [11, 'Vorlagen: ' + CHATBOX],
     'vrc-nexus/backend/timeline.js': [1, 'Muster: 18+ in fremden Texten'], 'vrc-nexus/backend/together.js': [21, CHATBOX], 'vrc-nexus/backend/tools.js': [22, NOTIZ], 'vrc-nexus/backend/toyplay.js': [1, NOTIZ],
     'vrc-nexus/backend/toyremote.js': [7, 'Antworten an die Fernbedienung, ' + NOTIZ], 'vrc-nexus/backend/toys.js': [13, CHATBOX + ', ' + NOTIZ], 'vrc-nexus/backend/updater.js': [1, NOTIZ],
@@ -121,5 +126,88 @@ module.exports = function (test) {
         assert.match(dict('../vrc-nexus-android/native/res/layout/nexus_widget_quick.xml'), /wq_panic"[^>]*android:text="Panik"/);
         assert.ok(!/(^|[^0-9+])-Bereich/.test(dict('backend/nsfwhub.js').replace(/[A-Za-zÄÖÜäöü]-Bereich/g, '')));
         assert.match(dict('backend/nsfwhub.js'), /label: '18\+-Bereich'/);
+    });
+    test('Zeichen: jeder Text mit Zeichen wird in Englisch, Französisch und Japanisch gefunden', () => {
+        const vm = require('vm');
+        const code = ['i18n-dict.js', 'nexus-i18n.js'].map(f => fs.readFileSync(path.join(R, 'js', f), 'utf8'));
+        const zeichen = [Z.zeichen('speichern'), Z.sym('🟢'), Z.zeichen('herz')];
+        // Texte der Oberfläche, die ein Zeichen tragen (Textstücke zwischen den Tags)
+        const stuecke = new Set();
+        for (const f of S.files(path.join(R, 'js'), /\.js$/).concat(path.join(R, 'page.html')).filter(x => !/i18n-dict|gn-zeichen/.test(x))) {
+            const src = fs.readFileSync(f, 'utf8').replace(/\\u([Ee][01][0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/&#x([Ee][01][0-9A-Fa-f]{2});/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+            for (const m of src.matchAll(/'((?:[^'\\\n]|\\.)*)'|>([^<>\n]+)</g)) for (const t of String(m[1] || m[2] || '').split(/<[^>]*>?|^[^<'"]*">/)) if (/[\uE000-\uE1FF]/.test(t)) stuecke.add(t.trim());
+        }
+        assert.ok(stuecke.size > 800, 'zu wenige Texte gefunden: ' + stuecke.size);
+        for (const lang of ['en', 'fr', 'ja']) {
+            const w = { VRCX: { ui: { 'ui.lang': lang } }, GN_Z: Z };
+            const ctx = vm.createContext({ window: w, document: { readyState: 'loading', addEventListener() {} }, navigator: { languages: [lang] }, localStorage: { getItem: () => null, setItem() {} }, MutationObserver: class { observe() {} } });
+            for (const c of code) vm.runInContext(c, ctx);
+            const d = w.NexusDict[lang], fehlt = [];
+            for (const [k, v] of Object.entries(d)) {
+                if (k === v || /[\uE000-\uE1FF]/.test(k) || k.includes('#')) continue;
+                for (const s of zeichen.map(z => z + ' ' + k).concat(k + ' ' + zeichen[0])) if (d[s] === undefined && w.t(s) === s) { fehlt.push(s); break; }
+            }
+            for (const s of stuecke) {
+                const rein = Z.klar(s).replace(/\s+/g, ' ').trim();
+                if (d[s] === undefined && rein && d[rein] !== undefined && d[rein] !== rein && w.t(s) === s) fehlt.push(s);
+            }
+            assert.deepStrictEqual(fehlt.slice(0, 10), [], lang + ': ' + fehlt.length + ' Texte bleiben deutsch');
+            // gleiches deutsches Wort, andere Bedeutung: das Zeichen entscheidet
+            if (lang === 'en') for (const [emoji, de, en] of [['🗣', 'Sprache', 'Voice'], ['💓', 'Puls', 'Heart rate'], ['🎯', 'Ziele', 'Goals'], ['👋', 'Bekannt', 'Acquaintance']]) assert.strictEqual(Z.klar(w.t(Z.sym(emoji) + ' ' + de)), en);
+        }
+    });
+    test('Zeichen: Knopf öffnen und speichern ändert das Symbol nicht; neue Werte bekommen das feste Haupt-Emoji', () => {
+        const { HAUPT, MAP, UI } = require('../scripts/zeichen/motive');
+        for (const [name] of UI) assert.ok(HAUPT[name] && MAP[HAUPT[name]] === name, 'Haupt-Emoji fehlt oder passt nicht: ' + name);
+        for (const [name, e] of [['herz', '❤'], ['uhr', '🕒'], ['welt', '🌐'], ['warnung', '⚠'], ['person', '👤'], ['stopp', '🛑'], ['bearbeiten', '✏'], ['tropfen', '💧']]) {
+            assert.strictEqual(HAUPT[name], e);
+            assert.strictEqual(Z.eingabe(Z.zeichen(name)), e);
+        }
+        const settings = {};
+        const app = { db: { setting: (k, d) => (k in settings ? settings[k] : d), setSetting: (k, v) => { settings[k] = v; } } };
+        const { Buttons } = require('../backend/buttons');
+        const b = new Buttons(app), c = b.cfg();
+        const eigene = ['💜', '☕', '🕐', '🦊', '✍️', '🧸', 'AB'];
+        assert.ok(c.pages[0].buttons.length >= 5);
+        eigene.length = Math.min(eigene.length, c.pages[0].buttons.length);
+        eigene.forEach((e, i) => { c.pages[0].buttons[i].icon = e; });
+        // wie im Editor: Feld zeigt das Zeichen, merkt sich das Original
+        const feld = (orig, value) => Z.feld({ dataset: { orig }, value: value === undefined ? Z.sym(orig) : value });
+        for (const x of c.pages[0].buttons) x.icon = feld(x.icon);
+        const out = b.save({ cfg: Z.eingabe(JSON.stringify(c)) });
+        assert.deepStrictEqual(out.pages[0].buttons.slice(0, eigene.length).map(x => x.icon), eigene);
+        assert.strictEqual(feld('💜', '🐺'), '🐺', 'geändertes Feld gilt');
+        for (const f of ['nexus-buttons.js', 'nexus-workspace.js']) {
+            const src = fs.readFileSync(path.join(R, 'js', f), 'utf8');
+            assert.match(src, /data-orig="' \+ esc\(/, f);
+            assert.match(src, /GN_Z\.feld\(/, f);
+        }
+    });
+    test('Zeichen: nichts davon landet in Datenbank oder Dateien', async () => {
+        const os = require('os');
+        const PUA = /[\uE000-\uE1FF]/;
+        const g = Z.zeichen('speichern');
+        const { openDatabase } = require('../backend/db');
+        const db = await openDatabase(path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nx-z-')), 'z.sqlite'));
+        db.setSetting('speech_log', JSON.stringify([{ sent: g + ' Hallo 🦊' }]));
+        db.setSetting('tpl_user', JSON.stringify([{ icon: g }]));
+        assert.deepStrictEqual(JSON.parse(db.setting('speech_log', '')), [{ sent: 'Hallo 🦊' }]);
+        assert.deepStrictEqual(JSON.parse(db.setting('tpl_user', '')), [{ icon: '💾' }]);
+        // verschlüsselte Speicher: Klartext vor dem Verschlüsseln prüfen
+        let roh = '';
+        const fake = { app: { db: { setSetting: (k, v) => { roh = v; } } }, crypt: { encrypt: s => s } };
+        const { Chat } = require('../backend/chat');
+        Chat.prototype.put.call(fake, 'chat_msgs:usr_x', { a: [{ sys: true, text: g + ' Gruppe erstellt' }, { text: '🦊 Hallo' }] });
+        assert.ok(!PUA.test(roh) && roh.includes('🦊 Hallo') && roh.includes('"Gruppe erstellt"'));
+        const { NsfwHub } = require('../backend/nsfwhub');
+        NsfwHub.prototype.save.call({ crypt: fake.crypt, app: fake.app }, { log: [{ text: g + ' Grenzen geändert' }] });
+        assert.ok(!PUA.test(roh));
+        const { NsfwSafe } = require('../backend/nsfwsafe');
+        NsfwSafe.prototype.save.call({ crypt: fake.crypt, app: fake.app, cache: { log: [{ text: g + ' x' }] } });
+        assert.ok(!PUA.test(roh));
+        // Exporte und gespeicherte Namen des Kreativ-Bereichs
+        const kreativ = fs.readFileSync(path.join(APP, 'backend', 'nsfwkreativ.js'), 'utf8').split('\n').filter(l => /\badd\(|normTimeline\(\{/.test(l));
+        assert.ok(kreativ.length > 3 && !kreativ.some(l => /\\u[Ee][01][0-9A-Fa-f]{2}|[\uE000-\uE1FF]/.test(l)));
+        assert.doesNotMatch(fs.readFileSync(path.join(APP, 'backend', 'gnaccount.js'), 'utf8'), /\\uE0|[\uE000-\uE1FF]/, 'gemeinsame Datei mit D2 Nexus (externer Browser)');
     });
 };

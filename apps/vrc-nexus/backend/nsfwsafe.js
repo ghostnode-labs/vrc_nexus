@@ -10,6 +10,7 @@
  */
 const crypto = require('crypto');
 const { str, int, cut, UserError } = require('./util');
+const Z = require('./zeichen');
 
 const LEVELS = { yes: '🟢', maybe: '🟡', no: '🔴' };
 const CATS = ['Allgemein', 'Berührung', 'Sprache & Rollen', 'Spielzeug', 'Kleidung & Avatar', 'Öffentlichkeit', 'Intensität', 'Tabus'];
@@ -27,7 +28,7 @@ class NsfwSafe {
         for (const k of Object.keys(DEF)) this.cache.cfg[k] = Object.assign({}, DEF[k], this.cache.cfg[k] || {});
         return this.cache;
     }
-    save() { this.app.db.setSetting('nsfw_safe', this.crypt.encrypt(JSON.stringify(this.cache))); }
+    save() { this.app.db.setSetting('nsfw_safe', this.crypt.encrypt(JSON.stringify(Z.klarAlles(this.cache)))); }
     cfg() { return this.load().cfg; }
     need() { if (this.app.nsfw) this.app.nsfw.need(''); }
 

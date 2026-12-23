@@ -39,7 +39,7 @@
         const n = typeof x.settings === 'number' ? x.settings : (x.settings || []).length;
         return (x.v2 || x.format === 2 ? '<span class="vx-pill pl-v2" title="' + esc(T('Neues Plugin-Format mit Einstellungs-Seite, eigenem Panel und einzeln wählbaren Rechten')) + '">✦ ' + esc(T('Plugins 2.0')) + '</span>' : '')
             + (n ? '<span class="vx-pill">\uE03B ' + esc(T('Einstellungs-Seite')) + '</span>' : '')
-            + (x.panel ? '<span class="vx-pill">\uE05A ' + esc(T('Eigenes Panel')) + '</span>' : '');
+            + (x.panel ? '<span class="vx-pill">\uE077 ' + esc(T('Eigenes Panel')) + '</span>' : '');
     }
     function card(p, page) {
         const st = ST[p.status] || ST.stopped;
@@ -145,7 +145,7 @@
         frameKey = key; stopFramePoll(); frame = null;
         if (!show) { phost.innerHTML = ''; phost.hidden = true; return; }
         phost.hidden = false;
-        phost.innerHTML = '<section class="panel pl-pane sz-xl" data-card="panel"><h3>\uE05A ' + (p.panel.title ? '<span data-no-i18n>' + esc(p.panel.title) + '</span>' : esc(T('Panel'))) + '</h3>'
+        phost.innerHTML = '<section class="panel pl-pane sz-xl" data-card="panel"><h3>\uE077 ' + (p.panel.title ? '<span data-no-i18n>' + esc(p.panel.title) + '</span>' : esc(T('Panel'))) + '</h3>'
             + '<p class="small muted">' + esc(T('Eigene Oberfläche des Plugins – läuft abgeschottet: kein Zugriff auf die App, dein Konto oder das Internet. Es spricht nur mit seinem eigenen Plugin.')) + '</p></section>';
         const f = document.createElement('iframe');
         f.className = 'pl-frame';

@@ -13,7 +13,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { UI, DOTS, MAP } = require('./zeichen/motive');
+const { UI, DOTS, MAP, HAUPT } = require('./zeichen/motive');
 const { pathData, contours } = require('./zeichen/pfad');
 
 const root = path.join(__dirname, '..');
@@ -172,7 +172,7 @@ function font() {
 function laufzeit() {
     const tpl = fs.readFileSync(path.join(__dirname, 'zeichen', 'laufzeit.js'), 'utf8');
     const data = {
-        code, map: MAP,
+        code, map: MAP, haupt: HAUPT,
         dots: Object.fromEntries(dots.map(d => [d.emoji, [String.fromCodePoint(d.cp), d.wort]])),
     };
     return tpl.replace('/*DATEN*/null', () => JSON.stringify(data));

@@ -14,7 +14,7 @@
     const boot = window.VRCX || {};
     const nameOf = p => p.label || p.name || T('Neues Profil (noch nicht angemeldet)');
     const card = (sz, title, body) => '<section class="nc-card sz-' + sz + ' fam-card"><h4>' + title + '</h4>' + body + '</section>';
-    const badges = p => '<span class="fam-badge">' + ROLE[p.role][0] + ' ' + esc(T(ROLE[p.role][1])) + '</span>' + (p.kids ? '<span class="fam-badge fam-kids">\uE039 ' + esc(T('Kinder/Jugend')) + '</span>' : '') + (p.pin ? '<span class="fam-badge">\uE026 PIN</span>' : '');
+    const badges = p => '<span class="fam-badge">' + ROLE[p.role][0] + ' ' + esc(T(ROLE[p.role][1])) + '</span>' + (p.kids ? '<span class="fam-badge fam-kids">\uE076 ' + esc(T('Kinder/Jugend')) + '</span>' : '') + (p.pin ? '<span class="fam-badge">\uE026 PIN</span>' : '');
 
     // ---------- ausgeblendete Reiter ----------
     function applyHide(hide, kids) {
@@ -49,7 +49,7 @@
                 + '<div class="fam-pad" role="group" aria-label="' + esc(T('Ziffern')) + '">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '\uE00C'].map(k => '<button type="button" class="vh-b" data-fam="key" data-k="' + k + '"' + (k === '⌫' ? ' aria-label="' + esc(T('Löschen')) + '"' : k === '\uE00C' ? ' aria-label="' + esc(T('Entsperren')) + '"' : '') + '>' + k + '</button>').join('') + '</div>'
                 + '<p class="small muted" id="famPinHint">' + (me.wait ? '\uE02B ' + esc(T('Zu viele falsche Versuche – bitte warten')) + ': ' + me.wait + ' s' : esc(T('Die PIN gilt nur auf diesem PC.'))) + '</p>'
                 + '<button type="submit" class="btn btn-gold">\uE027 ' + esc(T('Entsperren')) + '</button></form>')
-            + card('m', '⇄ ' + esc(T('Anderes Profil')), others.length ? '<div class="fam-list">' + others.map(p => '<button type="button" class="vh-b fam-sw" data-fam="switch" data-id="' + esc(p.id) + '">' + (p.kids ? '\uE039 ' : '\uE039 ') + esc(nameOf(p)) + (p.pin ? ' \uE026' : '') + '</button>').join('') + '</div>'
+            + card('m', '⇄ ' + esc(T('Anderes Profil')), others.length ? '<div class="fam-list">' + others.map(p => '<button type="button" class="vh-b fam-sw" data-fam="switch" data-id="' + esc(p.id) + '">' + (p.kids ? '\uE076 ' : '\uE039 ') + esc(nameOf(p)) + (p.pin ? ' \uE026' : '') + '</button>').join('') + '</div>'
                 : '<p class="small muted">' + esc(T('Keine weiteren Profile auf diesem PC.')) + '</p>')
             + '</div></div>';
         lock.hidden = false; document.body.style.overflow = 'hidden';
@@ -110,7 +110,7 @@
         if (ed) {
             h += '<form class="fam-form fam-edit" data-ff="set" autocomplete="off"><label for="famEL">' + esc(T('Name auf diesem PC')) + '</label><input type="text" id="famEL" maxlength="30" value="' + esc(p.label) + '">'
                 + '<label for="famER">' + esc(T('Rolle')) + '</label><select id="famER">' + Object.keys(ROLE).map(r => '<option value="' + r + '"' + (p.role === r ? ' selected' : '') + '>' + ROLE[r][0] + ' ' + esc(T(ROLE[r][1])) + '</option>').join('') + '</select>'
-                + '<label class="fam-chk"><input type="checkbox" id="famEK"' + (p.kids ? ' checked' : '') + '> \uE039 ' + esc(T('Kinder/Jugend (18+ immer aus)')) + '</label>'
+                + '<label class="fam-chk"><input type="checkbox" id="famEK"' + (p.kids ? ' checked' : '') + '> \uE076 ' + esc(T('Kinder/Jugend (18+ immer aus)')) + '</label>'
                 + '<fieldset class="fam-fs"><legend>' + esc(T('Ausgeblendete Werkzeuge')) + '</legend>' + D.groups.map(g => '<label class="fam-chk"><input type="checkbox" data-fg="' + g.id + '"' + (p.hide.includes(g.id) ? ' checked' : '') + '> ' + esc(T(g.label)) + '</label>').join('') + '</fieldset>'
                 + '<div class="nc-row"><button type="button" class="btn btn-gold" data-fam="save" data-id="' + esc(p.id) + '">' + esc(T('Speichern')) + '</button><button type="button" class="btn" data-fam="edit" data-id="">' + esc(T('Abbrechen')) + '</button></div></form>';
         }
