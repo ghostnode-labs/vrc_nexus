@@ -26,6 +26,13 @@ Versions are **Year.Version.Patch** since the end of the beta (e.g. `2026.1.0`):
 
 ## Changelog
 
+### New in 2026.2.0 – own icons and chat in the browser
+- 🎨 **Own icons instead of emojis:** every page has its own picture, and buttons, headings and menus use our own signs – on the PC and on the phone. Your own emojis (statuses, reactions, stickers, chatbox templates, buttons) stay exactly as you chose them.
+- 💬 **Chat in the browser:** pair a browser with the app (Chat → Devices) and continue your encrypted chats on the website, as soon as the browser chat is switched on there. Keys never reach the server.
+- 📱 **Removed devices stay visible:** if you or a contact removes a device, the chat says so, and other devices learn about it.
+- 🌍 **Translations:** more texts are now available in English, French and Japanese.
+- 📐 **Small phones:** the app title no longer covers the first button.
+
 ### New in 2026.1.0 – safer encrypted chat
 - 🔐 **Please update soon:** this release makes the encrypted chat, channels and photo albums stricter and more reliable. For important contacts, compare the safety number once.
 - 📱 **New devices are easier to see:** if a contact uses a new device, you decide whether to accept it. Members with several devices of their own confirm them once with “That’s me”.
