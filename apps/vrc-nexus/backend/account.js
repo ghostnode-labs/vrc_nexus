@@ -152,7 +152,7 @@ class Account {
             this.app.db.setSetting('nexus_logout_reason', '');
             this.at = Date.now(); this.error = '';
             this.notifyAccess();
-            return { account: d.account, msg: '🪪 GhostID über GhostNode verbunden.' };
+            return { account: d.account, msg: '\uE039 GhostID über GhostNode verbunden.' };
         }
         throw new UserError('GhostNode-Anmeldung ungültig – bitte erneut versuchen.');
     }
@@ -199,14 +199,14 @@ class Account {
                 let extra = '';
                 const n = this.app.nsfw;
                 if (on && n && n.private) { if (this.app.nsfwsafe) this.app.nsfwsafe.setPrivate(false); else n.private = false; if (!n.private) extra = ' Privat-Modus der Panik beendet.'; }
-                return Object.assign(this.status(), { msg: (on ? '🔞 NSFW eingeschaltet.' : 'NSFW ausgeschaltet.') + extra });
+                return Object.assign(this.status(), { msg: (on ? '18+ NSFW eingeschaltet.' : 'NSFW ausgeschaltet.') + extra });
             }
             case 'acct_recheck': {   // 9.4: nur den Stand vom Server neu holen – bestätigt wird auf dem GhostNode-Profil
                 const before = this.age().verified;
                 await this.refresh(true);
                 const g = this.age();
                 if (before && !g.verified && this.current()) this.warnLost(this.current().account);
-                return Object.assign(this.status(), { msg: g.verified ? '✔ Verified 18+' : '18+ wird nur auf deinem GhostNode-Profil bestätigt.' });
+                return Object.assign(this.status(), { msg: g.verified ? '\uE00C Verified 18+' : '18+ wird nur auf deinem GhostNode-Profil bestätigt.' });
             }
             case 'acct_logout': {
                 const c = this.current();

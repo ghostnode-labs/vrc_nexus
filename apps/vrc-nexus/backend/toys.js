@@ -71,22 +71,22 @@ const ERR = { 0: 'unbekannter Fehler', 1: 'Anmeldung fehlgeschlagen', 2: 'Ping v
 
 /** 🌊 Muster: t = Sekunden seit Start (schon mit Tempo multipliziert), Ergebnis 0…1 */
 const PATTERNS = {
-    welle: { name: '🌊 Welle', f: t => 0.5 - 0.5 * Math.cos(2 * Math.PI * t / 4) },
-    puls: { name: '💥 Puls', f: t => (t % 1.5) < 0.5 ? 1 : 0.12 },
-    herz: { name: '💓 Herzschlag', f: t => { const p = t % 1.1; return p < 0.12 || (p > 0.25 && p < 0.37) ? 1 : 0.1; } },
-    treppe: { name: '📶 Treppe', f: t => 0.2 + 0.2 * Math.floor((t % 10) / 2) },
-    zufall: { name: '🎲 Zufall', f: (t, s) => { const k = Math.floor(t / 1.5); if (s.k !== k) { s.k = k; s.v = 0.2 + Math.random() * 0.8; } return s.v; } },
-    gewitter: { name: '⛈ Gewitter', f: (t, s) => { if (t > (s.until || 0) && Math.random() < 0.05) s.until = t + 0.3 + Math.random() * 0.6; return t < (s.until || 0) ? 1 : 0.18; } },
-    necken: { name: '😈 Necken', f: t => { const p = t % 25; return p < 20 ? 0.1 + 0.85 * (p / 20) ** 2 : 0; } },
-    achterbahn: { name: '🎢 Achterbahn', f: t => Math.max(0, Math.min(1, 0.55 + 0.3 * Math.sin(t * 1.3) + 0.25 * Math.sin(t * 0.37 + 1))) },
+    welle: { name: '\uE069 Welle', f: t => 0.5 - 0.5 * Math.cos(2 * Math.PI * t / 4) },
+    puls: { name: '\uE065 Puls', f: t => (t % 1.5) < 0.5 ? 1 : 0.12 },
+    herz: { name: '\uE02F Herzschlag', f: t => { const p = t % 1.1; return p < 0.12 || (p > 0.25 && p < 0.37) ? 1 : 0.1; } },
+    treppe: { name: '\uE05B Treppe', f: t => 0.2 + 0.2 * Math.floor((t % 10) / 2) },
+    zufall: { name: '\uE06F Zufall', f: (t, s) => { const k = Math.floor(t / 1.5); if (s.k !== k) { s.k = k; s.v = 0.2 + Math.random() * 0.8; } return s.v; } },
+    gewitter: { name: '\uE058 Gewitter', f: (t, s) => { if (t > (s.until || 0) && Math.random() < 0.05) s.until = t + 0.3 + Math.random() * 0.6; return t < (s.until || 0) ? 1 : 0.18; } },
+    necken: { name: '\uE06E Necken', f: t => { const p = t % 25; return p < 20 ? 0.1 + 0.85 * (p / 20) ** 2 : 0; } },
+    achterbahn: { name: '\uE071 Achterbahn', f: t => Math.max(0, Math.min(1, 0.55 + 0.3 * Math.sin(t * 1.3) + 0.25 * Math.sin(t * 0.37 + 1))) },
     // 4.1
-    atem: { name: '🫁 Atem', f: t => { const p = t % 8; return p < 4 ? 0.15 + 0.7 * (p / 4) : p < 5 ? 0.85 : 0.85 - 0.7 * ((p - 5) / 3); } },
-    saege: { name: '🪚 Sägezahn', f: t => 0.1 + 0.9 * ((t % 3) / 3) },
-    klopfen: { name: '🚪 Klopfen', f: t => { const p = t % 2.4; return p < 0.15 || (p > 0.35 && p < 0.5) || (p > 0.7 && p < 0.85) ? 1 : 0.05; } },
-    crescendo: { name: '📈 Crescendo', f: t => Math.min(1, 0.1 + t / 90) },
-    sos: { name: '🆘 Morse', f: t => { const seq = [1, 0, 1, 0, 1, 0, 0, 3, 0, 3, 0, 3, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0]; let p = (t * 4) % seq.reduce((a, b) => a + (b || 1), 0); for (const s of seq) { const d = s || 1; if (p < d) return s ? 1 : 0; p -= d; } return 0; } },
-    kante: { name: '🎯 Kantenritt', f: t => { const p = t % 30; return p < 24 ? 0.3 + 0.65 * (p / 24) : 0.08; } },
-    hoehepunkt: { name: '💥 Höhepunkt', f: t => (t < 8 ? Math.min(1, 0.7 + 0.3 * Math.abs(Math.sin(t * 9))) : Math.max(0, 1 - (t - 8) / 4)) },
+    atem: { name: '\uE058 Atem', f: t => { const p = t % 8; return p < 4 ? 0.15 + 0.7 * (p / 4) : p < 5 ? 0.85 : 0.85 - 0.7 * ((p - 5) / 3); } },
+    saege: { name: '\uE03C Sägezahn', f: t => 0.1 + 0.9 * ((t % 3) / 3) },
+    klopfen: { name: '\uE01C Klopfen', f: t => { const p = t % 2.4; return p < 0.15 || (p > 0.35 && p < 0.5) || (p > 0.7 && p < 0.85) ? 1 : 0.05; } },
+    crescendo: { name: '\uE055 Crescendo', f: t => Math.min(1, 0.1 + t / 90) },
+    sos: { name: '\uE01E Morse', f: t => { const seq = [1, 0, 1, 0, 1, 0, 0, 3, 0, 3, 0, 3, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0]; let p = (t * 4) % seq.reduce((a, b) => a + (b || 1), 0); for (const s of seq) { const d = s || 1; if (p < d) return s ? 1 : 0; p -= d; } return 0; } },
+    kante: { name: '\uE070 Kantenritt', f: t => { const p = t % 30; return p < 24 ? 0.3 + 0.65 * (p / 24) : 0.08; } },
+    hoehepunkt: { name: '\uE065 Höhepunkt', f: t => (t < 8 ? Math.min(1, 0.7 + 0.3 * Math.abs(Math.sin(t * 9))) : Math.max(0, 1 - (t - 8) / 4)) },
 };
 
 const clamp = x => Math.max(0, Math.min(1, Number(x) || 0));
@@ -209,7 +209,7 @@ class Toys {
     }
     allPatterns() {
         const p = Object.entries(PATTERNS).map(([id, x]) => ({ id, name: x.name }));
-        for (const c of this.cfg().custom) p.push({ id: 'u:' + c.id, name: '✏️ ' + c.name, custom: true });
+        for (const c of this.cfg().custom) p.push({ id: 'u:' + c.id, name: '\uE002 ' + c.name, custom: true });
         if (this.lab) p.push(...this.lab.patterns());   // 8.2: Zeitleisten & Mixer
         return p;
     }
@@ -232,7 +232,7 @@ class Toys {
         return { state: this.state, error: this.error, connected: !!(this.ws && this.ws.readyState === 1), cfg: c, server: this.server, scanning: this.scanning,
             ogb_params: [...(this.ogbSeen || [])].slice(0, 30),
             zones: Object.assign(Object.fromEntries(Object.entries(this.zones).map(([k, m]) => [k, Object.keys(m).sort()])), { pcs: PCS_ZONES }), link_levels: Object.fromEntries(this.linkLevel || []),
-            pattern: this.pat ? { id: this.pat.id, name: this.pat.surprise ? '🎁 Überraschung' : (this.allPatterns().find(x => x.id === this.pat.id) || { name: '?' }).name, speed: this.pat.speed, strength: Math.round(this.pat.strength * 100), device: this.pat.device,
+            pattern: this.pat ? { id: this.pat.id, name: this.pat.surprise ? '\uE062 Überraschung' : (this.allPatterns().find(x => x.id === this.pat.id) || { name: '?' }).name, speed: this.pat.speed, strength: Math.round(this.pat.strength * 100), device: this.pat.device,
                 left: this.pat.until ? Math.max(0, Math.round((this.pat.until - Date.now()) / 1000)) : 0, level: Math.round((this.pat.last || 0) * 100) } : null,
             patterns: this.allPatterns(),
             stats: { active: Math.round(this.stats.active), peak: Math.round(this.stats.peak * 100), patterns: this.stats.patterns, since: this.stats.since },
@@ -833,7 +833,7 @@ class Toys {
         if (mode !== 'off') out.links_on = '1';
         this.saveCfg(out);
         this.smoothSt.clear();
-        return Object.assign(this.status(), { msg: mode === 'off' ? '⚪ ' + name + ': Avatar-Steuerung aus' : mode === 'simple' ? '🎭 ' + name + ' folgt deinem Avatar' : '🛠 ' + name + ': Experten-Zuordnung' });
+        return Object.assign(this.status(), { msg: mode === 'off' ? '\uE105 ' + name + ': Avatar-Steuerung aus' : mode === 'simple' ? '\uE06E ' + name + ' folgt deinem Avatar' : '\uE03C ' + name + ': Experten-Zuordnung' });
     }
     sceneLevel() { return this.scene && Date.now() < this.scene.until; }
     flush() {
@@ -951,14 +951,14 @@ class Toys {
         this.paused = { until: t + ap.pause_min * 60000, why, at: t };
         this.session.start = 0;   // nach der Pause zählt die Zeit neu
         for (const d of this.devices.values()) this.drive(d, true).catch(() => {});
-        const msg = why === 'time' ? '⏸ ' + ap.max_min + ' min am Stück – ' + ap.pause_min + ' min Pause' : '⏸ Puls ' + hr + ' – ' + ap.pause_min + ' min Pause';
+        const msg = why === 'time' ? '\uE035 ' + ap.max_min + ' min am Stück – ' + ap.pause_min + ' min Pause' : '\uE035 Puls ' + hr + ' – ' + ap.pause_min + ' min Pause';
         this.pauseMsg = msg;
         if (this.app.tools && this.app.tools.host && this.app.tools.host.notify) this.app.tools.host.notify('⏸ Pause', msg + '. Wasser trinken, durchatmen 💙');
         return why;
     }
     async setConsent(light) {
         if (!['green', 'yellow', 'red'].includes(light)) throw new UserError('Ampel: green, yellow oder red.');
-        if (this.consent !== light && this.app.nsfwsafe) this.app.nsfwsafe.log('ampel', { green: '🟢', yellow: '🟡', red: '🔴' }[light]);   // 6.7
+        if (this.consent !== light && this.app.nsfwsafe) this.app.nsfwsafe.log('ampel', { green: '\uE100', yellow: '\uE101', red: '\uE103' }[light]);   // 6.7
         this.consent = light;
         const c = this.cfg().consent, g = this.app.game;
         if (light === 'red') await this.stopAll();
@@ -1032,7 +1032,7 @@ class Toys {
                 d.sentKey = ''; await this.drive(d, true); return this.status();
             }
             case 'toys_dev': { this.saveCfg({ dev: { [str(input.name)]: typeof input.data === 'string' ? JSON.parse(input.data) : input.data } }); return Object.assign(this.status(), { msg: 'Gerät gespeichert.' }); }
-            case 'toys_stop_dev': return Object.assign(await this.stopDevice(input.device), { msg: '⏹ Gerät gestoppt.' });
+            case 'toys_stop_dev': return Object.assign(await this.stopDevice(input.device), { msg: '\uE036 Gerät gestoppt.' });
             case 'toys_tap': return await this.tap(input.device);
             case 'toys_sensors': { for (const d of this.devices.values()) await this.readSensors(d).catch(() => {}); return this.status(); }
             case 'toys_pattern_share': {   // 8.2: nur verschlüsselt teilen
@@ -1046,9 +1046,9 @@ class Toys {
                     if (!/^usr_[0-9a-f-]{36}$/.test(to)) throw new UserError('Empfänger: VRChat-ID (usr_…).');
                     if (!this.app.chat) throw new UserError('Chat nicht verfügbar.');
                     await this.app.chat.send(to, '〰 Nexus-Muster „' + c.name + '“ (in Nexus unter Eigene Muster → 📥 importieren, Passwort bekommst du extra): ' + code);
-                    return { ok: true, code, msg: '📤 Über den verschlüsselten Chat geschickt.' };
+                    return { ok: true, code, msg: '\uE007 Über den verschlüsselten Chat geschickt.' };
                 }
-                return { ok: true, code, msg: '📤 Code erstellt – Passwort getrennt weitergeben.' };
+                return { ok: true, code, msg: '\uE007 Code erstellt – Passwort getrennt weitergeben.' };
             }
             case 'toys_pattern_import': {
                 const p = patDecrypt(input.code, str(input.pass));
@@ -1058,7 +1058,7 @@ class Toys {
                 this.saveCfg({ custom: list });
                 const got = this.cfg().custom[this.cfg().custom.length - 1];
                 if (!got || got.name !== (cut(str(p.name), 30) || 'Geteiltes Muster')) throw new UserError('Muster ungültig.');
-                return Object.assign(this.status(), { msg: '📥 „' + got.name + '“ übernommen.' });
+                return Object.assign(this.status(), { msg: '\uE041 „' + got.name + '“ übernommen.' });
             }
             case 'toys_pattern_preview': return { previews: Object.fromEntries(this.allPatterns().map(p => [p.id, this.patternPreview(p.id)])) };   // 8.2
             case 'toys_pattern': { const p = this.startPattern(input); return Object.assign(this.status(), { msg: (this.allPatterns().find(x => x.id === p.id) || {}).name + ' läuft' + (p.until ? ' (' + Math.round((p.until - p.start) / 1000) + ' s)' : '') + '.' }); }
@@ -1067,9 +1067,9 @@ class Toys {
                 if (p && !this.cfg().links_on) await this.set(p.device, 0);
                 return Object.assign(this.status(), { msg: 'Muster aus.' });
             }
-            case 'toys_surprise': { const s = this.surprise(); return Object.assign(this.status(), { msg: '🎁 Überraschung! (' + s + ' s)' }); }
+            case 'toys_surprise': { const s = this.surprise(); return Object.assign(this.status(), { msg: '\uE062 Überraschung! (' + s + ' s)' }); }
             case 'toys_stats_reset': this.stats = { since: Date.now(), active: 0, peak: 0, patterns: 0 }; for (const d of this.devices.values()) d.secs = 0; return Object.assign(this.status(), { msg: 'Statistik zurückgesetzt.' });
-            case 'toys_stop': return Object.assign(await this.stopAll(), { msg: '⏹ Alles gestoppt.' });
+            case 'toys_stop': return Object.assign(await this.stopAll(), { msg: '\uE036 Alles gestoppt.' });
             // 8.3: Quellen 2.0
             case 'toys_live': return this.live();
             case 'toys_follow': return this.setFollow(input);
@@ -1079,7 +1079,7 @@ class Toys {
                 const links = {}, dev = {};
                 for (const n of names) { if (c.links[n]) links[n] = c.links[n]; const dc = c.dev[n]; if (dc) dev[n] = { src_mode: dc.src_mode || '', preset: dc.preset || 'normal', lin_mode: dc.lin_mode || 'tempo', lin_speed: dc.lin_speed || 2, lin_rest: dc.lin_rest === undefined ? 100 : dc.lin_rest, lin_min: dc.lin_min || 0, lin_max: dc.lin_max === undefined ? 100 : dc.lin_max }; }
                 if (!Object.keys(links).length && !Object.keys(dev).length) throw new UserError('Noch nichts zum Teilen – erst eine Zuordnung einrichten.');
-                return { ok: true, code: TS.exportCode(links, dev), msg: '📤 Zuordnung als Text erstellt.' };
+                return { ok: true, code: TS.exportCode(links, dev), msg: '\uE007 Zuordnung als Text erstellt.' };
             }
             case 'toys_links_import': {
                 const o = TS.importCode(input.code);
@@ -1092,18 +1092,18 @@ class Toys {
                 }
                 const cur = this.cfg();
                 this.saveCfg({ links: Object.assign({}, cur.links, links), dev });
-                return Object.assign(this.status(), { msg: '📥 Zuordnung übernommen (' + (Object.keys(links).length || Object.keys(dev).length) + ' Gerät/e).' });
+                return Object.assign(this.status(), { msg: '\uE041 Zuordnung übernommen (' + (Object.keys(links).length || Object.keys(dev).length) + ' Gerät/e).' });
             }
             // 4.1
             case 'toys_voice': this.voiceLv = clamp(input.lv); this.voiceAt = Date.now(); return { ok: true };
-            case 'toys_consent': { const l = await this.setConsent(str(input.light)); return Object.assign(this.status(), { msg: { green: '🟢 Grün', yellow: '🟡 Gelb – sanfter', red: '🔴 Rot – alles gestoppt' }[l] }); }
-            case 'toys_edge_release': this.lust.releaseUntil = Date.now() + 120000; this.lust.edgeHold = false; return Object.assign(this.status(), { msg: '🔓 Erlöst – 2 Minuten ohne Bremse.' });
+            case 'toys_consent': { const l = await this.setConsent(str(input.light)); return Object.assign(this.status(), { msg: { green: '\uE100 Grün', yellow: '\uE101 Gelb – sanfter', red: '\uE103 Rot – alles gestoppt' }[l] }); }
+            case 'toys_edge_release': this.lust.releaseUntil = Date.now() + 120000; this.lust.edgeHold = false; return Object.assign(this.status(), { msg: '\uE027 Erlöst – 2 Minuten ohne Bremse.' });
             case 'toys_lust_reset': this.lust.v = 0; this.lust.hist = []; return Object.assign(this.status(), { msg: 'Lust-Meter zurückgesetzt.' });
-            case 'toys_climax': this.climax('hand'); return Object.assign(this.status(), { msg: '💥 Höhepunkt!' });
-            case 'toys_scene': { const s = this.startScene(input); return Object.assign(this.status(), { msg: '🎬 ' + s.name + ' – ' + Math.round((s.until - s.start) / 60000) + ' min' }); }
-            case 'toys_scene_stop': if (this.scenes) this.scenes.stop(true); this.scene = null; this.session.due = this.cfg().aftercare.on; return Object.assign(await this.stopAll(), { msg: '🎬 Szene beendet – Zeit für Aftercare 💞' });
+            case 'toys_climax': this.climax('hand'); return Object.assign(this.status(), { msg: '\uE065 Höhepunkt!' });
+            case 'toys_scene': { const s = this.startScene(input); return Object.assign(this.status(), { msg: '\uE047 ' + s.name + ' – ' + Math.round((s.until - s.start) / 60000) + ' min' }); }
+            case 'toys_scene_stop': if (this.scenes) this.scenes.stop(true); this.scene = null; this.session.due = this.cfg().aftercare.on; return Object.assign(await this.stopAll(), { msg: '\uE047 Szene beendet – Zeit für Aftercare \uE02F' });
             case 'toys_pause_end': if (this.paused) { this.paused = null; this.pauseMsg = '▶ Pause beendet'; } for (const d of this.devices.values()) this.drive(d, true).catch(() => {}); return Object.assign(this.status(), { msg: '▶ Weiter geht\'s.' });
-            case 'toys_aftercare_done': this.session.due = false; return Object.assign(this.status(), { msg: '💞 Danke fürs Kümmern!' });
+            case 'toys_aftercare_done': this.session.due = false; return Object.assign(this.status(), { msg: '\uE02F Danke fürs Kümmern!' });
         }
         throw new UserError('Unbekannte Aktion.');
     }

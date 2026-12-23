@@ -212,17 +212,17 @@ class NsfwCare {
         const st = extra => Object.assign(this.state(), extra || {});
         switch (act) {
             case 'nsfwt_state': return st();
-            case 'nsfwt_trust_save': return st({ saved: this.saveTrust(input), msg: '🤝 Gespeichert.' });
+            case 'nsfwt_trust_save': return st({ saved: this.saveTrust(input), msg: '\uE03A Gespeichert.' });
             case 'nsfwt_trust_del': this.delTrust(input.id); return st({ msg: 'Entfernt.' });
-            case 'nsfwt_checkin_start': return st({ msg: '🛟 Check-in läuft bis ' + new Date(this.checkinStart(input).due).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + '.' });
-            case 'nsfwt_checkin_ok': { const r = this.checkinOk(); return st({ msg: r === 'alerted' ? '💚 Danke! Schreib deinen Vertrauenspersonen kurz, dass alles ok ist.' : '💚 Schön, dass alles ok ist.' }); }
-            case 'nsfwt_checkin_extend': this.checkinExtend(input.minutes); return st({ msg: '⏱ Verlängert.' });
-            case 'nsfwt_checkin_help': { const n = await this.checkinHelp(); return st({ msg: '🆘 ' + n + ' Person(en) benachrichtigt.' }); }
-            case 'nsfwt_session_end': return st({ msg: this.afterSession('session') ? '💗 Aftercare-Check-in kommt in ' + this.load().cfg.aftercare.delay_min + ' min.' : 'Aftercare ist aus.' });
+            case 'nsfwt_checkin_start': return st({ msg: '\uE03C Check-in läuft bis ' + new Date(this.checkinStart(input).due).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + '.' });
+            case 'nsfwt_checkin_ok': { const r = this.checkinOk(); return st({ msg: r === 'alerted' ? '\uE02F Danke! Schreib deinen Vertrauenspersonen kurz, dass alles ok ist.' : '\uE02F Schön, dass alles ok ist.' }); }
+            case 'nsfwt_checkin_extend': this.checkinExtend(input.minutes); return st({ msg: '\uE02A Verlängert.' });
+            case 'nsfwt_checkin_help': { const n = await this.checkinHelp(); return st({ msg: '\uE01E ' + n + ' Person(en) benachrichtigt.' }); }
+            case 'nsfwt_session_end': return st({ msg: this.afterSession('session') ? '\uE02F Aftercare-Check-in kommt in ' + this.load().cfg.aftercare.delay_min + ' min.' : 'Aftercare ist aus.' });
             case 'nsfwt_mood': return st(this.mood(str(input.mood)));
             case 'nsfwt_debrief_save': case 'nsfwt_debrief_del': case 'nsfwt_debrief_text': case 'nsfwt_debrief_skip': {   // 9.9
                 if (this.priv()) throw new UserError('Im Privat-Modus ist das ausgeblendet.');
-                if (act === 'nsfwt_debrief_save') return st({ saved: this.saveDebrief(input), msg: '🗣 Nachbesprechung gespeichert (nur auf diesem Gerät).' });
+                if (act === 'nsfwt_debrief_save') return st({ saved: this.saveDebrief(input), msg: '\uE03F Nachbesprechung gespeichert (nur auf diesem Gerät).' });
                 if (act === 'nsfwt_debrief_text') return { text: this.debriefText(input.id) };
                 if (act === 'nsfwt_debrief_skip') { this.load().debrief_due = null; this.save(); return st(); }
                 this.delDebrief(input.id); return st({ msg: 'Gelöscht.' });

@@ -88,7 +88,7 @@ class NsfwCollection {
         this.patch(it, input);
         d.suggest = d.suggest.filter(s => !(s.kind === kind && s.id === id));
         this.save();
-        return Object.assign(this.list({ kind }), { item: it, msg: '🔞 In der Sammlung: „' + it.name + '“' });
+        return Object.assign(this.list({ kind }), { item: it, msg: '18+ In der Sammlung: „' + it.name + '“' });
     }
     patch(it, input) {
         const d = this.load();
@@ -172,20 +172,20 @@ class NsfwCollection {
     // ---------- Aktionen ----------
     random(input) {
         const kind = this.kind(input.kind || 'world'), l = this.list(Object.assign({}, input, { kind }));
-        if (l.hidden) throw new UserError('🕶 Privat-Modus – Sammlung verborgen.');
+        if (l.hidden) throw new UserError('\uE05D Privat-Modus – Sammlung verborgen.');
         if (!l.items.length) throw new UserError('Nichts passt zum Filter.');
         // leicht gewichtet: gut bewertete und lange nicht besuchte kommen öfter
         const w = l.items.map(x => 1 + x.rating + Math.min(3, (now() - (x.last || x.added)) / 86400000 / 7));
         let r = Math.random() * w.reduce((a, b) => a + b, 0), i = 0;
         while (r > w[i] && i < w.length - 1) { r -= w[i]; i++; }
-        return { item: l.items[i], msg: '🎲 ' + l.items[i].name };
+        return { item: l.items[i], msg: '\uE06F ' + l.items[i].name };
     }
     async join(input) {
         const id = str(input.id).toLowerCase();
         if (!IDRE.world.test(id)) throw new UserError('Ungültige Welt-ID (wrld_…).');
         const r = await this.app.nsfw.action('nsfw_instance', { world: id, kind: input.type === 'group' ? 'group' : 'invite', region: input.region });
         const it = this.find('world', id); if (it) { it.count++; it.last = now(); this.save(); }
-        return Object.assign({}, r, { msg: r.msg || '🔞 Instanz erstellt – Einladung kommt.' });
+        return Object.assign({}, r, { msg: r.msg || '18+ Instanz erstellt – Einladung kommt.' });
     }
     async wear(input) {
         const id = str(input.id).toLowerCase();
@@ -193,13 +193,13 @@ class NsfwCollection {
         await this.app.nsfw.selectAvatar(id);
         this.lastAvatar = id;
         const it = this.find('avatar', id); if (it) { it.count++; it.last = now(); this.save(); }
-        return { ok: true, msg: '🎭 ' + (it ? it.name : 'Avatar') + ' angezogen.' };
+        return { ok: true, msg: '\uE06E ' + (it ? it.name : 'Avatar') + ' angezogen.' };
     }
     /** ausgewählte Einträge ins eigene 18+-Profil (GhostNode-Community) */
     async pushProfile() {
         const d = this.load(), pick = k => d.items.filter(x => x.kind === k && x.profile).slice(0, MAX_PROFILE).map(x => ({ id: x.id, name: x.name, note: cut(x.note, 120) }));
         const r = await this.app.comm.call('profile_items', { avatars: pick('avatar'), worlds: pick('world') });
-        return { ok: true, avatars: arr(r.avatars).length, worlds: arr(r.worlds).length, msg: '🔞 Ghost18Profil aktualisiert (' + arr(r.avatars).length + ' Avatare, ' + arr(r.worlds).length + ' Welten).' };
+        return { ok: true, avatars: arr(r.avatars).length, worlds: arr(r.worlds).length, msg: '18+ Ghost18Profil aktualisiert (' + arr(r.avatars).length + ' Avatare, ' + arr(r.worlds).length + ' Welten).' };
     }
     exportJson() {
         const d = this.load();

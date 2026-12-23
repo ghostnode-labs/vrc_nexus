@@ -21,7 +21,7 @@
         const tokTheme = theme === 'snow' ? 'light' : theme === 'warm' ? 'warm' : (theme === 'neon' || !theme) ? 'ghostnode' : '';
         const rows = PAIRS.map(([f, b]) => { const r = ratio(v(f), v(b)); return '<tr><td>' + esc(f) + '</td><td>' + esc(b) + '</td><td class="' + (r >= 4.5 ? 'ok' : 'bad') + '">' + (r ? r.toFixed(2).replace('.', ',') + ':1 ' + (r >= 4.5 ? '✓' : '✗') : '–') + '</td></tr>'; }).join('');
         box.innerHTML = '<div class="nx-masonry dsx">'
-            + '<section class="gn-card sz-xl" data-card="design-intro"><h2 class="gn-card-h">🎨 ' + esc(T('Design-System')) + '</h2>'
+            + '<section class="gn-card sz-xl" data-card="design-intro"><h2 class="gn-card-h">\uE06A ' + esc(T('Design-System')) + '</h2>'
             + '<p class="muted">' + esc(T('App und GhostNode-Webseite teilen dieselben Design-Tokens (Farben je Thema, Schrift, Abstände, Ecken, Fokus, Bewegung) und dieselben Bausteine. Alles hier nutzt die echten Klassen – ein Thema-Wechsel in den Einstellungen ändert diese Seite mit.')) + '</p>'
             + '<div class="dsx-row"><span class="gn-badge gn-badge-accent">' + esc(T('Thema')) + ': ' + esc(theme) + '</span><span class="gn-badge">' + esc(tokTheme ? 'Tokens: ' + tokTheme : T('eigenes App-Thema (nutzt Standard-Tokens)')) + '</span><span class="gn-badge">4er-Raster · S / M / L / XL</span></div></section>'
             + '<section class="gn-card sz-m" data-card="design-knoepfe"><h3 class="gn-card-h">' + esc(T('Knöpfe')) + '</h3>'
@@ -36,7 +36,7 @@
             + '<div class="gn-field"><label for="dsxName">' + esc(T('Anzeigename')) + '</label><input class="gn-input" id="dsxName" type="text" placeholder="z. B. Geistling"></div>'
             + '<div class="gn-tabs dsx-tabs" role="tablist" aria-label="' + esc(T('Beispiel-Reiter')) + '"><button type="button" class="gn-tab" role="tab" aria-selected="true">' + esc(T('Übersicht')) + '</button><button type="button" class="gn-tab" role="tab" aria-selected="false" tabindex="-1">' + esc(T('Medien')) + '</button><button type="button" class="gn-tab" role="tab" aria-selected="false" tabindex="-1">System</button></div></section>'
             + '<section class="gn-card sz-m" data-card="design-leer"><h3 class="gn-card-h">' + esc(T('Leerer Zustand & Hinweis')) + '</h3>'
-            + '<div class="gn-empty"><span class="gn-empty-i" aria-hidden="true">🗂</span><b>' + esc(T('Noch nichts hier')) + '</b><span>' + esc(T('Sobald du etwas speicherst, erscheint es an dieser Stelle.')) + '</span><button type="button" class="gn-btn gn-btn-sm" data-dsx-toast="info">' + esc(T('Hinweis zeigen')) + '</button></div></section>'
+            + '<div class="gn-empty"><span class="gn-empty-i" aria-hidden="true">\uE043</span><b>' + esc(T('Noch nichts hier')) + '</b><span>' + esc(T('Sobald du etwas speicherst, erscheint es an dieser Stelle.')) + '</span><button type="button" class="gn-btn gn-btn-sm" data-dsx-toast="info">' + esc(T('Hinweis zeigen')) + '</button></div></section>'
             + '<section class="gn-card sz-m" data-card="design-farben"><h3 class="gn-card-h">' + esc(T('Farben (aktuelles Thema)')) + '</h3><div class="dsx-sw">'
             + COLORS.map(c => '<div><i style="background:var(--gn-' + c + ')"></i><span>' + esc(c) + '<br><code>' + esc(v(c)) + '</code></span></div>').join('') + '</div></section>'
             + '<section class="gn-card sz-m" data-card="design-kontrast"><h3 class="gn-card-h">' + esc(T('Kontrast (mindestens 4,5:1)')) + '</h3><table class="dsx-tbl"><thead><tr><th>' + esc(T('Schrift')) + '</th><th>' + esc(T('auf')) + '</th><th>' + esc(T('Verhältnis')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></section>'
@@ -44,7 +44,7 @@
             + TEXT.map(k => '<p class="dsx-ts" style="font-size:var(--gn-text-' + k + ')">' + k + ' · ' + esc(v('text-' + k)) + '</p>').join('')
             + '<p class="muted">' + esc(T('Ecken')) + ': ' + ['s', 'm', 'l'].map(k => k + ' ' + esc(v('radius-' + k))).join(' · ') + ' · ' + esc(T('Klickfläche')) + ' ' + esc(v('hit')) + ' · ' + esc(T('Bewegung')) + ' ' + esc(v('dur-fast')) + ' / ' + esc(v('dur-base')) + '</p></section>'
             + '<section class="gn-card sz-xl" data-card="design-layout"><h3 class="gn-card-h">' + esc(T('Widget-Layout teilen (App ⇄ Webseite)')) + '</h3>'
-            + '<p class="muted">' + esc(T('Start → ✏️ Anpassen → „⇄ Layout exportieren / importieren“. Die Datei enthält nur Widget-Kennung, Größe und „ausgeblendet“ – nie Inhalte. Auf der Webseite: Dashboard → 🎛 Anpassen → Importieren.')) + '</p>'
+            + '<p class="muted">' + esc(T('Start → \uE002 Anpassen → „⇄ Layout exportieren / importieren“. Die Datei enthält nur Widget-Kennung, Größe und „ausgeblendet“ – nie Inhalte. Auf der Webseite: Dashboard → \uE03B Anpassen → Importieren.')) + '</p>'
             + '<div class="nx-masonry dsx-demo"><div class="gn-card sz-s">S</div><div class="gn-card sz-l">L</div><div class="gn-card sz-m">M</div><div class="gn-card sz-m">M</div><div class="gn-card sz-xl">XL</div></div></section>'
             + '</div><div class="gn-toast-host" id="dsxToasts" role="status" aria-live="polite"></div>';
     }

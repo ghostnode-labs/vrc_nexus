@@ -163,16 +163,16 @@ module.exports = test => {
             assert.strictEqual((await app.post({ act: 'oshare_status' }, {})).library.length, 1);
             // ohne Freigabe: Import gesperrt, ohne Inhalt; Sammlung zeigt nicht einmal den Namen
             app.nsfwVisible = () => false;
-            await assert.rejects(app.post({ act: 'oshare_import', data: ex.text }, {}), e => /🔞/.test(e.message) && !/Nacht|OGB/.test(e.message));
+            await assert.rejects(app.post({ act: 'oshare_import', data: ex.text }, {}), e => /18\+/.test(e.message) && !/Nacht|OGB/.test(e.message));
             let st = await app.post({ act: 'oshare_status' }, {});
             assert.strictEqual(st.library.length, 0); assert.ok(!JSON.stringify(st.library).includes('Nacht') && !st.playing);
             const id = sh.libraryRaw()[0].id;
-            await assert.rejects(app.post({ act: 'oshare_preview', id }, {}), /🔞/);
-            await assert.rejects(app.post({ act: 'oshare_apply', id }, {}), /🔞/);
+            await assert.rejects(app.post({ act: 'oshare_preview', id }, {}), /18\+/);
+            await assert.rejects(app.post({ act: 'oshare_apply', id }, {}), /18\+/);
             // Freigabe da, aber Panik aktiv → gesperrt
             app.nsfwVisible = () => true;
             app.nsfw.panicAt = Date.now();
-            await assert.rejects(app.post({ act: 'oshare_import', data: ex.text }, {}), /🔞/);
+            await assert.rejects(app.post({ act: 'oshare_import', data: ex.text }, {}), /18\+/);
             assert.strictEqual((await app.post({ act: 'oshare_status' }, {})).library.length, 0);
             app.nsfw.panicAt = 0;
             assert.strictEqual((await app.post({ act: 'oshare_status' }, {})).library.length, 1);

@@ -1,5 +1,5 @@
 VRChat-eigene zeigen	Show VRChat's own	Afficher ceux de VRChat	VRChat公式を表示
-Verbindet diese App mit deinem GHOST-NODE-Dashboard: Spiel-Log und Live-Status erscheinen dort unter Nexus → 🖥️ Client, Chatbox-Befehle aus dem Dashboard (oder vom Handy) werden hier ausgeführt, Memos werden abgeglichen	Connects this app to your GHOST NODE dashboard: game log and live status appear there under Nexus → 🖥️ Client, chatbox commands from the dashboard (or your phone) run here, memos are synced	Connecte cette appli à ton tableau de bord GHOST NODE : journal et statut en direct apparaissent sous Nexus → 🖥️ Client, les commandes chatbox du tableau de bord (ou du mobile) s'exécutent ici, les mémos sont synchronisés	このアプリをGHOST NODEダッシュボードに接続: ゲームログとライブ状態が Nexus → 🖥️ クライアントに表示され、ダッシュボード (やスマホ) からのチャットボックスコマンドをここで実行、メモも同期
+Verbindet diese App mit deinem GHOST-NODE-Dashboard: Spiel-Log und Live-Status erscheinen dort unter Nexus → Client, Chatbox-Befehle aus dem Dashboard (oder vom Handy) werden hier ausgeführt, Memos werden abgeglichen	Connects this app to your GHOST NODE dashboard: game log and live status appear there under Nexus → Client, chatbox commands from the dashboard (or your phone) run here, memos are synced	Connecte cette appli à ton tableau de bord GHOST NODE : journal et statut en direct apparaissent sous Nexus → Client, les commandes chatbox du tableau de bord (ou du mobile) s'exécutent ici, les mémos sont synchronisés	このアプリをGHOST NODEダッシュボードに接続: ゲームログとライブ状態が Nexus → クライアントに表示され、ダッシュボード (やスマホ) からのチャットボックスコマンドをここで実行、メモも同期
 Verbindung	Connection	Connexion	接続
 Verbindung & Daten	Connection & data	Connexion & données	接続 & データ
 Verbindung testen	Test connection	Tester la connexion	接続をテスト
@@ -50,7 +50,6 @@ Welt verlassen	Left world	Sortie du monde	ワールドを出る
 Welt, Spieler, Video	World, players, video	Monde, joueurs, vidéo	ワールド、プレイヤー、動画
 Welt, Spieler, Zeit, Musik, Chatbox. Größe z. B. # × #, Hintergrund transparent	World, players, time, music, chatbox. Size e.g. # × #, transparent background	Monde, joueurs, heure, musique, chatbox. Taille p. ex. # × #, fond transparent	ワールド、プレイヤー、時刻、音楽、チャットボックス。サイズ例 # × #、背景透過
 Welt-Roulette	World roulette	Roulette des mondes	ワールドルーレット
-Welten	Worlds	Mondes	ワールド
 Welten heute	Worlds today	Mondes aujourd'hui	今日のワールド
 Welten suchen	Search worlds	Chercher des mondes	ワールドを検索
 Welten zusammen	Worlds together	Mondes ensemble	一緒に行ったワールド
@@ -195,7 +194,7 @@ mitlaufen	run along	suivre	同時に実行
 neue Freunde	new friends	nouveaux amis	新しいフレンド
 neue Gruppe	new group	nouveau groupe	新しいグループ
 neue Zuschauer begrüßen	greet new viewers	saluer les nouveaux spectateurs	新しい視聴者にあいさつ
-neues Konto/Besucher · Konto älter als # Jahr · ⚠ auf deiner Warnliste	new account/visitor · account older than # year · ⚠ on your watch list	nouveau compte/visiteur · compte de plus de # an · ⚠ sur ta liste d'alerte	新規アカウント/ビジター · アカウント # 年以上 · ⚠ 警告リストに登録
+neues Konto/Besucher · Konto älter als # Jahr · auf deiner Warnliste	new account/visitor · account older than # year · on your watch list	nouveau compte/visiteur · compte de plus de # an · sur ta liste d'alerte	新規アカウント/ビジター · アカウント # 年以上 · 警告リストに登録
 nicht getragen – Werte unbekannt	not worn – values unknown	non porté – valeurs inconnues	未着用 – 値不明
 nicht installiert	not installed	non installé	未インストール
 nie	never	jamais	しない
@@ -211,8 +210,8 @@ nur lokal	local only	local seulement	ローカルのみ
 nur mit Notiz	only with note	seulement avec note	メモありのみ
 nur wenn VRChat läuft	only while VRChat is running	seulement si VRChat tourne	VRChat起動中のみ
 nur ★	only ★	seulement ★	★ のみ
-nur ⭐ Favoriten	only ⭐ favourites	seulement ⭐ favoris	⭐ お気に入りのみ
-nur ⭐ interessiert	only ⭐ interested	seulement ⭐ intéressé	⭐ 興味ありのみ
+nur Favoriten	only favourites	seulement favoris	お気に入りのみ
+nur interessiert	only interested	seulement intéressé	興味ありのみ
 oder Kürzel wie	or short codes like	ou codes courts comme	または次のような略称
 oder mehrere im Wechsel (eine Zeile = ein Text	or several in rotation (one line = one text	ou plusieurs en alternance (une ligne = un texte	または複数を交互に (1行 = 1テキスト
 ohne Animation	without animation	sans animation	アニメーションなし
@@ -253,7 +252,7 @@ z. B. Stammtisch, Discord, EF-Gruppe	e.g. regulars, Discord, EF group	p. ex. hab
 z. B. kennengelernt auf der EF, mag Kaffee	e.g. met at EF, likes coffee	p. ex. rencontré à l'EF, aime le café	例: EFで出会った、コーヒー好き
 z. B. sie/ihr	e.g. she/her	p. ex. elle	例: she/her
 z. B. tode	e.g. deaths	p. ex. morts	例: デス数
-z. B. 💜 Folge gern dem Kanal! · Befehle: !befehle	e.g. 💜 Feel free to follow the channel! · Commands: !befehle	p. ex. 💜 Abonne-toi à la chaîne ! · Commandes : !befehle	例: 💜 チャンネルをフォローしてね！ · コマンド: !befehle
+z. B. Folge gern dem Kanal! · Befehle: !befehle	e.g. Feel free to follow the channel! · Commands: !befehle	p. ex. Abonne-toi à la chaîne ! · Commandes : !befehle	例: チャンネルをフォローしてね！ · コマンド: !befehle
 zufällig	random	aléatoire	ランダム
 zuletzt gesehen	last seen	vu pour la dernière fois	最終確認
 zuletzt getroffen	last met	dernière rencontre	最後に会った日
@@ -276,8 +275,7 @@ zuletzt in	last in	dernièrement dans	最後にいた場所
 übersetzen nach	translate to	traduire en	翻訳先
 „Online auf der Website/App“ mit anzeigen	Also show “Online on the website/app”	Afficher aussi « En ligne sur le site/l'appli »	「ウェブ/アプリでオンライン」も表示
 „tippt …“ beim Sprechen	“typing …” while speaking	« écrit … » pendant la parole	話している間「入力中…」
-ℹ Instanz	ℹ Instance	ℹ Instance	ℹ インスタンス
-ℹ️ Status (AFK, Stumm	ℹ️ Status (AFK, muted	ℹ️ Statut (AFK, muet	ℹ️ ステータス (AFK、ミュート
+Status (AFK, Stumm	Status (AFK, muted	Statut (AFK, muet	ステータス (AFK、ミュート
 Gute Nacht	Good night	Bonne nuit	おやすみ
 Guten Morgen	Good morning	Bonjour	おはよう
 Hallo	Hello	Salut	こんにちは
@@ -296,7 +294,7 @@ Ziehen zum Verschieben	Drag to move	Glisser pour déplacer	ドラッグで移動
 Spalte	column	colonne	列
 Widgets ziehen zum Sortieren	drag widgets to sort	glisser les widgets pour trier	ウィジェットをドラッグで並べ替え
 S/M/L/XL = Größe	S/M/L/XL = size	S/M/L/XL = taille	S/M/L/XL = サイズ
-Keine Widgets – oben auf „✏️ Anpassen“ drücken und welche hinzufügen	No widgets – press “✏️ Customise” above and add some	Aucun widget – appuie sur « ✏️ Personnaliser » en haut et ajoutes-en	ウィジェットがありません – 上の「✏️ カスタマイズ」から追加してください
+Keine Widgets – oben auf „Anpassen“ drücken und welche hinzufügen	No widgets – press “ Customise” above and add some	Aucun widget – appuie sur « Personnaliser » en haut et ajoutes-en	ウィジェットがありません – 上の「 カスタマイズ」から追加してください
 Standard-Anordnung wiederherstellen	Restore default layout	Restaurer la disposition par défaut	既定の配置に戻す
 alle sind schon auf der Startseite	all are already on the home page	tous sont déjà sur l'accueil	すべてホームに配置済み
 Widget hinzufügen	Add widget	Ajouter un widget	ウィジェットを追加

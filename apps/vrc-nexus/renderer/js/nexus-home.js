@@ -9,49 +9,49 @@
     const esc = UI.esc;
     const api = (act, data) => UI.api(act, data);
     const toast = (m, bad) => UI.toast(m, bad);
-    const STATUS = { 'join me': ['🔵', 'Join Me'], active: ['🟢', 'Online'], 'ask me': ['🟠', 'Ask Me'], busy: ['🔴', 'Beschäftigt'] };
+    const STATUS = { 'join me': ['\uE107', 'Join Me'], active: ['\uE100', 'Online'], 'ask me': ['\uE102', 'Ask Me'], busy: ['\uE103', 'Beschäftigt'] };
 
     /* [schlüssel, titel, nur PC, Standardgröße, erlaubte Größen (s m l x=extrem), Beschreibung] */
     const W = [
-        ['clock', '🕒 Uhr & Countdown', false, 's', 'sm', 'Uhrzeit, Datum und eigener Countdown'],
-        ['me', '👤 Mein Status', false, 's', 'sm', 'Status mit einem Klick wechseln'],
-        ['friends', '🟢 Freunde im Spiel', false, 'm', 'smlx', 'Wer gerade wo ist'],
-        ['instance', '🌐 Meine Instanz', true, 's', 'smlx', 'Aktuelle Welt und Spieler'],
-        ['notifs', '🔔 Benachrichtigungen', false, 's', 'sml', 'Offene Einladungen & Anfragen'],
-        ['feed', '📰 Letzte Ereignisse', false, 's', 'smlx', 'Online, Weltwechsel, Status …'],
-        ['chat', '💬 Chatbox', true, 'm', 'sml', 'Text in die VRChat-Chatbox senden'],
-        ['macros', '⚡ Makros', true, 's', 'sml', 'Makros starten'],
-        ['params', '🎚 Lieblings-Parameter', true, 's', 'sml', 'Mit ★ markierte Avatar-Parameter'],
-        ['camera', '📷 Kamera', true, 's', 'sm', 'Foto, Timer, Kamera-Vorlagen'],
-        ['music', '🎵 Spielt gerade', true, 's', 'sm', 'Erkannte Musik'],
-        ['rotator', '🔁 Chatbox-Rotator', true, 's', 'sm', 'Rotator an/aus und aktueller Text'],
-        ['today', '📊 Heute', true, 's', 'sm', 'Spielzeit, Welten, Begegnungen'],
-        ['speech', '🎙 Sprache → Chatbox', true, 's', 'sm', 'Spracheingabe starten'],
-        ['overlay', '🥽 SteamVR-Overlay', true, 's', 'sm', 'Overlay ein-/ausblenden'],
-        ['notes', '📝 Notizzettel', false, 's', 'sml', 'Notizen auf diesem Gerät'],
-        ['update', '⬆ Version', false, 's', 's', 'Installierte Version & Updates'],
+        ['clock', '\uE02A Uhr & Countdown', false, 's', 'sm', 'Uhrzeit, Datum und eigener Countdown'],
+        ['me', '\uE039 Mein Status', false, 's', 'sm', 'Status mit einem Klick wechseln'],
+        ['friends', '\uE100 Freunde im Spiel', false, 'm', 'smlx', 'Wer gerade wo ist'],
+        ['instance', '\uE03D Meine Instanz', true, 's', 'smlx', 'Aktuelle Welt und Spieler'],
+        ['notifs', '\uE030 Benachrichtigungen', false, 's', 'sml', 'Offene Einladungen & Anfragen'],
+        ['feed', '\uE044 Letzte Ereignisse', false, 's', 'smlx', 'Online, Weltwechsel, Status …'],
+        ['chat', '\uE03F Chatbox', true, 'm', 'sml', 'Text in die VRChat-Chatbox senden'],
+        ['macros', '\uE065 Makros', true, 's', 'sml', 'Makros starten'],
+        ['params', '\uE03B Lieblings-Parameter', true, 's', 'sml', 'Mit ★ markierte Avatar-Parameter'],
+        ['camera', '\uE046 Kamera', true, 's', 'sm', 'Foto, Timer, Kamera-Vorlagen'],
+        ['music', '\uE048 Spielt gerade', true, 's', 'sm', 'Erkannte Musik'],
+        ['rotator', '\uE00D Chatbox-Rotator', true, 's', 'sm', 'Rotator an/aus und aktueller Text'],
+        ['today', '\uE054 Heute', true, 's', 'sm', 'Spielzeit, Welten, Begegnungen'],
+        ['speech', '\uE04B Sprache → Chatbox', true, 's', 'sm', 'Spracheingabe starten'],
+        ['overlay', '\uE05D SteamVR-Overlay', true, 's', 'sm', 'Overlay ein-/ausblenden'],
+        ['notes', '\uE002 Notizzettel', false, 's', 'sml', 'Notizen auf diesem Gerät'],
+        ['update', '\uE007 Version', false, 's', 's', 'Installierte Version & Updates'],
         // neu
-        ['launch', '🚀 Schnellstart', true, 's', 'sm', 'VRChat starten, neu beitreten, Selbst-Einladung'],
-        ['week', '📈 Letzte 7 Tage', true, 'm', 'smlx', 'Spielzeit je Tag und Uhrzeit'],
-        ['events', '📅 Gruppen-Events', false, 's', 'sml', 'Die nächsten Termine deiner Gruppen'],
-        ['anniv', '🎂 Jahrestage', false, 's', 'sm', 'Geburtstage & Freundschafts-Jubiläen (30 Tage)'],
-        ['coll', '🗂 Sammlung', false, 's', 'smlx', 'Zuletzt gesammelte Welten & Avatare'],
-        ['stream', '📺 Stream-Bot', true, 'm', 'smlx', 'Twitch/YouTube: Status, Chat, Punkte, Umfrage'],
-        ['osclog', '📜 OSC-Live', true, 's', 'sml', 'Die letzten Parameter-Änderungen'],
-        ['rules', '🤖 Automatik', true, 's', 'sm', 'Regeln an/aus schalten'],
-        ['heart', '💓 Puls', true, 's', 'sml', 'Live-Puls mit Kurve der letzten 10 Minuten'],
+        ['launch', '\uE065 Schnellstart', true, 's', 'sm', 'VRChat starten, neu beitreten, Selbst-Einladung'],
+        ['week', '\uE055 Letzte 7 Tage', true, 'm', 'smlx', 'Spielzeit je Tag und Uhrzeit'],
+        ['events', '\uE04D Gruppen-Events', false, 's', 'sml', 'Die nächsten Termine deiner Gruppen'],
+        ['anniv', '\uE062 Jahrestage', false, 's', 'sm', 'Geburtstage & Freundschafts-Jubiläen (30 Tage)'],
+        ['coll', '\uE043 Sammlung', false, 's', 'smlx', 'Zuletzt gesammelte Welten & Avatare'],
+        ['stream', '\uE047 Stream-Bot', true, 'm', 'smlx', 'Twitch/YouTube: Status, Chat, Punkte, Umfrage'],
+        ['osclog', '\uE044 OSC-Live', true, 's', 'sml', 'Die letzten Parameter-Änderungen'],
+        ['rules', '\uE06E Automatik', true, 's', 'sm', 'Regeln an/aus schalten'],
+        ['heart', '\uE02F Puls', true, 's', 'sml', 'Live-Puls mit Kurve der letzten 10 Minuten'],
         // 4.0
-        ['links', '🔗 Verknüpfungen', false, 'm', 'smlx', 'Schnellzugriff auf Bereiche der App und eigene Links'],
-        ['groups', '🛡 Meine Gruppen', false, 'm', 'smlx', 'Deine VRChat-Gruppen, vertretene zuerst'],
-        ['market', '🛒 Marktplatz', false, 's', 'sml', 'Guthaben, gemerkte Artikel und Shops'],
-        ['pulse', '📡 Pulse-News', false, 'm', 'smlx', 'Neueste VRChat-News und Patchnotes'],
+        ['links', '\uE013 Verknüpfungen', false, 'm', 'smlx', 'Schnellzugriff auf Bereiche der App und eigene Links'],
+        ['groups', '\uE029 Meine Gruppen', false, 'm', 'smlx', 'Deine VRChat-Gruppen, vertretene zuerst'],
+        ['market', '\uE060 Marktplatz', false, 's', 'sml', 'Guthaben, gemerkte Artikel und Shops'],
+        ['pulse', '\uE057 Pulse-News', false, 'm', 'smlx', 'Neueste VRChat-News und Patchnotes'],
         // 9.9
-        ['memories', '📅 Heute vor einem Jahr', false, 'm', 'smlx', 'Welten, Freunde und Fotos von diesem Tag in früheren Jahren (lokal)'],
-        ['meetpoints', '🧭 Treffpunkte', false, 's', 'sml', 'Welten, in denen deine Freunde gern sind (lokal)'],
+        ['memories', '\uE04D Heute vor einem Jahr', false, 'm', 'smlx', 'Welten, Freunde und Fotos von diesem Tag in früheren Jahren (lokal)'],
+        ['meetpoints', '\uE04E Treffpunkte', false, 's', 'sml', 'Welten, in denen deine Freunde gern sind (lokal)'],
     ].filter(w => !(MOBILE && w[2]));
     const SIZES = { s: ['S', 'Klein'], m: ['M', 'Mittel'], l: ['L', 'Groß'], x: ['XL', 'Extrem – ganze Breite'] };
     // 4.0: Startseite in thematischen Tabs – jeder Tab hat seine eigene Anordnung
-    const TABS = [['overview', '🏠', 'Übersicht'], ['media', '🎬', 'Medien'], ['links', '🔗', 'Verknüpfungen'], ['group', '🛡', 'Gruppe'], ['system', '🧰', 'Systemwerkzeuge'], ['market', '🛒', 'Marktplatz'], ['misc', '✨', 'Sonstiges']];
+    const TABS = [['overview', '\uE03E', 'Übersicht'], ['media', '\uE047', 'Medien'], ['links', '\uE013', 'Verknüpfungen'], ['group', '\uE029', 'Gruppe'], ['system', '\uE03C', 'Systemwerkzeuge'], ['market', '\uE060', 'Marktplatz'], ['misc', '\uE071', 'Sonstiges']];
     const TAB_DEF = {
         overview: ['me', 'friends', 'launch', 'instance', 'notifs', 'today', 'feed', 'clock', 'memories'],
         media: ['camera', 'music', 'pulse', 'coll', 'stream'],
@@ -89,7 +89,7 @@
 
     function shell() {
         box.innerHTML = '<div class="hm-bar"><b class="hm-hi" id="hmHi"></b><span class="hm-sp"></span>'
-            + '<button type="button" class="btn btn-sm" id="hmRef" title="Aktualisieren">⟳</button><button type="button" class="btn btn-sm" id="hmEdit">✏️ Anpassen</button></div>'
+            + '<button type="button" class="btn btn-sm" id="hmRef" title="Aktualisieren">⟳</button><button type="button" class="btn btn-sm" id="hmEdit">\uE002 Anpassen</button></div>'
             + '<nav class="hm-tabs" id="hmTabs" role="tablist"></nav><div class="hm-add" id="hmAdd" hidden></div><div class="hm-grid" id="hmGrid"></div>';
         $('#hmTabs').addEventListener('click', e => { const b = e.target.closest('[data-htab]'); if (b) setTab(b.dataset.htab); });
         $('#hmTabs').addEventListener('keydown', e => {
@@ -112,7 +112,7 @@
         g.addEventListener('submit', onSubmit);
         g.addEventListener('change', e => {
             const r = e.target.closest('[data-hparam]');
-            if (r) api('client_osc', { kind: 'param', name: r.dataset.hparam, type: r.dataset.t, value: r.value }).catch(err => toast('⚠ ' + err.message, true));
+            if (r) api('client_osc', { kind: 'param', name: r.dataset.hparam, type: r.dataset.t, value: r.value }).catch(err => toast('\uE01E ' + err.message, true));
             const lt = e.target.closest('[data-lktab]');
             if (lt) {
                 const cfg = UI.store.get('homeLinks', { tabs: LINK_DEF, own: [] });
@@ -197,7 +197,7 @@
         const b = e.target.closest('[data-h]');
         if (!b) return;
         const a = b.dataset.h, v = b.dataset.v;
-        const done = p => p.then(d => { if (d && d.msg) toast(d.msg); setTimeout(load, 400); }).catch(err => toast('⚠ ' + err.message, true));
+        const done = p => p.then(d => { if (d && d.msg) toast(d.msg); setTimeout(load, 400); }).catch(err => toast('\uE01E ' + err.message, true));
         if (a === 'status') return done(api('status', { status: v, desc: data.me ? data.me.desc : '' }));
         if (a === 'macro') return done(api('client_macro_run', { id: v }));
         if (a === 'cam') return done(api('cam_cmd', { cmd: v }));
@@ -206,16 +206,16 @@
         if (a === 'toggle') return done(api('client_osc', { kind: 'param', name: v, type: 'bool', value: b.dataset.on === '1' ? '' : '1' }));
         if (a === 'speech') return done(api('speech_ptt', { op: 'toggle' }));
         if (a === 'overlay') return done(api('overlay_act', { action: 'overlay' }));
-        if (a === 'act') return done(api('overlay_act', { action: v }).then(d => Object.assign({ msg: b.dataset.ok || '✔ erledigt' }, d)));
+        if (a === 'act') return done(api('overlay_act', { action: v }).then(d => Object.assign({ msg: b.dataset.ok || '\uE00C erledigt' }, d)));
         if (a === 'rule') return done(api('auto_toggle', { id: v }));
-        if (a === 'media') { b.disabled = true; return api('media_ctl', { cmd: v, id: b.dataset.id || '' }).then(() => setTimeout(load, 700)).catch(err => toast('⚠ ' + err.message, true)).finally(() => { b.disabled = false; }); }
+        if (a === 'media') { b.disabled = true; return api('media_ctl', { cmd: v, id: b.dataset.id || '' }).then(() => setTimeout(load, 700)).catch(err => toast('\uE01E ' + err.message, true)).finally(() => { b.disabled = false; }); }
         if (a === 'tab') return UI.tab(v, b.dataset.sub || '');
     }
     function onSubmit(e) {
         const f = e.target.closest('form');
         if (!f) return;
         e.preventDefault();
-        if (f.id === 'hmChat') api('client_osc', { kind: 'chatbox', text: f.text.value, sound: '1', split: '1' }).then(() => { f.text.value = ''; toast('💬 gesendet'); }).catch(err => toast('⚠ ' + err.message, true));
+        if (f.id === 'hmChat') api('client_osc', { kind: 'chatbox', text: f.text.value, sound: '1', split: '1' }).then(() => { f.text.value = ''; toast('\uE03F gesendet'); }).catch(err => toast('\uE01E ' + err.message, true));
         if (f.id === 'hmCd') { UI.store.set('homeCd', { t: f.t.value, l: f.l.value }); render(); }
         if (f.id === 'hmLkAdd') {
             const url = f.url.value.trim();
@@ -242,45 +242,45 @@
     const R = {
         clock: () => { const d = new Date(), cd = UI.store.get('homeCd', { t: '', l: '' }); return '<div class="hm-clock" id="hmClock"><b>' + d.toLocaleTimeString(nxLoc()) + '</b><small>' + d.toLocaleDateString(nxLoc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</small></div><div id="hmCdBox">' + countdown() + '</div>'
             + '<details class="small"><summary>Countdown einstellen</summary><form id="hmCd" class="nx-row"><input type="text" name="l" placeholder="Name" value="' + esc(cd.l) + '" style="width:110px"><input type="datetime-local" name="t" value="' + esc(cd.t) + '"><button class="btn btn-sm">OK</button></form></details>'; },
-        me: () => !data.me ? empty('Nicht angemeldet.') : '<div class="hm-me"><b>' + esc(data.me.name) + '</b><span>' + (STATUS[data.me.status] || ['⚪', data.me.status]).join(' ') + (data.me.desc ? ' · ' + esc(data.me.desc) : '') + '</span></div>'
+        me: () => !data.me ? empty('Nicht angemeldet.') : '<div class="hm-me"><b>' + esc(data.me.name) + '</b><span>' + (STATUS[data.me.status] || ['\uE105', data.me.status]).join(' ') + (data.me.desc ? ' · ' + esc(data.me.desc) : '') + '</span></div>'
             + '<div class="hm-btns">' + Object.entries(STATUS).map(([k, v]) => '<button type="button" class="chip' + (data.me.status === k ? ' on' : '') + '" data-h="status" data-v="' + k + '">' + v[0] + ' ' + v[1] + '</button>').join('') + '</div>',
         friends: z => '<div class="hm-kpis"><span><b>' + data.friends.in_game + '</b> im Spiel</span><span><b>' + data.friends.online + '</b> online</span><span><b>' + data.friends.total + '</b> gesamt</span></div>'
-            + (data.friends.list.length ? '<div class="hm-flist' + (z === 'x' ? ' big' : '') + '">' + data.friends.list.slice(0, N(z, 8, 16, 30, 40)).map(f => '<div class="hm-f' + (z === 'l' || z === 'x' ? ' pic' : '') + '" data-user="' + esc(f.id) + '">' + (z === 'l' || z === 'x' ? UI.img(f.image, 'hm-fav', f.name) : '') + '<i class="hm-dot s-' + esc((f.status || '').replace(' ', '-')) + '"></i>' + (f.fav ? '⭐' : '') + '<b>' + esc(f.name) + '</b><span class="muted small">' + esc(f.world || '') + '</span></div>').join('') + '</div>' : empty('Gerade ist niemand im Spiel.'))
+            + (data.friends.list.length ? '<div class="hm-flist' + (z === 'x' ? ' big' : '') + '">' + data.friends.list.slice(0, N(z, 8, 16, 30, 40)).map(f => '<div class="hm-f' + (z === 'l' || z === 'x' ? ' pic' : '') + '" data-user="' + esc(f.id) + '">' + (z === 'l' || z === 'x' ? UI.img(f.image, 'hm-fav', f.name) : '') + '<i class="hm-dot s-' + esc((f.status || '').replace(' ', '-')) + '"></i>' + (f.fav ? '\uE02E' : '') + '<b>' + esc(f.name) + '</b><span class="muted small">' + esc(f.world || '') + '</span></div>').join('') + '</div>' : empty('Gerade ist niemand im Spiel.'))
             + '<button type="button" class="nc-link" data-h="tab" data-v="locations">Alle Freunde-Orte →</button>',
-        instance: z => { const g = data.game; if (!g || !g.running || !g.world) return empty(g && g.running ? 'VRChat läuft – noch in keiner Welt.' : 'VRChat läuft nicht.'); return '<div class="hm-me"><b>🌐 ' + esc(g.world) + '</b><span>seit ' + fmtDur(Date.now() / 1000 - g.since) + ' · ' + g.players.length + ' Spieler</span></div><div class="hm-pl">' + g.players.slice(0, N(z, 20, 40, 60, 80)).map(p => '<span' + (p.id ? ' data-user="' + esc(p.id) + '"' : '') + '>' + esc(p.name) + '</span>').join('') + '</div><button type="button" class="nc-link" data-h="tab" data-v="players">Spielerliste →</button>'; },
+        instance: z => { const g = data.game; if (!g || !g.running || !g.world) return empty(g && g.running ? 'VRChat läuft – noch in keiner Welt.' : 'VRChat läuft nicht.'); return '<div class="hm-me"><b>\uE03D ' + esc(g.world) + '</b><span>seit ' + fmtDur(Date.now() / 1000 - g.since) + ' · ' + g.players.length + ' Spieler</span></div><div class="hm-pl">' + g.players.slice(0, N(z, 20, 40, 60, 80)).map(p => '<span' + (p.id ? ' data-user="' + esc(p.id) + '"' : '') + '>' + esc(p.name) + '</span>').join('') + '</div><button type="button" class="nc-link" data-h="tab" data-v="players">Spielerliste →</button>'; },
         notifs: () => !data.notifs ? empty('–') : '<div class="hm-kpis"><span><b>' + data.notifs.unseen + '</b> ungelesen</span></div>' + (data.notifs.items.length ? data.notifs.items.map(n => '<div class="hm-row"><b>' + esc(n.title) + '</b> <span class="muted small">' + esc(n.message) + '</span></div>').join('') : empty('Keine offenen Benachrichtigungen.')) + '<button type="button" class="nc-link" data-h="tab" data-v="notifs">Öffnen →</button>',
         feed: z => data.feed.length ? data.feed.slice(0, N(z, 6, 8, 10, 10)).map(f => '<div class="hm-row"><span class="muted small">' + UI.ago(f.ts) + '</span> <b data-user="' + esc(f.vrc_id) + '">' + esc(f.name) + '</b> <span class="small">' + esc(FEED[f.type] || f.type) + (f.new_loc && f.new_loc.world_name ? ' → ' + esc(f.new_loc.world_name) : f.type === 'status' || f.type === 'bio' ? ' ' + esc(String(f.new).slice(0, 40)) : '') + '</span></div>').join('') + '<button type="button" class="nc-link" data-h="tab" data-v="feed">Verlauf →</button>' : empty('Noch keine Ereignisse.'),
         chat: () => '<form id="hmChat" class="nx-row"><input type="text" name="text" maxlength="500" placeholder="Text für die Chatbox (/n = neue Zeile)" style="flex:1" required><button class="btn btn-sm btn-gold">Senden</button></form>',
-        macros: () => data.macros.length ? '<div class="hm-btns">' + data.macros.map(m => '<button type="button" class="btn btn-sm" data-h="macro" data-v="' + esc(m.id) + '">⚡ ' + esc(m.name) + '</button>').join('') + '</div>' : empty('Noch keine Makros.') + '<button type="button" class="nc-link" data-h="tab" data-v="client" data-sub="macros">Makros anlegen →</button>',
+        macros: () => data.macros.length ? '<div class="hm-btns">' + data.macros.map(m => '<button type="button" class="btn btn-sm" data-h="macro" data-v="' + esc(m.id) + '">\uE065 ' + esc(m.name) + '</button>').join('') + '</div>' : empty('Noch keine Makros.') + '<button type="button" class="nc-link" data-h="tab" data-v="client" data-sub="macros">Makros anlegen →</button>',
         params: () => data.params.length ? data.params.map(p => '<div class="hm-row hm-prm"><span>' + esc(p.name) + '</span>' + (p.type === 'bool' ? '<button type="button" class="chip' + (p.value === true ? ' on' : '') + '" data-h="toggle" data-v="' + esc(p.name) + '" data-on="' + (p.value === true ? 1 : 0) + '">' + (p.value === true ? 'an' : 'aus') + '</button>'
             : '<input type="range" min="' + (p.type === 'int' ? 0 : -1) + '" max="' + (p.type === 'int' ? 255 : 1) + '" step="' + (p.type === 'int' ? 1 : 0.01) + '" value="' + (p.value ?? 0) + '" data-hparam="' + esc(p.name) + '" data-t="' + p.type + '">') + '</div>').join('')
             : empty('Markiere Parameter mit ★ unter Spiel & OSC → Parameter.') + '<button type="button" class="nc-link" data-h="tab" data-v="client" data-sub="params">Parameter →</button>',
-        camera: () => '<div class="hm-btns"><button type="button" class="btn btn-sm btn-gold" data-h="cam" data-v="Capture">📸 Foto</button><button type="button" class="btn btn-sm" data-h="cam" data-v="CaptureDelayed">⏱ Timer</button><button type="button" class="btn btn-sm" data-h="tab" data-v="client" data-sub="cam">Mehr →</button></div>'
+        camera: () => '<div class="hm-btns"><button type="button" class="btn btn-sm btn-gold" data-h="cam" data-v="Capture">\uE046 Foto</button><button type="button" class="btn btn-sm" data-h="cam" data-v="CaptureDelayed">\uE02A Timer</button><button type="button" class="btn btn-sm" data-h="tab" data-v="client" data-sub="cam">Mehr →</button></div>'
             + (data.cam.presets.length ? '<div class="hm-btns">' + data.cam.presets.map(p => '<button type="button" class="chip" data-h="campreset" data-v="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div>' : ''),
         music: () => {
             const m = data.media, mm = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
             if (m) return '<div class="hm-media' + (m.status === 'playing' ? ' on' : '') + '"><div class="hm-mt" data-no-i18n><b title="' + esc(m.title) + '">' + esc(m.title) + '</b><span>' + esc(m.artist || m.album || '') + '</span></div>'
-                + '<div class="hm-mapp"><span class="hm-mst">' + (m.status === 'playing' ? '▶ läuft' : '⏸ pausiert') + '</span> · ' + esc(m.app) + (m.dur ? ' · <span class="mono">' + mm(m.pos) + ' / ' + mm(m.dur) + '</span>' : '') + '</div>'
+                + '<div class="hm-mapp"><span class="hm-mst">' + (m.status === 'playing' ? '▶ läuft' : '\uE035 pausiert') + '</span> · ' + esc(m.app) + (m.dur ? ' · <span class="mono">' + mm(m.pos) + ' / ' + mm(m.dur) + '</span>' : '') + '</div>'
                 + (m.dur ? '<div class="hm-mbar"><i style="width:' + Math.min(100, Math.round(m.pos / m.dur * 100)) + '%"></i></div>' : '')
-                + '<div class="hm-btns hm-mctl"><button type="button" class="btn btn-sm" data-h="media" data-v="prev" data-id="' + esc(m.id) + '" title="Zurück">⏮</button><button type="button" class="btn btn-sm btn-gold" data-h="media" data-v="toggle" data-id="' + esc(m.id) + '" title="Wiedergabe/Pause">' + (m.status === 'playing' ? '⏸' : '▶') + '</button><button type="button" class="btn btn-sm" data-h="media" data-v="next" data-id="' + esc(m.id) + '" title="Weiter">⏭</button></div></div>'
+                + '<div class="hm-btns hm-mctl"><button type="button" class="btn btn-sm" data-h="media" data-v="prev" data-id="' + esc(m.id) + '" title="Zurück">\uE074</button><button type="button" class="btn btn-sm btn-gold" data-h="media" data-v="toggle" data-id="' + esc(m.id) + '" title="Wiedergabe/Pause">' + (m.status === 'playing' ? '\uE035' : '▶') + '</button><button type="button" class="btn btn-sm" data-h="media" data-v="next" data-id="' + esc(m.id) + '" title="Weiter">\uE038</button></div></div>'
                 + '<span class="muted small">Platzhalter <code>{musik}</code> <code>{musik_titel}</code> <code>{musik_kuenstler}</code> <code>{musik_app}</code> <code>{musik_zeit}</code></span>';
-            return '<div class="hm-big">' + (data.music ? '🎵 ' + esc(data.music) : '<span class="muted">' + (data.media_wait ? 'Windows-Mediensteuerung startet …' : 'Gerade läuft nichts' + (data.media_on ? '' : ' (Spotify, Browser, foobar2000, VLC …)')) + '</span>') + '</div>'
-                + (data.media_err ? '<div class="vx-error small">⚠ ' + esc(data.media_err) + '</div>' : '')
-                + (data.media_on ? '<div class="hm-btns hm-mctl"><button type="button" class="btn btn-sm" data-h="media" data-v="prev" title="Zurück">⏮</button><button type="button" class="btn btn-sm btn-gold" data-h="media" data-v="toggle" title="Wiedergabe/Pause">⏯</button><button type="button" class="btn btn-sm" data-h="media" data-v="next" title="Weiter">⏭</button></div>' : '')
+            return '<div class="hm-big">' + (data.music ? '\uE048 ' + esc(data.music) : '<span class="muted">' + (data.media_wait ? 'Windows-Mediensteuerung startet …' : 'Gerade läuft nichts' + (data.media_on ? '' : ' (Spotify, Browser, foobar2000, VLC …)')) + '</span>') + '</div>'
+                + (data.media_err ? '<div class="vx-error small">\uE01E ' + esc(data.media_err) + '</div>' : '')
+                + (data.media_on ? '<div class="hm-btns hm-mctl"><button type="button" class="btn btn-sm" data-h="media" data-v="prev" title="Zurück">\uE074</button><button type="button" class="btn btn-sm btn-gold" data-h="media" data-v="toggle" title="Wiedergabe/Pause">\uE034</button><button type="button" class="btn btn-sm" data-h="media" data-v="next" title="Weiter">\uE038</button></div>' : '')
                 + '<span class="muted small">Erkennt alles aus der Windows-Mediensteuerung. Platzhalter <code>{musik}</code> für Rotator & Automatik.</span>';
         },
         rotator: () => !data.rotator ? empty('–') : '<div class="hm-row"><button type="button" class="btn btn-sm' + (data.rotator.on ? ' btn-gold' : '') + '" data-h="rotator">' + (data.rotator.on ? '● läuft' : '○ aus') + '</button></div><div class="hm-pre">' + esc(data.rotator.text) + '</div>',
         today: () => !data.stats ? empty('–') : '<div class="hm-kpis"><span><b>' + fmtDur(data.stats.playtime) + '</b> Spielzeit</span><span><b>' + data.stats.worlds + '</b> Welten</span><span><b>' + data.stats.players + '</b> Begegnungen</span><span><b>' + data.stats.screenshots + '</b> Fotos</span></div>',
-        speech: () => !data.speech ? empty('Spracheingabe nicht verfügbar.') : '<div class="hm-row"><button type="button" class="btn btn-sm' + (data.speech.recording ? ' btn-gold' : '') + '" data-h="speech">' + (data.speech.recording ? '⏹ Stopp' : '🎙 Sprechen') + '</button> <span class="muted small">' + esc(data.speech.engine_label || '') + '</span></div>' + (data.speech.last ? '<div class="hm-pre">„' + esc(data.speech.last) + '“</div>' : ''),
-        overlay: () => !data.overlay ? empty('Nur in der Windows-App mit SteamVR.') : '<div class="hm-row"><button type="button" class="btn btn-sm' + (data.overlay.visible ? ' btn-gold' : '') + '" data-h="overlay">' + (data.overlay.visible ? '👁 sichtbar' : '🙈 versteckt') + '</button> <span class="muted small">' + esc(data.overlay.status || '') + '</span></div>',
+        speech: () => !data.speech ? empty('Spracheingabe nicht verfügbar.') : '<div class="hm-row"><button type="button" class="btn btn-sm' + (data.speech.recording ? ' btn-gold' : '') + '" data-h="speech">' + (data.speech.recording ? '\uE036 Stopp' : '\uE04B Sprechen') + '</button> <span class="muted small">' + esc(data.speech.engine_label || '') + '</span></div>' + (data.speech.last ? '<div class="hm-pre">„' + esc(data.speech.last) + '“</div>' : ''),
+        overlay: () => !data.overlay ? empty('Nur in der Windows-App mit SteamVR.') : '<div class="hm-row"><button type="button" class="btn btn-sm' + (data.overlay.visible ? ' btn-gold' : '') + '" data-h="overlay">' + (data.overlay.visible ? '\uE032 sichtbar' : '\uE033 versteckt') + '</button> <span class="muted small">' + esc(data.overlay.status || '') + '</span></div>',
         notes: () => '<textarea id="hmNotes" rows="5" placeholder="Notizen (bleiben auf diesem Gerät)">' + esc(UI.store.get('homeNotes', '')) + '</textarea>',
-        update: () => !data.update ? empty('–') : '<div class="hm-me"><b>VRC Nexus ' + esc(data.update.current) + '</b><span>' + (data.update.available ? '⬆ ' + esc(data.update.version) + ' verfügbar' : '✔ aktuell') + '</span></div>' + (data.update.available ? '<button type="button" class="nc-link" data-h="tab" data-v="settings">Aktualisieren →</button>' : ''),
+        update: () => !data.update ? empty('–') : '<div class="hm-me"><b>VRC Nexus ' + esc(data.update.current) + '</b><span>' + (data.update.available ? '\uE007 ' + esc(data.update.version) + ' verfügbar' : '\uE00C aktuell') + '</span></div>' + (data.update.available ? '<button type="button" class="nc-link" data-h="tab" data-v="settings">Aktualisieren →</button>' : ''),
         // ---- neue Widgets ----
         launch: () => '<div class="hm-btns hm-tiles">'
-            + '<button type="button" class="btn btn-sm btn-gold" data-h="act" data-v="launch" data-ok="🚀 VRChat wird gestartet">🚀 VRChat starten</button>'
+            + '<button type="button" class="btn btn-sm btn-gold" data-h="act" data-v="launch" data-ok="\uE065 VRChat wird gestartet">\uE065 VRChat starten</button>'
             + '<button type="button" class="btn btn-sm" data-h="act" data-v="rejoin" data-ok="↻ Neu beitreten …"' + (data.game && data.game.world_id ? '' : ' disabled') + '>↻ Instanz neu beitreten</button>'
-            + '<button type="button" class="btn btn-sm" data-h="act" data-v="invite_self" data-ok="📨 Einladung geschickt"' + (data.game && data.game.world_id ? '' : ' disabled') + '>📨 Selbst-Einladung</button>'
-            + '<button type="button" class="btn btn-sm" data-h="tab" data-v="tools">⚙ Startoptionen</button></div>',
+            + '<button type="button" class="btn btn-sm" data-h="act" data-v="invite_self" data-ok="\uE008 Einladung geschickt"' + (data.game && data.game.world_id ? '' : ' disabled') + '>\uE008 Selbst-Einladung</button>'
+            + '<button type="button" class="btn btn-sm" data-h="tab" data-v="tools">\uE03B Startoptionen</button></div>',
         week: z => {
             const w = data.week;
             if (!w || !w.playtime) return empty('In den letzten 7 Tagen noch nicht gespielt.') + '<button type="button" class="nc-link" data-h="tab" data-v="recap">Rückblick →</button>';
@@ -289,7 +289,7 @@
             return '<div class="hm-kpis"><span><b>' + fmtDur(w.playtime) + '</b> Spielzeit</span><span><b>' + w.sessions + '</b> Sitzungen</span>' + (z !== 's' ? '<span><b>' + w.worlds + '</b> Welten</span><span><b>' + w.people + '</b> Leute</span><span><b>' + w.shots + '</b> Fotos</span>' : '') + '</div>'
                 + bars(days.map(d => w.by_day[d] || 0), days.map(d => dn[d]), 'd')
                 + (z === 'l' || z === 'x' ? '<div class="muted small">Nach Uhrzeit (Start der Sitzung)</div>' + bars(w.by_hour, w.by_hour.map((_, h) => String(h)), 'h') : '')
-                + (z !== 's' && (w.top_world || w.top_person) ? '<div class="small">' + (w.top_world ? '🏆 Lieblingswelt: <b>' + esc(w.top_world) + '</b> ' : '') + (w.top_person ? '· 🤝 meist getroffen: <b>' + esc(w.top_person) + '</b>' : '') + '</div>' : '')
+                + (z !== 's' && (w.top_world || w.top_person) ? '<div class="small">' + (w.top_world ? '\uE063 Lieblingswelt: <b>' + esc(w.top_world) + '</b> ' : '') + (w.top_person ? '· \uE03A meist getroffen: <b>' + esc(w.top_person) + '</b>' : '') + '</div>' : '')
                 + '<button type="button" class="nc-link" data-h="tab" data-v="recap">Ganzer Rückblick →</button>';
         },
         events: z => {
@@ -297,7 +297,7 @@
             if (!l.length) return empty('Keine anstehenden Gruppen-Events.') + '<button type="button" class="nc-link" data-h="tab" data-v="calendar">Kalender →</button>';
             const nowS = Date.now() / 1000;
             return l.map(e => '<div class="hm-ev' + (e.start <= nowS && e.end > nowS ? ' live' : '') + '"><span class="hm-evd"><b>' + new Date(e.start * 1000).toLocaleDateString(nxLoc(), { day: '2-digit', month: '2-digit' }) + '</b><small>' + new Date(e.start * 1000).toLocaleTimeString(nxLoc(), { hour: '2-digit', minute: '2-digit' }) + '</small></span>'
-                + '<span class="hm-evt"><b>' + (e.following ? '⭐ ' : '') + esc(e.title) + '</b><small class="muted">' + (e.start <= nowS && e.end > nowS ? '🔴 läuft gerade · ' : '') + esc(e.group || '') + '</small></span></div>').join('')
+                + '<span class="hm-evt"><b>' + (e.following ? '\uE02E ' : '') + esc(e.title) + '</b><small class="muted">' + (e.start <= nowS && e.end > nowS ? '\uE103 läuft gerade · ' : '') + esc(e.group || '') + '</small></span></div>').join('')
                 + '<button type="button" class="nc-link" data-h="tab" data-v="calendar">Kalender →</button>';
         },
         memories: z => (window.NexusMemories ? window.NexusMemories.homeToday(data, z) : empty('…')),   // 9.9
@@ -305,12 +305,12 @@
         anniv: z => {
             const l = (data.anniv || []).slice(0, N(z, 5, 10, 10, 10));
             if (!l.length) return empty('In den nächsten 30 Tagen nichts. Tipp: „Geburtstag 24.12.“ in die Freundes-Notiz schreiben.');
-            return l.map(a => '<div class="hm-row"><b data-user="' + esc(a.id) + '">' + esc(a.name) + '</b> <span class="small">' + (a.kind === 'birthday' ? '🎂 Geburtstag' : '🤝 ' + a.years + ' ' + (a.years === 1 ? 'Jahr' : 'Jahre') + ' befreundet') + '</span> <span class="muted small">' + (a.in_days === 0 ? '<b class="hm-today">heute!</b>' : a.in_days === 1 ? 'morgen' : 'in ' + a.in_days + ' Tagen') + ' · ' + esc(a.date) + '</span></div>').join('');
+            return l.map(a => '<div class="hm-row"><b data-user="' + esc(a.id) + '">' + esc(a.name) + '</b> <span class="small">' + (a.kind === 'birthday' ? '\uE062 Geburtstag' : '\uE03A ' + a.years + ' ' + (a.years === 1 ? 'Jahr' : 'Jahre') + ' befreundet') + '</span> <span class="muted small">' + (a.in_days === 0 ? '<b class="hm-today">heute!</b>' : a.in_days === 1 ? 'morgen' : 'in ' + a.in_days + ' Tagen') + ' · ' + esc(a.date) + '</span></div>').join('');
         },
         coll: z => {
             const c = data.coll;
             if (!c || !c.items.length) return empty('Noch nichts gesammelt.') + '<button type="button" class="nc-link" data-h="tab" data-v="coll">Sammlung →</button>';
-            return '<div class="hm-thumbs">' + c.items.slice(0, N(z, 4, 6, 9, 12)).map(x => '<span class="hm-th" title="' + esc(x.name + (x.tags.length ? ' · #' + x.tags.join(' #') : '')) + '">' + (UI.pic(x.thumb) ? '<img src="' + esc(UI.pic(x.thumb)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<i>' + (x.kind === 'world' ? '🌐' : '🧍') + '</i>') + '<small>' + esc(x.name) + '</small></span>').join('') + '</div>'
+            return '<div class="hm-thumbs">' + c.items.slice(0, N(z, 4, 6, 9, 12)).map(x => '<span class="hm-th" title="' + esc(x.name + (x.tags.length ? ' · #' + x.tags.join(' #') : '')) + '">' + (UI.pic(x.thumb) ? '<img src="' + esc(UI.pic(x.thumb)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<i>' + (x.kind === 'world' ? '\uE03D' : '\uE039') + '</i>') + '<small>' + esc(x.name) + '</small></span>').join('') + '</div>'
                 + '<button type="button" class="nc-link" data-h="tab" data-v="coll">Alle ' + c.total + ' →</button>';
         },
         stream: z => {
@@ -318,8 +318,8 @@
             if (!s) return empty('–');
             if (!s.on.twitch && !s.on.youtube) return empty('Stream-Bot ist aus.') + '<button type="button" class="nc-link" data-h="tab" data-v="stream">Einrichten →</button>';
             const st = (n, o, x) => o ? '<span class="chip' + (/verbunden|live/i.test(x.state) ? ' on' : '') + '">' + n + ' ' + esc(x.state || '–') + '</span>' : '';
-            let h = '<div class="hm-btns">' + st('🟣 Twitch', s.on.twitch, s.twitch) + st('🔴 YouTube', s.on.youtube, s.youtube) + '<span class="muted small">' + s.users + ' Zuschauer bekannt</span></div>';
-            if (s.poll) h += '<div class="hm-poll"><b>📊 ' + esc(s.poll.q) + '</b>' + s.poll.options.map(o => '<div class="hm-pbar"><i style="width:' + (s.poll.total ? Math.round(o.votes / s.poll.total * 100) : 0) + '%"></i><span>' + esc(o.text) + ' · ' + o.votes + '</span></div>').join('') + '</div>';
+            let h = '<div class="hm-btns">' + st('\uE106 Twitch', s.on.twitch, s.twitch) + st('\uE103 YouTube', s.on.youtube, s.youtube) + '<span class="muted small">' + s.users + ' Zuschauer bekannt</span></div>';
+            if (s.poll) h += '<div class="hm-poll"><b>\uE054 ' + esc(s.poll.q) + '</b>' + s.poll.options.map(o => '<div class="hm-pbar"><i style="width:' + (s.poll.total ? Math.round(o.votes / s.poll.total * 100) : 0) + '%"></i><span>' + esc(o.text) + ' · ' + o.votes + '</span></div>').join('') + '</div>';
             const chat = s.chat.slice(-N(z, 3, 5, 6, 6));
             const top = s.top.slice(0, N(z, 0, 3, 5, 5));
             h += '<div class="hm-split">' + (chat.length ? '<div>' + chat.map(c => '<div class="hm-row"><b>' + esc(c.user) + ':</b> <span class="small">' + esc(c.text) + '</span></div>').join('') + '</div>' : '<div>' + empty('Noch kein Chat.') + '</div>')
@@ -334,11 +334,11 @@
         },
         heart: z => {
             const h = data.heart;
-            if (!h || !h.on) return empty('Noch keine Puls-Quelle eingerichtet.') + '<button type="button" class="nc-link" data-h="tab" data-v="client" data-sub="heart">💓 Puls einrichten →</button>';
-            return '<div class="hr-live' + (h.active ? ' on' : '') + '"><span class="hr-heart">💓</span><b>' + (h.active ? h.bpm : '–') + '</b><small>bpm</small></div>'
+            if (!h || !h.on) return empty('Noch keine Puls-Quelle eingerichtet.') + '<button type="button" class="nc-link" data-h="tab" data-v="client" data-sub="heart">\uE02F Puls einrichten →</button>';
+            return '<div class="hr-live' + (h.active ? ' on' : '') + '"><span class="hr-heart">\uE02F</span><b>' + (h.active ? h.bpm : '–') + '</b><small>bpm</small></div>'
                 + (h.stats && h.stats.max ? '<div class="hm-kpis"><span><b>' + h.stats.min + '</b> min</span><span><b>' + h.stats.avg + '</b> ⌀</span><span><b>' + h.stats.max + '</b> max</span></div>' : '')
                 + (window.NexusHeart ? window.NexusHeart.spark(h.hist, z === 'l' ? 520 : 260, z === 's' ? 40 : 60) : '')
-                + (h.error && !h.active ? '<div class="vx-error small">⚠ ' + esc(h.error) + '</div>' : '')
+                + (h.error && !h.active ? '<div class="vx-error small">\uE01E ' + esc(h.error) + '</div>' : '')
                 + '<button type="button" class="nc-link" data-h="tab" data-v="client" data-sub="heart">Puls →</button>';
         },
         rules: () => (data.rules || []).length ? '<div class="hm-btns">' + data.rules.map(r => '<button type="button" class="chip' + (r.on ? ' on' : '') + '" data-h="rule" data-v="' + esc(r.id) + '" title="' + (r.on ? 'aktiv – klicken zum Ausschalten' : 'aus – klicken zum Einschalten') + '">' + (r.on ? '●' : '○') + ' ' + esc(r.name) + '</button>').join('') + '</div>'
@@ -357,7 +357,7 @@
             fn().then(v => { LZ[k] = { t: Date.now(), v }; }).catch(e => { LZ[k] = { t: Date.now(), err: e.message }; }).finally(() => { if (layout.some(x => x.k === k)) render(); });
         }
     }
-    const lzBody = (k, fn) => { const c = LZ[k]; if (!c || (!c.v && !c.err)) return '<div class="vx-loading">' + esc(T('Lade …')) + '</div>'; if (c.err) return empty('⚠ ' + esc(c.err)); return fn(c.v); };
+    const lzBody = (k, fn) => { const c = LZ[k]; if (!c || (!c.v && !c.err)) return '<div class="vx-loading">' + esc(T('Lade …')) + '</div>'; if (c.err) return empty('\uE01E ' + esc(c.err)); return fn(c.v); };
     const T = s => (window.t ? window.t(s) : s);
     const LINK_DEF = ['friends', 'search', 'community|chat', 'pulse', 'calendar', 'gallery', 'shop', 'tools'];
     function appTabs() {
@@ -377,28 +377,28 @@
             const pick = (cfg.tabs || []).map(id => tabs.find(t => t.id === id)).filter(Boolean);
             const own = (cfg.own || []).filter(o => /^https:\/\//i.test(o.url));
             return '<div class="hm-links' + (z === 's' ? ' sm' : '') + '">' + pick.map(t => { const [tb, sub] = t.id.split('|'); return '<button type="button" class="hm-lk" data-h="tab" data-v="' + esc(tb) + '" data-sub="' + esc(sub || '') + '"><span class="vx-pg"><img src="' + esc(t.img) + '" alt=""></span><em>' + esc(t.label) + '</em></button>'; }).join('')
-                + own.map(o => '<a class="hm-lk own" href="' + esc(o.url) + '" target="_blank" rel="noopener"><span>' + esc(o.icon || '🔗') + '</span><em>' + esc(o.name || o.url) + '</em></a>').join('') + '</div>'
+                + own.map(o => '<a class="hm-lk own" href="' + esc(o.url) + '" target="_blank" rel="noopener"><span>' + esc(o.icon || '\uE013') + '</span><em>' + esc(o.name || o.url) + '</em></a>').join('') + '</div>'
                 + '<details class="hm-lkedit small"><summary>' + esc(T('Verknüpfungen bearbeiten')) + '</summary><div class="hm-lkpick">' + tabs.map(t => '<label><input type="checkbox" data-lktab="' + esc(t.id) + '"' + ((cfg.tabs || []).includes(t.id) ? ' checked' : '') + '> ' + esc(t.label) + '</label>').join('') + '</div>'
-                + '<form id="hmLkAdd" class="nx-row"><input type="text" name="icon" placeholder="🔗" maxlength="4" style="width:46px"><input type="text" name="name" placeholder="' + esc(T('Name')) + '" maxlength="40" style="width:120px"><input type="url" name="url" placeholder="https://…" required style="flex:1"><button class="btn btn-sm">＋</button></form>'
+                + '<form id="hmLkAdd" class="nx-row"><input type="text" name="icon" placeholder="\uE013" maxlength="4" style="width:46px"><input type="text" name="name" placeholder="' + esc(T('Name')) + '" maxlength="40" style="width:120px"><input type="url" name="url" placeholder="https://…" required style="flex:1"><button class="btn btn-sm">＋</button></form>'
                 + (own.length ? '<div class="hm-btns">' + own.map((o, i) => '<button type="button" class="chip" data-lkdel="' + i + '" title="' + esc(T('entfernen')) + '">✕ ' + esc(o.name || o.url) + '</button>').join('') + '</div>' : '') + '</details>';
         },
         groups: z => lzBody('groups', v => {
             const l = (v.groups || []).slice().sort((a, b) => (b.rep - a.rep) || (b.owner - a.owner) || (b.staff - a.staff) || b.members - a.members);
             if (!l.length) return empty(T('Du bist in keiner Gruppe.'));
-            return '<div class="hm-groups' + (z === 'x' ? ' big' : '') + '">' + l.slice(0, N(z, 4, 8, 14, 24)).map(g => '<a href="#" class="hm-grp" data-group="' + esc(g.id) + '">' + (UI.pic(g.icon) ? '<img src="' + esc(UI.pic(g.icon)) + '" alt="" loading="lazy">' : '<i>🛡</i>')
-                + '<span><b>' + (g.rep ? '⭐ ' : '') + esc(g.name) + '</b><small>' + (g.short && g.short !== '.' ? esc(g.short) + ' · ' : '') + UI.num(g.members) + ' ' + esc(T('Mitglieder')) + (g.owner ? ' · 👑' : g.staff ? ' · 🛡' : '') + '</small></span></a>').join('') + '</div>'
-                + '<div class="hm-btns"><button type="button" class="nc-link" data-h="tab" data-v="groups">' + esc(T('Alle Gruppen')) + ' (' + l.length + ') →</button>' + (l.some(g => g.mod) ? '<button type="button" class="nc-link" data-h="tab" data-v="mod">🛡 ' + esc(T('Mod-Zentrale')) + ' →</button>' : '') + '</div>';
+            return '<div class="hm-groups' + (z === 'x' ? ' big' : '') + '">' + l.slice(0, N(z, 4, 8, 14, 24)).map(g => '<a href="#" class="hm-grp" data-group="' + esc(g.id) + '">' + (UI.pic(g.icon) ? '<img src="' + esc(UI.pic(g.icon)) + '" alt="" loading="lazy">' : '<i>\uE029</i>')
+                + '<span><b>' + (g.rep ? '\uE02E ' : '') + esc(g.name) + '</b><small>' + (g.short && g.short !== '.' ? esc(g.short) + ' · ' : '') + UI.num(g.members) + ' ' + esc(T('Mitglieder')) + (g.owner ? ' · \uE064' : g.staff ? ' · \uE029' : '') + '</small></span></a>').join('') + '</div>'
+                + '<div class="hm-btns"><button type="button" class="nc-link" data-h="tab" data-v="groups">' + esc(T('Alle Gruppen')) + ' (' + l.length + ') →</button>' + (l.some(g => g.mod) ? '<button type="button" class="nc-link" data-h="tab" data-v="mod">\uE029 ' + esc(T('Mod-Zentrale')) + ' →</button>' : '') + '</div>';
         }),
         market: z => lzBody('market', v => {
             const ov = v.ov || {}, it = (v.saved && v.saved.items) || [], sh = (v.saved && v.saved.shops) || [];
-            return '<div class="hm-kpis">' + (ov.balance != null ? '<span><b>' + UI.num(ov.balance) + '</b> ' + esc(T('Credits')) + '</span>' : '') + '<span><b>' + it.length + '</b> ' + esc(T('gemerkt')) + '</span><span><b>' + sh.length + '</b> ' + esc(T('Shops')) + '</span>' + (ov.subs && ov.subs.length ? '<span>💎 VRC+</span>' : '') + '</div>'
-                + (it.length ? '<div class="hm-thumbs">' + it.slice(0, N(z, 4, 6, 9, 9)).map(x => '<span class="hm-th" title="' + esc(x.name || '') + '">' + (UI.pic(x.image || x.thumb) ? '<img src="' + esc(UI.pic(x.image || x.thumb)) + '" alt="" loading="lazy">' : '🛍') + '</span>').join('') + '</div>' : empty(T('Noch nichts gemerkt.')))
+            return '<div class="hm-kpis">' + (ov.balance != null ? '<span><b>' + UI.num(ov.balance) + '</b> ' + esc(T('Credits')) + '</span>' : '') + '<span><b>' + it.length + '</b> ' + esc(T('gemerkt')) + '</span><span><b>' + sh.length + '</b> ' + esc(T('Shops')) + '</span>' + (ov.subs && ov.subs.length ? '<span>\uE064 VRC+</span>' : '') + '</div>'
+                + (it.length ? '<div class="hm-thumbs">' + it.slice(0, N(z, 4, 6, 9, 9)).map(x => '<span class="hm-th" title="' + esc(x.name || '') + '">' + (UI.pic(x.image || x.thumb) ? '<img src="' + esc(UI.pic(x.image || x.thumb)) + '" alt="" loading="lazy">' : '\uE060') + '</span>').join('') + '</div>' : empty(T('Noch nichts gemerkt.')))
                 + '<button type="button" class="nc-link" data-h="tab" data-v="shop">' + esc(T('Shop & Käufe')) + ' →</button>';
         }),
         pulse: z => lzBody('pulse', v => {
-            if (!v.on) return empty(T('Nexus Pulse ist aus.')) + '<button type="button" class="nc-link" data-h="tab" data-v="pulse">📡 ' + esc(T('Einschalten')) + ' →</button>';
-            const K = { news: '📢', patch: '🛠', dev: '🧪', security: '🔐', creator: '💰' };
-            return (v.items || []).slice(0, N(z, 3, 5, 8, 10)).map(x => '<div class="hm-row"><span title="' + esc(x.kind) + '">' + (K[x.kind] || '📰') + '</span> <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a> <span class="muted small">' + UI.ago(x.ts) + '</span></div>').join('') || empty(T('Keine Beiträge.'));
+            if (!v.on) return empty(T('Nexus Pulse ist aus.')) + '<button type="button" class="nc-link" data-h="tab" data-v="pulse">\uE057 ' + esc(T('Einschalten')) + ' →</button>';
+            const K = { news: '\uE030', patch: '\uE03C', dev: '\uE06B', security: '\uE026', creator: '\uE061' };
+            return (v.items || []).slice(0, N(z, 3, 5, 8, 10)).map(x => '<div class="hm-row"><span title="' + esc(x.kind) + '">' + (K[x.kind] || '\uE044') + '</span> <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a> <span class="muted small">' + UI.ago(x.ts) + '</span></div>').join('') || empty(T('Keine Beiträge.'));
         }) + '<button type="button" class="nc-link" data-h="tab" data-v="pulse">Nexus Pulse →</button>',
     });
     const FEED = { online: 'ist online', offline: 'ist offline', location: 'ist jetzt', status: 'Status:', avatar: 'neuer Avatar', bio: 'Bio geändert', friend_add: 'neuer Freund', friend_remove: 'entfreundet', gps: 'ist jetzt' };
@@ -406,11 +406,11 @@
     function render() {
         if (!data) return;
         const h = new Date().getHours();
-        $('#hmHi').textContent = (h < 5 ? '🌙 Gute Nacht' : h < 11 ? '☀️ Guten Morgen' : h < 18 ? '👋 Hallo' : '🌆 Guten Abend') + (data.me ? ', ' + data.me.name : '') + '!';
-        $('#hmEdit').textContent = editing ? '✔ Fertig' : '✏️ Anpassen'; $('#hmEdit').setAttribute('aria-pressed', editing ? 'true' : 'false');
+        $('#hmHi').textContent = (h < 5 ? '\uE068 Gute Nacht' : h < 11 ? '\uE067 Guten Morgen' : h < 18 ? '\uE039 Hallo' : '\uE068 Guten Abend') + (data.me ? ', ' + data.me.name : '') + '!';
+        $('#hmEdit').textContent = editing ? '\uE00C Fertig' : '\uE002 Anpassen'; $('#hmEdit').setAttribute('aria-pressed', editing ? 'true' : 'false');
         const add = $('#hmAdd');
         add.hidden = !editing;
-        $('#hmTabs').innerHTML = tabList().map(([k, ic, l, own]) => '<button type="button" role="tab" class="hm-tab' + (k === tab ? ' on' : '') + (own ? ' hm-wstab' : '') + '" aria-selected="' + (k === tab) + '" tabindex="' + (k === tab ? 0 : -1) + '" data-htab="' + k + '"' + (own ? ' title="' + esc(T('Angeheftet vom Arbeitsbereich')) + '"' : '') + '><span>' + esc(ic) + '</span><em>' + esc(own ? '📌 ' + l : T(l)) + '</em><small>' + (all[slot(k)] || []).length + '</small></button>').join('');
+        $('#hmTabs').innerHTML = tabList().map(([k, ic, l, own]) => '<button type="button" role="tab" class="hm-tab' + (k === tab ? ' on' : '') + (own ? ' hm-wstab' : '') + '" aria-selected="' + (k === tab) + '" tabindex="' + (k === tab ? 0 : -1) + '" data-htab="' + k + '"' + (own ? ' title="' + esc(T('Angeheftet vom Arbeitsbereich')) + '"' : '') + '><span>' + esc(ic) + '</span><em>' + esc(own ? '\uE04E ' + l : T(l)) + '</em><small>' + (all[slot(k)] || []).length + '</small></button>').join('');
         const free = W.filter(w => !layout.some(l => l.k === w[0]));
         add.innerHTML = '<div class="hm-addh"><b>＋ Widget hinzufügen</b><span class="muted small">' + (free.length ? free.length + ' verfügbar' : 'alle sind schon auf der Startseite') + '</span><span class="hm-sp"></span><label class="small"><input type="checkbox" id="hmRemember"' + (remember() ? ' checked' : '') + '> ' + esc(T('Zuletzt geöffneten Tab merken')) + '</label><button type="button" class="nc-link" id="hmReset">↺ Standard</button>'
             + (window.NexusWidgetLayout ? '<button type="button" class="btn btn-sm" data-wlx="export" title="' + esc(T('Nur die Anordnung (Widgets und Größen) als Datei – auch für das Dashboard der GhostNode-Webseite. Ohne Inhalte.')) + '">⇄ ' + esc(T('Layout exportieren')) + '</button><button type="button" class="btn btn-sm" data-wlx="import">⇄ ' + esc(T('Layout importieren')) + '</button><input type="file" id="wlxFile" accept="application/json,.json" hidden>' : '') + '</div>'
@@ -422,16 +422,16 @@
         g.innerHTML = layout.map(l => {
             const w = meta(l.k);
             let body;
-            try { body = R[l.k](l.s); } catch (e) { body = empty('⚠ ' + esc(e.message)); }
+            try { body = R[l.k](l.s); } catch (e) { body = empty('\uE01E ' + esc(e.message)); }
             return '<section class="hm-w hm-' + l.s + (l.min ? ' min' : '') + '" data-w="' + l.k + '"' + (editing ? ' draggable="true"' : '') + '><header>' + (editing ? '<span class="hm-drag" title="Ziehen zum Verschieben">⠿</span>' : '') + '<b>' + esc(w[1]) + '</b>'
                 + (editing ? '<span class="hm-ed"><span class="hm-sz">' + [...w[4]].map(z => '<button type="button" data-hed="size" data-z="' + z + '" class="' + (l.s === z ? 'on' : '') + '" title="' + SIZES[z][1] + '">' + SIZES[z][0] + '</button>').join('') + '</span>'
                     + '<button type="button" data-hed="up" title="nach vorne">◀</button><button type="button" data-hed="down" title="nach hinten">▶</button><button type="button" data-hed="del" title="entfernen">✕</button></span>'
                     : '<button type="button" class="hm-min" data-hed="min" title="' + (l.min ? 'aufklappen' : 'einklappen') + '">▾</button>')
                 + '</header><div class="hm-body">' + body + '</div></section>';
-        }).join('') || '<div class="hm-empty">' + esc(T('Keine Widgets in diesem Tab – oben auf „✏️ Anpassen“ drücken und welche hinzufügen.')) + '</div>';
+        }).join('') || '<div class="hm-empty">' + esc(T('Keine Widgets in diesem Tab – oben auf „\uE002 Anpassen“ drücken und welche hinzufügen.')) + '</div>';
         lazyKick();
         if (ro) g.querySelectorAll('.hm-body > *').forEach(c => ro.observe(c));
-        g.querySelectorAll('img').forEach(i => { i.addEventListener('load', relayout, { once: true }); i.addEventListener('error', () => { const x = document.createElement('i'); x.textContent = '🖼'; i.replaceWith(x); relayout(); }, { once: true }); });
+        g.querySelectorAll('img').forEach(i => { i.addEventListener('load', relayout, { once: true }); i.addEventListener('error', () => { const x = document.createElement('i'); x.textContent = '\uE045'; i.replaceWith(x); relayout(); }, { once: true }); });
         relayout();
     }
     function load() {
@@ -440,7 +440,7 @@
             const a = document.activeElement;
             if (dragging || (a && a.closest && a.closest('#homeBox') && a.matches('input, textarea'))) return;   // nicht beim Tippen neu zeichnen
             render();
-        }).catch(e => { box.querySelector('#hmGrid').innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });
+        }).catch(e => { box.querySelector('#hmGrid').innerHTML = '<div class="vx-error">\uE01E ' + esc(e.message) + '</div>'; });
     }
     window.NexusHome = {
         open() {
@@ -455,7 +455,7 @@
         /** 9.4: Arbeitsbereich heftet Widgets an (null = keiner); focus = gleich den angehefteten Tab zeigen */
         pin(ws, focus) {
             const was = pin ? pin.id : '';
-            pin = ws && ws.id ? { id: ws.id, name: String(ws.name || ''), icon: String(ws.icon || '📌'), home: (ws.home || []).filter(meta) } : null;
+            pin = ws && ws.id ? { id: ws.id, name: String(ws.name || ''), icon: String(ws.icon || '\uE04E'), home: (ws.home || []).filter(meta) } : null;
             if (pin && !pin.home.length) pin = null;
             if (pin) { const k = slot('ws'); all[k] = Array.isArray(all[k]) ? clean(all[k]) : defLayout('ws'); if (!all[k].length && was !== pin.id) all[k] = defLayout('ws'); }
             if (tab === 'ws' && (!pin || was !== pin.id)) { tab = pin ? 'ws' : (all[UI.store.get('homeTab', 'overview')] ? UI.store.get('homeTab', 'overview') : 'overview'); }

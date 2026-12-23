@@ -6431,7 +6431,7 @@ test('8.2: Alltag – Status-Timer (zurück, außer selbst geändert), Online-Er
     try {
         // ⏰ Status-Timer
         let r = await app.post({ act: 'kit_status_start', status: 'busy', desc: 'Essen – zurück um {zeit}', minutes: '30' }, {});
-        assert.ok(/⏰ Bis \d\d:\d\d/.test(r.msg) && r.status.left_min >= 29, JSON.stringify(r));
+        assert.ok(/\uE02A Bis \d\d:\d\d/.test(r.msg) && r.status.left_min >= 29, JSON.stringify(r));
         assert.ok(calls[0].status === 'busy' && /zurück um \d\d:\d\d$/.test(calls[0].desc), 'Endzeit eingesetzt');
         await assert.rejects(app.post({ act: 'kit_status_start', status: 'offline' }, {}), /Ungültiger Status/);
         const s = JSON.parse(db.setting('kit_status')); s.until = U.now() - 1; db.setSetting('kit_status', JSON.stringify(s));

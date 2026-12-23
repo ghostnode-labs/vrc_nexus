@@ -6,13 +6,13 @@
     if (!UI) return;
     const { api, esc } = UI;
     const T = s => (typeof window.t === 'function' ? window.t(s) : s);
-    const fail = e => UI.toast('⚠ ' + (e.message || e), true);
+    const fail = e => UI.toast('\uE01E ' + (e.message || e), true);
     let box = null, d = null, src = null, open = '';
 
-    const copy = text => api('clipboard_write', { text }).then(() => UI.toast('📋 ' + T('Kopiert.'))).catch(fail);
+    const copy = text => api('clipboard_write', { text }).then(() => UI.toast('\uE005 ' + T('Kopiert.'))).catch(fail);
     function card(t) {
         const prev = t.kind === 'chatbox' ? esc(t.data.text) : t.kind === 'buttons' ? esc(t.data.buttons.map(b => (b.icon || '') + ' ' + (b.label || '')).join(' · '))
-            : esc(Object.entries(t.data.overlays || {}).map(([k, v]) => (v ? '✔ ' : '✖ ') + k).join('  '));
+            : esc(Object.entries(t.data.overlays || {}).map(([k, v]) => (v ? '\uE00C ' : '\uE00B ') + k).join('  '));
         return '<div class="nx-row tp-row" data-id="' + esc(t.id) + '"><div style="flex:1;min-width:0"><b>' + esc(T(t.name)) + '</b>' + (t.builtin ? ' <span class="vx-small">· ' + esc(T('eingebaut')) + '</span>' : '')
             + (t.note ? '<div class="vx-small">' + esc(T(t.note)) + '</div>' : '') + '<div class="vx-small tp-prev">' + prev + '</div></div>'
             + '<button type="button" class="btn btn-sm btn-gold" data-act="apply">' + esc(T('Anwenden')) + '</button>'
@@ -27,11 +27,11 @@
             const items = d.items.filter(t => t.kind === k), mine = src ? src[k] || [] : [];
             h += '<section class="panel sz-m" data-card="tpl-' + k + '"><h3>' + kv.icon + ' ' + esc(T(kv.name)) + '</h3>' + items.map(card).join('')
                 + (mine.length ? '<div class="nx-row"><select data-src="' + k + '" aria-label="' + esc(T('Quelle')) + '">' + mine.map(m => '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>').join('') + '</select>'
-                    + '<button type="button" class="btn btn-sm" data-act="from" data-kind="' + k + '">💾 ' + esc(T('Als Vorlage speichern')) + '</button></div>' : '<p class="vx-small">' + esc(T('Noch nichts zum Speichern vorhanden.')) + '</p>') + '</section>';
+                    + '<button type="button" class="btn btn-sm" data-act="from" data-kind="' + k + '">\uE000 ' + esc(T('Als Vorlage speichern')) + '</button></div>' : '<p class="vx-small">' + esc(T('Noch nichts zum Speichern vorhanden.')) + '</p>') + '</section>';
         }
-        h += '<section class="panel sz-xl" data-card="tpl-import"><h3>📥 ' + esc(T('Vorlage importieren')) + '</h3><textarea id="tpIn" rows="4" maxlength="32768" style="width:100%" aria-label="' + esc(T('Vorlage als JSON')) + '" placeholder="{ &quot;format&quot;: &quot;nexus-template&quot;, … }"></textarea>'
+        h += '<section class="panel sz-xl" data-card="tpl-import"><h3>\uE041 ' + esc(T('Vorlage importieren')) + '</h3><textarea id="tpIn" rows="4" maxlength="32768" style="width:100%" aria-label="' + esc(T('Vorlage als JSON')) + '" placeholder="{ &quot;format&quot;: &quot;nexus-template&quot;, … }"></textarea>'
             + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-act="import">' + esc(T('Importieren')) + '</button><span class="vx-small">' + esc(T('Wird streng geprüft und nur in deine Sammlung gelegt – es läuft nichts automatisch.')) + '</span></div>'
-            + (open ? '<h4>' + esc(T('Export')) + '</h4><textarea id="tpOut" rows="6" readonly style="width:100%" aria-label="' + esc(T('Export')) + '">' + esc(open) + '</textarea><button type="button" class="btn btn-sm" data-act="copy">📋 ' + esc(T('Kopieren')) + '</button>' : '') + '</section></div>';
+            + (open ? '<h4>' + esc(T('Export')) + '</h4><textarea id="tpOut" rows="6" readonly style="width:100%" aria-label="' + esc(T('Export')) + '">' + esc(open) + '</textarea><button type="button" class="btn btn-sm" data-act="copy">\uE005 ' + esc(T('Kopieren')) + '</button>' : '') + '</section></div>';
         box.innerHTML = h;
     }
     const load = () => Promise.all([api('tpl_list').then(r => { d = r; }), api('tpl_sources').then(r => { src = r; })]).then(render).catch(fail);

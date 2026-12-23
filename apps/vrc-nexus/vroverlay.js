@@ -53,7 +53,7 @@ class VrOverlay {
     }
     spaceState() {
         const sp = this.space || {};
-        return { available: true, running: !!this.proc, on: !!this.proc && this.wantSpace(), auto: !this.cfg['vr.space'] && this.wantSpace(), status: this.proc ? (this.spaceErr ? '⚠ ' + this.spaceErr : this.status) : this.status,
+        return { available: true, running: !!this.proc, on: !!this.proc && this.wantSpace(), auto: !this.cfg['vr.space'] && this.wantSpace(), status: this.proc ? (this.spaceErr ? '\uE01E ' + this.spaceErr : this.status) : this.status,
             x: sp.x || 0, y: sp.y || 0, z: sp.z || 0, yaw: sp.yaw || 0, pitch: sp.pitch || 0, roll: sp.roll || 0, drag: !!sp.drag, gravity: !!this.cfg['vr.fly_gravity'],
             pause: !!this.proc && this.pause, mark: !!this.proc && this.mark };
     }
@@ -89,7 +89,7 @@ class VrOverlay {
     state() {
         const li = this.lastInput;
         return { space: this.spaceState(), bindings: this.proc ? this.bindings : null, bindMsg: this.bindMsg, enabled: !!this.cfg['vr.overlay'], running: !!this.proc, visible: this.visible, mode: this.cfg['vr.overlay_mode'] || 'wrist',
-            status: this.status + (this.proc && this.inputMsg ? ' · ⚠ Controller-Taste nicht verfügbar (' + this.inputMsg + ')' : '') + (li ? ' · letzte Laser-Eingabe ' + li.t + ' bei ' + li.x + ',' + li.y + ' (' + Math.round((Date.now() - li.at) / 1000) + ' s her)' : this.proc ? ' · noch keine Laser-Eingabe empfangen' : '') };
+            status: this.status + (this.proc && this.inputMsg ? ' · \uE01E Controller-Taste nicht verfügbar (' + this.inputMsg + ')' : '') + (li ? ' · letzte Laser-Eingabe ' + li.t + ' bei ' + li.x + ',' + li.y + ' (' + Math.round((Date.now() - li.at) / 1000) + ' s her)' : this.proc ? ' · noch keine Laser-Eingabe empfangen' : '') };
     }
 
     apply(s) {
@@ -143,7 +143,7 @@ class VrOverlay {
             if (this.proc === p) this.proc = null;
             if (this.reqs) { for (const [, r] of this.reqs) { clearTimeout(r.t); r.ok({ ok: false, msg: 'Der SteamVR-Helfer wurde beendet.' }); } this.reqs.clear(); }
             this.visible = false; this.bindings = null; this.pause = false; this.mark = false;
-            if (code && code !== 0) { this.failures++; this.status = this.status.startsWith('⚠') ? this.status : '⚠ beendet (Code ' + code + ')'; }
+            if (code && code !== 0) { this.failures++; this.status = this.status.startsWith('\uE01E') ? this.status : '\uE01E beendet (Code ' + code + ')'; }
             else this.status = 'SteamVR beendet';
             this.closeWindow();
         });
@@ -266,7 +266,7 @@ class VrOverlay {
                 if (this.cfg['vr.overlay_show'] !== false && (this.cfg['vr.overlay_mode'] || 'wrist') !== 'off') this.cmd({ cmd: 'show' });
                 if (wc) wc.invalidate();
                 break;
-            case 'error': this.status = '⚠ ' + m.msg; break;
+            case 'error': this.status = '\uE01E ' + m.msg; break;
             // ---- 3.3 VR-Bewegung ----
             case 'space': this.space = m; break;
             case 'space_orig': if (/^[-0-9.,eE]+$/.test(String(m.m || ''))) this.saveSetting('vr.space_orig', String(m.m)); break;   // Ursprung merken (falls der Helfer abstürzt)

@@ -88,8 +88,8 @@ class Companion {
         if (!this.allowed()) throw new UserError('Den Begleiter gibt es mit Spielzeug-Freigabe.');
         const toys = () => (this.app.toys ? this.app.toys.status() : {});
         switch (act) {
-            case 'comp_cfg': this.saveCfg(input); return Object.assign(toys(), { msg: this.cfg().on ? '🫶 Begleiter an.' : 'Begleiter aus.' });
-            case 'comp_try': return Object.assign(toys(), { msg: '🫶 ' + this.say(STYLES.sanft[str(input.kind)] ? str(input.kind) : 'check') });
+            case 'comp_cfg': this.saveCfg(input); return Object.assign(toys(), { msg: this.cfg().on ? '\uE02F Begleiter an.' : 'Begleiter aus.' });
+            case 'comp_try': return Object.assign(toys(), { msg: '\uE02F ' + this.say(STYLES.sanft[str(input.kind)] ? str(input.kind) : 'check') });
         }
         throw new UserError('Unbekannte Aktion.');
     }

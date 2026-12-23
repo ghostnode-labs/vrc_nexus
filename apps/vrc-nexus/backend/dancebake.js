@@ -487,7 +487,7 @@ async function action(dance, act, input) {
         const warnings = r.warnings.slice();
         if (out.big) warnings.push('Die Datei ist groß (' + Math.round(out.bytes / 1048576) + ' MB) – der Import in Unity kann etwas dauern.');
         return { ok: true, file, text: out.text, bytes: out.bytes, frames: r.doc.frames, duration: r.doc.duration, bones: Object.keys(r.doc.motion.rot).length, morphs: Object.keys(r.doc.morphs).length,
-            camera: !!r.doc.camera, prop: !!r.doc.prop, warnings, msg: '💾 ' + file + ' erstellt (' + Math.max(1, Math.round(out.bytes / 1024)) + ' KB).' };
+            camera: !!r.doc.camera, prop: !!r.doc.prop, warnings, msg: '\uE000 ' + file + ' erstellt (' + Math.max(1, Math.round(out.bytes / 1024)) + ' KB).' };
     }
     if (act === 'dance_campath') {
         const cam = fileFrom(input, 'camera', 'Kamera-Datei');
@@ -502,7 +502,7 @@ async function action(dance, act, input) {
             const list = r.parts || [r.path];
             for (const p of list) ps.savePath(p);
             res.saved = true; res.parts = list.map(p => ({ name: p.name, offset: p.offset || 0, keys: p.keys.length }));
-            res.msg = '📸 ' + (list.length > 1 ? list.length + ' Kamerafahrten („' + list[0].name + '“ …)' : 'Kamerafahrt „' + r.path.name + '“') + ' im Foto-Studio gespeichert (' + r.keys + ' Punkte).';
+            res.msg = '\uE046 ' + (list.length > 1 ? list.length + ' Kamerafahrten („' + list[0].name + '“ …)' : 'Kamerafahrt „' + r.path.name + '“') + ' im Foto-Studio gespeichert (' + r.keys + ' Punkte).';
         }
         return res;
     }

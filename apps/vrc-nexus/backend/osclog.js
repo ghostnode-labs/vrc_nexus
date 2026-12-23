@@ -11,9 +11,9 @@ const path = require('path');
 const { str, int, UserError } = require('./util');
 
 const CATS = {
-    avatar: ['🎭', 'Avatarwechsel'], toggle: ['🔘', 'Schalter (Bool)'], int: ['🔢', 'Zahlen (Int)'], float: ['🎚', 'Regler (Float)'],
-    gesture: ['✋', 'Gesten & Stimme'], motion: ['🏃', 'Bewegung & Haltung'], state: ['ℹ️', 'Status (AFK, Stumm …)'], camera: ['📷', 'Kamera'],
-    chatbox: ['💬', 'Chatbox'], input: ['🎮', 'Eingaben'], tracking: ['📡', 'Tracking'], other: ['❔', 'Sonstiges'],
+    avatar: ['\uE06E', 'Avatarwechsel'], toggle: ['\uE02D', 'Schalter (Bool)'], int: ['\uE06F', 'Zahlen (Int)'], float: ['\uE03B', 'Regler (Float)'],
+    gesture: ['\uE024', 'Gesten & Stimme'], motion: ['\uE039', 'Bewegung & Haltung'], state: ['\uE021', 'Status (AFK, Stumm …)'], camera: ['\uE046', 'Kamera'],
+    chatbox: ['\uE03F', 'Chatbox'], input: ['\uE05C', 'Eingaben'], tracking: ['\uE057', 'Tracking'], other: ['\uE022', 'Sonstiges'],
 };
 const GESTURE = new Set(['GestureLeft', 'GestureRight', 'GestureLeftWeight', 'GestureRightWeight', 'Viseme', 'Voice']);
 const MOTION = new Set(['VelocityX', 'VelocityY', 'VelocityZ', 'VelocityMagnitude', 'AngularY', 'Upright', 'Grounded', 'Seated', 'InStation', 'TrackingType', 'VRMode',

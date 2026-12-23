@@ -22,14 +22,14 @@
         const own = summary.filter(s => !s.builtin);
         return Object.entries(NAMES).map(([k, n]) => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + esc(n) + '</option>').join('')
             + own.map(s => '<option value="' + esc(s.lang) + '"' + (s.lang === sel ? ' selected' : '') + '>' + esc((s.name || s.lang) + ' (' + s.lang + ')') + '</option>').join('')
-            + '<option value="_new"' + (sel === '_new' ? ' selected' : '') + '>➕ ' + esc(T('Neue Sprache …')) + '</option>';
+            + '<option value="_new"' + (sel === '_new' ? ' selected' : '') + '>\uE009 ' + esc(T('Neue Sprache …')) + '</option>';
     }
     function render() {
         if (!box) return;
         if (!tools()) { box.innerHTML = ''; return; }
         const sel = box.dataset.lang || 'en';
         const ownList = summary.length ? '<ul class="i18c-own">' + summary.map(s => '<li><b>' + esc(s.name || NAMES[s.lang] || s.lang) + '</b> <span class="vx-small">(' + esc(s.lang) + ') · ' + s.count + ' ' + esc(T('eigene Texte')) + '</span> '
-            + '<button type="button" class="btn btn-sm" data-i18c="exportown" data-lang="' + esc(s.lang) + '">⬇ ' + esc(T('Teilen')) + '</button> '
+            + '<button type="button" class="btn btn-sm" data-i18c="exportown" data-lang="' + esc(s.lang) + '">\uE006 ' + esc(T('Teilen')) + '</button> '
             + '<button type="button" class="btn btn-sm btn-danger" data-i18c="reset" data-lang="' + esc(s.lang) + '">✕ ' + esc(T('Entfernen')) + '</button></li>').join('') + '</ul>' : '';
         box.innerHTML = '<p class="nx-hint">' + esc(T('Hilf beim Übersetzen: exportiere die fehlenden Texte einer Sprache als Datei, übersetze sie und spiele die Datei wieder ein. Die Übersetzungen gelten nur auf diesem Gerät – zum Teilen die Datei an GhostNode schicken.')) + '</p>'
             + '<div class="nx-row"><label>' + esc(T('Sprache')) + ' <select id="i18cLang">' + langOpts(sel) + '</select></label>'
@@ -37,8 +37,8 @@
             + '<input type="text" id="i18cName" placeholder="' + esc(T('Name, z. B. Español')) + '" maxlength="40" style="width:150px" aria-label="' + esc(T('Name der Sprache')) + '"></span></div>'
             + '<div class="nx-row"><label class="check"><input type="checkbox" id="i18cAll"> ' + esc(T('Alle Texte (nicht nur fehlende)')) + '</label>'
             + '<label>' + esc(T('Format')) + ' <select id="i18cFmt"><option value="json">JSON</option><option value="tsv">TSV (' + esc(T('Tabelle')) + ')</option></select></label></div>'
-            + '<div class="nx-row"><button type="button" class="btn btn-sm" data-i18c="export">⬇ ' + esc(T('Fehlende Texte exportieren')) + '</button>'
-            + '<label class="btn btn-sm">⬆ ' + esc(T('Übersetzung prüfen …')) + '<input type="file" accept=".json,.tsv,.txt" id="i18cFile" hidden></label></div>'
+            + '<div class="nx-row"><button type="button" class="btn btn-sm" data-i18c="export">\uE006 ' + esc(T('Fehlende Texte exportieren')) + '</button>'
+            + '<label class="btn btn-sm">\uE007 ' + esc(T('Übersetzung prüfen …')) + '<input type="file" accept=".json,.tsv,.txt" id="i18cFile" hidden></label></div>'
             + '<div id="i18cPrev" aria-live="polite"></div>' + ownList;
         renderPreview();
     }
@@ -52,14 +52,14 @@
         if (!el) return;
         if (!preview) { el.innerHTML = ''; return; }
         const v = preview, nNew = v.changes.filter(c => c.kind === 'new').length, nCh = v.changes.length - nNew;
-        const row = c => '<tr><td>' + (c.kind === 'new' ? '🆕' : '✏') + '</td><td data-no-i18n>' + esc(c.de) + '</td><td class="vx-small" data-no-i18n>' + esc(c.old || '–') + '</td><td data-no-i18n><b>' + esc(c.value) + '</b></td></tr>';
+        const row = c => '<tr><td>' + (c.kind === 'new' ? '\uE071' : '\uE002') + '</td><td data-no-i18n>' + esc(c.de) + '</td><td class="vx-small" data-no-i18n>' + esc(c.old || '–') + '</td><td data-no-i18n><b>' + esc(c.value) + '</b></td></tr>';
         el.innerHTML = '<div class="i18c-prev"><p><b>' + esc(T('Vorschau')) + ' · ' + esc(v.name || NAMES[v.lang] || v.lang) + ' (' + esc(v.lang) + ')</b><br>'
             + esc(nNew + ' ' + T('neu') + ' · ' + nCh + ' ' + T('geändert') + ' · ' + v.same + ' ' + T('unverändert') + ' · ' + v.skipped + ' ' + T('leer') + ' · ' + v.errors.length + ' ' + T('Fehler')) + '</p>'
-            + (v.errors.length ? '<details open><summary>⚠ ' + esc(T('Fehler – diese Zeilen werden nicht übernommen')) + ' (' + v.errors.length + ')</summary><ul class="i18c-err">'
+            + (v.errors.length ? '<details open><summary>\uE01E ' + esc(T('Fehler – diese Zeilen werden nicht übernommen')) + ' (' + v.errors.length + ')</summary><ul class="i18c-err">'
                 + v.errors.slice(0, 100).map(e => '<li>' + esc(T('Zeile')) + ' ' + e.line + ': <b>' + esc(T(e.reason.replace(/ \(\d+ erwartet\)$/, ''))) + '</b> – <span data-no-i18n>„' + esc(e.de.slice(0, 80)) + '“</span></li>').join('') + '</ul></details>' : '')
             + (v.changes.length ? '<div class="i18c-scroll"><table class="i18c-tbl"><thead><tr><th></th><th>' + esc(T('Deutsch')) + '</th><th>' + esc(T('bisher')) + '</th><th>' + esc(T('neu')) + '</th></tr></thead><tbody>'
                 + v.changes.slice(0, 300).map(row).join('') + '</tbody></table></div>' + (v.changes.length > 300 ? '<p class="vx-small">… +' + (v.changes.length - 300) + '</p>' : '') : '')
-            + '<div class="nx-row">' + (v.changes.length ? '<button type="button" class="btn btn-sm btn-gold" data-i18c="apply">✔ ' + esc(T('Übernehmen')) + ' (' + v.changes.length + ')</button>' : '')
+            + '<div class="nx-row">' + (v.changes.length ? '<button type="button" class="btn btn-sm btn-gold" data-i18c="apply">\uE00C ' + esc(T('Übernehmen')) + ' (' + v.changes.length + ')</button>' : '')
             + '<button type="button" class="btn btn-sm" data-i18c="cancel">' + esc(T('Abbrechen')) + '</button></div></div>';
     }
     function load() { return api('i18n_over_get').then(r => { over = r.over; summary = r.summary || []; render(); }).catch(() => { over = { version: 1, langs: {} }; summary = []; render(); }); }

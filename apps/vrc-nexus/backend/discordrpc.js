@@ -3,6 +3,7 @@
  * Discord Rich Presence über die lokale Discord-IPC (Named Pipe \\?\pipe\discord-ipc-N bzw. Unix-Socket).
  * Kein Discord-Konto-Zugriff: Discord zeigt nur den Status an, den diese App setzt.
  */
+const Z = require('./zeichen');   // eigene Zeichen (Schrift der Oberfläche) – alles, was die App verlässt, bleibt reiner Text
 const net = require('net');
 const os = require('os');
 const path = require('path');
@@ -64,6 +65,7 @@ class DiscordRpc {
     }
     /** activity = null löscht den Status */
     setActivity(activity) {
+        activity = Z.klarAlles(activity);
         const key = JSON.stringify(activity);
         if (!this.sock || !this.ready) { this.pending = activity; return false; }
         if (key === this.last) return true;

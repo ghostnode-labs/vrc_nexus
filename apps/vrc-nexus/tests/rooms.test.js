@@ -188,7 +188,7 @@ module.exports = test => {
     test('9.5: Oberfläche – Klick auf eine Person im Kanal ruft NexusChat.openWith (sonst Profilfenster); Menüpunkt „Chaträume“, Tab-ID bleibt „feed“', () => {
         const fs = require('fs'), path = require('path'), vm = require('vm');
         const page = fs.readFileSync(path.join(__dirname, '../renderer/page.html'), 'utf8');
-        assert.match(page, /data-tab="community" data-msub="feed"><span>[^<]+<\/span><em>Chaträume<\/em>/);
+        assert.match(page, /data-tab="community" data-msub="feed"><span class="vx-pg"><img src="img\/pages\/gc-chatraeume\.svg" alt=""><\/span><em>Chaträume<\/em>/);
         assert.ok(page.indexOf('js/nexus-rooms.js') > 0 && page.indexOf('js/nexus-rooms.js') < page.indexOf('js/nexus-community.js'));
         const src = fs.readFileSync(path.join(__dirname, '../renderer/js/nexus-rooms.js'), 'utf8');
         assert.ok(!/\son[a-z]+=/.test(src.replace(/\/\/.*$/gm, '')), 'keine on…=-Handler (CSP)');

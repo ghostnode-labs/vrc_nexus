@@ -22,18 +22,18 @@
         if (!info) return '';
         let h = '';
         const ai = info.ai || {};
-        if (ai.none) h += '<span class="vx-pill ix-ai" title="' + esc(T('Laut Autor ohne KI-Inhalte')) + '">🤖 ' + esc(T('KI-Inhalte')) + ': ' + esc(T('keine')) + '</span>';
-        else if (ai.kinds && ai.kinds.length) h += '<span class="vx-pill ix-ai">🤖 ' + esc(T('KI-Inhalte')) + ': ' + ai.kinds.map(k => esc(T(k.label))).join(', ') + '</span>';
-        else if (ai.text) h += '<span class="vx-pill ix-ai">🤖 ' + esc(T('KI-Inhalte')) + ': ' + esc(ai.text) + '</span>';
-        else if (ai.known) h += '<span class="vx-pill ix-ai">🤖 ' + esc(T('KI-Inhalte')) + ': ' + esc(T('angegeben')) + '</span>';
+        if (ai.none) h += '<span class="vx-pill ix-ai" title="' + esc(T('Laut Autor ohne KI-Inhalte')) + '">\uE06E ' + esc(T('KI-Inhalte')) + ': ' + esc(T('keine')) + '</span>';
+        else if (ai.kinds && ai.kinds.length) h += '<span class="vx-pill ix-ai">\uE06E ' + esc(T('KI-Inhalte')) + ': ' + ai.kinds.map(k => esc(T(k.label))).join(', ') + '</span>';
+        else if (ai.text) h += '<span class="vx-pill ix-ai">\uE06E ' + esc(T('KI-Inhalte')) + ': ' + esc(ai.text) + '</span>';
+        else if (ai.known) h += '<span class="vx-pill ix-ai">\uE06E ' + esc(T('KI-Inhalte')) + ': ' + esc(T('angegeben')) + '</span>';
         if (info.supported && info.supported.length) h += info.supported.map(p => '<span class="vx-pill" title="' + esc(T('Unterstützte Plattform')) + '">' + esc(p) + '</span>').join('');
-        if (info.major_updated && dateOf(info.major_updated)) h += '<span class="vx-pill" title="' + esc(T('Letztes großes Update')) + '">⬆ ' + esc(T('großes Update am')) + ' ' + esc(dateOf(info.major_updated)) + '</span>';
+        if (info.major_updated && dateOf(info.major_updated)) h += '<span class="vx-pill" title="' + esc(T('Letztes großes Update')) + '">\uE007 ' + esc(T('großes Update am')) + ' ' + esc(dateOf(info.major_updated)) + '</span>';
         return h ? '<div class="vx-u-tags ix-info">' + h + '</div>' : '';
     }
     function rateHtml(r) {
         const on = v => (r === v ? ' aria-pressed="true"' : ' aria-pressed="false"');
-        return '<span class="ix-rate-btns"><button type="button" class="btn btn-sm' + (r === 'like' ? ' btn-gold' : '') + '" data-ix="rate" data-v="like"' + on('like') + ' title="' + esc(T('Gefällt mir')) + '">👍</button>'
-            + '<button type="button" class="btn btn-sm' + (r === 'dislike' ? ' btn-gold' : '') + '" data-ix="rate" data-v="dislike"' + on('dislike') + ' title="' + esc(T('Gefällt mir nicht')) + '">👎</button></span>'
+        return '<span class="ix-rate-btns"><button type="button" class="btn btn-sm' + (r === 'like' ? ' btn-gold' : '') + '" data-ix="rate" data-v="like"' + on('like') + ' title="' + esc(T('Gefällt mir')) + '">\uE00C</button>'
+            + '<button type="button" class="btn btn-sm' + (r === 'dislike' ? ' btn-gold' : '') + '" data-ix="rate" data-v="dislike"' + on('dislike') + ' title="' + esc(T('Gefällt mir nicht')) + '">\uE00B</button></span>'
             + '<small class="muted">' + esc(T('Dislikes sind privat – nur du siehst deine Bewertung.')) + '</small>';
     }
     function world(w, f) {
@@ -111,9 +111,9 @@
         let facts = '';
         if (x.owner_name) facts += '<dt>' + esc(T('Besitzer')) + '</dt><dd>' + esc(x.owner_name) + '</dd>';
         if (x.language) facts += '<dt>' + esc(T('Hauptsprache')) + '</dt><dd>' + esc(langName(x.language)) + '</dd>';
-        if (x.has_capacity === true) facts += '<dt>' + esc(T('Platz')) + '</dt><dd>✔ ' + esc(T('Platz für dich')) + '</dd>';
-        else if (x.has_capacity === false) facts += '<dt>' + esc(T('Platz')) + '</dt><dd>✖ ' + esc(T('Kein Platz für dich')) + '</dd>';
-        if (x.hype && x.hype.active) facts += '<dt>' + esc(T('Hype Train')) + '</dt><dd>🚂 ' + esc(T('läuft gerade')) + '</dd>';
+        if (x.has_capacity === true) facts += '<dt>' + esc(T('Platz')) + '</dt><dd>\uE00C ' + esc(T('Platz für dich')) + '</dd>';
+        else if (x.has_capacity === false) facts += '<dt>' + esc(T('Platz')) + '</dt><dd>\uE00B ' + esc(T('Kein Platz für dich')) + '</dd>';
+        if (x.hype && x.hype.active) facts += '<dt>' + esc(T('Hype Train')) + '</dt><dd>\uE065 ' + esc(T('läuft gerade')) + '</dd>';
         if (x.event) facts += '<dt>' + esc(T('Event')) + '</dt><dd>' + esc(T('gehört zu Event')) + (x.event.title ? ' „' + esc(x.event.title) + '“' : '') + '</dd>';
         if (x.min_perf) facts += '<dt>' + esc(T('Mindest-Leistung')) + '</dt><dd>' + esc(x.min_perf) + '</dd>';
         if (x.description) facts += '<dt>' + esc(T('Beschreibung')) + '</dt><dd>' + esc(x.description) + '</dd>';
@@ -122,11 +122,11 @@
             + x.friend_occupants.map(f => '<div class="vx-member">' + UI.img(f.image, 'vx-av sm', '') + '<a href="#" data-user="' + esc(f.id) + '">' + esc(frName(state, f)) + '</a></div>').join('') + '</div>';
         const here = state && state.me && state.me.location === i.location;
         if (i.group_id && here) {
-            h += '<div class="vx-u-actions ix-acts"><button type="button" class="btn btn-sm" data-ix="announce" data-loc="' + esc(i.location) + '">📣 ' + esc(T('Ankündigung senden')) + '</button></div>';
+            h += '<div class="vx-u-actions ix-acts"><button type="button" class="btn btn-sm" data-ix="announce" data-loc="' + esc(i.location) + '">\uE030 ' + esc(T('Ankündigung senden')) + '</button></div>';
             const ppl = ((i.seen && i.seen.players) || []).filter(p => p.id && (!state.me || p.id !== state.me.id)).slice(0, 40);
-            if (ppl.length) h += '<details class="vx-seen ix-mod"><summary><h4>🛡 ' + esc(T('Instanz moderieren')) + '</h4><small>' + esc(T('Verwarnen oder Kicken – nur mit Gruppen-Recht „Instanz moderieren“')) + '</small></summary><div class="vx-seen-list">'
-                + ppl.map(p => '<div class="vx-seen-p"><span>' + esc(p.name) + '</span><button type="button" class="btn btn-sm" data-ix="warn" data-loc="' + esc(i.location) + '" data-user="' + esc(p.id) + '" data-name="' + esc(p.name) + '">⚠ ' + esc(T('Verwarnen')) + '</button>'
-                    + '<button type="button" class="btn btn-sm btn-danger" data-ix="kick" data-loc="' + esc(i.location) + '" data-user="' + esc(p.id) + '" data-name="' + esc(p.name) + '">🚪 ' + esc(T('Kicken')) + '</button></div>').join('') + '</div></details>';
+            if (ppl.length) h += '<details class="vx-seen ix-mod"><summary><h4>\uE029 ' + esc(T('Instanz moderieren')) + '</h4><small>' + esc(T('Verwarnen oder Kicken – nur mit Gruppen-Recht „Instanz moderieren“')) + '</small></summary><div class="vx-seen-list">'
+                + ppl.map(p => '<div class="vx-seen-p"><span>' + esc(p.name) + '</span><button type="button" class="btn btn-sm" data-ix="warn" data-loc="' + esc(i.location) + '" data-user="' + esc(p.id) + '" data-name="' + esc(p.name) + '">\uE01E ' + esc(T('Verwarnen')) + '</button>'
+                    + '<button type="button" class="btn btn-sm btn-danger" data-ix="kick" data-loc="' + esc(i.location) + '" data-user="' + esc(p.id) + '" data-name="' + esc(p.name) + '">\uE01C ' + esc(T('Kicken')) + '</button></div>').join('') + '</div></details>';
         }
         if (!h) return;
         const acts = $('.vx-u-actions', body);
@@ -161,14 +161,14 @@
     /* ---------- Gruppen: Galerien, Audit-Filter, Mitglieder-Suche ---------- */
     let auditSel = new Set(), auditTypes = null, auditFor = '';
     function loadingBox(pane) { pane.innerHTML = '<div class="vx-loading">' + esc(T('Lade …')) + '</div>'; }
-    function fail(pane) { return x => { pane.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; }; }
+    function fail(pane) { return x => { pane.innerHTML = '<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'; }; }
     function galleries(g, pane) {
         loadingBox(pane);
         api('group_galleries', { id: g.id }).then(d => {
             if (!d.galleries.length) { pane.innerHTML = '<div class="vx-empty">' + esc(T('Diese Gruppe hat keine Galerien.')) + '</div>'; return; }
             pane.innerHTML = '<p class="vx-small">' + esc(T('Bilder werden erst nach Klick geladen. Galerien, die als 18+ markiert sind, bleiben ausgeblendet.')) + '</p>'
                 + '<div class="vx-members ix-gals">' + d.galleries.map(x => '<div class="vx-member ix-gal" data-gal="' + esc(x.id) + '"><b>' + esc(x.name) + '</b>' + (x.members_only ? ' <span class="vx-pill">' + esc(T('nur Mitglieder')) + '</span>' : '')
-                    + '<small>' + esc(x.desc) + '</small>' + (x.locked ? '<span class="vx-pill">🔒 ' + esc(T('18+ – ausgeblendet')) + '</span>' : '<button type="button" class="btn btn-sm" data-ix="gal" data-gid="' + esc(x.id) + '">🖼 ' + esc(T('Bilder laden')) + '</button>')
+                    + '<small>' + esc(x.desc) + '</small>' + (x.locked ? '<span class="vx-pill">\uE026 ' + esc(T('18+ – ausgeblendet')) + '</span>' : '<button type="button" class="btn btn-sm" data-ix="gal" data-gid="' + esc(x.id) + '">\uE045 ' + esc(T('Bilder laden')) + '</button>')
                     + '<div class="ix-grid" hidden></div></div>').join('') + '</div>';
         }).catch(fail(pane));
     }
@@ -179,7 +179,7 @@
             grid.hidden = false;
             grid.insertAdjacentHTML('beforeend', d.items.map(p => '<a href="' + esc(UI.pic(p.image)) + '" target="_blank" rel="noopener noreferrer">' + UI.img(p.image, 'ix-img', '') + '</a>').join(''));
             const shown = $$('.ix-img', grid).length;
-            if (btn) { btn.disabled = false; btn.dataset.off = shown; btn.hidden = shown >= d.total || !d.items.length; btn.textContent = '🖼 ' + T('Mehr laden'); }
+            if (btn) { btn.disabled = false; btn.dataset.off = shown; btn.hidden = shown >= d.total || !d.items.length; btn.textContent = '\uE045 ' + T('Mehr laden'); }
             if (!shown) grid.insertAdjacentHTML('beforeend', '<div class="vx-empty">' + esc(T('Keine Bilder.')) + '</div>');
         }).catch(x => { if (btn) btn.disabled = false; toast(x.message, true); });
     }
@@ -189,7 +189,7 @@
         const run = () => api('group_audit', { id: g.id, types: [...auditSel].join(',') }).then(d => {
             const chips = auditTypes && auditTypes.length ? '<div class="ix-audit-f" role="group" aria-label="' + esc(T('Ereignis-Typen filtern')) + '">' + auditTypes.map(t => '<button type="button" class="chip' + (auditSel.has(t) ? ' on' : '') + '" data-ix="atype" data-t="' + esc(t) + '" aria-pressed="' + (auditSel.has(t) ? 'true' : 'false') + '">' + esc(t.replace(/^group\./, '')) + '</button>').join('')
                 + (auditSel.size ? '<button type="button" class="btn btn-sm" data-ix="aclear">✕ ' + esc(T('Filter löschen')) + '</button>' : '') + '</div>' : '';
-            pane.innerHTML = chips + (d.items.length ? '<div class="vx-feed">' + d.items.map(l => '<div class="vx-feed-row"><time>' + esc(new Date(l.ts).toLocaleString(undefined, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</time><span class="vx-feed-ic">📋</span><span class="vx-feed-txt"><b>' + esc(l.actor) + '</b> ' + esc(l.desc || l.type) + ' <small class="muted">' + esc(l.type) + '</small></span></div>').join('') + '</div>'
+            pane.innerHTML = chips + (d.items.length ? '<div class="vx-feed">' + d.items.map(l => '<div class="vx-feed-row"><time>' + esc(new Date(l.ts).toLocaleString(undefined, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</time><span class="vx-feed-ic">\uE005</span><span class="vx-feed-txt"><b>' + esc(l.actor) + '</b> ' + esc(l.desc || l.type) + ' <small class="muted">' + esc(l.type) + '</small></span></div>').join('') + '</div>'
                 : '<div class="vx-empty">' + esc(T('Keine Einträge.')) + '</div>');
         }).catch(fail(pane));
         pane._ixRun = run;

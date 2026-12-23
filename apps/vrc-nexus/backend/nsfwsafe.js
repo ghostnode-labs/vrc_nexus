@@ -70,7 +70,7 @@ class NsfwSafe {
      */
     compareLimits(text) {
         const mine = this.load().limits;
-        if (!mine.length) throw new UserError('Dein Grenzen-Profil ist noch leer – erst unter „🛡 Grenzen & Sicherheit“ ausfüllen.');
+        if (!mine.length) throw new UserError('Dein Grenzen-Profil ist noch leer – erst unter „\uE029 Grenzen & Sicherheit“ ausfüllen.');
         const key = s => str(s).toLowerCase().replace(/\s+/g, ' ').trim();
         const byIcon = Object.fromEntries(Object.entries(LEVELS).map(([k, v]) => [v, k]));
         const theirs = new Map();
@@ -80,7 +80,7 @@ class NsfwSafe {
             const label = m[2].split(' – ')[0].trim();
             if (label) theirs.set(key(label), { label: cut(label, 60), level: byIcon[m[1]] });
         }
-        if (!theirs.size) throw new UserError('In dieser Vorschau sind keine Grenzen (🟢/🟡/🔴) zu finden.');
+        if (!theirs.size) throw new UserError('In dieser Vorschau sind keine Grenzen (\uE100/\uE101/\uE103) zu finden.');
         const out = { match: [], maybe: [], conflict: [], both_no: [], only_theirs: 0, only_mine: 0 };
         const seen = new Set();
         for (const x of mine) {
@@ -121,7 +121,7 @@ class NsfwSafe {
     }
     /** ein Ablauf für alle Wege (Wort, Geste, Knopf, Uhr, Stream Deck, Tastenkürzel) */
     async safeword(source, opt) {
-        if (Date.now() - this.lastSw < 3000) return { ok: true, msg: '🛑 Safeword läuft schon', dup: true };   // doppelte Auslöser (Geste + Wort) zusammenfassen
+        if (Date.now() - this.lastSw < 3000) return { ok: true, msg: '\uE024 Safeword läuft schon', dup: true };   // doppelte Auslöser (Geste + Wort) zusammenfassen
         this.lastSw = Date.now();
         const c = this.cfg().safeword, a = this.app, done = [];
         try { if (a.nsfwkreativ) a.nsfwkreativ.halt('safeword'); } catch (e) { /* darf das Safeword nie aufhalten */ }   // 9.3: Test-Modus & Aufnahme aus
@@ -134,7 +134,7 @@ class NsfwSafe {
         this.log('safeword', 'über ' + source + (done.length ? ': ' + done.join(', ') : ''));
         // 7.3: an die Gruppe weitergeben (nicht zurück, wenn es von dort kam) und Aftercare vormerken
         if (a.nsfwcare) { if (!(opt && opt.relayed)) { const n = await a.nsfwcare.groupSafeword().catch(() => 0); if (n) done.push('Gruppe (' + n + ')'); } a.nsfwcare.afterSession('safeword'); }
-        return { ok: true, msg: '🛑 Safeword (' + source + ')' + (done.length ? ' – ' + done.join(', ') : ''), done };
+        return { ok: true, msg: '\uE024 Safeword (' + source + ')' + (done.length ? ' – ' + done.join(', ') : ''), done };
     }
     /** Spracheingabe: enthält der erkannte Text das Safeword? */
     onSpeech(text) {
@@ -224,9 +224,9 @@ class NsfwSafe {
             case 'nsfwx_log': { this.purge(); return { items: this.load().log.slice().reverse().slice(0, 300), cfg: this.cfg().log }; }
             case 'nsfwx_log_clear': this.load().log = []; this.save(); return { items: [], msg: 'Protokoll gelöscht.' };
             case 'nsfwx_dev_save': return { devprofiles: this.saveDevProfile(input.name), msg: 'Geräte-Profil gespeichert.' };
-            case 'nsfwx_dev_load': return { msg: '🎮 Profil „' + this.loadDevProfile(input.name) + '“ geladen.' };
+            case 'nsfwx_dev_load': return { msg: '\uE05C Profil „' + this.loadDevProfile(input.name) + '“ geladen.' };
             case 'nsfwx_dev_del': { const d = this.load(); d.devprofiles = d.devprofiles.filter(p => p.name !== str(input.name)); this.save(); return { devprofiles: d.devprofiles.map(p => ({ name: p.name, at: p.at })) }; }
-            case 'nsfwx_fantasy_save': return Object.assign(this.state(), { saved: this.saveFantasy(input), msg: '🎭 Fantasie gespeichert.' });
+            case 'nsfwx_fantasy_save': return Object.assign(this.state(), { saved: this.saveFantasy(input), msg: '\uE06E Fantasie gespeichert.' });
             case 'nsfwx_fantasy_del': { const d = this.load(); d.fantasies = d.fantasies.filter(f => f.id !== str(input.id)); this.save(); return this.state(); }
             case 'nsfwx_fantasy_text': return { text: this.fantasyText(input.id) };
         }

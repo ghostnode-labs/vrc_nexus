@@ -14,12 +14,12 @@ const { str, int, cut, UserError } = require('./util');
 const { download, findFile } = require('./speech');
 
 const PROVIDERS = {
-    windows: ['🪟 Windows-Stimmen', 'Offline und kostenlos – nutzt die in Windows installierten Stimmen (SAPI).', false],
-    piper: ['🐦 Piper', 'Offline, kostenlos, natürlich klingend – Programm + Stimme werden einmal heruntergeladen (~25–65 MB je Stimme).', false],
-    google: ['🔵 Google Cloud TTS', 'Sehr viele Sprachen und Stimmen (WaveNet/Neural2). Monatliches Freikontingent, eigener API-Schlüssel.', true],
-    azure: ['🟦 Microsoft Azure', 'Über 600 neuronale Stimmen in 150+ Sprachen. Freikontingent, Schlüssel + Region.', true],
-    elevenlabs: ['🎙 ElevenLabs', 'Sehr natürliche, ausdrucksstarke Stimmen. Kleines Freikontingent, eigener Schlüssel.', true],
-    openai: ['⚪ OpenAI', 'Gute mehrsprachige Stimmen (alloy, nova, shimmer …), günstig, kein Freikontingent.', true],
+    windows: ['\uE05A Windows-Stimmen', 'Offline und kostenlos – nutzt die in Windows installierten Stimmen (SAPI).', false],
+    piper: ['\uE06D Piper', 'Offline, kostenlos, natürlich klingend – Programm + Stimme werden einmal heruntergeladen (~25–65 MB je Stimme).', false],
+    google: ['\uE107 Google Cloud TTS', 'Sehr viele Sprachen und Stimmen (WaveNet/Neural2). Monatliches Freikontingent, eigener API-Schlüssel.', true],
+    azure: ['\uE02C Microsoft Azure', 'Über 600 neuronale Stimmen in 150+ Sprachen. Freikontingent, Schlüssel + Region.', true],
+    elevenlabs: ['\uE04B ElevenLabs', 'Sehr natürliche, ausdrucksstarke Stimmen. Kleines Freikontingent, eigener Schlüssel.', true],
+    openai: ['\uE105 OpenAI', 'Gute mehrsprachige Stimmen (alloy, nova, shimmer …), günstig, kein Freikontingent.', true],
 };
 // Piper-Stimmen (huggingface.co/rhasspy/piper-voices) – Auswahl, weitere per eigenem .onnx-Pfad
 const PIPER_VOICES = {

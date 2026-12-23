@@ -59,7 +59,7 @@ Windows-Mediensteuerung nutzen	Use Windows media controls	Utiliser les contrôle
 Windows-Mediensteuerung startet gerade – gleich nochmal versuchen	Windows media controls are starting – try again in a moment	Les contrôles multimédias de Windows démarrent – réessaie dans un instant	Windowsのメディアコントロールを起動中です。少ししてから再試行してください
 Nur in der Windows-App	Only in the Windows app	Uniquement dans l'application Windows	Windowsアプリのみ
 Erkennt alles aus der Windows-Mediensteuerung	Detects everything from the Windows media controls	Détecte tout ce qui passe par les contrôles multimédias de Windows	Windowsのメディアコントロールからすべて検出
-Erkennt alles, was Windows im Medien-Popup zeigt (Spotify, Browser/YouTube, Apple Music, TIDAL …) und erlaubt ⏮ ⏯ ⏭. Aus = nur Fenstertitel bekannter Player	Detects everything Windows shows in its media pop-up (Spotify, browser/YouTube, Apple Music, TIDAL …) and allows ⏮ ⏯ ⏭. Off = only window titles of known players	Détecte tout ce que Windows affiche dans sa fenêtre multimédia (Spotify, navigateur/YouTube, Apple Music, TIDAL …) et permet ⏮ ⏯ ⏭. Désactivé = seulement les titres de fenêtre des lecteurs connus	Windowsのメディアポップアップに表示されるすべて（Spotify、ブラウザ/YouTube、Apple Music、TIDAL …）を検出し、⏮ ⏯ ⏭ が使えます。オフ = 既知のプレーヤーのウィンドウタイトルのみ
+Erkennt alles, was Windows im Medien-Popup zeigt (Spotify, Browser/YouTube, Apple Music, TIDAL …) und erlaubt . Aus = nur Fenstertitel bekannter Player	Detects everything Windows shows in its media pop-up (Spotify, browser/YouTube, Apple Music, TIDAL …) and allows . Off = only window titles of known players	Détecte tout ce que Windows affiche dans sa fenêtre multimédia (Spotify, navigateur/YouTube, Apple Music, TIDAL …) et permet . Désactivé = seulement les titres de fenêtre des lecteurs connus	Windowsのメディアポップアップに表示されるすべて（Spotify、ブラウザ/YouTube、Apple Music、TIDAL …）を検出し、 が使えます。オフ = 既知のプレーヤーのウィンドウタイトルのみ
 Windows-Mediensteuerung startet …	Windows media controls are starting …	Les contrôles multimédias de Windows démarrent …	Windowsのメディアコントロールを起動中 …
 Zurück zum Shop	Back to shop	Retour à la boutique	ショップに戻る
 Gemerkt	Saved	Enregistré	保存済み
@@ -78,12 +78,11 @@ für immer	forever	pour toujours	無期限
 1 Jahr	1 year	1 an	1年
 2 Jahre	2 years	2 ans	2年
 Datenbank	Database	Base de données	データベース
-🗄 Datenbank	🗄 Database	🗄 Base de données	🗄 データベース
 Bereich	Area	Zone	項目
 Ältester	Oldest	Plus ancien	最古
 Behalten	Keep	Conserver	保持
 Dateigröße	File size	Taille du fichier	ファイルサイズ
-🧹 Jetzt aufräumen	🧹 Clean up now	🧹 Nettoyer maintenant	🧹 今すぐクリーンアップ
+Jetzt aufräumen	Clean up now	Nettoyer maintenant	今すぐクリーンアップ
 Freunde-Verlauf behalten	Keep friend history	Conserver l'historique des amis	フレンド履歴の保持期間
 Spiel-Log behalten	Keep game log	Conserver le journal de jeu	ゲームログの保持期間
 Diagramm-Messwerte behalten	Keep chart data	Conserver les données des graphiques	グラフデータの保持期間
@@ -109,7 +108,7 @@ Name (optional)	Name (optional)	Nom (facultatif)	名前（任意）
 Geplant	Scheduled	Planifié	予約済み
 oder in	or in	ou dans	または
 Min.	Min.	Min.	分
-⏰ Feld-Text planen	⏰ Schedule field text	⏰ Planifier le texte	⏰ 入力テキストを予約
+Feld-Text planen	Schedule field text	Planifier le texte	入力テキストを予約
 Gesendete Nachrichten erscheinen hier.	Sent messages appear here.	Les messages envoyés apparaissent ici.	送信したメッセージがここに表示されます。
 Verlauf leeren	Clear history	Vider l'historique	履歴を消去
 Ins Feld	Into the field	Dans le champ	入力欄へ
@@ -119,7 +118,6 @@ Schnelltext gespeichert.	Quick text saved.	Texte rapide enregistré.	クイッ�
 Geplant für #:#.	Scheduled for #:#.	Planifié pour #:#.	#:#に予約しました。
 Vorschau:	Preview:	Aperçu :	プレビュー：
 # / 144 – wird aufgeteilt	# / 144 – will be split	# / 144 – sera découpé	# / 144 – 分割して送信
-💬 gesendet	💬 sent	💬 envoyé	💬 送信しました
 OSC-Werkzeuge	OSC tools	Outils OSC	OSCツール
 Port-Test	Port test	Test des ports	ポートテスト
 Prüft, ob VRC Nexus OSC empfangen kann, ob gerade etwas von VRChat ankommt und ob Senden klappt.	Checks whether VRC Nexus can receive OSC, whether anything is arriving from VRChat and whether sending works.	Vérifie si VRC Nexus peut recevoir de l'OSC, si quelque chose arrive de VRChat et si l'envoi fonctionne.	VRC NexusがOSCを受信できるか、VRChatから何か届いているか、送信できるかを確認します。
@@ -144,9 +142,8 @@ Szene gespeichert.	Scene saved.	Scène enregistrée.	シーンを保存しまし
 # Parameter gesetzt.	# parameters set.	# paramètres appliqués.	#個のパラメーターを設定しました。
 Aufnahme & Wiedergabe	Recording & playback	Enregistrement & lecture	録画と再生
 Nimmt Änderungen deiner Avatar-Parameter mit Zeitablauf auf (z. B. eine Geste oder Show) und spielt sie wieder ab.	Records changes to your avatar parameters over time (e.g. a gesture or show) and plays them back.	Enregistre les changements de tes paramètres d'avatar dans le temps (p. ex. un geste ou un show) et les rejoue.	アバターパラメーターの変化を時間ごとに記録（ジェスチャーやショーなど）し、再生します。
-⏺ Aufnehmen	⏺ Record	⏺ Enregistrer	⏺ 録画
-⏺ Aufnahme läuft …	⏺ Recording …	⏺ Enregistrement …	⏺ 録画中 …
-⏹ Stopp & speichern	⏹ Stop & save	⏹ Arrêter & enregistrer	⏹ 停止して保存
+Aufnahme läuft …	Recording …	Enregistrement …	録画中 …
+Stopp & speichern	Stop & save	Arrêter & enregistrer	停止して保存
 ▶ Wiedergabe läuft …	▶ Playing …	▶ Lecture …	▶ 再生中 …
 Aufnahme gespeichert: # Änderungen in # s.	Recording saved: # changes in # s.	Enregistrement sauvegardé : # changements en # s.	録画を保存しました：#秒間で#件の変更。
 Aufnahme löschen?	Delete recording?	Supprimer l'enregistrement ?	録画を削除しますか？
@@ -205,7 +202,7 @@ Springen, Stummschalten, Quick-Menü …	Jump, mute, quick menu …	Sauter, coup
 Chatbox-Module	Chatbox modules	Modules chatbox	チャットボックスモジュール
 alle oder ein einzelnes Modul an/aus	all or a single module on/off	tous ou un seul module on/off	全体または個別モジュールのオン/オフ
 Medien	Media	Médias	メディア
-⏯ ⏭ ⏮ für das, was Windows abspielt – zeigt den Titel	⏯ ⏭ ⏮ for whatever Windows is playing – shows the title	⏯ ⏭ ⏮ pour ce que Windows lit – affiche le titre	Windowsで再生中のものを ⏯ ⏭ ⏮ – タイトルを表示
+für das, was Windows abspielt – zeigt den Titel	for whatever Windows is playing – shows the title	pour ce que Windows lit – affiche le titre	Windowsで再生中のものを – タイトルを表示
 Vorlesen	Read aloud	Lire à voix haute	読み上げ
 Text über die Sprachausgabe sprechen	speak text via text-to-speech	dire un texte via la synthèse vocale	テキストを音声合成で読み上げ
 drücken bzw. halten → Chatbox	press or hold → chatbox	appuyer ou maintenir → chatbox	押す／長押し → チャットボックス
@@ -248,11 +245,10 @@ Ausfüllen	Fill	Remplir	塗りつぶし
 Ganz zeigen	Show whole	Afficher en entier	全体を表示
 Kacheln	Tile	Mosaïque	タイル
 Mittig (Originalgröße)	Centered (original size)	Centré (taille d'origine)	中央（元のサイズ）
-🖼 Aus Galerie	🖼 From gallery	🖼 Depuis la galerie	🖼 ギャラリーから
-📁 Datei …	📁 File …	📁 Fichier …	📁 ファイル …
-🔗 Adresse	🔗 Address	🔗 Adresse	🔗 アドレス
+Aus Galerie	From gallery	Depuis la galerie	ギャラリーから
+Datei …	File …	Fichier …	ファイル …
 ✕ Entfernen	✕ Remove	✕ Retirer	✕ 削除
-🖼 Hintergrund aus der Galerie	🖼 Background from gallery	🖼 Fond depuis la galerie	🖼 ギャラリーから背景
+Hintergrund aus der Galerie	Background from gallery	Fond depuis la galerie	ギャラリーから背景
 Als Hintergrund verwenden	Use as background	Utiliser comme fond	背景として使用
 Als App-Hintergrund	As app background	Comme fond de l'app	アプリの背景にする
 Als Hintergrund gesetzt.	Set as background.	Défini comme fond.	背景に設定しました。
@@ -261,7 +257,7 @@ Bildadresse (https://…):	Image address (https://…):	Adresse de l'image (http
 Bild zu groß (max. 8 MB).	Image too large (max. 8 MB).	Image trop grande (max. 8 Mo).	画像が大きすぎます（最大8 MB）。
 Bildadresse ungültig (nur https, Galerie oder eigene Datei).	Invalid image address (https, gallery or own file only).	Adresse d'image invalide (https, galerie ou fichier uniquement).	画像アドレスが無効です（https、ギャラリー、またはファイルのみ）。
 In deiner Galerie sind keine Fotos. Lade eins unter Galerie hoch oder wähle eine Datei vom PC.	There are no photos in your gallery. Upload one under Gallery or pick a file from your PC.	Aucune photo dans ta galerie. Ajoute-en une sous Galerie ou choisis un fichier du PC.	ギャラリーに写真がありません。ギャラリーでアップロードするか、PCのファイルを選んでください。
-🎮 VRChat-Logs & OSC-Verbindung	🎮 VRChat logs & OSC connection	🎮 Journaux VRChat & connexion OSC	🎮 VRChatログとOSC接続
+VRChat-Logs & OSC-Verbindung	VRChat logs & OSC connection	Journaux VRChat & connexion OSC	VRChatログとOSC接続
 Eigene Texte im Wechsel in die Chatbox – mit Platzhaltern wie {zeit}, {welt}, {spieler}. Läuft, wenn die Module oben aus sind.	Your own texts rotating in the chatbox – with placeholders like {zeit}, {welt}, {spieler}. Runs when the modules above are off.	Tes propres textes en alternance dans la chatbox – avec des variables comme {zeit}, {welt}, {spieler}. Actif quand les modules ci-dessus sont désactivés.	自分のテキストをチャットボックスで順番に表示 – {zeit}、{welt}、{spieler} などのプレースホルダー対応。上のモジュールがオフのときに動作します。
 kein Text	no text	aucun texte	テキストなし
 Logs mitlesen	Read logs	Lire les journaux	ログを読み取る
@@ -277,8 +273,8 @@ Standard 9000	Default 9000	Par défaut 9000	標準 9000
 Avatar-Parameter von VRChat mitlesen	Read avatar parameters from VRChat	Lire les paramètres d'avatar de VRChat	VRChatからアバターパラメーターを読み取る
 OSC-Port (empfangen)	OSC port (receive)	Port OSC (réception)	OSCポート（受信）
 Standard 9001	Default 9001	Par défaut 9001	標準 9001
-ℹ️ Über	ℹ️ About	ℹ️ À propos	ℹ️ 情報
-🌐 Automatisch (Systemsprache)	🌐 Automatic (system language)	🌐 Automatique (langue du système)	🌐 自動（システム言語）
+Über	About	À propos	情報
+Automatisch (Systemsprache)	Automatic (system language)	Automatique (langue du système)	自動（システム言語）
 Auch über die Flagge umschaltbar. „Automatisch“ nimmt die Sprache von Windows/Android (sonst Englisch).	Can also be switched via the flag. “Automatic” uses the Windows/Android language (otherwise English).	Modifiable aussi via le drapeau. « Automatique » utilise la langue de Windows/Android (sinon anglais).	旗アイコンからも切り替え可能。「自動」はWindows/Androidの言語を使用（それ以外は英語）。
 Benutzerfarben	User colors	Couleurs des utilisateurs	ユーザーの色
 Feste Farbe pro Benutzer	Fixed color per user	Couleur fixe par utilisateur	ユーザーごとの固定色
@@ -321,10 +317,9 @@ Gespawnte Emoji in den Unterordner „Emoji“. Braucht die VRChat-Startoption -
 Print	Print	Print	プリント
 Sticker	Sticker	Sticker	ステッカー
 Emoji	Emoji	Emoji	絵文字
-🈯 Übersetzer	🈯 Translator	🈯 Traducteur	🈯 翻訳
-🈯 Live-Untertitel	🈯 Live subtitles	🈯 Sous-titres en direct	🈯 ライブ字幕
+Übersetzer	Translator	Traducteur	翻訳
 ▶ Mitlesen starten	▶ Start listening	▶ Commencer l'écoute	▶ 聞き取り開始
-⏹ Mitlesen stoppen	⏹ Stop listening	⏹ Arrêter l'écoute	⏹ 聞き取り停止
+Mitlesen stoppen	Stop listening	Arrêter l'écoute	聞き取り停止
 Leeren	Clear	Vider	クリア
 Übersetzer an	Translator on	Traducteur activé	翻訳オン
 Gesprochene Sprache	Spoken language	Langue parlée	話されている言語
@@ -338,15 +333,13 @@ Whisper-Modell	Whisper model	Modèle Whisper	Whisperモデル
 Empfindlichkeit	Sensitivity	Sensibilité	感度
 Satz höchstens	Sentence at most	Phrase au maximum	1文の最大
 ich	me	moi	自分
-🌐 automatisch erkennen	🌐 detect automatically	🌐 détection automatique	🌐 自動検出
-⚡ Sprachbefehle	⚡ Voice commands	⚡ Commandes vocales	⚡ 音声コマンド
+automatisch erkennen	detect automatically	détection automatique	自動検出
+Sprachbefehle	Voice commands	Commandes vocales	音声コマンド
 Gesprochener Satz	Spoken phrase	Phrase prononcée	話すフレーズ
 Parameter-Adresse	Parameter address	Adresse du paramètre	パラメーターアドレス
 Typ	Type	Type	種類
 Wert	Value	Valeur	値
 ＋ Hinzufügen	＋ Add	＋ Ajouter	＋ 追加
-⬆ Importieren	⬆ Import	⬆ Importer	⬆ インポート
-⬇ Exportieren	⬇ Export	⬇ Exporter	⬇ エクスポート
 Alle löschen	Delete all	Tout supprimer	すべて削除
 Noch keine Sprachbefehle.	No voice commands yet.	Aucune commande vocale pour l'instant.	音声コマンドはまだありません。
 bei Sprachbefehl nichts in die Chatbox	nothing to the chatbox on a voice command	rien dans la chatbox lors d'une commande vocale	音声コマンド時はチャットボックスに送らない
@@ -385,53 +378,38 @@ Eigene Discord Client-ID (optional)	Own Discord client ID (optional)	Propre ID c
 Leer lassen = die Discord-Anwendung von VRC Nexus. Nur für eine eigene Anwendung: discord.com/developers → Application ID.	Leave empty = VRC Nexus's Discord application. Only for your own application: discord.com/developers → Application ID.	Laisser vide = l'application Discord de VRC Nexus. Seulement pour ta propre application : discord.com/developers → Application ID.	空欄 = VRC NexusのDiscordアプリ。自分のアプリを使う場合のみ：discord.com/developers → Application ID。
 Nur aktiv, solange du in einer Instanz bist. VRChats eigene Rich Presence ausschalten, sonst streiten sich beide. Funktioniert ohne Einrichtung – einfach einschalten.	Only active while you are in an instance. Turn off VRChat's own Rich Presence, otherwise both conflict. Works without setup – just turn it on.	Actif uniquement dans une instance. Désactive la Rich Presence de VRChat, sinon les deux entrent en conflit. Fonctionne sans configuration – il suffit de l'activer.	インスタンス内にいる間のみ有効。競合を避けるためVRChat自身のリッチプレゼンスはオフにしてください。設定不要 – オンにするだけです。
 NSFW / ERP	NSFW / ERP	NSFW / ERP	NSFW / ERP
-🔑 Freischalt-Schlüssel	🔑 Unlock key	🔑 Clé de déverrouillage	🔑 解除キー
-🔓 Freischalten	🔓 Unlock	🔓 Déverrouiller	🔓 解除
+Freischalt-Schlüssel	Unlock key	Clé de déverrouillage	解除キー
+Freischalten	Unlock	Déverrouiller	解除
 Nur für den Besitzer.	Owner only.	Réservé au propriétaire.	オーナーのみ。
 Admin	Admin	Admin	管理
-👑 Nexus Admin	👑 Nexus Admin	👑 Nexus Admin	👑 Nexus Admin
-🐞 Avatar-Debugger	🐞 Avatar debugger	🐞 Débogueur d'avatar	🐞 アバターデバッガー
-✨ Eigene	✨ Built-in	✨ Intégrés	✨ 内蔵
-📸 Aus deiner VRChat-Galerie	📸 From your VRChat gallery	📸 Depuis ta galerie VRChat	📸 VRChatギャラリーから
-🖼 Eigene & Galerie	🖼 Built-in & gallery	🖼 Intégrés & galerie	🖼 内蔵とギャラリー
-🖼 Hintergrund wählen	🖼 Choose background	🖼 Choisir le fond	🖼 背景を選択
+Nexus Admin	Nexus Admin	Nexus Admin	Nexus Admin
+Avatar-Debugger	Avatar debugger	Débogueur d'avatar	アバターデバッガー
+Eigene	Built-in	Intégrés	内蔵
+Aus deiner VRChat-Galerie	From your VRChat gallery	Depuis ta galerie VRChat	VRChatギャラリーから
+Eigene & Galerie	Built-in & gallery	Intégrés & galerie	内蔵とギャラリー
+Hintergrund wählen	Choose background	Choisir le fond	背景を選択
 Sakura-Nacht	Sakura night	Nuit sakura	桜の夜
 Polarlicht	Aurora	Aurore boréale	オーロラ
 Galaxie	Galaxy	Galaxie	銀河
-🏠 Übersicht	🏠 Overview	🏠 Aperçu	🏠 概要
-🎮 Spielzeug	🎮 Toys	🎮 Jouets	🎮 おもちゃ
-🎲 Spielereien	🎲 Fun stuff	🎲 Amusements	🎲 お遊び
-📱 Handy	📱 Phone	📱 Téléphone	📱 スマホ
-🌊 Muster	🌊 Patterns	🌊 Motifs	🌊 パターン
-🎁 Überraschung	🎁 Surprise	🎁 Surprise	🎁 サプライズ
-🎁 Überrasch mich!	🎁 Surprise me!	🎁 Surprends-moi !	🎁 サプライズ！
-📊 Sitzung	📊 Session	📊 Session	📊 セッション
-💬 Stimmung	💬 Mood	💬 Humeur	💬 気分
-🤝 Consent-Check	🤝 Consent check	🤝 Vérif. consentement	🤝 同意チェック
-🤝 Nachfragen	🤝 Ask	🤝 Demander	🤝 確認する
-🎯 Wahrheit oder Pflicht	🎯 Truth or dare	🎯 Action ou vérité	🎯 真実か挑戦か
-💭 Wahrheit	💭 Truth	💭 Vérité	💭 真実
-🔥 Pflicht	🔥 Dare	🔥 Action	🔥 挑戦
-🎲 Flirt-Würfel	🎲 Flirt dice	🎲 Dé du flirt	🎲 フラートダイス
-🎲 Würfeln	🎲 Roll	🎲 Lancer	🎲 振る
-⏳ Countdown	⏳ Countdown	⏳ Compte à rebours	⏳ カウントダウン
-⏸ Muster aus	⏸ Pattern off	⏸ Motif arrêté	⏸ パターン停止
-📨 In die Chatbox	📨 To chatbox	📨 Vers la chatbox	📨 チャットボックスへ
-♻ Zurücksetzen	♻ Reset	♻ Réinitialiser	♻ リセット
+Überraschung	Surprise	Surprise	サプライズ
+Überrasch mich!	Surprise me!	Surprends-moi !	サプライズ！
+Sitzung	Session	Session	セッション
+Stimmung	Mood	Humeur	気分
+Nachfragen	Ask	Demander	確認する
+Wahrheit oder Pflicht	Truth or dare	Action ou vérité	真実か挑戦か
+Flirt-Würfel	Flirt dice	Dé du flirt	フラートダイス
+Muster aus	Pattern off	Motif arrêté	パターン停止
 Tempo	Speed	Vitesse	速度
 Stärke	Strength	Intensité	強さ
 Dauer	Duration	Durée	長さ
 Gerät	Device	Appareil	デバイス
 endlos	endless	sans fin	無限
-🌐 Fernsteuerung	🌐 Remote control	🌐 Contrôle à distance	🌐 リモート操作
-📥 Mich steuern lassen	📥 Let others control me	📥 Me laisser contrôler	📥 操作を許可
-🎮 Partner steuern	🎮 Control partner	🎮 Contrôler le partenaire	🎮 相手を操作
-📡 Verbinden	📡 Connect	📡 Connecter	📡 接続
-⏹ Stopp beim Partner	⏹ Stop partner	⏹ Arrêt chez le partenaire	⏹ 相手を停止
-🚫 Beenden	🚫 End	🚫 Terminer	🚫 終了
+Mich steuern lassen	Let others control me	Me laisser contrôler	操作を許可
+Partner steuern	Control partner	Contrôler le partenaire	相手を操作
+Stopp beim Partner	Stop partner	Arrêt chez le partenaire	相手を停止
 Deine User-ID	Your user ID	Ton ID utilisateur	あなたのユーザーID
 User-ID des Partners	Partner's user ID	ID du partenaire	相手のユーザーID
-💬 Discord beitreten	💬 Join Discord	💬 Rejoindre Discord	💬 Discordに参加
+Discord beitreten	Join Discord	Rejoindre Discord	Discordに参加
 PANIK	PANIC	PANIQUE	パニック
 Privat-Modus aus	Private mode off	Mode privé désactivé	プライベートモード オフ
 SFW ↔ NSFW-Avatar	SFW ↔ NSFW avatar	Avatar SFW ↔ NSFW	SFW ↔ NSFWアバター
@@ -495,7 +473,6 @@ OGB-/SPS-Parameter steuern alle Geräte (Nähe = Stärke	OGB/SPS parameters cont
 auch eigene Berührungen (Self	also own touches (Self	aussi mes propres contacts (Self	自分のタッチも（Self）
 Eigene Regeln (beliebiger Parameter → Stärke	Custom rules (any parameter → strength	Règles perso (tout paramètre → intensité	カスタムルール（任意パラメータ→強さ）
 Regeln aktiv	Rules active	Règles actives	ルール有効
-Muster, 🎁 Überraschung & 📊 Statistik findest du unter	Patterns, 🎁 Surprise & 📊 Stats are under	Motifs, 🎁 Surprise & 📊 Stats sont dans	パターン、🎁 サプライズ、📊 統計は次の場所
 Verknüpfung entfernen	Remove link	Supprimer la liaison	連携を削除
 oder Name eintippen	or type a name	ou tape un nom	または名前を入力
 z. B. Tail_Wag	e.g. Tail_Wag	ex. Tail_Wag	例：Tail_Wag
@@ -507,9 +484,9 @@ Treppe	Stairs	Escalier	ステップ
 Gewitter	Thunderstorm	Orage	雷雨
 Necken	Tease	Taquiner	焦らし
 Achterbahn	Roller coaster	Montagnes russes	ジェットコースター
-Läuft im Hintergrund weiter, auch wenn du die Seite wechselst. Panik und ⏹ stoppen sofort. Verknüpfungen laufen parallel – die stärkere Quelle zählt	Keeps running in the background, even when you switch pages. Panic and ⏹ stop immediately. Links run in parallel – the stronger source wins	Continue en arrière-plan, même si tu changes de page. Panique et ⏹ arrêtent immédiatement. Les liaisons tournent en parallèle – la source la plus forte l’emporte	ページを切り替えてもバックグラウンドで継続。パニックと⏹で即停止。連携と並行動作し、強い方が優先
+Läuft im Hintergrund weiter, auch wenn du die Seite wechselst. Panik und stoppen sofort. Verknüpfungen laufen parallel – die stärkere Quelle zählt	Keeps running in the background, even when you switch pages. Panic and stop immediately. Links run in parallel – the stronger source wins	Continue en arrière-plan, même si tu changes de page. Panique et arrêtent immédiatement. Les liaisons tournent en parallèle – la source la plus forte l’emporte	ページを切り替えてもバックグラウンドで継続。パニックとで即停止。連携と並行動作し、強い方が優先
 Zufälliges Muster, Tempo und Stärke für 20–60 Sekunden – was kommt, verrät die App nicht	Random pattern, speed and strength for 20–60 seconds – the app won’t tell you what’s coming	Motif, vitesse et intensité aléatoires pendant 20–60 secondes – l’app ne dit pas ce qui arrive	20〜60秒間ランダムなパターン・速度・強さ – 何が来るかは秘密
-Geht auch über die 📱 Handy-Fernbedienung	Also works via the 📱 phone remote	Fonctionne aussi via la 📱 télécommande du téléphone	スマホリモコンからも使えます
+Geht auch über die Handy-Fernbedienung	Also works via the phone remote	Fonctionne aussi via la télécommande du téléphone	スマホリモコンからも使えます
 Spitze	Peak	Pic	ピーク
 Muster	Patterns	Motifs	パターン
 Ein Klick → Chatbox	One click → chatbox	Un clic → chatbox	ワンクリック→チャットボックス
@@ -521,7 +498,7 @@ heute nur SFW	SFW only today	SFW seulement aujourd’hui	今日はSFWのみ
 DMs offen	DMs open	DM ouverts	DM受付中
 schüchtern – sprich mich an	shy – talk to me	timide – parle-moi	人見知り – 話しかけて
 gleich weg	leaving soon	je pars bientôt	もうすぐ落ちます
-Fragt in der Chatbox nach: „Alles okay für dich? 🟢 weiter · 🟡 langsamer · 🔴 stopp“. Auch auf dem Handy	Asks in the chatbox: “Are you okay? 🟢 go on · 🟡 slower · 🔴 stop”. Also on the phone	Demande dans la chatbox : « Ça va pour toi ? 🟢 continuer · 🟡 plus lent · 🔴 stop ». Aussi sur le téléphone	チャットボックスで確認：「大丈夫？🟢 続けて・🟡 ゆっくり・🔴 ストップ」。スマホからも
+Fragt in der Chatbox nach: „Alles okay für dich? Grün = weiter · Gelb = langsamer · Rot = stopp“. Auch auf dem Handy	Asks in the chatbox: “Are you okay? go on · Yellow = slower · Red = stop”. Also on the phone	Demande dans la chatbox : « Ça va pour toi ? Vert = continuer · plus lent · Rouge = stop ». Aussi sur le téléphone	チャットボックスで確認：「大丈夫？ 続けて・黄 = ゆっくり・ ストップ」。スマホからも
 Zieh eine Karte – sie wird erst auf Klick in die Chatbox geschickt	Draw a card – it is only sent to the chatbox when you click	Tire une carte – elle n’est envoyée dans la chatbox qu’au clic	カードを引く – クリックするまで送信されません
 Würfelt eine Aktion und eine Stelle	Rolls an action and a spot	Lance une action et un endroit	アクションと場所をランダムに決めます
 Zählt in der Chatbox runter	Counts down in the chatbox	Compte à rebours dans la chatbox	チャットボックスでカウントダウン
@@ -532,8 +509,8 @@ Internet (GhostNode) – Webseite nicht erreichbar	Internet (GhostNode) – webs
 Die gibst du deinem Partner – sonst muss niemand etwas eintragen. Verbindung im selben WLAN direkt, sonst automatisch über deine GhostNode-Seite	Give this to your partner – nobody needs to enter anything else. Same Wi-Fi connects directly, otherwise automatically via your GhostNode site	Donne-la à ton partenaire – personne n’a rien d’autre à saisir. Même Wi-Fi : connexion directe, sinon automatiquement via ton site GhostNode	これを相手に伝えるだけ – 他の入力は不要。同じWi-Fiなら直接、それ以外はGhostNodeサイト経由で自動接続
 Wer darf dich steuern? (eine Zeile	Who may control you? (one line	Qui peut te contrôler ? (une ligne	誰が操作できる？（1行
 Höchststärke von außen	Max strength from outside	Intensité max. depuis l’extérieur	外部からの最大強度
-Geprüft wird: Freigabeliste + gültiger Freischalt-Schlüssel (mit Spielzeug) für genau diese ID. Befehle gelten 60 s und nur einmal; ohne Signal geht der Regler nach 15 s auf 0. 🚨 Panik schaltet den Empfang aus	Checked: allow list + valid unlock key (with toys) for exactly this ID. Commands are valid for 60 s and only once; without signal the slider drops to 0 after 15 s. 🚨 Panic turns receiving off	Vérifié : liste autorisée + clé de déverrouillage valide (avec jouets) pour exactement cet ID. Les commandes valent 60 s et une seule fois ; sans signal le curseur retombe à 0 après 15 s. 🚨 La panique coupe la réception	確認内容：許可リスト＋このID用の有効な解除キー（おもちゃ付き）。コマンドは60秒・1回のみ有効。信号がなければ15秒で0に。🚨 パニックで受信オフ
-Dein Partner muss bei sich „Fernsteuerung empfangen“ anhaben und dich auf seiner Liste haben. 🧪 Zum Testen deine eigene ID eintragen (links „Fernsteuerung empfangen“ an) – dann steuerst du dein eigenes Spielzeug	Your partner needs “Receive remote control” turned on and you on their list. 🧪 To test, enter your own ID (turn on “Receive remote control” on the left) – then you control your own toy	Ton partenaire doit activer « Recevoir le contrôle à distance » et t’avoir sur sa liste. 🧪 Pour tester, entre ton propre ID (active « Recevoir le contrôle à distance » à gauche) – tu contrôles alors ton propre jouet	相手側で「リモート操作を受け付ける」をオンにし、あなたをリストに追加する必要があります。🧪 テストは自分のIDを入力（左の「リモート操作を受け付ける」をオン）– 自分のおもちゃを操作できます
+Geprüft wird: Freigabeliste + gültiger Freischalt-Schlüssel (mit Spielzeug) für genau diese ID. Befehle gelten 60 s und nur einmal; ohne Signal geht der Regler nach 15 s auf 0. Panik schaltet den Empfang aus	Checked: allow list + valid unlock key (with toys) for exactly this ID. Commands are valid for 60 s and only once; without signal the slider drops to 0 after 15 s. Panic turns receiving off	Vérifié : liste autorisée + clé de déverrouillage valide (avec jouets) pour exactement cet ID. Les commandes valent 60 s et une seule fois ; sans signal le curseur retombe à 0 après 15 s. La panique coupe la réception	確認内容：許可リスト＋このID用の有効な解除キー（おもちゃ付き）。コマンドは60秒・1回のみ有効。信号がなければ15秒で0に。 パニックで受信オフ
+Dein Partner muss bei sich „Fernsteuerung empfangen“ anhaben und dich auf seiner Liste haben. Zum Testen deine eigene ID eintragen (links „Fernsteuerung empfangen“ an) – dann steuerst du dein eigenes Spielzeug	Your partner needs “Receive remote control” turned on and you on their list. To test, enter your own ID (turn on “Receive remote control” on the left) – then you control your own toy	Ton partenaire doit activer « Recevoir le contrôle à distance » et t’avoir sur sa liste. Pour tester, entre ton propre ID (active « Recevoir le contrôle à distance » à gauche) – tu contrôles alors ton propre jouet	相手側で「リモート操作を受け付ける」をオンにし、あなたをリストに追加する必要があります。 テストは自分のIDを入力（左の「リモート操作を受け付ける」をオン）– 自分のおもちゃを操作できます
 Muster laufen beim Partner höchstens 5 min und nie stärker als seine Höchststärke	Patterns run at most 5 min at your partner and never stronger than their max strength	Les motifs durent au plus 5 min chez ton partenaire et jamais plus fort que son intensité max	相手側のパターンは最長5分、相手の最大強度を超えません
 usr_… oder Profil-Link	usr_… or profile link	usr_… ou lien de profil	usr_… またはプロフィールリンク
 Eigene ID zum Testen	Own ID for testing	Propre ID pour tester	テスト用に自分のID
@@ -541,7 +518,7 @@ Handy-Fernbedienung	Phone remote	Télécommande téléphone	スマホリモコ�
 an (im Heimnetz über die IP dieses PCs	on (in the home network via this PC’s IP	activé (dans le réseau local via l’IP de ce PC	オン（このPCのIPでホームネットワーク内）
 Neuer Schlüssel	New key	Nouvelle clé	新しいキー
 Panik, Privat-Modus, Avatar-Paare, Grenzen-Karte und Spielzeug-Regler. Nur mit dem Schlüssel im Link erreichbar – Link nicht teilen. Windows fragt beim ersten Start evtl. nach der Firewall (privates Netz erlauben	Panic, private mode, avatar pairs, boundaries card and toy sliders. Only reachable with the key in the link – don’t share the link. Windows may ask about the firewall on first start (allow private network	Panique, mode privé, paires d’avatars, carte des limites et curseurs des jouets. Accessible uniquement avec la clé dans le lien – ne partage pas le lien. Windows peut demander le pare-feu au premier démarrage (autoriser le réseau privé	パニック、プライベートモード、アバターペア、境界カード、おもちゃスライダー。リンク内のキーでのみアクセス可能 – 共有しないでください。初回起動時にWindowsがファイアウォールを確認する場合があります（プライベートネットワークを許可）
-Öffentlicher Schlüssel ⚠ noch	Public key ⚠ not yet	Clé publique ⚠ pas encore	公開キー ⚠ まだ
+Öffentlicher Schlüssel noch	Public key not yet	Clé publique pas encore	公開キー まだ
 nicht	not	pas	未
 in der App hinterlegt – an Claude schicken, damit andere Apps deine Schlüssel prüfen können	stored in the app – send it to Claude so other apps can verify your keys	enregistrée dans l’app – envoie-la à Claude pour que les autres apps puissent vérifier tes clés	アプリに登録されていません – 他のアプリがキーを検証できるようClaudeに送ってください
 unbegrenzt	unlimited	illimité	無制限
@@ -571,7 +548,6 @@ API-Konsole (nur lesen	API console (read only	Console API (lecture seule	APIコ�
 Antwort kopieren	Copy response	Copier la réponse	レスポンスをコピー
 VRChat-User-ID (usr_…) oder Profil-Link	VRChat user ID (usr_…) or profile link	ID utilisateur VRChat (usr_…) ou lien de profil	VRChatユーザーID（usr_…）またはプロフィールリンク
 Notiz (z. B. Discord-Name	Note (e.g. Discord name	Note (ex. nom Discord	メモ（例：Discord名）
-ℹ️ Über die App	About the app	À propos de l’app	アプリについて
 News zu jedem Update, Hilfe & Ideen –	News on every update, help & ideas	Nouvelles à chaque mise à jour, aide & idées	アップデート情報、ヘルプ＆アイデア
 App-Grundlage & Datenbank	App foundation & database	Base de l’app & base de données	アプリ基盤＆データベース
 (ggml-org) – Spracherkennung	(ggml-org) – speech recognition	(ggml-org) – reconnaissance vocale	（ggml-org）– 音声認識
@@ -580,10 +556,10 @@ Wetterdaten	Weather data	Données météo	天気データ
 (Valve) – SteamVR-Overlay	(Valve) – SteamVR overlay	(Valve) – overlay SteamVR	（Valve）– SteamVRオーバーレイ
 optionale Dienste	optional services	services optionnels	オプションサービス
 Ideen aus der Community: VRCX, MagicChatbox, TTS Voice Wizard – jeweils eigene Umsetzung	Ideas from the community: VRCX, MagicChatbox, TTS Voice Wizard – each implemented independently	Idées de la communauté : VRCX, MagicChatbox, TTS Voice Wizard – chacune réalisée de façon indépendante	コミュニティのアイデア：VRCX、MagicChatbox、TTS Voice Wizard – すべて独自実装
-❤ Auf Patreon unterstützen	❤ Support on Patreon	❤ Soutenir sur Patreon	❤ Patreonで支援する
+Auf Patreon unterstützen	Support on Patreon	Soutenir sur Patreon	Patreonで支援する
 VRC Nexus ist kostenlos. Wenn dir die App gefällt, unterstütze die Entwicklung auf Patreon	VRC Nexus is free. If you like the app, support its development on Patreon	VRC Nexus est gratuit. Si l’app te plaît, soutiens son développement sur Patreon	VRC Nexusは無料です。気に入ったらPatreonで開発を支援してください
 News zu jedem Update, Hilfe & Ideen	News on every update, help & ideas	Nouvelles à chaque mise à jour, aide & idées	アップデート情報、ヘルプ＆アイデア
-💖 Unterstützer	💖 Supporters	💖 Soutiens	💖 サポーター
+Unterstützer	Supporters	Soutiens	サポーター
 Noch keine – sei die erste Person auf der Liste	None yet – be the first one on the list	Personne pour l’instant – sois la première personne sur la liste	まだいません – 最初の一人になろう
 Ton & Erkennung	Audio & recognition	Son & reconnaissance	音声と認識
 Übersetzung & Anzeige	Translation & display	Traduction & affichage	翻訳と表示
@@ -598,18 +574,12 @@ Mindest-Sicherheit (%)	Minimum confidence (%)	Confiance minimale (%)	最低信�
 Darunter wird der Satz mit „?“ markiert und nicht übersetzt	Below that the sentence is marked with “?” and not translated	En dessous, la phrase est marquée d’un « ? » et non traduite	これ未満の文は「?」付きで翻訳されません
 übersetzen	translate	traduire	翻訳する
 Geräte neu einlesen	Reload devices	Recharger les appareils	デバイスを再読み込み
-🎙 Spracheingabe	🎙 Speech input	🎙 Saisie vocale	🎙 音声入力
-🗣 Sprache	🗣 Voice	🗣 Voix	🗣 音声
 Abmelden	Log out	Se déconnecter	ログアウト
-🚪 Abmelden	🚪 Log out	🚪 Se déconnecter	🚪 ログアウト
 Von VRChat abmelden? Freunde, Verlauf und Notizen bleiben auf diesem Gerät gespeichert	Log out of VRChat? Friends, history and notes stay saved on this device	Se déconnecter de VRChat ? Amis, historique et notes restent enregistrés sur cet appareil	VRChatからログアウトしますか？フレンド・履歴・メモはこの端末に保存されたままです
-💓 Puls	💓 Heart rate	💓 Fréquence cardiaque	💓 心拍
 Noch keine Kurve	No graph yet	Pas encore de courbe	まだグラフがありません
 letzte 10 Minuten	last 10 minutes	10 dernières minutes	直近10分
-⏸ Aus	⏸ Off	⏸ Désactivé	⏸ オフ
-💗 Pulsoid	💗 Pulsoid	💗 Pulsoid	💗 Pulsoid
-💜 HypeRate	💜 HypeRate	💜 HypeRate	💜 HypeRate
-⌚ OSC / Smartwatch	⌚ OSC / smartwatch	⌚ OSC / montre connectée	⌚ OSC / スマートウォッチ
+Pulsoid	Pulsoid	Pulsoid	Pulsoid
+HypeRate	HypeRate	HypeRate	HypeRate
 HypeRate-ID	HypeRate ID	ID HypeRate	HypeRate ID
 HypeRate-API-Schlüssel	HypeRate API key	Clé API HypeRate	HypeRate APIキー
 Eingehende Parameter	Incoming parameters	Paramètres entrants	受信パラメーター
@@ -619,7 +589,7 @@ Eigener Name	Custom name	Nom personnalisé	カスタム名
 Bereich (bpm)	Range (bpm)	Plage (bpm)	範囲（bpm）
 keine Quelle	no source	aucune source	ソースなし
 Puls →	Heart rate →	Fréquence cardiaque →	心拍 →
-💓 Puls einrichten →	💓 Set up heart rate →	💓 Configurer la fréquence cardiaque →	💓 心拍を設定 →
+Puls einrichten →	Set up heart rate →	Configurer la fréquence cardiaque →	心拍を設定 →
 Live-Puls mit Kurve der letzten 10 Minuten	Live heart rate with a graph of the last 10 minutes	Fréquence cardiaque en direct avec courbe des 10 dernières minutes	直近10分のグラフ付きライブ心拍
 Noch keine Puls-Quelle eingerichtet.	No heart rate source set up yet.	Aucune source de fréquence cardiaque configurée.	心拍ソースがまだ設定されていません。
 •••••• gespeichert – neu eingeben zum Ändern	•••••• saved – enter again to change	•••••• enregistré – saisir à nouveau pour modifier	•••••• 保存済み – 変更するには再入力
@@ -631,7 +601,7 @@ Gesendet werden HR, HRPercent, isHRActive, isHRConnected, onesHR, tensHR, hundre
 Platzhalter für Chatbox, Rotator, Makros und Stream Deck:	Placeholders for chatbox, rotator, macros and Stream Deck:	Variables pour chatbox, rotateur, macros et Stream Deck :	チャットボックス・ローテーター・マクロ・Stream Deck用のプレースホルダー：
 SteamVR-HUD: „puls“ unter Einstellungen → VR → Infos.	SteamVR HUD: “puls” under Settings → VR → Info.	HUD SteamVR : « puls » dans Paramètres → VR → Infos.	SteamVR HUD：設定 → VR → 情報 に「puls」。
 Die Puls-Quelle (Pulsoid, HypeRate oder OSC/Smartwatch) und die Avatar-Parameter stellst du an einer Stelle ein.	You set up the heart rate source (Pulsoid, HypeRate or OSC/smartwatch) and the avatar parameters in one place.	Tu configures la source cardiaque (Pulsoid, HypeRate ou OSC/montre) et les paramètres d’avatar au même endroit.	心拍ソース（Pulsoid、HypeRate、OSC/スマートウォッチ）とアバターパラメーターは1か所で設定します。
-Dein Puls in der Chatbox – Quelle (Pulsoid, HypeRate oder OSC/Smartwatch) unter Spiel & OSC → 💓 Puls.	Your heart rate in the chatbox – source (Pulsoid, HypeRate or OSC/smartwatch) under Game & OSC → 💓 Heart rate.	Ta fréquence cardiaque dans la chatbox – source (Pulsoid, HypeRate ou OSC/montre) dans Jeu & OSC → 💓 Fréquence cardiaque.	チャットボックスに心拍を表示 – ソース（Pulsoid、HypeRate、OSC/スマートウォッチ）は ゲーム＆OSC → 💓 心拍 で設定。
+Dein Puls in der Chatbox – Quelle (Pulsoid, HypeRate oder OSC/Smartwatch) unter Spiel & OSC → Puls.	Your heart rate in the chatbox – source (Pulsoid, HypeRate or OSC/smartwatch) under Game & OSC → Heart rate.	Ta fréquence cardiaque dans la chatbox – source (Pulsoid, HypeRate ou OSC/montre) dans Jeu & OSC → Fréquence cardiaque.	チャットボックスに心拍を表示 – ソース（Pulsoid、HypeRate、OSC/スマートウォッチ）は ゲーム＆OSC → 心拍 で設定。
 Kein Pulsoid-Token	No Pulsoid token	Aucun jeton Pulsoid	Pulsoidトークンなし
 Pulsoid: noch kein Messwert	Pulsoid: no reading yet	Pulsoid : pas encore de mesure	Pulsoid：まだ測定値がありません
 Pulsoid: kein aktueller Messwert	Pulsoid: no current reading	Pulsoid : pas de mesure récente	Pulsoid：最新の測定値がありません
@@ -674,7 +644,7 @@ Melden und Abrufen der gemeinsamen Warnliste gibt es mit Freischalt-Schlüssel.	
 Meldung löschen?	Delete report?	Supprimer le signalement ?	報告を削除しますか？
 Meldungen	reports	signalements	件の報告
 Meldungen bis sichtbar	reports until visible	signalements avant affichage	表示に必要な報告数
-Moderatoren ernennt die Besitzerin im 👑 Admin-Bereich (Freischalt-Schlüssel mit „🛡 Moderator“).	The owner appoints moderators in the 👑 Admin area (unlock key with “🛡 Moderator”).	La propriétaire nomme les modérateurs dans l’espace 👑 Admin (clé avec « 🛡 Modérateur »).	モデレーターはオーナーが 👑 管理エリアで任命します（「🛡 モデレーター」付きの解除キー）。
+Moderatoren ernennt die Besitzerin im Admin-Bereich (Freischalt-Schlüssel mit „Moderator“).	The owner appoints moderators in the Admin area (unlock key with “ Moderator”).	La propriétaire nomme les modérateurs dans l’espace Admin (clé avec « Modérateur »).	モデレーターはオーナーが 管理エリアで任命します（「 モデレーター」付きの解除キー）。
 Niemand von der Warnliste in deiner Instanz.	Nobody from the warning list is in your instance.	Personne de la liste d’alerte dans ton instance.	警告リストの人はインスタンスにいません。
 Noch keine Meldungen.	No reports yet.	Pas encore de signalements.	まだ報告はありません。
 Offene Einsprüche	Open appeals	Recours ouverts	未処理の異議
@@ -697,17 +667,16 @@ Die Warnliste gibt es nur mit Freischalt-Schlüssel.	The warning list requires a
 Crasher	Crasher	Crasheur	クラッシャー
 Ripper	Ripper	Ripper	リッパー
 Gemeinsame Warnliste für Crasher, Ripper und Troller – gespeichert auf der GhostNode-Webseite, nur für freigeschaltete Nutzer. Sichtbar erst ab mehreren unabhängigen Meldungen mit Beweis. Betritt jemand von der Liste deine Instanz, bekommst du einen Hinweis (nie in der Chatbox).	Shared warning list for crashers, rippers and trolls – stored on the GhostNode website, only for unlocked users. Visible only after several independent reports with evidence. If someone on the list joins your instance, you get a notice (never in the chatbox).	Liste d’alerte commune pour crasheurs, rippers et trolls – stockée sur le site GhostNode, réservée aux utilisateurs déverrouillés. Visible seulement après plusieurs signalements indépendants avec preuve. Si quelqu’un de la liste rejoint ton instance, tu reçois une alerte (jamais dans la chatbox).	クラッシャー、リッパー、荒らしの共有警告リスト – GhostNodeサイトに保存、解除済みユーザー専用。証拠付きの独立した報告が複数あって初めて表示されます。リストの人がインスタンスに入ると通知します（チャットボックスには出しません）。
-🔞 NSFW	🔞 NSFW	🔞 NSFW	🔞 NSFW
-🛡 Moderator	🛡 Moderator	🛡 Modérateur	🛡 モデレーター
+18+ NSFW	18+ NSFW	18+ NSFW	18+ NSFW
 Mindestens ein Recht wählen.	Choose at least one permission.	Choisis au moins un droit.	権限を1つ以上選んでください。
-⚠ Warnliste (GhostNode)	⚠ Warning list (GhostNode)	⚠ Liste d’alerte (GhostNode)	⚠ 警告リスト（GhostNode）
+Warnliste (GhostNode)	Warning list (GhostNode)	Liste d’alerte (GhostNode)	警告リスト（GhostNode）
 Meldung gespeichert.	Report saved.	Signalement enregistré.	報告を保存しました。
 Meldung zurückgezogen.	Report withdrawn.	Signalement retiré.	報告を取り下げました。
 GhostNode-Webseite nicht erreichbar.	GhostNode website unreachable.	Site GhostNode injoignable.	GhostNodeサイトに接続できません。
 Ein Beweis ist Pflicht (Screenshot-Pfad oder Spiel-Log-Zeile).	Evidence is required (screenshot path or game log line).	Une preuve est obligatoire (chemin de capture ou ligne du journal).	証拠は必須です（スクリーンショットのパスまたはゲームログの行）。
 Bitte einen Grund wählen.	Please choose a reason.	Choisis une raison.	理由を選んでください。
-Die Warnliste gibt es nur mit Freischalt-Schlüssel (Einstellungen → 🔞 NSFW / Schlüssel).	The warning list requires an unlock key (Settings → 🔞 NSFW / key).	La liste d’alerte nécessite une clé (Paramètres → 🔞 NSFW / clé).	警告リストには解除キーが必要です（設定 → 🔞 NSFW / キー）。
-⚠ Gewarnter Spieler kommt	⚠ Flagged player joins	⚠ Joueur signalé arrive	⚠ 警告対象プレイヤーが参加
+Die Warnliste gibt es nur mit Freischalt-Schlüssel (Einstellungen → 18+ NSFW / Schlüssel).	The warning list requires an unlock key (Settings → 18+ NSFW / key).	La liste d’alerte nécessite une clé (Paramètres → 18+ NSFW / clé).	警告リストには解除キーが必要です（設定 → 18+ NSFW / キー）。
+Gewarnter Spieler kommt	Flagged player joins	Joueur signalé arrive	警告対象プレイヤーが参加
 Grund	Reason	Raison	理由
 18+ neu prüfen	Re-check 18+	Revérifier 18+	18+を再確認
 Angemeldete Geräte	Signed-in devices	Appareils connectés	ログイン中のデバイス
@@ -727,24 +696,23 @@ abmelden	sign out	déconnecter	ログアウト
 an	on	activé	オン
 gültig bis	valid until	valable jusqu’au	有効期限
 nicht verifiziert	not verified	non vérifié	未確認
-🪪 GhostID & 🔞 NSFW	🪪 GhostID & 🔞 NSFW	🪪 GhostID & 🔞 NSFW	🪪 GhostID & 🔞 NSFW
-🔑 Freischalt-Schlüssel (Supporter / Moderator)	🔑 Unlock key (supporter / moderator)	🔑 Clé (supporter / modérateur)	🔑 解除キー（サポーター / モデレーター）
-Rollen wie 💖 Supporter oder 🛡 Moderator – den Schlüssel bekommst du von der Besitzerin. Er gilt nur für dein VRChat-Konto. NSFW wird darüber nicht freigeschaltet.	Roles like 💖 supporter or 🛡 moderator – you get the key from the owner. It only works for your VRChat account. It does not unlock NSFW.	Rôles comme 💖 supporter ou 🛡 modérateur – la clé vient de la propriétaire. Elle ne vaut que pour ton compte VRChat. Elle ne déverrouille pas le NSFW.	💖 サポーターや 🛡 モデレーターなどの役割 – キーはオーナーから受け取ります。あなたのVRChatアカウント専用で、NSFWは解除されません。
-🔞 NSFW ist gesperrt	🔞 NSFW is locked	🔞 Le NSFW est verrouillé	🔞 NSFWはロック中
+GhostID & 18+ NSFW	GhostID & 18+ NSFW	GhostID & 18+ NSFW	GhostID & 18+ NSFW
+Freischalt-Schlüssel (Supporter / Moderator)	Unlock key (supporter / moderator)	Clé (supporter / modérateur)	解除キー（サポーター / モデレーター）
+Rollen wie Supporter oder Moderator – den Schlüssel bekommst du von der Besitzerin. Er gilt nur für dein VRChat-Konto. NSFW wird darüber nicht freigeschaltet.	Roles like supporter or moderator – you get the key from the owner. It only works for your VRChat account. It does not unlock NSFW.	Rôles comme supporter ou modérateur – la clé vient de la propriétaire. Elle ne vaut que pour ton compte VRChat. Elle ne déverrouille pas le NSFW.	サポーターや モデレーターなどの役割 – キーはオーナーから受け取ります。あなたのVRChatアカウント専用で、NSFWは解除されません。
+18+ NSFW ist gesperrt	18+ NSFW is locked	18+ Le NSFW est verrouillé	18+ NSFWはロック中
 NSFW gibt es nur mit „Verified 18+“: VRChat-Altersverifizierung abgeschlossen und im Profil sichtbar. Danach NSFW bewusst einschalten – jederzeit wieder ausschaltbar.	NSFW is only available with “Verified 18+”: VRChat age verification completed and visible on your profile. Then turn NSFW on deliberately – you can turn it off any time.	Le NSFW n’est disponible qu’avec « Verified 18+ » : vérification d’âge VRChat terminée et visible sur le profil. Active ensuite le NSFW volontairement – désactivable à tout moment.	NSFWは「Verified 18+」のみ：VRChatの年齢確認を完了しプロフィールに表示。その後NSFWを自分でオンに – いつでもオフにできます。
 GhostID nicht verbunden.	GhostID not connected.	GhostID non connectée.	GhostID未接続。
 Kein gültiger „Verified 18+“-Status (VRChat-Altersverifizierung sichtbar machen).	No valid “Verified 18+” status (make your VRChat age verification visible).	Pas de statut « Verified 18+ » valide (rends ta vérification d’âge VRChat visible).	有効な「Verified 18+」がありません（VRChatの年齢確認を表示してください）。
 NSFW ist ausgeschaltet.	NSFW is turned off.	Le NSFW est désactivé.	NSFWはオフです。
-💖 Supporter	💖 Supporter	💖 Supporter	💖 サポーター
 NSFW gibt es nur über Verified 18+ (GhostID), nicht per Schlüssel.	NSFW is only available via Verified 18+ (GhostID), not via key.	Le NSFW n’est disponible que via Verified 18+ (GhostID), pas par clé.	NSFWはVerified 18+（GhostID）のみで、キーでは解除できません。
 Mindestens eine Rolle wählen (Supporter oder Moderator).	Choose at least one role (supporter or moderator).	Choisis au moins un rôle (supporter ou modérateur).	役割を1つ以上選んでください（サポーターまたはモデレーター）。
-🪪 GhostID verbunden.	🪪 GhostID connected.	🪪 GhostID connectée.	🪪 GhostIDを接続しました。
-🔞 NSFW eingeschaltet.	🔞 NSFW turned on.	🔞 NSFW activé.	🔞 NSFWをオンにしました。
+GhostID verbunden.	GhostID connected.	GhostID connectée.	GhostIDを接続しました。
+18+ NSFW eingeschaltet.	18+ NSFW turned on.	18+ NSFW activé.	18+ NSFWをオンにしました。
 NSFW ausgeschaltet.	NSFW turned off.	NSFW désactivé.	NSFWをオフにしました。
-✖ Kein sichtbarer 18+-Status bei VRChat.	✖ No visible 18+ status on VRChat.	✖ Aucun statut 18+ visible sur VRChat.	✖ VRChatに表示された18+ステータスがありません。
+Kein sichtbarer 18+-Status bei VRChat.	No visible 18+ status on VRChat.	Aucun statut 18+ visible sur VRChat.	VRChatに表示された18+ステータスがありません。
 Erst die GhostID verbinden.	Connect your GhostID first.	Connecte d’abord ta GhostID.	先にGhostIDを接続してください。
 Absender hat keine NSFW-Freigabe (Verified 18+).	Sender has no NSFW clearance (Verified 18+).	L’expéditeur n’a pas d’accès NSFW (Verified 18+).	送信者にNSFW許可（Verified 18+）がありません。
-🔞 „Verified 18+“ ist abgelaufen	🔞 “Verified 18+” has expired	🔞 « Verified 18+ » a expiré	🔞「Verified 18+」の期限が切れました
+18+ „Verified 18+“ ist abgelaufen	18+ “Verified 18+” has expired	18+ « Verified 18+ » a expiré	18+「Verified 18+」の期限が切れました
 VRChat zeigt keinen sichtbaren 18+-Status mehr. NSFW ist gesperrt – Status in VRChat sichtbar machen und „18+ neu prüfen“.	VRChat no longer shows a visible 18+ status. NSFW is locked – make the status visible in VRChat and press “Re-check 18+”.	VRChat n’affiche plus de statut 18+ visible. Le NSFW est verrouillé – rends le statut visible dans VRChat puis « Revérifier 18+ ».	VRChatで18+ステータスが表示されなくなりました。NSFWはロック中です – VRChatで表示してから「18+を再確認」を押してください。
 Ghost18Profil (nur für Verified 18+ mit NSFW an sichtbar)	Ghost18Profil (only visible to Verified 18+ with NSFW on)	Ghost18Profil (visible seulement pour Verified 18+ avec NSFW activé)	Ghost18Profil（NSFWオンのVerified 18+のみ表示）
 Als NSFW umstufen	Reclassify as NSFW	Reclasser en NSFW	NSFWに再分類
@@ -843,7 +811,7 @@ VRChat meldet für dein Konto keine Altersverifizierung (18+) mehr. NSFW ist ges
 Für NSFW: In VRChat die Altersverifizierung (18+) abschließen, dann „18+ neu prüfen“. Nexus fragt den Status direkt bei VRChat ab (nur für dein eigenes Konto) und prüft regelmäßig neu.	For NSFW: complete age verification (18+) in VRChat, then “Re-check 18+”. Nexus asks VRChat directly (only for your own account) and re-checks regularly.	Pour le NSFW : termine la vérification d’âge (18+) dans VRChat, puis « Revérifier 18+ ». Nexus interroge directement VRChat (seulement pour ton compte) et revérifie régulièrement.	NSFWには：VRChatで年齢確認（18+）を完了し、「18+を再確認」を押してください。NexusはVRChatに直接問い合わせ（自分のアカウントのみ）、定期的に再確認します。
 NSFW gibt es nur mit „Verified 18+“: VRChat-Altersverifizierung (18+) abgeschlossen – Nexus fragt das direkt bei VRChat ab. Danach NSFW bewusst einschalten – jederzeit wieder ausschaltbar.	NSFW is only available with “Verified 18+”: VRChat age verification (18+) completed – Nexus asks VRChat directly. Then turn NSFW on deliberately – you can turn it off any time.	Le NSFW n’est disponible qu’avec « Verified 18+ » : vérification d’âge VRChat (18+) terminée – Nexus interroge directement VRChat. Active ensuite le NSFW volontairement – désactivable à tout moment.	NSFWは「Verified 18+」のみ：VRChatの年齢確認（18+）完了が必要 – NexusがVRChatに直接確認します。その後NSFWを自分でオンに – いつでもオフにできます。
 VRChat ist gerade nicht erreichbar – bitte später noch einmal.	VRChat is unreachable right now – please try again later.	VRChat est injoignable pour le moment – réessaie plus tard.	現在VRChatに接続できません – 後でもう一度お試しください。
-✖ VRChat meldet keine Altersverifizierung (18+) für dein Konto.	✖ VRChat reports no age verification (18+) for your account.	✖ VRChat ne signale aucune vérification d’âge (18+) pour ton compte.	✖ VRChatはあなたのアカウントの年齢確認（18+）を報告していません。
+VRChat meldet keine Altersverifizierung (18+) für dein Konto.	VRChat reports no age verification (18+) for your account.	VRChat ne signale aucune vérification d’âge (18+) pour ton compte.	VRChatはあなたのアカウントの年齢確認（18+）を報告していません。
 Parameter-Schritt (+/−)	Parameter step (+/−)	Pas de paramètre (+/−)	パラメーター増減 (+/−)
 VRC Nexus öffnen (am PC)	Open VRC Nexus (on the PC)	Ouvrir VRC Nexus (sur le PC)	VRC Nexus を開く（PC）
 Makro	Macro	Macro	マクロ
@@ -895,14 +863,14 @@ Profil öffnen	Open profile	Ouvrir le profil	プロフィールを開く
 Instanz ansehen	View instance	Voir l’instance	インスタンスを見る
 In meine Instanz einladen	Invite to my instance	Inviter dans mon instance	自分のインスタンスに招待
 ID kopieren	Copy ID	Copier l’ID	IDをコピー
-🌴 Neon Beach (dunkel, Sonnenuntergang)	🌴 Neon Beach (dark, sunset)	🌴 Neon Beach (sombre, coucher de soleil)	🌴 ネオンビーチ（ダーク・夕焼け）
+Neon Beach (dunkel, Sonnenuntergang)	Neon Beach (dark, sunset)	Neon Beach (sombre, coucher de soleil)	ネオンビーチ（ダーク・夕焼け）
 Profil-Dekorationen	Profile decorations	Décorations de profil	プロフィールデコレーション
 Rahmen ums Profilbild, Banner-Farbe und Namens-Effekt aus VRChat – überall, wo Profile angezeigt werden.	Frame around the profile picture, banner colour and name effect from VRChat – everywhere profiles are shown.	Cadre autour de la photo de profil, couleur de bannière et effet de nom de VRChat – partout où des profils s’affichent.	VRChatのプロフィール画像フレーム、バナーカラー、名前エフェクトを、プロフィールが表示されるすべての場所に表示します。
 nicht angegeben	not specified	non indiqué	未設定
 Steckbrief	Profile facts	Fiche	プロフィール情報
 Geschlecht	Gender	Genre	性別
 Anderes Geschlecht	Other gender	Autre genre	その他の性別
-🏡 Du kannst mich besuchen	🏡 You can visit me	🏡 Tu peux me rendre visite	🏡 遊びに来てOK
+Du kannst mich besuchen	You can visit me	Tu peux me rendre visite	遊びに来てOK
 Erhalten	Receive	Recevoir	受け
 Geben	Give	Donner	攻め
 liebe ich	love it	j’adore	大好き
@@ -911,7 +879,7 @@ vielleicht	maybe	peut-être	たぶん
 nein	no	non	NG
 Noch nichts angegeben.	Nothing filled in yet.	Rien de renseigné pour l’instant.	まだ何も設定されていません。
 Kann Gastgeber sein	Can host	Peut recevoir	ホスト可能
-Antippen wechselt: ♥ liebe ich → 👍 mag ich → 〜 vielleicht → 👎 nein → leer.	Tap to cycle: ♥ love it → 👍 like it → 〜 maybe → 👎 no → empty.	Touchez pour changer : ♥ j’adore → 👍 j’aime → 〜 peut-être → 👎 non → vide.	タップで切替：♥ 大好き → 👍 好き → 〜 たぶん → 👎 NG → 未設定
+Antippen wechselt: liebe ich → mag ich → 〜 vielleicht → nein → leer.	Tap to cycle: love it → like it → 〜 maybe → no → empty.	Touchez pour changer : j’adore → j’aime → 〜 peut-être → non → vide.	タップで切替： 大好き → 好き → 〜 たぶん → NG → 未設定
 Ghost18Profil	Ghost18Profil	Ghost18Profil	Ghost18Profil
 Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.	Turn on NSFW (top right) to edit your Ghost18Profil.	Active NSFW (en haut à droite) pour modifier ton Ghost18Profil.	右上でNSFWをオンにするとGhost18Profilを編集できます。
 Ghost18Profil bearbeiten	Edit Ghost18Profil	Modifier le Ghost18Profil	Ghost18Profilを編集
@@ -1047,7 +1015,7 @@ Parameter-Werte von VRChat empfangen	Receive parameter values from VRChat	Recevo
 Senden an	Sending to	Envoi vers	送信先
 Senden an Port	Send to port	Envoyer au port	送信ポート
 Speichert die aktuellen Werte deines Avatars – später mit einem Tippen wiederherstellen.	Saves your avatar's current values – restore them later with one tap.	Enregistre les valeurs actuelles de ton avatar – à restaurer plus tard d’un geste.	アバターの現在の値を保存 – 後でワンタップで復元できます。
-Status, Avatar, Freunde und Instanzen laufen über die VRChat-API, OSC-Knöpfe über die eigene OSC-Verbindung des Handys (Menü → 📡 OSC).	Status, avatar, friends and instances run via the VRChat API, OSC buttons via the phone's own OSC connection (Menu → 📡 OSC).	Statut, avatar, amis et instances passent par l’API VRChat, les boutons OSC par la connexion OSC du téléphone (Menu → 📡 OSC).	ステータス・アバター・フレンド・インスタンスはVRChat API、OSCボタンはスマホ自身のOSC接続（メニュー → 📡 OSC）で動作します。
+Status, Avatar, Freunde und Instanzen laufen über die VRChat-API, OSC-Knöpfe über die eigene OSC-Verbindung des Handys (Menü → OSC).	Status, avatar, friends and instances run via the VRChat API, OSC buttons via the phone's own OSC connection (Menu → OSC).	Statut, avatar, amis et instances passent par l’API VRChat, les boutons OSC par la connexion OSC du téléphone (Menu → OSC).	ステータス・アバター・フレンド・インスタンスはVRChat API、OSCボタンはスマホ自身のOSC接続（メニュー → OSC）で動作します。
 Text für die Chatbox, auch mit {Variablen}	Chatbox text, variables like {zeit} allowed	Texte pour la chatbox, variables {…} possibles	チャットボックスのテキスト（{変数}可）
 Uhrzeit, Status, Wetter, Countdown …	Time, status, weather, countdown …	Heure, statut, météo, compte à rebours …	時刻・ステータス・天気・カウントダウン …
 VRChat antwortet	VRChat responds	VRChat répond	VRChatが応答
@@ -1085,8 +1053,6 @@ Stufen 45°	45° steps	Paliers de 45°	45°刻み
 Tastenbelegung	Button mapping	Affectation des boutons	ボタン割り当て
 Turn-Multiplikator	Turn multiplier	Multiplicateur de rotation	ターン倍率
 VR-Bewegung	VR movement	Mouvement VR	VR移動
-🚀 VR-Bewegung	🚀 VR movement	🚀 Mouvement VR	🚀 VR移動
-🚀 Bewegung	🚀 Movement	🚀 Mouvement	🚀 移動
 VR-Bewegung gibt es nur in der Windows-App mit SteamVR.	VR movement is only available in the Windows app with SteamVR.	Le mouvement VR n’existe que dans l’app Windows avec SteamVR.	VR移動はSteamVRを使うWindowsアプリでのみ利用できます。
 Valve Index	Valve Index	Valve Index	Valve Index
 Vive (Zauberstab)	Vive (wand)	Vive (baguette)	Vive（ワンド）
@@ -1121,7 +1087,7 @@ HypeRate gespeichert.	HypeRate saved.	HypeRate enregistré.	HypeRateを保存し
 Panik: sicherer Avatar, Chatbox leer, Spielzeug stopp – und NSFW wieder aus	Panic: safe avatar, clear chatbox, stop toys – and turn NSFW off again	Panique : avatar sûr, chatbox vidée, jouets arrêtés – et NSFW désactivé	パニック：安全なアバター、チャットボックス消去、トイ停止 – そしてNSFWをオフ
 Panik-Knopf: oben in der Kopfzeile	Panic button: at the top in the header	Bouton panique : en haut dans l’en-tête	パニックボタン：上部ヘッダー
 Pulsoid-Token ungültig – neues Token eintragen oder HypeRate als Quelle wählen	Pulsoid token invalid – enter a new token or choose HypeRate as the source	Jeton Pulsoid invalide – saisis un nouveau jeton ou choisis HypeRate comme source	Pulsoidトークンが無効です – 新しいトークンを入力するか、HypeRateをソースに選んでください
-Gilt für die ganze App (Chatbox, Avatar-Parameter, Overlay). Weitere Einstellungen unter 💓 Puls.	Applies to the whole app (chatbox, avatar parameters, overlay). More settings under 💓 Heart rate.	S’applique à toute l’app (chatbox, paramètres d’avatar, overlay). Plus de réglages sous 💓 Pouls.	アプリ全体に適用されます（チャットボックス、アバターパラメーター、オーバーレイ）。詳細は💓 心拍で。
+Gilt für die ganze App (Chatbox, Avatar-Parameter, Overlay). Weitere Einstellungen unter Puls.	Applies to the whole app (chatbox, avatar parameters, overlay). More settings under Heart rate.	S’applique à toute l’app (chatbox, paramètres d’avatar, overlay). Plus de réglages sous Pouls.	アプリ全体に適用されます（チャットボックス、アバターパラメーター、オーバーレイ）。詳細は 心拍で。
 Spiel und Mehr	Game & more	Jeu et plus	ゲームとその他
 Aktuellen Puls teilen	Share current heart rate	Partager le pouls actuel	現在の心拍を共有
 Anheften	Pin	Épingler	ピン留め
@@ -1190,7 +1156,7 @@ Leertaste	Space	Espace	スペース
 Kein Zugriff aufs Mikrofon	No access to the microphone	Pas d'accès au micro	マイクにアクセスできません
 Windows: Einstellungen → Datenschutz → Mikrofon → Desktop-Apps erlauben.	Windows: Settings → Privacy → Microphone → allow desktop apps.	Windows : Paramètres → Confidentialité → Micro → autoriser les applications de bureau.	Windows：設定 → プライバシー → マイク → デスクトップアプリを許可。
 Kein STUN/TURN-Server eingerichtet – Anrufe klappen so nur im selben Netz.	No STUN/TURN server set up – calls only work within the same network.	Aucun serveur STUN/TURN configuré – les appels ne fonctionnent que dans le même réseau.	STUN/TURNサーバーが未設定です – 同じネットワーク内でのみ通話できます。
-Verbindung fehlgeschlagen – STUN/TURN-Server prüfen (Chat → 📞 Anrufe).	Connection failed – check the STUN/TURN server (Chat → 📞 Calls).	Échec de la connexion – vérifie le serveur STUN/TURN (Chat → 📞 Appels).	接続に失敗しました – STUN/TURNサーバーを確認してください（チャット → 📞 通話）。
+Verbindung fehlgeschlagen – STUN/TURN-Server prüfen (Chat → Anrufe).	Connection failed – check the STUN/TURN server (Chat → Calls).	Échec de la connexion – vérifie le serveur STUN/TURN (Chat → Appels).	接続に失敗しました – STUN/TURNサーバーを確認してください（チャット → 通話）。
 Es läuft schon ein Anruf.	A call is already in progress.	Un appel est déjà en cours.	すでに通話中です。
 Niemand hat abgenommen.	No one answered.	Personne n'a répondu.	応答がありませんでした。
 Der Anruf ist nicht mehr da.	The call is no longer available.	L'appel n'est plus disponible.	この通話はもうありません。
@@ -1244,7 +1210,7 @@ Keine Gruppe vertreten.	No group represented.	Aucun groupe représenté.	代表�
 Gruppe suchen …	Search group …	Rechercher un groupe …	グループを検索 …
 Gemeinsame Gruppen	Shared groups	Groupes en commun	共通のグループ
 Keine gemeinsamen Gruppen.	No shared groups.	Aucun groupe en commun.	共通のグループはありません。
-Mausrad: Zoom · Ziehen: verschieben · Account ziehen: festpinnen 📌 · Klick: auswählen · Doppelklick: Profil · Rechtsklick: Menü (lösen)	Mouse wheel: zoom · Drag: pan · Drag an account: pin it 📌 · Click: select · Double-click: profile · Right-click: menu (unpin)	Molette : zoom · Glisser : déplacer · Glisser un compte : l'épingler 📌 · Clic : sélectionner · Double-clic : profil · Clic droit : menu (détacher)	ホイール：ズーム · ドラッグ：移動 · アカウントをドラッグ：固定 📌 · クリック：選択 · ダブルクリック：プロフィール · 右クリック：メニュー（固定解除）
+Mausrad: Zoom · Ziehen: verschieben · Account ziehen: festpinnen · Klick: auswählen · Doppelklick: Profil · Rechtsklick: Menü (lösen)	Mouse wheel: zoom · Drag: pan · Drag an account: pin it · Click: select · Double-click: profile · Right-click: menu (unpin)	Molette : zoom · Glisser : déplacer · Glisser un compte : l'épingler · Clic : sélectionner · Double-clic : profil · Clic droit : menu (détacher)	ホイール：ズーム · ドラッグ：移動 · アカウントをドラッグ：固定 · クリック：選択 · ダブルクリック：プロフィール · 右クリック：メニュー（固定解除）
 Lösen (wieder frei bewegen)	Unpin (move freely again)	Détacher (bouger librement)	固定を解除（自由に動かす）
 Hier festhalten	Pin here	Épingler ici	ここに固定
 Alle lösen	Unpin all	Tout détacher	すべて固定解除
@@ -1258,13 +1224,11 @@ Vertretene Gruppe	Represented group	Groupe représenté	代表グループ
 Aktueller Avatar	Current avatar	Avatar actuel	現在のアバター
 Avatar klonen	Avatar cloning	Clonage d'avatar	アバターのクローン
 erlaubt	allowed	autorisé	許可
-📐 Lage	📐 Position	📐 Position	📐 位置
+Lage	Position	Position	位置
 Fenster	Window	Fenêtre	ウィンドウ
-⌚ Handgelenk	⌚ Wrist	⌚ Poignet	⌚ 手首
-🪟 Vor mir	🪟 In front of me	🪟 Devant moi	🪟 目の前
-🧩 Dashboard	🧩 Dashboard	🧩 Tableau de bord	🧩 ダッシュボード
-⌚ Am Arm	⌚ On the arm	⌚ Sur le bras	⌚ 腕に
-🥽 Im Blickfeld	🥽 In view	🥽 Dans le champ de vision	🥽 視界内
+Vor mir	In front of me	Devant moi	目の前
+Am Arm	On the arm	Sur le bras	腕に
+Im Blickfeld	In view	Dans le champ de vision	視界内
 Deckkraft	Opacity	Opacité	不透明度
 Neigung	Tilt	Inclinaison	傾き
 Versatz X	Offset X	Décalage X	オフセット X
@@ -1326,11 +1290,9 @@ Nexus Pulse ist aus. Bitte zuerst einschalten.	Nexus Pulse is off. Please turn i
 Quelle nicht erreichbar.	Source unreachable.	Source injoignable.	ソースに接続できません。
 Übersicht	Overview	Aperçu	概要
 Zuletzt geöffneten Tab merken	Remember last opened tab	Mémoriser le dernier onglet ouvert	最後に開いたタブを記憶
-Keine Widgets in diesem Tab – oben auf „✏️ Anpassen“ drücken und welche hinzufügen.	No widgets in this tab – press “✏️ Customise” above and add some.	Aucun widget dans cet onglet – appuie sur « ✏️ Personnaliser » en haut pour en ajouter.	このタブにはウィジェットがありません – 上の「✏️ カスタマイズ」から追加してください。
-🔗 Verknüpfungen	🔗 Shortcuts	🔗 Raccourcis	🔗 ショートカット
-🛡 Meine Gruppen	🛡 My groups	🛡 Mes groupes	🛡 マイグループ
-🛒 Marktplatz	🛒 Marketplace	🛒 Marché	🛒 マーケット
-📡 Pulse-News	📡 Pulse news	📡 Actus Pulse	📡 Pulseニュース
+Keine Widgets in diesem Tab – oben auf „Anpassen“ drücken und welche hinzufügen.	No widgets in this tab – press “ Customise” above and add some.	Aucun widget dans cet onglet – appuie sur « Personnaliser » en haut pour en ajouter.	このタブにはウィジェットがありません – 上の「 カスタマイズ」から追加してください。
+Meine Gruppen	My groups	Mes groupes	マイグループ
+Pulse-News	Pulse news	Actus Pulse	Pulseニュース
 Schnellzugriff auf Bereiche der App und eigene Links	Quick access to app sections and your own links	Accès rapide aux sections de l'app et à tes liens	アプリの各画面と自分のリンクへのクイックアクセス
 Deine VRChat-Gruppen, vertretene zuerst	Your VRChat groups, represented first	Tes groupes VRChat, celui représenté en premier	あなたのVRChatグループ（代表グループが先頭）
 Guthaben, gemerkte Artikel und Shops	Balance, saved items and shops	Solde, articles et boutiques enregistrés	残高、保存したアイテムとショップ
@@ -1342,19 +1304,18 @@ Nexus Pulse ist aus.	Nexus Pulse is off.	Nexus Pulse est désactivé.	Nexus Puls
 Nur https-Links.	Only https links.	Liens https uniquement.	httpsリンクのみ。
 Profil-Thema	Profile theme	Thème du profil	プロフィールテーマ
 Keins	None	Aucun	なし
-🏳️‍🌈 Regenbogen	🏳️‍🌈 Rainbow	🏳️‍🌈 Arc-en-ciel	🏳️‍🌈 レインボー
-🏳️‍🌈 Progress	🏳️‍🌈 Progress	🏳️‍🌈 Progress	🏳️‍🌈 プログレス
-🏳️‍⚧️ Trans	🏳️‍⚧️ Trans	🏳️‍⚧️ Trans	🏳️‍⚧️ トランス
-💗💜💙 Bi	💗💜💙 Bi	💗💜💙 Bi	💗💜💙 バイ
-💖💛💙 Pan	💖💛💙 Pan	💖💛💙 Pan	💖💛💙 パン
-🧡🤍💗 Lesbisch	🧡🤍💗 Lesbian	🧡🤍💗 Lesbienne	🧡🤍💗 レズビアン
-💚🤍💙 Schwul (MLM)	💚🤍💙 Gay (MLM)	💚🤍💙 Gay (MLM)	💚🤍💙 ゲイ (MLM)
-💛🤍💜🖤 Nichtbinär	💛🤍💜🖤 Non-binary	💛🤍💜🖤 Non-binaire	💛🤍💜🖤 ノンバイナリー
-🌊 Genderfluid	🌊 Genderfluid	🌊 Genderfluid	🌊 ジェンダーフルイド
-🖤🩶🤍💜 Asexuell	🖤🩶🤍💜 Asexual	🖤🩶🤍💜 Asexuel·le	🖤🩶🤍💜 アセクシュアル
-💚🤍🩶🖤 Aromantisch	💚🤍🩶🖤 Aromantic	💚🤍🩶🖤 Aromantique	💚🤍🩶🖤 アロマンティック
-💛💜 Intersex	💛💜 Intersex	💛💜 Intersexe	💛💜 インターセックス
-🖤🩶🤍💚 Agender	🖤🩶🤍💚 Agender	🖤🩶🤍💚 Agenre	🖤🩶🤍💚 アジェンダー
+Regenbogen	Rainbow	Arc-en-ciel	レインボー
+Progress	Progress	Progress	プログレス
+Trans	Trans	Trans	トランス
+Bi	Bi	Bi	バイ
+Pan	Pan	Pan	パン
+Schwul (MLM)	Gay (MLM)	Gay (MLM)	ゲイ (MLM)
+Nichtbinär	Non-binary	Non-binaire	ノンバイナリー
+Genderfluid	Genderfluid	Genderfluid	ジェンダーフルイド
+Asexuell	Asexual	Asexuel·le	アセクシュアル
+Aromantisch	Aromantic	Aromantique	アロマンティック
+Intersex	Intersex	Intersexe	インターセックス
+Agender	Agender	Agenre	アジェンダー
 Akku & Sensoren lesen	Read battery & sensors	Lire batterie et capteurs	バッテリーとセンサーを読む
 Alle 5 Minuten wird gewechselt.	Switch every 5 minutes.	On change toutes les 5 minutes.	5分ごとに交代。
 Als Szene starten	Start as scene	Lancer comme scène	シーンとして開始
@@ -1366,7 +1327,7 @@ Bodyguard und VIP	Bodyguard and VIP	Garde du corps et VIP	ボディーガード�
 Chef·in und neue·r Mitarbeiter·in	Boss and new employee	Patron·ne et nouvel·le employé·e	上司と新入社員
 Consent-Ampel	Consent traffic light	Feu de consentement	同意シグナル
 Danke dir – alles gut bei dir?	Thank you – are you okay?	Merci – tout va bien pour toi ?	ありがとう – 大丈夫？
-Der Zufall (🎁) steuert das Spielzeug.	Chance (🎁) controls the toy.	Le hasard (🎁) contrôle le jouet.	ランダム（🎁）がトイを操作。
+Der Zufall () steuert das Spielzeug.	Chance () controls the toy.	Le hasard () contrôle le jouet.	ランダム（）がトイを操作。
 Die Ampel entscheidet alles.	The traffic light decides everything.	Le feu décide de tout.	シグナルがすべてを決める。
 Drehrichtung	Rotation direction	Sens de rotation	回転方向
 Edging-Bremse	Edging brake	Frein d'edging	エッジングブレーキ
@@ -1403,7 +1364,7 @@ Ort, Rollen, Stimmung und ein Twist – nur als Anregung, alles nur mit Zustimmu
 PCS steuert Spielzeug	PCS controls toys	PCS contrôle les jouets	PCSでトイを操作
 PCS-Werte kommen an	PCS values are arriving	Les valeurs PCS arrivent	PCSの値を受信中
 PCS-Zonen	PCS zones	Zones PCS	PCSゾーン
-Pro Zone ein eigenes Gerät: unter 🎮 Spielzeug → Geräte verknüpfen → „PCS“ und die Zonen (mouth, boobs, pussy, ass, custom1–8) wählen.	One device per zone: under 🎮 Toys → Link devices pick “PCS” and the zones (mouth, boobs, pussy, ass, custom1–8).	Un appareil par zone : sous 🎮 Jouets → Lier les appareils, choisir « PCS » et les zones (mouth, boobs, pussy, ass, custom1–8).	ゾーンごとに別デバイス：🎮 トイ → デバイス連携で「PCS」とゾーン（mouth、boobs、pussy、ass、custom1–8）を選択。
+Pro Zone ein eigenes Gerät: unter Spielzeug → Geräte verknüpfen → „PCS“ und die Zonen (mouth, boobs, pussy, ass, custom1–8) wählen.	One device per zone: under Toys → Link devices pick “PCS” and the zones (mouth, boobs, pussy, ass, custom1–8).	Un appareil par zone : sous Jouets → Lier les appareils, choisir « PCS » et les zones (mouth, boobs, pussy, ass, custom1–8).	ゾーンごとに別デバイス： トイ → デバイス連携で「PCS」とゾーン（mouth、boobs、pussy、ass、custom1–8）を選択。
 Puls-Kopplung	Heart-rate coupling	Couplage au pouls	心拍連動
 Quelle: PCS (pcs/satisfaction/lust).	Source: PCS (pcs/satisfaction/lust).	Source : PCS (pcs/satisfaction/lust).	ソース：PCS（pcs/satisfaction/lust）。
 Quelle: eigene Berechnung aus der Spielzeug-Stärke – steigt mit der Zeit, sinkt in Pausen.	Source: own calculation from toy strength – rises over time, falls during breaks.	Source : calcul propre à partir de l'intensité des jouets – augmente avec le temps, baisse pendant les pauses.	ソース：トイ強度からの独自計算 – 時間とともに上昇し、休憩中に下降。
@@ -1445,7 +1406,7 @@ im Wald am Lagerfeuer	in the woods by a campfire	dans la forêt près d'un feu d
 in der Bibliothek	in the library	à la bibliothèque	図書館で
 in der Chatbox zeigen	show in the chatbox	afficher dans la chatbox	チャットボックスに表示
 in einer Onsen-Welt	in an onsen world	dans un monde onsen	温泉ワールドで
-kein Puls – Quelle unter Spiel & OSC → 💓 Puls einrichten	no heart rate – set up a source under Game & OSC → 💓 Heart rate	pas de pouls – configurer une source sous Jeu & OSC → 💓 Pouls	心拍なし – ゲーム & OSC → 💓 心拍でソースを設定
+kein Puls – Quelle unter Spiel & OSC → Puls einrichten	no heart rate – set up a source under Game & OSC → Heart rate	pas de pouls – configurer une source sous Jeu & OSC → Pouls	心拍なし – ゲーム & OSC → 心拍でソースを設定
 kurz antippen – welches Gerät ist das?	short tap – which device is this?	petite impulsion – quel appareil est-ce ?	軽く振動 – どのデバイス？
 langsam & neckend	slow & teasing	lent et taquin	ゆっくり焦らす
 leer = folgt der Gesamtstärke	empty = follows overall strength	vide = suit l'intensité globale	空 = 全体の強度に従う
@@ -1463,37 +1424,32 @@ verwenden	use	utiliser	使用
 wechselnd	alternating	alterné	交互
 wettbewerbsorientiert	competitive	compétitif	競争的
 zwei Rivalen	two rivals	deux rivaux	ライバル同士
-🍫 Snack	🍫 Snack	🍫 En-cas	🍫 おやつ
-🎙 Stimme	🎙 Voice	🎙 Voix	🎙 声
-💗 Lust-Meter	💗 Lust meter	💗 Jauge de désir	💗 興奮メーター
-💧 Wasser trinken	💧 Drink water	💧 Boire de l'eau	💧 水を飲む
-💬 Nachfragen: Wie war es für dich?	💬 Check in: how was it for you?	💬 Demander : c'était comment pour toi ?	💬 確認：どうだった？
-📝 Grenzen für nächstes Mal besprechen	📝 Talk about limits for next time	📝 Parler des limites pour la prochaine fois	📝 次回の境界線を話し合う
-🔥 Lust & PCS	🔥 Lust & PCS	🔥 Désir & PCS	🔥 興奮 & PCS
-🔴 stoppt sofort alles und blockiert bis Grün, 🟡 dämpft auf den eingestellten Anteil. Setzt den Avatar-Parameter (0 = grün, 1 = gelb, 2 = rot) – damit kann dein Avatar z. B. ein Lämpchen zeigen.	🔴 stops everything at once and blocks until green, 🟡 dampens to the set share. Sets the avatar parameter (0 = green, 1 = yellow, 2 = red) – so your avatar can show a light, for example.	🔴 arrête tout immédiatement et bloque jusqu'au vert, 🟡 atténue à la part réglée. Définit le paramètre d'avatar (0 = vert, 1 = jaune, 2 = rouge) – ton avatar peut par ex. afficher un voyant.	🔴 すべて即停止し緑まで遮断、🟡 設定した割合に抑制。アバターパラメーター（0 = 緑、1 = 黄、2 = 赤）を設定 – アバターでランプ表示などが可能。
-🧘 Kurz durchatmen	🧘 Take a breath	🧘 Respirer un instant	🧘 一息つく
-🧩 Geräte im Detail	🧩 Device details	🧩 Détails des appareils	🧩 デバイス詳細
-🫂 Kuscheln / Nähe	🫂 Cuddles / closeness	🫂 Câlins / proximité	🫂 寄り添う
-🫦 PCS	🫦 PCS	🫦 PCS	🫦 PCS
-〰 Vibration	〰 Vibration	〰 Vibration	〰 振動
+Snack	Snack	En-cas	おやつ
+Wasser trinken	Drink water	Boire de l'eau	水を飲む
+Nachfragen: Wie war es für dich?	Check in: how was it for you?	Demander : c'était comment pour toi ?	確認：どうだった？
+Grenzen für nächstes Mal besprechen	Talk about limits for next time	Parler des limites pour la prochaine fois	次回の境界線を話し合う
+Lust & PCS	Lust & PCS	Désir & PCS	興奮 & PCS
+Rot = stoppt sofort alles und blockiert bis Grün, dämpft auf den eingestellten Anteil. Setzt den Avatar-Parameter (0 = grün, 1 = gelb, 2 = rot) – damit kann dein Avatar z. B. ein Lämpchen zeigen.	Red = stops everything at once and blocks until green, dampens to the set share. Sets the avatar parameter (0 = green, 1 = yellow, 2 = red) – so your avatar can show a light, for example.	arrête tout immédiatement et bloque jusqu'au vert, atténue à la part réglée. Définit le paramètre d'avatar (0 = vert, 1 = jaune, 2 = rouge) – ton avatar peut par ex. afficher un voyant.	すべて即停止し緑まで遮断、 設定した割合に抑制。アバターパラメーター（0 = 緑、1 = 黄、2 = 赤）を設定 – アバターでランプ表示などが可能。
+Kurz durchatmen	Take a breath	Respirer un instant	一息つく
+Geräte im Detail	Device details	Détails des appareils	デバイス詳細
+Kuscheln / Nähe	Cuddles / closeness	Câlins / proximité	寄り添う
+PCS	PCS	PCS	PCS
+Vibration	Vibration	Vibration	振動
 ↔ Oszillation	↔ Oscillation	↔ Oscillation	↔ オシレーション
-🔄 Rotation	🔄 Rotation	🔄 Rotation	🔄 回転
-🫸 Enge	🫸 Constriction	🫸 Constriction	🫸 締め付け
-🎈 Aufpumpen	🎈 Inflate	🎈 Gonflage	🎈 膨張
-📍 Position	📍 Position	📍 Position	📍 位置
-⏹ alles stoppen	⏹ stop everything	⏹ tout arrêter	⏹ すべて停止
-⏭ nächstes Muster	⏭ next pattern	⏭ motif suivant	⏭ 次のパターン
+Enge	Constriction	Constriction	締め付け
+Aufpumpen	Inflate	Gonflage	膨張
+alles stoppen	stop everything	tout arrêter	すべて停止
+nächstes Muster	next pattern	motif suivant	次のパターン
 – nichts	– nothing	– rien	– なし
 Langsamer	Slower	Plus lent	ゆっくり
 nur PCS	PCS only	PCS uniquement	PCSのみ
 eigene Berechnung	own calculation	calcul propre	独自計算
-🫁 Atem	🫁 Breath	🫁 Respiration	🫁 呼吸
-🪚 Sägezahn	🪚 Sawtooth	🪚 Dents de scie	🪚 ノコギリ波
-🚪 Klopfen	🚪 Knock	🚪 Toc-toc	🚪 ノック
-📈 Crescendo	📈 Crescendo	📈 Crescendo	📈 クレッシェンド
-🆘 Morse	🆘 Morse	🆘 Morse	🆘 モールス
-🎯 Kantenritt	🎯 Edge ride	🎯 Sur le fil	🎯 寸止め
-💥 Höhepunkt	💥 Climax	💥 Orgasme	💥 絶頂
+Atem	Breath	Respiration	呼吸
+Sägezahn	Sawtooth	Dents de scie	ノコギリ波
+Klopfen	Knock	Toc-toc	ノック
+Crescendo	Crescendo	Crescendo	クレッシェンド
+Morse	Morse	Morse	モールス
+Kantenritt	Edge ride	Sur le fil	寸止め
 Kommagetrennt: zeit, welt, spieler, dauer, musik, freunde, avatar, region, puls, lust, toy – leer = nur Untertitel	Comma-separated: zeit, welt, spieler, dauer, musik, freunde, avatar, region, puls, lust, toy – empty = subtitles only	Séparés par des virgules : zeit, welt, spieler, dauer, musik, freunde, avatar, region, puls, lust, toy – vide = seulement les sous-titres	カンマ区切り：zeit, welt, spieler, dauer, musik, freunde, avatar, region, puls, lust, toy – 空 = 字幕のみ
 Empfangs-Modus	Receive mode	Mode de réception	受信モード
 Nur OSCQuery	OSCQuery only	OSCQuery uniquement	OSCQueryのみ
@@ -1523,11 +1479,11 @@ Parameter geprüft	parameters checked	paramètres vérifiés	パラメーター�
 Liest die Parameter des getragenen Avatars (OSCQuery bzw. VRChat-OSC-Datei) und zeigt, welche Systeme er hat.	Reads the parameters of the worn avatar (OSCQuery or VRChat's OSC file) and shows which systems it has.	Lit les paramètres de l'avatar porté (OSCQuery ou fichier OSC de VRChat) et montre quels systèmes il possède.	着用中のアバターのパラメーター（OSCQueryまたはVRChatのOSCファイル）を読み取り、搭載システムを表示します。
 OGB/Enabled automatisch setzen (sonst liefern VRCFury-SPS-Kontakte nichts)	Set OGB/Enabled automatically (otherwise VRCFury SPS contacts deliver nothing)	Activer OGB/Enabled automatiquement (sinon les contacts SPS de VRCFury ne fournissent rien)	OGB/Enabledを自動で設定（設定しないとVRCFury SPSの接触値が届きません）
 Rückkanal: Stärke & Lust an den Avatar senden (NX/Toy, NX/Lust)	Feedback: send strength & lust to the avatar (NX/Toy, NX/Lust)	Retour : envoyer intensité et désir à l'avatar (NX/Toy, NX/Lust)	フィードバック：強度と興奮度をアバターに送信（NX/Toy、NX/Lust）
-✔ OGB/Enabled ist an – die SPS-Kontakte liefern Werte.	✔ OGB/Enabled is on – the SPS contacts deliver values.	✔ OGB/Enabled est actif – les contacts SPS fournissent des valeurs.	✔ OGB/Enabledはオン – SPSの接触値が届いています。
-ℹ OGB/Enabled ist aus – VRC Nexus schaltet es ein, sobald OGB/SPS oder Verknüpfungen aktiv sind.	ℹ OGB/Enabled is off – VRC Nexus turns it on as soon as OGB/SPS or links are active.	ℹ OGB/Enabled est désactivé – VRC Nexus l'active dès que OGB/SPS ou les liaisons sont actifs.	ℹ OGB/Enabledはオフ – OGB/SPSまたは連携が有効になるとVRC Nexusがオンにします。
-⚠ In VRCFury ist „Haptics“ beim Hochladen ausgeschaltet gewesen (OGB/HapticsDisabled) – dann gibt es keine Kontakte für Spielzeug.	⚠ “Haptics” was switched off in VRCFury when uploading (OGB/HapticsDisabled) – then there are no contacts for toys.	⚠ « Haptics » était désactivé dans VRCFury lors de l'envoi (OGB/HapticsDisabled) – il n'y a alors aucun contact pour les jouets.	⚠ アップロード時にVRCFuryの「Haptics」がオフでした（OGB/HapticsDisabled） – トイ用の接触がありません。
-ℹ Alte OGB-Namen (Pen/Orf) gefunden – werden weiter unterstützt; ein Update auf aktuelles SPS (VRCFury) wird empfohlen.	ℹ Old OGB names (Pen/Orf) found – still supported; updating to current SPS (VRCFury) is recommended.	ℹ Anciens noms OGB (Pen/Orf) trouvés – toujours pris en charge ; une mise à jour vers le SPS actuel (VRCFury) est recommandée.	ℹ 旧OGB名（Pen/Orf）を検出 – 引き続き対応。最新のSPS（VRCFury）への更新を推奨します。
-⚠ PCS-Menü gefunden, aber keine pcs/output/…-Parameter – die Ausgabe-Parameter müssen in den Expression Parameters stehen.	⚠ PCS menu found, but no pcs/output/… parameters – the output parameters must be in the Expression Parameters.	⚠ Menu PCS trouvé, mais aucun paramètre pcs/output/… – les paramètres de sortie doivent figurer dans les Expression Parameters.	⚠ PCSメニューはありますがpcs/output/…パラメーターがありません – 出力パラメーターをExpression Parametersに含める必要があります。
+OGB/Enabled ist an – die SPS-Kontakte liefern Werte.	OGB/Enabled is on – the SPS contacts deliver values.	OGB/Enabled est actif – les contacts SPS fournissent des valeurs.	OGB/Enabledはオン – SPSの接触値が届いています。
+OGB/Enabled ist aus – VRC Nexus schaltet es ein, sobald OGB/SPS oder Verknüpfungen aktiv sind.	OGB/Enabled is off – VRC Nexus turns it on as soon as OGB/SPS or links are active.	OGB/Enabled est désactivé – VRC Nexus l'active dès que OGB/SPS ou les liaisons sont actifs.	OGB/Enabledはオフ – OGB/SPSまたは連携が有効になるとVRC Nexusがオンにします。
+In VRCFury ist „Haptics“ beim Hochladen ausgeschaltet gewesen (OGB/HapticsDisabled) – dann gibt es keine Kontakte für Spielzeug.	“Haptics” was switched off in VRCFury when uploading (OGB/HapticsDisabled) – then there are no contacts for toys.	« Haptics » était désactivé dans VRCFury lors de l'envoi (OGB/HapticsDisabled) – il n'y a alors aucun contact pour les jouets.	アップロード時にVRCFuryの「Haptics」がオフでした（OGB/HapticsDisabled） – トイ用の接触がありません。
+Alte OGB-Namen (Pen/Orf) gefunden – werden weiter unterstützt; ein Update auf aktuelles SPS (VRCFury) wird empfohlen.	Old OGB names (Pen/Orf) found – still supported; updating to current SPS (VRCFury) is recommended.	Anciens noms OGB (Pen/Orf) trouvés – toujours pris en charge ; une mise à jour vers le SPS actuel (VRCFury) est recommandée.	旧OGB名（Pen/Orf）を検出 – 引き続き対応。最新のSPS（VRCFury）への更新を推奨します。
+PCS-Menü gefunden, aber keine pcs/output/…-Parameter – die Ausgabe-Parameter müssen in den Expression Parameters stehen.	PCS menu found, but no pcs/output/… parameters – the output parameters must be in the Expression Parameters.	Menu PCS trouvé, mais aucun paramètre pcs/output/… – les paramètres de sortie doivent figurer dans les Expression Parameters.	PCSメニューはありますがpcs/output/…パラメーターがありません – 出力パラメーターをExpression Parametersに含める必要があります。
 Kein SPS/OGB/PCS an diesem Avatar gefunden (oder OSC-Konfiguration noch nicht gelesen).	No SPS/OGB/PCS found on this avatar (or OSC configuration not read yet).	Aucun SPS/OGB/PCS trouvé sur cet avatar (ou configuration OSC pas encore lue).	このアバターにSPS/OGB/PCSは見つかりません（またはOSC設定が未読込）。
 per OSC erkannt	detected via OSC	détecté via OSC	OSCで検出
 per OSCQuery erkannt	detected via OSCQuery	détecté via OSCQuery	OSCQueryで検出
@@ -1621,8 +1577,8 @@ zu hoch ab (bpm)	too high from (bpm)	trop haute à partir de (bpm)	高すぎる(
 zu niedrig unter (bpm)	too low below (bpm)	trop basse en dessous de (bpm)	低すぎる(bpm 未満)
 für Sekunden	for seconds	pendant secondes	秒間
 höchstens alle Minuten	at most every minutes	au plus toutes les minutes	最短間隔(分)
-Quelle ist der Puls unter 💓 Puls. Keine medizinische Überwachung	Source is the heart rate under 💓 Heart rate. Not medical monitoring	La source est la fréquence cardiaque sous 💓 Pouls. Pas une surveillance médicale	ソースは 💓 心拍 の心拍数です。医療用の監視ではありません
-Schläft 💤	Sleeping 💤	Dort 💤	睡眠中 💤
+Quelle ist der Puls unter Puls. Keine medizinische Überwachung	Source is the heart rate under Heart rate. Not medical monitoring	La source est la fréquence cardiaque sous Pouls. Pas une surveillance médicale	ソースは 心拍 の心拍数です。医療用の監視ではありません
+Schläft	Sleeping	Dort	睡眠中
 Spielzeug gestoppt	toys stopped	jouets arrêtés	トイ停止
 Schlafmodus an	Sleep mode on	Mode sommeil activé	スリープモード オン
 Schlafmodus aus	Sleep mode off	Mode sommeil désactivé	スリープモード オフ
@@ -1742,11 +1698,11 @@ mit 18+-Inhalts-Tags besucht oder getragen	visited or worn with 18+ content tags
 In die Sammlung	Add to collection	Ajouter à la collection	コレクションに追加
 Nicht mehr vorschlagen	Don’t suggest again	Ne plus suggérer	今後おすすめしない
 Nichts passt zum Filter	Nothing matches the filter	Rien ne correspond au filtre	条件に一致するものはありません
-Noch leer – IDs oben eintragen oder in Welt-/Avatar-Fenstern auf „🔞 Sammlung“ tippen	Still empty – enter IDs above or tap “🔞 Collection” in world/avatar windows	Encore vide – saisis des ID ci-dessus ou touche « 🔞 Collection » dans les fenêtres de monde/avatar	まだ空です – 上にIDを入力するか、ワールド/アバター画面で「🔞 コレクション」をタップ
+Noch leer – IDs oben eintragen oder in Welt-/Avatar-Fenstern auf „18+ Sammlung“ tippen	Still empty – enter IDs above or tap “18+ Collection” in world/avatar windows	Encore vide – saisis des ID ci-dessus ou touche « 18+ Collection » dans les fenêtres de monde/avatar	まだ空です – 上にIDを入力するか、ワールド/アバター画面で「18+ コレクション」をタップ
 Welten/Avatare mit 18+-Inhalts-Tags vorschlagen	Suggest worlds/avatars with 18+ content tags	Suggérer les mondes/avatars avec des tags de contenu 18+	18+コンテンツタグ付きのワールド/アバターをおすすめ
 Besuche und Tragen automatisch zählen	Count visits and wearing automatically	Compter automatiquement les visites et le port	訪問と着用を自動でカウント
 im Privat-Modus verbergen	hide in private mode	masquer en mode privé	プライベートモードで隠す
-Die Sammlung liegt verschlüsselt nur auf diesem Gerät. Im Ghost18Profil erscheinen nur Einträge mit 👤 – sichtbar nur für Verified 18+ mit NSFW an	The collection is stored encrypted on this device only. Only entries with 👤 appear in the Ghost18Profil – visible only to Verified 18+ with NSFW on	La collection est stockée chiffrée uniquement sur cet appareil. Seules les entrées avec 👤 apparaissent dans le Ghost18Profil – visibles uniquement par les Verified 18+ avec NSFW activé	コレクションはこの端末にのみ暗号化して保存されます。Ghost18Profilには 👤 付きの項目だけが表示され、NSFW をオンにした Verified 18+ のみが閲覧できます
+Die Sammlung liegt verschlüsselt nur auf diesem Gerät. Im Ghost18Profil erscheinen nur Einträge mit – sichtbar nur für Verified 18+ mit NSFW an	The collection is stored encrypted on this device only. Only entries with appear in the Ghost18Profil – visible only to Verified 18+ with NSFW on	La collection est stockée chiffrée uniquement sur cet appareil. Seules les entrées avec apparaissent dans le Ghost18Profil – visibles uniquement par les Verified 18+ avec NSFW activé	コレクションはこの端末にのみ暗号化して保存されます。Ghost18Profilには 付きの項目だけが表示され、NSFW をオンにした Verified 18+ のみが閲覧できます
 Ungültige Welt-ID (wrld_…)	Invalid world ID (wrld_…)	ID de monde invalide (wrld_…)	無効なワールドID(wrld_…)
 Ungültige Avatar-ID (avtr_…)	Invalid avatar ID (avtr_…)	ID d’avatar invalide (avtr_…)	無効なアバターID(avtr_…)
 Name der neuen Liste:	Name of the new list:	Nom de la nouvelle liste :	新しいリストの名前:
@@ -1821,8 +1777,8 @@ Trends (7 Tage)	Trends (7 days)	Tendances (7 jours)	トレンド（7日間）
 Noch keine Hashtags diese Woche.	No hashtags this week yet.	Pas encore de hashtags cette semaine.	今週のハッシュタグはまだありません。
 Aktiv	Active	Actifs	アクティブ
 Meistbeachtet	Most noticed	Les plus remarqués	注目の投稿
-Du folgst noch niemandem – im Profil einer Person auf ⭐ Folgen tippen.	You don't follow anyone yet – tap ⭐ Follow on someone's profile.	Tu ne suis encore personne – touche ⭐ Suivre sur un profil.	まだ誰もフォローしていません – プロフィールで ⭐ フォローをタップ。
-Noch nichts gemerkt – bei einem Beitrag auf 🔖 tippen.	Nothing saved yet – tap 🔖 on a post.	Rien d'enregistré – touche 🔖 sur une publication.	まだ保存はありません – 投稿の 🔖 をタップ。
+Du folgst noch niemandem – im Profil einer Person auf Folgen tippen.	You don't follow anyone yet – tap Follow on someone's profile.	Tu ne suis encore personne – touche Suivre sur un profil.	まだ誰もフォローしていません – プロフィールで フォローをタップ。
+Noch nichts gemerkt – bei einem Beitrag auf tippen.	Nothing saved yet – tap on a post.	Rien d'enregistré – touche sur une publication.	まだ保存はありません – 投稿の をタップ。
 Client-API (WebSocket)	Client API (WebSocket)	API client (WebSocket)	クライアントAPI（WebSocket）
 Für eigene Skripte, Bots und Overlays: Befehle senden und Live-Ereignisse (Welt, Puls, Freunde …) empfangen. Nur vom eigenen PC erreichbar.	For your own scripts, bots and overlays: send commands and receive live events (world, heart rate, friends …). Only reachable from your own PC.	Pour tes scripts, bots et overlays : envoyer des commandes et recevoir des événements en direct (monde, pouls, amis …). Accessible uniquement depuis ton PC.	自作スクリプト・ボット・オーバーレイ向け：コマンド送信とライブイベント（ワールド、心拍、フレンド…）の受信。自分のPCからのみ接続可能。
 Doku	Docs	Doc	ドキュメント
@@ -1843,7 +1799,6 @@ Cambria / Georgia (mit Serifen)	Cambria / Georgia (serif)	Cambria / Georgia (ave
 Cascadia Mono (Monospace)	Cascadia Mono (monospace)	Cascadia Mono (chasse fixe)	Cascadia Mono（等幅）
 Comic Sans (verspielt)	Comic Sans (playful)	Comic Sans (ludique)	Comic Sans（遊び心）
 Impact (nur Überschriften, kräftig)	Impact (headings only, bold)	Impact (titres uniquement, gras)	Impact（見出し向け・太字）
-📁 Eigene Schrift-Datei	📁 Own font file	📁 Fichier de police personnel	📁 自分のフォントファイル
 Schrift für Überschriften	Font for headings	Police des titres	見出しのフォント
 Menü-Gruppen, Seitentitel und Kartenköpfe.	Menu groups, page titles and card headers.	Groupes de menu, titres de page et en-têtes de cartes.	メニューグループ、ページタイトル、カード見出し。
 wie oben	same as above	comme ci-dessus	上と同じ
@@ -1870,7 +1825,7 @@ Blau-Schwäche (Tritanopie)	Blue weakness (tritanopia)	Faiblesse du bleu (tritan
 Graustufen	Greyscale	Niveaux de gris	グレースケール
 Schrift-Datei …	Font file …	Fichier de police …	フォントファイル …
 eigene Schrift aktiv	own font active	police personnelle active	自分のフォントを使用中
-🔤 Schrift übernommen.	🔤 Font applied.	🔤 Police appliquée.	🔤 フォントを適用しました。
+Schrift übernommen.	Font applied.	Police appliquée.	フォントを適用しました。
 Eigene Schrift entfernt.	Own font removed.	Police personnelle supprimée.	自分のフォントを削除しました。
 Schrift zu groß (max. 3 MB).	Font too large (max. 3 MB).	Police trop lourde (max. 3 Mo).	フォントが大きすぎます（最大3 MB）。
 Bitte eine Schrift-Datei (TTF, OTF, WOFF oder WOFF2) wählen.	Please choose a font file (TTF, OTF, WOFF or WOFF2).	Choisis un fichier de police (TTF, OTF, WOFF ou WOFF2).	フォントファイル（TTF・OTF・WOFF・WOFF2）を選んでください。
@@ -1886,7 +1841,7 @@ Schlüssel-ID	Key ID	ID de clé	キーID
 Online geprüft	Checked online	Vérifiée en ligne	オンライン確認
 Online prüfen	Check online	Vérifier en ligne	オンラインで確認
 Zum Verlängern bei der Besitzerin melden – du bekommst einen neuen Schlüssel.	To extend it, contact the owner – you'll get a new key.	Pour la prolonger, contacte la propriétaire – tu recevras une nouvelle clé.	延長はオーナーに連絡してください – 新しいキーが届きます。
-✔ Online geprüft: gültig.	✔ Checked online: valid.	✔ Vérifiée en ligne : valide.	✔ オンライン確認：有効。
+Online geprüft: gültig.	Checked online: valid.	Vérifiée en ligne : valide.	オンライン確認：有効。
 Sperrliste aktualisiert.	Revocation list updated.	Liste de révocation mise à jour.	無効化リストを更新しました。
 Kein Freischalt-Schlüssel eingetragen.	No unlock key entered.	Aucune clé de déverrouillage saisie.	解除キーが入力されていません。
 Gesperrte Schlüssel erst entsperren.	Unrevoke the key first.	Débloque d'abord la clé.	先にキーの無効化を解除してください。
@@ -1927,24 +1882,20 @@ gelöst	unlinked	déliée	解除済み
 Nur meine Verbindungen (angenommene Anfragen)	Only my connections (accepted requests)	Seulement mes connexions (demandes acceptées)	つながりのみ（承認済みリクエスト）
 NSFW-Avatare	NSFW avatars	Avatars NSFW	NSFWアバター
 NSFW-Welten	NSFW worlds	Mondes NSFW	NSFWワールド
-💓 Puls über	💓 Heart rate above	💓 Pouls au-dessus de	💓 心拍数が次を超えた
-💙 Puls unter	💙 Heart rate below	💙 Pouls en dessous de	💙 心拍数が次を下回った
-🟢 Freund kommt online	🟢 Friend comes online	🟢 Un·e ami·e se connecte	🟢 フレンドがオンライン
-⚫ Freund geht offline	⚫ Friend goes offline	⚫ Un·e ami·e se déconnecte	⚫ フレンドがオフライン
-💤 Schlafmodus an	💤 Sleep mode on	💤 Mode sommeil activé	💤 スリープモードON
-⏰ Schlafmodus aus	⏰ Sleep mode off	⏰ Mode sommeil désactivé	⏰ スリープモードOFF
-🎵 Neuer Song	🎵 New song	🎵 Nouveau morceau	🎵 新しい曲
-🎛 Stream Deck / Knopf	🎛 Stream Deck / button	🎛 Stream Deck / bouton	🎛 Stream Deck / ボタン
+Puls über	Heart rate above	Pouls au-dessus de	心拍数が次を超えた
+Puls unter	Heart rate below	Pouls en dessous de	心拍数が次を下回った
+Freund kommt online	Friend comes online	Un·e ami·e se connecte	フレンドがオンライン
+Freund geht offline	Friend goes offline	Un·e ami·e se déconnecte	フレンドがオフライン
+Neuer Song	New song	Nouveau morceau	新しい曲
+Stream Deck / Knopf	Stream Deck / button	Stream Deck / bouton	Stream Deck / ボタン
 Name (leer = alle)	Name (empty = all)	Nom (vide = tous)	名前（空欄＝全員）
 ▶ auslösen	▶ run	▶ lancer	▶ 実行
-🕒 nur	🕒 only	🕒 seulement	🕒 のみ
 Zeitfenster (leer = immer), auch über Mitternacht	Time window (empty = always), also across midnight	Plage horaire (vide = toujours), aussi après minuit	時間帯（空欄＝常時）、深夜をまたいでもOK
-💓 Puls-Spitze	💓 Heart rate peak	💓 Pic de pouls	💓 心拍ピーク
-😌 Wieder ruhig	😌 Calm again	😌 De nouveau calme	😌 落ち着いた
-🟢 Freund online	🟢 Friend online	🟢 Ami·e en ligne	🟢 フレンドオンライン
-🎵 Song-Ansage	🎵 Song announcement	🎵 Annonce du morceau	🎵 曲のお知らせ
-💤 Gute Nacht	💤 Good night	💤 Bonne nuit	💤 おやすみ
-🎛 Hype-Knopf	🎛 Hype button	🎛 Bouton hype	🎛 盛り上げボタン
+Puls-Spitze	Heart rate peak	Pic de pouls	心拍ピーク
+Wieder ruhig	Calm again	De nouveau calme	落ち着いた
+Freund online	Friend online	Ami·e en ligne	フレンドオンライン
+Song-Ansage	Song announcement	Annonce du morceau	曲のお知らせ
+Hype-Knopf	Hype button	Bouton hype	盛り上げボタン
 Kein getragener Avatar erkannt.	No worn avatar detected.	Aucun avatar porté détecté.	装着中のアバターが見つかりません。
 Noch keine Presets.	No presets yet.	Pas encore de préréglages.	プリセットはまだありません。
 In die Zwischenablage kopiert.	Copied to clipboard.	Copié dans le presse-papiers.	クリップボードにコピーしました。
@@ -1954,7 +1905,7 @@ Noch keine eigenen Szenen.	No scenes of your own yet.	Pas encore de scènes à t
 Neue Szene bauen	Build a new scene	Créer une nouvelle scène	新しいシーンを作る
 Runden	Rounds	Tours	ラウンド
 Steigerung	Build-up	Montée	段階的強化
-Steigerung: jede Runde wird um so viel Prozent stärker (höchstens 100 %). Rot auf der Ampel, ⏹ oder Panik beenden sofort.	Build-up: each round gets this many percent stronger (max 100 %). Red on the traffic light, ⏹ or panic stop at once.	Montée : chaque tour devient plus fort de ce pourcentage (max. 100 %). Le rouge, ⏹ ou la panique arrêtent tout de suite.	段階的強化：ラウンドごとにこの割合だけ強くなります（最大100%）。信号の赤、⏹、パニックで即停止。
+Steigerung: jede Runde wird um so viel Prozent stärker (höchstens 100 %). Rot auf der Ampel, oder Panik beenden sofort.	Build-up: each round gets this many percent stronger (max 100 %). Red on the traffic light, or panic stop at once.	Montée : chaque tour devient plus fort de ce pourcentage (max. 100 %). Le rouge, ou la panique arrêtent tout de suite.	段階的強化：ラウンドごとにこの割合だけ強くなります（最大100%）。信号の赤、、パニックで即停止。
 Höchstens 30 Schritte.	At most 30 steps.	30 étapes maximum.	最大30ステップです。
 Schritt	Step	Étape	ステップ
 Nächster Schritt	Next step	Étape suivante	次のステップ
@@ -1968,10 +1919,8 @@ Name der App, z. B. Mein Overlay	App name, e.g. My overlay	Nom de l'app, p. ex. 
 Was darf welche Stufe?	What can each level do?	Que peut faire chaque niveau ?	各レベルでできること
 Kopiert.	Copied.	Copié.	コピーしました。
 App-Schlüssel sperren? Die App verliert sofort den Zugriff.	Revoke app key? The app loses access immediately.	Révoquer la clé ? L'app perd l'accès immédiatement.	アプリキーを無効化しますか？アプリは即座にアクセスを失います。
-📖 Nur lesen	📖 Read only	📖 Lecture seule	📖 読み取りのみ
-💬 Chatbox & Status	💬 Chatbox & status	💬 Chatbox & statut	💬 チャットボックスとステータス
-🎚 Avatar & OSC	🎚 Avatar & OSC	🎚 Avatar & OSC	🎚 アバターとOSC
-🔓 Alles	🔓 Everything	🔓 Tout	🔓 すべて
+Nur lesen	Read only	Lecture seule	読み取りのみ
+Chatbox & Status	Chatbox & status	Chatbox & statut	チャットボックスとステータス
 Zustand abfragen und Ereignisse empfangen – keine Befehle.	Read state and receive events – no commands.	Lire l'état et recevoir les événements – aucune commande.	状態の取得とイベント受信のみ – コマンドなし。
 Zusätzlich Chatbox, Tippen, Status, Rotator, Vorlesen.	Plus chatbox, typing, status, rotator, text-to-speech.	En plus : chatbox, saisie, statut, rotateur, lecture vocale.	さらにチャットボックス、入力中表示、ステータス、ローテーター、読み上げ。
 Zusätzlich Parameter, Eingaben, Presets, Kamera, Avatar wechseln.	Plus parameters, inputs, presets, camera, avatar switching.	En plus : paramètres, entrées, préréglages, caméra, changement d'avatar.	さらにパラメーター、入力、プリセット、カメラ、アバター変更。
@@ -1981,13 +1930,8 @@ CPU (Hintergrund)	CPU (background)	CPU (arrière-plan)	CPU（バックグラウ�
 Verzögerung	Lag	Latence	遅延
 API-Verbindungen	API connections	Connexions API	API接続
 Tastenkürzel (global)	Keyboard shortcuts (global)	Raccourcis clavier (globaux)	キーボードショートカット（グローバル）
-🚨 Panik (NSFW ganz aus)	🚨 Panic (NSFW fully off)	🚨 Panique (NSFW totalement coupé)	🚨 パニック（NSFWを完全オフ）
-🔄 Chatbox-Rotator an/aus	🔄 Chatbox rotator on/off	🔄 Rotateur de chatbox on/off	🔄 チャットボックスローテーターON/OFF
-💤 Schlafmodus an/aus	💤 Sleep mode on/off	💤 Mode sommeil on/off	💤 スリープモードON/OFF
-🔇 Stummschalten (VRChat)	🔇 Mute (VRChat)	🔇 Couper le micro (VRChat)	🔇 ミュート（VRChat）
-🧹 Chatbox leeren	🧹 Clear chatbox	🧹 Vider la chatbox	🧹 チャットボックスを消去
-🥽 VR-Overlay ein/aus	🥽 VR overlay on/off	🥽 Overlay VR on/off	🥽 VRオーバーレイON/OFF
-🪟 VRC Nexus nach vorne holen	🪟 Bring VRC Nexus to front	🪟 Mettre VRC Nexus au premier plan	🪟 VRC Nexusを前面に
+VR-Overlay ein/aus	VR overlay on/off	Overlay VR on/off	VRオーバーレイON/OFF
+VRC Nexus nach vorne holen	Bring VRC Nexus to front	Mettre VRC Nexus au premier plan	VRC Nexusを前面に
 z. B. Ctrl+Alt+P · leer = aus · wirkt auch, wenn VRChat im Vordergrund ist	e.g. Ctrl+Alt+P · empty = off · also works while VRChat is in front	p. ex. Ctrl+Alt+P · vide = désactivé · fonctionne aussi quand VRChat est au premier plan	例：Ctrl+Alt+P · 空欄＝オフ · VRChatが前面でも有効
 Immer melden (auch in der Nicht-stören-Zeit)	Always notify (even during quiet hours)	Toujours notifier (même en mode ne pas déranger)	常に通知（おやすみ時間中も）
 Namen, mit Komma getrennt – z. B. deine engsten Freunde.	Names, comma-separated – e.g. your closest friends.	Noms séparés par des virgules – p. ex. tes ami·e·s les plus proches.	名前をカンマ区切りで – 例：親しいフレンド。
@@ -1997,8 +1941,8 @@ Schlafmodus an/aus	Sleep mode on/off	Mode sommeil on/off	スリープモードON
 Chatbox-Rotator an/aus	Chatbox rotator on/off	Rotateur de chatbox on/off	チャットボックスローテーターON/OFF
 Stummschalten (VRChat)	Mute (VRChat)	Couper le micro (VRChat)	ミュート（VRChat）
 Einstellungen öffnen	Open settings	Ouvrir les paramètres	設定を開く
-⬇ Regeln teilen (Datei)	⬇ Share rules (file)	⬇ Partager les règles (fichier)	⬇ ルールを共有（ファイル）
-⬆ Regeln importieren	⬆ Import rules	⬆ Importer des règles	⬆ ルールを読み込む
+Regeln teilen (Datei)	Share rules (file)	Partager les règles (fichier)	ルールを共有（ファイル）
+Regeln importieren	Import rules	Importer des règles	ルールを読み込む
 Profilbanner auf den Freundes-Karten	Profile banner on friend cards	Bannière de profil sur les cartes d'ami·e·s	フレンドカードにプロフィールバナー
 Das große Profilbild aus VRChat (VRC+) als Hintergrund der Karte.	The large VRChat profile picture (VRC+) as the card background.	La grande photo de profil VRChat (VRC+) en fond de carte.	VRChatの大きなプロフィール画像（VRC+）をカード背景に。
 kräftig	strong	marqué	はっきり
@@ -2026,15 +1970,10 @@ Tippen	Typing	Saisie	入力中
 Hinweis	Notice	Notification	通知
 Szene	Scene	Scène	シーン
 Dort seit	There since	Là depuis	滞在時間
-🪟 Mini-Modus ein/aus	🪟 Mini mode on/off	🪟 Mode mini on/off	🪟 ミニモードON/OFF
 Mini-Modus ein/aus	Mini mode on/off	Mode mini on/off	ミニモードON/OFF
-🎵 Jetzt läuft	🎵 Now playing	🎵 En cours	🎵 再生中
-🌐 Welt-Info	🌐 World info	🌐 Infos du monde	🌐 ワールド情報
-🕒 Uhr & Datum	🕒 Time & date	🕒 Heure & date	🕒 時刻と日付
-💤 AFK	💤 AFK	💤 AFK	💤 AFK
-👋 Begrüßung	👋 Greeting	👋 Accueil	👋 あいさつ
-🎄 Countdown	🎄 Countdown	🎄 Compte à rebours	🎄 カウントダウン
-🎮 Status	🎮 Status	🎮 Statut	🎮 ステータス
+Jetzt läuft	Now playing	En cours	再生中
+Welt-Info	World info	Infos du monde	ワールド情報
+Uhr & Datum	Time & date	Heure & date	時刻と日付
 Offline – du siehst die zuletzt gespeicherten Daten. Abgleich, sobald wieder Netz da ist.	Offline – you're seeing the last saved data. Syncing as soon as you're back online.	Hors ligne – tu vois les dernières données enregistrées. Synchronisation dès le retour du réseau.	オフライン – 最後に保存したデータを表示中。接続が戻り次第同期します。
 Wieder online – gleiche ab …	Back online – syncing …	De nouveau en ligne – synchronisation …	オンラインに復帰 – 同期中 …
 AN	ON	ACTIVÉ	オン
@@ -2240,7 +2179,7 @@ Jahre	years	ans	年
 Nächste Events	Next events	Prochains événements	次のイベント
 Keine Events geplant.	No events planned.	Aucun événement prévu.	予定されたイベントはありません。
 Noch keine Daten – App einmal öffnen.	No data yet – open the app once.	Pas encore de données – ouvre l'appli une fois.	まだデータがありません – アプリを一度開いてください。
-Alles gelesen 🎉	All read 🎉	Tout est lu 🎉	すべて既読 🎉
+Alles gelesen	All read	Tout est lu	すべて既読
 Nicht mit dem PC gekoppelt – tippen zum Koppeln	Not paired with the PC – tap to pair	Pas couplé au PC – touche pour coupler	PCと未ペアリング – タップしてペアリング
 PC gerade nicht erreichbar	PC currently unreachable	PC injoignable pour le moment	PCに接続できません
 Für Panik vom Handy erst mit dem PC koppeln.	To use panic from the phone, pair with the PC first.	Pour la panique depuis le téléphone, couple d'abord le PC.	スマホからパニックを使うには先にPCとペアリングしてください。
@@ -2349,7 +2288,7 @@ Raids	Raids	Raids	レイド
 Stream-Leiste oben	Stream bar on top	Barre de stream en haut	上部のストリームバー
 OBS → Quelle „Browser“ → Adresse aus Einstellungen → Integrationen („Stream-Leiste oben“), Größe 1920 × 260. Zeigt Welt, Puls, Song, Ziel, Umfrage und ein Laufband mit den letzten Unterstützern und diesen Infos:	OBS → source “Browser” → address from Settings → Integrations (“Stream bar on top”), size 1920 × 260. Shows world, heart rate, song, goal, poll and a ticker with the latest supporters and these infos:	OBS → source « Navigateur » → adresse dans Paramètres → Intégrations (« Barre de stream en haut »), taille 1920 × 260. Affiche monde, pouls, musique, objectif, sondage et un bandeau avec les derniers soutiens et ces infos :	OBS → ソース「ブラウザ」→ 設定 → 連携（「上部のストリームバー」）のアドレス、サイズ1920×260。ワールド、心拍、曲、目標、投票、最新サポーターとこの情報のティッカーを表示：
 Eine Info pro Zeile	One info per line	Une info par ligne	1行に1つの情報
-Zähler (z. B. 💀 Tode) laufen automatisch mit. Im Privat-Modus steht „🔒 Privat“ statt der Welt.	Counters (e.g. 💀 deaths) are included automatically. In private mode it shows “🔒 Private” instead of the world.	Les compteurs (p. ex. 💀 morts) suivent automatiquement. En mode privé, « 🔒 Privé » remplace le monde.	カウンター（例：💀 死亡数）も自動で表示。プライベートモードではワールドの代わりに「🔒 プライベート」。
+Zähler (z. B. Tode) laufen automatisch mit. Im Privat-Modus steht „Privat“ statt der Welt.	Counters (e.g. deaths) are included automatically. In private mode it shows “ Private” instead of the world.	Les compteurs (p. ex. morts) suivent automatiquement. En mode privé, « Privé » remplace le monde.	カウンター（例： 死亡数）も自動で表示。プライベートモードではワールドの代わりに「 プライベート」。
 Twitch-Panel (Erweiterung unter dem Stream)	Twitch panel (extension below the stream)	Panneau Twitch (extension sous le stream)	Twitchパネル（配信下の拡張機能）
 Panel mit Daten versorgen	Supply the panel with data	Alimenter le panneau en données	パネルにデータを送る
 (alle 15 s über die GhostNode-Webseite)	(every 15 s via the GhostNode website)	(toutes les 15 s via le site GhostNode)	（GhostNodeサイト経由で15秒ごと）
@@ -2444,7 +2383,6 @@ Der letzte Start ist hängen geblieben – die App ist deshalb auf der Startseit
 Bericht kopieren	Copy report	Copier le rapport	レポートをコピー
 Sicherer Start …	Safe start …	Démarrage sécurisé …	セーフ起動中 …
 Steckbriefe	Profiles	Fiches	プロフィール
-📚 Steckbriefe	📚 Profiles	📚 Fiches	📚 プロフィール
 Welten & Avatare	Worlds & avatars	Mondes & avatars	ワールドとアバター
 Bild (https, png/jpg/webp)	Image (https, png/jpg/webp)	Image (https, png/jpg/webp)	画像（https、png/jpg/webp）
 Creator (Name)	Creator (name)	Créateur (nom)	クリエイター（名前）
@@ -2460,38 +2398,30 @@ Shop- und Profil-Links (eine pro Zeile, https – Booth, Gumroad, Jinxxy, Ko-fi,
 Tippe einen Tag an, um zuzustimmen (oder es zurückzunehmen).	Tap a tag to agree (or to take it back).	Touche un tag pour l'approuver (ou le retirer).	タグをタップして賛成（または取り消し）。
 Was du machst (Komma-getrennt, z. B. Welten, Shader, 3D-Modelle)	What you make (comma-separated, e.g. worlds, shaders, 3D models)	Ce que tu fais (séparé par des virgules, p. ex. mondes, shaders, modèles 3D)	制作物（カンマ区切り、例：ワールド、シェーダー、3Dモデル）
 Über dich	About you	À propos de toi	自己紹介
-✏ Bearbeiten	✏ Edit	✏ Modifier	✏ 編集
-✏ Steckbrief bearbeiten	✏ Edit profile	✏ Modifier la fiche	✏ プロフィールを編集
-➕ Neuer Steckbrief	➕ New profile	➕ Nouvelle fiche	➕ 新しいプロフィール
-⭐ Bewerten	⭐ Rate	⭐ Noter	⭐ 評価する
-⭐ Beste	⭐ Best	⭐ Meilleurs	⭐ 高評価
+Steckbrief bearbeiten	Edit profile	Modifier la fiche	プロフィールを編集
+Neuer Steckbrief	New profile	Nouvelle fiche	新しいプロフィール
+Bewerten	Rate	Noter	評価する
+Beste	Best	Meilleurs	高評価
 ＋ Tag	＋ Tag	＋ Tag	＋ タグ
-🆕 Neueste	🆕 Newest	🆕 Plus récents	🆕 新着
-🌐 Welt	🌐 World	🌐 Monde	🌐 ワールド
-🌐 Welten	🌐 Worlds	🌐 Mondes	🌐 ワールド
-🎭 Avatar	🎭 Avatar	🎭 Avatar	🎭 アバター
-🎭 Avatare	🎭 Avatars	🎭 Avatars	🎭 アバター
-🎨 Dein Creator-Profil	🎨 Your creator profile	🎨 Ton profil de créateur	🎨 あなたのクリエイタープロフィール
-🎨 Mein Creator-Profil	🎨 My creator profile	🎨 Mon profil de créateur	🎨 マイクリエイタープロフィール
-🏷 Tags der Community	🏷 Community tags	🏷 Tags de la communauté	🏷 コミュニティのタグ
-💬 Bewertungen	💬 Reviews	💬 Avis	💬 レビュー
-💬 Meiste Bewertungen	💬 Most reviews	💬 Plus d'avis	💬 レビュー数順
-🔗 Öffentliche Seite	🔗 Public page	🔗 Page publique	🔗 公開ページ
+Neueste	Newest	Plus récents	新着
+Dein Creator-Profil	Your creator profile	Ton profil de créateur	あなたのクリエイタープロフィール
+Mein Creator-Profil	My creator profile	Mon profil de créateur	マイクリエイタープロフィール
+Tags der Community	Community tags	Tags de la communauté	コミュニティのタグ
+Bewertungen	Reviews	Avis	レビュー
+Meiste Bewertungen	Most reviews	Plus d'avis	レビュー数順
+Öffentliche Seite	Public page	Page publique	公開ページ
 Name, Creator oder wrld_/avtr_-ID	Name, creator or wrld_/avtr_ ID	Nom, créateur ou ID wrld_/avtr_	名前、クリエイター、または wrld_/avtr_ ID
 Was gefällt dir? (optional)	What do you like? (optional)	Qu'est-ce qui te plaît ? (facultatif)	気に入った点は？（任意）
 z. B. chill, spiegel, quest	e.g. chill, mirror, quest	p. ex. chill, miroir, quest	例：chill、ミラー、quest
-📝 Steckbrief gespeichert.	📝 Profile saved.	📝 Fiche enregistrée.	📝 プロフィールを保存しました。
+Steckbrief gespeichert.	Profile saved.	Fiche enregistrée.	プロフィールを保存しました。
 Bewertung gelöscht.	Review deleted.	Avis supprimé.	レビューを削除しました。
-⏳ Bewertung wird geprüft (Wortfilter).	⏳ Review is being checked (word filter).	⏳ Avis en cours de vérification (filtre).	⏳ レビューを確認中（ワードフィルター）。
-⭐ Danke für deine Bewertung!	⭐ Thanks for your review!	⭐ Merci pour ton avis !	⭐ レビューありがとう！
-🎨 Creator-Profil gespeichert.	🎨 Creator profile saved.	🎨 Profil de créateur enregistré.	🎨 クリエイタープロフィールを保存しました。
+Bewertung wird geprüft (Wortfilter).	Review is being checked (word filter).	Avis en cours de vérification (filtre).	レビューを確認中（ワードフィルター）。
+Danke für deine Bewertung!	Thanks for your review!	Merci pour ton avis !	レビューありがとう！
+Creator-Profil gespeichert.	Creator profile saved.	Profil de créateur enregistré.	クリエイタープロフィールを保存しました。
 Heute in VRChat	Today in VRChat	Aujourd'hui sur VRChat	今日のVRChat
-📚 Neue Steckbriefe	📚 New profiles	📚 Nouvelles fiches	📚 新しいプロフィール
-🏠 Neue Clubs	🏠 New clubs	🏠 Nouveaux clubs	🏠 新しいクラブ
+Neue Steckbriefe	New profiles	Nouvelles fiches	新しいプロフィール
+Neue Clubs	New clubs	Nouveaux clubs	新しいクラブ
 Vertrauen & Fürsorge	Trust & care	Confiance & bienveillance	信頼とケア
-💞 Partner	💞 Partner	💞 Partenaire	💞 パートナー
-🤝 Vertraut	🤝 Trusted	🤝 De confiance	🤝 信頼
-👋 Bekannt	👋 Acquaintance	👋 Connaissance	👋 知り合い
 Fernsteuerung	Remote control	Contrôle à distance	リモート操作
 Gemeinsame Szenen	Shared scenes	Scènes partagées	共有シーン
 Grenzen sehen	See limits	Voir les limites	境界を見る
@@ -2515,9 +2445,8 @@ Lege zuerst eine Vertrauensperson mit dem Recht „Check-in“ an.	First add a t
 Aftercare	Aftercare	Aftercare	アフターケア
 Nach einer Session (oder nach dem Safeword) fragt VRC Nexus sanft nach, wie es dir geht. Deine Antwort bleibt hier.	After a session (or after the safeword) VRC Nexus gently asks how you are. Your answer stays here.	Après une session (ou après le safeword), VRC Nexus demande doucement comment tu vas. Ta réponse reste ici.	セッション後（またはセーフワード後）にやさしく様子を尋ねます。回答はここに残ります。
 Nächster Check-in um	Next check-in at	Prochain check-in à	次のチェックイン
-💚 Gut	💚 Good	💚 Bien	💚 良い
-🫖 Brauche eine Pause	🫖 Need a break	🫖 Besoin d'une pause	🫖 休憩したい
-💬 Möchte reden	💬 Want to talk	💬 Envie de parler	💬 話したい
+Brauche eine Pause	Need a break	Besoin d'une pause	休憩したい
+Möchte reden	Want to talk	Envie de parler	話したい
 auch nach dem Safeword	also after the safeword	aussi après le safeword	セーフワード後も
 Session beendet	Session ended	Session terminée	セッション終了
 Event-Ampel	Event traffic light	Feu d'événement	イベント信号
@@ -2536,28 +2465,22 @@ Teilen	Share	Partager	共有
 Grenzen-Vorschau	Limits preview	Aperçu des limites	境界プレビュー
 Kurze Beschreibung für die Vorlagen-Bibliothek (optional):	Short description for the template library (optional):	Courte description pour la bibliothèque de modèles (facultatif) :	テンプレートライブラリ用の短い説明（任意）：
 Dein Grenzen-Profil als Vorschau mitschicken? (OK = ja, Abbrechen = nein)	Attach your limits profile as a preview? (OK = yes, Cancel = no)	Joindre ton profil de limites en aperçu ? (OK = oui, Annuler = non)	境界プロフィールをプレビューとして添付しますか？（OK＝はい、キャンセル＝いいえ）
-💞 Paar-Profil anlegen	💞 Create couple profile	💞 Créer un profil de couple	💞 カップルプロフィールを作成
+Paar-Profil anlegen	Create couple profile	Créer un profil de couple	カップルプロフィールを作成
 VRChat-ID deines Gegenübers	Your partner's VRChat ID	ID VRChat de ton/ta partenaire	相手のVRChat ID
 Name des Paares	Couple name	Nom du couple	カップル名
 Über uns	About us	À propos de nous	私たちについて
 Wir suchen / mögen	We're looking for / we like	Nous cherchons / aimons	探している / 好きなこと
-💌 Einladen	💌 Invite	💌 Inviter	💌 招待
-✅ Bestätigen	✅ Confirm	✅ Confirmer	✅ 確認
-✏ Ändern	✏ Edit	✏ Modifier	✏ 編集
 Vorschlagen	Propose	Proposer	提案
-📝 Vorgeschlagene Änderung	📝 Proposed change	📝 Modification proposée	📝 提案された変更
-💑 Paare	💑 Couples	💑 Couples	💑 カップル
+Vorgeschlagene Änderung	Proposed change	Modification proposée	提案された変更
+Paare	Couples	Couples	カップル
 Noch keine Paar-Profile.	No couple profiles yet.	Pas encore de profils de couple.	カップルプロフィールはまだありません。
-📚 Vorlagen-Bibliothek	📚 Template library	📚 Bibliothèque de modèles	📚 テンプレートライブラリ
-🎭 Fantasie	🎭 Fantasy	🎭 Fantasme	🎭 ファンタジー
-🧱 Szene	🧱 Scene	🧱 Scène	🧱 シーン
-📥 Meist übernommen	📥 Most used	📥 Plus utilisés	📥 よく使われる
+Vorlagen-Bibliothek	Template library	Bibliothèque de modèles	テンプレートライブラリ
+Fantasie	Fantasy	Fantasme	ファンタジー
+Meist übernommen	Most used	Plus utilisés	よく使われる
 nur meine	only mine	seulement les miens	自分のみ
-📥 Übernehmen	📥 Take over	📥 Reprendre	📥 取り込む
 Deine Bewertung:	Your rating:	Ta note :	あなたの評価：
 ← Zurück	← Back	← Retour	← 戻る
-⏳ wird geprüft	⏳ under review	⏳ en vérification	⏳ 確認中
-🚪 Einlass-Liste	🚪 Door list	🚪 Liste d'entrée	🚪 入場リスト
+Einlass-Liste	Door list	Liste d'entrée	入場リスト
 Noch keine Zusagen.	No confirmations yet.	Pas encore de confirmations.	まだ参加表明はありません。
 Ich habe die Regeln gelesen und halte mich daran.	I have read the rules and will follow them.	J'ai lu les règles et je les respecte.	ルールを読み、守ります。
 Bitte bestätige die Regeln.	Please confirm the rules.	Merci de confirmer les règles.	ルールを確認してください。
@@ -2576,23 +2499,16 @@ Ungelesene Benachrichtigungen zeigen	Show unread notifications	Afficher les noti
 Welt zeigen (nie im Privat-Modus)	Show world (never in private mode)	Afficher le monde (jamais en mode privé)	ワールドを表示（プライベートモードでは非表示）
 Hinweis „Schlafmodus an“	“Sleep mode on” note	Indication « mode sommeil »	「スリープモード中」表示
 Anzahl Events	Number of events	Nombre d'événements	イベント数
-Nur Gruppen, denen ich folge (⭐)	Only groups I follow (⭐)	Seulement les groupes suivis (⭐)	フォロー中のグループのみ（⭐）
+Nur Gruppen, denen ich folge ()	Only groups I follow ()	Seulement les groupes suivis ()	フォロー中のグループのみ（）
 Jubiläen und Geburtstage	Anniversaries and birthdays	Anniversaires et dates	記念日と誕生日
 Anzahl Einträge	Number of entries	Nombre d'entrées	件数
 Nachrichtentext zeigen	Show message text	Afficher le texte	メッセージ本文を表示
 Zähler oben rechts	Counter top right	Compteur en haut à droite	右上のカウンター
-🛑 Panik-Knopf zeigen	Show 🛑 panic button	Afficher le bouton 🛑 panique	🛑 パニックボタンを表示
+Panik-Knopf zeigen	Show panic button	Afficher le bouton panique	パニックボタンを表示
 Beim Tippen öffnen	Open on tap	Ouvrir au toucher	タップで開く
 Dieses Widget hat keine weiteren Einstellungen.	This widget has no further settings.	Ce widget n'a pas d'autres réglages.	このウィジェットに他の設定はありません。
-🏠 Start	🏠 Home	🏠 Accueil	🏠 ホーム
-👥 Freunde	👥 Friends	👥 Amis	👥 フレンド
-🫂 Community	🫂 Community	🫂 Communauté	🫂 コミュニティ
-📅 Kalender	📅 Calendar	📅 Calendrier	📅 カレンダー
-🔔 Benachrichtigungen	🔔 Notifications	🔔 Notifications	🔔 通知
-🎛 Knöpfe	🎛 Buttons	🎛 Boutons	🎛 ボタン
-🖥 PC	🖥 PC	🖥 PC	🖥 PC
-🔞 18+	🔞 18+	🔞 18+	🔞 18+
-⚙ Einstellungen	⚙ Settings	⚙ Réglages	⚙ 設定
+PC	PC	PC	PC
+18+	18+	18+	18+
 Leistungsmessung	Performance check	Mesure des performances	パフォーマンス測定
 Wie viel Arbeitsspeicher und CPU braucht VRC Nexus wirklich – besonders während VR? Miss am besten eine ganze VR-Sitzung und schick uns den Bericht, wenn etwas auffällt.	How much memory and CPU does VRC Nexus really use – especially in VR? Best measure a whole VR session and send us the report if something stands out.	Combien de mémoire et de CPU VRC Nexus utilise-t-il vraiment – surtout en VR ? Mesure de préférence une session VR entière et envoie-nous le rapport si quelque chose te frappe.	VRC Nexusが実際に使うメモリとCPUは？特にVR中。VRセッション全体を測定し、気になる点があればレポートを送ってください。
 Hier wird nur der App-Prozess gemessen – die vollständige Messung gibt es in der Windows-App.	Only the app process is measured here – the full check is in the Windows app.	Seul le processus de l'app est mesuré ici – la mesure complète est dans l'app Windows.	ここではアプリのプロセスのみ測定します。完全な測定はWindows版で。
@@ -2622,9 +2538,8 @@ der Zeit in VR	of the time in VR	du temps en VR	VR時間の割合
 Noch keine Messungen.	No measurements yet.	Pas encore de mesures.	まだ測定はありません。
 Messung löschen?	Delete measurement?	Supprimer la mesure ?	測定を削除しますか？
 Messung	Measurement	Mesure	測定
-🟢 unkritisch	🟢 fine	🟢 sans souci	🟢 問題なし
-🟡 merklich	🟡 noticeable	🟡 perceptible	🟡 やや高い
-🔴 hoch	🔴 high	🔴 élevé	🔴 高い
+unkritisch	fine	sans souci	問題なし
+merklich	noticeable	perceptible	やや高い
 Hoher Arbeitsspeicher – viele offene Bereiche/Fenster oder ein Leck möglich.	High memory – many open sections/windows or a leak possible.	Mémoire élevée – beaucoup de sections/fenêtres ouvertes ou une fuite possible.	メモリ使用量が多い – 多くの画面を開いているか、リークの可能性。
 Arbeitsspeicher spürbar, aber im üblichen Rahmen einer Electron-App.	Noticeable memory, but normal for an Electron app.	Mémoire perceptible, mais normale pour une app Electron.	メモリはやや多いが、Electronアプリとしては通常範囲。
 Hohe CPU-Last im Hintergrund – das kann in VR Frames kosten.	High background CPU load – this can cost frames in VR.	Charge CPU élevée en arrière-plan – cela peut coûter des images en VR.	バックグラウンドのCPU負荷が高い – VRでフレームが落ちる可能性。
@@ -2637,8 +2552,8 @@ Kurze Messung – für eine sichere Aussage mindestens 2 Minuten, besser eine ga
 Kein Handlungsbedarf – ein Umbau (z. B. auf Rust) würde hier kaum etwas bringen.	Nothing to do – a rewrite (e.g. in Rust) would hardly help here.	Rien à faire – une réécriture (p. ex. en Rust) n'apporterait presque rien.	対応不要 – 書き直し（Rustなど）の効果はほぼありません。
 Optimierungen in der App lohnen sich zuerst (Fenster schlafen legen, weniger Abfragen) – Rust erst danach prüfen.	App optimisations pay off first (sleeping windows, fewer requests) – consider Rust only after that.	Optimiser l'app d'abord (fenêtres en veille, moins de requêtes) – Rust seulement ensuite.	まずアプリの最適化を（ウィンドウのスリープ、問い合わせ削減）。Rustはその後に検討。
 Deutlicher Bedarf: zeitkritische Teile in einen schlanken Helfer auslagern (z. B. Rust) und die App entlasten – Bericht bitte schicken.	Clear need: move time-critical parts into a lean helper (e.g. Rust) to relieve the app – please send the report.	Besoin net : déplacer les parties critiques dans un assistant léger (p. ex. Rust) – envoie le rapport.	明確な必要あり：時間に厳しい部分を軽量ヘルパー（Rustなど）に移すべき – レポートを送ってください。
-⏺ Messung läuft – nutze VRC Nexus und VRChat wie immer.	⏺ Measuring – use VRC Nexus and VRChat as usual.	⏺ Mesure en cours – utilise VRC Nexus et VRChat comme d'habitude.	⏺ 測定中 – いつも通りVRC NexusとVRChatを使ってください。
-⏹ Messung gespeichert.	⏹ Measurement saved.	⏹ Mesure enregistrée.	⏹ 測定を保存しました。
+Messung läuft – nutze VRC Nexus und VRChat wie immer.	Measuring – use VRC Nexus and VRChat as usual.	Mesure en cours – utilise VRC Nexus et VRChat comme d'habitude.	測定中 – いつも通りVRC NexusとVRChatを使ってください。
+Messung gespeichert.	Measurement saved.	Mesure enregistrée.	測定を保存しました。
 Tagebuch	Diary	Journal	日記
 Pausen-Coach	Break coach	Coach de pauses	休憩コーチ
 kein Puls	no heart rate	pas de pouls	心拍なし
@@ -2672,12 +2587,11 @@ Diagnose-Bericht	Diagnostic report	Rapport de diagnostic	診断レポート
 Prüft Anmeldung, OSC, VR, Puls, Datenbank, Verbindung zu VRChat und GhostNode sowie die letzten Fehler. Der Bericht enthält keine Schlüssel, Passwörter, Namen oder IDs und wird nie automatisch verschickt.	Checks login, OSC, VR, heart rate, database, connection to VRChat and GhostNode and recent errors. The report contains no keys, passwords, names or IDs and is never sent automatically.	Vérifie la connexion, l'OSC, la VR, le pouls, la base de données, la connexion à VRChat et GhostNode et les erreurs récentes. Le rapport ne contient ni clés, ni mots de passe, ni noms, ni ID et n'est jamais envoyé automatiquement.	ログイン、OSC、VR、心拍、データベース、VRChatとGhostNodeへの接続、最近のエラーを確認します。レポートにキー・パスワード・名前・IDは含まれず、自動送信もされません。
 Jetzt prüfen	Check now	Vérifier maintenant	今すぐ確認
 Erneut prüfen	Check again	Vérifier à nouveau	再確認
-🌿 Zeit für eine Pause	🌿 Time for a break	🌿 C'est l'heure d'une pause	🌿 休憩の時間です
-💧 Trinken nicht vergessen	💧 Don't forget to drink	💧 N'oublie pas de boire	💧 水分補給を忘れずに
-✅ Pause gemacht	✅ Break taken	✅ Pause faite	✅ 休憩した
-⏰ später	⏰ later	⏰ plus tard	⏰ 後で
-📔 Gespeichert.	📔 Saved.	📔 Enregistré.	📔 保存しました。
-🌿 Pause eingetragen – der Zähler startet neu.	🌿 Break logged – the counter restarts.	🌿 Pause enregistrée – le compteur repart.	🌿 休憩を記録しました – カウンターを再開します。
+Zeit für eine Pause	Time for a break	C'est l'heure d'une pause	休憩の時間です
+Trinken nicht vergessen	Don't forget to drink	N'oublie pas de boire	水分補給を忘れずに
+Pause gemacht	Break taken	Pause faite	休憩した
+später	later	plus tard	後で
+Pause eingetragen – der Zähler startet neu.	Break logged – the counter restarts.	Pause enregistrée – le compteur repart.	休憩を記録しました – カウンターを再開します。
 Energie-Modus	Energy mode	Mode économie	省エネモード
 Für Laptops und Akku: Hintergrund-Aufgaben ohne Sicherheitsbezug laufen seltener, die Oberfläche spart Animationen. Spielzeug, Panik, Safeword, Puls und OSC-Empfang werden nie gedrosselt.	For laptops and battery: background tasks without a safety role run less often and the interface skips animations. Toys, panic, safeword, heart rate and OSC input are never throttled.	Pour portables et batterie : les tâches de fond sans rôle de sécurité tournent moins souvent et l'interface économise les animations. Jouets, panique, safeword, pouls et réception OSC ne sont jamais ralentis.	ノートPC・バッテリー向け：安全に関係しないバックグラウンド処理の頻度を下げ、アニメーションを省きます。おもちゃ、パニック、セーフワード、心拍、OSC受信は制限しません。
 Akkubetrieb	on battery	sur batterie	バッテリー駆動
@@ -2691,10 +2605,10 @@ weniger Animationen	fewer animations	moins d'animations	アニメーションを
 Smart-Home	Smart home	Maison connectée	スマートホーム
 Licht reagiert auf deine Welt, deinen Puls, die Panik-Taste und den Schlafmodus. Unterstützt Home Assistant, WLED und eigene Webhooks – alles direkt im Heimnetz, ohne Cloud-Konto. Zugangs-Tokens werden verschlüsselt gespeichert.	Lights react to your world, heart rate, the panic button and sleep mode. Supports Home Assistant, WLED and custom webhooks – directly in your home network, no cloud account. Access tokens are stored encrypted.	La lumière réagit à ton monde, ton pouls, la touche panique et le mode sommeil. Prend en charge Home Assistant, WLED et des webhooks – directement sur ton réseau, sans compte cloud. Les jetons sont chiffrés.	ライトがワールド、心拍、パニックボタン、スリープモードに反応します。Home Assistant、WLED、独自Webhookに対応 – ホームネットワーク内で直接、クラウド不要。トークンは暗号化保存。
 Smart-Home an	Smart home on	Maison connectée activée	スマートホーム オン
-🌐 Farbe je Welt	🌐 Color per world	🌐 Couleur par monde	🌐 ワールドごとの色
-❤ Puls-Farbe	❤ Heart-rate color	❤ Couleur du pouls	❤ 心拍の色
-🚨 Panik-Licht	🚨 Panic light	🚨 Lumière panique	🚨 パニックライト
-😴 Schlafmodus dimmt	😴 Sleep mode dims	😴 Le mode sommeil tamise	😴 スリープで減光
+Farbe je Welt	Color per world	Couleur par monde	ワールドごとの色
+Puls-Farbe	Heart-rate color	Couleur du pouls	心拍の色
+Panik-Licht	Panic light	Lumière panique	パニックライト
+Schlafmodus dimmt	Sleep mode dims	Le mode sommeil tamise	スリープで減光
 blau bis	blue up to	bleu jusqu'à	青：〜まで
 rot ab	red from	rouge dès	赤：〜から
 Ziele	Targets	Cibles	ターゲット
@@ -2708,9 +2622,7 @@ Ohne eigene Farbe bekommt jede Welt automatisch eine feste Farbe aus ihrem Namen
 Weltname	World name	Nom du monde	ワールド名
 Ziel entfernen?	Remove target?	Supprimer la cible ?	ターゲットを削除しますか？
 Smart-Home & Energie	Smart home & energy	Maison connectée & énergie	スマートホームと省エネ
-💡 Ziel gespeichert.	💡 Target saved.	💡 Cible enregistrée.	💡 ターゲットを保存しました。
 Welt-Farbe gespeichert.	World color saved.	Couleur du monde enregistrée.	ワールドの色を保存しました。
-🔋 Gespeichert.	🔋 Saved.	🔋 Enregistré.	🔋 保存しました。
 Alle Daten liegen auf dem Stick	All data is on the stick	Toutes les données sont sur la clé	すべてのデータはスティック上にあります
 Alle Plugins pausieren	Pause all plugins	Mettre tous les plugins en pause	すべてのプラグインを一時停止
 Automatisch abgleichen (alle 10 Minuten)	Sync automatically (every 10 minutes)	Synchroniser automatiquement (toutes les 10 minutes)	自動で同期（10分ごと）
@@ -2742,18 +2654,17 @@ alle Animationen	all animations	toutes les animations	すべてのアニメー�
 weniger Bewegung	reduced motion	moins de mouvement	動きを減らす
 wie im Betriebssystem eingestellt	as set in the operating system	comme dans le système d'exploitation	OS の設定に従う
 „Panik“ auch ohne Weckwort (kurzer Satz)	"Panic" even without wake word (short sentence)	« Panique » même sans mot d'activation (phrase courte)	ウェイクワードなしでも「パニック」（短い文）
-❔ zeigt alle Befehle	❔ shows all commands	❔ affiche toutes les commandes	❔ すべてのコマンドを表示
-🌿 Pause eintragen (Pausen-Coach)	🌿 Log a break (break coach)	🌿 Noter une pause (coach de pauses)	🌿 休憩を記録（休憩コーチ）
-🎬 OBS-Szene wechseln (Name danach sagen)	🎬 Switch OBS scene (say the name after)	🎬 Changer de scène OBS (dire le nom ensuite)	🎬 OBS シーン切替（後に名前を言う）
-💡 Smart-Home-Licht an (weiß)	💡 Smart-home light on (white)	💡 Lumière maison connectée allumée (blanc)	💡 スマートホーム照明オン（白）
-💡 Smart-Home-Licht aus	💡 Smart-home light off	💡 Lumière maison connectée éteinte	💡 スマートホーム照明オフ
-📂 Seite öffnen (Freunde, Start, Feed, Tagebuch, Leistung, Einstellungen …)	📂 Open a page (friends, home, feed, diary, performance, settings …)	📂 Ouvrir une page (amis, accueil, fil, journal, performances, réglages …)	📂 ページを開く（フレンド、ホーム、フィード、日記、パフォーマンス、設定など）
-🔘 Knopf aus dem Knopf-Baukasten (Name danach sagen)	🔘 Button from the button builder (say the name after)	🔘 Bouton du créateur de boutons (dire le nom ensuite)	🔘 ボタン作成ツールのボタン（後に名前を言う）
-🔴 VRChat-Status „Beschäftigt“	🔴 VRChat status "Busy"	🔴 Statut VRChat « Occupé »	🔴 VRChat ステータス「取り込み中」
-🔵 VRChat-Status „Join Me“	🔵 VRChat status "Join Me"	🔵 Statut VRChat « Join Me »	🔵 VRChat ステータス「Join Me」
-🕶 Privat-Modus an	🕶 Private mode on	🕶 Mode privé activé	🕶 プライベートモードオン
-🚨 Panik (wie der Panik-Knopf)	🚨 Panic (like the panic button)	🚨 Panique (comme le bouton panique)	🚨 パニック（パニックボタンと同じ）
-🟢 VRChat-Status „Online“	🟢 VRChat status "Online"	🟢 Statut VRChat « En ligne »	🟢 VRChat ステータス「オンライン」
+zeigt alle Befehle	shows all commands	affiche toutes les commandes	すべてのコマンドを表示
+Pause eintragen (Pausen-Coach)	Log a break (break coach)	Noter une pause (coach de pauses)	休憩を記録（休憩コーチ）
+OBS-Szene wechseln (Name danach sagen)	Switch OBS scene (say the name after)	Changer de scène OBS (dire le nom ensuite)	OBS シーン切替（後に名前を言う）
+Smart-Home-Licht an (weiß)	Smart-home light on (white)	Lumière maison connectée allumée (blanc)	スマートホーム照明オン（白）
+Smart-Home-Licht aus	Smart-home light off	Lumière maison connectée éteinte	スマートホーム照明オフ
+Seite öffnen (Freunde, Start, Feed, Tagebuch, Leistung, Einstellungen …)	Open a page (friends, home, feed, diary, performance, settings …)	Ouvrir une page (amis, accueil, fil, journal, performances, réglages …)	ページを開く（フレンド、ホーム、フィード、日記、パフォーマンス、設定など）
+Knopf aus dem Knopf-Baukasten (Name danach sagen)	Button from the button builder (say the name after)	Bouton du créateur de boutons (dire le nom ensuite)	ボタン作成ツールのボタン（後に名前を言う）
+VRChat-Status „Beschäftigt“	VRChat status "Busy"	Statut VRChat « Occupé »	VRChat ステータス「取り込み中」
+VRChat-Status „Join Me“	VRChat status "Join Me"	Statut VRChat « Join Me »	VRChat ステータス「Join Me」
+Panik (wie der Panik-Knopf)	Panic (like the panic button)	Panique (comme le bouton panique)	パニック（パニックボタンと同じ）
+VRChat-Status „Online“	VRChat status "Online"	Statut VRChat « En ligne »	VRChat ステータス「オンライン」
 Adresse des anderen PCs, z. B. 192.168.2.10	Address of the other PC, e.g. 192.168.2.10	Adresse de l'autre PC, p. ex. 192.168.2.10	もう一台の PC のアドレス（例：192.168.2.10）
 Controller-Bedienung	Controller navigation	Navigation à la manette	コントローラー操作
 Deck-Modus (große Ziele für 1280×800)	Deck mode (large targets for 1280×800)	Mode Deck (grandes cibles pour 1280×800)	Deck モード（1280×800 向けの大きなボタン）
@@ -2817,13 +2728,13 @@ oder JSON einfügen	or paste JSON	ou colle du JSON	または JSON を貼り付�
 Ø Schritte (Tage mit Uhr)	Avg. steps (days with watch)	Pas moy. (jours avec montre)	平均歩数（ウォッチ装着日）
 Ø VR pro Spieltag	Avg. VR per play day	VR moy. par jour de jeu	プレイ日あたりの平均 VR
 Überschriften	Headings	Titres	見出し
-✨ Gut gemacht: mindestens eine Pause pro Stunde VR.	✨ Well done: at least one break per hour of VR.	✨ Bravo : au moins une pause par heure de VR.	✨ よくできました：VR 1 時間に 1 回以上休憩しています。
-🌿 Im Schnitt weniger als eine Pause alle 2 Stunden – kurze Pausen tun Augen und Nacken gut.	🌿 On average less than one break every 2 hours – short breaks are good for your eyes and neck.	🌿 En moyenne moins d'une pause toutes les 2 heures – de courtes pauses font du bien aux yeux et à la nuque.	🌿 平均して 2 時間に 1 回未満の休憩です。短い休憩は目と首に良いです。
-🏃 Im Schnitt über 8000 Schritte – stark!	🏃 Over 8000 steps on average – great!	🏃 Plus de 8000 pas en moyenne – bravo !	🏃 平均 8000 歩以上。すごい！
-👍 Alles im grünen Bereich.	👍 All good.	👍 Tout va bien.	👍 問題ありません。
-📭 Noch keine Daten – der Pausen-Coach zählt VR-Zeit und Pausen, die Nexus Watch liefert Puls und Schritte.	📭 No data yet – the break coach counts VR time and breaks, the Nexus Watch provides heart rate and steps.	📭 Pas encore de données – le coach de pauses compte le temps VR et les pauses, la Nexus Watch fournit le pouls et les pas.	📭 まだデータがありません。休憩コーチが VR 時間と休憩を記録し、Nexus Watch が心拍と歩数を送ります。
-😴 An mehreren der letzten Tage über 6 h in VR – genug Schlaf nicht vergessen.	😴 Over 6 h in VR on several recent days – don't forget to get enough sleep.	😴 Plus de 6 h en VR plusieurs jours récemment – n'oublie pas de bien dormir.	😴 最近数日、VR が 6 時間を超えています。睡眠を十分に取りましょう。
-🚶 Wenig Schritte an den Tagen mit Uhr – ein kurzer Spaziergang zwischen zwei Sessions zählt schon.	🚶 Few steps on days with the watch – a short walk between two sessions already counts.	🚶 Peu de pas les jours avec la montre – une courte promenade entre deux sessions compte déjà.	🚶 ウォッチ装着日の歩数が少なめです。セッションの合間の短い散歩でも効果があります。
+Gut gemacht: mindestens eine Pause pro Stunde VR.	Well done: at least one break per hour of VR.	Bravo : au moins une pause par heure de VR.	よくできました：VR 1 時間に 1 回以上休憩しています。
+Im Schnitt weniger als eine Pause alle 2 Stunden – kurze Pausen tun Augen und Nacken gut.	On average less than one break every 2 hours – short breaks are good for your eyes and neck.	En moyenne moins d'une pause toutes les 2 heures – de courtes pauses font du bien aux yeux et à la nuque.	平均して 2 時間に 1 回未満の休憩です。短い休憩は目と首に良いです。
+Im Schnitt über 8000 Schritte – stark!	Over 8000 steps on average – great!	Plus de 8000 pas en moyenne – bravo !	平均 8000 歩以上。すごい！
+Alles im grünen Bereich.	All good.	Tout va bien.	問題ありません。
+Noch keine Daten – der Pausen-Coach zählt VR-Zeit und Pausen, die Nexus Watch liefert Puls und Schritte.	No data yet – the break coach counts VR time and breaks, the Nexus Watch provides heart rate and steps.	Pas encore de données – le coach de pauses compte le temps VR et les pauses, la Nexus Watch fournit le pouls et les pas.	まだデータがありません。休憩コーチが VR 時間と休憩を記録し、Nexus Watch が心拍と歩数を送ります。
+An mehreren der letzten Tage über 6 h in VR – genug Schlaf nicht vergessen.	Over 6 h in VR on several recent days – don't forget to get enough sleep.	Plus de 6 h en VR plusieurs jours récemment – n'oublie pas de bien dormir.	最近数日、VR が 6 時間を超えています。睡眠を十分に取りましょう。
+Wenig Schritte an den Tagen mit Uhr – ein kurzer Spaziergang zwischen zwei Sessions zählt schon.	Few steps on days with the watch – a short walk between two sessions already counts.	Peu de pas les jours avec la montre – une courte promenade entre deux sessions compte déjà.	ウォッチ装着日の歩数が少なめです。セッションの合間の短い散歩でも効果があります。
 Dieses Plugin hat keine eigene Oberfläche.	This plugin has no interface of its own.	Ce plugin n'a pas d'interface propre.	このプラグインには独自の画面がありません。
 Plugin ist aus – oben einschalten, dann erscheint hier seine Oberfläche.	Plugin is off – switch it on above and its interface appears here.	Le plugin est désactivé – active-le ci-dessus et son interface apparaîtra ici.	プラグインはオフです。上でオンにすると、ここに画面が表示されます。
 Zum Plugin	Open plugin	Ouvrir le plugin	プラグインを開く
@@ -2834,8 +2745,8 @@ Noch keine Freunde geladen – zum Aktualisieren nach unten ziehen.	No friends l
 Uhr, Handy und Laptop im Heimnetz koppeln: Puls vom Handgelenk, Fernbedienung, Notfall-Knöpfe, Abgleich, Design der Uhr	Pair watch, phone and laptop on your home network: heart rate from the wrist, remote control, emergency buttons, sync, watch design	Associer montre, téléphone et portable sur le réseau local : pouls au poignet, télécommande, boutons d'urgence, synchronisation, design de la montre	ウォッチ・スマホ・ノートPC をホームネットワークでペアリング：手首の心拍、リモコン、緊急ボタン、同期、ウォッチのデザイン
 Geräte-Verbindung im Heimnetz erlauben (Uhr, Handy, PC)	Allow device connections on the home network (watch, phone, PC)	Autoriser la connexion des appareils sur le réseau local (montre, téléphone, PC)	ホームネットワークでのデバイス接続を許可（ウォッチ、スマホ、PC）
 Noch kein Gerät gekoppelt.	No device paired yet.	Aucun appareil associé pour l'instant.	まだデバイスがペアリングされていません。
-Handy: in der VRC-Nexus-App unter 🎮 PC-Fernbedienung Adresse und Code eingeben. Laptop: Einstellungen → System → Heimnetz-Abgleich.	Phone: enter the address and code in the VRC Nexus app under 🎮 PC remote. Laptop: Settings → System → Home network sync.	Téléphone : saisis l'adresse et le code dans l'app VRC Nexus sous 🎮 Télécommande PC. Portable : Réglages → Système → Synchronisation réseau local.	スマホ：VRC Nexus アプリの 🎮 PC リモコンでアドレスとコードを入力。ノートPC：設定 → システム → ホームネットワーク同期。
-Am PC in VRC Nexus: Werkzeuge → 📡 Geräte → „Geräte-Verbindung im Heimnetz erlauben“. Dort stehen Adresse und Code.	On the PC in VRC Nexus: Tools → 📡 Devices → "Allow device connections on the home network". The address and code are shown there.	Sur le PC dans VRC Nexus : Outils → 📡 Appareils → « Autoriser la connexion des appareils sur le réseau local ». L'adresse et le code s'y trouvent.	PC の VRC Nexus で：ツール → 📡 デバイス →「ホームネットワークでのデバイス接続を許可」。そこにアドレスとコードが表示されます。
+Handy: in der VRC-Nexus-App unter PC-Fernbedienung Adresse und Code eingeben. Laptop: Einstellungen → System → Heimnetz-Abgleich.	Phone: enter the address and code in the VRC Nexus app under PC remote. Laptop: Settings → System → Home network sync.	Téléphone : saisis l'adresse et le code dans l'app VRC Nexus sous Télécommande PC. Portable : Réglages → Système → Synchronisation réseau local.	スマホ：VRC Nexus アプリの PC リモコンでアドレスとコードを入力。ノートPC：設定 → システム → ホームネットワーク同期。
+Am PC in VRC Nexus: Werkzeuge → Geräte → „Geräte-Verbindung im Heimnetz erlauben“. Dort stehen Adresse und Code.	On the PC in VRC Nexus: Tools → Devices → "Allow device connections on the home network". The address and code are shown there.	Sur le PC dans VRC Nexus : Outils → Appareils → « Autoriser la connexion des appareils sur le réseau local ». L'adresse et le code s'y trouvent.	PC の VRC Nexus で：ツール → デバイス →「ホームネットワークでのデバイス接続を許可」。そこにアドレスとコードが表示されます。
 Alles zur Uhr: Werkzeuge → Geräte	Everything about the watch: Tools → Devices	Tout sur la montre : Outils → Appareils	ウォッチのすべて：ツール → デバイス
 Rennen	Run	Courir	走る
 Automatische Pausen	Automatic breaks	Pauses automatiques	自動休憩
@@ -2855,13 +2766,13 @@ Passwort für dieses Muster (mind. 6 Zeichen) – gib es auf anderem Weg weiter:
 Optional: direkt an eine VRChat-ID (usr_…) über den verschlüsselten Chat schicken – leer lassen für nur den Code:	Optional: send directly to a VRChat ID (usr_…) via the encrypted chat – leave empty for just the code:	Facultatif : envoyer directement à un ID VRChat (usr_…) via le chat chiffré – laisser vide pour le code seul :	任意：暗号化チャットでVRChat ID（usr_…）へ直接送信 – コードのみなら空欄：
 Muster-Code (kopieren):	Pattern code (copy):	Code du motif (copier) :	パターンコード（コピー）：
 Passwort für den Muster-Code:	Password for the pattern code:	Mot de passe du code du motif :	パターンコードのパスワード：
-🔞 auf diesem Gerät zeigen	Show 🔞 on this device	Afficher 🔞 sur cet appareil	このデバイスで🔞を表示
-🔞 auf diesem Gerät ausblenden (Panik & Safeword bleiben)	Hide 🔞 on this device (panic & safeword stay)	Masquer 🔞 sur cet appareil (panique et safeword restent)	このデバイスで🔞を非表示（パニックとセーフワードは残ります）
+18+ auf diesem Gerät zeigen	Show 18+ on this device	Afficher 18+ sur cet appareil	このデバイスで18+を表示
+18+ auf diesem Gerät ausblenden (Panik & Safeword bleiben)	Hide 18+ on this device (panic & safeword stay)	Masquer 18+ sur cet appareil (panique et safeword restent)	このデバイスで18+を非表示（パニックとセーフワードは残ります）
 Wie lange das Gerät braucht, bis es reagiert (Bluetooth, Funk). Schnellere Geräte warten dann auf das langsamste – alle spüren es gleichzeitig.	How long the device takes to react (Bluetooth, radio). Faster devices then wait for the slowest – everyone feels it at the same time.	Temps de réaction de l'appareil (Bluetooth, radio). Les appareils plus rapides attendent alors le plus lent – tout le monde ressent en même temps.	デバイスが反応するまでの時間（Bluetooth、無線）。速いデバイスは最も遅いデバイスを待つので、全員が同時に感じます。
 Reaktionszeit	Reaction time	Temps de réaction	反応時間
 Gleichzeitig spüren	Feel it at the same time	Ressentir en même temps	同時に感じる
 Eigene Geräte zusätzlich verzögern um	Delay own devices additionally by	Retarder ses propres appareils de	自分のデバイスを追加で遅らせる
-Für Fern-Szenen: die Befehle zum Partner brauchen über das Internet etwas länger. Mit dem passenden Versatz spürt ihr beide es gleichzeitig. Je Gerät lässt sich unter ⚙ die Reaktionszeit einstellen. Stopp wirkt immer sofort.	For remote scenes: commands to your partner take a little longer over the internet. With the right offset you both feel it at the same time. Each device's reaction time can be set under ⚙. Stop always works instantly.	Pour les scènes à distance : les commandes vers le partenaire mettent un peu plus de temps via Internet. Avec le bon décalage, vous ressentez tous les deux en même temps. Le temps de réaction de chaque appareil se règle sous ⚙. Stop agit toujours immédiatement.	リモートシーン用：パートナーへの命令はインターネット経由で少し遅れます。適切なオフセットで二人同時に感じられます。各デバイスの反応時間は⚙で設定できます。停止は常に即時です。
+Für Fern-Szenen: die Befehle zum Partner brauchen über das Internet etwas länger. Mit dem passenden Versatz spürt ihr beide es gleichzeitig. Je Gerät lässt sich unter die Reaktionszeit einstellen. Stopp wirkt immer sofort.	For remote scenes: commands to your partner take a little longer over the internet. With the right offset you both feel it at the same time. Each device's reaction time can be set under. Stop always works instantly.	Pour les scènes à distance : les commandes vers le partenaire mettent un peu plus de temps via Internet. Avec le bon décalage, vous ressentez tous les deux en même temps. Le temps de réaction de chaque appareil se règle sous. Stop agit toujours immédiatement.	リモートシーン用：パートナーへの命令はインターネット経由で少し遅れます。適切なオフセットで二人同時に感じられます。各デバイスの反応時間はで設定できます。停止は常に即時です。
 Kräftig schütteln (3× in gut einer Sekunde) – nur solange die Uhr-App offen ist.	Shake firmly (3× within about a second) – only while the watch app is open.	Secouer fermement (3× en une seconde environ) – seulement quand l'app montre est ouverte.	強く振る（約1秒で3回）– ウォッチアプリが開いている間のみ。
 Uhr schütteln	Shake watch	Secouer la montre	ウォッチを振る
 nichts	nothing	rien	なし
@@ -2872,7 +2783,7 @@ Vertrauensperson mit Recht „Check-in“ eintragen – sie bekommt eine Nachric
 Safeword eingerichtet	Safeword set up	Safeword configuré	セーフワード設定済み
 Wort, Geste oder Taste festlegen – ein Ablauf für alle Wege.	Choose a word, gesture or key – one flow for every way.	Choisis un mot, un geste ou une touche – un seul déroulement pour tous les moyens.	言葉・ジェスチャー・キーを決める – すべての方法で同じ流れ。
 Panik-Knopf stoppt Spielzeug / sicherer Avatar	Panic button stops toys / safe avatar	Le bouton panique arrête les jouets / avatar sûr	パニックボタンでおもちゃ停止／安全なアバター
-Unter 🔞 → Einstellungen festlegen, was Panik alles tut.	Set what panic does under 🔞 → Settings.	Définis sous 🔞 → Paramètres ce que fait la panique.	🔞 → 設定でパニック時の動作を決める。
+Unter 18+ → Einstellungen festlegen, was Panik alles tut.	Set what panic does under 18+ → Settings.	Définis sous 18+ → Paramètres ce que fait la panique.	18+ → 設定でパニック時の動作を決める。
 Nach X Minuten am Stück oder ab einem Puls kurz pausieren.	Take a short break after X minutes in a row or above a heart rate.	Faire une courte pause après X minutes d'affilée ou au-delà d'un pouls.	X分連続または心拍数を超えたら短い休憩。
 Stopp am Handgelenk oder Handy	Stop on your wrist or phone	Stop au poignet ou sur le téléphone	手首やスマホで停止
 Uhr oder Handy koppeln – Panik, Safeword und Stopp gehen dann auch ohne Headset.	Pair a watch or phone – panic, safeword and stop then work without the headset too.	Associe une montre ou un téléphone – panique, safeword et stop fonctionnent aussi sans casque.	ウォッチやスマホをペアリング – ヘッドセットなしでもパニック・セーフワード・停止が使えます。
@@ -2889,7 +2800,7 @@ Gemeinsame Sperrliste	Shared block list	Liste de blocage partagée	共有ブロ�
 Teile deine eigenen Einträge mit Personen auf deiner Vertrauensliste – Ende-zu-Ende verschlüsselt über den Nexus-Chat. Übernommene Einträge werden nicht weitergeteilt.	Share your own entries with people on your trust list – end-to-end encrypted via the Nexus chat. Imported entries are not passed on.	Partage tes propres entrées avec les personnes de ta liste de confiance – chiffré de bout en bout via le chat Nexus. Les entrées importées ne sont pas retransmises.	自分の項目を信頼リストの人とNexusチャットでエンドツーエンド暗号化して共有。取り込んだ項目は再共有されません。
 Empfänger	Recipient	Destinataire	受信者
 mit Notizen	with notes	avec notes	メモ付き
-Erst jemanden auf die Vertrauensliste setzen (💗 Vertrauen & Fürsorge).	First add someone to your trust list (💗 Trust & care).	Ajoute d'abord quelqu'un à ta liste de confiance (💗 Confiance & soin).	まず信頼リストに誰かを追加（💗 信頼とケア）。
+Erst jemanden auf die Vertrauensliste setzen (Vertrauen & Fürsorge).	First add someone to your trust list (Trust & care).	Ajoute d'abord quelqu'un à ta liste de confiance (Confiance & soin).	まず信頼リストに誰かを追加（ 信頼とケア）。
 Sperrlisten-Code	Block list code	Code de liste de blocage	ブロックリストコード
 von wem?	from whom?	de qui ?	誰から？
 Code ohne Chat erstellen	Create code without chat	Créer un code sans chat	チャットなしでコード作成
@@ -2927,9 +2838,9 @@ auf der Uhr „Zulassen“ tippen	tap "Allow" on the watch	touchez « Autoriser 
 Neueste Version installieren	Install latest version	Installer la dernière version	最新版をインストール
 Noch keine Uhr über ADB verbunden.	No watch connected via ADB yet.	Aucune montre connectée via ADB.	ADBで接続されたウォッチはまだありません。
 Neueste Nexus Watch auf diese Uhr installieren?	Install the latest Nexus Watch on this watch?	Installer la dernière Nexus Watch sur cette montre ?	このウォッチに最新のNexus Watchをインストールしますか？
-✔ adb ist bereit.	✔ adb is ready.	✔ adb est prêt.	✔ adbの準備ができました。
-✔ Uhr gekoppelt – jetzt verbinden.	✔ Watch paired – now connect.	✔ Montre associée – connectez-la maintenant.	✔ ペア設定完了 – 接続してください。
-✔ Uhr verbunden.	✔ Watch connected.	✔ Montre connectée.	✔ ウォッチを接続しました。
+adb ist bereit.	adb is ready.	adb est prêt.	adbの準備ができました。
+Uhr gekoppelt – jetzt verbinden.	Watch paired – now connect.	Montre associée – connectez-la maintenant.	ペア設定完了 – 接続してください。
+Uhr verbunden.	Watch connected.	Montre connectée.	ウォッチを接続しました。
 ADB laden	Download ADB	Télécharger ADB	ADBをダウンロード
 Erneut versuchen	Try again	Réessayer	もう一度試す
 Nur in D2 Nexus (hier nicht erteilt):	Only in D2 Nexus (not granted here):	Uniquement dans D2 Nexus (non accordé ici) :	D2 Nexus専用（ここでは付与されません）：

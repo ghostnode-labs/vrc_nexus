@@ -597,7 +597,7 @@ body.nav-side.fside-on .vx-fside { display: flex; flex-direction: column; positi
 /* 3.1 Freunde-Leiste: lange Listen flüssig, „gerade online“, Sortierung, Beitreten */
 .fs-row { content-visibility: auto; contain-intrinsic-size: auto 44px; }
 .fs-new .fs-img { box-shadow: 0 0 0 2px var(--accent-gold); }
-.fs-new .fs-txt b::after { content: " ✨"; }
+.fs-new .fs-txt b::after { content: " \E071 "; }
 .fs-bar { display: flex; gap: 6px; align-items: center; margin: 8px 10px; }
 .fs-bar .fs-q { flex: 1; margin: 0; min-width: 0; }
 .fs-bar select { width: auto; padding: 5px 6px; font-size: 0.78rem; }

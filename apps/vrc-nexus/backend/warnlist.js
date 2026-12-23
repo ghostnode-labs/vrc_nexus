@@ -11,7 +11,7 @@
  */
 const { str, int, cut, now, UserError } = require('./util');
 
-const REASONS = { crasher: ['💥', 'Crasher'], ripper: ['🏴‍☠️', 'Ripper'], troll: ['🧌', 'Troll'], other: ['⚠', 'Sonstiges'] };
+const REASONS = { crasher: ['\uE065', 'Crasher'], ripper: ['\uE04F', 'Ripper'], troll: ['\uE06E', 'Troll'], other: ['\uE01E', 'Sonstiges'] };
 const UID = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10})$/i;   // auch kurze IDs älterer Konten
 const BASE = () => (process.env.NEXUS_WARN_BASE || process.env.NEXUS_RELAY_BASE || require('./servers').nexus()).replace(/\/+$/, '');
 const REFRESH = 10 * 60000;
@@ -28,7 +28,7 @@ class WarnList {
     token() { return this.app.nsfw ? this.app.nsfw.serviceToken() : ''; }
     async call(a, body) {
         const token = this.token();
-        if (!token) throw new UserError('Die Warnliste gibt es nur mit Freischalt-Schlüssel (Einstellungen → 🔞 NSFW / Schlüssel).');
+        if (!token) throw new UserError('Die Warnliste gibt es nur mit Freischalt-Schlüssel (Einstellungen → 18+ NSFW / Schlüssel).');
         let r;
         try { r = await fetch(BASE() + '/nexuswarn.php?a=' + encodeURIComponent(a), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token }, body || {})), signal: AbortSignal.timeout(12000) }); }
         catch (e) { throw new UserError('GhostNode-Webseite nicht erreichbar.'); }

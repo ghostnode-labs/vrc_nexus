@@ -499,7 +499,7 @@ class Albums {
                 if (!f || !f.buffer || !f.buffer.length) throw new UserError('Kein Bild gewählt.');
                 if (f.buffer.length > 25 * 1048576) throw new UserError('Bild zu groß.');
                 const r = await this.crypt.upload(album, Buffer.from(f.buffer), str(i.caption));
-                return Object.assign(r, { msg: '🔒 Bild verschlüsselt hochgeladen (Metadaten wie Ort/EXIF entfernt).', hints: memberHints(r, 'sehen es erst später') });
+                return Object.assign(r, { msg: '\uE026 Bild verschlüsselt hochgeladen (Metadaten wie Ort/EXIF entfernt).', hints: memberHints(r, 'sehen es erst später') });
             }
             case 'al_invite': return this.call('invite', { album, vrc_id: str(i.vrc_id).trim().toLowerCase() });
             case 'al_remove': return this.call('remove', { album, vrc_id: str(i.vrc_id).trim().toLowerCase() });

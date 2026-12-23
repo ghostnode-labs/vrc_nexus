@@ -10,8 +10,8 @@
     const T = s => (typeof window.t === 'function' ? window.t(s) : s);
     const loc = () => (window.nxLoc ? window.nxLoc() : 'de-DE');
     const KIND = {
-        meet: ['👥', 'Treffen'], visit: ['🌐', 'Weltbesuche'], photo: ['📸', 'Fotos'], chat: ['💬', 'Chats'], event: ['📅', 'Events'],
-        plan: ['🗺', 'Geplant'], friend: ['🤝', 'Neue Freunde'], diary: ['📔', 'Tagebuch'], highlight: ['✨', 'Highlights'],
+        meet: ['\uE03A', 'Treffen'], visit: ['\uE03D', 'Weltbesuche'], photo: ['\uE046', 'Fotos'], chat: ['\uE03F', 'Chats'], event: ['\uE04D', 'Events'],
+        plan: ['\uE03D', 'Geplant'], friend: ['\uE03A', 'Neue Freunde'], diary: ['\uE044', 'Tagebuch'], highlight: ['\uE071', 'Highlights'],
     };
     const RANGES = [[30, '30 Tage'], [90, '90 Tage'], [365, '1 Jahr'], [0, 'Alles']];
     const st = UI.store;
@@ -32,15 +32,15 @@
                 if (it.friends && it.friends.length) p.push(T('mit') + ' ' + it.friends.slice(0, 4).map(f => f.name).join(', ') + (it.friends.length > 4 ? ' +' + (it.friends.length - 4) : ''));
                 if (it.others) p.push(it.others + ' ' + T('weitere Leute'));
                 if (it.end > it.ts) p.push(hm(it.end - it.ts));
-                if (it.photos) p.push('📸 ' + it.photos);
+                if (it.photos) p.push('\uE046 ' + it.photos);
                 break;
             }
             case 'photo': if (it.world) p.push(it.world); if (it.file) p.push(T('aus dem Bilder-Ordner')); break;
             case 'chat': p.push(it.n + ' ' + T(it.n === 1 ? 'Nachricht' : 'Nachrichten') + (it.group ? ' · ' + T('Gruppe') : '')); break;
-            case 'event': if (it.sub) p.push(it.sub); if (it.end > it.ts) p.push(time(it.ts) + '–' + time(it.end)); if (it.mine) p.push('⭐ ' + T('interessiert')); break;
+            case 'event': if (it.sub) p.push(it.sub); if (it.end > it.ts) p.push(time(it.ts) + '–' + time(it.end)); if (it.mine) p.push('\uE02E ' + T('interessiert')); break;
             case 'plan': if (it.sub && it.sub !== it.title) p.push(it.sub); if (it.end > it.ts) p.push(hm(it.end - it.ts)); if (it.ts > Date.now() / 1000) p.push(T('geplant')); break;
             case 'friend': p.push(T('neu in deiner Freundesliste')); break;
-            case 'diary': if (it.mood) p.push(it.mood); if (it.star) p.push('⭐'); break;
+            case 'diary': if (it.mood) p.push(it.mood); if (it.star) p.push('\uE02E'); break;
             case 'highlight': if (it.sub) p.push(it.sub); if (it.seconds) p.push(hm(it.seconds)); break;
         }
         return p.join(' · ');
@@ -134,16 +134,16 @@
         const sc = box.querySelector('#tlScroll'); if (!sc) return;
         sc.scrollTop = pos[i] || 0; paint();
         const found = rows[i] && rows[i].h && rows[i].day === day;
-        UI.toast(found ? '🗓 ' + dayLabel(day) : T('An diesem Tag gibt es nichts – nächster älterer Eintrag gezeigt.'));
+        UI.toast(found ? '\uE04D ' + dayLabel(day) : T('An diesem Tag gibt es nichts – nächster älterer Eintrag gezeigt.'));
     }
 
     function render() {
         const d = data, c = d.counts || {};
         const today = dayKey(Date.now() / 1000);
         box.innerHTML = '<div class="rc-grid">'
-            + '<section class="panel sz-xl" data-card="zeitleiste-filter"><h2>🗓 ' + esc(T('Zeitleiste')) + '</h2>'
+            + '<section class="panel sz-xl" data-card="zeitleiste-filter"><h2>\uE04D ' + esc(T('Zeitleiste')) + '</h2>'
             + '<p class="muted small">' + esc(T('Treffen, Fotos, Chats, Events und Highlights an einem Ort – nur aus deinen lokalen Daten, nichts verlässt den PC.')) + '</p>'
-            + (d.priv ? '<p class="small tl-priv" role="note">🕶 ' + esc(T('Privat-Modus: Chats, Foto-Namen und Tagebuch-Texte sind ausgeblendet.')) + '</p>' : '')
+            + (d.priv ? '<p class="small tl-priv" role="note">\uE05D ' + esc(T('Privat-Modus: Chats, Foto-Namen und Tagebuch-Texte sind ausgeblendet.')) + '</p>' : '')
             + '<div class="nx-row tl-bar"><span class="chips" role="group" aria-label="' + esc(T('Zeitraum')) + '">'
             + RANGES.map(([n, l]) => '<button type="button" class="chip' + (n === days ? ' on' : '') + '" data-tlr="' + n + '" aria-pressed="' + (n === days) + '">' + esc(T(l)) + '</button>').join('') + '</span>'
             + '<label class="tl-jump"><span>' + esc(T('Springe zu')) + '</span><input type="date" id="tlDate" max="' + esc(dayKey(d.to)) + '" value="' + esc(today) + '"></label>'
@@ -166,7 +166,7 @@
         const my = ++busy;
         if (!data) box.innerHTML = '<div class="vx-loading">…</div>';
         UI.api('tl_list', { days }).then(d => { if (my !== busy) return; data = d; render(); })
-            .catch(e => { if (my === busy) box.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });
+            .catch(e => { if (my === busy) box.innerHTML = '<div class="vx-error">\uE01E ' + esc(e.message) + '</div>'; });
     }
 
     let raf = 0;

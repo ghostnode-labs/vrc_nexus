@@ -31,19 +31,19 @@
         if (!st && !ring) { bar.hidden = true; bar.innerHTML = ''; return; }
         bar.hidden = false;
         if (ring && !st) {
-            bar.innerHTML = '<div class="nv-who">📞 <b>' + esc(nameOf(ring.from, ring.name)) + '</b><small>' + esc(T('ruft dich an …')) + '</small></div>'
-                + '<div class="nv-btns"><button type="button" class="btn btn-gold" data-nv="accept">✔ ' + esc(T('Annehmen')) + '</button><button type="button" class="btn btn-danger" data-nv="decline">✕ ' + esc(T('Ablehnen')) + '</button></div>';
+            bar.innerHTML = '<div class="nv-who">\uE042 <b>' + esc(nameOf(ring.from, ring.name)) + '</b><small>' + esc(T('ruft dich an …')) + '</small></div>'
+                + '<div class="nv-btns"><button type="button" class="btn btn-gold" data-nv="accept">\uE00C ' + esc(T('Annehmen')) + '</button><button type="button" class="btn btn-danger" data-nv="decline">✕ ' + esc(T('Ablehnen')) + '</button></div>';
             return;
         }
         const ph = { calling: 'klingelt …', connecting: 'verbindet …', connected: '', ringing: '' }[st.phase] || '';
         const secs = st.since ? Math.floor((Date.now() - st.since) / 1000) : 0;
-        bar.innerHTML = '<div class="nv-who">📞 <b>' + esc(nameOf(st.uid, st.name)) + '</b><small class="nv-time">' + (ph ? esc(T(ph)) : fmt(secs)) + '</small></div>'
-            + (st.phase === 'connected' ? '<div class="nv-lv"><span class="nv-sp" data-who="them">🗣 ' + esc(nameOf(st.uid, st.name)) + '<i><u></u></i></span><span class="nv-sp" data-who="me">🎙 ' + esc(T('Du')) + '<i><u></u></i></span></div>' : '')
+        bar.innerHTML = '<div class="nv-who">\uE042 <b>' + esc(nameOf(st.uid, st.name)) + '</b><small class="nv-time">' + (ph ? esc(T(ph)) : fmt(secs)) + '</small></div>'
+            + (st.phase === 'connected' ? '<div class="nv-lv"><span class="nv-sp" data-who="them">\uE03F ' + esc(nameOf(st.uid, st.name)) + '<i><u></u></i></span><span class="nv-sp" data-who="me">\uE04B ' + esc(T('Du')) + '<i><u></u></i></span></div>' : '')
             + '<div class="nv-btns">'
-            + '<button type="button" class="btn btn-sm' + (st.muted ? ' btn-danger' : '') + '" data-nv="mute" title="' + esc(T('Mikro an/aus')) + '">' + (st.muted ? '🔇' : '🎙') + '</button>'
+            + '<button type="button" class="btn btn-sm' + (st.muted ? ' btn-danger' : '') + '" data-nv="mute" title="' + esc(T('Mikro an/aus')) + '">' + (st.muted ? '\uE04A' : '\uE04B') + '</button>'
             + '<button type="button" class="btn btn-sm' + (st.ptt ? ' btn-gold' : '') + '" data-nv="ptt" title="' + esc(T('Push-to-Talk: nur sprechen, solange die Taste gedrückt ist')) + '">PTT</button>'
             + (st.ptt ? '<button type="button" class="btn btn-sm nv-talk' + (st.pttDown ? ' on' : '') + '" data-nv="talk">' + esc(T('Halten zum Sprechen')) + ' (' + esc(keyName(ls.get('ptt_key', 'KeyV'))) + ')</button>' : '')
-            + '<label class="nv-vol" title="' + esc(T('Lautstärke')) + '">🔊<input type="range" min="0" max="100" value="' + Math.round(ls.get('volume', 1) * 100) + '" data-nv="vol"></label>'
+            + '<label class="nv-vol" title="' + esc(T('Lautstärke')) + '">\uE049<input type="range" min="0" max="100" value="' + Math.round(ls.get('volume', 1) * 100) + '" data-nv="vol"></label>'
             + '<button type="button" class="btn btn-sm btn-danger" data-nv="hangup">✆ ' + esc(T('Auflegen')) + '</button></div>';
     }
     const keyName = c => c.replace(/^Key/, '').replace(/^Digit/, '').replace('Space', T('Leertaste'));
@@ -114,7 +114,7 @@
         pc.onconnectionstatechange = () => {
             if (!st || st.pc !== pc) return;
             if (pc.connectionState === 'connected' && st.phase !== 'connected') { st.phase = 'connected'; st.since = Date.now(); draw(); }
-            if (pc.connectionState === 'failed') { toast(T('Verbindung fehlgeschlagen – STUN/TURN-Server prüfen (Chat → 📞 Anrufe).'), true); hangup(true); }
+            if (pc.connectionState === 'failed') { toast(T('Verbindung fehlgeschlagen – STUN/TURN-Server prüfen (Chat → \uE042 Anrufe).'), true); hangup(true); }
         };
         return { pc, audio };
     }
@@ -134,7 +134,7 @@
     async function call(uid, name) {
         if (st || ring) return toast(T('Es läuft schon ein Anruf.'), true);
         let stream;
-        try { stream = await media(); } catch (e) { return toast('⚠ ' + e.message, true); }
+        try { stream = await media(); } catch (e) { return toast('\uE01E ' + e.message, true); }
         st = { call: hex(8), uid, name, dir: 'out', phase: 'calling', stream, muted: false, ptt: ls.get('ptt', false), pttDown: false };
         micOn(); draw();
         try {
@@ -147,13 +147,13 @@
             ringT = setTimeout(() => { if (st && st.phase === 'calling') { toast(T('Niemand hat abgenommen.')); hangup(true); } }, 60000);
             tick = setInterval(draw, 1000);
             schedule();
-        } catch (e) { toast('⚠ ' + e.message, true); const s = st; cleanup(); if (s) api('voice_hangup', { call: s.call, secs: 0 }).catch(() => {}); }
+        } catch (e) { toast('\uE01E ' + e.message, true); const s = st; cleanup(); if (s) api('voice_hangup', { call: s.call, secs: 0 }).catch(() => {}); }
     }
     async function accept() {
         const r = ring; if (!r) return;
         ring = null; ringtone(false);
         let stream;
-        try { stream = await media(); } catch (e) { toast('⚠ ' + e.message, true); api('voice_decline', { call: r.call }).catch(() => {}); return draw(); }
+        try { stream = await media(); } catch (e) { toast('\uE01E ' + e.message, true); api('voice_decline', { call: r.call }).catch(() => {}); return draw(); }
         st = { call: r.call, uid: r.from, name: r.name, dir: 'in', phase: 'connecting', stream, muted: false, ptt: ls.get('ptt', false), pttDown: false };
         micOn(); draw();
         try {
@@ -167,7 +167,7 @@
             if (!st) return;
             await api('voice_accept', { call: r.call, sdp: pc.localDescription.sdp });
             tick = setInterval(draw, 1000);
-        } catch (e) { toast('⚠ ' + e.message, true); cleanup(); }
+        } catch (e) { toast('\uE01E ' + e.message, true); cleanup(); }
     }
 
     // ---------- Abholen (schnell, solange es klingelt oder ein Anruf läuft) ----------
@@ -177,7 +177,7 @@
             for (const ev of d.events || []) {
                 if (ev.op === 'answer' && st && st.call === ev.call && st.dir === 'out' && st.pc) {
                     st.phase = 'connecting'; clearTimeout(ringT); draw();
-                    try { await st.pc.setRemoteDescription({ type: 'answer', sdp: ev.sdp }); } catch (e) { toast('⚠ ' + e.message, true); hangup(true); }
+                    try { await st.pc.setRemoteDescription({ type: 'answer', sdp: ev.sdp }); } catch (e) { toast('\uE01E ' + e.message, true); hangup(true); }
                 }
                 if (['hangup', 'decline', 'busy'].includes(ev.op) && st && (st.call === ev.call)) {
                     toast(ev.op === 'busy' ? T('Besetzt.') : ev.op === 'decline' ? T('Anruf abgelehnt.') : T('Anruf beendet.'));
@@ -198,20 +198,20 @@
         const opt = (kind, cur) => '<option value="">' + esc(T('wie in den Audio-Einstellungen')) + '</option>' + devs.filter(d => d.kind === kind && d.deviceId && d.deviceId !== 'default').map(d => '<option value="' + esc(d.deviceId) + '"' + (d.deviceId === cur ? ' selected' : '') + '>' + esc(d.label || d.deviceId.slice(0, 8)) + '</option>').join('');
         const c = ice.custom || {};
         el.innerHTML = '<div class="nv-set">'
-            + '<label>🎙 ' + esc(T('Mikrofon')) + '<select data-nvs="mic">' + opt('audioinput', ls.get('mic', '')) + '</select></label>'
-            + '<label>🔈 ' + esc(T('Lautsprecher')) + '<select data-nvs="speaker">' + opt('audiooutput', ls.get('speaker', '')) + '</select></label>'
+            + '<label>\uE04B ' + esc(T('Mikrofon')) + '<select data-nvs="mic">' + opt('audioinput', ls.get('mic', '')) + '</select></label>'
+            + '<label>\uE049 ' + esc(T('Lautsprecher')) + '<select data-nvs="speaker">' + opt('audiooutput', ls.get('speaker', '')) + '</select></label>'
             + '<label class="check small"><input type="checkbox" data-nvs="noise"' + (ls.get('noise', true) ? ' checked' : '') + '> ' + esc(T('Geräuschunterdrückung')) + '</label>'
             + '<label class="check small"><input type="checkbox" data-nvs="echo"' + (ls.get('echo', true) ? ' checked' : '') + '> ' + esc(T('Echo-Unterdrückung')) + '</label>'
             + '<label class="check small"><input type="checkbox" data-nvs="agc"' + (ls.get('agc', true) ? ' checked' : '') + '> ' + esc(T('Automatische Lautstärke')) + '</label>'
             + '<label class="check small"><input type="checkbox" data-nvs="ptt"' + (ls.get('ptt', false) ? ' checked' : '') + '> ' + esc(T('Push-to-Talk standardmäßig an')) + '</label>'
             + (mobile ? '' : '<label>' + esc(T('Push-to-Talk-Taste')) + ' <button type="button" class="btn btn-sm" data-nvs="key">' + esc(keyName(ls.get('ptt_key', 'KeyV'))) + '</button> <small class="muted">' + esc(T('wirkt, solange VRC Nexus im Vordergrund ist')) + '</small></label>')
-            + '<h4>🛰 ' + esc(T('STUN/TURN-Server')) + '</h4>'
+            + '<h4>\uE057 ' + esc(T('STUN/TURN-Server')) + '</h4>'
             + '<p class="small muted">' + esc(ice.ice && ice.ice.length ? T('Aktiv:') + ' ' + ice.ice.map(x => [].concat(x.urls).join(', ')).join(' · ') : T('Noch kein Server – Anrufe klappen so nur im selben Netz. Die Webseite liefert den Server, sobald er dort eingerichtet ist; oder hier einen eigenen eintragen.')) + '</p>'
             + '<form class="nv-ice"><input type="text" name="urls" value="' + esc(c.urls || '') + '" placeholder="turn:mein-server.de:3478 stun:mein-server.de:3478">'
             + '<input type="text" name="user" value="' + esc(c.user || '') + '" placeholder="' + esc(T('Benutzername (optional)')) + '" autocomplete="off">'
             + '<input type="password" name="pass" placeholder="' + esc(c.has_pass ? T('•••• gespeichert – neu eintragen') : T('Passwort (optional)')) + '" autocomplete="new-password">'
             + '<button class="btn btn-sm">' + esc(T('Speichern')) + '</button></form>'
-            + '<p class="small muted">🔒 ' + esc(T('Anrufe sind Ende-zu-Ende-verschlüsselt (DTLS-SRTP). Der Verbindungsaufbau läuft verschlüsselt über den Chat – auch der TURN-Server sieht nur verschlüsselte Sprachdaten.')) + '</p></div>';
+            + '<p class="small muted">\uE026 ' + esc(T('Anrufe sind Ende-zu-Ende-verschlüsselt (DTLS-SRTP). Der Verbindungsaufbau läuft verschlüsselt über den Chat – auch der TURN-Server sieht nur verschlüsselte Sprachdaten.')) + '</p></div>';
         el.onchange = e => { const k = e.target.dataset.nvs; if (!k) return; ls.set(k, e.target.type === 'checkbox' ? e.target.checked : e.target.value); if (k === 'mic' || k === 'speaker') ls.set(k + '_label', e.target.value && e.target.selectedOptions[0] ? e.target.selectedOptions[0].textContent : ''); toast(T('Gespeichert.')); };
         el.onclick = e => {
             if (!e.target.closest('[data-nvs="key"]')) return;

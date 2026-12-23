@@ -14,8 +14,8 @@
     const strip = (r, text) => { const t = String(text || ''), n = String(r.notice || ''); return n && t.startsWith(n) ? t.slice(n.length).replace(/^[\s·]+/, '') : t; };
     window.NexusReport = {
         unproven, strip,
-        pill: (r, photo) => unproven(r) ? '<span class="vx-pill rep">⚠ ' + esc(T('Nicht bestätigt')) + '</span> <span class="small">' + esc(T(photo ? 'Die Webseite konnte das Bild nicht prüfen – sieh im Album selbst nach.' : 'Der Inhalt stammt von der meldenden Person und kann gefälscht sein.')) + '</span>'
-            : '<span class="vx-pill">✔ ' + esc(T('Signatur bestätigt')) + '</span>',
+        pill: (r, photo) => unproven(r) ? '<span class="vx-pill rep">\uE01E ' + esc(T('Nicht bestätigt')) + '</span> <span class="small">' + esc(T(photo ? 'Die Webseite konnte das Bild nicht prüfen – sieh im Album selbst nach.' : 'Der Inhalt stammt von der meldenden Person und kann gefälscht sein.')) + '</span>'
+            : '<span class="vx-pill">\uE00C ' + esc(T('Signatur bestätigt')) + '</span>',
         /** die Begründung ist nie geprüft – deshalb eigene Zeile mit eigener Beschriftung */
         reason: (r, text) => '<p class="small rp-why"><b>' + esc(T('Begründung der meldenden Person:')) + '</b> ' + esc(strip(r, text) || '–') + '</p>',
         /** Rückmeldung der Webseite; ein angehängter Zusatzsatz wird einzeln übersetzt und immer mit angezeigt */

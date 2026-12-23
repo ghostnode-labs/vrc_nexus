@@ -8,13 +8,13 @@
     const { api, esc } = UI;
     const T = s => (typeof window.t === 'function' ? window.t(s) : s);
     const toast = (m, bad) => UI.toast(m, bad);
-    const fail = e => toast('⚠ ' + (e.message || e), true);
+    const fail = e => toast('\uE01E ' + (e.message || e), true);
     const loc = () => (window.nxLoc ? window.nxLoc() : 'de-DE');
     let sub = 'day', month = '', day = '', cur = null, mon = null, coach = null;
     const hm = m => (m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min');
 
     function shell(inner) {
-        box.innerHTML = '<div class="nx-row" style="margin-bottom:10px">' + [['day', '📔 ' + T('Tagebuch')], ['coach', '🌿 ' + T('Pausen-Coach')], ['health', '📈 ' + T('Gesundheit')]]
+        box.innerHTML = '<div class="nx-row" style="margin-bottom:10px">' + [['day', '\uE044 ' + T('Tagebuch')], ['coach', '\uE06D ' + T('Pausen-Coach')], ['health', '\uE055 ' + T('Gesundheit')]]
             .map(([k, l]) => '<button type="button" class="btn btn-sm' + (sub === k ? ' btn-gold' : '') + '" data-dsub="' + k + '">' + esc(l) + '</button>').join('') + '</div>' + inner;
     }
     function calendar() {
@@ -23,8 +23,8 @@
         let cells = wd.map(w => '<div class="dy-wd">' + esc(w) + '</div>').join('') + '<div></div>'.repeat(lead);
         for (const x of mon.days) {
             const act = x.worlds + x.people + x.photos, lvl = act === 0 ? 0 : act < 10 ? 1 : act < 40 ? 2 : 3;
-            cells += '<button type="button" class="dy-cell dy-l' + lvl + (x.day === day ? ' on' : '') + (x.day === mon.today ? ' today' : '') + '" data-day="' + x.day + '" title="' + esc(x.worlds + ' 🌐 · ' + x.people + ' 👥 · ' + x.photos + ' 📸') + '">'
-                + '<b>' + Number(x.day.slice(8)) + '</b><span>' + (x.mood || '') + (x.star ? '⭐' : '') + (x.note ? '✎' : '') + '</span></button>';
+            cells += '<button type="button" class="dy-cell dy-l' + lvl + (x.day === day ? ' on' : '') + (x.day === mon.today ? ' today' : '') + '" data-day="' + x.day + '" title="' + esc(x.worlds + ' \uE03D · ' + x.people + ' \uE03A · ' + x.photos + ' \uE046') + '">'
+                + '<b>' + Number(x.day.slice(8)) + '</b><span>' + (x.mood || '') + (x.star ? '\uE02E' : '') + (x.note ? '✎' : '') + '</span></button>';
         }
         const title = first.toLocaleDateString(loc(), { month: 'long', year: 'numeric' });
         return '<div class="nc-card"><div class="nx-row"><button type="button" class="btn btn-sm" data-mon="-1">◀</button><h3 style="flex:1;text-align:center;margin:0">' + esc(title) + '</h3><button type="button" class="btn btn-sm" data-mon="1">▶</button></div>'
@@ -33,22 +33,22 @@
     function dayView() {
         const d = cur, a = d.auto;
         const date = new Date(d.day + 'T12:00:00').toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-        let h = '<div class="nc-card"><div class="nx-row"><h3 style="flex:1;margin:0">' + esc(date) + '</h3><button type="button" class="btn btn-sm" data-dcopy>📋 ' + esc(T('Als Text kopieren')) + '</button></div>'
+        let h = '<div class="nc-card"><div class="nx-row"><h3 style="flex:1;margin:0">' + esc(date) + '</h3><button type="button" class="btn btn-sm" data-dcopy>\uE005 ' + esc(T('Als Text kopieren')) + '</button></div>'
             + '<div class="perf-grid" style="margin-top:8px">'
-            + '<div class="perf-tile"><span>⏱</span><b>' + esc(hm(a.play_min)) + '</b><small>' + esc(T('Spielzeit')) + '</small></div>'
-            + '<div class="perf-tile"><span>🌐</span><b>' + a.worlds.length + '</b><small>' + esc(T('Welten')) + '</small></div>'
-            + '<div class="perf-tile"><span>👥</span><b>' + a.people_total + '</b><small>' + esc(T('Begegnungen')) + '</small></div>'
-            + '<div class="perf-tile"><span>📸</span><b>' + a.photos + '</b><small>' + esc(T('Fotos')) + '</small></div>'
-            + '<div class="perf-tile"><span>❤</span><b>' + (d.hr ? d.hr.avg : '–') + '</b><small>' + esc(d.hr ? 'Ø bpm · ' + d.hr.min + '–' + d.hr.max : T('kein Puls')) + '</small></div>'
-            + (d.steps ? '<div class="perf-tile"><span>🚶</span><b>' + d.steps.toLocaleString(loc()) + '</b><small>' + esc(T('Schritte')) + '</small></div>' : '')
-            + '<div class="perf-tile"><span>🥽</span><b>' + (d.vr.min ? esc(hm(d.vr.min)) : '–') + '</b><small>' + esc(d.vr.min ? d.vr.breaks + ' ' + T('Pausen') + ' · ' + T('längste') + ' ' + d.vr.longest + ' min' : T('VR (Pausen-Coach)')) + '</small></div></div></div>';
+            + '<div class="perf-tile"><span>\uE02A</span><b>' + esc(hm(a.play_min)) + '</b><small>' + esc(T('Spielzeit')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE03D</span><b>' + a.worlds.length + '</b><small>' + esc(T('Welten')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE03A</span><b>' + a.people_total + '</b><small>' + esc(T('Begegnungen')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE046</span><b>' + a.photos + '</b><small>' + esc(T('Fotos')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE02F</span><b>' + (d.hr ? d.hr.avg : '–') + '</b><small>' + esc(d.hr ? 'Ø bpm · ' + d.hr.min + '–' + d.hr.max : T('kein Puls')) + '</small></div>'
+            + (d.steps ? '<div class="perf-tile"><span>\uE039</span><b>' + d.steps.toLocaleString(loc()) + '</b><small>' + esc(T('Schritte')) + '</small></div>' : '')
+            + '<div class="perf-tile"><span>\uE05D</span><b>' + (d.vr.min ? esc(hm(d.vr.min)) : '–') + '</b><small>' + esc(d.vr.min ? d.vr.breaks + ' ' + T('Pausen') + ' · ' + T('längste') + ' ' + d.vr.longest + ' min' : T('VR (Pausen-Coach)')) + '</small></div></div></div>';
         h += '<div class="nc-card"><h3>✎ ' + esc(T('Meine Notiz')) + '</h3><div class="nx-row dy-moods">' + d.moods.map(m => '<button type="button" class="chip' + (d.mood === m ? ' on' : '') + '" data-mood="' + m + '">' + m + '</button>').join('')
-            + '<label class="check small" style="margin-left:auto"><input type="checkbox" id="dyStar"' + (d.star ? ' checked' : '') + '> ⭐ ' + esc(T('besonderer Tag')) + '</label></div>'
+            + '<label class="check small" style="margin-left:auto"><input type="checkbox" id="dyStar"' + (d.star ? ' checked' : '') + '> \uE02E ' + esc(T('besonderer Tag')) + '</label></div>'
             + '<textarea id="dyNote" rows="4" maxlength="5000" placeholder="' + esc(T('Was war heute schön, lustig oder wichtig?')) + '" style="width:100%">' + esc(d.note) + '</textarea>'
-            + '<div class="nx-row"><span class="vx-small" style="flex:1">' + esc(T('Nur auf diesem Gerät gespeichert.')) + '</span><button type="button" class="btn btn-sm btn-gold" data-dsave>💾 ' + esc(T('Speichern')) + '</button></div></div>';
-        if (a.worlds.length) h += '<div class="nc-card"><h3>🌐 ' + esc(T('Welten')) + '</h3>' + a.worlds.map(w => '<div class="nx-row"><span style="flex:1">' + esc(w.name) + (w.visits > 1 ? ' <span class="vx-small">×' + w.visits + '</span>' : '') + '</span><span class="vx-small">' + esc(hm(w.min)) + '</span></div>').join('') + '</div>';
-        if (a.people.length) h += '<div class="nc-card"><h3>👥 ' + esc(T('Begegnungen')) + ' (' + a.people_total + ')</h3><div class="dy-people">' + a.people.map(p => '<span class="chip"' + (p.id ? ' data-user="' + esc(p.id) + '"' : '') + '>' + esc(p.name) + '</span>').join('') + '</div></div>';
-        if (a.photo_files.length) h += '<div class="nc-card"><h3>📸 ' + esc(T('Fotos')) + '</h3>' + a.photo_files.map(f => '<div class="vx-small">' + esc(String(f).split(/[\\/]/).pop()) + '</div>').join('') + '</div>';
+            + '<div class="nx-row"><span class="vx-small" style="flex:1">' + esc(T('Nur auf diesem Gerät gespeichert.')) + '</span><button type="button" class="btn btn-sm btn-gold" data-dsave>\uE000 ' + esc(T('Speichern')) + '</button></div></div>';
+        if (a.worlds.length) h += '<div class="nc-card"><h3>\uE03D ' + esc(T('Welten')) + '</h3>' + a.worlds.map(w => '<div class="nx-row"><span style="flex:1">' + esc(w.name) + (w.visits > 1 ? ' <span class="vx-small">×' + w.visits + '</span>' : '') + '</span><span class="vx-small">' + esc(hm(w.min)) + '</span></div>').join('') + '</div>';
+        if (a.people.length) h += '<div class="nc-card"><h3>\uE03A ' + esc(T('Begegnungen')) + ' (' + a.people_total + ')</h3><div class="dy-people">' + a.people.map(p => '<span class="chip"' + (p.id ? ' data-user="' + esc(p.id) + '"' : '') + '>' + esc(p.name) + '</span>').join('') + '</div></div>';
+        if (a.photo_files.length) h += '<div class="nc-card"><h3>\uE046 ' + esc(T('Fotos')) + '</h3>' + a.photo_files.map(f => '<div class="vx-small">' + esc(String(f).split(/[\\/]/).pop()) + '</div>').join('') + '</div>';
         if (!a.events && !d.note) h += '<p class="vx-small">' + esc(T('An diesem Tag gibt es keine Einträge im Spiel-Log.')) + '</p>';
         return h;
     }
@@ -56,15 +56,15 @@
         const c = coach.cfg, t = coach.today || { min: 0, breaks: 0, longest: 0 };
         const cb = (k, l) => '<label class="check small"><input type="checkbox" data-cc="' + k + '"' + (c[k] ? ' checked' : '') + '> ' + esc(T(l)) + '</label>';
         const num = (k, l, a, b) => '<label class="small">' + esc(T(l)) + ' <input type="number" data-cc="' + k + '" value="' + c[k] + '" min="' + a + '" max="' + b + '" style="width:70px"> min</label>';
-        return '<div class="nc-card"><h3>🌿 ' + esc(T('VR-Pausen-Coach')) + '</h3><p class="vx-small">' + esc(T('Freundliche Erinnerungen während VR – auch auf der Nexus Watch, nie in der Chatbox. Im Schlafmodus und im Event-Modus bleibt der Coach still. Eine echte Pause (Headset ab) setzt den Zähler zurück.')) + '</p>'
-            + '<div class="perf-grid"><div class="perf-tile"><span>🥽</span><b>' + (coach.vr ? esc(hm(coach.minutes)) : '–') + '</b><small>' + esc(coach.vr ? T('am Stück') : T('gerade nicht in VR')) + '</small></div>'
-            + '<div class="perf-tile"><span>⏳</span><b>' + (coach.next_break === null ? '–' : coach.next_break + ' min') + '</b><small>' + esc(T('bis zur nächsten Pause')) + '</small></div>'
-            + '<div class="perf-tile"><span>📅</span><b>' + esc(hm(t.min)) + '</b><small>' + esc(T('VR heute')) + '</small></div>'
-            + '<div class="perf-tile"><span>🌿</span><b>' + t.breaks + '</b><small>' + esc(T('Pausen heute')) + ' · ' + esc(T('längste Strecke')) + ' ' + t.longest + ' min</small></div></div>'
+        return '<div class="nc-card"><h3>\uE06D ' + esc(T('VR-Pausen-Coach')) + '</h3><p class="vx-small">' + esc(T('Freundliche Erinnerungen während VR – auch auf der Nexus Watch, nie in der Chatbox. Im Schlafmodus und im Event-Modus bleibt der Coach still. Eine echte Pause (Headset ab) setzt den Zähler zurück.')) + '</p>'
+            + '<div class="perf-grid"><div class="perf-tile"><span>\uE05D</span><b>' + (coach.vr ? esc(hm(coach.minutes)) : '–') + '</b><small>' + esc(coach.vr ? T('am Stück') : T('gerade nicht in VR')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE02B</span><b>' + (coach.next_break === null ? '–' : coach.next_break + ' min') + '</b><small>' + esc(T('bis zur nächsten Pause')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE04D</span><b>' + esc(hm(t.min)) + '</b><small>' + esc(T('VR heute')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE06D</span><b>' + t.breaks + '</b><small>' + esc(T('Pausen heute')) + ' · ' + esc(T('längste Strecke')) + ' ' + t.longest + ' min</small></div></div>'
             + '<div class="nx-row" style="margin-top:8px">' + cb('on', 'Coach an') + '<select data-cc="source"><option value="auto"' + (c.source === 'auto' ? ' selected' : '') + '>' + esc(T('VR automatisch erkennen')) + '</option><option value="fps"' + (c.source === 'fps' ? ' selected' : '') + '>' + esc(T('nur mit SteamVR-Helfer')) + '</option><option value="game"' + (c.source === 'game' ? ' selected' : '') + '>' + esc(T('immer, wenn VRChat läuft')) + '</option></select></div>'
             + '<div class="nx-row">' + num('break_min', 'Pause nach', 15, 240) + num('snooze_min', '„Später“ =', 5, 60) + num('rest_min', 'Als Pause zählt ab', 2, 30) + '</div>'
             + '<div class="nx-row">' + cb('drink', 'Trink-Erinnerung') + num('drink_min', 'alle', 15, 180) + cb('eyes', 'Augen-Tipp 20-20-20') + num('eyes_min', 'alle', 10, 60) + '</div>'
-            + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-csave>💾 ' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-cbreak>🌿 ' + esc(T('Ich habe gerade Pause gemacht')) + '</button></div></div>';
+            + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-csave>\uE000 ' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-cbreak>\uE06D ' + esc(T('Ich habe gerade Pause gemacht')) + '</button></div></div>';
     }
     // 8.0.5: 📈 Gesundheit – 7/30/90 Tage aus Tagebuch, Pausen-Coach und Uhr
     let health = null, hRange = 7;
@@ -75,16 +75,16 @@
         const bars = s.days.map(d => '<div class="hl-col" title="' + esc(d.day + ' · ' + hm(d.vr) + ' VR · ' + d.breaks + ' ' + T('Pausen') + ' · ' + d.steps + ' ' + T('Schritte') + (d.hr ? ' · Ø ' + d.hr.avg + ' bpm' : '')) + '">'
             + '<i class="hl-vr" style="height:' + Math.round(d.vr / max * 100) + '%"></i><i class="hl-st" style="height:' + Math.round(d.steps / smax * 100) + '%"></i>'
             + (d.breaks ? '<b>' + d.breaks + '</b>' : '') + (hRange <= 30 ? '<span>' + esc(lbl(d.day)) + '</span>' : '') + '</div>').join('');
-        return '<div class="nc-card"><div class="nx-row"><h3 style="flex:1;margin:0">📈 ' + esc(T('Gesundheit')) + '</h3>'
+        return '<div class="nc-card"><div class="nx-row"><h3 style="flex:1;margin:0">\uE055 ' + esc(T('Gesundheit')) + '</h3>'
             + [7, 30, 90].map(n => '<button type="button" class="btn btn-sm' + (hRange === n ? ' btn-gold' : '') + '" data-hrange="' + n + '">' + n + ' ' + esc(T('Tage')) + '</button>').join('')
-            + '<button type="button" class="btn btn-sm" data-hcsv>⬇ CSV</button></div>'
+            + '<button type="button" class="btn btn-sm" data-hcsv>\uE006 CSV</button></div>'
             + '<p class="vx-small">' + esc(T('Bewegungs- und Pausenstatistik aus Pausen-Coach, Puls und den Schritten der Nexus Watch. Keine Diagnose – nur ein Blick auf deine Gewohnheiten. Alles bleibt auf diesem Gerät.')) + '</p>'
             + '<div class="perf-grid">'
-            + '<div class="perf-tile"><span>🥽</span><b>' + esc(hm(t.vr_avg)) + trend(t.vr_trend) + '</b><small>' + esc(T('Ø VR pro Spieltag')) + ' · ' + t.play_days + ' ' + esc(T('Tage')) + '</small></div>'
-            + '<div class="perf-tile"><span>🌿</span><b>' + t.breaks_per_h + '</b><small>' + esc(T('Pausen pro Stunde VR')) + ' · ' + t.breaks + ' ' + esc(T('gesamt')) + '</small></div>'
-            + '<div class="perf-tile"><span>⏱</span><b>' + esc(hm(t.longest)) + '</b><small>' + esc(T('längste Strecke ohne Pause')) + '</small></div>'
-            + '<div class="perf-tile"><span>🚶</span><b>' + (t.steps_days ? t.steps_avg.toLocaleString(loc()) + trend(t.steps_trend, true) : '–') + '</b><small>' + esc(t.steps_days ? T('Ø Schritte (Tage mit Uhr)') : T('Schritte: Nexus Watch → Einstellungen')) + '</small></div>'
-            + '<div class="perf-tile"><span>❤</span><b>' + (t.hr_avg || '–') + '</b><small>' + esc(t.hr_avg ? 'Ø bpm · ' + T('niedrigster') + ' ' + t.hr_rest + ' · ' + T('höchster') + ' ' + t.hr_max : T('kein Puls')) + '</small></div></div>'
+            + '<div class="perf-tile"><span>\uE05D</span><b>' + esc(hm(t.vr_avg)) + trend(t.vr_trend) + '</b><small>' + esc(T('Ø VR pro Spieltag')) + ' · ' + t.play_days + ' ' + esc(T('Tage')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE06D</span><b>' + t.breaks_per_h + '</b><small>' + esc(T('Pausen pro Stunde VR')) + ' · ' + t.breaks + ' ' + esc(T('gesamt')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE02A</span><b>' + esc(hm(t.longest)) + '</b><small>' + esc(T('längste Strecke ohne Pause')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE039</span><b>' + (t.steps_days ? t.steps_avg.toLocaleString(loc()) + trend(t.steps_trend, true) : '–') + '</b><small>' + esc(t.steps_days ? T('Ø Schritte (Tage mit Uhr)') : T('Schritte: Nexus Watch → Einstellungen')) + '</small></div>'
+            + '<div class="perf-tile"><span>\uE02F</span><b>' + (t.hr_avg || '–') + '</b><small>' + esc(t.hr_avg ? 'Ø bpm · ' + T('niedrigster') + ' ' + t.hr_rest + ' · ' + T('höchster') + ' ' + t.hr_max : T('kein Puls')) + '</small></div></div>'
             + '<div class="hl-chart" style="--n:' + s.days.length + '">' + bars + '</div>'
             + '<div class="vx-small hl-legend"><i class="hl-vr"></i> ' + esc(T('VR-Zeit')) + ' <i class="hl-st"></i> ' + esc(T('Schritte')) + ' <b>n</b> = ' + esc(T('Pausen')) + '</div>'
             + '<ul class="hl-tips">' + s.tips.map(x => '<li>' + esc(T(x)) + '</li>').join('') + '</ul></div>';

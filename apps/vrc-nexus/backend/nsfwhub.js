@@ -21,18 +21,18 @@ const { str, int, cut, UserError } = require('./util');
 
 /** Funktionen mit eigener Einwilligung (v = Fassung des Textes; neue Fassung → neu fragen) */
 const FEATS = {
-    basis: { icon: '🔞', label: '18+-Bereich', v: 1, text: 'Werkzeuge für Erwachsene: Avatar-Paare, Grenzen-Karte, 18+-Instanzen, Panik-Knopf. Nexus bringt keine Inhalte mit. Deine Einstellungen bleiben verschlüsselt auf diesem Gerät.' },
-    toys: { icon: '🎮', label: 'Spielzeug-Steuerung', v: 1, text: 'Nexus steuert deine Geräte über Intiface (lokal), auf Wunsch abhängig von Avatar, Puls oder Mustern. Die gemeinsame Höchst-Stärke gilt immer. STOPP, Panik, Safeword und Ampel Rot halten sofort an.' },
-    remote: { icon: '🌐', label: 'Partner-Fernsteuerung', v: 1, text: 'Personen auf deiner Freigabeliste dürfen deine Geräte steuern – nur signiert, nur mit Verified 18+ auf beiden Seiten und nie stärker als deine Fernsteuer-Grenze. Jeder Befehl wird lokal protokolliert. Du beendest es jederzeit.' },
-    phone: { icon: '📱', label: 'Handy-Fernbedienung', v: 1, text: 'Ein Link mit eigenem Schlüssel erlaubt deinem Handy im Heimnetz Panik, Stopp, Privat-Modus und Spielzeug. Nur du kennst den Link; ein neuer Schlüssel macht alte Links ungültig.' },
-    watch: { icon: '⌚', label: 'Nexus Watch', v: 1, text: 'Gekoppelte Uhren bekommen die 18+-Freigabe nur, wenn du sie überträgst. Jede Panik nimmt sie wieder weg. Panik, Safeword und Stopp gehen an der Uhr immer.' },
-    streamdeck: { icon: '🎛', label: 'Stream Deck 🔞', v: 1, text: 'Das zweite Stream-Deck-Plugin darf 18+-Tasten nutzen – mit dem Zugangsschlüssel „🔓 Alles“. Ohne Freigabe zeigen die Tasten nur „gesperrt“.' },
-    media: { icon: '🗂', label: 'Sammlung & Bilder', v: 1, text: 'Deine eigene 18+-Sammlung und 18+-Bilder in Nexus Pulse. Nie im Privat-Modus, nie in Benachrichtigungen; Panik blendet sofort alles aus.' },
-    kreativ: { icon: '🧰', label: 'Kreativ-Werkzeuge', v: 1, text: 'Avatar-Check, Test-Modus, Muster-Pakete und Aufnahmen für Creator. Pakete werden streng geprüft; Stärken nie über deiner Grenze.' },
-    voice: { icon: '🎙', label: '18+-Sprachkanäle', v: 1, text: '18+-Sprachräume sind nur mit Freigabe sichtbar. Panik schaltet zuerst dein Mikro stumm und verlässt sie.' },
-    chatbox: { icon: '💬', label: '18+-Texte in der Chatbox', v: 1, text: 'Grenzen-Karte, Nachfrage und eigene Texte gehen sichtbar für alle in der Instanz in die VRChat-Chatbox. Im Privat-Modus ist das gesperrt.' },
-    plugins: { icon: '🧩', label: 'Plugins mit 18+-Zugriff', v: 1, text: 'Geprüfte Plugins dürfen – nur wenn du es je Plugin erlaubst – den 18+-Stand lesen oder Spielzeug innerhalb deiner Grenzen steuern. Panik und Stopp gehen immer vor.' },
-    sync: { icon: '🔄', label: 'Abgleich der 18+-Einstellungen', v: 1, text: 'Grenzen und Einwilligungen werden Ende-zu-Ende-verschlüsselt mit deinen anderen Geräten abgeglichen (Server sieht nur Zufallsdaten). Andere Geräte dürfen Grenzen nur senken; Lockern bestätigst du hier.' },
+    basis: { icon: '18+', label: '18+-Bereich', v: 1, text: 'Werkzeuge für Erwachsene: Avatar-Paare, Grenzen-Karte, 18+-Instanzen, Panik-Knopf. Nexus bringt keine Inhalte mit. Deine Einstellungen bleiben verschlüsselt auf diesem Gerät.' },
+    toys: { icon: '\uE05C', label: 'Spielzeug-Steuerung', v: 1, text: 'Nexus steuert deine Geräte über Intiface (lokal), auf Wunsch abhängig von Avatar, Puls oder Mustern. Die gemeinsame Höchst-Stärke gilt immer. STOPP, Panik, Safeword und Ampel Rot halten sofort an.' },
+    remote: { icon: '\uE03D', label: 'Partner-Fernsteuerung', v: 1, text: 'Personen auf deiner Freigabeliste dürfen deine Geräte steuern – nur signiert, nur mit Verified 18+ auf beiden Seiten und nie stärker als deine Fernsteuer-Grenze. Jeder Befehl wird lokal protokolliert. Du beendest es jederzeit.' },
+    phone: { icon: '\uE05B', label: 'Handy-Fernbedienung', v: 1, text: 'Ein Link mit eigenem Schlüssel erlaubt deinem Handy im Heimnetz Panik, Stopp, Privat-Modus und Spielzeug. Nur du kennst den Link; ein neuer Schlüssel macht alte Links ungültig.' },
+    watch: { icon: '\uE02A', label: 'Nexus Watch', v: 1, text: 'Gekoppelte Uhren bekommen die 18+-Freigabe nur, wenn du sie überträgst. Jede Panik nimmt sie wieder weg. Panik, Safeword und Stopp gehen an der Uhr immer.' },
+    streamdeck: { icon: '\uE03B', label: 'Stream Deck 18+', v: 1, text: 'Das zweite Stream-Deck-Plugin darf 18+-Tasten nutzen – mit dem Zugangsschlüssel „\uE027 Alles“. Ohne Freigabe zeigen die Tasten nur „gesperrt“.' },
+    media: { icon: '\uE043', label: 'Sammlung & Bilder', v: 1, text: 'Deine eigene 18+-Sammlung und 18+-Bilder in Nexus Pulse. Nie im Privat-Modus, nie in Benachrichtigungen; Panik blendet sofort alles aus.' },
+    kreativ: { icon: '\uE03C', label: 'Kreativ-Werkzeuge', v: 1, text: 'Avatar-Check, Test-Modus, Muster-Pakete und Aufnahmen für Creator. Pakete werden streng geprüft; Stärken nie über deiner Grenze.' },
+    voice: { icon: '\uE04B', label: '18+-Sprachkanäle', v: 1, text: '18+-Sprachräume sind nur mit Freigabe sichtbar. Panik schaltet zuerst dein Mikro stumm und verlässt sie.' },
+    chatbox: { icon: '\uE03F', label: '18+-Texte in der Chatbox', v: 1, text: 'Grenzen-Karte, Nachfrage und eigene Texte gehen sichtbar für alle in der Instanz in die VRChat-Chatbox. Im Privat-Modus ist das gesperrt.' },
+    plugins: { icon: '\uE05E', label: 'Plugins mit 18+-Zugriff', v: 1, text: 'Geprüfte Plugins dürfen – nur wenn du es je Plugin erlaubst – den 18+-Stand lesen oder Spielzeug innerhalb deiner Grenzen steuern. Panik und Stopp gehen immer vor.' },
+    sync: { icon: '\uE00D', label: 'Abgleich der 18+-Einstellungen', v: 1, text: 'Grenzen und Einwilligungen werden Ende-zu-Ende-verschlüsselt mit deinen anderen Geräten abgeglichen (Server sieht nur Zufallsdaten). Andere Geräte dürfen Grenzen nur senken; Lockern bestätigst du hier.' },
 };
 /** an/aus je Funktion in den gemeinsamen Grenzen (Plugins standardmäßig aus) */
 const ALLOW = ['toys', 'remote', 'phone', 'watch', 'streamdeck', 'media', 'kreativ', 'voice', 'chatbox', 'plugins'];
@@ -117,7 +117,7 @@ class NsfwHub {
         if (!FEATS[f]) return { ok: false, why: 'unknown', text: 'Unbekannte 18+-Funktion.' };
         if (!this.unlocked()) return { ok: false, why: 'locked', text: 'Nicht freigeschaltet.' };
         const o = this.load();
-        if (PRIVATE_BLOCK.has(f) && this.app.nsfw.private) return { ok: false, why: 'private', text: '🕶 Privat-Modus ist an.' };
+        if (PRIVATE_BLOCK.has(f) && this.app.nsfw.private) return { ok: false, why: 'private', text: '\uE05D Privat-Modus ist an.' };
         if (ALLOW.includes(f) && o.limits.allow[f] === false) return { ok: false, why: 'limit', text: '„' + FEATS[f].label + '“ ist in der 18+-Zentrale ausgeschaltet (gemeinsame Grenzen).' };
         if (!this.consentOk('basis', o) && f !== 'basis') return { ok: false, why: 'consent', text: 'Erst einwilligen: 18+-Zentrale → Einverständnis („' + FEATS.basis.label + '“).', feat: 'basis' };
         if (!this.consentOk(f, o)) return { ok: false, why: 'consent', text: 'Erst einwilligen: 18+-Zentrale → Einverständnis („' + FEATS[f].label + '“).', feat: f };
@@ -145,7 +145,7 @@ class NsfwHub {
         for (const f of list) {
             if (on) o.consent[f] = { at: Date.now(), v: FEATS[f].v, d: cut(str(device) || this.device(), 40) };
             else { o.consent[f] = { at: 0, v: FEATS[f].v, revoked: Date.now() }; this.onRevoke(f); }
-            this.note(o, (on ? '✅ Einverständnis: ' : '↩ Widerrufen: ') + FEATS[f].label);
+            this.note(o, (on ? '\uE01F Einverständnis: ' : '↩ Widerrufen: ') + FEATS[f].label);
         }
         this.save(o); this.changed();
         return o;
@@ -170,7 +170,7 @@ class NsfwHub {
         for (const k of ALLOW) if (input['allow_' + k] !== undefined) l.allow[k] = input['allow_' + k] === true || input['allow_' + k] === '1';
         o.pending = o.pending.filter(p => !(p.key in input) && !(p.key.startsWith('allow.') && ('allow_' + p.key.slice(6)) in input));
         o.rejected = {};
-        this.note(o, '🎚 Grenzen geändert (hier)');
+        this.note(o, '\uE03B Grenzen geändert (hier)');
         this.save(o); this.changed();
         if (!l.allow.toys && this.app.toys) Promise.resolve(this.app.toys.stopAll()).catch(() => {});
         if (!l.allow.remote && this.app.toyremote) this.app.toyremote.panic();
@@ -203,12 +203,12 @@ class NsfwHub {
         for (const k of Object.keys(NUMS)) {
             if (rl[k] === undefined) continue;
             const x = this.num(k, rl[k], l[k]);
-            if (x < l[k]) { l[k] = x; n++; this.note(o, '⬇ ' + k + ' → ' + x + ' (von „' + cut(str(device), 30) + '“)'); o.pending = o.pending.filter(p => p.key !== k); }
+            if (x < l[k]) { l[k] = x; n++; this.note(o, '\uE006 ' + k + ' → ' + x + ' (von „' + cut(str(device), 30) + '“)'); o.pending = o.pending.filter(p => p.key !== k); }
             else if (x > l[k]) pend(k, x, k === 'max_level' ? 'Höchst-Stärke ' + x + ' %' : 'Fernsteuer-Grenze ' + x + ' %');
         }
         for (const k of ALLOW) {
             if (!rl.allow || typeof rl.allow[k] !== 'boolean') continue;
-            if (!rl.allow[k] && l.allow[k]) { l.allow[k] = false; n++; this.note(o, '⬇ ' + FEATS[k].label + ' aus (von „' + cut(str(device), 30) + '“)'); o.pending = o.pending.filter(p => p.key !== 'allow.' + k); }
+            if (!rl.allow[k] && l.allow[k]) { l.allow[k] = false; n++; this.note(o, '\uE006 ' + FEATS[k].label + ' aus (von „' + cut(str(device), 30) + '“)'); o.pending = o.pending.filter(p => p.key !== 'allow.' + k); }
             else if (rl.allow[k] && !l.allow[k]) pend('allow.' + k, true, FEATS[k].label + ' an');
         }
         for (const [f, on] of Object.entries(v.consent || {})) {   // Widerruf wandert mit; Zustimmung gibt man an jedem Gerät selbst
@@ -235,8 +235,8 @@ class NsfwHub {
             else if (p.key.startsWith('allow.') && ALLOW.includes(p.key.slice(6))) o.limits.allow[p.key.slice(6)] = true;
             else if (p.key.startsWith('panic.') && PANIC.includes(p.key.slice(6)) && this.app.nsfw) this.app.nsfw.saveCfg({ [p.key.slice(6)]: '0' });
             delete o.rejected[p.key];
-            this.note(o, '✅ Übernommen: ' + p.label);
-        } else { o.rejected[p.key] = p.value; this.note(o, '✖ Abgelehnt: ' + p.label); }
+            this.note(o, '\uE01F Übernommen: ' + p.label);
+        } else { o.rejected[p.key] = p.value; this.note(o, '\uE00B Abgelehnt: ' + p.label); }
         this.save(o); this.changed();   // abgelehnt → der eigene (strengere) Stand wird beim nächsten Abgleich zum neuesten
         return o;
     }
@@ -250,7 +250,7 @@ class NsfwHub {
             o.sync_on = on;
         }
         if (o.strict_local) o.sync_on = false;
-        this.note(o, '🔒 Privatsphäre: ' + (o.strict_local ? 'streng lokal' : o.sync_on ? 'Abgleich an (Ende-zu-Ende)' : 'nur lokal'));
+        this.note(o, '\uE026 Privatsphäre: ' + (o.strict_local ? 'streng lokal' : o.sync_on ? 'Abgleich an (Ende-zu-Ende)' : 'nur lokal'));
         this.save(o); this.changed();
         return o;
     }
@@ -282,14 +282,14 @@ class NsfwHub {
             try { if (a.studio && a.studio.onPanic) a.studio.onPanic(); } catch (e) { /* Stream-Overlays leer */ }
             done.push('Privat-Modus an');
         } else done.push('Privat-Modus hier aus');
-        const o = this.load(); o.priv_all_at = on ? Date.now() : o.priv_all_at; this.note(o, on ? '🕶 Ein-Klick-Privat' + (opts.remote ? ' (von ' + opts.remote + ')' : '') : '🕶 Privat hier beendet'); this.save(o);
+        const o = this.load(); o.priv_all_at = on ? Date.now() : o.priv_all_at; this.note(o, on ? '\uE05D Ein-Klick-Privat' + (opts.remote ? ' (von ' + opts.remote + ')' : '') : '\uE05D Privat hier beendet'); this.save(o);
         const out = [];
         if (on && opts.remote !== 'lan' && a.lansync) out.push(Promise.resolve().then(() => a.lansync.privateOut()).then(r => { if (r) done.push('Heimnetz-PCs'); }).catch(() => {}));
         if (on && opts.remote !== 'pc' && a.pclink && a.pclink.paired && a.pclink.paired()) out.push(Promise.resolve().then(() => a.pclink.act('n18_private_all', { from: 'phone' })).then(() => done.push('PC')).catch(() => {}));
         if (opts.remote !== 'web' && a.account && a.account.current && a.account.current()) out.push(Promise.resolve().then(() => a.account.setPrivate(!!on)).then(() => done.push(on ? 'Webseite' : 'Webseite wieder normal')).catch(() => {}));
         await Promise.race([Promise.all(out), new Promise(r => { const t = setTimeout(r, 4000); if (t.unref) t.unref(); })]);   // Privat ist hier sofort an – das Weitergeben darf nie aufhalten
         if (on && a.watch) done.push('Uhr');
-        return { ok: true, private: n.private, msg: '🕶 ' + done.join(' · ') };
+        return { ok: true, private: n.private, msg: '\uE05D ' + done.join(' · ') };
     }
     /** Webseite meldet „privat“ (Konto-Abfrage) → hier übernehmen, nicht zurückschicken */
     fromWeb(acc) { if (acc && acc.private && this.app.nsfw && !this.app.nsfw.private) this.privateAll(true, { remote: 'web' }).catch(() => {}); }
@@ -330,7 +330,7 @@ class NsfwHub {
         const o = this.load(), s = new Set(o.plugins[id] || []);
         if (on) s.add(perm); else s.delete(perm);
         if (s.size) o.plugins[id] = [...s]; else delete o.plugins[id];
-        this.note(o, (on ? '🧩 erlaubt: ' : '🧩 entzogen: ') + id + ' · ' + perm);
+        this.note(o, (on ? '\uE05E erlaubt: ' : '\uE05E entzogen: ') + id + ' · ' + perm);
         return this.save(o);
     }
 
@@ -345,7 +345,7 @@ class NsfwHub {
             const open1 = Object.keys(FEATS).filter(f => this.gate(f).ok);
             add('locked', !open1.length, open1.length ? 'Offen ohne Freigabe: ' + open1.join(', ') : 'Ohne Verified 18+ + NSFW ist jede 18+-Funktion gesperrt (' + Object.keys(FEATS).length + ').');
             const sd = a.sdadult ? a.sdadult.gate({ scope: 'all' }) : { ok: false };
-            add('streamdeck', !sd.ok, 'Stream Deck 🔞 ohne Freigabe gesperrt.');
+            add('streamdeck', !sd.ok, 'Stream Deck 18+ ohne Freigabe gesperrt.');
             const tr = a.toyremote ? a.toyremote.allowed() : false;
             add('remote', !tr, 'Fernsteuerung ohne Freigabe gesperrt.');
             if (a.g18remote) add('remote18', !!a.g18remote.reason(true), 'Ghost18-Fernsteuerung ohne Freigabe gesperrt.');   // Ghost18 E6
@@ -407,7 +407,7 @@ class NsfwHub {
             if (!d.key) add('watch', d.name || 'Uhr', false, 'alte Kopplung', 'Neu koppeln (sichere Kopplung ab 9.4).');
         }
         if (a.toyremote) { const c = a.toyremote.cfg(); if (c.recv_on || (c.allow || []).length) add('remote', 'Partner-Fernsteuerung', true, 'Nur signierte Befehle (beide brauchen VRC Nexus 9.4 oder neuer).'); }
-        if (a.sdadult && a.sdadult.allowed && a.sdadult.allowed()) add('streamdeck', 'Stream Deck 🔞', null, 'Plugin ' + MIN.streamdeck_adult + ' oder neuer von der Webseite (Nexus Web → 18+ → Stream Deck).');
+        if (a.sdadult && a.sdadult.allowed && a.sdadult.allowed()) add('streamdeck', 'Stream Deck 18+', null, 'Plugin ' + MIN.streamdeck_adult + ' oder neuer von der Webseite (Nexus Web → 18+ → Stream Deck).');
         return { items, min: MIN, old: items.filter(x => x.ok === 'old').length };
     }
 
@@ -466,7 +466,7 @@ class NsfwHub {
                 const on = input.on === '1' || input.on === true;
                 if (on && str(input.confirm) !== '1') throw new UserError('Bitte die Erklärung lesen und bestätigen.');
                 this.consent(ids, on);
-                return Object.assign(this.state(), { msg: on ? '✅ Einverständnis gespeichert – jederzeit widerrufbar.' : '↩ Widerrufen – die Funktion ist sofort aus.' });
+                return Object.assign(this.state(), { msg: on ? '\uE01F Einverständnis gespeichert – jederzeit widerrufbar.' : '↩ Widerrufen – die Funktion ist sofort aus.' });
             }
             case 'n18_limits': need(); this.saveLimits(input); return Object.assign(this.state(), { msg: 'Grenzen gespeichert – gelten überall.' });
             case 'n18_pending': need(); this.pendingDo(input.key, input.accept === '1'); return Object.assign(this.state(), { msg: input.accept === '1' ? 'Übernommen.' : 'Abgelehnt – dein Stand bleibt.' });
@@ -479,14 +479,14 @@ class NsfwHub {
             case 'n18_selfcheck': need(); return Object.assign(this.state(), { checks: this.selfCheck() });
             case 'n18_compat': need(); return Object.assign(this.state(), { compat: this.compat() });
             case 'n18_plugin': need(); this.pluginSet(input.id, input.perm, input.on === '1'); return Object.assign(this.state(), { msg: 'Gespeichert.' });
-            case 'n18_export': need(); return Object.assign(this.exportFile(input.pass), { msg: '📦 Export erstellt (verschlüsselt).' });
-            case 'n18_export_check': { const o = open(str(input.data), input.pass); return { ok: true, keys: o.keys || [], at: str(o.at), msg: '✔ Datei gültig: ' + (o.keys || []).length + ' Bereiche.' }; }
+            case 'n18_export': need(); return Object.assign(this.exportFile(input.pass), { msg: '\uE05F Export erstellt (verschlüsselt).' });
+            case 'n18_export_check': { const o = open(str(input.data), input.pass); return { ok: true, keys: o.keys || [], at: str(o.at), msg: '\uE00C Datei gültig: ' + (o.keys || []).length + ' Bereiche.' }; }
             case 'n18_wipe': {   // auch gesperrt möglich (eigene Daten löschen geht immer), mit Bestätigung
                 if (str(input.confirm).trim().toUpperCase() !== 'LÖSCHEN') throw new UserError('Zum Löschen „LÖSCHEN“ eintippen.');
                 const n = await this.wipe();
                 let web = '';
                 if (input.web === '1' && this.app.account && this.app.account.current && this.app.account.current()) web = ' Auf der Webseite: ' + this.dataUrl() + ' (dort mit Anmeldung bestätigen).';
-                return { ok: true, wiped: n, msg: '🗑 ' + n + ' 18+-Bereich(e) auf diesem Gerät gelöscht.' + web };
+                return { ok: true, wiped: n, msg: '\uE001 ' + n + ' 18+-Bereich(e) auf diesem Gerät gelöscht.' + web };
             }
         }
         throw new UserError('Unbekannte Aktion.');

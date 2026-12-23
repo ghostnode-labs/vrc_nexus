@@ -51,8 +51,8 @@ Ungültige Mindest-Leistung.	Invalid minimum performance.	Performance minimale i
 Name: höchstens 128 Zeichen.	Name: at most 128 characters.	Nom : 128 caractères au maximum.	名前：最大128文字。
 Beschreibung: höchstens 256 Zeichen.	Description: at most 256 characters.	Description : 256 caractères au maximum.	説明：最大256文字。
 Unbekannte Bewertung.	Unknown rating.	Note inconnue.	不明な評価です。
-👍 Du hast die Welt mit „Gefällt mir“ bewertet.	👍 You rated the world “Like”.	👍 Tu as mis « J'aime » à ce monde.	👍 このワールドに高評価をつけました。
-👎 Bewertung gespeichert (Dislikes sind privat).	👎 Rating saved (dislikes are private).	👎 Note enregistrée (les « je n'aime pas » sont privés).	👎 評価を保存しました（低評価は非公開）。
+Du hast die Welt mit „Gefällt mir“ bewertet.	You rated the world “Like”.	Tu as mis « J'aime » à ce monde.	このワールドに高評価をつけました。
+Bewertung gespeichert (Dislikes sind privat).	Rating saved (dislikes are private).	Note enregistrée (les « je n'aime pas » sont privés).	評価を保存しました（低評価は非公開）。
 Bewertung entfernt.	Rating removed.	Note supprimée.	評価を削除しました。
 Ankündigungen gibt es nur in Gruppen-Instanzen.	Announcements only exist in group instances.	Les annonces n'existent que dans les instances de groupe.	お知らせはグループインスタンスでのみ使えます。
 Bitte die Ankündigung ausdrücklich bestätigen.	Please confirm the announcement explicitly.	Merci de confirmer explicitement l'annonce.	お知らせを明示的に確認してください。
@@ -61,7 +61,7 @@ Bitte einen Text eingeben.	Please enter a text.	Merci de saisir un texte.	文章
 Text: höchstens 500 Zeichen.	Text: at most 500 characters.	Texte : 500 caractères au maximum.	文章：最大500文字。
 Titel: höchstens 64 Zeichen.	Title: at most 64 characters.	Titre : 64 caractères au maximum.	タイトル：最大64文字。
 Bitte warte kurz – höchstens eine Ankündigung alle 30 Sekunden.	Please wait a moment – at most one announcement every 30 seconds.	Patiente un instant – une annonce toutes les 30 secondes au maximum.	少しお待ちください。お知らせは30秒に1回までです。
-📣 Ankündigung gesendet.	📣 Announcement sent.	📣 Annonce envoyée.	📣 お知らせを送信しました。
+Ankündigung gesendet.	Announcement sent.	Annonce envoyée.	お知らせを送信しました。
 Galerie nicht gefunden.	Gallery not found.	Galerie introuvable.	ギャラリーが見つかりません。
 Diese Galerie ist als 18+ markiert und bleibt ausgeblendet.	This gallery is marked 18+ and stays hidden.	Cette galerie est marquée 18+ et reste masquée.	このギャラリーは18+に指定されており、非表示のままです。
 Höchstens 12 Ereignis-Typen auf einmal.	At most 12 event types at once.	12 types d'événements au maximum à la fois.	イベントの種類は一度に最大12個までです。
@@ -72,5 +72,5 @@ Moderation geht hier nur in Gruppen-Instanzen.	Moderation only works in group in
 Bitte ausdrücklich bestätigen.	Please confirm explicitly.	Merci de confirmer explicitement.	明示的に確認してください。
 Dir fehlt das Gruppen-Recht „Instanz moderieren“.	You lack the group right “Moderate instance”.	Il te manque le droit de groupe « Modérer l'instance ».	グループ権限「インスタンスをモデレート」がありません。
 Bitte einen Grund angeben.	Please give a reason.	Merci d'indiquer un motif.	理由を入力してください。
-🚪 Person aus der Instanz gekickt (sie kann nicht wieder beitreten).	🚪 Person kicked from the instance (they cannot rejoin).	🚪 Personne expulsée de l'instance (elle ne peut pas revenir).	🚪 インスタンスからキックしました（再参加できません）。
-⚠ Verwarnung gesendet.	⚠ Warning sent.	⚠ Avertissement envoyé.	⚠ 警告を送信しました。
+Person aus der Instanz gekickt (sie kann nicht wieder beitreten).	Person kicked from the instance (they cannot rejoin).	Personne expulsée de l'instance (elle ne peut pas revenir).	インスタンスからキックしました（再参加できません）。
+Verwarnung gesendet.	Warning sent.	Avertissement envoyé.	警告を送信しました。

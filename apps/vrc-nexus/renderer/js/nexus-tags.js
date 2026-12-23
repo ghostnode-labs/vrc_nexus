@@ -6,20 +6,20 @@
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // Schlüssel → [Icon, Name, Farbe, Art] – Art: role = Rolle (mod gibt Moderator-Rechte), look = rein optisch
     const META = {
-        owner: ['👑', 'Besitzerin', '#f3c262', 'owner'],
-        supporter: ['💖', 'Supporter', '#ff6b9d', 'role'],
-        mod: ['🛡', 'Moderator', '#38d5e6', 'role'],
-        creator: ['🎨', 'Creator', '#a78bfa', 'role'],
-        beta: ['🧪', 'Beta-Tester', '#4ade80', 'role'],
-        vip: ['⭐', 'VIP', '#f5c242', 'look'],
-        partner: ['🤝', 'Partner', '#60a5fa', 'look'],
-        event: ['🎉', 'Event-Team', '#fb923c', 'look'],
-        artist: ['🖌', 'Künstler:in', '#f472b6', 'look'],
+        owner: ['\uE064', 'Besitzerin', '#f3c262', 'owner'],
+        supporter: ['\uE02F', 'Supporter', '#ff6b9d', 'role'],
+        mod: ['\uE029', 'Moderator', '#38d5e6', 'role'],
+        creator: ['\uE06A', 'Creator', '#a78bfa', 'role'],
+        beta: ['\uE06B', 'Beta-Tester', '#4ade80', 'role'],
+        vip: ['\uE02E', 'VIP', '#f5c242', 'look'],
+        partner: ['\uE03A', 'Partner', '#60a5fa', 'look'],
+        event: ['\uE071', 'Event-Team', '#fb923c', 'look'],
+        artist: ['\uE002', 'Künstler:in', '#f472b6', 'look'],
         // 9.0: weitere optische Tags (gleiche Liste wie NL_TAGS der Webseite; Farben mit Kontrast ≥ 4,5:1)
-        translator: ['🌐', 'Übersetzer:in', '#2dd4bf', 'look'],
-        dev: ['💻', 'Entwickler:in', '#a3e635', 'look'],
-        streamer: ['📺', 'Streamer:in', '#e879f9', 'look'],
-        og: ['🏅', 'Early Supporter', '#fda4af', 'look'],
+        translator: ['\uE03D', 'Übersetzer:in', '#2dd4bf', 'look'],
+        dev: ['\uE05A', 'Entwickler:in', '#a3e635', 'look'],
+        streamer: ['\uE047', 'Streamer:in', '#e879f9', 'look'],
+        og: ['\uE063', 'Early Supporter', '#fda4af', 'look'],
     };
     /** vergebbar im Admin – „owner“ bewusst NICHT */
     const ISSUABLE = ['supporter', 'mod', 'creator', 'beta', 'vip', 'partner', 'event', 'artist', 'translator', 'dev', 'streamer', 'og'];

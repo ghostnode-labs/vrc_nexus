@@ -68,6 +68,13 @@ function hint(lang, de = HINT_DE) {
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Die Leiste ist eine eigene Seite ohne unsere Schrift → Zeichen als eingebettetes SVG (Motive wie scripts/zeichen/motive.js)
+const zeichen = (name, farbe, d) => '<svg role="img" aria-label="' + name + '" width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px" fill="' + farbe + '"><path fill-rule="evenodd" d="' + d + '"/></svg>';
+const ZEICHEN = {
+    schloss: zeichen('Sichere Verbindung', '#38d5e6', 'M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zM9 10h6V8a3 3 0 0 0-6 0zM11 14v4h2v-4z'),
+    warnung: zeichen('Unsichere Verbindung', '#f2c14e', 'M12 2l11 19H1zM10.500 9l.500 6h2l.500-6zM11 17v2h2v-2z'),
+};
+
 /** obere Leiste (eigene Seite, ohne Skript): Schloss, https://<echter Host>, Hinweis */
 function barHtml(url, lang) {
     const u = urlOf(url);
@@ -79,13 +86,13 @@ function barHtml(url, lang) {
         + 'body{display:flex;flex-direction:column;justify-content:center;padding:0 14px;border-bottom:1px solid #1f3340;box-sizing:border-box}'
         + '.a{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s{color:#9fb3c2}.h{color:#38d5e6}'
         + '.n{margin-top:3px;color:#f2c14e;font-size:12.5px}.p{margin-top:2px;color:#c3d2dc;font-size:12px}</style></head><body>'
-        + '<div class="a" aria-label="Adresse">' + (u && u.protocol === 'https:' ? '🔒' : '⚠') + ' <span class="s">' + esc(scheme) + '</span><span class="h">' + esc(host) + '</span></div>'
-        + '<div class="n" role="status">⚠ ' + esc(hint(lang)) + '</div>'
+        + '<div class="a" aria-label="Adresse">' + (u && u.protocol === 'https:' ? ZEICHEN.schloss : ZEICHEN.warnung) + ' <span class="s">' + esc(scheme) + '</span><span class="h">' + esc(host) + '</span></div>'
+        + '<div class="n" role="status">' + esc(hint(lang)) + '</div>'
         + '<div class="p">' + esc(hint(lang, PROVIDER_DE)) + '</div></body></html>';
 }
 
 /** Fenstertitel mit dem echten Host (die Seite kann ihn nicht ändern) */
-const titleOf = url => { const u = urlOf(url); return (u && u.protocol === 'https:' ? '🔒 ' : '⚠ ') + (u ? u.hostname : '') + ' – GhostNode'; };
+const titleOf = url => { const u = urlOf(url); return (u && u.protocol === 'https:' ? '' : 'Unsicher: ') + (u ? u.hostname : '') + ' – GhostNode'; };
 
 /** gehärtete webPreferences für die Anmeldeseite */
 function prefs(partition) {

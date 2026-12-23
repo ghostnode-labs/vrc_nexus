@@ -13,7 +13,7 @@
     const MOBILE = document.body.classList.contains('mobile');
     const FEEDS = ['feed', 'nsfw', 'following', 'saved'];
     const R = () => (sub === 'feed' && window.NexusRooms ? window.NexusRooms : null);   // 9.5 Chaträume: der Feed ist jetzt ein Kanal
-    const subs = () => [['feed', '💬 ' + T('Chaträume')], ['following', '⭐ ' + T('Folge ich')], ['saved', '🔖 ' + T('Gemerkt')], ['discover', '🔥 ' + T('Entdecken') + (disc && disc.unread ? ' •' : '')], ...(me && me.nsfw ? [['nsfw', '🔞 ' + T('NSFW-Feed')], ['links18', '💌 ' + T('18+-Anfragen') + (links18 && links18.incoming.length ? ' •' : '')]] : []), ['chat', '💬 ' + T('Chat') + (window.NexusChat && window.NexusChat.unread() ? ' •' : '')], ['profile', '👤 ' + T('Mein Profil')], ...(me && me.mod ? [['mod', '🛡 ' + T('Moderation')]] : [])];
+    const subs = () => [['feed', '\uE03F ' + T('Chaträume')], ['following', '\uE02E ' + T('Folge ich')], ['saved', '\uE015 ' + T('Gemerkt')], ['discover', '\uE066 ' + T('Entdecken') + (disc && disc.unread ? ' •' : '')], ...(me && me.nsfw ? [['nsfw', '18+ ' + T('NSFW-Feed')], ['links18', '\uE040 ' + T('18+-Anfragen') + (links18 && links18.incoming.length ? ' •' : '')]] : []), ['chat', '\uE03F ' + T('Chat') + (window.NexusChat && window.NexusChat.unread() ? ' •' : '')], ['profile', '\uE039 ' + T('Mein Profil')], ...(me && me.mod ? [['mod', '\uE029 ' + T('Moderation')]] : [])];
 
     function nav() {
         const n = document.getElementById('cmtSub');
@@ -24,7 +24,7 @@
         const side = document.body.classList.contains('nav-side');   // Menü links: Unterpunkte stehen oben in der Leiste (Menü-Gruppe „Community“)
         if (n) n.innerHTML = (side ? '' : subs().map(([k, l]) => '<button type="button" class="chip' + (sub === k ? ' on' : '') + '" data-csub="' + k + '">' + esc(l) + '</button>').join(''))
             // 3.1.1: NSFW direkt hier ein-/ausschalten (nur mit Verified 18+)
-            + (acct && acct.age && acct.age.verified ? '<label class="cm-nsfwsw" title="' + esc(T('NSFW-Inhalte und -Werkzeuge anzeigen (freiwillig, jederzeit abschaltbar)')) + '"><input type="checkbox" data-cnsfw="1"' + (acct.age.nsfw_on ? ' checked' : '') + '><span></span>🔞 NSFW</label>' : '');
+            + (acct && acct.age && acct.age.verified ? '<label class="cm-nsfwsw" title="' + esc(T('NSFW-Inhalte und -Werkzeuge anzeigen (freiwillig, jederzeit abschaltbar)')) + '"><input type="checkbox" data-cnsfw="1"' + (acct.age.nsfw_on ? ' checked' : '') + '><span></span>18+ NSFW</label>' : '');
     }
     const imgs = media => (media || []).length ? '<div class="cm-imgs">' + media.map(id => '<img loading="lazy" src="nexus.php?cimg=' + esc(id) + '" alt="" data-cimg="' + esc(id) + '">').join('') + '</div>' : '';
     /** 5.3: #Hashtags im fertigen HTML klickbar (nur nach Leerzeichen/Tag-Ende – nicht in Links oder &#…;) */
@@ -34,20 +34,20 @@
         const rm = R();
         return '<article class="cm-post' + (reply ? ' reply' : '') + (p.own ? ' mine' : '') + (rm && !p.own && rm.mentions(p.text) ? ' rm-mention' : '') + (p.status !== 'visible' ? ' st-' + esc(p.status) : '') + '" data-pid="' + p.id + '">'
             + '<header><a href="#" ' + (rm ? 'data-rmuser' : 'data-cprof') + '="' + esc(p.author) + '"' + (rm ? ' title="' + esc(T('Privat-Chat öffnen')) + '"' : '') + '><b>' + esc(p.name || p.author) + '</b></a> <span class="muted small">' + esc(when(p.created)) + (p.edited ? ' · ' + esc(T('bearbeitet')) : '') + '</span>'
-            + (p.rating === 'nsfw' ? ' <span class="vx-pill" style="--pc:#ff5c8a">🔞</span>' : '') + (p.status === 'pending' ? ' <span class="vx-pill rep">⏳ ' + esc(T('wartet auf Freigabe')) + '</span>' : p.status === 'hidden' ? ' <span class="vx-pill">' + esc(T('ausgeblendet')) + '</span>' : '') + '</header>'
+            + (p.rating === 'nsfw' ? ' <span class="vx-pill" style="--pc:#ff5c8a">18+</span>' : '') + (p.status === 'pending' ? ' <span class="vx-pill rep">\uE02B ' + esc(T('wartet auf Freigabe')) + '</span>' : p.status === 'hidden' ? ' <span class="vx-pill">' + esc(T('ausgeblendet')) + '</span>' : '') + '</header>'
             + (p.text ? '<div class="cm-text md">' + tags(md(p.text)) + '</div>' + (window.NexusCards ? window.NexusCards.html(p.text) : '') : '') + imgs(p.media)
             + '<footer><span class="cm-reacts">' + reacts + '</span>'
-            + (!reply ? '<button type="button" class="nc-link" data-cthread="' + p.id + '">💬 ' + (p.replies || 0) + '</button><button type="button" class="nc-link' + (p.saved ? ' on' : '') + '" data-csave="' + p.id + '" title="' + esc(T('Merken')) + '">🔖' + (p.saved ? ' ' + esc(T('gemerkt')) : '') + '</button>' : '')
-            + (p.own ? '<button type="button" class="nc-link" data-cedit="' + p.id + '">✎</button><button type="button" class="nc-link" data-cdel="' + p.id + '">🗑</button>' : '<button type="button" class="nc-link" data-crep="' + p.id + '" title="' + esc(T('Melden')) + '">⚑</button>')
-            + (rm ? rm.postTools(p) : me && me.mod && !p.own ? '<button type="button" class="nc-link" data-cmod="hide" data-id="' + p.id + '" title="' + esc(T('Ausblenden')) + '">🛡</button>' : '') + '</footer>'
+            + (!reply ? '<button type="button" class="nc-link" data-cthread="' + p.id + '">\uE03F ' + (p.replies || 0) + '</button><button type="button" class="nc-link' + (p.saved ? ' on' : '') + '" data-csave="' + p.id + '" title="' + esc(T('Merken')) + '">\uE015' + (p.saved ? ' ' + esc(T('gemerkt')) : '') + '</button>' : '')
+            + (p.own ? '<button type="button" class="nc-link" data-cedit="' + p.id + '">✎</button><button type="button" class="nc-link" data-cdel="' + p.id + '">\uE001</button>' : '<button type="button" class="nc-link" data-crep="' + p.id + '" title="' + esc(T('Melden')) + '">⚑</button>')
+            + (rm ? rm.postTools(p) : me && me.mod && !p.own ? '<button type="button" class="nc-link" data-cmod="hide" data-id="' + p.id + '" title="' + esc(T('Ausblenden')) + '">\uE029</button>' : '') + '</footer>'
             + (!reply && openThread[p.id] ? '<div class="cm-thread">' + (openThread[p.id].replies || []).map(r => post(r, true)).join('') + composer(p.id) + '</div>' : '')
             + '</article>';
     }
     function composer(parent) {
         const nsfw = sub === 'nsfw';
         return '<form class="cm-comp' + (parent ? ' small' : '') + '" data-parent="' + (parent || 0) + '">' + (window.NexusMD ? window.NexusMD.toolbar() : '') + '<textarea name="text" rows="' + (parent ? 2 : 3) + '" maxlength="2000" placeholder="' + esc(T(parent ? 'Antworten …' : nsfw ? 'Etwas für den NSFW-Feed …' : 'Was gibt’s Neues?')) + '"></textarea>'
-            + (!parent ? '<div class="cm-att">' + attach.map(a => '<span class="vx-pill">🖼 ' + esc(a.name) + (a.status === 'pending' ? ' ⏳' : '') + '</span>').join('') + '</div>' : '')
-            + '<div class="nc-row">' + (!parent ? '<label class="btn btn-sm">🖼 ' + esc(T('Bild')) + '<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-cup="1" hidden></label>' : '')
+            + (!parent ? '<div class="cm-att">' + attach.map(a => '<span class="vx-pill">\uE045 ' + esc(a.name) + (a.status === 'pending' ? ' \uE02B' : '') + '</span>').join('') + '</div>' : '')
+            + '<div class="nc-row">' + (!parent ? '<label class="btn btn-sm">\uE045 ' + esc(T('Bild')) + '<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-cup="1" hidden></label>' : '')
             + (nsfw && !parent ? '<span class="small muted">' + esc(T('NSFW-Bilder erscheinen nach Prüfung durch einen Moderator.')) + '</span>' : '')
             + '<button class="btn btn-sm btn-gold" style="margin-left:auto">' + esc(T(parent ? 'Antworten' : 'Posten')) + '</button></div></form>';
     }
@@ -59,17 +59,17 @@
         if (busy || (box.contains(document.activeElement) && document.activeElement.matches('textarea, input[type=text]'))) return;
         nav();
         if (!me) { box.innerHTML = '<div class="vx-loading">' + esc(T('Lade …')) + '</div>'; return; }
-        if (me.error) { box.innerHTML = card('🫂 Community', '<p class="small">' + esc(T(me.error === 'Für die Community erst das Nexus-Konto verbinden (Einstellungen → Erweitert).' ? 'Für die Community erst die GhostID verbinden (Einstellungen → Erweitert).' : me.error)) + '</p><div id="cmtAcct"></div>'); if (window.NexusAccount) window.NexusAccount.render(box.querySelector('#cmtAcct')); return; }
+        if (me.error) { box.innerHTML = card('\uE03A Community', '<p class="small">' + esc(T(me.error === 'Für die Community erst das Nexus-Konto verbinden (Einstellungen → Erweitert).' ? 'Für die Community erst die GhostID verbinden (Einstellungen → Erweitert).' : me.error)) + '</p><div id="cmtAcct"></div>'); if (window.NexusAccount) window.NexusAccount.render(box.querySelector('#cmtAcct')); return; }
         if (sub === 'discover') { box.innerHTML = discoverHtml(); return; }
         if (sub === 'links18') { box.innerHTML = links18Html(); return; }
         if (FEEDS.includes(sub)) {
             // 3.2: Feed wie ein Chat – älteste oben, neueste unten, Eingabe unten, eigener Bereich mit Scrollen
             const old = box.querySelector('.cm-flow'), atEnd = !old || old.scrollHeight - old.scrollTop - old.clientHeight < 80, keep = old ? old.scrollHeight - old.scrollTop : 0;
-            const feedHtml = '<div class="cm-feed chatlike">' + (sub === 'nsfw' ? '<div class="tts-help">🔞 ' + esc(T('Getrennter NSFW-Feed – nur für Verified 18+ mit eingeschaltetem NSFW. Nichts davon erscheint in der normalen Timeline.')) + '</div>' : '')
-                + '<div class="nc-row cm-filter"><input type="search" data-cq="1" placeholder="🔍 ' + esc(T('Beiträge durchsuchen …')) + '" value="' + esc(filt.q) + '" style="flex:1">' + (filt.tag ? '<button type="button" class="chip on" data-ctagx="1">#' + esc(filt.tag) + ' ✕</button>' : '') + '</div>'
+            const feedHtml = '<div class="cm-feed chatlike">' + (sub === 'nsfw' ? '<div class="tts-help">18+ ' + esc(T('Getrennter NSFW-Feed – nur für Verified 18+ mit eingeschaltetem NSFW. Nichts davon erscheint in der normalen Timeline.')) + '</div>' : '')
+                + '<div class="nc-row cm-filter"><input type="search" data-cq="1" placeholder="\uE004 ' + esc(T('Beiträge durchsuchen …')) + '" value="' + esc(filt.q) + '" style="flex:1">' + (filt.tag ? '<button type="button" class="chip on" data-ctagx="1">#' + esc(filt.tag) + ' ✕</button>' : '') + '</div>'
                 + '<div class="cm-flow">' + (items.length >= 30 ? '<button type="button" class="btn btn-sm cm-older" data-cmore="1">↑ ' + esc(T('Ältere laden')) + '</button>' : '')
-                + (items.length ? items.slice().reverse().map(p => post(p)).join('') : '<p class="vx-empty">' + esc(T(sub === 'following' ? 'Du folgst noch niemandem – im Profil einer Person auf ⭐ Folgen tippen.' : sub === 'saved' ? 'Noch nichts gemerkt – bei einem Beitrag auf 🔖 tippen.' : 'Noch keine Beiträge.')) + '</p>') + '</div>'
-                + (sub === 'following' || sub === 'saved' ? '' : me.sanction && (me.sanction.banned || me.sanction.mute_until > Date.now() / 1000) ? '<p class="small bad">⚠ ' + esc(T(me.sanction.banned ? 'Du bist in der Community gesperrt.' : 'Du bist gerade stummgeschaltet.')) + '</p>' : R() && !R().canWrite() ? '<p class="small muted">' + esc(R().why()) + '</p>' : card('', composer(0), 'cm-dock'))
+                + (items.length ? items.slice().reverse().map(p => post(p)).join('') : '<p class="vx-empty">' + esc(T(sub === 'following' ? 'Du folgst noch niemandem – im Profil einer Person auf \uE02E Folgen tippen.' : sub === 'saved' ? 'Noch nichts gemerkt – bei einem Beitrag auf \uE015 tippen.' : 'Noch keine Beiträge.')) + '</p>') + '</div>'
+                + (sub === 'following' || sub === 'saved' ? '' : me.sanction && (me.sanction.banned || me.sanction.mute_until > Date.now() / 1000) ? '<p class="small bad">\uE01E ' + esc(T(me.sanction.banned ? 'Du bist in der Community gesperrt.' : 'Du bist gerade stummgeschaltet.')) + '</p>' : R() && !R().canWrite() ? '<p class="small muted">' + esc(R().why()) + '</p>' : card('', composer(0), 'cm-dock'))
                 + '</div>';
             box.innerHTML = R() ? R().wrap(feedHtml) : feedHtml;
             if (R()) R().fit();
@@ -108,25 +108,25 @@
     }
     // 4.0: Pride-Profilthemen (Farbstreifen im Profil; gespeichert als „theme“ im Community-Profil)
     const PRIDE = {
-        rainbow: ['🏳️‍🌈 Regenbogen', ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787']],
-        progress: ['🏳️‍🌈 Progress', ['#000000', '#784f17', '#5bcefa', '#f5a9b8', '#ffffff', '#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787']],
-        trans: ['🏳️‍⚧️ Trans', ['#5bcefa', '#f5a9b8', '#ffffff', '#f5a9b8', '#5bcefa']],
-        bi: ['💗💜💙 Bi', ['#d60270', '#d60270', '#9b4f96', '#0038a8', '#0038a8']],
-        pan: ['💖💛💙 Pan', ['#ff218c', '#ffd800', '#21b1ff']],
-        lesbian: ['🧡🤍💗 Lesbisch', ['#d52d00', '#ff9a56', '#ffffff', '#d362a4', '#a30262']],
-        gay: ['💚🤍💙 Schwul (MLM)', ['#078d70', '#26ceaa', '#98e8c1', '#ffffff', '#7bade2', '#5049cc', '#3d1a78']],
-        nonbinary: ['💛🤍💜🖤 Nichtbinär', ['#fcf434', '#ffffff', '#9c59d1', '#2c2c2c']],
-        genderfluid: ['🌊 Genderfluid', ['#ff76a4', '#ffffff', '#c011d7', '#000000', '#2f3cbe']],
-        ace: ['🖤🩶🤍💜 Asexuell', ['#000000', '#a3a3a3', '#ffffff', '#800080']],
-        aro: ['💚🤍🩶🖤 Aromantisch', ['#3da542', '#a7d379', '#ffffff', '#a9a9a9', '#000000']],
-        intersex: ['💛💜 Intersex', ['#ffd800', '#7902aa', '#ffd800']],
-        agender: ['🖤🩶🤍💚 Agender', ['#000000', '#bcc4c7', '#ffffff', '#b7f684', '#ffffff', '#bcc4c7', '#000000']],
+        rainbow: ['\uE04F Regenbogen', ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787']],
+        progress: ['\uE04F Progress', ['#000000', '#784f17', '#5bcefa', '#f5a9b8', '#ffffff', '#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787']],
+        trans: ['\uE04F Trans', ['#5bcefa', '#f5a9b8', '#ffffff', '#f5a9b8', '#5bcefa']],
+        bi: ['\uE02F\uE02F\uE02F Bi', ['#d60270', '#d60270', '#9b4f96', '#0038a8', '#0038a8']],
+        pan: ['\uE02F\uE02F\uE02F Pan', ['#ff218c', '#ffd800', '#21b1ff']],
+        lesbian: ['\uE02F\uE02F\uE02F Lesbisch', ['#d52d00', '#ff9a56', '#ffffff', '#d362a4', '#a30262']],
+        gay: ['\uE02F\uE02F\uE02F Schwul (MLM)', ['#078d70', '#26ceaa', '#98e8c1', '#ffffff', '#7bade2', '#5049cc', '#3d1a78']],
+        nonbinary: ['\uE02F\uE02F\uE02F\uE02F Nichtbinär', ['#fcf434', '#ffffff', '#9c59d1', '#2c2c2c']],
+        genderfluid: ['\uE069 Genderfluid', ['#ff76a4', '#ffffff', '#c011d7', '#000000', '#2f3cbe']],
+        ace: ['\uE02F\uE02F\uE02F\uE02F Asexuell', ['#000000', '#a3a3a3', '#ffffff', '#800080']],
+        aro: ['\uE02F\uE02F\uE02F\uE02F Aromantisch', ['#3da542', '#a7d379', '#ffffff', '#a9a9a9', '#000000']],
+        intersex: ['\uE02F\uE02F Intersex', ['#ffd800', '#7902aa', '#ffd800']],
+        agender: ['\uE02F\uE02F\uE02F\uE02F Agender', ['#000000', '#bcc4c7', '#ffffff', '#b7f684', '#ffffff', '#bcc4c7', '#000000']],
     };
     const prideBg = k => { const f = PRIDE[k]; if (!f) return ''; const n = f[1].length; return 'linear-gradient(90deg,' + f[1].map((c, i) => c + ' ' + (i / n * 100).toFixed(2) + '% ' + ((i + 1) / n * 100).toFixed(2) + '%').join(',') + ')'; };
     window.NexusPride = {
         list: PRIDE, bg: prideBg,
         stripe: k => (PRIDE[k] ? '<div class="nx-pride" title="' + esc(T(PRIDE[k][0])) + '" style="background:' + prideBg(k) + '"></div>' : ''),
-        select: cur => '<label class="small">🌈 ' + esc(T('Profil-Thema')) + ' <select name="theme"><option value="">' + esc(T('Keins')) + '</option>' + Object.entries(PRIDE).map(([k, v]) => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(T(v[0])) + '</option>').join('') + '</select></label>',
+        select: cur => '<label class="small">\uE058 ' + esc(T('Profil-Thema')) + ' <select name="theme"><option value="">' + esc(T('Keins')) + '</option>' + Object.entries(PRIDE).map(([k, v]) => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(T(v[0])) + '</option>').join('') + '</select></label>',
     };
     function profileHtml() {
         if (!prof) return '<div class="vx-loading">…</div>';
@@ -138,23 +138,23 @@
             + '<input type="text" name="links" maxlength="800" placeholder="' + esc(T('Links (https://…, mit Komma)')) + '" value="' + esc((p.links || []).join(', ')) + '">'
             + '<div class="nc-row">' + window.NexusPride.select(p.theme || '') + '</div>'
             + (window.NexusProfile18 ? window.NexusProfile18.factsForm(p.facts) : '')
-            + '<div class="nc-row"><label class="btn btn-sm">🖼 ' + esc(T('Profilbild')) + '<input type="file" accept="image/*" data-cav="avatar" hidden></label><label class="btn btn-sm">🖼 ' + esc(T('Banner')) + '<input type="file" accept="image/*" data-cav="banner" hidden></label>'
+            + '<div class="nc-row"><label class="btn btn-sm">\uE045 ' + esc(T('Profilbild')) + '<input type="file" accept="image/*" data-cav="avatar" hidden></label><label class="btn btn-sm">\uE045 ' + esc(T('Banner')) + '<input type="file" accept="image/*" data-cav="banner" hidden></label>'
             + '<button class="btn btn-sm btn-gold" style="margin-left:auto">' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-cpedit="0">' + esc(T('Abbrechen')) + '</button></div></form>';
         // 3.2: Reiter – Profil · Status & VRChat (nur eigenes) · 🔞 18+-Profil (wie im Profil-Fenster)
         const has18 = p.nsfw_facts !== undefined || (p.own && acct && acct.age && acct.age.verified);
-        const tabs = [['main', '👤 ' + T('Profil')]].concat(p.own ? [['acct', '⚙ ' + T('Status & VRChat')]] : []).concat(has18 ? [['p18', '🔞 ' + T('Ghost18Profil')]] : []);
+        const tabs = [['main', '\uE039 ' + T('Profil')]].concat(p.own ? [['acct', '\uE03B ' + T('Status & VRChat')]] : []).concat(has18 ? [['p18', '18+ ' + T('Ghost18Profil')]] : []);
         if (!tabs.some(t => t[0] === profTab)) profTab = 'main';
         const bar = '<div class="u-tabs cm-ptabs">' + tabs.map(([k, l]) => '<button type="button" data-cptab="' + k + '" class="' + (k === profTab ? 'on' : '') + '">' + esc(l) + '</button>').join('') + '</div>';
         if (profTab === 'acct') return bar + '<div id="cmAcctSlot"></div>';
         if (profTab === 'p18') return bar + p18Html(p);
         return bar + '<div class="cm-pgrid' + (p.own ? ' two nx-masonry' : '') + '"><div class="cm-prof" data-card="profil">' + (p.banner ? '<div class="cm-banner" style="background-image:url(nexus.php?cimg=' + esc(p.banner) + ')"></div>' : '')
-            + window.NexusPride.stripe(p.theme) + card('', '<div class="cm-phead">' + (p.avatar ? '<img class="cm-pav" src="nexus.php?cimg=' + esc(p.avatar) + '" alt="">' : '<span class="cm-pav">👤</span>') + '<div><h3>' + esc(p.name) + '</h3>'
+            + window.NexusPride.stripe(p.theme) + card('', '<div class="cm-phead">' + (p.avatar ? '<img class="cm-pav" src="nexus.php?cimg=' + esc(p.avatar) + '" alt="">' : '<span class="cm-pav">\uE039</span>') + '<div><h3>' + esc(p.name) + '</h3>'
                 + '<div class="small muted">' + [p.pronouns, p.languages].filter(Boolean).map(esc).join(' · ') + '</div>'
                 + (window.NexusTags && (p.tags || []).length ? '<div class="nx-tags" title="' + esc(T('Von der Besitzerin vergebene Tags (Abzeichen)')) + '">' + window.NexusTags.chips(p.tags) + '</div>' : '')   // 8.4
                 + (window.NexusProfile18 ? window.NexusProfile18.factsView(p.facts) : '')
-                + '<div>' + (p.verified18 ? '<span class="vx-pill" style="--pc:#51e57e">✔ Verified 18+</span>' : '') + '<span class="vx-pill">' + p.posts + ' ' + esc(T('Beiträge')) + '</span>' + (p.followers !== undefined ? '<span class="vx-pill">' + p.followers + ' ' + esc(T('Folgende')) + '</span><span class="vx-pill">' + esc(T('folgt')) + ' ' + p.following + '</span>' : '') + '</div></div>'
-                + (p.own ? '<button type="button" class="btn btn-sm" data-cpedit="1" style="margin-left:auto">✎ ' + esc(T('Bearbeiten')) + '</button>' : '<button type="button" class="btn btn-sm' + (p.i_follow ? '' : ' btn-gold') + '" data-cfollow="' + esc(p.vrc_id) + '" data-on="' + (p.i_follow ? '' : '1') + '" style="margin-left:auto">' + esc(p.i_follow ? '✓ ' + T('Folge ich') : '⭐ ' + T('Folgen')) + '</button><button type="button" class="btn btn-sm" data-user="' + esc(p.vrc_id) + '">VRChat-' + esc(T('Profil')) + '</button>') + '</div>'
-                + (p.bio ? '<p>' + esc(p.bio).replace(/\n/g, '<br>') + '</p>' : '') + (p.interests ? '<p class="small">✨ ' + esc(p.interests) + '</p>' : '')
+                + '<div>' + (p.verified18 ? '<span class="vx-pill" style="--pc:#51e57e">\uE00C Verified 18+</span>' : '') + '<span class="vx-pill">' + p.posts + ' ' + esc(T('Beiträge')) + '</span>' + (p.followers !== undefined ? '<span class="vx-pill">' + p.followers + ' ' + esc(T('Folgende')) + '</span><span class="vx-pill">' + esc(T('folgt')) + ' ' + p.following + '</span>' : '') + '</div></div>'
+                + (p.own ? '<button type="button" class="btn btn-sm" data-cpedit="1" style="margin-left:auto">✎ ' + esc(T('Bearbeiten')) + '</button>' : '<button type="button" class="btn btn-sm' + (p.i_follow ? '' : ' btn-gold') + '" data-cfollow="' + esc(p.vrc_id) + '" data-on="' + (p.i_follow ? '' : '1') + '" style="margin-left:auto">' + esc(p.i_follow ? '✓ ' + T('Folge ich') : '\uE02E ' + T('Folgen')) + '</button><button type="button" class="btn btn-sm" data-user="' + esc(p.vrc_id) + '">VRChat-' + esc(T('Profil')) + '</button>') + '</div>'
+                + (p.bio ? '<p>' + esc(p.bio).replace(/\n/g, '<br>') + '</p>' : '') + (p.interests ? '<p class="small">\uE071 ' + esc(p.interests) + '</p>' : '')
                 + ((p.links || []).length ? '<p class="small">' + p.links.map(l => '<a href="' + esc(l) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(l.replace(/^https:\/\//, '')) + '</a>').join(' · ') + '</p>' : '')
 )
             + (p.feed && p.feed.length ? p.feed.map(x => post(x)).join('') : '') + '</div>' + (p.own ? vrcCard() : '') + '</div>';
@@ -163,32 +163,32 @@
     function discoverHtml() {
         if (!disc) return '<div class="vx-loading">' + esc(T('Lade …')) + '</div>';
         const t = disc.trends || { tags: [], top: [], people: [] }, ib = disc.inbox || { items: [], seen: 0 };
-        return '<div class="nc-grid">' + card('💬 ' + esc(T('Antworten an mich')), ib.items.length ? ib.items.slice(0, 20).map(r => '<div class="cm-inbox' + (r.id > ib.seen ? ' new' : '') + '">' + post(r, true) + '<button type="button" class="nc-link" data-copen="' + r.parent + '">→ ' + esc(T('zum Beitrag')) + '</button></div>').join('') : '<p class="small muted">' + esc(T('Noch keine Antworten.')) + '</p>')
-            + card('🔥 ' + esc(T('Trends (7 Tage)')), (t.tags.length ? '<div class="nc-row" style="flex-wrap:wrap">' + t.tags.map(x => '<button type="button" class="chip" data-ctag="' + esc(x.tag) + '">#' + esc(x.tag) + ' <small>' + x.n + '</small></button>').join('') + '</div>' : '<p class="small muted">' + esc(T('Noch keine Hashtags diese Woche.')) + '</p>')
-                + (t.people.length ? '<h4>' + esc(T('Aktiv')) + '</h4>' + t.people.map(x => '<a href="#" class="chip" data-cprof="' + esc(x.vrc_id) + '">👤 ' + esc(x.name || x.vrc_id.slice(0, 12)) + ' · ' + x.n + '</a>').join(' ') : ''))
-            + (t.top.length ? card('⭐ ' + esc(T('Meistbeachtet')), t.top.map(p => post(p)).join('')) : '') + '</div>';
+        return '<div class="nc-grid">' + card('\uE03F ' + esc(T('Antworten an mich')), ib.items.length ? ib.items.slice(0, 20).map(r => '<div class="cm-inbox' + (r.id > ib.seen ? ' new' : '') + '">' + post(r, true) + '<button type="button" class="nc-link" data-copen="' + r.parent + '">→ ' + esc(T('zum Beitrag')) + '</button></div>').join('') : '<p class="small muted">' + esc(T('Noch keine Antworten.')) + '</p>')
+            + card('\uE066 ' + esc(T('Trends (7 Tage)')), (t.tags.length ? '<div class="nc-row" style="flex-wrap:wrap">' + t.tags.map(x => '<button type="button" class="chip" data-ctag="' + esc(x.tag) + '">#' + esc(x.tag) + ' <small>' + x.n + '</small></button>').join('') + '</div>' : '<p class="small muted">' + esc(T('Noch keine Hashtags diese Woche.')) + '</p>')
+                + (t.people.length ? '<h4>' + esc(T('Aktiv')) + '</h4>' + t.people.map(x => '<a href="#" class="chip" data-cprof="' + esc(x.vrc_id) + '">\uE039 ' + esc(x.name || x.vrc_id.slice(0, 12)) + ' · ' + x.n + '</a>').join(' ') : ''))
+            + (t.top.length ? card('\uE02E ' + esc(T('Meistbeachtet')), t.top.map(p => post(p)).join('')) : '') + '</div>';
     }
     function loadDiscover() {
-        return Promise.all([api('comm_trends', { rating: 'sfw' }), api('comm_inbox', { seen: '1' })]).then(([trends, inbox]) => { disc = { trends, inbox, unread: 0 }; render(); }).catch(e => toast('⚠ ' + e.message, true));
+        return Promise.all([api('comm_trends', { rating: 'sfw' }), api('comm_inbox', { seen: '1' })]).then(([trends, inbox]) => { disc = { trends, inbox, unread: 0 }; render(); }).catch(e => toast('\uE01E ' + e.message, true));
     }
     /** 3.2.3: eigenes VRChat-Profil (alles aus dem Profil) neben dem Community-Profil */
     let vrcMe = null, vrcBusy = false;
     function vrcCard() {
         if (!vrcMe) {
             if (!vrcBusy && me && me.vrc_id) { vrcBusy = true; api('user', { id: me.vrc_id }).then(d => { vrcMe = d.user; }).catch(() => { vrcMe = { error: true }; }).finally(() => { vrcBusy = false; if (sub === 'profile' && profTab === 'main') render(); }); }
-            return card('🎮 ' + esc(T('VRChat-Profil')), '<div class="vx-loading">…</div>', 'cm-vrc');
+            return card('\uE05C ' + esc(T('VRChat-Profil')), '<div class="vx-loading">…</div>', 'cm-vrc');
         }
-        if (vrcMe.error) return card('🎮 ' + esc(T('VRChat-Profil')), '<p class="small muted">' + esc(T('VRChat-Profil gerade nicht abrufbar.')) + '</p>', 'cm-vrc');
+        if (vrcMe.error) return card('\uE05C ' + esc(T('VRChat-Profil')), '<p class="small muted">' + esc(T('VRChat-Profil gerade nicht abrufbar.')) + '</p>', 'cm-vrc');
         const u = vrcMe, l = u.loc || {};
         const facts = [[T('Status'), UI.statusDot(u.status) + ' ' + esc(u.status_desc || u.status || '')], [T('Pronomen'), esc(u.pronouns || '–')], [T('Plattform'), esc(u.platform || '–')],
             [T('Dabei seit'), esc(u.joined || '–')], [T('Ort'), esc(l.world_info ? l.world_info.name : (l.label || l.kind || '–'))]];
-        return card('🎮 ' + esc(T('VRChat-Profil')) + '<button type="button" class="btn btn-sm" data-cptab="acct" style="margin-left:auto">✎ ' + esc(T('Bearbeiten')) + '</button>',
+        return card('\uE05C ' + esc(T('VRChat-Profil')) + '<button type="button" class="btn btn-sm" data-cptab="acct" style="margin-left:auto">✎ ' + esc(T('Bearbeiten')) + '</button>',
             '<div class="cm-phead">' + UI.img(u.image, 'cm-pav', u.name) + '<div><h3 data-no-i18n>' + esc(u.name) + '</h3><div><span class="vx-pill" style="--pc:' + esc(u.trust[1]) + '">' + esc(u.trust[0]) + '</span>'
-                + (u.nexus_admin ? '<span class="vx-pill nx-admin-pill">👑 Nexus Admin</span>' : '') + '</div></div></div>'
+                + (u.nexus_admin ? '<span class="vx-pill nx-admin-pill">\uE064 Nexus Admin</span>' : '') + '</div></div></div>'
             + '<dl class="vx-u-facts">' + facts.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + v + '</dd>').join('') + '</dl>'
             + (u.bio_html ? '<div class="fmt cm-vbio">' + u.bio_html + '</div>' : '')
             + ((u.links || []).length ? '<p class="small">' + u.links.map(x => '<a href="' + esc(x) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(x.replace(/^https?:\/\//, '')) + '</a>').join(' · ') + '</p>' : '')
-            + ((u.groups || []).length ? '<h4 class="ng-h">🛡 ' + esc(T('Gruppen')) + ' (' + u.groups.length + ')</h4><div class="vx-u-tags">' + u.groups.slice(0, 40).map(g => '<span class="vx-pill' + (g.rep ? ' rep' : '') + '" data-opengroup="' + esc(g.id) + '">' + (g.rep ? '★ ' : '') + esc(g.name) + '</span>').join('') + '</div>' : ''),
+            + ((u.groups || []).length ? '<h4 class="ng-h">\uE029 ' + esc(T('Gruppen')) + ' (' + u.groups.length + ')</h4><div class="vx-u-tags">' + u.groups.slice(0, 40).map(g => '<span class="vx-pill' + (g.rep ? ' rep' : '') + '" data-opengroup="' + esc(g.id) + '">' + (g.rep ? '★ ' : '') + esc(g.name) + '</span>').join('') + '</div>' : ''),
             'cm-vrc');
     }
     /** 3.1.1: 🔞 18+-Profil rechts neben dem Profil */
@@ -197,21 +197,21 @@
         if (!P) return '';
         const nsfwOn = !!((me && me.nsfw) || (acct && acct.age && acct.age.nsfw_on));
         // eigenes Profil ohne 18+-Teil vom Server: NSFW aus – oder die Webseite ist noch nicht auf dem Stand von 3.1.1
-        if (p.nsfw_facts === undefined) return p.own && acct && acct.age && acct.age.verified ? card('🔞 ' + esc(T('Ghost18Profil')), '<p class="small">' + esc(T(nsfwOn ? 'Die GhostNode-Webseite kennt das Ghost18Profil noch nicht – sie muss erst aktualisiert werden.' : 'Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.')) + '</p>', 'cm-p18') : '';
+        if (p.nsfw_facts === undefined) return p.own && acct && acct.age && acct.age.verified ? card('18+ ' + esc(T('Ghost18Profil')), '<p class="small">' + esc(T(nsfwOn ? 'Die GhostNode-Webseite kennt das Ghost18Profil noch nicht – sie muss erst aktualisiert werden.' : 'Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.')) + '</p>', 'cm-p18') : '';
         const canEdit = p.own && nsfwOn;   // ohne eingeschaltetes NSFW speichert der Server den 18+-Teil nicht
-        if (canEdit && p18Edit) return card('🔞 ' + esc(T('Ghost18Profil bearbeiten')), P.nsfwEditor(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
-        if (p.own && !canEdit) return card('🔞 ' + esc(T('Ghost18Profil')), '<p class="small">' + esc(T('Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.')) + '</p>' + P.nsfwView(p.nsfw_facts, p.nsfw_bio, p.own), 'cm-p18');
-        return card('🔞 ' + esc(T('Ghost18Profil')) + (canEdit ? '<button type="button" class="btn btn-sm" data-p18e="1" style="margin-left:auto">✎ ' + esc(T('Bearbeiten')) + '</button>' : ''), linkBar(p) + P.nsfwView(p.nsfw_facts, p.nsfw_bio, p.own), 'cm-p18');
+        if (canEdit && p18Edit) return card('18+ ' + esc(T('Ghost18Profil bearbeiten')), P.nsfwEditor(p.nsfw_facts, p.nsfw_bio), 'cm-p18');
+        if (p.own && !canEdit) return card('18+ ' + esc(T('Ghost18Profil')), '<p class="small">' + esc(T('Schalte oben rechts NSFW ein, um dein Ghost18Profil zu bearbeiten.')) + '</p>' + P.nsfwView(p.nsfw_facts, p.nsfw_bio, p.own), 'cm-p18');
+        return card('18+ ' + esc(T('Ghost18Profil')) + (canEdit ? '<button type="button" class="btn btn-sm" data-p18e="1" style="margin-left:auto">✎ ' + esc(T('Bearbeiten')) + '</button>' : ''), linkBar(p) + P.nsfwView(p.nsfw_facts, p.nsfw_bio, p.own), 'cm-p18');
     }
     /** 6.0: Anfrage / Verbindung zu dieser Person */
     function linkBar(p) {
         if (p.own || !p.link18 || !(me && me.nsfw)) return '';
         const l = p.link18;
         const b = (a, label, gold) => '<button type="button" class="btn btn-sm' + (gold ? ' btn-gold' : '') + '" data-l18="' + a + '" data-vrc="' + esc(p.vrc_id) + '"' + (l.id ? ' data-rid="' + l.id + '"' : '') + '>' + label + '</button>';
-        return '<div class="nc-row l18-bar">' + (l.state === 'none' ? b('send', '💌 ' + esc(T('18+-Anfrage senden')), true)
-            : l.state === 'sent' ? '<span class="vx-pill">⏳ ' + esc(T('Anfrage gesendet')) + '</span>' + b('withdraw', esc(T('Zurückziehen')))
-            : l.state === 'received' ? b('open', '💌 ' + esc(T('Anfrage beantworten')), true)
-            : '<span class="vx-pill" style="--pc:#ff6fae">💞 ' + esc(T('Verbunden')) + '</span>' + b('compat', '💞 ' + esc(T('Kompatibilität'))) + b('consent', '🤝 ' + esc(T('Consent-Check')), true)) + '</div>';
+        return '<div class="nc-row l18-bar">' + (l.state === 'none' ? b('send', '\uE040 ' + esc(T('18+-Anfrage senden')), true)
+            : l.state === 'sent' ? '<span class="vx-pill">\uE02B ' + esc(T('Anfrage gesendet')) + '</span>' + b('withdraw', esc(T('Zurückziehen')))
+            : l.state === 'received' ? b('open', '\uE040 ' + esc(T('Anfrage beantworten')), true)
+            : '<span class="vx-pill" style="--pc:#ff6fae">\uE02F ' + esc(T('Verbunden')) + '</span>' + b('compat', '\uE02F ' + esc(T('Kompatibilität'))) + b('consent', '\uE03A ' + esc(T('Consent-Check')), true)) + '</div>';
     }
     /** 6.0: Seite „18+-Anfragen“ – Eingang, Gesendet, Verbindungen, Consent-Checks */
     function links18Html() {
@@ -219,52 +219,52 @@
         const d = links18, nm = x => esc(x.name || x.vrc_id.slice(0, 12)), dt = ts => new Date(ts * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE');
         const prof = x => '<a href="#" data-cprof="' + esc(x.vrc_id) + '"><b>' + nm(x) + '</b></a>';
         const sessFor = id => d.sessions.filter(s => s.with === id && ['proposed', 'ready'].includes(s.status));
-        const LIGHT = { green: '🟢', yellow: '🟡', red: '🔴' };
-        const terms = t => t ? LIGHT[t.light] + ' · ⏱ ' + t.minutes + ' min · 🛑 „' + esc(t.safeword) + '“' + (t.toys ? ' · 🎮 ' + esc(T('Spielzeug')) : '') + (t.limits ? '<div class="small">🚫 ' + esc(t.limits) + '</div>' : '') : '–';
+        const LIGHT = { green: '\uE100', yellow: '\uE101', red: '\uE103' };
+        const terms = t => t ? LIGHT[t.light] + ' · \uE02A ' + t.minutes + ' min · \uE024 „' + esc(t.safeword) + '“' + (t.toys ? ' · \uE05C ' + esc(T('Spielzeug')) : '') + (t.limits ? '<div class="small">\uE025 ' + esc(t.limits) + '</div>' : '') : '–';
         const consentForm = (id, rid, answer) => '<form class="l18-consent" data-cf="' + esc(id) + '"' + (rid ? ' data-sid="' + rid + '"' : '') + '><div class="nc-row">'
             + ['green', 'yellow', 'red'].map(l => '<label class="check"><input type="radio" name="light" value="' + l + '"' + (l === 'green' ? ' checked' : '') + '> ' + LIGHT[l] + ' ' + esc(T({ green: 'Bereit', yellow: 'Vorsichtig', red: 'Heute nicht' }[l])) + '</label>').join('') + '</div>'
             + '<input type="text" name="limits" maxlength="500" placeholder="' + esc(T('Grenzen für heute (optional), z. B. kein …')) + '"><div class="nc-row"><input type="text" name="safeword" maxlength="40" placeholder="' + esc(T('Safeword')) + '" value="Rot" style="width:140px">'
-            + '<select name="minutes">' + [15, 30, 45, 60, 90, 120].map(m => '<option value="' + m + '"' + (m === 30 ? ' selected' : '') + '>' + m + ' min</option>').join('') + '</select><label class="check small"><input type="checkbox" name="toys"> 🎮 ' + esc(T('Spielzeug erlaubt')) + '</label></div>'
+            + '<select name="minutes">' + [15, 30, 45, 60, 90, 120].map(m => '<option value="' + m + '"' + (m === 30 ? ' selected' : '') + '>' + m + ' min</option>').join('') + '</select><label class="check small"><input type="checkbox" name="toys"> \uE05C ' + esc(T('Spielzeug erlaubt')) + '</label></div>'
             + '<div class="nc-row"><button class="btn btn-sm btn-gold">' + esc(T(answer ? 'Zustimmen' : 'Consent-Check schicken')) + '</button>' + (answer ? '<button type="button" class="btn btn-sm" data-l18="sdecline" data-sid="' + rid + '">' + esc(T('Nein danke')) + '</button>' : '') + '</div></form>';
-        return (d.remind ? '<div class="nc-card" style="border-color:var(--accent-gold)">⏳ ' + esc(T('Erinnerung')) + ': ' + d.remind + ' ' + esc(T('Anfrage(n) warten schon über 3 Tage auf deine Antwort – nach 14 Tagen laufen sie ab.')) + '</div>' : '')
-            + '<div class="tts-help">💌 ' + esc(T('Anfragen gibt es nur zwischen Konten mit Verified 18+ und NSFW an. Erst wenn beide zustimmen, seid ihr verbunden – dann seht ihr Kompatibilität und könnt einen Consent-Check starten. Ablehnen bleibt anonym („nicht angenommen“).')) + '</div>'
+        return (d.remind ? '<div class="nc-card" style="border-color:var(--accent-gold)">\uE02B ' + esc(T('Erinnerung')) + ': ' + d.remind + ' ' + esc(T('Anfrage(n) warten schon über 3 Tage auf deine Antwort – nach 14 Tagen laufen sie ab.')) + '</div>' : '')
+            + '<div class="tts-help">\uE040 ' + esc(T('Anfragen gibt es nur zwischen Konten mit Verified 18+ und NSFW an. Erst wenn beide zustimmen, seid ihr verbunden – dann seht ihr Kompatibilität und könnt einen Consent-Check starten. Ablehnen bleibt anonym („nicht angenommen“).')) + '</div>'
             + '<div class="nc-grid">'
-            + card('📥 ' + esc(T('Eingang')) + ' (' + d.incoming.length + ')', d.incoming.length ? d.incoming.map(r => '<div class="l18-item">' + prof(r) + ' <span class="small muted">' + esc(dt(r.created)) + '</span>' + (r.message ? '<div class="cm-text">' + esc(r.message) + '</div>' : '') + (r.limits ? '<details class="ad-lim"' + (limCmp && limCmp.rid === String(r.id) ? ' open' : '') + '><summary>📋 ' + esc(T('Grenzen-Vorschau')) + '</summary><pre class="ad-body">' + esc(r.limits) + '</pre>'
-                    + '<button type="button" class="btn btn-sm" data-l18="lcmp" data-rid="' + r.id + '">🔍 ' + esc(T('Mit meinen Grenzen vergleichen')) + '</button>' + (limCmp && limCmp.rid === String(r.id) ? limCmpHtml(limCmp.d) : '') + '</details>' : '')
-                + '<div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-l18="accept" data-rid="' + r.id + '">💞 ' + esc(T('Annehmen')) + '</button><button type="button" class="btn btn-sm" data-l18="decline" data-rid="' + r.id + '">' + esc(T('Ablehnen')) + '</button></div></div>').join('') : '<p class="small muted">' + esc(T('Keine offenen Anfragen.')) + '</p>')
-            + card('💞 ' + esc(T('Verbindungen')) + ' (' + d.connections.length + ')', d.connections.length ? d.connections.map(c => {
+            + card('\uE041 ' + esc(T('Eingang')) + ' (' + d.incoming.length + ')', d.incoming.length ? d.incoming.map(r => '<div class="l18-item">' + prof(r) + ' <span class="small muted">' + esc(dt(r.created)) + '</span>' + (r.message ? '<div class="cm-text">' + esc(r.message) + '</div>' : '') + (r.limits ? '<details class="ad-lim"' + (limCmp && limCmp.rid === String(r.id) ? ' open' : '') + '><summary>\uE005 ' + esc(T('Grenzen-Vorschau')) + '</summary><pre class="ad-body">' + esc(r.limits) + '</pre>'
+                    + '<button type="button" class="btn btn-sm" data-l18="lcmp" data-rid="' + r.id + '">\uE004 ' + esc(T('Mit meinen Grenzen vergleichen')) + '</button>' + (limCmp && limCmp.rid === String(r.id) ? limCmpHtml(limCmp.d) : '') + '</details>' : '')
+                + '<div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-l18="accept" data-rid="' + r.id + '">\uE02F ' + esc(T('Annehmen')) + '</button><button type="button" class="btn btn-sm" data-l18="decline" data-rid="' + r.id + '">' + esc(T('Ablehnen')) + '</button></div></div>').join('') : '<p class="small muted">' + esc(T('Keine offenen Anfragen.')) + '</p>')
+            + card('\uE02F ' + esc(T('Verbindungen')) + ' (' + d.connections.length + ')', d.connections.length ? d.connections.map(c => {
                 const ss = sessFor(c.vrc_id), open = ss.find(s => s.status === 'proposed' && !s.proposed_by_me), mine = ss.find(s => s.status === 'proposed' && s.proposed_by_me), ready = ss.find(s => s.status === 'ready');
                 return '<div class="l18-item">' + prof(c) + ' <span class="small muted">' + esc(T('seit')) + ' ' + esc(dt(c.since)) + '</span>'
-                    + '<div class="nc-row"><button type="button" class="btn btn-sm" data-l18="compat" data-vrc="' + esc(c.vrc_id) + '">💞 ' + esc(T('Kompatibilität')) + '</button>' + (!ss.length ? '<button type="button" class="btn btn-sm btn-gold" data-l18="consent" data-vrc="' + esc(c.vrc_id) + '">🤝 ' + esc(T('Consent-Check')) + '</button>' : '')
+                    + '<div class="nc-row"><button type="button" class="btn btn-sm" data-l18="compat" data-vrc="' + esc(c.vrc_id) + '">\uE02F ' + esc(T('Kompatibilität')) + '</button>' + (!ss.length ? '<button type="button" class="btn btn-sm btn-gold" data-l18="consent" data-vrc="' + esc(c.vrc_id) + '">\uE03A ' + esc(T('Consent-Check')) + '</button>' : '')
                     + '<button type="button" class="btn btn-sm btn-danger" data-l18="unlink" data-rid="' + c.id + '">' + esc(T('Lösen')) + '</button></div>'
                     + (compatOf && compatOf.id === c.vrc_id ? compatHtml(compatOf.d) : '')
                     + (consentFor === c.vrc_id && !ss.length ? consentForm(c.vrc_id, 0, false) : '')
-                    + (open ? '<div class="l18-sess"><b>🤝 ' + nm(c) + ' ' + esc(T('fragt einen Consent-Check an')) + '</b><div class="small">' + terms(open.theirs) + '</div>' + consentForm(c.vrc_id, open.id, true) + '</div>' : '')
-                    + (mine ? '<div class="l18-sess">⏳ ' + esc(T('Wartet auf Zustimmung')) + ' – ' + terms(mine.mine) + ' <button type="button" class="btn btn-sm" data-l18="send_end" data-sid="' + mine.id + '" data-r="cancel">' + esc(T('Zurückziehen')) + '</button></div>' : '')
-                    + (ready ? '<div class="l18-sess ready"><b>✅ ' + esc(T('Session läuft')) + '</b> · ' + esc(T('bis')) + ' ' + esc(new Date(ready.ends * 1000).toLocaleTimeString(window.nxLoc ? nxLoc() : 'de-DE', { hour: '2-digit', minute: '2-digit' })) + '<div class="small">' + esc(T('Du')) + ': ' + terms(ready.mine) + '</div><div class="small">' + nm(c) + ': ' + terms(ready.theirs) + '</div>'
-                        + '<div class="nc-row"><button type="button" class="btn btn-sm btn-danger" data-l18="send_end" data-sid="' + ready.id + '" data-r="safeword">🛑 ' + esc(T('Safeword – sofort beenden')) + '</button><button type="button" class="btn btn-sm" data-l18="send_end" data-sid="' + ready.id + '" data-r="done">' + esc(T('Fertig')) + '</button></div></div>' : '')
+                    + (open ? '<div class="l18-sess"><b>\uE03A ' + nm(c) + ' ' + esc(T('fragt einen Consent-Check an')) + '</b><div class="small">' + terms(open.theirs) + '</div>' + consentForm(c.vrc_id, open.id, true) + '</div>' : '')
+                    + (mine ? '<div class="l18-sess">\uE02B ' + esc(T('Wartet auf Zustimmung')) + ' – ' + terms(mine.mine) + ' <button type="button" class="btn btn-sm" data-l18="send_end" data-sid="' + mine.id + '" data-r="cancel">' + esc(T('Zurückziehen')) + '</button></div>' : '')
+                    + (ready ? '<div class="l18-sess ready"><b>\uE01F ' + esc(T('Session läuft')) + '</b> · ' + esc(T('bis')) + ' ' + esc(new Date(ready.ends * 1000).toLocaleTimeString(window.nxLoc ? nxLoc() : 'de-DE', { hour: '2-digit', minute: '2-digit' })) + '<div class="small">' + esc(T('Du')) + ': ' + terms(ready.mine) + '</div><div class="small">' + nm(c) + ': ' + terms(ready.theirs) + '</div>'
+                        + '<div class="nc-row"><button type="button" class="btn btn-sm btn-danger" data-l18="send_end" data-sid="' + ready.id + '" data-r="safeword">\uE024 ' + esc(T('Safeword – sofort beenden')) + '</button><button type="button" class="btn btn-sm" data-l18="send_end" data-sid="' + ready.id + '" data-r="done">' + esc(T('Fertig')) + '</button></div></div>' : '')
                     + '</div>';
             }).join('') : '<p class="small muted">' + esc(T('Noch keine Verbindungen – schick jemandem im Ghost18Profil eine Anfrage.')) + '</p>')
-            + card('📤 ' + esc(T('Gesendet')), d.outgoing.length ? d.outgoing.map(r => '<div class="l18-item">' + prof(r) + ' <span class="small muted">' + esc(dt(r.created)) + ' · ' + esc(T({ pending: 'wartet', not_accepted: 'nicht angenommen', withdrawn: 'zurückgezogen', expired: 'abgelaufen', ended: 'gelöst' }[r.status] || r.status)) + '</span>'
+            + card('\uE007 ' + esc(T('Gesendet')), d.outgoing.length ? d.outgoing.map(r => '<div class="l18-item">' + prof(r) + ' <span class="small muted">' + esc(dt(r.created)) + ' · ' + esc(T({ pending: 'wartet', not_accepted: 'nicht angenommen', withdrawn: 'zurückgezogen', expired: 'abgelaufen', ended: 'gelöst' }[r.status] || r.status)) + '</span>'
                 + (r.status === 'pending' ? ' <button type="button" class="btn btn-sm" data-l18="withdraw" data-rid="' + r.id + '">' + esc(T('Zurückziehen')) + '</button>' : '') + '</div>').join('') : '<p class="small muted">–</p>')
             + '</div>';
     }
     function compatHtml(c) {
         const K = {}; ((window.NexusProfile18 && window.NexusProfile18.KINKS) || []).forEach(([, l]) => l.forEach(([k, n]) => { K[k] = n; }));
         const lst = (a, ico) => a.map(x => '<span class="vx-pill">' + ico + ' ' + esc(K[x.k] || x.k) + ' <small>' + (x.dir === 'me' ? '↙' : '↗') + '</small></span>').join('');
-        return '<div class="l18-compat"><b>💞 ' + (c.score === null ? esc(T('Noch zu wenig ausgefüllt')) : c.score + ' %') + '</b>' + (c.match.length ? '<div>' + lst(c.match, '💚') + '</div>' : '') + (c.maybe.length ? '<div>' + lst(c.maybe, '💛') + '</div>' : '')
-            + (c.conflict.length ? '<div>' + lst(c.conflict, '🚫') + '</div>' : '') + '<p class="small muted">' + esc(T(c.note || '')) + ' ↙ ' + esc(T('du empfängst')) + ' · ↗ ' + esc(T('du gibst')) + '</p></div>';
+        return '<div class="l18-compat"><b>\uE02F ' + (c.score === null ? esc(T('Noch zu wenig ausgefüllt')) : c.score + ' %') + '</b>' + (c.match.length ? '<div>' + lst(c.match, '\uE02F') + '</div>' : '') + (c.maybe.length ? '<div>' + lst(c.maybe, '\uE02F') + '</div>' : '')
+            + (c.conflict.length ? '<div>' + lst(c.conflict, '\uE025') + '</div>' : '') + '<p class="small muted">' + esc(T(c.note || '')) + ' ↙ ' + esc(T('du empfängst')) + ' · ↗ ' + esc(T('du gibst')) + '</p></div>';
     }
     /** 9.9: Ergebnis des lokalen Grenzen-Vergleichs (nsfwx_limits_compare) – nichts davon geht an den Server */
     function limCmpHtml(c) {
-        const LV = { yes: '🟢', maybe: '🟡', no: '🔴' };
+        const LV = { yes: '\uE100', maybe: '\uE101', no: '\uE103' };
         const row = (x, ico) => '<span class="vx-pill">' + ico + ' ' + esc(x.label) + ' <small>' + esc(T('du')) + ' ' + LV[x.me] + ' · ' + LV[x.them] + '</small></span>';
         const grp = (a, ico, lbl) => a.length ? '<div><b class="small">' + esc(T(lbl)) + '</b> ' + a.map(x => row(x, ico)).join('') + '</div>' : '';
-        return '<div class="l18-compat" role="status"><b>🔍 ' + (c.score === null ? esc(T('Keine gemeinsamen Punkte')) : c.score + ' %') + '</b>'
-            + grp(c.conflict, '🚫', 'Gegensätzlich') + grp(c.maybe, '💛', 'Vielleicht – vorher besprechen') + grp(c.match, '💚', 'Beide ja') + grp(c.both_no, '🔴', 'Gemeinsame Grenze')
+        return '<div class="l18-compat" role="status"><b>\uE004 ' + (c.score === null ? esc(T('Keine gemeinsamen Punkte')) : c.score + ' %') + '</b>'
+            + grp(c.conflict, '\uE025', 'Gegensätzlich') + grp(c.maybe, '\uE02F', 'Vielleicht – vorher besprechen') + grp(c.match, '\uE02F', 'Beide ja') + grp(c.both_no, '\uE103', 'Gemeinsame Grenze')
             + '<p class="small muted">' + esc(T('Nur ein Gesprächsanfang – verglichen wird lokal auf diesem Gerät, nichts wird gesendet oder gespeichert.')) + ' ' + c.only_theirs + ' / ' + c.only_mine + ' ' + esc(T('Punkte nur bei einer Seite.')) + '</p></div>';
     }
-    function loadLinks18() { return api('comm_req_list').then(d => { links18 = d; render(); }).catch(e => toast('⚠ ' + e.message, true)); }
+    function loadLinks18() { return api('comm_req_list').then(d => { links18 = d; render(); }).catch(e => toast('\uE01E ' + e.message, true)); }
     async function l18Click(t) {
         const a = t.dataset.l18, rid = t.dataset.rid, vrc = t.dataset.vrc, sid = t.dataset.sid;
         const done = d => { if (d && d.msg) toast(d.msg); if (sub === 'profile' && prof) loadProfile(prof.vrc_id); else loadLinks18(); };
@@ -295,17 +295,17 @@
         const d = modData;
         const btn = (k, l, extra, cls) => '<button type="button" class="btn btn-sm ' + (cls || '') + '" data-cmod="' + k + '"' + extra + '>' + l + '</button>';
         return '<div class="nc-grid">'
-            + card('⚑ ' + esc(T('Meldungen')) + ' (' + d.reports.length + ')', d.reports.length ? d.reports.map(r => '<div class="cm-q"><div class="small muted">#' + r.post_id + ' · ' + esc(when(r.created)) + ' · ' + esc(T('Grund')) + ': ' + esc(r.reason) + (r.rating === 'nsfw' ? ' · 🔞' : '') + '</div>'
+            + card('⚑ ' + esc(T('Meldungen')) + ' (' + d.reports.length + ')', d.reports.length ? d.reports.map(r => '<div class="cm-q"><div class="small muted">#' + r.post_id + ' · ' + esc(when(r.created)) + ' · ' + esc(T('Grund')) + ': ' + esc(r.reason) + (r.rating === 'nsfw' ? ' · 18+' : '') + '</div>'
                 + '<div class="cm-text">' + esc(String(r.text || '').slice(0, 300)) + '</div><div class="nc-row">'
-                + btn('hide', '🙈 ' + esc(T('Ausblenden')), ' data-id="' + r.post_id + '"') + (r.rating !== 'nsfw' ? btn('nsfw', '🔞 ' + esc(T('Als NSFW umstufen')), ' data-id="' + r.post_id + '"') : '')
-                + btn('delete', '🗑 ' + esc(T('Löschen')), ' data-id="' + r.post_id + '"', 'btn-danger') + btn('mute', '🔇 24 h', ' data-vrc="' + esc(r.author) + '"') + btn('ban', '⛔ ' + esc(T('Sperren')), ' data-vrc="' + esc(r.author) + '"', 'btn-danger')
-                + btn('resolve', '✔ ' + esc(T('Erledigt')), ' data-report="' + r.id + '"') + '</div></div>').join('') : '<p class="small muted">' + esc(T('Keine offenen Meldungen.')) + '</p>', 'ad-wide')
-            + card('🖼 ' + esc(T('NSFW-Bilder zur Freigabe')) + ' (' + d.media.length + ')', d.media.length ? '<div class="cm-mq">' + d.media.map(m => '<figure><img loading="lazy" src="nexus.php?cimg=' + esc(m.id) + '" alt=""><figcaption class="nc-row">'
-                + btn('media_ok', '✔', ' data-media="' + esc(m.id) + '"', 'btn-gold') + btn('media_reject', '✖', ' data-media="' + esc(m.id) + '"', 'btn-danger') + '</figcaption></figure>').join('') + '</div>' : '<p class="small muted">' + esc(T('Nichts zu prüfen.')) + '</p>', 'ad-wide')
-            + card('⏳ ' + esc(T('Wartende Beiträge')) + ' (' + d.pending.length + ')', d.pending.length ? d.pending.map(p => post(p) + '<div class="nc-row">' + btn('approve', '✔ ' + esc(T('Freigeben')), ' data-id="' + p.id + '"', 'btn-gold') + btn('delete', '🗑', ' data-id="' + p.id + '"', 'btn-danger') + '</div>').join('') : '<p class="small muted">–</p>')
-            + card('🔇 ' + esc(T('Sanktionen')), (d.sanctions.length ? d.sanctions.map(s => '<div class="nc-row"><code class="small">' + esc(s.vrc_id) + '</code><span class="small">' + (s.banned ? '⛔ ' + esc(T('gesperrt')) : '🔇 ' + esc(T('bis')) + ' ' + esc(new Date(s.mute_until * 1000).toLocaleString())) + (s.note ? ' · ' + esc(s.note) : '') + '</span>' + btn('unban', esc(T('Aufheben')), ' data-vrc="' + esc(s.vrc_id) + '"') + '</div>').join('') : '<p class="small muted">–</p>')
-                + '<form class="nc-row cm-sform"><input type="text" name="vrc" placeholder="usr_…" style="flex:1"><input type="number" name="hours" min="1" max="2160" value="24" style="width:80px"><button class="btn btn-sm">🔇</button></form>')
-            + card('📜 ' + esc(T('Protokoll')), '<pre class="ad-log">' + esc(d.log.map(l => new Date(l.ts * 1000).toLocaleString() + ' · ' + l.action + (l.target ? ' · ' + l.target : '') + (l.detail ? ' · ' + l.detail : '')).join('\n') || '–') + '</pre>', 'ad-wide')
+                + btn('hide', '\uE033 ' + esc(T('Ausblenden')), ' data-id="' + r.post_id + '"') + (r.rating !== 'nsfw' ? btn('nsfw', '18+ ' + esc(T('Als NSFW umstufen')), ' data-id="' + r.post_id + '"') : '')
+                + btn('delete', '\uE001 ' + esc(T('Löschen')), ' data-id="' + r.post_id + '"', 'btn-danger') + btn('mute', '\uE04A 24 h', ' data-vrc="' + esc(r.author) + '"') + btn('ban', '\uE024 ' + esc(T('Sperren')), ' data-vrc="' + esc(r.author) + '"', 'btn-danger')
+                + btn('resolve', '\uE00C ' + esc(T('Erledigt')), ' data-report="' + r.id + '"') + '</div></div>').join('') : '<p class="small muted">' + esc(T('Keine offenen Meldungen.')) + '</p>', 'ad-wide')
+            + card('\uE045 ' + esc(T('NSFW-Bilder zur Freigabe')) + ' (' + d.media.length + ')', d.media.length ? '<div class="cm-mq">' + d.media.map(m => '<figure><img loading="lazy" src="nexus.php?cimg=' + esc(m.id) + '" alt=""><figcaption class="nc-row">'
+                + btn('media_ok', '\uE00C', ' data-media="' + esc(m.id) + '"', 'btn-gold') + btn('media_reject', '\uE00B', ' data-media="' + esc(m.id) + '"', 'btn-danger') + '</figcaption></figure>').join('') + '</div>' : '<p class="small muted">' + esc(T('Nichts zu prüfen.')) + '</p>', 'ad-wide')
+            + card('\uE02B ' + esc(T('Wartende Beiträge')) + ' (' + d.pending.length + ')', d.pending.length ? d.pending.map(p => post(p) + '<div class="nc-row">' + btn('approve', '\uE00C ' + esc(T('Freigeben')), ' data-id="' + p.id + '"', 'btn-gold') + btn('delete', '\uE001', ' data-id="' + p.id + '"', 'btn-danger') + '</div>').join('') : '<p class="small muted">–</p>')
+            + card('\uE04A ' + esc(T('Sanktionen')), (d.sanctions.length ? d.sanctions.map(s => '<div class="nc-row"><code class="small">' + esc(s.vrc_id) + '</code><span class="small">' + (s.banned ? '\uE024 ' + esc(T('gesperrt')) : '\uE04A ' + esc(T('bis')) + ' ' + esc(new Date(s.mute_until * 1000).toLocaleString())) + (s.note ? ' · ' + esc(s.note) : '') + '</span>' + btn('unban', esc(T('Aufheben')), ' data-vrc="' + esc(s.vrc_id) + '"') + '</div>').join('') : '<p class="small muted">–</p>')
+                + '<form class="nc-row cm-sform"><input type="text" name="vrc" placeholder="usr_…" style="flex:1"><input type="number" name="hours" min="1" max="2160" value="24" style="width:80px"><button class="btn btn-sm">\uE04A</button></form>')
+            + card('\uE044 ' + esc(T('Protokoll')), '<pre class="ad-log">' + esc(d.log.map(l => new Date(l.ts * 1000).toLocaleString() + ' · ' + l.action + (l.target ? ' · ' + l.target : '') + (l.detail ? ' · ' + l.detail : '')).join('\n') || '–') + '</pre>', 'ad-wide')
             + '</div>';
     }
 
@@ -315,10 +315,10 @@
         const before = more && items.length ? items[items.length - 1].id : 0;
         if (R() && (!R().room() || R().enc())) { render(); return Promise.resolve(); }   // 🔒-Kanal zeichnet nexus-rooms.js
         return api('comm_feed', Object.assign({ rating: sub === 'nsfw' ? 'nsfw' : 'sfw', before, q: filt.q, tag: filt.tag, mode: sub === 'following' || sub === 'saved' ? sub : '' }, R() ? { room: R().room(), quiet: (R().state().list || {}).quiet ? '1' : '' } : {}))
-            .then(d => { items = more ? items.concat(d.items) : d.items; if (R()) R().seenFeed(d.items); render(); }).catch(e => toast('⚠ ' + e.message, true));
+            .then(d => { items = more ? items.concat(d.items) : d.items; if (R()) R().seenFeed(d.items); render(); }).catch(e => toast('\uE01E ' + e.message, true));
     }
-    function loadProfile(id) { prof = null; render(); return api('comm_profile', id ? { id } : {}).then(d => { prof = d.profile; return api('comm_feed', { rating: 'sfw', author: prof.vrc_id }); }).then(d => { prof.feed = d.items; render(); }).catch(e => toast('⚠ ' + e.message, true)); }
-    function loadMod() { return api('comm_mod_queue').then(d => { modData = d; render(); }).catch(e => toast('⚠ ' + e.message, true)); }
+    function loadProfile(id) { prof = null; render(); return api('comm_profile', id ? { id } : {}).then(d => { prof = d.profile; return api('comm_feed', { rating: 'sfw', author: prof.vrc_id }); }).then(d => { prof.feed = d.items; render(); }).catch(e => toast('\uE01E ' + e.message, true)); }
+    function loadMod() { return api('comm_mod_queue').then(d => { modData = d; render(); }).catch(e => toast('\uE01E ' + e.message, true)); }
     function go(s, arg) {
         sub = s; openThread = {};
         if (s === 'nsfw' && !(me && me.nsfw)) sub = 'feed';
@@ -351,7 +351,7 @@
             if (c.checked && !(await UI.confirmAsk(T('NSFW einschalten? Damit bestätigst du, volljährig zu sein. Inhalte bleiben getrennt und lassen sich jederzeit wieder ausschalten.')))) { c.checked = false; return; }
             c.disabled = true;
             api('acct_nsfw', { on: c.checked ? '1' : '0' }).then(d => { acct = d; if (d.msg) toast(d.msg); if (window.NexusNsfw) window.NexusNsfw.refresh(); return loadMe(); })
-                .then(() => { if (sub === 'nsfw' && !(me && me.nsfw)) sub = 'feed'; go(sub); }).catch(x => { toast('⚠ ' + x.message, true); c.checked = !c.checked; c.disabled = false; });
+                .then(() => { if (sub === 'nsfw' && !(me && me.nsfw)) sub = 'feed'; go(sub); }).catch(x => { toast('\uE01E ' + x.message, true); c.checked = !c.checked; c.disabled = false; });
         });
         box.addEventListener('click', async e => {
             const t = e.target;

@@ -34,7 +34,7 @@
         setTimeout(() => t.classList.add('out'), ms);
         setTimeout(() => t.remove(), ms + 600);
     }
-    const fail = e => toast('⚠ ' + e.message, true);
+    const fail = e => toast('\uE01E ' + e.message, true);
 
     let data = null, sub = store.get('sub', 'live') === 'devices' ? 'live' : store.get('sub', 'live'), timer = null, built = false, openNow = false;
     let logBefore = 0;
@@ -285,8 +285,8 @@
             const extra = chat.translate ? { translate: chat.translate.checked ? '1' : '', target: chat.target.value, split: chat.split.checked ? '1' : '', delay: chat.delay.value } : {};
             osc('chatbox', Object.assign({ text, sound: chat.sound.checked ? '1' : '' }, extra)).then(d => {
                 chat.text.value = ''; $('#ncChatN').textContent = '0 / 144';
-                if (d && d.sent) toast('🌐 gesendet: ' + d.sent);
-                else if (extra.delay && extra.delay !== '0') toast('⏱ wird in ' + extra.delay + ' s gesendet.');
+                if (d && d.sent) toast('\uE03D gesendet: ' + d.sent);
+                else if (extra.delay && extra.delay !== '0') toast('\uE02A wird in ' + extra.delay + ' s gesendet.');
             });
         });
         $$('[data-typing]', chat).forEach(b => b.addEventListener('click', () => osc('typing', { on: b.dataset.typing === '1' })));
@@ -374,7 +374,7 @@
         sub = name;
         store.set('sub', name);
         $$('#ncSub [data-sub]').forEach(b => b.classList.toggle('on', b.dataset.sub === name));
-        document.querySelectorAll('#ncSub .nc-subgrp').forEach(g => { const t = g.querySelector('.nc-subtop'), cur = g.querySelector('[data-sub="' + name + '"]'); t.classList.toggle('on', !!cur); t.innerHTML = cur ? '🗣 ' + cur.textContent.replace(/^\S+\s/, '') + ' <i>▾</i>' : '🗣 Sprache <i>▾</i>'; });
+        document.querySelectorAll('#ncSub .nc-subgrp').forEach(g => { const t = g.querySelector('.nc-subtop'), cur = g.querySelector('[data-sub="' + name + '"]'); t.classList.toggle('on', !!cur); t.innerHTML = cur ? '\uE03F ' + cur.textContent.replace(/^\S+\s/, '') + ' <i>▾</i>' : '\uE03F Sprache <i>▾</i>'; });
         $$('.nc-pane').forEach(p => { p.hidden = p.dataset.p !== name; });
         if (name === 'log') loadLog(true);
         if (name === 'params') loadParams();
@@ -419,9 +419,9 @@
             h = '<div class="nc-status"><i class="nc-dot on"></i><b>' + (s.running ? 'VRChat läuft' : 'VRChat ist zu') + '</b>'
                 + (s.display_name ? '<span>als <b>' + esc(s.display_name) + '</b></span>' : '')
                 + (s.osc ? '<span class="nc-badge ok">OSC aktiv</span>' : '<span class="nc-badge">OSC ?</span>')
-                + (s.avatar ? '<span>🎭 ' + esc(s.avatar) + '</span>' : '') + '<span class="muted">aktualisiert ' + ago(s.updated) + '</span></div>';
+                + (s.avatar ? '<span>\uE06E ' + esc(s.avatar) + '</span>' : '') + '<span class="muted">aktualisiert ' + ago(s.updated) + '</span></div>';
             if (s.running && s.world_name) {
-                h += '<div class="nc-world"><div><div class="nc-wname">🌐 ' + esc(s.world_name) + '</div><div class="muted small">' + (s.since ? 'seit ' + hm(now() - s.since) : '') + ' · ' + players.length + ' Spieler'
+                h += '<div class="nc-world"><div><div class="nc-wname">\uE03D ' + esc(s.world_name) + '</div><div class="muted small">' + (s.since ? 'seit ' + hm(now() - s.since) : '') + ' · ' + players.length + ' Spieler'
                     + (s.world_id ? ' · <a href="vrchat://launch?ref=vrc-nexus&id=' + encodeURIComponent(s.world_id + ':' + (s.instance || '')) + '">beitreten</a>' : '') + '</div></div>'
                     + '<div class="nc-players">' + players.map(p => '<span class="nc-pl" title="' + esc(p.since ? 'da seit ' + hm(now() - p.since) : '') + '">' + esc(p.name) + '</span>').join('') + '</div></div>';
             }
@@ -439,21 +439,21 @@
             f.name.value = p.dataset.pname; f.type.value = p.dataset.ptype; f.type.dispatchEvent(new Event('change'));
         }));
         const st = data.stats, t = st.today;
-        $('#ncKpis').innerHTML = [['🌐', t.worlds, 'Welten heute'], ['👋', t.players, 'Begegnungen heute'], ['⏱️', hm(t.playtime), 'Spielzeit heute'], ['📸', t.screenshots, 'Screenshots heute'],
-            ['🧑‍🤝‍🧑', num(st.people), 'Leute insgesamt'], ['📜', num(st.total), 'Log-Einträge' + (st.since ? ' seit ' + new Date(st.since * 1000).toLocaleDateString(nxLoc()) : '')]]
+        $('#ncKpis').innerHTML = [['\uE03D', t.worlds, 'Welten heute'], ['\uE039', t.players, 'Begegnungen heute'], ['\uE02A', hm(t.playtime), 'Spielzeit heute'], ['\uE046', t.screenshots, 'Screenshots heute'],
+            ['\uE03A', num(st.people), 'Leute insgesamt'], ['\uE044', num(st.total), 'Log-Einträge' + (st.since ? ' seit ' + new Date(st.since * 1000).toLocaleDateString(nxLoc()) : '')]]
             .map(([i, v, l]) => '<div class="nc-kpi"><span>' + i + '</span><b>' + esc(String(v)) + '</b><small>' + esc(l) + '</small></div>').join('');
     }
 
     function renderOsc() {
-        const ST = { pending: ['⏳', 'wartet'], sent: ['📤', 'abgeholt'], done: ['✔', 'ausgeführt'], failed: ['✖', 'fehlgeschlagen'], expired: ['⌛', 'verfallen'] };
-        const desc = o => o.kind === 'chatbox' ? '💬 „' + esc(o.payload.text) + '“' : o.kind === 'typing' ? '⌨️ Tipp-Anzeige ' + (o.payload.on ? 'an' : 'aus')
-            : o.kind === 'param' ? '🎛️ ' + esc(o.payload.name) + ' = <b>' + esc(String(o.payload.value)) + '</b>' : '🎮 ' + esc(o.payload.name);
+        const ST = { pending: ['\uE02B', 'wartet'], sent: ['\uE007', 'abgeholt'], done: ['\uE00C', 'ausgeführt'], failed: ['\uE00B', 'fehlgeschlagen'], expired: ['\uE02B', 'verfallen'] };
+        const desc = o => o.kind === 'chatbox' ? '\uE03F „' + esc(o.payload.text) + '“' : o.kind === 'typing' ? '\uE05A Tipp-Anzeige ' + (o.payload.on ? 'an' : 'aus')
+            : o.kind === 'param' ? '\uE03B ' + esc(o.payload.name) + ' = <b>' + esc(String(o.payload.value)) + '</b>' : '\uE05C ' + esc(o.payload.name);
         $('#ncOsc').innerHTML = data.osc.length ? data.osc.map(o => '<div class="nc-oscrow s-' + esc(o.status) + '"><span class="mono small">' + dt(o.created).slice(-8) + '</span><span>' + desc(o) + '</span><span class="small" title="' + esc(o.result) + '">' + (ST[o.status] || ['', o.status]).join(' ') + '</span></div>').join('')
             : '<div class="muted small">Noch nichts gesendet.</div>';
     }
 
     function renderPresets() {
-        $('#ncPresets').innerHTML = data.presets.length ? data.presets.map(p => '<span class="nc-preset"><button type="button" class="btn btn-sm" data-preset="' + p.id + '" title="' + esc(p.kind === 'chatbox' ? p.payload.text : p.kind === 'expr' ? p.payload.name : (p.payload.name || '') + ' = ' + p.payload.value) + '">' + (p.kind === 'chatbox' ? '💬 ' : p.kind === 'param' ? '🎛️ ' : p.kind === 'expr' ? '😊 ' : '🎮 ') + esc(p.label) + '</button><button type="button" class="nc-x" data-pdel="' + p.id + '" title="Entfernen">×</button></span>').join('')
+        $('#ncPresets').innerHTML = data.presets.length ? data.presets.map(p => '<span class="nc-preset"><button type="button" class="btn btn-sm" data-preset="' + p.id + '" title="' + esc(p.kind === 'chatbox' ? p.payload.text : p.kind === 'expr' ? p.payload.name : (p.payload.name || '') + ' = ' + p.payload.value) + '">' + (p.kind === 'chatbox' ? '\uE03F ' : p.kind === 'param' ? '\uE03B ' : p.kind === 'expr' ? '\uE06E ' : '\uE05C ') + esc(p.label) + '</button><button type="button" class="nc-x" data-pdel="' + p.id + '" title="Entfernen">×</button></span>').join('')
             : '<div class="muted small">Unter Chatbox oder Parameter „☆ als Schnellknopf speichern“.</div>';
     }
 
@@ -464,7 +464,7 @@
         ['log_dir', 'osc_host', 'osc_send_port', 'osc_listen_port', 'osc_mode', 'rotator_text', 'rotator_seconds', 'rotator_texts', 'rotator_mode'].forEach(k => { if (f[k]) f[k].value = c[k] ?? (k === 'osc_mode' ? 'auto' : ''); });   // 9.1: nicht jede Ansicht hat jedes Feld
         ['logs', 'osc_listen', 'rotator_enabled', 'rotator_only_game'].forEach(k => { if (f[k]) f[k].checked = !!c[k]; });
         if ($('#ncLogDir')) $('#ncLogDir').textContent = data.log_dir || '';
-        if ($('#ncOscErr')) $('#ncOscErr').textContent = data.state && data.state.osc_error ? '⚠ ' + data.state.osc_error : '';
+        if ($('#ncOscErr')) $('#ncOscErr').textContent = data.state && data.state.osc_error ? '\uE01E ' + data.state.osc_error : '';
         oscInfo();
     }
     // 4.2: OSC-Status (Modus, Ports, OSCQuery, VRChat gefunden, Pakete pro Sekunde)
@@ -474,13 +474,13 @@
         oscInfoAt = Date.now();
         api(force ? 'client_oscrefresh' : 'client_oscinfo').then(o => {
             const T = s => (window.t ? window.t(s) : s), q = o.oscquery, v = q && q.vrchat;
-            const mode = { classic: '📡 ' + T('klassisch') + ' · Port ' + o.listen_port, oscquery: '🔎 OSCQuery · Port ' + o.listen_port + (q && q.advertising ? ' · ' + T('angemeldet als') + ' ' + esc(q.name) : ''), aus: '⏸ ' + T('aus') }[o.mode] || esc(o.mode);
+            const mode = { classic: '\uE057 ' + T('klassisch') + ' · Port ' + o.listen_port, oscquery: '\uE004 OSCQuery · Port ' + o.listen_port + (q && q.advertising ? ' · ' + T('angemeldet als') + ' ' + esc(q.name) : ''), aus: '\uE035 ' + T('aus') }[o.mode] || esc(o.mode);
             el.innerHTML = mode + ' · ' + T('senden an') + ' ' + esc(o.send.host) + ':' + o.send.port
-                + '<br>' + (o.active ? '🟢 ' + T('VRChat sendet') : '⚪ ' + T('nichts von VRChat')) + ' · ⬇ ' + o.rate.in + '/s · ⬆ ' + o.rate.out + '/s' + (o.rate.merged ? ' · ' + o.rate.merged + ' ' + T('gebündelt') : '')
-                + '<br>' + (v ? '🎮 ' + esc(v.name) + ' ' + T('per OSCQuery gefunden') + ' · ' + v.params + ' ' + T('Parameter mit Typ') : '🎮 ' + T('VRChat per OSCQuery noch nicht gefunden')) + ' · ' + o.known + ' ' + T('Typen bekannt')
-                + (o.fallback ? '<br>ℹ ' + T('Port') + ' ' + o.fallback + ' ' + T('ist von einem anderen Programm belegt – VRC Nexus empfängt deshalb über OSCQuery.') : '')
-                + (o.mode === 'oscquery' && !o.active ? '<br><span class="bad">⚠ ' + T(v ? 'VRChat ist gefunden, schickt aber noch nichts an VRC Nexus – Avatar einmal neu laden. Hilft das nicht: das andere OSC-Programm schließen und „Klassisch“ wählen.' : 'VRChat hat VRC Nexus per OSCQuery noch nicht gefunden – VRChat mit eingeschaltetem OSC starten. Hilft das nicht: das andere OSC-Programm schließen und „Klassisch“ wählen.') + '</span>' : '')
-                + (o.error ? '<br><span class="bad">⚠ ' + esc(o.error) + '</span>' : '') + (q && q.mdns_error ? '<br><span class="muted">' + esc(q.mdns_error) + '</span>' : '');
+                + '<br>' + (o.active ? '\uE100 ' + T('VRChat sendet') : '\uE105 ' + T('nichts von VRChat')) + ' · \uE006 ' + o.rate.in + '/s · \uE007 ' + o.rate.out + '/s' + (o.rate.merged ? ' · ' + o.rate.merged + ' ' + T('gebündelt') : '')
+                + '<br>' + (v ? '\uE05C ' + esc(v.name) + ' ' + T('per OSCQuery gefunden') + ' · ' + v.params + ' ' + T('Parameter mit Typ') : '\uE05C ' + T('VRChat per OSCQuery noch nicht gefunden')) + ' · ' + o.known + ' ' + T('Typen bekannt')
+                + (o.fallback ? '<br>\uE021 ' + T('Port') + ' ' + o.fallback + ' ' + T('ist von einem anderen Programm belegt – VRC Nexus empfängt deshalb über OSCQuery.') : '')
+                + (o.mode === 'oscquery' && !o.active ? '<br><span class="bad">\uE01E ' + T(v ? 'VRChat ist gefunden, schickt aber noch nichts an VRC Nexus – Avatar einmal neu laden. Hilft das nicht: das andere OSC-Programm schließen und „Klassisch“ wählen.' : 'VRChat hat VRC Nexus per OSCQuery noch nicht gefunden – VRChat mit eingeschaltetem OSC starten. Hilft das nicht: das andere OSC-Programm schließen und „Klassisch“ wählen.') + '</span>' : '')
+                + (o.error ? '<br><span class="bad">\uE01E ' + esc(o.error) + '</span>' : '') + (q && q.mdns_error ? '<br><span class="muted">' + esc(q.mdns_error) + '</span>' : '');
         }).catch(() => {});
     }
     document.addEventListener('click', e => { if (e.target.id === 'ncOscRefresh') oscInfo(true); });
@@ -503,7 +503,7 @@
 
     function loadLog(reset) {
         if (reset) logBefore = 0;
-        $('#ncPlayerChip').innerHTML = player ? '<span class="chip on">👤 ' + esc(player.name) + ' <b data-unplayer title="Filter entfernen">×</b></span>' : '';
+        $('#ncPlayerChip').innerHTML = player ? '<span class="chip on">\uE039 ' + esc(player.name) + ' <b data-unplayer title="Filter entfernen">×</b></span>' : '';
         const box = $('#ncLog');
         if (reset) box.innerHTML = '<div class="vx-loading">Lade …</div>';
         api('client_log', { kind: $('#ncKind').value, q: $('#ncQ').value, day: $('#ncDay').value, before: logBefore, player: player ? player.id : '' }).then(d => {
@@ -515,7 +515,7 @@
                 lastDay = dd;
                 return head + '<div class="nc-ev k-' + esc(e.kind) + '"><span class="mono small">' + dt(e.ts).slice(-8) + '</span><span class="nc-ic">' + ((KIND()[e.kind] || ['•'])[0]) + '</span><span>' + eventText(e) + '</span></div>';
             }).join('');
-            box.insertAdjacentHTML('beforeend', html || (reset ? '<div class="nc-empty">Keine Einträge. VRC Nexus liest die VRChat-Logs automatisch mit – oder unter ⚙ Einstellungen alte Logs einlesen.</div>' : ''));
+            box.insertAdjacentHTML('beforeend', html || (reset ? '<div class="nc-empty">Keine Einträge. VRC Nexus liest die VRChat-Logs automatisch mit – oder unter \uE03B Einstellungen alte Logs einlesen.</div>' : ''));
             box.dataset.lastDay = lastDay;
             if (d.events.length) logBefore = d.events[d.events.length - 1].id;
             $('#ncMore').hidden = d.events.length < 100;
@@ -552,10 +552,10 @@
     function renderAvPresets() {
         const el = $('#ncPresetBar'), d = pPresets;
         if (!el || !d) return;
-        if (!d.avatar) { el.innerHTML = '<b>🎭 ' + esc(PT('Presets')) + '</b> <span class="muted small">' + esc(PT('Kein getragener Avatar erkannt.')) + '</span>'; return; }
-        el.innerHTML = '<div class="nc-row"><b>🎭 ' + esc(PT('Presets')) + '</b><span class="muted small">' + esc(PT('Zustände dieses Avatars speichern und mit einem Klick laden – auch als Makro: preset Name')) + '</span></div>'
+        if (!d.avatar) { el.innerHTML = '<b>\uE06E ' + esc(PT('Presets')) + '</b> <span class="muted small">' + esc(PT('Kein getragener Avatar erkannt.')) + '</span>'; return; }
+        el.innerHTML = '<div class="nc-row"><b>\uE06E ' + esc(PT('Presets')) + '</b><span class="muted small">' + esc(PT('Zustände dieses Avatars speichern und mit einem Klick laden – auch als Makro: preset Name')) + '</span></div>'
             + '<div class="nc-row">' + (d.presets.length ? d.presets.map(p => '<span class="nc-preset"><button type="button" class="btn btn-sm btn-gold" data-papply="' + esc(p.id) + '" title="' + p.count + ' ' + esc(PT('Werte')) + '">▶ ' + esc(p.name) + '</button><button type="button" class="btn btn-sm" data-pdel="' + esc(p.id) + '" title="' + esc(PT('Löschen')) + '">✕</button></span>').join('') : '<span class="muted small">' + esc(PT('Noch keine Presets.')) + '</span>') + '</div>'
-            + '<div class="nc-row"><input type="text" id="ncPresetName" maxlength="40" placeholder="' + esc(PT('Name, z. B. Outfit Party')) + '"><button type="button" class="btn btn-sm" data-psave="1"' + (d.savable ? '' : ' disabled') + '>💾 ' + esc(PT('Aktuellen Zustand speichern')) + ' (' + d.savable + ')</button>'
+            + '<div class="nc-row"><input type="text" id="ncPresetName" maxlength="40" placeholder="' + esc(PT('Name, z. B. Outfit Party')) + '"><button type="button" class="btn btn-sm" data-psave="1"' + (d.savable ? '' : ' disabled') + '>\uE000 ' + esc(PT('Aktuellen Zustand speichern')) + ' (' + d.savable + ')</button>'
             + '<button type="button" class="btn btn-sm" data-pexp="1">⇪ ' + esc(PT('Export')) + '</button><button type="button" class="btn btn-sm" data-pimp="1">⇩ ' + esc(PT('Import')) + '</button></div>';
     }
     document.addEventListener('click', async e => {
@@ -580,7 +580,7 @@
         if (keep('#atDelay') || keep('#atSteps')) return;
         const pct = r && r.total ? Math.round(r.done / r.total * 100) : 0;
         const LBL = { ok: PT('reagiert'), silent: PT('keine Reaktion'), unknown: PT('nicht prüfbar') };
-        let h = '<h4>🧪 ' + esc(PT('Test-Bank')) + '</h4><p class="muted small">' + esc(PT('Geht die Parameter dieses Avatars und seine Presets nacheinander durch (An/Aus, Stufen, 0 bis 1), meldet Parameter ohne Reaktion und stellt am Ende alles zurück. VRChat-eigene Parameter bleiben unberührt; Stopp und Panik beenden sofort.')) + '</p>';
+        let h = '<h4>\uE06B ' + esc(PT('Test-Bank')) + '</h4><p class="muted small">' + esc(PT('Geht die Parameter dieses Avatars und seine Presets nacheinander durch (An/Aus, Stufen, 0 bis 1), meldet Parameter ohne Reaktion und stellt am Ende alles zurück. VRChat-eigene Parameter bleiben unberührt; Stopp und Panik beenden sofort.')) + '</p>';
         h += '<div class="nc-row atb-opts"><label class="small">' + esc(PT('Pause je Schritt')) + ' <input type="number" id="atDelay" min="100" max="5000" step="100" value="' + c.delay + '"' + (running ? ' disabled' : '') + '> ms</label>'
             + '<label class="check small"><input type="checkbox" id="atParams"' + (c.params ? ' checked' : '') + (running ? ' disabled' : '') + '> ' + esc(PT('Parameter')) + '</label>'
             + '<label class="check small"><input type="checkbox" id="atPresets"' + (c.presets ? ' checked' : '') + (running ? ' disabled' : '') + '> ' + esc(PT('Presets')) + '</label>'
@@ -592,7 +592,7 @@
                 + (r.readback ? '' : ' · <span class="muted">' + esc(PT('ohne Rücklesen')) + '</span>') + '</div>';
             if (!running) h += '<div class="small">' + r.restored + ' ' + esc(PT('Werte zurückgesetzt')) + ' · ' + r.silent + ' ' + esc(PT('ohne Reaktion')) + (r.unknown ? ' · ' + r.unknown + ' ' + esc(PT('nicht prüfbar')) : '') + '</div>';
             const bad = r.results.filter(x => x.state !== 'ok').concat(running ? [] : r.results.filter(x => x.state === 'ok'));
-            if (bad.length) h += '<ul class="atb-res">' + bad.map(x => '<li class="' + x.state + '"><span>' + (x.state === 'ok' ? '✓' : x.state === 'silent' ? '⚠' : '?') + '</span> ' + esc(x.name) + (x.kind === 'preset' ? ' <small class="muted">' + esc(PT('Preset')) + '</small>' : '') + ' <small class="muted">' + esc(LBL[x.state]) + (x.bad && x.bad.length ? ': ' + esc(x.bad.join(', ')) : '') + '</small></li>').join('') + '</ul>';
+            if (bad.length) h += '<ul class="atb-res">' + bad.map(x => '<li class="' + x.state + '"><span>' + (x.state === 'ok' ? '✓' : x.state === 'silent' ? '\uE01E' : '?') + '</span> ' + esc(x.name) + (x.kind === 'preset' ? ' <small class="muted">' + esc(PT('Preset')) + '</small>' : '') + ' <small class="muted">' + esc(LBL[x.state]) + (x.bad && x.bad.length ? ': ' + esc(x.bad.join(', ')) : '') + '</small></li>').join('') + '</ul>';
         }
         el.innerHTML = h;
     }
@@ -609,12 +609,12 @@
         const el = $('#ncExprRec'), d = exD;
         if (!el || !d) return;
         if (el.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox') return;
-        if (!d.avatar) { el.innerHTML = '<h4>😊 ' + esc(PT('Ausdrucks-Rekorder')) + '</h4><div class="muted small">' + esc(PT('Kein getragener Avatar erkannt.')) + '</div>'; return; }
+        if (!d.avatar) { el.innerHTML = '<h4>\uE06E ' + esc(PT('Ausdrucks-Rekorder')) + '</h4><div class="muted small">' + esc(PT('Kein getragener Avatar erkannt.')) + '</div>'; return; }
         const rec = d.recording, name = (el.querySelector('#exName') || {}).value || '', secs = (el.querySelector('#exSecs') || {}).value || '5';
-        let h = '<h4>😊 ' + esc(PT('Ausdrucks-Rekorder')) + '</h4><p class="muted small">' + esc(PT('Gesichtsausdrücke als Preset: Parameter wählen, live aufnehmen oder als Momentaufnahme speichern, dann einmal oder in Schleife abspielen – auch als Schnellknopf und im Makro: preset Name')) + '</p>';
+        let h = '<h4>\uE06E ' + esc(PT('Ausdrucks-Rekorder')) + '</h4><p class="muted small">' + esc(PT('Gesichtsausdrücke als Preset: Parameter wählen, live aufnehmen oder als Momentaufnahme speichern, dann einmal oder in Schleife abspielen – auch als Schnellknopf und im Makro: preset Name')) + '</p>';
         h += '<div class="atb-chips" role="group" aria-label="' + esc(PT('Parameter wählen')) + '">' + (d.candidates.length ? d.candidates.map(p => '<label class="chip atb-chip"><input type="checkbox" data-exp="' + esc(p.name) + '"' + (exSel.has(p.name) ? ' checked' : '') + (rec ? ' disabled' : '') + '> ' + esc(p.name) + '</label>').join('') : '<span class="muted small">' + esc(PT('Keine steuerbaren Parameter bekannt.')) + '</span>') + '</div>';
         h += '<div class="nc-row"><input type="text" id="exName" maxlength="40" placeholder="' + esc(PT('Name, z. B. Zwinkern')) + '" value="' + esc(name) + '"> <label class="small">' + esc(PT('Dauer')) + ' <input type="number" id="exSecs" min="1" max="60" value="' + esc(secs) + '"' + (rec ? ' disabled' : '') + '> s</label></div>';
-        h += '<div class="nc-row">' + (rec ? '<button type="button" class="btn btn-gold" data-ex="recstop">⏹ ' + esc(PT('Aufnahme beenden und speichern')) + ' (' + rec.sec + ' s)</button>' : '<button type="button" class="btn btn-gold" data-ex="rec">⏺ ' + esc(PT('Aufnahme starten')) + '</button><button type="button" class="btn" data-ex="snap">📸 ' + esc(PT('Momentaufnahme')) + '</button>') + '</div>';
+        h += '<div class="nc-row">' + (rec ? '<button type="button" class="btn btn-gold" data-ex="recstop">\uE036 ' + esc(PT('Aufnahme beenden und speichern')) + ' (' + rec.sec + ' s)</button>' : '<button type="button" class="btn btn-gold" data-ex="rec">\uE037 ' + esc(PT('Aufnahme starten')) + '</button><button type="button" class="btn" data-ex="snap">\uE046 ' + esc(PT('Momentaufnahme')) + '</button>') + '</div>';
         if (d.presets.length) {
             h += '<div class="nc-row atb-play"><label class="small">' + esc(PT('Tempo')) + ' <select id="exSpeed">' + ['0.5', '1', '2'].map(v => '<option value="' + v + '"' + (exSpeed === v ? ' selected' : '') + '>' + v.replace('.', ',') + '×</option>').join('') + '</select></label>'
                 + '<label class="small">' + esc(PT('Pause in der Schleife')) + ' <input type="number" id="exGap" min="0" max="60" value="' + esc(exGap) + '"> s</label>'
@@ -622,7 +622,7 @@
             h += '<ul class="atb-list">' + d.presets.map(p => '<li><button type="button" class="btn btn-sm" data-ex="play" data-id="' + esc(p.id) + '" title="' + esc(PT('Abspielen')) + '">▶ ' + esc(p.name) + '</button>'
                 + '<span class="muted small">' + p.n + ' ' + esc(PT('Parameter')) + (p.dur ? ' · ' + fmtS(p.dur) + ' s' : ' · ' + esc(PT('Momentaufnahme'))) + '</span>'
                 + '<label class="check small"><input type="checkbox" data-ex="loop" data-id="' + esc(p.id) + '"' + (p.loop ? ' checked' : '') + '> ' + esc(PT('Schleife')) + '</label>'
-                + '<button type="button" class="btn btn-sm" data-ex="quick" data-id="' + esc(p.id) + '" title="' + esc(PT('Als Schnellknopf speichern')) + '">⭐</button>'
+                + '<button type="button" class="btn btn-sm" data-ex="quick" data-id="' + esc(p.id) + '" title="' + esc(PT('Als Schnellknopf speichern')) + '">\uE02E</button>'
                 + '<button type="button" class="btn btn-sm" data-ex="del" data-id="' + esc(p.id) + '" title="' + esc(PT('Löschen')) + '">✕</button></li>').join('') + '</ul>';
         }
         el.innerHTML = h;
@@ -698,12 +698,12 @@
         const T = x => (window.t ? window.t(x) : x);
         const SRC = { osc: 'per OSC erkannt', oscquery: 'per OSCQuery erkannt', log: 'laut Spiel-Log', api: 'laut VRChat-Konto' };
         $('#ncPInfo').innerHTML = (d.avatar
-            ? '🎭 <b>' + esc(d.avatar.name || d.avatar.id) + '</b> · <span class="nc-badge ok">' + esc(T('wird getragen')) + '</span> <span class="muted">(' + esc(T(SRC[d.src] || d.src)) + ')</span>'
+            ? '\uE06E <b>' + esc(d.avatar.name || d.avatar.id) + '</b> · <span class="nc-badge ok">' + esc(T('wird getragen')) + '</span> <span class="muted">(' + esc(T(SRC[d.src] || d.src)) + ')</span>'
                 + ' · ' + d.params.length + ' ' + esc(T('Parameter'))
                 + (d.live ? '' : ' · <span class="nc-badge">' + esc(T('Werte kommen, sobald VRChat sie sendet')) + '</span>')
-            : '🎭 ' + esc(T('Kein getragener Avatar erkannt')) + (d.log_name ? ' (' + esc(d.log_name) + ')' : '') + '.')
-            + (d.osc_active ? '' : '<br>⚠ ' + esc(T('Von VRChat kommt kein OSC an – in VRChat: Action-Menü → Optionen → OSC → Aktiviert. Läuft ein anderes OSC-Programm, unter Einstellungen → OSC den Empfangs-Modus prüfen.')))
-            + (d.avatar && !d.file ? '<br>ℹ ' + esc(T('VRChat hat für diesen Avatar noch keine OSC-Datei angelegt – angezeigt werden die Parameter, die VRChat live meldet.')) : '')
+            : '\uE06E ' + esc(T('Kein getragener Avatar erkannt')) + (d.log_name ? ' (' + esc(d.log_name) + ')' : '') + '.')
+            + (d.osc_active ? '' : '<br>\uE01E ' + esc(T('Von VRChat kommt kein OSC an – in VRChat: Action-Menü → Optionen → OSC → Aktiviert. Läuft ein anderes OSC-Programm, unter Einstellungen → OSC den Empfangs-Modus prüfen.')))
+            + (d.avatar && !d.file ? '<br>\uE021 ' + esc(T('VRChat hat für diesen Avatar noch keine OSC-Datei angelegt – angezeigt werden die Parameter, die VRChat live meldet.')) : '')
             + '<br>' + esc(T('Quelle')) + ': <span class="mono">' + esc(d.dir) + '</span>';
         $('#ncPList').innerHTML = list.length ? list.map(p => {
             let ctl;
@@ -719,24 +719,24 @@
 
     // ---------- 🤖 Automatik / Chat-Widgets ----------
     const AUTO_TPL = [
-        ['👋 Begrüßung', 'player_join', 'others', 'chatbox Willkommen {spieler_name}! 👋', 20],
-        ['💛 Freunde begrüßen', 'player_join', 'friends', 'chatbox Heyy {spieler_name}! 💛\ntoggle Wave', 20],
-        ['🚪 Abschied', 'player_leave', 'friends', 'chatbox Tschüss {spieler_name}! 👋', 20],
-        ['💤 AFK-Hinweis', 'afk_on', '', 'chatbox 💤 Bin kurz AFK – seit {zeit}', 0],
-        ['☀️ Zurück', 'afk_off', '', 'chatbox ☀️ Wieder da (war {afk_dauer} weg)', 0],
-        ['🎵 Spielt gerade', 'interval', '2', 'chatbox 🎵 {musik}', 0],
-        ['🌐 Neue Welt', 'world_join', '', 'wait 8\nchatbox 🌐 {welt_name} · 👥 {spieler}', 60],
-        ['💧 Trinkpause', 'interval', '60', 'chatbox 💧 Kurze Trinkpause!\nnotify 💧 Trink was!', 0],
-        ['🌙 Gute-Nacht', 'time', '23:30', 'chatbox 🌙 Gleich ist Schlafenszeit …\nstatus ask_me Bald weg', 0],
-        ['📸 Danke fürs Foto', 'screenshot', '', 'chatbox 📸 Klick!', 30],
-        ['🎭 Avatar-Info', 'avatar_change', '', 'wait 2\nchatbox 🎭 Neuer Look!', 30],
+        ['\uE039 Begrüßung', 'player_join', 'others', 'chatbox Willkommen {spieler_name}! 👋', 20],
+        ['\uE02F Freunde begrüßen', 'player_join', 'friends', 'chatbox Heyy {spieler_name}! 💛\ntoggle Wave', 20],
+        ['\uE01C Abschied', 'player_leave', 'friends', 'chatbox Tschüss {spieler_name}! 👋', 20],
+        ['\uE068 AFK-Hinweis', 'afk_on', '', 'chatbox 💤 Bin kurz AFK – seit {zeit}', 0],
+        ['\uE067 Zurück', 'afk_off', '', 'chatbox ☀️ Wieder da (war {afk_dauer} weg)', 0],
+        ['\uE048 Spielt gerade', 'interval', '2', 'chatbox 🎵 {musik}', 0],
+        ['\uE03D Neue Welt', 'world_join', '', 'wait 8\nchatbox 🌐 {welt_name} · 👥 {spieler}', 60],
+        ['\uE069 Trinkpause', 'interval', '60', 'chatbox 💧 Kurze Trinkpause!\nnotify 💧 Trink was!', 0],
+        ['\uE068 Gute-Nacht', 'time', '23:30', 'chatbox 🌙 Gleich ist Schlafenszeit …\nstatus ask_me Bald weg', 0],
+        ['\uE046 Danke fürs Foto', 'screenshot', '', 'chatbox 📸 Klick!', 30],
+        ['\uE06E Avatar-Info', 'avatar_change', '', 'wait 2\nchatbox 🎭 Neuer Look!', 30],
         // 6.1
-        ['💓 Puls-Spitze', 'heart_high', '140', 'chatbox 💓 Puls bei {puls}! 😳', 120],
-        ['😌 Wieder ruhig', 'heart_low', '90', 'chatbox 😌 Puls wieder bei {puls}', 120],
-        ['🟢 Freund online', 'friend_online', '', 'notify 🟢 {spieler_name} ist online', 60],
-        ['🎵 Song-Ansage', 'music_change', '', 'chatbox 🎵 Jetzt: {musik}', 20],
-        ['💤 Gute Nacht', 'sleep_on', '', 'chatbox 💤 Schlafe jetzt – gute Nacht!', 0],
-        ['🎛 Hype-Knopf', 'manual', '', 'chatbox 🎉 HYPE! 🎉\ntoggle Wave', 5],
+        ['\uE02F Puls-Spitze', 'heart_high', '140', 'chatbox 💓 Puls bei {puls}! 😳', 120],
+        ['\uE06E Wieder ruhig', 'heart_low', '90', 'chatbox 😌 Puls wieder bei {puls}', 120],
+        ['\uE100 Freund online', 'friend_online', '', 'notify 🟢 {spieler_name} ist online', 60],
+        ['\uE048 Song-Ansage', 'music_change', '', 'chatbox 🎵 Jetzt: {musik}', 20],
+        ['\uE068 Gute Nacht', 'sleep_on', '', 'chatbox 💤 Schlafe jetzt – gute Nacht!', 0],
+        ['\uE03B Hype-Knopf', 'manual', '', 'chatbox 🎉 HYPE! 🎉\ntoggle Wave', 5],
     ];
     let aData = null, aBound = false;
     function loadAuto() {
@@ -776,10 +776,10 @@
     }
     function renderAuto() {
         const d = aData;
-        $('#ncAInfo').innerHTML = '🎵 Spielt gerade: <b>' + esc(d.music || '–') + '</b>' + (d.afk ? ' · 💤 AFK' : '') + ' · Regeln laufen im Hintergrund, solange VRC Nexus offen ist (auch im Infobereich).';
+        $('#ncAInfo').innerHTML = '\uE048 Spielt gerade: <b>' + esc(d.music || '–') + '</b>' + (d.afk ? ' · \uE068 AFK' : '') + ' · Regeln laufen im Hintergrund, solange VRC Nexus offen ist (auch im Infobereich).';
         $('#ncATpl').innerHTML = AUTO_TPL.map((t, i) => '<button type="button" class="chip" data-tpl="' + i + '">' + esc(t[0]) + '</button>').join('');
         $('#ncAList').innerHTML = d.rules.length ? d.rules.map(r => '<div class="nc-mrow' + (r.on ? '' : ' off') + '"><button type="button" class="chip' + (r.on ? ' on' : '') + '" data-a="toggle" data-id="' + esc(r.id) + '">' + (r.on ? 'an' : 'aus') + '</button>'
-            + '<b>' + esc(r.name) + '</b><span class="muted small">' + esc((d.triggers[r.trigger] || [r.trigger])[0]) + (r.arg ? ' · ' + esc(r.arg) : '') + (r.window ? ' · 🕒 ' + esc(r.window) : '') + '</span>'
+            + '<b>' + esc(r.name) + '</b><span class="muted small">' + esc((d.triggers[r.trigger] || [r.trigger])[0]) + (r.arg ? ' · ' + esc(r.arg) : '') + (r.window ? ' · \uE02A ' + esc(r.window) : '') + '</span>'
             + (r.trigger === 'manual' ? '<button type="button" class="nc-link" data-a="run" data-id="' + esc(r.id) + '">▶ auslösen</button>' : '')
             + '<button type="button" class="nc-link" data-a="test" data-id="' + esc(r.id) + '">testen</button><button type="button" class="nc-link" data-a="edit" data-id="' + esc(r.id) + '">bearbeiten</button>'
             + '<button type="button" class="nc-x" data-a="delete" data-id="' + esc(r.id) + '">✕</button></div>').join('')
@@ -820,11 +820,11 @@
         if (avSel.options.length - 1 !== ids.length) avSel.innerHTML = '<option value="">alle Avatare</option>' + ids.map(id => '<option value="' + esc(id) + '"' + (id === cur ? ' selected' : '') + '>' + esc(d.avatars[id]) + '</option>').join('');
         $('#olCats').innerHTML = '<button type="button" class="chip' + (!olCats.length ? ' on' : '') + '" data-olc="">alle</button>'
             + Object.entries(d.cats).map(([k, v]) => '<button type="button" class="chip' + (olCats.includes(k) ? ' on' : '') + '" data-olc="' + k + '">' + v[0] + ' ' + esc(v[1]) + (d.counts[k] ? ' <small>' + num(d.counts[k]) + '</small>' : '') + '</button>').join('');
-        $('#olInfo').textContent = num(d.total) + ' Einträge' + (d.items.length < d.total ? ' (die neuesten ' + d.items.length + ' angezeigt)' : '') + (d.cfg.on ? '' : ' · ⚠ Mitschreiben ist aus (Einstellungen → VR → OSC-Log)') + (d.osc_active ? '' : ' · ⚠ gerade kein OSC von VRChat');
+        $('#olInfo').textContent = num(d.total) + ' Einträge' + (d.items.length < d.total ? ' (die neuesten ' + d.items.length + ' angezeigt)' : '') + (d.cfg.on ? '' : ' · \uE01E Mitschreiben ist aus (Einstellungen → VR → OSC-Log)') + (d.osc_active ? '' : ' · \uE01E gerade kein OSC von VRChat');
         $('#olRows').innerHTML = d.items.length ? '<table class="ol-tab"><tbody>' + d.items.map(e => {
             const name = e.a.replace(/^\/avatar\/parameters\//, '');
             return '<tr class="c-' + e.c + '"><td class="mono small">' + new Date(e.t).toLocaleTimeString(nxLoc()) + (d.cfg && $('#olRange').value !== 'live' && $('#olRange').value !== 'today' ? '<br><span class="muted">' + new Date(e.t).toLocaleDateString(nxLoc()) + '</span>' : '') + '</td>'
-                + '<td title="' + esc(d.cats[e.c] ? d.cats[e.c][1] : e.c) + '">' + (d.cats[e.c] || ['❔'])[0] + '</td><td>' + (e.d === 'in' ? '⬅' : '<span class="ol-out">➡</span>') + '</td>'
+                + '<td title="' + esc(d.cats[e.c] ? d.cats[e.c][1] : e.c) + '">' + (d.cats[e.c] || ['\uE022'])[0] + '</td><td>' + (e.d === 'in' ? '\uE00E' : '<span class="ol-out">\uE00F</span>') + '</td>'
                 + '<td class="ol-name" title="' + esc(e.a) + '">' + esc(e.c === 'avatar' ? (d.avatars[e.v] || e.v) : name) + '</td>'
                 + '<td class="mono small">' + (e.p !== null && e.c !== 'avatar' ? '<span class="muted">' + esc(olVal(e.p)) + ' → </span>' : '') + '<b>' + esc(e.c === 'avatar' ? 'Avatar gewechselt' : olVal(e.v)) + '</b></td>'
                 + '<td class="small muted">' + esc(e.c !== 'avatar' ? (d.avatars[e.av] || '') : '') + '</td></tr>';
@@ -840,14 +840,14 @@
             mBound = true;
             const f = $('#ncMForm');
             f.addEventListener('submit', e => { e.preventDefault(); api('client_macro_save', { id: f.id.value, name: f.name.value, script: f.script.value }).then(d => { mList = d.macros; const m = mList.find(x => x.name === f.name.value.trim()); if (m) f.id.value = m.id; renderMacros(); toast(d.msg); }).catch(fail); });
-            $('#ncMTry').addEventListener('click', () => api('client_macro_run', { script: f.script.value }).then(d => toast('⚡ ' + d.msg)).catch(fail));
+            $('#ncMTry').addEventListener('click', () => api('client_macro_run', { script: f.script.value }).then(d => toast('\uE065 ' + d.msg)).catch(fail));
             $('#ncMNew').addEventListener('click', () => { f.reset(); f.id.value = ''; mbRender(); f.name.focus(); });
             $('#ncMStop').addEventListener('click', () => api('client_macro_stop').then(d => toast(d.msg)).catch(fail));
             $('#ncMList').addEventListener('click', async e => {
                 const b = e.target.closest('[data-m]');
                 if (!b) return;
                 const m = mList.find(x => x.id === b.dataset.id);
-                if (b.dataset.m === 'run') api('client_macro_run', { id: m.id }).then(d => toast('⚡ ' + m.name + ': ' + d.msg)).catch(fail);
+                if (b.dataset.m === 'run') api('client_macro_run', { id: m.id }).then(d => toast('\uE065 ' + m.name + ': ' + d.msg)).catch(fail);
                 if (b.dataset.m === 'edit') { f.id.value = m.id; f.name.value = m.name; f.script.value = m.script; mbRender(); }
                 if (b.dataset.m === 'del' && (await UI.confirmAsk('Makro „' + m.name + '“ löschen?'))) api('client_macro_delete', { id: m.id }).then(d => { mList = d.macros; renderMacros(); }).catch(fail);
             });
@@ -855,10 +855,10 @@
         return api('client_macros').then(d => { mList = d.macros; renderMacros(); }).catch(fail);
     }
     // 6.4: Makro-Bausteine – jede Zeile ein Block (Art + Inhalt), verschieben, löschen, einfügen; Text bleibt die Grundlage
-    const MB = [['chatbox', '💬', 'Chatbox', 'Hallo {name}!'], ['param', '🎚', 'Parameter', 'Name = 1'], ['toggle', '🔁', 'Umschalten', 'Name'], ['wait', '⏳', 'Warten', '1.5'],
-        ['input', '🎮', 'Eingabe', 'Jump'], ['cam', '📷', 'Kamera', 'Capture'], ['status', '🟢', 'Status', 'join_me Komm vorbei'], ['avatar', '🎭', 'Avatar', 'avtr_…'],
-        ['rotator', '🔄', 'Rotator', 'an'], ['typing', '⌨', 'Tippen', 'an'], ['speak', '🔊', 'Vorlesen', 'Hallo'], ['notify', '🔔', 'Hinweis', 'Fertig!'], ['preset', '🎬', 'Szene', 'Name'], ['webhook', '🪝', 'Webhook', 'Text']];
-    const mbInfo = k => MB.find(x => x[0] === k) || [k, '❔', k, ''];
+    const MB = [['chatbox', '\uE03F', 'Chatbox', 'Hallo {name}!'], ['param', '\uE03B', 'Parameter', 'Name = 1'], ['toggle', '\uE00D', 'Umschalten', 'Name'], ['wait', '\uE02B', 'Warten', '1.5'],
+        ['input', '\uE05C', 'Eingabe', 'Jump'], ['cam', '\uE046', 'Kamera', 'Capture'], ['status', '\uE100', 'Status', 'join_me Komm vorbei'], ['avatar', '\uE06E', 'Avatar', 'avtr_…'],
+        ['rotator', '\uE00D', 'Rotator', 'an'], ['typing', '\uE05A', 'Tippen', 'an'], ['speak', '\uE049', 'Vorlesen', 'Hallo'], ['notify', '\uE030', 'Hinweis', 'Fertig!'], ['preset', '\uE047', 'Szene', 'Name'], ['webhook', '\uE05E', 'Webhook', 'Text']];
+    const mbInfo = k => MB.find(x => x[0] === k) || [k, '\uE022', k, ''];
     function mbLines() { return $('#ncMForm').script.value.replace(/\r/g, '').split('\n'); }
     function mbWrite(lines) { const f = $('#ncMForm'); f.script.value = lines.join('\n').replace(/^\n+|\n+$/g, ''); mbRender(); }
     function mbRender() {
@@ -868,7 +868,7 @@
         list.innerHTML = lines.map((l, i) => {
             const m = /^\s*(\w+)\s*(.*)$/.exec(l); if (!l.trim() || !m) return '';
             const com = l.trim().startsWith('#') || l.trim().startsWith('//'), info = mbInfo(m[1].toLowerCase());
-            return '<div class="mb-blk' + (com ? ' com' : '') + '" data-mi="' + i + '"><span class="mb-ic">' + (com ? '💭' : info[1]) + '</span><b>' + esc(com ? T('Notiz') : T(info[2])) + '</b>'
+            return '<div class="mb-blk' + (com ? ' com' : '') + '" data-mi="' + i + '"><span class="mb-ic">' + (com ? '\uE03F' : info[1]) + '</span><b>' + esc(com ? T('Notiz') : T(info[2])) + '</b>'
                 + '<input type="text" data-mbarg="' + i + '" value="' + esc(com ? l.trim() : m[2]) + '"' + (m[1].toLowerCase() === 'wait' ? ' inputmode="decimal"' : '') + '>' + (m[1].toLowerCase() === 'wait' ? '<small>s</small>' : '')
                 + '<button type="button" class="nc-link" data-mbmv="' + i + ':-1" title="' + esc(T('nach oben')) + '">↑</button><button type="button" class="nc-link" data-mbmv="' + i + ':1" title="' + esc(T('nach unten')) + '">↓</button>'
                 + '<button type="button" class="nc-link" data-mbdup="' + i + '" title="' + esc(T('verdoppeln')) + '">⧉</button><button type="button" class="nc-x" data-mbdel="' + i + '">✕</button></div>';
@@ -901,7 +901,7 @@
     // ---------- 📷 Kamera (VRChat-Kamera per OSC) ----------
     let cData = null, cBound = false;
     function loadCam() { bindCam(); return api('cam_state').then(d => { cData = d; renderCam(); }).catch(fail); }
-    function camCmd(cmd, value) { return api('cam_cmd', { cmd, value: value ?? '' }).then(d => { cData = d; renderCam(); toast('📷 ' + d.msg); }).catch(fail); }
+    function camCmd(cmd, value) { return api('cam_cmd', { cmd, value: value ?? '' }).then(d => { cData = d; renderCam(); toast('\uE046 ' + d.msg); }).catch(fail); }
     function bindCam() {
         if (cBound) return;
         cBound = true;
@@ -912,13 +912,13 @@
             const t = e.target.closest('[data-ctog]');
             if (t) return camCmd(t.dataset.ctog, t.classList.contains('on') ? '' : '1');
             const l = e.target.closest('[data-cpload]');
-            if (l) return api('cam_preset_load', { name: l.dataset.cpload }).then(d => { cData = d; renderCam(); toast('📷 ' + d.msg); }).catch(fail);
+            if (l) return api('cam_preset_load', { name: l.dataset.cpload }).then(d => { cData = d; renderCam(); toast('\uE046 ' + d.msg); }).catch(fail);
             const x = e.target.closest('[data-cpdel]');
             if (x && (await UI.confirmAsk('Vorlage „' + x.dataset.cpdel + '“ löschen?'))) api('cam_preset_delete', { name: x.dataset.cpdel }).then(d => { cData = d; renderCam(); }).catch(fail);
         });
         pane.addEventListener('change', e => { const r = e.target.closest('[data-cslide]'); if (r) camCmd(r.dataset.cslide, r.value); });
         pane.addEventListener('input', e => { const r = e.target.closest('[data-cslide]'); if (r && r.nextElementSibling) r.nextElementSibling.textContent = r.value; });
-        $('#ncCBurst').addEventListener('submit', e => { e.preventDefault(); const f = e.target; api('cam_burst', { count: f.count.value, seconds: f.seconds.value, delay: f.delay.value }).then(d => { cData = d; toast('📷 ' + d.msg); }).catch(fail); });
+        $('#ncCBurst').addEventListener('submit', e => { e.preventDefault(); const f = e.target; api('cam_burst', { count: f.count.value, seconds: f.seconds.value, delay: f.delay.value }).then(d => { cData = d; toast('\uE046 ' + d.msg); }).catch(fail); });
         $('#ncCStop').addEventListener('click', () => api('cam_burst_stop').then(d => toast(d.msg)).catch(fail));
         $('#ncCStudio').addEventListener('click', () => { if (window.NexusOpenTool) window.NexusOpenTool('ps:path'); });   // 9.3
         $('#ncCSave').addEventListener('submit', e => { e.preventDefault(); api('cam_preset_save', { name: e.target.name.value }).then(d => { cData = d; renderCam(); e.target.reset(); toast(d.msg); }).catch(fail); });
@@ -928,13 +928,13 @@
         const d = cData;
         if (!d) return;
         const v = d.values || {};
-        $('#ncCInfo').innerHTML = (d.osc_active ? '<span class="nc-badge ok">OSC aktiv</span>' : '⚠ Noch nichts von VRChat empfangen – OSC einschalten, sonst kommen keine Kamerawerte zurück (Senden geht trotzdem).')
-            + (d.burst ? ' · 📸 Serie läuft: ' + d.burst.done + ' / ' + d.burst.count : '');
+        $('#ncCInfo').innerHTML = (d.osc_active ? '<span class="nc-badge ok">OSC aktiv</span>' : '\uE01E Noch nichts von VRChat empfangen – OSC einschalten, sonst kommen keine Kamerawerte zurück (Senden geht trotzdem).')
+            + (d.burst ? ' · \uE046 Serie läuft: ' + d.burst.done + ' / ' + d.burst.count : '');
         $('#ncCModes').innerHTML = Object.entries(d.modes).map(([k, n]) => '<button type="button" class="chip' + (String(d.mode) === k ? ' on' : '') + '" data-cam="Mode" data-v="' + k + '">' + esc(n) + '</button>').join('');
         $('#ncCSliders').innerHTML = d.sliders.map(([k, n, mi, ma, st]) => '<label class="nc-cslide"><span>' + esc(n) + '</span><input type="range" min="' + mi + '" max="' + ma + '" step="' + st + '" value="' + (v[k] ?? (mi + ma) / 2) + '" data-cslide="' + k + '"><b class="small">' + (v[k] === undefined ? '–' : esc(String(Math.round(v[k] * 100) / 100))) + '</b></label>').join('');
         $('#ncCToggles').innerHTML = d.toggles.map(([k, n]) => '<button type="button" class="chip' + (v[k] === true ? ' on' : '') + '" data-ctog="' + k + '">' + esc(n) + '</button>').join('');
         $('#ncCPose').textContent = Array.isArray(d.pose) ? d.pose.map(n => Number(n).toFixed(2)).join('  ') : '– (kommt von VRChat, sobald die Kamera offen ist)';
-        $('#ncCPresets').innerHTML = d.presets.length ? d.presets.map(p => '<span class="nc-preset"><button type="button" class="btn btn-sm" data-cpload="' + esc(p.name) + '">📷 ' + esc(p.name) + '</button><button type="button" class="nc-x" data-cpdel="' + esc(p.name) + '">✕</button></span>').join('')
+        $('#ncCPresets').innerHTML = d.presets.length ? d.presets.map(p => '<span class="nc-preset"><button type="button" class="btn btn-sm" data-cpload="' + esc(p.name) + '">\uE046 ' + esc(p.name) + '</button><button type="button" class="nc-x" data-cpdel="' + esc(p.name) + '">✕</button></span>').join('')
             : '<span class="muted small">Noch keine Vorlagen.</span>';
     }
 
@@ -943,7 +943,7 @@
             data = d;
             if (!built) build();
             renderLive(); renderOsc(); renderPresets(); renderTokens();
-        }).catch(e => { if (built) return fail(e); root.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });   // 9.1: aufgebaute Seite nicht durch die Meldung ersetzen (sonst hängt sie im Fehler fest)
+        }).catch(e => { if (built) return fail(e); root.innerHTML = '<div class="vx-error">\uE01E ' + esc(e.message) + '</div>'; });   // 9.1: aufgebaute Seite nicht durch die Meldung ersetzen (sonst hängt sie im Fehler fest)
     }
     function poll() {
         clearTimeout(timer);

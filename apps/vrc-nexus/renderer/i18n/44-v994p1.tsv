@@ -1,7 +1,4 @@
 // 9.9.4 Gruppenkalender: Entdecken, Bearbeiten, Serie, Event-Instanz
-📅 Meine Gruppen	📅 My groups	📅 Mes groupes	📅 マイグループ
-🧭 Entdecken	🧭 Discover	🧭 Découvrir	🧭 見つける
-⏭ Nächste Events	⏭ Next events	⏭ Prochains événements	⏭ 次のイベント
 Das jeweils nächste Event deiner Gruppen.	The next event of each of your groups.	Le prochain événement de chacun de vos groupes.	各グループの次のイベントです。
 Nächste Events laden	Load next events	Charger les prochains événements	次のイベントを読み込む
 Keine kommenden Events in deinen Gruppen.	No upcoming events in your groups.	Aucun événement à venir dans vos groupes.	グループに今後のイベントはありません。
@@ -33,32 +30,28 @@ Nie (unbegrenzt)	Never (unlimited)	Jamais (illimité)	なし（無期限）
 Nach einem Datum	After a date	Après une date	日付で終了
 Nach einer Anzahl Terminen	After a number of events	Après un nombre d’événements	回数で終了
 Als Entwurf speichern (noch nicht sichtbar)	Save as draft (not visible yet)	Enregistrer comme brouillon (pas encore visible)	下書きとして保存（まだ非公開）
-🧭 Events entdecken	🧭 Discover events	🧭 Découvrir des événements	🧭 イベントを探す
+Events entdecken	Discover events	Découvrir des événements	イベントを探す
 Bald	Soon	Bientôt	まもなく
 Läuft gerade	Live now	En cours	開催中
 Mind. Interessierte	Min. interested	Min. d’intéressés	最低関心人数
 Beginnt in den nächsten (Min.)	Starts within the next (min.)	Commence dans les (min)	開始まで（分）
 Tags (Komma)	Tags (comma)	Tags (virgule)	タグ（カンマ）
-⭐ Hervorgehobene (Monat)	⭐ Featured (month)	⭐ À la une (mois)	⭐ 注目（月）
+Hervorgehobene (Monat)	Featured (month)	À la une (mois)	注目（月）
 Event suchen …	Search events …	Rechercher des événements …	イベントを検索 …
-🔎 Suchen	🔎 Search	🔎 Rechercher	🔎 検索
 Mehr laden	Load more	Charger plus	さらに読み込む
 Keine Events für diese Auswahl.	No events for this selection.	Aucun événement pour cette sélection.	この条件のイベントはありません。
 Event bearbeiten	Edit event	Modifier l’événement	イベントを編集
-✏ Event bearbeiten	✏ Edit event	✏ Modifier l’événement	✏ イベントを編集
 Dieses Event neu laden	Reload this event	Recharger cet événement	このイベントを再読み込み
 Event neu geladen.	Event reloaded.	Événement rechargé.	イベントを再読み込みしました。
 Als .ics-Datei (VRChat)	As .ics file (VRChat)	Au format .ics (VRChat)	.icsファイル（VRChat）
-🚪 Beitreten	🚪 Join	🚪 Rejoindre	🚪 参加する
-🚪 Instanzen	🚪 Instances	🚪 Instances	🚪 インスタンス
 Verknüpfte Instanz oder offene Gruppen-Instanzen anzeigen	Show the linked instance or open group instances	Afficher l’instance liée ou les instances ouvertes du groupe	リンクされたインスタンスまたは開いているグループインスタンスを表示
 ▶ Beitreten	▶ Join	▶ Rejoindre	▶ 参加する
-🔗 Mit diesem Event verknüpfte Instanz(en):	🔗 Instance(s) linked to this event:	🔗 Instance(s) liée(s) à cet événement :	🔗 このイベントにリンクされたインスタンス：
+Mit diesem Event verknüpfte Instanz(en):	Instance(s) linked to this event:	Instance(s) liée(s) à cet événement :	このイベントにリンクされたインスタンス：
 Keine mit dem Event verknüpfte Instanz bekannt – hier die offenen Instanzen der Gruppe:	No instance linked to the event is known – here are the group’s open instances:	Aucune instance liée à l’événement connue – voici les instances ouvertes du groupe :	イベントにリンクされたインスタンスは不明です。グループの開いているインスタンスを表示します：
 Gerade ist keine Instanz der Gruppe offen.	No group instance is open right now.	Aucune instance du groupe n’est ouverte actuellement.	現在、開いているグループインスタンスはありません。
 Mit Event verknüpfen	Link to event	Lier à un événement	イベントにリンク
 – kein Event –	– no event –	– aucun événement –	– イベントなし –
-🖼 Bild aus der Galerie	🖼 Image from gallery	🖼 Image de la galerie	🖼 ギャラリーの画像
+Bild aus der Galerie	Image from gallery	Image de la galerie	ギャラリーの画像
 Deine Galerie ist leer.	Your gallery is empty.	Votre galerie est vide.	ギャラリーは空です。
 Bild hochgeladen.	Image uploaded.	Image téléversée.	画像をアップロードしました。
 Höchstens 3 Sprachen auswählen.	Select at most 3 languages.	Sélectionnez 3 langues au maximum.	言語は最大3つまで選択できます。
@@ -82,8 +75,8 @@ Wiederholung: Bitte ein gültiges Enddatum angeben.	Recurrence: please enter a v
 Wiederholung: Die Anzahl der Termine muss zwischen 1 und 999 liegen.	Recurrence: the number of events must be between 1 and 999.	Récurrence : le nombre d’événements doit être compris entre 1 et 999.	繰り返し：回数は1〜999にしてください。
 Nur an Events erinnern, für die ich mich interessiere	Only remind me of events I am interested in	Me rappeler uniquement les événements qui m’intéressent	関心のあるイベントのみリマインドする
 Aus: Nexus erinnert an alle Events der Gruppen-Kalender im Zwischenspeicher.	Off: Nexus reminds you of all events of the group calendars in the cache.	Désactivé : Nexus vous rappelle tous les événements des calendriers de groupe en cache.	オフ：キャッシュ内のすべてのグループカレンダーのイベントをリマインドします。
-⭐ hervorgehoben	⭐ featured	⭐ à la une	⭐ 注目
-📝 Entwurf	📝 Draft	📝 Brouillon	📝 下書き
-🔁 Teil einer Serie	🔁 Part of a series	🔁 Fait partie d’une série	🔁 シリーズの一部
+hervorgehoben	featured	à la une	注目
+Entwurf	Draft	Brouillon	下書き
+Teil einer Serie	Part of a series	Fait partie d’une série	シリーズの一部
 Entwurf „	Draft “	Brouillon «	下書き「
 “ gespeichert.	” saved.	» enregistré.	」を保存しました。

@@ -11,7 +11,7 @@ Beim ersten Start meldest du dich mit deinem VRChat-Konto an. Dein Passwort wird
 ## Menü und Startseite
 - Links steht das Hauptmenü. Hat ein Eintrag Unterseiten, wird das Menü zu deren Untermenü; **← Hauptmenü** führt zurück. In den Einstellungen (Oberfläche → Menü) kannst du das Menü auch nach oben legen.
 - Die **Startseite** besteht aus Widgets, die du über „Anpassen“ ordnen kannst.
-- Alle Seiten bestehen aus Kacheln in einem Raster mit vier Spalten. Mit dem Knopf **🧩 Layout** oben stellst du jede Kachel auf S, M, L oder XL und ordnest sie per Ziehen um.
+- Alle Seiten bestehen aus Kacheln in einem Raster mit vier Spalten. Mit dem Knopf ** Layout** oben stellst du jede Kachel auf S, M, L oder XL und ordnest sie per Ziehen um.
 
 ## Wichtige Tastenkürzel
 - **Strg+K** – Befehlspalette: Seiten und Funktionen suchen und öffnen.

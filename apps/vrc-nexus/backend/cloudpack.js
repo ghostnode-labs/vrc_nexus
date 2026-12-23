@@ -127,7 +127,7 @@ function collect(pl) {
     const files = {}, plugins = [], skipped = [];
     let total = 0, count = 0;
     for (const id of installedIds(pl)) {
-        if (isAdult(pl, id)) { skipped.push(id + ' (🔞)'); continue; }   // nie 18+-Daten in der Cloud-Sicherung
+        if (isAdult(pl, id)) { skipped.push(id + ' (18+)'); continue; }   // nie 18+-Daten in der Cloud-Sicherung
         const dir = pl.dataDir(id);
         try { if (fs.lstatSync(dir).isSymbolicLink()) { skipped.push(id); continue; } } catch (e) { continue; }
         let n = 0;
@@ -183,7 +183,7 @@ function apply(pl, zip, stamp = Date.now()) {
     for (const id of Object.keys(groups).sort()) {
         const fl = groups[id];
         if (!inst.has(id)) { out.skipped.push({ id, why: 'nicht installiert' }); continue; }
-        if (isAdult(pl, id)) { out.skipped.push({ id, why: '🔞-Plugin – nie aus der Cloud-Sicherung' }); continue; }
+        if (isAdult(pl, id)) { out.skipped.push({ id, why: '18+-Plugin – nie aus der Cloud-Sicherung' }); continue; }
         const bad = checkPlugin(fl);
         if (bad) { out.skipped.push({ id, why: bad }); continue; }
         const dir = path.resolve(pl.dataDir(id));

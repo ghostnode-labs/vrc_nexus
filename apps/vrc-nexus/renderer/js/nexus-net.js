@@ -208,7 +208,7 @@
             if (!n.friend) { ctx.setLineDash([3, 3]); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
             // weitere Communities als Punkte am Rand (Mehrfachzugehörigkeit)
             n.groups.slice(1, 5).forEach((g, i) => { const a = -Math.PI / 4 + i * 0.5; ctx.beginPath(); ctx.arc(x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), 3.2, 0, Math.PI * 2); ctx.fillStyle = colorOf(g); ctx.fill(); });
-            if (n.p.fixed) { ctx.font = (10 / Math.max(1, V.k * 0.8)) + 'px Segoe UI Emoji, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('📌', x - r * 0.75, y - r * 0.75); }   // 3.8.2 fest
+            if (n.p.fixed) { ctx.font = (10 / Math.max(1, V.k * 0.8)) + 'px Segoe UI Emoji, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\uE04E', x - r * 0.75, y - r * 0.75); }   // 3.8.2 fest
             if (n.state && n.state !== 'offline') { ctx.beginPath(); ctx.arc(x + r * 0.7, y + r * 0.7, 4, 0, Math.PI * 2); ctx.fillStyle = ST[n.status] || '#51e57e'; ctx.fill(); ctx.strokeStyle = '#0b121b'; ctx.lineWidth = 1.5; ctx.stroke(); }
             if (V.k > 0.85 || n === sel || n.id === S.hover || match) { ctx.font = '600 ' + (11 / Math.max(1, V.k * 0.9)) + 'px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#e2e8f0'; ctx.fillText(n.name, x, y + r + 4); }
             ctx.globalAlpha = 1;
@@ -260,7 +260,7 @@
             + '<label class="ng-sl" title="' + esc(T('Mindestanzahl gemeinsamer Verbindungen')) + '">' + esc(T('min.')) + ' <input type="range" id="ngMin" min="0" max="20" value="0"> <b id="ngMinV">0</b></label>'
             + '<button type="button" class="btn btn-sm" data-ng="reset">⟲ ' + esc(T('Zurücksetzen')) + '</button>'
             + '<span class="ng-info small muted" id="ngInfo"></span></div>'
-            + '<div class="ng-body"><div class="ng-main"><canvas id="ngCanvas"></canvas><div class="ng-tip" id="ngTip" hidden></div><div class="ng-hint small muted">' + esc(T('Mausrad: Zoom · Ziehen: verschieben · Account ziehen: festpinnen 📌 · Klick: auswählen · Doppelklick: Profil · Rechtsklick: Menü (lösen)')) + '</div></div>'
+            + '<div class="ng-body"><div class="ng-main"><canvas id="ngCanvas"></canvas><div class="ng-tip" id="ngTip" hidden></div><div class="ng-hint small muted">' + esc(T('Mausrad: Zoom · Ziehen: verschieben · Account ziehen: festpinnen \uE04E · Klick: auswählen · Doppelklick: Profil · Rechtsklick: Menü (lösen)')) + '</div></div>'
             + '<aside class="ng-side" id="ngSide"></aside></div></div>';
         canvas = box.querySelector('#ngCanvas'); ctx = canvas.getContext('2d');
         const resize = () => { const r = canvas.parentNode.getBoundingClientRect(); dpr = window.devicePixelRatio || 1; W = Math.max(300, r.width); H = Math.max(300, r.height); canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; dirty = true; };
@@ -278,16 +278,16 @@
                 : (a, b) => ((a.state === 'offline') - (b.state === 'offline')) || ((order[a.status] ?? 9) - (order[b.status] ?? 9)) || a.name.localeCompare(b.name));
         el.innerHTML = '<div class="ng-me">' + UI.img(me.image, 'fs-img', me.name) + '<div><b data-no-i18n>' + esc(me.name) + '</b><small>' + UI.statusDot(me.status) + ' ' + esc(me.desc || '') + '</small></div></div>'
             + '<div class="vx-kpis sm"><div><b>' + st.friends + '</b><span>' + esc(T('Freunde')) + '</span></div><div><b>' + st.edges + '</b><span>' + esc(T('gemeinsame Verbindungen')) + '</span></div><div><b>' + data.groups.length + '</b><span>' + esc(T('Communities')) + '</span></div></div>'
-            + (st.busy || st.done < st.total ? '<p class="small muted">' + esc(T('Abgefragt')) + ' ' + st.done + '/' + st.total + (st.busy ? ' · ⏳' : '') + '</p>' : '')
-            + '<h4 class="ng-h">🫂 ' + esc(T('Communities')) + (S.groups.size ? ' <button type="button" class="nc-link" data-ngg="">' + esc(T('alle')) + '</button>' : '') + '</h4>'
+            + (st.busy || st.done < st.total ? '<p class="small muted">' + esc(T('Abgefragt')) + ' ' + st.done + '/' + st.total + (st.busy ? ' · \uE02B' : '') + '</p>' : '')
+            + '<h4 class="ng-h">\uE03A ' + esc(T('Communities')) + (S.groups.size ? ' <button type="button" class="nc-link" data-ngg="">' + esc(T('alle')) + '</button>' : '') + '</h4>'
             + '<div class="ng-groups">' + (data.groups.length ? data.groups.map(g => '<button type="button" class="ng-g' + (S.groups.has(g.id) ? ' on' : '') + '" data-ngg="' + esc(g.id) + '" title="' + esc(T('Als Filter umschalten')) + '"><i style="background:' + colorOf(g.id) + '"></i><span data-no-i18n>' + esc(g.name) + '</span><small>' + g.count + '</small></button>').join('') : '<p class="small muted">' + esc(T('Noch keine gemeinsamen Communities – „Fetch“ fragt die Gruppen deiner Freunde ab.')) + '</p>') + '</div>'
-            + '<h4 class="ng-h">👥 ' + esc(T('Freunde')) + '</h4><div class="nc-row"><input type="search" id="ngFq" placeholder="' + esc(T('Freunde suchen …')) + '" value="' + esc(S.fq) + '" style="flex:1"><select id="ngSort"><option value="status"' + (S.sort === 'status' ? ' selected' : '') + '>' + esc(T('Status')) + '</option><option value="name"' + (S.sort === 'name' ? ' selected' : '') + '>A–Z</option><option value="conn"' + (S.sort === 'conn' ? ' selected' : '') + '>' + esc(T('Verbindungen')) + '</option></select></div>'
+            + '<h4 class="ng-h">\uE03A ' + esc(T('Freunde')) + '</h4><div class="nc-row"><input type="search" id="ngFq" placeholder="' + esc(T('Freunde suchen …')) + '" value="' + esc(S.fq) + '" style="flex:1"><select id="ngSort"><option value="status"' + (S.sort === 'status' ? ' selected' : '') + '>' + esc(T('Status')) + '</option><option value="name"' + (S.sort === 'name' ? ' selected' : '') + '>A–Z</option><option value="conn"' + (S.sort === 'conn' ? ' selected' : '') + '>' + esc(T('Verbindungen')) + '</option></select></div>'
             + '<div class="ng-list">' + friends.slice(0, 400).map(n => '<button type="button" class="fs-row ng-f' + (n.id === S.sel ? ' sel' : '') + (byId.has(n.id) ? '' : ' off') + '" data-ngf="' + esc(n.id) + '">' + UI.img(n.image, 'fs-img', n.name)
                 + '<span class="fs-txt"><b data-no-i18n>' + UI.statusDot(n.state === 'offline' ? 'offline' : n.status) + ' ' + esc(n.name) + '</b><small>' + n.deg + ' ' + esc(T('gemeinsam')) + (n.groups.length ? ' · ' + n.groups.length + ' ' + esc(T('Communities')) : '') + '</small></span></button>').join('') + '</div>';
     }
     function info() {
         const el = box.querySelector('#ngInfo'); if (!el || !data) return;
-        el.textContent = nodes.length + ' ' + T('Personen') + ' · ' + edges.length + ' ' + T('Verbindungen') + (data.stats.busy ? ' · ⏳ ' + T('lädt') + ' ' + data.stats.done + '/' + data.stats.total : '');
+        el.textContent = nodes.length + ' ' + T('Personen') + ' · ' + edges.length + ' ' + T('Verbindungen') + (data.stats.busy ? ' · \uE02B ' + T('lädt') + ' ' + data.stats.done + '/' + data.stats.total : '');
     }
     function select(id, center) { S.sel = id || ''; dirty = true; side(); if (center && id) focus(byId.get(id)); }
     function tip(n, sx, sy) {
@@ -296,7 +296,7 @@
         const gs = n.groups.map(g => data.groups.find(x => x.id === g)).filter(Boolean);
         t.innerHTML = '<b data-no-i18n>' + esc(n.name) + '</b>' + (n.friend ? '' : ' <span class="vx-pill">' + esc(T('kein Freund')) + '</span>')
             + '<div class="small">' + (n.friend ? UI.statusDot(n.state === 'offline' ? 'offline' : n.status) + ' ' + esc(n.desc || (n.state === 'offline' ? T('offline') : n.status)) : esc(T('im Spiel getroffen')) + ': ' + n.met + '×') + '</div>'
-            + '<div class="small">🔗 ' + n.deg + ' ' + esc(T('gemeinsame Verbindungen')) + '</div>'
+            + '<div class="small">\uE013 ' + n.deg + ' ' + esc(T('gemeinsame Verbindungen')) + '</div>'
             + (gs.length ? '<div class="small">' + gs.map(g => '<span class="ng-dot" style="background:' + colorOf(g.id) + '"></span>' + esc(g.name)).join(' · ') + '</div>' : '');
         t.hidden = false;
         t.style.left = Math.min(sx + 14, W - 240) + 'px'; t.style.top = Math.min(sy + 14, H - 90) + 'px';
@@ -336,10 +336,10 @@
             const [sx, sy] = pt(e), n = hit(sx, sy); if (!n) return;
             e.preventDefault();
             const a = document.createElement('span'); a.style.cssText = 'position:fixed;left:' + e.clientX + 'px;top:' + e.clientY + 'px'; document.body.appendChild(a);
-            UI.popMenu(a, [{ head: n.name }, { label: '👤 ' + T('Profil öffnen'), fn: () => UI.openUser(n.id) }, { label: '🎯 ' + T('Fokus'), fn: () => select(n.id, true) },
-                ...(n.p.fixed ? [{ label: '📌 ' + T('Lösen (wieder frei bewegen)'), fn: () => { n.p.fixed = false; alpha = Math.max(alpha, 0.4); dirty = true; } }] : [{ label: '📌 ' + T('Hier festhalten'), fn: () => { n.p.fixed = true; dirty = true; } }]),
-                { label: '🔓 ' + T('Alle lösen'), fn: () => { for (const p2 of P.values()) p2.fixed = false; alpha = Math.max(alpha, 0.6); dirty = true; } },
-                { label: '🙈 ' + T('Ausblenden'), fn: () => { S.hidden.add(n.id); if (S.sel === n.id) S.sel = ''; visible(); side(); info(); } }]);
+            UI.popMenu(a, [{ head: n.name }, { label: '\uE039 ' + T('Profil öffnen'), fn: () => UI.openUser(n.id) }, { label: '\uE070 ' + T('Fokus'), fn: () => select(n.id, true) },
+                ...(n.p.fixed ? [{ label: '\uE04E ' + T('Lösen (wieder frei bewegen)'), fn: () => { n.p.fixed = false; alpha = Math.max(alpha, 0.4); dirty = true; } }] : [{ label: '\uE04E ' + T('Hier festhalten'), fn: () => { n.p.fixed = true; dirty = true; } }]),
+                { label: '\uE027 ' + T('Alle lösen'), fn: () => { for (const p2 of P.values()) p2.fixed = false; alpha = Math.max(alpha, 0.6); dirty = true; } },
+                { label: '\uE033 ' + T('Ausblenden'), fn: () => { S.hidden.add(n.id); if (S.sel === n.id) S.sel = ''; visible(); side(); info(); } }]);
             setTimeout(() => a.remove(), 0);
         });
         box.addEventListener('click', e => {
@@ -382,7 +382,7 @@
             data = d; visible(); side(); info();
             if (first || refit) setTimeout(fit, 600);
             if (d.stats.busy) poll = setTimeout(() => { if (box && box.offsetParent) load('net_graph'); }, 6000);
-        }).catch(e => UI.toast('⚠ ' + e.message, true));
+        }).catch(e => UI.toast('\uE01E ' + e.message, true));
     }
     window.NexusNet = {
         /** Prüfwerte (für Tests): Bewegung, Überlappungen, feste Knoten */

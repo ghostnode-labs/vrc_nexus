@@ -7,6 +7,7 @@
  *   eine HMAC-SHA256-Signatur (Zeit + Nonce, nur einmal gültig). Alte Links mit ?t= gehen nicht mehr (neuen Link am PC holen).
  *   Die Seite rechnet SHA-256/HMAC selbst (ohne Bibliothek), weil Browser über http:// im Heimnetz kein WebCrypto anbieten.
  */
+const Z = require('./zeichen');   // eigene Zeichen (Schrift der Oberfläche) – alles, was die App verlässt, bleibt reiner Text
 const http = require('http');
 const os = require('os');
 const crypto = require('crypto');
@@ -50,7 +51,7 @@ class Remote {
         this.port = want;
     }
     stopServer() { if (this.server) this.server.close(); this.server = null; this.port = 0; }
-    json(res, code, d) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(d)); }
+    json(res, code, d) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(Z.klarAlles(d))); }
     /** 9.4: Signatur, Zeit und Nonce prüfen */
     ok(req, path, body) {
         const ts = str(req.headers['x-nexus-ts']), nonce = str(req.headers['x-nexus-nonce']), sig = str(req.headers['x-nexus-sig']);

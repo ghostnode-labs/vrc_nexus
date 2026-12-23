@@ -17,6 +17,7 @@
  * Sicherheit: nur 127.0.0.1, Browser-Seiten (Origin) werden abgewiesen, falscher Schlüssel → Verbindung zu; höchstens 8 Verbindungen,
  * 64 KB je Nachricht, 30 Befehle pro Sekunde. 🔞-Funktionen gibt es über diese Schnittstelle nicht.
  */
+const Z = require('./zeichen');   // eigene Zeichen (Schrift der Oberfläche) – alles, was die App verlässt, bleibt reiner Text
 const crypto = require('crypto');
 const { str } = require('./util');
 
@@ -97,7 +98,7 @@ class WsApi {
         this.send(conn, { event: 'welcome', data: this.hello(conn) });
     }
     raw(conn, op, buf) { try { conn.sock.write(frame(op, buf)); } catch (e) { /* zu */ } }
-    send(conn, obj) { this.raw(conn, 1, Buffer.from(JSON.stringify(obj))); }
+    send(conn, obj) { this.raw(conn, 1, Buffer.from(JSON.stringify(Z.klarAlles(obj)))); }
     close(conn, code) { const b = Buffer.alloc(2); b.writeUInt16BE(code || 1000); this.raw(conn, 8, b); try { conn.sock.end(); } catch (e) { /* zu */ } this.conns.delete(conn); }
     stop() { for (const c of [...this.conns]) this.close(c, 1001); this.stopTick(); }
     hello(conn) {

@@ -12,30 +12,30 @@ const { str, int, cut, UserError } = require('./util');
 /* 3.2.4: Am Handy nur noch Knöpfe, die ohne PC gehen – direkt über die VRChat-API des Handys (oder in der App).
  *   Alte PC-Knöpfe (Chatbox, Eingaben, Parameter, Kamera, Medien …) werden beim Laden entfernt. */
 const KINDS = {
-    status: ['🟢', 'VRChat-Status', 'VRChat'], tab: ['📂', 'Bereich in der App öffnen', 'App'],
+    status: ['\uE100', 'VRChat-Status', 'VRChat'], tab: ['\uE043', 'Bereich in der App öffnen', 'App'],
 };
 const ONOFF = [['', 'umschalten'], ['1', 'an'], ['0', 'aus']];
 const INPUTS = ['Jump', 'Voice', 'QuickMenuToggleLeft', 'QuickMenuToggleRight', 'Run', 'PanicButton', 'MoveForward', 'MoveBackward', 'LookLeft', 'LookRight', 'GrabRight', 'UseRight'];
 const FRIEND_OPS = [['invite_me', 'Selbst-Einladung zu ihm/ihr'], ['request', 'Einladung anfragen'], ['invite', 'in meine Instanz einladen']];
 /** API-Aktionen: Art → [Symbol, Name, Ort, Felder] */
 const NX = {
-    avatar: ['🧍', 'Avatar wechseln', 'VRChat', [['avatar', 'text', 'avtr_…']]],
-    friend: ['👤', 'Freund', 'VRChat', [['user', 'friend', ''], ['op', 'sel', FRIEND_OPS]]],
-    instance_create: ['🌍', 'Instanz erstellen + einladen', 'VRChat', [['world', 'text', 'wrld_… oder Welt-Link'], ['type', 'sel', [['friends+', 'Freunde+'], ['friends', 'Freunde'], ['invite+', 'Einladung+'], ['invite', 'Einladung'], ['public', 'Öffentlich'], ['group', 'Gruppe']]],
+    avatar: ['\uE039', 'Avatar wechseln', 'VRChat', [['avatar', 'text', 'avtr_…']]],
+    friend: ['\uE039', 'Freund', 'VRChat', [['user', 'friend', ''], ['op', 'sel', FRIEND_OPS]]],
+    instance_create: ['\uE03D', 'Instanz erstellen + einladen', 'VRChat', [['world', 'text', 'wrld_… oder Welt-Link'], ['type', 'sel', [['friends+', 'Freunde+'], ['friends', 'Freunde'], ['invite+', 'Einladung+'], ['invite', 'Einladung'], ['public', 'Öffentlich'], ['group', 'Gruppe']]],
         ['region', 'sel', [['eu', 'Europa'], ['us', 'USA West'], ['use', 'USA Ost'], ['jp', 'Japan']]], ['group', 'text', 'grp_… (nur bei Gruppe)']]],
     // 3.2.5: OSC über die eigene Verbindung des Handys direkt zu VRChat (Seite „📡 OSC“)
-    param: ['🎚', 'Avatar-Parameter', 'OSC', [['name', 'text', 'Parameter-Name'], ['mode', 'sel', [['toggle', 'umschalten (an/aus)'], ['set', 'Wert setzen']]], ['ptype', 'sel', [['bool', 'Bool'], ['int', 'Int'], ['float', 'Float']]], ['value', 'text', 'Wert (bei „Wert setzen“)']]],
-    param_step: ['➕', 'Parameter-Schritt (+/−)', 'OSC', [['name', 'text', 'Parameter-Name'], ['ptype', 'sel', [['float', 'Float'], ['int', 'Int']]], ['step', 'num', 'Schritt, z. B. 0.1 oder -1']]],
-    input: ['🎮', 'OSC-Eingabe', 'OSC', [['name', 'sel', INPUTS.map(x => [x, x])]]],
-    chatbox: ['💬', 'Chatbox-Text', 'OSC', [['text', 'text', 'Text für die Chatbox, auch mit {Variablen}']]],
-    clear: ['🧹', 'Chatbox leeren', 'OSC', []],
-    typing: ['⌨', '„tippt …“ an/aus', 'OSC', [['on', 'sel', ONOFF]]],
-    scene: ['🎭', 'Parameter-Szene', 'OSC', [['scene', 'text', 'Name der Szene']]],
-    record: ['⏺', 'Aufnahme', 'OSC', [['op', 'sel', [['rec', 'Aufnahme starten/stoppen'], ['play', 'Abspielen/stoppen']]], ['rec', 'text', 'Aufnahme-Name (leer = letzte)']]],
-    chatmods: ['🧩', 'Chatbox-Module', 'OSC', [['on', 'sel', ONOFF]]],
+    param: ['\uE03B', 'Avatar-Parameter', 'OSC', [['name', 'text', 'Parameter-Name'], ['mode', 'sel', [['toggle', 'umschalten (an/aus)'], ['set', 'Wert setzen']]], ['ptype', 'sel', [['bool', 'Bool'], ['int', 'Int'], ['float', 'Float']]], ['value', 'text', 'Wert (bei „Wert setzen“)']]],
+    param_step: ['\uE009', 'Parameter-Schritt (+/−)', 'OSC', [['name', 'text', 'Parameter-Name'], ['ptype', 'sel', [['float', 'Float'], ['int', 'Int']]], ['step', 'num', 'Schritt, z. B. 0.1 oder -1']]],
+    input: ['\uE05C', 'OSC-Eingabe', 'OSC', [['name', 'sel', INPUTS.map(x => [x, x])]]],
+    chatbox: ['\uE03F', 'Chatbox-Text', 'OSC', [['text', 'text', 'Text für die Chatbox, auch mit {Variablen}']]],
+    clear: ['\uE001', 'Chatbox leeren', 'OSC', []],
+    typing: ['\uE05A', '„tippt …“ an/aus', 'OSC', [['on', 'sel', ONOFF]]],
+    scene: ['\uE06E', 'Parameter-Szene', 'OSC', [['scene', 'text', 'Name der Szene']]],
+    record: ['\uE037', 'Aufnahme', 'OSC', [['op', 'sel', [['rec', 'Aufnahme starten/stoppen'], ['play', 'Abspielen/stoppen']]], ['rec', 'text', 'Aufnahme-Name (leer = letzte)']]],
+    chatmods: ['\uE05E', 'Chatbox-Module', 'OSC', [['on', 'sel', ONOFF]]],
     // Anzeige-Knöpfe: Live-Werte vom Handy, Antippen öffnet den passenden Bereich
-    show_friends: ['👥', 'Freunde online (Anzeige)', 'Anzeige', []],
-    show_notifs: ['🔔', 'Benachrichtigungen (Anzeige)', 'Anzeige', []],
+    show_friends: ['\uE03A', 'Freunde online (Anzeige)', 'Anzeige', []],
+    show_notifs: ['\uE030', 'Benachrichtigungen (Anzeige)', 'Anzeige', []],
 };
 for (const [k, v] of Object.entries(NX)) KINDS[k] = v.slice(0, 3);
 const FIELDS = Object.fromEntries(Object.entries(NX).map(([k, v]) => [k, v[3]]));
@@ -96,24 +96,24 @@ class Buttons {
         const b = this.find(bid);
         if (!b) throw new UserError('Knopf nicht gefunden.');
         switch (b.kind) {
-            case 'status': { const r = await this.app.post({ act: 'status', status: b.status, desc: b.desc || '' }, {}); return Object.assign({ msg: '✔ Status: ' + b.status }, r); }
+            case 'status': { const r = await this.app.post({ act: 'status', status: b.status, desc: b.desc || '' }, {}); return Object.assign({ msg: '\uE00C Status: ' + b.status }, r); }
             case 'tab': return { tab: b.tab, msg: '' };
             case 'avatar': {
                 if (!/^avtr_[0-9a-f-]{36}$/i.test(str(b.avatar))) throw new UserError('Ungültige Avatar-ID.');
                 const r = await this.app.tools.apiAction('avatar', { id: b.avatar });
-                return { msg: '✔ ' + (r.msg || 'Avatar gewechselt.') };
+                return { msg: '\uE00C ' + (r.msg || 'Avatar gewechselt.') };
             }
             case 'friend': {
                 if (!/^usr_/.test(str(b.user))) throw new UserError('Kein Freund gewählt.');
-                if (b.op === 'invite') { const r = await this.app.post({ act: 'invite', id: b.user }, {}); return { msg: '✔ ' + (r.msg || 'Einladung verschickt.') }; }
+                if (b.op === 'invite') { const r = await this.app.post({ act: 'invite', id: b.user }, {}); return { msg: '\uE00C ' + (r.msg || 'Einladung verschickt.') }; }
                 const r = await this.app.tools.apiAction('friend', { id: b.user, op: b.op === 'request' ? 'request' : 'invite_me' });
-                return { msg: '✔ ' + (r.msg || 'Erledigt.') };
+                return { msg: '\uE00C ' + (r.msg || 'Erledigt.') };
             }
             case 'instance_create': {
                 const d = this.nxData(b), w = /wrld_[0-9a-f-]{36}/i.exec(str(d.world));
                 if (!w) throw new UserError('Auf dem Knopf ist keine Welt eingetragen (wrld_… oder Welt-Link).');
                 const r = await this.app.post({ act: 'instance_create', world: w[0], type: d.type || 'friends+', region: d.region || 'eu', invite_me: '1', group: str(d.group) }, {});
-                return { msg: '✔ ' + (r.msg || 'Instanz erstellt.'), location: r.location };
+                return { msg: '\uE00C ' + (r.msg || 'Instanz erstellt.'), location: r.location };
             }
         }
         if (KINDS[b.kind] && KINDS[b.kind][2] === 'OSC') return this.runOsc(b);
@@ -122,7 +122,7 @@ class Buttons {
     }
     /** OSC-Knöpfe: über die eigene OSC-Verbindung des Handys (Spiel & OSC → Ziel-IP) */
     async runOsc(b) {
-        const g = this.app.game, t = this.app.osctools, ok = m => ({ msg: '✔ ' + (m || b.label || KINDS[b.kind][1]) });
+        const g = this.app.game, t = this.app.osctools, ok = m => ({ msg: '\uE00C ' + (m || b.label || KINDS[b.kind][1]) });
         const onoff = (v, cur) => v === '1' ? true : v === '0' ? false : !cur;
         switch (b.kind) {
             case 'chatbox': if (!b.text) throw new UserError('Kein Text hinterlegt.'); await g.oscSend('chatbox', { text: b.text, split: '1', sound: '1' }); if (t) t.addHist(b.text); return ok();
@@ -157,7 +157,7 @@ class Buttons {
                     t.recPlay(r.id, 1); return ok('▶ ' + r.name);
                 }
                 if (t.rec) { const r = await t.recStop(); return ok('Aufnahme gespeichert (' + r.dur + ' s)'); }
-                t.recStart(b.rec, 60); return ok('⏺ Aufnahme läuft');
+                t.recStart(b.rec, 60); return ok('\uE037 Aufnahme läuft');
             }
             case 'chatmods': { const on = onoff(b.on, this.app.chatmods.cfg().on); this.app.chatmods.save({ on: on ? '1' : '0' }); return ok('Chatbox-Module ' + (on ? 'an' : 'aus')); }
         }

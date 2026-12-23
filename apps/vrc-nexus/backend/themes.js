@@ -107,13 +107,13 @@ class Themes {
         switch (act) {
             case 'theme_list': return this.state();
             case 'theme_active': return { theme: this.active() };
-            case 'theme_save': { const t = this.save(input.theme); if (input.use === '1') this.use(t.id); return Object.assign(this.state(), { msg: '🎨 „' + t.name + '“ gespeichert.' }); }
-            case 'theme_use': { const t = this.use(input.id); return Object.assign(this.state(), { theme: t, msg: t ? '🎨 ' + t.name : 'Eingebautes Theme.' }); }
+            case 'theme_save': { const t = this.save(input.theme); if (input.use === '1') this.use(t.id); return Object.assign(this.state(), { msg: '\uE06A „' + t.name + '“ gespeichert.' }); }
+            case 'theme_use': { const t = this.use(input.id); return Object.assign(this.state(), { theme: t, msg: t ? '\uE06A ' + t.name : 'Eingebautes Theme.' }); }
             case 'theme_del': this.del(input.id); return Object.assign(this.state(), { msg: 'Gelöscht.' });
             case 'theme_code': return this.code(input.id);
-            case 'theme_import': { const t = this.save(this.parse(input.code), 'import'); this.use(t.id); return Object.assign(this.state(), { theme: t, msg: '🎨 „' + t.name + '“ übernommen.' }); }
+            case 'theme_import': { const t = this.save(this.parse(input.code), 'import'); this.use(t.id); return Object.assign(this.state(), { theme: t, msg: '\uE06A „' + t.name + '“ übernommen.' }); }
             case 'theme_market': return { items: await this.market(input.refresh === '1'), have: this.list().map(t => t.id) };
-            case 'theme_install': { const t = await this.install(input.id); return Object.assign(this.state(), { theme: t, msg: '🎨 „' + t.name + '“ installiert.' }); }
+            case 'theme_install': { const t = await this.install(input.id); return Object.assign(this.state(), { theme: t, msg: '\uE06A „' + t.name + '“ installiert.' }); }
         }
         throw new UserError('Unbekannte Aktion.');
     }

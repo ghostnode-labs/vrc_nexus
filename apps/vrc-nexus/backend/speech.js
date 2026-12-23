@@ -13,7 +13,7 @@ const { execFile } = require('child_process');
 const { str, int, cut, UserError } = require('./util');
 
 const MODELS = { tiny: ['Tiny', 75], base: ['Base', 142], small: ['Small', 466], medium: ['Medium', 1500], 'large-v3-turbo': ['Large v3 Turbo', 1600] };
-const LANGS = { auto: '🌐 automatisch erkennen', de: 'Deutsch', en: 'Englisch', fr: 'Französisch', es: 'Spanisch', ja: 'Japanisch', ko: 'Koreanisch', zh: 'Chinesisch', ru: 'Russisch', pt: 'Portugiesisch',
+const LANGS = { auto: '\uE03D automatisch erkennen', de: 'Deutsch', en: 'Englisch', fr: 'Französisch', es: 'Spanisch', ja: 'Japanisch', ko: 'Koreanisch', zh: 'Chinesisch', ru: 'Russisch', pt: 'Portugiesisch',
     it: 'Italienisch', nl: 'Niederländisch', pl: 'Polnisch', tr: 'Türkisch', uk: 'Ukrainisch', sv: 'Schwedisch', da: 'Dänisch', no: 'Norwegisch', fi: 'Finnisch', cs: 'Tschechisch',
     hu: 'Ungarisch', ro: 'Rumänisch', el: 'Griechisch', id: 'Indonesisch', ar: 'Arabisch', th: 'Thai', vi: 'Vietnamesisch', hi: 'Hindi', he: 'Hebräisch', bg: 'Bulgarisch',
     sk: 'Slowakisch', hr: 'Kroatisch', lt: 'Litauisch', lv: 'Lettisch', et: 'Estnisch', sl: 'Slowenisch' };
@@ -182,7 +182,7 @@ class Speech {
         const want = op === 'toggle' ? (this.recording ? 'stop' : 'start') : op;
         this.pending = want;
         if (this.app.tools.host.speechCmd) this.app.tools.host.speechCmd(want);
-        return { msg: want === 'start' ? '🎙 Aufnahme …' : '⏹ Stopp', recording: want === 'start' };
+        return { msg: want === 'start' ? '\uE04B Aufnahme …' : '\uE036 Stopp', recording: want === 'start' };
     }
     /** von der Oberfläche: Aufnahme läuft/fertig; Befehl abgeholt */
     async state(rec, cancel) {
@@ -214,14 +214,14 @@ class Speech {
             // 8.0.3: App-Sprachbefehle („Nexus …“) – vor den Parameter-Befehlen, nie in die Chatbox
             const vc = opts.noSend || !this.app.voicecmd ? null : await this.app.voicecmd.handle(text);
             if (vc) {
-                if (c.log) this.addLog({ t: Date.now(), text, sent: '🗣 ' + vc.msg, target: '', lang, engine: 'App-Befehl', ms: Date.now() - t0, via: str(opts.via) || 'ptt' });
+                if (c.log) this.addLog({ t: Date.now(), text, sent: '\uE03F ' + vc.msg, target: '', lang, engine: 'App-Befehl', ms: Date.now() - t0, via: str(opts.via) || 'ptt' });
                 return { text, sent: '', lang, prob: r.prob, voice: vc };
             }
             // Sprachbefehle: passt ein gespeicherter Satz, wird der Parameter gesendet (und – wenn eingestellt – nichts in die Chatbox)
             const hit = opts.noSend ? null : this.matchCmd(text);
             if (hit) {
                 await this.runCmd(hit);
-                if (c.log) this.addLog({ t: Date.now(), text, sent: '⚡ ' + hit.addr + ' = ' + hit.value, target: '', lang, engine: 'Sprachbefehl', ms: Date.now() - t0, via: str(opts.via) || 'ptt' });
+                if (c.log) this.addLog({ t: Date.now(), text, sent: '\uE065 ' + hit.addr + ' = ' + hit.value, target: '', lang, engine: 'Sprachbefehl', ms: Date.now() - t0, via: str(opts.via) || 'ptt' });
                 if (c.cmd_only) return { text, sent: '', lang, prob: r.prob, command: hit };
             }
             let sent = text;
@@ -332,7 +332,7 @@ class Speech {
                 this.saveCmds(l);
                 return { items: l, msg: n + ' Sprachbefehle importiert.' };
             }
-            case 'speech_cmd_test': { const c = this.cmds()[int(input.i)]; if (!c) throw new UserError('Nicht gefunden.'); await this.runCmd(c); return { msg: '⚡ ' + c.addr + ' gesendet.' }; }
+            case 'speech_cmd_test': { const c = this.cmds()[int(input.i)]; if (!c) throw new UserError('Nicht gefunden.'); await this.runCmd(c); return { msg: '\uE065 ' + c.addr + ' gesendet.' }; }
             case 'speech_log': {
                 const q = str(input.q).toLowerCase().trim();
                 const l = this.history().map((e, i) => Object.assign({ i }, e)).filter(e => !q || (e.text + ' ' + e.sent).toLowerCase().includes(q));
@@ -356,7 +356,7 @@ class Speech {
             case 'speech_transcribe': {
                 const b64 = str(input.audio).replace(/^data:[^,]*,/, '');
                 const r = await this.transcribe(Buffer.from(b64, 'base64'), { noSend: input.test === '1', via: str(input.via) });
-                return Object.assign(r, { msg: r.voice ? r.voice.msg : r.text ? '🎙 „' + r.text + '“' : 'Nichts verstanden.' }, r.voice && r.voice.tab ? { tab: r.voice.tab } : {});
+                return Object.assign(r, { msg: r.voice ? r.voice.msg : r.text ? '\uE04B „' + r.text + '“' : 'Nichts verstanden.' }, r.voice && r.voice.tab ? { tab: r.voice.tab } : {});
             }
         }
         throw new UserError('Unbekannte Aktion.');

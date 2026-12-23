@@ -132,8 +132,8 @@ class PerfMon {
     async action(act, input) {
         switch (act) {
             case 'perf_state': return this.state();
-            case 'perf_start': this.startRec(input.label); return Object.assign(this.state(), { msg: '⏺ Messung läuft – nutze VRC Nexus und VRChat wie immer.' });
-            case 'perf_stop': { const it = this.stopRec(); return Object.assign(this.state(), { result: it, msg: '⏹ Messung gespeichert.' }); }
+            case 'perf_start': this.startRec(input.label); return Object.assign(this.state(), { msg: '\uE037 Messung läuft – nutze VRC Nexus und VRChat wie immer.' });
+            case 'perf_stop': { const it = this.stopRec(); return Object.assign(this.state(), { result: it, msg: '\uE036 Messung gespeichert.' }); }
             case 'perf_report': return { text: this.report(input.id) };
             case 'perf_delete': { this.app.db.setSetting('perf_history', JSON.stringify(this.history().filter(x => x.id !== str(input.id)))); return this.state(); }
         }
@@ -185,7 +185,7 @@ const NOTE = {
 };
 const RUST = { no: 'Kein Handlungsbedarf – ein Umbau (z. B. auf Rust) würde hier kaum etwas bringen.', tune: 'Optimierungen in der App lohnen sich zuerst (Fenster schlafen legen, weniger Abfragen) – Rust erst danach prüfen.',
     helper: 'Deutlicher Bedarf: zeitkritische Teile in einen schlanken Helfer auslagern (z. B. Rust) und die App entlasten – Bericht bitte schicken.' };
-const LEVEL = { ok: '🟢 unkritisch', mid: '🟡 merklich', high: '🔴 hoch' };
+const LEVEL = { ok: '\uE100 unkritisch', mid: '\uE101 merklich', high: '\uE103 hoch' };
 
 function reportText(h, sys) {
     const d = t => new Date(t).toLocaleString('de-DE');

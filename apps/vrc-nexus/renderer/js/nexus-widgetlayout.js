@@ -113,7 +113,7 @@
                 if (!(await window.UI.confirmAsk(T('Anordnung dieses Tabs durch die Datei ersetzen?') + ' (' + r.layout.length + ' Widgets' + (r.skipped ? ', ' + r.skipped + ' übersprungen' : '') + ')'))) return;
                 H().layoutSet(r.layout);
                 toast(T('Layout übernommen.') + (r.skipped ? ' ' + r.skipped + ' ' + T('Widgets gibt es nur auf der Webseite oder sie waren ausgeblendet.') : ''));
-            }).catch(er => toast('⚠ ' + er.message, true));
+            }).catch(er => toast('\uE01E ' + er.message, true));
         });
     }
     return api;

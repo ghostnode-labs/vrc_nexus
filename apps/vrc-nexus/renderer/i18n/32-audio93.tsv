@@ -1,5 +1,5 @@
 // 9.3: globale Audio-Einstellungen (renderer/js/nexus-audio.js, Einstellungen → Audio)
-🔊 Audio	🔊 Audio	🔊 Audio	🔊 オーディオ
+Audio	Audio	Audio	オーディオ
 Ausgabe-Lautstärke (%)	Output volume (%)	Volume de sortie (%)	出力音量（%）
 Für Sprachausgabe, Anrufe, Sprachräume und Testton.	For speech output, calls, voice rooms and the test tone.	Pour la synthèse vocale, les appels, les salons vocaux et le son de test.	音声出力、通話、ボイスルーム、テスト音に使われます。
 Mikrofon-Optionen	Microphone options	Options du microphone	マイクのオプション
@@ -20,4 +20,4 @@ Audiogeräte sind hier nicht verfügbar.	Audio devices are not available here.	L
 Systemstandard	System default	Par défaut du système	システム既定
 gespeichertes Gerät	saved device	appareil enregistré	保存済みデバイス
 wie in den Audio-Einstellungen	as in the audio settings	comme dans les réglages audio	オーディオ設定に従う
-🎤 Mikrofon – wie in den Audio-Einstellungen	🎤 Microphone – as in the audio settings	🎤 Microphone – comme dans les réglages audio	🎤 マイク – オーディオ設定に従う
+Mikrofon – wie in den Audio-Einstellungen	Microphone – as in the audio settings	Microphone – comme dans les réglages audio	マイク – オーディオ設定に従う

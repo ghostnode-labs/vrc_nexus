@@ -22,7 +22,7 @@
  */
 const { str, UserError } = require('./util');
 
-const LEVELS = { liebe: '♥', mag: '👍', neugierig: '〜', nein: '⛔' };
+const LEVELS = { liebe: '\uE02F', mag: '\uE00C', neugierig: '〜', nein: '\uE024' };
 const ROLES = ['beides', 'gebend', 'nehmend'];
 const VIS = ['profil', 'privat', 'match', 'freunde', 'paar'];
 const L2N = { liebe: 2, mag: 1, neugierig: 0, nein: -1 };

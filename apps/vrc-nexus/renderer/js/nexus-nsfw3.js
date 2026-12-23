@@ -13,31 +13,31 @@
         busy = true;
         api('toys3_get').then(r => { d = r; at = Date.now(); refresh(); }).catch(() => {}).finally(() => { busy = false; });
     }
-    const run = (act, data) => api(act, data || {}).then(r => { d = r; at = Date.now(); if (r.msg) toast(T(r.msg)); refresh(); return r; }).catch(x => toast('⚠ ' + x.message, true));
+    const run = (act, data) => api(act, data || {}).then(r => { d = r; at = Date.now(); if (r.msg) toast(T(r.msg)); refresh(); return r; }).catch(x => toast('\uE01E ' + x.message, true));
 
     function inner() {
         const c = d.cfg, f = d.fun, g = d.game, r = d.rec;
-        let h = sec('📜 ' + esc(T('Funscript')), '<p class="small muted">' + esc(T('.funscript-Datei laden: Vibration folgt der Bewegungsgeschwindigkeit, Stroker folgen den Positionen.')) + '</p>'
-            + '<div class="nc-row"><label class="btn btn-sm">📂 ' + esc(T('Datei wählen')) + '<input type="file" accept=".funscript,.json" data-n3file="1" hidden></label>'
+        let h = sec('\uE044 ' + esc(T('Funscript')), '<p class="small muted">' + esc(T('.funscript-Datei laden: Vibration folgt der Bewegungsgeschwindigkeit, Stroker folgen den Positionen.')) + '</p>'
+            + '<div class="nc-row"><label class="btn btn-sm">\uE043 ' + esc(T('Datei wählen')) + '<input type="file" accept=".funscript,.json" data-n3file="1" hidden></label>'
             + (f ? '<b>' + esc(f.name) + '</b> <span class="small muted">' + (f.loaded ? f.seconds + ' s' : f.pos_s + ' / ' + f.seconds + ' s') + '</span>' : '') + '</div>'
-            + (f ? '<div class="nc-row">' + (f.loaded ? btn('funstart', '▶ ' + esc(T('Start')), 'btn-gold') + '<label class="check small"><input type="checkbox" id="n3Loop"> ' + esc(T('wiederholen')) + '</label>' : btn('funstop', '⏹ ' + esc(T('Stopp')), 'ns-stop')) + '</div>' : ''));
-        h += sec('🎲 ' + esc(T('Spiele')), (g ? '<p><b>' + esc(T({ dice: 'Würfel', roulette: 'Roulette', edge: 'Edging-Spiel' }[g.kind])) + '</b> · ' + esc(T('Runde')) + ' ' + g.round + '/' + g.rounds
-                + (g.kind === 'edge' ? ' · ' + g.score + ' ' + esc(T('Punkte')) : ' · ' + g.lv + ' %') + (g.pause ? ' · ⏸' : '') + '</p><div class="nc-row">' + (g.kind === 'edge' ? btn('hold', '✋ ' + esc(T('Halt!')), 'btn-gold') : '') + btn('gamestop', '⏹ ' + esc(T('Beenden')), 'ns-stop') + '</div>'
-            : '<div class="nc-row">' + btn('game', '🎲 ' + esc(T('Würfel')), '', ' data-kind="dice"') + btn('game', '🎰 ' + esc(T('Roulette')), '', ' data-kind="roulette"') + btn('game', '🎯 ' + esc(T('Edging-Spiel')), '', ' data-kind="edge"') + '</div>'
+            + (f ? '<div class="nc-row">' + (f.loaded ? btn('funstart', '▶ ' + esc(T('Start')), 'btn-gold') + '<label class="check small"><input type="checkbox" id="n3Loop"> ' + esc(T('wiederholen')) + '</label>' : btn('funstop', '\uE036 ' + esc(T('Stopp')), 'ns-stop')) + '</div>' : ''));
+        h += sec('\uE06F ' + esc(T('Spiele')), (g ? '<p><b>' + esc(T({ dice: 'Würfel', roulette: 'Roulette', edge: 'Edging-Spiel' }[g.kind])) + '</b> · ' + esc(T('Runde')) + ' ' + g.round + '/' + g.rounds
+                + (g.kind === 'edge' ? ' · ' + g.score + ' ' + esc(T('Punkte')) : ' · ' + g.lv + ' %') + (g.pause ? ' · \uE035' : '') + '</p><div class="nc-row">' + (g.kind === 'edge' ? btn('hold', '\uE024 ' + esc(T('Halt!')), 'btn-gold') : '') + btn('gamestop', '\uE036 ' + esc(T('Beenden')), 'ns-stop') + '</div>'
+            : '<div class="nc-row">' + btn('game', '\uE06F ' + esc(T('Würfel')), '', ' data-kind="dice"') + btn('game', '\uE05C ' + esc(T('Roulette')), '', ' data-kind="roulette"') + btn('game', '\uE070 ' + esc(T('Edging-Spiel')), '', ' data-kind="edge"') + '</div>'
                 + '<p class="small muted">' + esc(T('Würfel: zufällige Stärke und Dauer je Runde · Roulette: ein zufälliges Gerät · Edging: Stärke steigt – rechtzeitig „Halt!“ drücken gibt Punkte, über die Grenze kostet die Runde.')) + '</p>')
-            + (d.last_game && !g ? '<p class="small">🏁 ' + esc(T('Letztes Spiel')) + ': ' + (d.last_game.kind === 'edge' ? d.last_game.score + ' ' + esc(T('Punkte')) : d.last_game.rolls.map(x => x.lv + '%·' + x.secs + 's').join(' ')) + '</p>' : ''));
-        h += sec('⏺ ' + esc(T('Aufnahme & Wiedergabe')), '<div class="nc-row">' + (r.recording !== null ? '<b>⏺ ' + r.recording + ' s</b><input type="text" id="n3RecName" maxlength="40" placeholder="' + esc(T('Name')) + '">' + btn('recstop', '💾 ' + esc(T('Speichern')), 'btn-gold')
-                : btn('recstart', '⏺ ' + esc(T('Aufnahme starten')))) + (r.playing ? ' <span class="small">▶ ' + esc(r.playing) + '</span>' + btn('playstop', '⏹', 'ns-stop') : '') + '</div>'
+            + (d.last_game && !g ? '<p class="small">\uE04F ' + esc(T('Letztes Spiel')) + ': ' + (d.last_game.kind === 'edge' ? d.last_game.score + ' ' + esc(T('Punkte')) : d.last_game.rolls.map(x => x.lv + '%·' + x.secs + 's').join(' ')) + '</p>' : ''));
+        h += sec('\uE037 ' + esc(T('Aufnahme & Wiedergabe')), '<div class="nc-row">' + (r.recording !== null ? '<b>\uE037 ' + r.recording + ' s</b><input type="text" id="n3RecName" maxlength="40" placeholder="' + esc(T('Name')) + '">' + btn('recstop', '\uE000 ' + esc(T('Speichern')), 'btn-gold')
+                : btn('recstart', '\uE037 ' + esc(T('Aufnahme starten')))) + (r.playing ? ' <span class="small">▶ ' + esc(r.playing) + '</span>' + btn('playstop', '\uE036', 'ns-stop') : '') + '</div>'
             + (r.list.length ? '<ul class="n3-recs">' + r.list.map(x => '<li><b>' + esc(x.name) + '</b> <span class="small muted">' + x.secs + ' s · ' + x.tracks + ' ' + esc(T('Spur(en)')) + '</span> ' + btn('play', '▶', '', ' data-id="' + esc(x.id) + '"') + btn('recdel', '✕', '', ' data-id="' + esc(x.id) + '"') + '</li>').join('') + '</ul>' : '<p class="small muted">' + esc(T('Nimmt auf, was deine Geräte gerade machen (10 Werte pro Sekunde, max. 10 min) – später genauso abspielen.')) + '</p>'));
-        h += sec('🧸 ' + esc(T('Profil je Avatar')), '<p class="small">' + (d.profile ? '✔ ' + esc(T('Für den getragenen Avatar ist ein Profil gespeichert.')) : esc(T('Für den getragenen Avatar ist noch kein Profil gespeichert.'))) + '</p>'
-            + '<div class="nc-row">' + btn('profsave', '💾 ' + esc(T('Aktuelle Einstellungen für diesen Avatar speichern'))) + (d.profile ? btn('profdel', '✕ ' + esc(T('Profil löschen'))) : '') + '</div>'
+        h += sec('\uE02F ' + esc(T('Profil je Avatar')), '<p class="small">' + (d.profile ? '\uE00C ' + esc(T('Für den getragenen Avatar ist ein Profil gespeichert.')) : esc(T('Für den getragenen Avatar ist noch kein Profil gespeichert.'))) + '</p>'
+            + '<div class="nc-row">' + btn('profsave', '\uE000 ' + esc(T('Aktuelle Einstellungen für diesen Avatar speichern'))) + (d.profile ? btn('profdel', '✕ ' + esc(T('Profil löschen'))) : '') + '</div>'
             + sw('profiles_auto', c.profiles_auto, esc(T('beim Avatarwechsel automatisch laden (Verknüpfungen, PCS, Puls, Stimme, Geräte)'))));
-        h += sec('🌍 ' + esc(T('Welt-Brücke')), sw('world_bridge', c.world_bridge, '<b>' + esc(T('Welten dürfen Spielzeug auslösen')) + '</b>')
-            + '<div class="nc-row"><span class="small">' + esc(T('höchstens')) + '</span><input type="range" min="5" max="100" step="5" value="' + c.world_max + '" data-n3c="world_max"><span class="small">' + c.world_max + ' %</span>' + (d.world ? ' <span class="vx-pill">🌍 ' + d.world + ' %</span>' : '') + '</div>'
+        h += sec('\uE03D ' + esc(T('Welt-Brücke')), sw('world_bridge', c.world_bridge, '<b>' + esc(T('Welten dürfen Spielzeug auslösen')) + '</b>')
+            + '<div class="nc-row"><span class="small">' + esc(T('höchstens')) + '</span><input type="range" min="5" max="100" step="5" value="' + c.world_max + '" data-n3c="world_max"><span class="small">' + c.world_max + ' %</span>' + (d.world ? ' <span class="vx-pill">\uE03D ' + d.world + ' %</span>' : '') + '</div>'
             + '<p class="small muted">' + esc(T('Welten mit dem VRC-Nexus-Baustein schreiben „[NexusToy] pulse 0.6 2“ ins VRChat-Log. Nur frische Zeilen zählen, Consent-Ampel und Panik gelten immer.')) + '</p>');
-        h += sec('🎵 ' + esc(T('Musik')), sw('music_on', c.music_on, '<b>' + esc(T('Musik (System-Ton) steuert Spielzeug')) + '</b>')
+        h += sec('\uE048 ' + esc(T('Musik')), sw('music_on', c.music_on, '<b>' + esc(T('Musik (System-Ton) steuert Spielzeug')) + '</b>')
             + '<div class="nc-row"><span class="small">' + esc(T('Verstärkung')) + '</span><input type="range" min="10" max="400" step="10" value="' + c.music_gain + '" data-n3c="music_gain"><span class="small">' + c.music_gain + ' %</span>'
-            + (c.music_on ? (music ? btn('musicoff', '⏹ ' + esc(T('Ton-Erfassung beenden'))) + ' <span class="vx-pill">🎵 ' + Math.round(music.lv * 100) + ' %</span>' : btn('musicon', '🎧 ' + esc(T('Ton-Erfassung starten')), 'btn-gold')) : '') + '</div>'
+            + (c.music_on ? (music ? btn('musicoff', '\uE036 ' + esc(T('Ton-Erfassung beenden'))) + ' <span class="vx-pill">\uE048 ' + Math.round(music.lv * 100) + ' %</span>' : btn('musicon', '\uE04C ' + esc(T('Ton-Erfassung starten')), 'btn-gold')) : '') + '</div>'
             + '<p class="small muted">' + esc(T('Gemessen wird nur die Lautstärke – nichts wird aufgenommen oder gesendet.')) + '</p>');
         return h;
     }

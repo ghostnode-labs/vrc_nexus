@@ -5,7 +5,7 @@ Eigene Oberfläche des Plugins – läuft abgeschottet: kein Zugriff auf die App
 Eigenes Panel	Own panel	Panneau propre	専用パネル
 Ein Eintrag pro Zeile	One entry per line	Une entrée par ligne	1行に1項目
 Einstellungs-Seite	Settings page	Page de réglages	設定ページ
-Nach „Stopp“ angehalten – Recht 🔞 aus- und wieder einschalten, um es neu zu erlauben.	Held after “Stop” – switch the 🔞 permission off and on again to allow it again.	Suspendu après « Stop » – désactive puis réactive l’autorisation 🔞 pour l’autoriser à nouveau.	「停止」後に保留中です。再び許可するには🔞の権限をオフにしてからオンにしてください。
+Nach „Stopp“ angehalten – Recht 18+ aus- und wieder einschalten, um es neu zu erlauben.	Held after “Stop” – switch the 18+ permission off and on again to allow it again.	Suspendu après « Stop » – désactive puis réactive l’autorisation 18+ pour l’autoriser à nouveau.	「停止」後に保留中です。再び許可するには18+の権限をオフにしてからオンにしてください。
 Neues Plugin-Format mit Einstellungs-Seite, eigenem Panel und einzeln wählbaren Rechten	New plugin format with a settings page, its own panel and individually selectable permissions	Nouveau format de plugin avec page de réglages, panneau propre et autorisations au choix	設定ページ・専用パネル・個別に選べる権限を備えた新しいプラグイン形式
 Nimm Haken weg, um einzelne Rechte nicht zu erlauben. Du kannst sie später jederzeit an der Plugin-Karte ändern.	Untick a box to not allow that permission. You can change it at any time later on the plugin card.	Décoche une case pour ne pas accorder cette autorisation. Tu peux la modifier à tout moment sur la carte du plugin.	チェックを外すとその権限は許可されません。後からプラグインカードでいつでも変更できます。
 Panel	Panel	Panneau	パネル

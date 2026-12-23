@@ -10,23 +10,23 @@
     const T = s => (window.t ? window.t(s) : s);
     const loc = () => (window.nxLoc ? window.nxLoc() : undefined);
     const card = (cls, title, inner, key) => '<section class="panel ' + cls + '" data-card="' + esc(key) + '"><h3>' + title + '</h3>' + inner + '</section>';
-    const fail = e => UI.toast('⚠ ' + (e.message || e), true);
+    const fail = e => UI.toast('\uE01E ' + (e.message || e), true);
     const hm = ts => new Date(ts).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
     let d = null, editing = null, prev = UI.store.get('ssPrev', 'bar'), timer = null;
     const ovName = id => ((d.overlays.find(o => o.id === id) || {}).name) || id;
 
     function hero() {
         const on = d.overlays.filter(o => !o.hidden).length, cur = d.presets.find(p => p.id === d.cur);
-        const k = [['🎥', d.obs.connected ? T('verbunden') : T('getrennt'), 'OBS'], ['🎞', cur ? cur.name : '–', 'Nexus-Szene'], ['📺', on + ' / ' + d.overlays.length, 'Overlays sichtbar'], ['🎬', d.obs.last || '–', 'Letzte Szene']];
-        return '<div class="rc-hero"><h2>🎬 ' + esc(T('Stream-Studio')) + '</h2><div class="rc-kpis">' + k.map(x => '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b><small>' + esc(T(x[2])) + '</small></div>').join('') + '</div>'
-            + (d.panic ? '<p class="ss-panic" role="alert">🚨 ' + esc(T('Panik oder Privat-Modus: alle Overlays sind leer, Nexus-Szenen sind gesperrt – bis zur Entwarnung.')) + '</p>' : '') + '</div>';
+        const k = [['\uE047', d.obs.connected ? T('verbunden') : T('getrennt'), 'OBS'], ['\uE034', cur ? cur.name : '–', 'Nexus-Szene'], ['\uE047', on + ' / ' + d.overlays.length, 'Overlays sichtbar'], ['\uE047', d.obs.last || '–', 'Letzte Szene']];
+        return '<div class="rc-hero"><h2>\uE047 ' + esc(T('Stream-Studio')) + '</h2><div class="rc-kpis">' + k.map(x => '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b><small>' + esc(T(x[2])) + '</small></div>').join('') + '</div>'
+            + (d.panic ? '<p class="ss-panic" role="alert">\uE01E ' + esc(T('Panik oder Privat-Modus: alle Overlays sind leer, Nexus-Szenen sind gesperrt – bis zur Entwarnung.')) + '</p>' : '') + '</div>';
     }
     function scenes() {
         const o = d.obs;
         let h = '';
-        if (!o.on) h += '<p class="small muted">' + esc(T('OBS ist noch nicht eingerichtet.')) + '</p><button type="button" class="btn btn-sm" data-ss="setup">🎥 ' + esc(T('OBS einrichten')) + '</button>';
+        if (!o.on) h += '<p class="small muted">' + esc(T('OBS ist noch nicht eingerichtet.')) + '</p><button type="button" class="btn btn-sm" data-ss="setup">\uE047 ' + esc(T('OBS einrichten')) + '</button>';
         else {
-            h += '<p class="small">' + (o.connected ? '🟢 ' + esc(T('verbunden')) + ' · ' + o.scenes.length + ' ' + esc(T('Szenen')) : '⚪ ' + esc(T('nicht verbunden')) + (o.error ? ' – <span class="bad">' + esc(T(o.error)) + '</span>' : '')) + '</p>';
+            h += '<p class="small">' + (o.connected ? '\uE100 ' + esc(T('verbunden')) + ' · ' + o.scenes.length + ' ' + esc(T('Szenen')) : '\uE105 ' + esc(T('nicht verbunden')) + (o.error ? ' – <span class="bad">' + esc(T(o.error)) + '</span>' : '')) + '</p>';
             h += o.scenes.length ? '<div class="chips ss-scenes" role="group" aria-label="' + esc(T('OBS-Szenen')) + '">' + o.scenes.map(s => '<button type="button" class="chip' + (s === o.last ? ' on' : '') + '" aria-pressed="' + (s === o.last) + '" data-ssscene="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>'
                 : '<p class="small muted">' + esc(T('Keine Szenen gefunden – OBS verbinden.')) + '</p>';
             h += '<div class="nx-row"><button type="button" class="btn btn-sm" data-ss="connect">↻ ' + esc(T('Verbinden')) + '</button></div>';
@@ -35,8 +35,8 @@
         h += '<p class="small muted">' + esc(T('Bei Panik wechselt OBS sofort auf diese Szene und alle Overlays werden leer.')) + '</p>';
         return h;
     }
-    const sum = p => [p.obs_scene ? '🎬 ' + p.obs_scene : '', p.chatbox ? '💬 ' + (p.chatbox.length > 28 ? p.chatbox.slice(0, 28) + '…' : p.chatbox) : '', p.timers !== 'keep' ? '⏰ ' + (p.timers === 'on' ? T('an') : T('aus')) : '',
-        Object.keys(p.overlays || {}).length ? '📺 ' + Object.keys(p.overlays).map(i => ovName(i) + (p.overlays[i] ? ' ✔' : ' ✕')).join(', ') : ''].filter(Boolean).join(' · ') || T('nichts gesetzt');
+    const sum = p => [p.obs_scene ? '\uE047 ' + p.obs_scene : '', p.chatbox ? '\uE03F ' + (p.chatbox.length > 28 ? p.chatbox.slice(0, 28) + '…' : p.chatbox) : '', p.timers !== 'keep' ? '\uE02A ' + (p.timers === 'on' ? T('an') : T('aus')) : '',
+        Object.keys(p.overlays || {}).length ? '\uE047 ' + Object.keys(p.overlays).map(i => ovName(i) + (p.overlays[i] ? ' \uE00C' : ' ✕')).join(', ') : ''].filter(Boolean).join(' · ') || T('nichts gesetzt');
     function presets() {
         let h = d.presets.length ? '<div class="ss-presets">' + d.presets.map(p => '<div class="ss-pr' + (p.id === d.cur ? ' on' : '') + '"><div class="ss-prn"><b>' + esc(p.name) + '</b>' + (p.id === d.cur ? ' <span class="small muted">· ' + esc(T('aktiv')) + '</span>' : '') + '<div class="small muted">' + esc(sum(p)) + '</div></div>'
             + '<span class="ss-prb"><button type="button" class="btn btn-sm" data-ssrun="' + esc(p.id) + '"' + (d.panic ? ' disabled' : '') + '>▶ ' + esc(T('Ausführen')) + '</button><button type="button" class="btn btn-sm" data-ssedit="' + esc(p.id) + '" aria-label="' + esc(T('Bearbeiten')) + '">✎</button>'
@@ -59,7 +59,7 @@
             + (o.hidden ? ' <span class="small ' + (d.panic ? 'bad' : 'muted') + '">' + esc(d.panic ? T('leer (Panik)') : T('ausgeblendet')) + '</span>' : ' <span class="small muted">' + esc(T('sichtbar')) + '</span>') + '</div>'
             + '<div class="small muted">' + esc(T(o.hint)) + '</div>'
             + '<div class="nx-row"><input type="text" readonly value="' + esc(o.url) + '" aria-label="' + esc(T('Adresse')) + ' ' + esc(T(o.name)) + '"><button type="button" class="btn btn-sm" data-sscopy="' + esc(o.id) + '">⧉ ' + esc(T('Kopieren')) + '</button></div></div>').join('') + '</div>'
-            + (d.int_obs ? '' : '<p class="small bad">⚠ ' + esc(T('Erst in den Einstellungen die „Browser-Quelle für OBS/Streamlabs“ einschalten, sonst bleiben die Adressen gesperrt.')) + '</p>')
+            + (d.int_obs ? '' : '<p class="small bad">\uE01E ' + esc(T('Erst in den Einstellungen die „Browser-Quelle für OBS/Streamlabs“ einschalten, sonst bleiben die Adressen gesperrt.')) + '</p>')
             + '<p class="small muted">' + esc(T('In OBS als „Browser“-Quelle einfügen. Ausblenden wirkt sofort in OBS, ohne die Quelle anzufassen.')) + '</p>';
     }
     function preview() {
@@ -73,17 +73,17 @@
             + '<p class="small muted">' + esc(T('Löst das Ereignis aus, als käme es von Twitch/YouTube: Anzeige im Overlay, Chat-Antwort und VRChat-Aktion wie im Stream-Bot eingestellt.')) + '</p>';
     }
     function history() {
-        return d.history.length ? '<div class="ss-hist">' + d.history.map(h => '<div class="ss-hr"><span class="muted small">' + esc(hm(h.t)) + '</span> ' + (h.platform === 'youtube' ? '🔴' : '🟣') + ' <b>' + esc(h.user) + '</b> ' + esc(h.text) + '</div>').join('') + '</div>'
+        return d.history.length ? '<div class="ss-hist">' + d.history.map(h => '<div class="ss-hr"><span class="muted small">' + esc(hm(h.t)) + '</span> ' + (h.platform === 'youtube' ? '\uE103' : '\uE106') + ' <b>' + esc(h.user) + '</b> ' + esc(h.text) + '</div>').join('') + '</div>'
             : '<p class="small muted">' + esc(T('Noch keine Alerts.')) + '</p>';
     }
     function render() {
         if (!d) return;
         box.innerHTML = '<div id="ssHero">' + hero() + '</div><div class="rc-grid">'
-            + card('sz-m', '🎥 ' + esc(T('OBS-Szenen')), '<div id="ssScenes">' + scenes() + '</div>', 'ss-szenen')
-            + card('sz-m', '⭐ ' + esc(T('Alerts testen')), alerts() + '<h4>' + esc(T('Verlauf')) + '</h4><div id="ssHist">' + history() + '</div>', 'ss-alerts')
-            + card('sz-xl', '🎞 ' + esc(T('Nexus-Szenen')), presets(), 'ss-nexus')
-            + card('sz-m', '📺 ' + esc(T('Overlays')), overlays(), 'ss-overlays')
-            + card('sz-l', '👁 ' + esc(T('Vorschau')), preview(), 'ss-preview') + '</div>';
+            + card('sz-m', '\uE047 ' + esc(T('OBS-Szenen')), '<div id="ssScenes">' + scenes() + '</div>', 'ss-szenen')
+            + card('sz-m', '\uE02E ' + esc(T('Alerts testen')), alerts() + '<h4>' + esc(T('Verlauf')) + '</h4><div id="ssHist">' + history() + '</div>', 'ss-alerts')
+            + card('sz-xl', '\uE034 ' + esc(T('Nexus-Szenen')), presets(), 'ss-nexus')
+            + card('sz-m', '\uE047 ' + esc(T('Overlays')), overlays(), 'ss-overlays')
+            + card('sz-l', '\uE032 ' + esc(T('Vorschau')), preview(), 'ss-preview') + '</div>';
     }
     function live() {   // alle paar Sekunden nur die lebenden Teile auffrischen (keine Formulare, keine Vorschau)
         api('studio_get').then(r => {
@@ -93,7 +93,7 @@
         }).catch(() => {});
     }
     function load() {
-        api('studio_get').then(r => { d = r; render(); }).catch(e => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message || e) + '</div>'; });
+        api('studio_get').then(r => { d = r; render(); }).catch(e => { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(e.message || e) + '</div>'; });
         clearInterval(timer); timer = setInterval(() => { const p = document.querySelector('[data-pane=studio]'); if (!p || p.hidden) { clearInterval(timer); timer = null; return; } if (!box.querySelector('form :focus')) live(); }, 4000);
     }
     const act = (a, data, ok) => api(a, data).then(r => { if (r.presets) d = r; if (r.msg) UI.toast(T(r.msg)); if (ok) ok(r); render(); }).catch(e => { fail(e); load(); });
@@ -106,7 +106,7 @@
         else if (D.ssdel) { if ((await UI.confirmAsk(T('Nexus-Szene löschen?')))) act('studio_preset_delete', { id: D.ssdel }, () => { if (editing && editing.id === D.ssdel) editing = null; }); }
         else if (D.ssalert) act('studio_alert_test', { kind: D.ssalert });
         else if (D.ssprev) { prev = D.ssprev; UI.store.set('ssPrev', prev); render(); }
-        else if (D.sscopy) { const o = d.overlays.find(x => x.id === D.sscopy); if (o && navigator.clipboard) navigator.clipboard.writeText(o.url).then(() => UI.toast(T('Kopiert.'))).catch(() => UI.toast('⚠ ' + T('Kopieren nicht möglich'), true)); }
+        else if (D.sscopy) { const o = d.overlays.find(x => x.id === D.sscopy); if (o && navigator.clipboard) navigator.clipboard.writeText(o.url).then(() => UI.toast(T('Kopiert.'))).catch(() => UI.toast('\uE01E ' + T('Kopieren nicht möglich'), true)); }
         else if (D.ss === 'cancel') { editing = null; render(); }
         else if (D.ss === 'setup') UI.tab('client', 'obs');
         else if (D.ss === 'connect') act('obs_connect', {}, r => { d.obs.connected = !!r.connected; d.obs.error = r.error || ''; d.obs.scenes = r.scenes || []; load(); });

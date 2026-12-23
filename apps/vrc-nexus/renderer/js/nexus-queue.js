@@ -40,25 +40,25 @@
         const d = st || { active: false, status: 'idle' }, p = prefs(), df = d.defaults || {};
         let h = '';
         if (d.active) {
-            h += card('⏳ ' + esc(T('Warteschlange')),
+            h += card('\uE02B ' + esc(T('Warteschlange')),
                 '<div class="vx-u-loc">' + (d.thumb ? UI.img(d.thumb, 'vx-u-world', '') : '') + '<div><b>' + esc(d.world || T('Unbekannte Welt')) + '</b><small data-no-i18n>' + esc(d.location) + '</small></div></div>'
                 + '<div class="vx-kpis sm"><div><b>' + (d.users === null || d.capacity === null ? '–' : d.users + ' / ' + d.capacity) + '</b><span>' + esc(T('Spieler in der Instanz')) + '</span></div>'
                 + '<div><b data-iq-f="next">' + clock(d.next_in) + '</b><span>' + esc(T('nächste Prüfung')) + '</span></div>'
                 + '<div><b data-iq-f="el">' + clock(d.elapsed) + '</b><span>' + esc(T('Wartezeit')) + '</span></div>'
                 + '<div><b data-iq-f="left">' + clock(d.left) + '</b><span>' + esc(T('Zeitlimit in')) + '</span></div></div>'
-                + (d.errors ? '<p class="small warn">⚠ ' + esc(T('Probleme bei VRChat – ich warte länger zwischen den Prüfungen.')) + (d.note ? ' (' + esc(d.note) + ')' : '') + '</p>' : '')
+                + (d.errors ? '<p class="small warn">\uE01E ' + esc(T('Probleme bei VRChat – ich warte länger zwischen den Prüfungen.')) + (d.note ? ' (' + esc(d.note) + ')' : '') + '</p>' : '')
                 + '<p class="small muted">' + esc(T('Sobald ein Platz frei ist, schicke ich dir die Selbst-Einladung und melde mich.')) + ' · ' + esc(T('Prüfungen')) + ': ' + d.checks + '</p>'
-                + '<div class="nc-row"><button type="button" class="btn btn-gold" data-iqa="stop">⏹ ' + esc(T('Warteschlange abbrechen')) + '</button></div>', 'm');
+                + '<div class="nc-row"><button type="button" class="btn btn-gold" data-iqa="stop">\uE036 ' + esc(T('Warteschlange abbrechen')) + '</button></div>', 'm');
         } else {
-            if (d.status === 'done') h += card('✔ ' + esc(T('Platz frei!')), '<p class="ok">' + esc(T('Die Einladung an dich ist unterwegs – im Spiel annehmen.')) + '</p>' + (d.world ? '<p class="small muted">' + esc(d.world) + '</p>' : ''), 's');
-            else if (d.status === 'stopped' || d.status === 'ended') h += card('⏹ ' + esc(T('Warteschlange beendet')), '<p class="small">' + esc(T(d.msg || '')) + '</p>' + (d.world ? '<p class="small muted">' + esc(d.world) + '</p>' : ''), 's');
-            h += card('⏳ ' + esc(T('In Warteschlange')),
+            if (d.status === 'done') h += card('\uE00C ' + esc(T('Platz frei!')), '<p class="ok">' + esc(T('Die Einladung an dich ist unterwegs – im Spiel annehmen.')) + '</p>' + (d.world ? '<p class="small muted">' + esc(d.world) + '</p>' : ''), 's');
+            else if (d.status === 'stopped' || d.status === 'ended') h += card('\uE036 ' + esc(T('Warteschlange beendet')), '<p class="small">' + esc(T(d.msg || '')) + '</p>' + (d.world ? '<p class="small muted">' + esc(d.world) + '</p>' : ''), 's');
+            h += card('\uE02B ' + esc(T('In Warteschlange')),
                 '<p class="small muted">' + esc(T('Für volle Instanzen: Nexus prüft nur alle paar Sekunden (nie schneller als alle 30 s) und schickt dir die Selbst-Einladung, sobald ein Platz frei ist. Es läuft immer nur eine Warteschlange.')) + '</p>'
                 + '<div class="nc-row"><input type="text" id="iqLoc" placeholder="' + esc(T('Instanz einfügen (wrld_…:… oder Beitritts-Link)')) + '" style="flex:1;min-width:200px"></div>'
                 + '<div class="nc-row"><label class="small">' + esc(T('Prüfen alle')) + ' <input type="number" id="iqInt" min="' + (df.min_interval || 30) + '" max="' + (df.max_interval || 300) + '" value="' + p.interval + '" style="width:80px"> s</label>'
                 + '<label class="small">' + esc(T('Höchstdauer')) + ' <input type="number" id="iqMax" min="' + (df.min_max_min || 5) + '" max="' + (df.max_max_min || 240) + '" value="' + p.max_min + '" style="width:80px"> min</label>'
-                + '<label class="small"><input type="checkbox" id="iqSnd"' + (p.sound ? ' checked' : '') + '> 🔔 ' + esc(T('Ton')) + '</label></div>'
-                + '<div class="nc-row"><button type="button" class="btn btn-gold" data-iqa="start">⏳ ' + esc(T('In Warteschlange')) + '</button></div>', 'm');
+                + '<label class="small"><input type="checkbox" id="iqSnd"' + (p.sound ? ' checked' : '') + '> \uE030 ' + esc(T('Ton')) + '</label></div>'
+                + '<div class="nc-row"><button type="button" class="btn btn-gold" data-iqa="start">\uE02B ' + esc(T('In Warteschlange')) + '</button></div>', 'm');
         }
         box.innerHTML = '<div class="nc-grid">' + h + '</div>';
     }

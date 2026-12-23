@@ -162,7 +162,7 @@ class PhotoStudio {
             const name = C.exportName(str(input.src), d, kind, n), file = path.join(dir, name);
             try {
                 fs.writeFileSync(file, Buffer.from(out.buffer, out.byteOffset, out.byteLength), { flag: 'wx' });   // „wx“: nie eine vorhandene Datei überschreiben
-                return { ok: true, msg: '💾 Gespeichert als neue Datei: ' + name, file: name, rel: path.join(STUDIO_DIR, name), dir, bytes: out.length, meta: withMeta };
+                return { ok: true, msg: '\uE000 Gespeichert als neue Datei: ' + name, file: name, rel: path.join(STUDIO_DIR, name), dir, bytes: out.length, meta: withMeta };
             } catch (e) { if (e.code !== 'EEXIST') throw new UserError('Speichern fehlgeschlagen: ' + e.message); }
         }
         throw new UserError('Kein freier Dateiname gefunden.');

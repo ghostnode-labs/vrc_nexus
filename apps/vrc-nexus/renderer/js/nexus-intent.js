@@ -156,7 +156,7 @@
         const r = parseRule(raw);
         if (r) {
             if (blocked(r.then, toks(r.then)) || blocked(r.when, toks(r.when))) return { type: 'blocked' };
-            if (r.trig && r.script) return { type: 'rule', trigger: r.trig.trigger, arg: r.trig.arg, script: r.script, name: ('🤖 ' + r.when).slice(0, 50), when: r.when, then: r.then };
+            if (r.trig && r.script) return { type: 'rule', trigger: r.trig.trigger, arg: r.trig.arg, script: r.script, name: ('\uE06E ' + r.when).slice(0, 50), when: r.when, then: r.then };
             return { type: 'rule_help', missing: r.trig ? 'action' : 'trigger', when: r.when, then: r.then };
         }
         // 3) 18+, Freischaltungen, Besitzer/Admin: ablehnen (Fragen dazu → Hilfe)

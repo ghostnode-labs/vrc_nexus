@@ -5,6 +5,7 @@
  *  - Osc: senden an VRChat (UDP 9000), empfangen von VRChat (UDP 9001: Avatar-Parameter)
  *  - GameLog: Speicherung & Auswertung (Getroffen, Besuche, Kennzahlen), OSC-Befehle, Schnellknöpfe, Chatbox-Rotator
  */
+const Z = require('./zeichen');   // eigene Zeichen (Schrift der Oberfläche) – alles, was die App verlässt, bleibt reiner Text
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -15,9 +16,9 @@ const { UserError, now, str, int, cut, arr } = U;
 const { UID } = require('./vrchat');
 
 const KINDS = {
-    world_join: ['🌐', 'Welt betreten'], world_leave: ['🚪', 'Welt verlassen'], player_join: ['👋', 'Spieler kam'], player_leave: ['👋', 'Spieler ging'],
-    avatar: ['🎭', 'Avatar gewechselt'], video: ['🎬', 'Video'], screenshot: ['📸', 'Screenshot'], notification: ['🔔', 'Benachrichtigung'],
-    vrc_start: ['▶️', 'VRChat gestartet'], vrc_quit: ['⏹️', 'VRChat beendet'], note: ['📝', 'Notiz'], print: ['🖨️', 'Print'], sticker: ['🏷️', 'Sticker'], emoji: ['😀', 'Emoji'],
+    world_join: ['\uE03D', 'Welt betreten'], world_leave: ['\uE01C', 'Welt verlassen'], player_join: ['\uE039', 'Spieler kam'], player_leave: ['\uE039', 'Spieler ging'],
+    avatar: ['\uE06E', 'Avatar gewechselt'], video: ['\uE047', 'Video'], screenshot: ['\uE046', 'Screenshot'], notification: ['\uE030', 'Benachrichtigung'],
+    vrc_start: ['▶️', 'VRChat gestartet'], vrc_quit: ['\uE036', 'VRChat beendet'], note: ['\uE002', 'Notiz'], print: ['\uE06A', 'Print'], sticker: ['\uE050', 'Sticker'], emoji: ['\uE06E', 'Emoji'],
 };
 const NOTIFY = { invite: 'Einladung', requestInvite: 'Einladungsanfrage', friendRequest: 'Freundschaftsanfrage', inviteResponse: 'Antwort auf Einladung',
     requestInviteResponse: 'Antwort auf Anfrage', votetokick: 'Abstimmung zum Kicken' };
@@ -287,6 +288,7 @@ class Osc {
         this.pend.clear();
     }
     chatbox(text, sound = true) {
+        text = Z.klar(text);
         // VRChat drosselt die Chatbox (2026.2.1: 5 manuelle Nachrichten je 5 s, „Leaky Bucket“) – nie mehr senden als erlaubt:
         // Nachrichten nacheinander, mind. 1,6 s Abstand UND höchstens 5 je 5 s; bei Wartezeit merkt sich throttle den Hinweis.
         this.bucket = this.bucket || new (require('./p4').LeakyBucket)();

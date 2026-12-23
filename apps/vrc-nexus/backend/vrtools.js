@@ -116,8 +116,8 @@ function hudBatteries(devices, labels, warn) {
     const w = Math.max(5, Math.min(60, Number(warn) || 20));
     let t = 0;
     return ((devices && devices.list) || []).filter(d => (d.cls === 'controller' || d.cls === 'tracker') && d.on && Number(d.bat) >= 0).map(d => {
-        const lab = d.cls === 'controller' ? (d.role === 'left' ? 'L' : d.role === 'right' ? 'R' : '🎮') : (roleName((labels || {})[str(d.serial) || 'i' + d.i]) || SVR_ROLES[str(d.trole)] || 'T' + (++t));
-        return { icon: d.cls === 'controller' ? '🎮' : '📍', label: lab, bat: Number(d.bat), chg: !!d.chg, low: !d.chg && Number(d.bat) <= w };
+        const lab = d.cls === 'controller' ? (d.role === 'left' ? 'L' : d.role === 'right' ? 'R' : '\uE05C') : (roleName((labels || {})[str(d.serial) || 'i' + d.i]) || SVR_ROLES[str(d.trole)] || 'T' + (++t));
+        return { icon: d.cls === 'controller' ? '\uE05C' : '\uE04E', label: lab, bat: Number(d.bat), chg: !!d.chg, low: !d.chg && Number(d.bat) <= w };
     }).sort((a, b) => (b.low - a.low) || a.bat - b.bat).slice(0, 10);
 }
 

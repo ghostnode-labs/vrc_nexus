@@ -112,7 +112,7 @@ class Obs {
             case 'obs_get': return this.status();
             case 'obs_cfg': this.saveCfg(input); return Object.assign(this.status(), { msg: 'Gespeichert.' });
             case 'obs_connect': this.disconnect(); return Object.assign(await this.connect(), {});
-            case 'obs_scene': await this.scene(str(input.scene)); return Object.assign(this.status(), { msg: '🎬 ' + str(input.scene) });
+            case 'obs_scene': await this.scene(str(input.scene)); return Object.assign(this.status(), { msg: '\uE047 ' + str(input.scene) });
             case 'obs_text': await this.updateText(true); return Object.assign(this.status(), { msg: 'Text aktualisiert.' });
         }
         throw new UserError('Unbekannte Aktion.');

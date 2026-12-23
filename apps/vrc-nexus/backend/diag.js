@@ -65,7 +65,7 @@ class Diag {
             if (fb.active && fb.chromium) add('dns_fb_proxy', 'info', 'Proxy eingestellt – Bilder und Anmeldung der Webseite ohne Ausweichweg', 'An einem eingestellten Proxy vorbei leitet Nexus nichts um. Die Verbindungen der App selbst nutzen den Ausweichweg trotzdem.');
         } catch (e) { /* egal */ }
         // Leistung
-        if (a.perf) { try { const p = a.perf.sample(); add('perf', p.mem > 900 || p.cpu > 25 ? 'warn' : 'ok', 'VRC Nexus: ' + p.mem + ' MB, ' + p.cpu + ' % CPU', p.mem > 900 || p.cpu > 25 ? 'Werkzeuge → 📈 Leistungsmessung: eine Messung aufnehmen und mitschicken.' : ''); } catch (e) { /* egal */ } }
+        if (a.perf) { try { const p = a.perf.sample(); add('perf', p.mem > 900 || p.cpu > 25 ? 'warn' : 'ok', 'VRC Nexus: ' + p.mem + ' MB, ' + p.cpu + ' % CPU', p.mem > 900 || p.cpu > 25 ? 'Werkzeuge → \uE055 Leistungsmessung: eine Messung aufnehmen und mitschicken.' : ''); } catch (e) { /* egal */ } }
         // Fehler
         const errs = this.errors.filter(x => Date.now() - x.t < 24 * 3600000);
         add('errors', errs.length > 10 ? 'warn' : 'ok', errs.length ? errs.length + ' Fehler in den letzten 24 h' : 'Keine Fehler in den letzten 24 h', '');

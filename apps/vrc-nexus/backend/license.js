@@ -276,7 +276,7 @@ class License {
         this.nsfw.logPerm('Server-Schlüssel bestätigt', cur.fp);
         const r = await this.sync();
         if (r.cert_error) throw new UserError('Webseite hat das Zertifikat abgelehnt: ' + r.cert_error);
-        return { msg: '✔ Schlüssel der Webseite bestätigt (' + cur.fp + ') – Apps übernehmen das beim nächsten Abgleich (≤ 6 h).' };
+        return { msg: '\uE00C Schlüssel der Webseite bestätigt (' + cur.fp + ') – Apps übernehmen das beim nächsten Abgleich (≤ 6 h).' };
     }
     /** 9.0 Besitzerin: Bestätigung zurückziehen – Apps vertrauen Webseiten-Schlüsseln dann nicht mehr */
     async withdrawServerKey() {
@@ -291,16 +291,16 @@ class License {
     async action(act, input) {
         switch (act) {
             case 'lic_get': return { license: this.mine(), remote: this.remote(), synced: int(this.app.db.setting('lic_synced', '0')) };
-            case 'lic_check': { const r = await this.verifyOnline(); return { license: this.mine(), online: r, msg: r.valid ? '✔ Online geprüft: gültig.' : '⚠ ' + (r.reason || 'Nicht gültig.') }; }
+            case 'lic_check': { const r = await this.verifyOnline(); return { license: this.mine(), online: r, msg: r.valid ? '\uE00C Online geprüft: gültig.' : '\uE01E ' + (r.reason || 'Nicht gültig.') }; }
             case 'lic_my': return await this.overview();
             case 'lic_devname': { const n = this.setDeviceName(input.name); this.deviceCheck().catch(() => {}); return { device_name: n, msg: 'Gerätename: ' + n }; }
             case 'lic_dev': return Object.assign(await this.setDevice(input.kid, input.dev, input.on === '1' || input.on === true), { msg: input.on === '1' || input.on === true ? 'Gerät wieder zugelassen.' : 'Gerät entfernt.' });
             case 'lic_refresh': await this.refresh(); return { license: this.mine(), remote: this.remote(), msg: 'Sperrliste aktualisiert.' };
-            case 'lic_fetch': { const r = await this.fetchMine(); return { license: this.mine(), msg: r.msg || (r.skipped ? '⚠ ' + r.skipped : '🏷 Keine neuen Tags.'), added: r.added }; }
+            case 'lic_fetch': { const r = await this.fetchMine(); return { license: this.mine(), msg: r.msg || (r.skipped ? '\uE01E ' + r.skipped : '\uE050 Keine neuen Tags.'), added: r.added }; }
             case 'lic_srv_fetch': return await this.serverKey();
             case 'lic_srv_confirm': return Object.assign(await this.confirmServerKey(input.pub, input.fp), { server_key: this.nsfw.serverKeyInfo() });
             case 'lic_srv_withdraw': return Object.assign(await this.withdrawServerKey(), { server_key: this.nsfw.serverKeyInfo() });
-            case 'lic_sync': { const r = await this.sync(); return Object.assign({ msg: '☁ ' + r.synced + ' Schlüssel mit der Webseite abgeglichen.', items: this.nsfw.issuedPublic(), server_key: this.nsfw.serverKeyInfo() }, r); }
+            case 'lic_sync': { const r = await this.sync(); return Object.assign({ msg: '\uE058 ' + r.synced + ' Schlüssel mit der Webseite abgeglichen.', items: this.nsfw.issuedPublic(), server_key: this.nsfw.serverKeyInfo() }, r); }
         }
         throw new UserError('Unbekannte Aktion.');
     }

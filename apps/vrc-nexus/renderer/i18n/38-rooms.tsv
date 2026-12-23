@@ -1,4 +1,4 @@
-// 9.5: Chaträume – Server, Kanäle, Rollen, 🔒 verschlüsselte Kanäle (renderer/js/nexus-rooms.js)
+// 9.5: Chaträume – Server, Kanäle, Rollen, verschlüsselte Kanäle (renderer/js/nexus-rooms.js)
 Chaträume	Chat rooms	Salons	チャットルーム
 Privat-Chat öffnen	Open private chat	Ouvrir le chat privé	プライベートチャットを開く
 Server	Servers	Serveurs	サーバー
@@ -22,7 +22,7 @@ Entschlüssele …	Decrypting …	Déchiffrement …	復号中…
 Ende-zu-Ende-verschlüsselt: nur die aktuellen Mitglieder lesen mit, der Verlauf beginnt mit deinem Beitritt. Melden schickt nur die gemeldete Nachricht mit der Signatur des Absenders.	End-to-end encrypted: only current members can read, history starts when you joined. Reporting sends only the reported message with the sender’s signature.	Chiffré de bout en bout : seuls les membres actuels lisent, l’historique commence à ton arrivée. Un signalement n’envoie que le message signalé avec la signature de l’expéditeur.	エンドツーエンド暗号化：現在のメンバーだけが読めます。履歴は参加時から始まります。通報では対象のメッセージと送信者の署名だけが送られます。
 Im Kanal suchen …	Search this channel …	Rechercher dans le salon …	チャンネル内を検索…
 Noch keine Nachrichten.	No messages yet.	Pas encore de messages.	まだメッセージはありません。
-Bilder in 🔒-Kanälen folgen später.	Images in 🔒 channels will follow later.	Les images dans les salons 🔒 arriveront plus tard.	🔒チャンネルの画像は後日対応します。
+Bilder in-Kanälen folgen später.	Images in channels will follow later.	Les images dans les salons arriveront plus tard.	チャンネルの画像は後日対応します。
 Du kannst hier gerade nicht schreiben.	You cannot write here right now.	Tu ne peux pas écrire ici pour le moment.	今はここに書き込めません。
 Zurück zum Kanal	Back to the channel	Retour au salon	チャンネルに戻る
 (verschlüsselt – im Verlauf lesbar)	(encrypted – readable in the history)	(chiffré – lisible dans l’historique)	（暗号化：履歴で読めます）
@@ -57,9 +57,9 @@ Nachricht löschen?	Delete message?	Supprimer le message ?	メッセージを削
 Warum meldest du diese Nachricht? (Nur diese eine Nachricht geht – mit der Signatur des Absenders – an das Team.)	Why are you reporting this message? (Only this one message is sent to the team – with the sender’s signature.)	Pourquoi signales-tu ce message ? (Seul ce message est envoyé à l’équipe – avec la signature de l’expéditeur.)	このメッセージを通報する理由は？（このメッセージだけが送信者の署名付きでチームに送られます）
 Diesen Kanal schließen? Die Nachrichten bleiben gespeichert.	Close this channel? The messages stay stored.	Fermer ce salon ? Les messages restent enregistrés.	このチャンネルを閉じますか？メッセージは保存されたままです。
 Rolle löschen?	Delete role?	Supprimer le rôle ?	ロールを削除しますか？
-🔔 Alle Nachrichten	🔔 All messages	🔔 Tous les messages	🔔 すべてのメッセージ
+Alle Nachrichten	All messages	Tous les messages	すべてのメッセージ
 @ Nur Erwähnungen	@ Mentions only	@ Mentions seulement	@ メンションのみ
-🔕 Stumm	🔕 Muted	🔕 Muet	🔕 ミュート
+Stumm	Muted	Muet	ミュート
 Kanal sehen	View channel	Voir le salon	チャンネルを表示
 Nachrichten senden	Send messages	Envoyer des messages	メッセージを送信
 Links und Bilder	Links and images	Liens et images	リンクと画像
@@ -72,5 +72,5 @@ Kanäle verwalten	Manage channels	Gérer les salons	チャンネルを管理
 Rollen verwalten (unter der eigenen)	Manage roles (below your own)	Gérer les rôles (sous le tien)	ロールを管理（自分より下）
 Server verwalten	Manage server	Gérer le serveur	サーバーを管理
 Protokoll sehen	View audit log	Voir le journal	監査ログを表示
-🔒 verschlüsselte Kanäle nutzen	Use 🔒 encrypted channels	Utiliser les salons 🔒 chiffrés	🔒暗号化チャンネルを使う
+verschlüsselte Kanäle nutzen	Use encrypted channels	Utiliser les salons chiffrés	暗号化チャンネルを使う
 Administrator (alle Rechte)	Administrator (all permissions)	Administrateur (tous les droits)	管理者（すべての権限）

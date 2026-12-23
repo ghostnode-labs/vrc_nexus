@@ -14,23 +14,23 @@ const { str, int, cut, UserError } = require('./util');
 
 /* Schlüssel → [Symbol, Titel, Beschreibung, Standard-Vorlage, wo (both|desktop|vr)] */
 const MODULES = {
-    status: ['💬', 'Persönlicher Status', 'Deine Texte der Reihe nach (wie der Rotator) – bei AFK automatisch „💤 AFK seit …“.', '{status_text}', 'both'],
-    window: ['🪟', 'Fenster-Aktivität', 'Was gerade im Vordergrund läuft – oder „🥽 In VR“. Programme lassen sich als privat markieren.', '🪟 {fenster}', 'desktop'],
-    media: ['🎵', 'Musik', 'Was auf dem PC läuft – über die Windows-Mediensteuerung (Spotify, Browser/YouTube, Apple Music, TIDAL, VLC …). Platzhalter: {musik} {musik_titel} {musik_kuenstler} {musik_app} {musik_zeit}.', '🎵 {musik}', 'both'],
-    vrchat: ['🌐', 'VRChat-Radar', 'Welt, Spieler und Zeit in der Instanz – aus dem Spiel-Log.', '🌐 {welt} · 👥 {spieler}', 'both'],
-    time: ['🕒', 'Uhrzeit', 'Deine Uhrzeit und Zeitzone – Schluss mit „wie spät ist es bei dir?“.', '🕒 {zeit} {zone}', 'both'],
-    weather: ['⛅', 'Wetter', 'Temperatur, gefühlt, Wind und Luftfeuchte an deinem Ort (Open-Meteo, ohne Konto).', '{wetter_symbol} {temp}°C · gefühlt {temp_gefuehlt}°C', 'both'],
-    system: ['🖥', 'Rechner', 'CPU, GPU, RAM und VRAM – Auslastung und GPU-Temperatur (NVIDIA über nvidia-smi, AMD/Intel über Windows).', '💻 CPU {cpu}% · GPU {gpu}% · RAM {ram}', 'both'],
-    network: ['📶', 'Netzwerk', 'Download/Upload gerade, Spitze und Summe der Sitzung – Beweis, dass die Welt laggt, nicht du.', '📶 ↓{netz_down} ↑{netz_up}', 'desktop'],
-    twitch: ['🟣', 'Twitch', 'Live-Status, Zuschauer und Kategorie deines Kanals (öffentliche Daten über decapi.me).', '🔴 LIVE · 👀 {twitch_zuschauer} · {twitch_spiel}', 'both'],
-    heart: ['💓', 'Herzfrequenz', 'Dein Puls in der Chatbox – Quelle (Pulsoid, HypeRate oder OSC/Smartwatch) unter Spiel & OSC → 💓 Puls.', '💓 {puls} bpm', 'both'],
-    countdown: ['⏳', 'Countdown', 'Zeit bis zu einem Termin, den du festlegst – Stream, Geburtstag, Event.', '⏳ {countdown_name} in {countdown_rest}', 'both'],
-    friends: ['👥', 'Freunde', 'Wie viele deiner Freunde gerade im Spiel und online sind.', '👥 {freunde_im_spiel} im Spiel · {freunde_online_web} online', 'both'],
-    marquee: ['📜', 'Laufschrift', 'Ein längerer Text läuft Stück für Stück durch – jede Nachricht zeigt den nächsten Ausschnitt.', '📜 {laufschrift}', 'both'],
-    anim: ['✨', 'Animation', 'Jede Nachricht zeigt das nächste „Bild“ – Emojis, Mini-Animationen oder Sprüche (eine Zeile = ein Bild).', '{animation}', 'both'],
-    battery: ['🔋', 'Akku', 'Akkustand deines Laptops mit Ladeanzeige (Windows).', '{akku_symbol} {akku}%', 'both'],
-    fps: ['🎮', 'FPS', 'Bildrate von VRChat in VR – über SteamVR (das SteamVR-Overlay unter Einstellungen → VR muss an sein). Platzhalter: {fps} {fps_min}.', '🎮 {fps} FPS', 'both'],
-    ping: ['📡', 'Ping', 'Antwortzeit zu den VRChat-Servern – zeigt, ob deine Verbindung gerade hakt.', '📡 {ping} ms', 'desktop'],
+    status: ['\uE03F', 'Persönlicher Status', 'Deine Texte der Reihe nach (wie der Rotator) – bei AFK automatisch „\uE068 AFK seit …“.', '{status_text}', 'both'],
+    window: ['\uE05A', 'Fenster-Aktivität', 'Was gerade im Vordergrund läuft – oder „\uE05D In VR“. Programme lassen sich als privat markieren.', '🪟 {fenster}', 'desktop'],
+    media: ['\uE048', 'Musik', 'Was auf dem PC läuft – über die Windows-Mediensteuerung (Spotify, Browser/YouTube, Apple Music, TIDAL, VLC …). Platzhalter: {musik} {musik_titel} {musik_kuenstler} {musik_app} {musik_zeit}.', '🎵 {musik}', 'both'],
+    vrchat: ['\uE03D', 'VRChat-Radar', 'Welt, Spieler und Zeit in der Instanz – aus dem Spiel-Log.', '🌐 {welt} · 👥 {spieler}', 'both'],
+    time: ['\uE02A', 'Uhrzeit', 'Deine Uhrzeit und Zeitzone – Schluss mit „wie spät ist es bei dir?“.', '🕒 {zeit} {zone}', 'both'],
+    weather: ['\uE067', 'Wetter', 'Temperatur, gefühlt, Wind und Luftfeuchte an deinem Ort (Open-Meteo, ohne Konto).', '{wetter_symbol} {temp}°C · gefühlt {temp_gefuehlt}°C', 'both'],
+    system: ['\uE05A', 'Rechner', 'CPU, GPU, RAM und VRAM – Auslastung und GPU-Temperatur (NVIDIA über nvidia-smi, AMD/Intel über Windows).', '💻 CPU {cpu}% · GPU {gpu}% · RAM {ram}', 'both'],
+    network: ['\uE05B', 'Netzwerk', 'Download/Upload gerade, Spitze und Summe der Sitzung – Beweis, dass die Welt laggt, nicht du.', '📶 ↓{netz_down} ↑{netz_up}', 'desktop'],
+    twitch: ['\uE106', 'Twitch', 'Live-Status, Zuschauer und Kategorie deines Kanals (öffentliche Daten über decapi.me).', '🔴 LIVE · 👀 {twitch_zuschauer} · {twitch_spiel}', 'both'],
+    heart: ['\uE02F', 'Herzfrequenz', 'Dein Puls in der Chatbox – Quelle (Pulsoid, HypeRate oder OSC/Smartwatch) unter Spiel & OSC → \uE02F Puls.', '💓 {puls} bpm', 'both'],
+    countdown: ['\uE02B', 'Countdown', 'Zeit bis zu einem Termin, den du festlegst – Stream, Geburtstag, Event.', '⏳ {countdown_name} in {countdown_rest}', 'both'],
+    friends: ['\uE03A', 'Freunde', 'Wie viele deiner Freunde gerade im Spiel und online sind.', '👥 {freunde_im_spiel} im Spiel · {freunde_online_web} online', 'both'],
+    marquee: ['\uE044', 'Laufschrift', 'Ein längerer Text läuft Stück für Stück durch – jede Nachricht zeigt den nächsten Ausschnitt.', '📜 {laufschrift}', 'both'],
+    anim: ['\uE071', 'Animation', 'Jede Nachricht zeigt das nächste „Bild“ – Emojis, Mini-Animationen oder Sprüche (eine Zeile = ein Bild).', '{animation}', 'both'],
+    battery: ['\uE073', 'Akku', 'Akkustand deines Laptops mit Ladeanzeige (Windows).', '{akku_symbol} {akku}%', 'both'],
+    fps: ['\uE05C', 'FPS', 'Bildrate von VRChat in VR – über SteamVR (das SteamVR-Overlay unter Einstellungen → VR muss an sein). Platzhalter: {fps} {fps_min}.', '🎮 {fps} FPS', 'both'],
+    ping: ['\uE057', 'Ping', 'Antwortzeit zu den VRChat-Servern – zeigt, ob deine Verbindung gerade hakt.', '📡 {ping} ms', 'desktop'],
 };
 const ORDER = Object.keys(MODULES);
 /** 3.2.5: am Handy nur Module ohne PC-/Systemwerte */
@@ -409,7 +409,7 @@ class ChatMods {
                 this.app.db.setSetting('chatmods', JSON.stringify(c));
                 this.last.weather = 0;
                 await this.readWeather(c).catch(() => {});
-                return { cfg: c, msg: '📍 ' + g.place };
+                return { cfg: c, msg: '\uE04E ' + g.place };
             }
             case 'cm_hr_key': this.setHrToken(input.token); this.last.heart = 0; return { has_hr: !!this.hrToken(), msg: input.token ? 'Pulsoid-Token gespeichert (verschlüsselt).' : 'Entfernt.' };
             case 'cm_send': {

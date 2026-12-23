@@ -167,7 +167,7 @@ function parseLayout(text) {
     if (keys.length > 120) throw new UserError('Ungültiges Layout: zu viele Seiten (höchstens 120).');
     for (const p of keys) {
         if (!PAGE_RE.test(p)) throw new UserError('Ungültiger Seiten-Schlüssel „' + cut(p, 40) + '“.');
-        if (ADULT.test(p)) throw new UserError('Layout-Dateien dürfen keine 🔞-Seiten enthalten.');
+        if (ADULT.test(p)) throw new UserError('Layout-Dateien dürfen keine 18+-Seiten enthalten.');
         if (IDLIKE.test(p)) throw new UserError('Layout-Dateien dürfen keine Kennungen enthalten („' + cut(p, 40) + '“).');
         const cards = d.pages[p];
         if (!isObj(cards)) throw new UserError('Ungültige Seite „' + cut(p, 40) + '“.');
@@ -176,14 +176,14 @@ function parseLayout(text) {
         for (const c of ck) {
             const v = cards[c], m = /^@(cols|order|hide):([a-z0-9_-]{1,60})$/.exec(c), name = m ? m[2] : c;
             if (!m && !CARD_RE.test(c)) throw new UserError('Ungültiger Kachel-Schlüssel „' + cut(c, 40) + '“.');
-            if (ADULT.test(name)) throw new UserError('Layout-Dateien dürfen keine 🔞-Kacheln enthalten.');
+            if (ADULT.test(name)) throw new UserError('Layout-Dateien dürfen keine 18+-Kacheln enthalten.');
             if (IDLIKE.test(name)) throw new UserError('Layout-Dateien dürfen keine Kennungen enthalten („' + cut(name, 40) + '“).');
             if (!m) { if (!SIZES.includes(v)) throw new UserError('Ungültige Größe bei „' + cut(c, 40) + '“ (nur s, m, l, xl).'); continue; }
             if (m[1] === 'cols') { if (typeof v !== 'string' || !/^[1-4]$/.test(v)) throw new UserError('Ungültige Spaltenzahl bei „' + cut(c, 40) + '“ (1–4).'); continue; }
             if (!Array.isArray(v) || !v.length || v.length > 120) throw new UserError('Ungültige Liste bei „' + cut(c, 40) + '“.');
             for (const x of v) {
                 if (typeof x !== 'string' || !CARD_RE.test(x)) throw new UserError('Ungültiger Eintrag in „' + cut(c, 40) + '“.');
-                if (ADULT.test(x) || IDLIKE.test(x)) throw new UserError('Layout-Dateien dürfen keine 🔞-Kacheln oder Kennungen enthalten.');
+                if (ADULT.test(x) || IDLIKE.test(x)) throw new UserError('Layout-Dateien dürfen keine 18+-Kacheln oder Kennungen enthalten.');
             }
             if (new Set(v).size !== v.length) throw new UserError('Doppelte Einträge in „' + cut(c, 40) + '“.');
         }
@@ -214,7 +214,7 @@ class Layouts {
                 const name = plain(input.name, 40);
                 if (!name) throw new UserError('Bitte einen Namen eingeben.');
                 const pages = stripPages(this.s.get('ui.card_sizes'), false);
-                if (!Object.keys(pages).length) throw new UserError('Noch nichts angepasst – erst unter „🧩 Layout“ Kacheln ändern.');
+                if (!Object.keys(pages).length) throw new UserError('Noch nichts angepasst – erst unter „\uE05E Layout“ Kacheln ändern.');
                 const list = this.named().filter(l => l.name.toLowerCase() !== name.toLowerCase());
                 if (list.length >= MAX_LAYOUTS) throw new UserError('Höchstens ' + MAX_LAYOUTS + ' Layouts – bitte erst eins löschen.');
                 list.unshift({ name, ts: Math.floor(Date.now() / 1000), pages });

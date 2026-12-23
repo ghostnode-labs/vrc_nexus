@@ -24,6 +24,7 @@
  * 9.9: Sprach-Nachrichten (backend/chatvoice.js – Datei mit Zufallsschlüssel AES-256-GCM, Schlüssel + Hash nur in der E2E-Nachricht) und
  *   Nachrichten an Personen ohne Nexus (backend/chatwait.js – Inhalt bleibt auf diesem Gerät, Server kennt nur „wartet auf“).
  */
+const Z = require('./zeichen');   // eigene Zeichen (Schrift der Oberfläche) – alles, was die App verlässt, bleibt reiner Text
 const crypto = require('crypto');
 const E = require('./e2ee');
 const { SignalProto, PROTO: SIGNAL, remoteCapable } = require('./signal');
@@ -223,6 +224,7 @@ class Chat {
 
     // ---------- Senden ----------
     async send(uid, text, extra) {
+        text = Z.klar(text);
         uid = str(uid).toLowerCase();
         text = cut(str(text).replace(/\r/g, ''), 4000).trim();
         extra = extra || {};
@@ -526,7 +528,7 @@ class Chat {
         let m = l.find(x => x.id === id);
         if (!m) { m = { id, sys: true, text: '', at: Date.now(), n: 0 }; l.push(m); }
         m.n = int(m.n) + 1;
-        m.text = '⚠ ' + m.n + ' Nachricht(en) aus der Zeit vor der Wiederherstellung sind hier nicht lesbar. Neue Nachrichten kommen wieder an.';
+        m.text = '\uE01E ' + m.n + ' Nachricht(en) aus der Zeit vor der Wiederherstellung sind hier nicht lesbar. Neue Nachrichten kommen wieder an.';
         this.put(this.key('chat_msgs'), c);
     }
 
@@ -596,7 +598,7 @@ class Chat {
             if (env && env.g) {   // 3.5 Gruppennachricht (Sender-Schlüssel)
                 ids.push(m.id);
                 try { const r = this.groupRecv(m, env, mine); if (r && r.counted) { got++; this.unreadMark(r.conv); } }
-                catch (e) { this.store('g:' + str(env.g), { id: 'err' + m.id, sys: true, text: '⚠ Gruppennachricht konnte nicht entschlüsselt werden (' + e.message + ').', at: m.at * 1000 }); }
+                catch (e) { this.store('g:' + str(env.g), { id: 'err' + m.id, sys: true, text: '\uE01E Gruppennachricht konnte nicht entschlüsselt werden (' + e.message + ').', at: m.at * 1000 }); }
                 continue;
             }
             const low = str(m.from).toLowerCase(), who = low === str(mine).toLowerCase() ? mine : low, id = str(m.from_dev), sk = who + '|' + id;
@@ -654,7 +656,7 @@ class Chat {
                 if (!ids.includes(m.id)) ids.push(m.id);
                 if (e.heal && (this.trust.pin(who, id) || {}).st === 'ok') this.heal(who, id);
                 if (dev.restoredAt && !e.alien && m.at * 1000 < dev.restoredAt + 60000) this.lostLine(who === mine ? 'system' : who, dev.restoredAt);
-                else this.store(who === mine ? 'system' : who, { id: 'err' + m.id, sys: true, text: '⚠ Nachricht konnte nicht entschlüsselt werden (' + e.message + ').', at: m.at * 1000 });
+                else this.store(who === mine ? 'system' : who, { id: 'err' + m.id, sys: true, text: '\uE01E Nachricht konnte nicht entschlüsselt werden (' + e.message + ').', at: m.at * 1000 });
             }
         }
         this.saveBox(box, dev);
@@ -1076,7 +1078,7 @@ class Chat {
             case 'chat_img': { const sent = await this.sendImage(input.uid, files && files.file, input.text); return Object.assign(await this.open(input.uid), { sent: sent.id }); }
             case 'chat_hr': {
                 const h = this.app.heart && this.app.heart.status();
-                if (!h || !h.active || !h.bpm) throw new UserError('Gerade kein Puls – Quelle unter Spiel & OSC → 💓 Puls einrichten.');
+                if (!h || !h.active || !h.bpm) throw new UserError('Gerade kein Puls – Quelle unter Spiel & OSC → \uE02F Puls einrichten.');
                 await this.send(input.uid, '', { hr: h.bpm });
                 return await this.open(input.uid);
             }

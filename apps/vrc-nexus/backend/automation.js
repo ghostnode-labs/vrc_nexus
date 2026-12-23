@@ -11,13 +11,13 @@ const { str, int, cut, UserError } = require('./util');
 const { parse } = require('./macros');
 
 const TRIGGERS = {
-    player_join: ['👋 Spieler kommt', 'all|friends|others'], player_leave: ['🚪 Spieler geht', 'all|friends|others'], world_join: ['🌐 Welt betreten', ''],
-    avatar_change: ['🎭 Avatar gewechselt', ''], afk_on: ['💤 AFK an', ''], afk_off: ['☀️ AFK aus', ''], param: ['🎚 Parameter = Wert', 'Name=Wert'],
-    time: ['🕒 Uhrzeit', 'HH:MM'], interval: ['🔁 Alle N Minuten', 'Minuten'], vrc_start: ['▶️ VRChat gestartet', ''], vrc_quit: ['⏹️ VRChat beendet', ''], screenshot: ['📸 Screenshot', ''],
-    warn_join: ['⚠ Gewarnter Spieler kommt', ''],
+    player_join: ['\uE039 Spieler kommt', 'all|friends|others'], player_leave: ['\uE01C Spieler geht', 'all|friends|others'], world_join: ['\uE03D Welt betreten', ''],
+    avatar_change: ['\uE06E Avatar gewechselt', ''], afk_on: ['\uE068 AFK an', ''], afk_off: ['\uE067 AFK aus', ''], param: ['\uE03B Parameter = Wert', 'Name=Wert'],
+    time: ['\uE02A Uhrzeit', 'HH:MM'], interval: ['\uE00D Alle N Minuten', 'Minuten'], vrc_start: ['▶️ VRChat gestartet', ''], vrc_quit: ['\uE036 VRChat beendet', ''], screenshot: ['\uE046 Screenshot', ''],
+    warn_join: ['\uE01E Gewarnter Spieler kommt', ''],
     // 6.1: neue Auslöser
-    heart_high: ['💓 Puls über', 'BPM'], heart_low: ['💙 Puls unter', 'BPM'], friend_online: ['🟢 Freund kommt online', 'Name (leer = alle)'], friend_offline: ['⚫ Freund geht offline', 'Name (leer = alle)'],
-    sleep_on: ['💤 Schlafmodus an', ''], sleep_off: ['⏰ Schlafmodus aus', ''], music_change: ['🎵 Neuer Song', ''], manual: ['🎛 Stream Deck / Knopf', ''],
+    heart_high: ['\uE02F Puls über', 'BPM'], heart_low: ['\uE02F Puls unter', 'BPM'], friend_online: ['\uE100 Freund kommt online', 'Name (leer = alle)'], friend_offline: ['\uE104 Freund geht offline', 'Name (leer = alle)'],
+    sleep_on: ['\uE068 Schlafmodus an', ''], sleep_off: ['\uE02A Schlafmodus aus', ''], music_change: ['\uE048 Neuer Song', ''], manual: ['\uE03B Stream Deck / Knopf', ''],
 };
 const HM = /^([01]?\d|2[0-3]):[0-5]\d$/;
 /** Zeitfenster „HH:MM-HH:MM“ (auch über Mitternacht, z. B. 22:00-06:00); leer = immer */

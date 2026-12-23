@@ -91,7 +91,7 @@ function validate(p) {
         return { n: x.n, t: x.t };
     });
     const nsfw = params.filter(x => H.isNsfw(x.n));
-    if (nsfw.length && !p.adult) bad('enthält 🔞-Parameter, ist aber nicht als 18+ gekennzeichnet.');
+    if (nsfw.length && !p.adult) bad('enthält 18+-Parameter, ist aber nicht als 18+ gekennzeichnet.');
     if (!Array.isArray(p.steps) || !p.steps.length) bad('keine Schritte.');
     if (p.steps.length > LIM.steps) bad('zu viele Schritte (höchstens ' + LIM.steps + ').');
     let last = 0;
@@ -199,7 +199,7 @@ class OscShare {
     get osc() { return this.app.game.osc; }
     // ---------- 18+ / Panik ----------
     adultOk() { try { return !!this.app.nsfwVisible() && !(this.app.nsfw && this.app.nsfw.panicActive && this.app.nsfw.panicActive()); } catch (e) { return false; } }
-    gate(data) { if (data.adult && !this.adultOk()) throw new UserError('Diese Szene ist als 🔞 gekennzeichnet und lässt sich nur mit 18+-Freigabe öffnen (nicht im Privat-Modus oder nach einer Panik).'); }
+    gate(data) { if (data.adult && !this.adultOk()) throw new UserError('Diese Szene ist als 18+ gekennzeichnet und lässt sich nur mit 18+-Freigabe öffnen (nicht im Privat-Modus oder nach einer Panik).'); }
 
     // ---------- eigener Signaturschlüssel (verschlüsselt gespeichert) ----------
     key(create) {
@@ -253,7 +253,7 @@ class OscShare {
         const tools = this.app.osctools;
         if (!tools) throw new UserError('Nur in der Windows-App.');
         const src = str(input.src), wantAdult = input.adult === true || /^(1|true|on)$/.test(str(input.adult));
-        if (wantAdult && !this.adultOk()) throw new UserError('🔞-Parameter teilen geht nur mit 18+-Freigabe (nicht im Privat-Modus oder nach einer Panik).');
+        if (wantAdult && !this.adultOk()) throw new UserError('18+-Parameter teilen geht nur mit 18+-Freigabe (nicht im Privat-Modus oder nach einer Panik).');
         const types = {}, o = this.osc;
         const typeFor = (k, vals) => {
             const known = typeof o.paramType === 'function' ? o.paramType(k) : '';
@@ -278,7 +278,7 @@ class OscShare {
         events = events.filter(e => ok(e[1]) && (typeof e[2] === 'boolean' || (typeof e[2] === 'number' && Number.isFinite(e[2]))) && e[0] >= 0 && e[0] <= LIM.dur);
         const byName = new Map();
         for (const e of events) { if (!byName.has(e[1])) byName.set(e[1], []); byName.get(e[1]).push(e[2]); }
-        if (!byName.size) throw new UserError(wantAdult ? 'Keine teilbaren Parameter.' : 'Keine teilbaren Parameter (🔞-Parameter werden ohne 18+-Kennzeichnung nie geteilt).');
+        if (!byName.size) throw new UserError(wantAdult ? 'Keine teilbaren Parameter.' : 'Keine teilbaren Parameter (18+-Parameter werden ohne 18+-Kennzeichnung nie geteilt).');
         if (byName.size > LIM.params) throw new UserError('Zu viele Parameter zum Teilen (höchstens ' + LIM.params + ').');
         const params = [...byName.keys()].map(k => ({ n: k, t: types[k] || typeFor(k, byName.get(k)) }));
         const idx = new Map(params.map((p, i) => [p.n, i]));
@@ -438,7 +438,7 @@ class OscShare {
         if (str(input.src)) textIn = this.exportData({ src: str(input.src), id: str(input.id), name: input.name, sign: true, adult: false }).text;
         else { const e = this.libraryRaw().find(x => x.id === str(input.id)); if (!e) throw new UserError('Szene nicht gefunden.'); textIn = e.text; }
         const d = decode(textIn);
-        if (d.data.adult || d.data.params.some(p => H.isNsfw(p.n)) || H.isNsfw(d.data.name)) throw new UserError('🔞-Szenen werden nie im Marktplatz veröffentlicht.');
+        if (d.data.adult || d.data.params.some(p => H.isNsfw(p.n)) || H.isNsfw(d.data.name)) throw new UserError('18+-Szenen werden nie im Marktplatz veröffentlicht.');
         if (!d.signed) throw new UserError('Nur signierte Szenen lassen sich veröffentlichen.');
         const me = this.key(false);
         if (!me || me.pub !== d.data.signer.key) throw new UserError('Du kannst nur Szenen veröffentlichen, die mit deinem eigenen Schlüssel signiert sind (nicht fremde Szenen weiterreichen).');

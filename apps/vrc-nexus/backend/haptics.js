@@ -80,10 +80,10 @@ function detect(names, live) {
     }
     // Hinweise
     const hints = [];
-    if (out.sps.found && out.sps.enabled_param) hints.push(live && live['OGB/Enabled'] === true ? '✔ OGB/Enabled ist an – die SPS-Kontakte liefern Werte.' : 'ℹ OGB/Enabled ist aus – VRC Nexus schaltet es ein, sobald OGB/SPS oder Verknüpfungen aktiv sind.');
-    if (out.sps.disabled_marker) hints.push('⚠ In VRCFury ist „Haptics“ beim Hochladen ausgeschaltet gewesen (OGB/HapticsDisabled) – dann gibt es keine Kontakte für Spielzeug.');
-    if (out.ogb_legacy.found) hints.push('ℹ Alte OGB-Namen (Pen/Orf) gefunden – werden weiter unterstützt; ein Update auf aktuelles SPS (VRCFury) wird empfohlen.');
-    if (out.pcs.found && !out.pcs.outputs.length) hints.push('⚠ PCS-Menü gefunden, aber keine pcs/output/…-Parameter – die Ausgabe-Parameter müssen in den Expression Parameters stehen.');
+    if (out.sps.found && out.sps.enabled_param) hints.push(live && live['OGB/Enabled'] === true ? '\uE00C OGB/Enabled ist an – die SPS-Kontakte liefern Werte.' : '\uE021 OGB/Enabled ist aus – VRC Nexus schaltet es ein, sobald OGB/SPS oder Verknüpfungen aktiv sind.');
+    if (out.sps.disabled_marker) hints.push('\uE01E In VRCFury ist „Haptics“ beim Hochladen ausgeschaltet gewesen (OGB/HapticsDisabled) – dann gibt es keine Kontakte für Spielzeug.');
+    if (out.ogb_legacy.found) hints.push('\uE021 Alte OGB-Namen (Pen/Orf) gefunden – werden weiter unterstützt; ein Update auf aktuelles SPS (VRCFury) wird empfohlen.');
+    if (out.pcs.found && !out.pcs.outputs.length) hints.push('\uE01E PCS-Menü gefunden, aber keine pcs/output/…-Parameter – die Ausgabe-Parameter müssen in den Expression Parameters stehen.');
     if (!out.sps.found && !out.ogb_legacy.found && !out.vfh.found && !out.pcs.found && !out.tps.found) hints.push('Kein SPS/OGB/TPS/PCS an diesem Avatar gefunden (oder OSC-Konfiguration noch nicht gelesen).');
     out.hints = hints;
     return out;

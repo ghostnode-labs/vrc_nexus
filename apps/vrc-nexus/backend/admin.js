@@ -41,7 +41,7 @@ class Admin {
         if (kind === 'video') st.video = { url: e.detail, at: ts };
         const cb = this.app.game.onEvent;
         if (cb) cb(e);
-        return { ok: true, msg: '🧪 Simuliert: ' + kind + (e.player_name ? ' – ' + e.player_name : '') };
+        return { ok: true, msg: '\uE06B Simuliert: ' + kind + (e.player_name ? ' – ' + e.player_name : '') };
     }
     async fun(kind, input) {
         const osc = this.app.game.osc;
@@ -59,7 +59,7 @@ class Admin {
         if (typeof t === 'string') { await osc.chatbox(t, true); return { msg: t }; }
         // kleine Animation: Bild für Bild (VRChat nimmt höchstens etwa 1 Nachricht pro 1,5 s an)
         (async () => { for (const f of t) { await osc.chatbox(f, false).catch(() => {}); await new Promise(r => setTimeout(r, int(input.ms) || 1600)); } })();
-        return { msg: '✨ ' + kind + ' läuft in der Chatbox' };
+        return { msg: '\uE071 ' + kind + ' läuft in der Chatbox' };
     }
     /** 9.0: 🌐 Webseite – Adresse des Admin-Bereichs der GhostNode-Webseite (eingebettet nur in der Desktop-App) */
     siteInfo() {

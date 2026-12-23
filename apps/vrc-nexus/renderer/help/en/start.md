@@ -11,7 +11,7 @@ On first start you sign in with your VRChat account. Your password is **not stor
 ## Menu and home page
 - The main menu is on the left. If an entry has sub-pages, the menu turns into their sub-menu; **← Main menu** goes back. In the settings (Interface → Menu) you can also put the menu on top.
 - The **home page** is made of widgets that you can arrange with “Customise”.
-- Every page is made of cards in a grid with four columns. The **🧩 Layout** button at the top sets each card to S, M, L or XL and lets you rearrange them by dragging.
+- Every page is made of cards in a grid with four columns. The ** Layout** button at the top sets each card to S, M, L or XL and lets you rearrange them by dragging.
 
 ## Useful shortcuts
 - **Ctrl+K** – command palette: find and open pages and functions.

@@ -87,7 +87,7 @@ class LanSync {
         try { done = p.finish(j); } catch (e) { throw new UserError(e.message); }
         this.app.db.setSetting('lansync', JSON.stringify(Object.assign(c, { id: done.id, pc: cut(str(done.info.name || hello.name), 40), key: this.crypt.encrypt(done.key.toString('base64')) })));
         this.app.db.setSetting('lansync_state', '{}');   // neuer Partner → frisch zusammenführen
-        return Object.assign(this.status(), { msg: '🏠 Mit „' + (done.info.name || c.host) + '“ gekoppelt.' });
+        return Object.assign(this.status(), { msg: '\uE03E Mit „' + (done.info.name || c.host) + '“ gekoppelt.' });
     }
     status() {
         const c = this.cfg(), b = this.blob(), w = this.app.watch;

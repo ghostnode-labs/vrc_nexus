@@ -9,9 +9,9 @@
     const apiT = (a, d, ms = 15000) => Promise.race([UI.api(a, d), new Promise((_, rej) => setTimeout(() => rej(new Error('Keine Antwort (Zeitüberschreitung) – bitte erneut versuchen.')), ms))]);
     const T = s => (window.t ? window.t(s) : s);
     const sec = (t, html, cls) => '<div class="nc-card ' + (cls || '') + '"><h4>' + t + '</h4>' + html + '</div>';
-    const LVL = { partner: '💞 Partner', trusted: '🤝 Vertraut', known: '👋 Bekannt' };
+    const LVL = { partner: '\uE02F Partner', trusted: '\uE03A Vertraut', known: '\uE039 Bekannt' };
     const PERM = { remote: 'Fernsteuerung', scenes: 'Gemeinsame Szenen', limits: 'Grenzen sehen', checkin: 'Check-in-Kontakt', group_sw: 'Gruppen-Safeword' };
-    const AMP = [['green', '🟢', 'Offen für Anfragen'], ['yellow', '🟡', 'Nur nach Absprache'], ['red', '🔴', 'Bitte keine Anfragen'], ['off', '⚪', 'Aus']];
+    const AMP = [['green', '\uE100', 'Offen für Anfragen'], ['yellow', '\uE101', 'Nur nach Absprache'], ['red', '\uE103', 'Bitte keine Anfragen'], ['off', '\uE105', 'Aus']];
     let x = null, loading = false, tEd = null, reRender = null, dEd = null;   // 9.9: dEd = offene Nachbesprechung
     let loadErr = '';
     // 8.0.21: Fehler anzeigen (mit „Erneut versuchen“) statt endlos neu zu laden
@@ -31,16 +31,16 @@
             + '<div class="nc-row">' + Object.entries(LVL).map(([k, n]) => '<button type="button" class="chip' + (tEd.level === k ? ' on' : '') + '" data-x5="tlvl" data-v="' + k + '">' + esc(T(n)) + '</button>').join('') + '</div>'
             + '<div class="nc-row">' + Object.entries(PERM).map(([k, n]) => '<label class="check small"><input type="checkbox" data-tp="' + k + '"' + (tEd.perms[k] ? ' checked' : '') + '> ' + esc(T(n)) + '</label>').join('') + '</div>'
             + '<input type="text" data-t="note" value="' + esc(tEd.note) + '" maxlength="200" placeholder="' + esc(T('Notiz (optional)')) + '">'
-            + '<div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-x5="tsave">💾 ' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-x5="tcancel">' + esc(T('Abbrechen')) + '</button></div></div>';
-        return sec('🤝 ' + esc(T('Vertrauensliste')), '<p class="muted small">' + esc(T('Wer darf was? Die Stufe setzt passende Rechte vor – du kannst jedes Recht einzeln ändern. Nur auf diesem Gerät, verschlüsselt.')) + '</p>' + rows + form, 'ns-wide');
+            + '<div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-x5="tsave">\uE000 ' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-x5="tcancel">' + esc(T('Abbrechen')) + '</button></div></div>';
+        return sec('\uE03A ' + esc(T('Vertrauensliste')), '<p class="muted small">' + esc(T('Wer darf was? Die Stufe setzt passende Rechte vor – du kannst jedes Recht einzeln ändern. Nur auf diesem Gerät, verschlüsselt.')) + '</p>' + rows + form, 'ns-wide');
     }
     function checkinHtml() {
         const c = x.checkin, contacts = x.trust.filter(t => t.perms.checkin);
-        if (c) return sec('🛟 ' + esc(T('Check-in-Timer')), '<p><b>' + esc(c.label) + '</b> · ' + esc(T('bis')) + ' ' + hm(c.due) + '</p>'
+        if (c) return sec('\uE03C ' + esc(T('Check-in-Timer')), '<p><b>' + esc(c.label) + '</b> · ' + esc(T('bis')) + ' ' + hm(c.due) + '</p>'
             + (c.state === 'due' ? '<p class="nx5-due">' + esc(T('Ist alles ok? Bitte bestätigen.')) + '</p>' : c.state === 'missed' ? '<p class="nx5-miss">' + esc(T('Deine Vertrauenspersonen wurden benachrichtigt.')) + '</p>' : '')
-            + '<div class="nc-row"><button type="button" class="btn btn-gold" data-x5="cok">💚 ' + esc(T('Alles ok')) + '</button><button type="button" class="btn btn-sm" data-x5="cext">⏱ +15 min</button>'
-            + '<button type="button" class="btn btn-sm btn-danger" data-x5="chelp">🆘 ' + esc(T('Hilfe')) + '</button></div>');
-        return sec('🛟 ' + esc(T('Check-in-Timer')), '<p class="muted small">' + esc(T('Für Treffen mit neuen Leuten: Zur geplanten Zeit fragt VRC Nexus „Ist alles ok?“ (auch auf der Uhr). Kommt keine Antwort, bekommen deine Check-in-Kontakte eine verschlüsselte Nachricht.')) + '</p>'
+            + '<div class="nc-row"><button type="button" class="btn btn-gold" data-x5="cok">\uE02F ' + esc(T('Alles ok')) + '</button><button type="button" class="btn btn-sm" data-x5="cext">\uE02A +15 min</button>'
+            + '<button type="button" class="btn btn-sm btn-danger" data-x5="chelp">\uE01E ' + esc(T('Hilfe')) + '</button></div>');
+        return sec('\uE03C ' + esc(T('Check-in-Timer')), '<p class="muted small">' + esc(T('Für Treffen mit neuen Leuten: Zur geplanten Zeit fragt VRC Nexus „Ist alles ok?“ (auch auf der Uhr). Kommt keine Antwort, bekommen deine Check-in-Kontakte eine verschlüsselte Nachricht.')) + '</p>'
             + (contacts.length ? '<div class="nc-row"><input type="text" id="nx5Lbl" maxlength="80" placeholder="' + esc(T('Mit wem / was?')) + '"><input type="number" id="nx5Min" value="60" min="5" max="480" style="width:80px"><span class="small">min</span>'
                 + '<span class="small">' + esc(T('Nachfrist')) + '</span><input type="number" id="nx5Gr" value="5" min="2" max="30" style="width:64px"></div>'
                 + '<div class="nc-row">' + contacts.map(t => '<label class="check small"><input type="checkbox" data-cc="' + esc(t.id) + '" checked> ' + esc(t.name) + '</label>').join('') + '</div>'
@@ -51,43 +51,43 @@
     function careHtml() {
         const a = x.cfg.aftercare, g = x.cfg.group;
         const moods = x.moods.length ? '<div class="nc-row">' + x.moods.slice(0, 7).map(m => '<span class="chip" title="' + esc(new Date(m.t).toLocaleString()) + '">' + esc(x.mood_labels[m.m].split(' ')[0]) + '</span>').join('') + '</div>' : '';
-        return sec('💗 ' + esc(T('Aftercare')), '<p class="muted small">' + esc(T('Nach einer Session (oder nach dem Safeword) fragt VRC Nexus sanft nach, wie es dir geht. Deine Antwort bleibt hier.')) + '</p>'
-            + (x.after ? '<p class="small">💗 ' + esc(T('Nächster Check-in um')) + ' ' + hm(x.after.due) + '</p>' : '')
+        return sec('\uE02F ' + esc(T('Aftercare')), '<p class="muted small">' + esc(T('Nach einer Session (oder nach dem Safeword) fragt VRC Nexus sanft nach, wie es dir geht. Deine Antwort bleibt hier.')) + '</p>'
+            + (x.after ? '<p class="small">\uE02F ' + esc(T('Nächster Check-in um')) + ' ' + hm(x.after.due) + '</p>' : '')
             + '<div class="nc-row">' + Object.entries(x.mood_labels).map(([k, n]) => '<button type="button" class="btn btn-sm" data-x5="mood" data-v="' + k + '">' + esc(T(n)) + '</button>').join('') + '</div>' + moods
             + '<div class="nc-row">' + cb('aftercare', 'on', a.on, 'an') + cb('aftercare', 'after_safeword', a.after_safeword, 'auch nach dem Safeword') + '<span class="small">' + esc(T('nach')) + '</span><input type="number" data-x5c="aftercare" data-k="delay_min" value="' + a.delay_min + '" min="0" max="120" style="width:64px"><span class="small">min</span>'
-            + '<button type="button" class="btn btn-sm" data-x5="save" data-part="aftercare">💾</button><button type="button" class="btn btn-sm btn-gold" data-x5="send">💗 ' + esc(T('Session beendet')) + '</button></div>')
-            + sec('🚦 ' + esc(T('Event-Ampel')), '<p class="muted small">' + esc(T('Zeig auf Events, ob du gerade offen für Anfragen bist – in der Chatbox und als Avatar-Parameter (0 aus, 1 grün, 2 gelb, 3 rot). Geht nach der gewählten Zeit von selbst aus.')) + '</p>'
+            + '<button type="button" class="btn btn-sm" data-x5="save" data-part="aftercare">\uE000</button><button type="button" class="btn btn-sm btn-gold" data-x5="send">\uE02F ' + esc(T('Session beendet')) + '</button></div>')
+            + sec('\uE01E ' + esc(T('Event-Ampel')), '<p class="muted small">' + esc(T('Zeig auf Events, ob du gerade offen für Anfragen bist – in der Chatbox und als Avatar-Parameter (0 aus, 1 grün, 2 gelb, 3 rot). Geht nach der gewählten Zeit von selbst aus.')) + '</p>'
             + '<div class="nc-row">' + AMP.map(([k, ic, n]) => '<button type="button" class="chip' + ((x.ampel ? x.ampel.state : 'off') === k ? ' on' : '') + '" data-x5="amp" data-v="' + k + '" title="' + esc(T(n)) + '">' + ic + ' ' + esc(T(n)) + '</button>').join('') + '</div>'
             + '<div class="nc-row"><span class="small">' + esc(T('für')) + '</span><input type="number" id="nx5Ah" value="4" min="1" max="12" style="width:64px"><span class="small">' + esc(T('Std.')) + '</span>'
             + (x.ampel ? '<span class="small muted">' + esc(T('bis')) + ' ' + hm(x.ampel.until) + '</span>' : '') + '</div>'
-            + '<div class="nc-row">' + cb('ampel', 'chatbox', x.cfg.ampel.chatbox, 'in die Chatbox') + '<input type="text" data-x5c="ampel" data-k="param" value="' + esc(x.cfg.ampel.param) + '" placeholder="NX/Ampel"><button type="button" class="btn btn-sm" data-x5="save" data-part="ampel">💾</button></div>')
-            + sec('🛑 ' + esc(T('Gruppen-Safeword')), '<p class="muted small">' + esc(T('Dein Safeword stoppt auch bei allen Vertrauenspersonen mit dem Recht „Gruppen-Safeword“ – und ihr Safeword bei dir. Läuft verschlüsselt über den Nexus-Chat.')) + '</p>'
-            + '<div class="nc-row">' + cb('group', 'send', g.send, 'mein Safeword weitergeben') + cb('group', 'recv', g.recv, 'Safeword der Gruppe annehmen') + '<button type="button" class="btn btn-sm" data-x5="save" data-part="group">💾</button></div>');
+            + '<div class="nc-row">' + cb('ampel', 'chatbox', x.cfg.ampel.chatbox, 'in die Chatbox') + '<input type="text" data-x5c="ampel" data-k="param" value="' + esc(x.cfg.ampel.param) + '" placeholder="NX/Ampel"><button type="button" class="btn btn-sm" data-x5="save" data-part="ampel">\uE000</button></div>')
+            + sec('\uE024 ' + esc(T('Gruppen-Safeword')), '<p class="muted small">' + esc(T('Dein Safeword stoppt auch bei allen Vertrauenspersonen mit dem Recht „Gruppen-Safeword“ – und ihr Safeword bei dir. Läuft verschlüsselt über den Nexus-Chat.')) + '</p>'
+            + '<div class="nc-row">' + cb('group', 'send', g.send, 'mein Safeword weitergeben') + cb('group', 'recv', g.recv, 'Safeword der Gruppe annehmen') + '<button type="button" class="btn btn-sm" data-x5="save" data-part="group">\uE000</button></div>');
     }
     /** 9.9: Nachbesprechung nach einer (Gruppen-)Szene – nur lokal, verschlüsselt, löscht sich nach 90 Tagen */
     function debriefHtml() {
         const due = x.debrief_due, list = x.debriefs || [], F = x.debrief_feel || {};
         let h = '<p class="muted small">' + esc(T('Kurz zurückschauen: Was war gut, was wollt ihr ändern, müssen Grenzen angepasst werden? Bleibt verschlüsselt auf diesem Gerät und löscht sich nach 90 Tagen. Teilen nur, wenn du den Text selbst weitergibst.')) + '</p>';
-        if (due && !dEd) h += '<p class="small">🗣 ' + esc(T('Eine Szene ist zu Ende')) + (due.scene ? ' – <b>' + esc(due.scene) + '</b>' : '') + '. <button type="button" class="btn btn-sm btn-gold" data-x5="dnew">' + esc(T('Jetzt nachbesprechen')) + '</button> <button type="button" class="btn btn-sm" data-x5="dskip">' + esc(T('Später')) + '</button></p>';
+        if (due && !dEd) h += '<p class="small">\uE03F ' + esc(T('Eine Szene ist zu Ende')) + (due.scene ? ' – <b>' + esc(due.scene) + '</b>' : '') + '. <button type="button" class="btn btn-sm btn-gold" data-x5="dnew">' + esc(T('Jetzt nachbesprechen')) + '</button> <button type="button" class="btn btn-sm" data-x5="dskip">' + esc(T('Später')) + '</button></p>';
         if (dEd) {
             const ppl = x.trust.filter(t => t.perms.scenes || t.level === 'partner');
             h += '<div class="nx5-form"><input type="text" data-d="scene" maxlength="40" value="' + esc(dEd.scene) + '" placeholder="' + esc(T('Szene / Anlass')) + '" aria-label="' + esc(T('Szene / Anlass')) + '">'
                 + '<div class="nc-row" role="group" aria-label="' + esc(T('Wie war es?')) + '"><span class="small">' + esc(T('Wie war es?')) + '</span>' + [5, 4, 3, 2, 1].map(n => '<button type="button" class="chip' + (dEd.feel === n ? ' on' : '') + '" data-x5="dfeel" data-v="' + n + '" aria-pressed="' + (dEd.feel === n) + '">' + esc(F[n] || n) + '</button>').join('') + '</div>'
                 + (ppl.length ? '<div class="nc-row"><span class="small">' + esc(T('Mit')) + '</span>' + ppl.map(t => '<label class="check small"><input type="checkbox" data-dw="' + esc(t.id) + '"' + (dEd.with.includes(t.id) ? ' checked' : '') + '> ' + esc(t.name) + '</label>').join('') + '</div>' : '')
-                + '<textarea data-d="good" rows="2" maxlength="500" placeholder="' + '👍 ' + esc(T('Das war gut')) + ' …' + '" aria-label="' + esc(T('Das war gut')) + '">' + esc(dEd.good) + '</textarea>'
-                + '<textarea data-d="change" rows="2" maxlength="500" placeholder="' + '🔧 ' + esc(T('Nächstes Mal anders')) + ' …' + '" aria-label="' + esc(T('Nächstes Mal anders')) + '">' + esc(dEd.change) + '</textarea>'
-                + '<input type="text" data-d="limits" maxlength="300" value="' + esc(dEd.limits) + '" placeholder="' + '🚫 ' + esc(T('Grenzen anpassen (optional)')) + '" aria-label="' + esc(T('Grenzen anpassen')) + '">'
+                + '<textarea data-d="good" rows="2" maxlength="500" placeholder="' + '\uE00C ' + esc(T('Das war gut')) + ' …' + '" aria-label="' + esc(T('Das war gut')) + '">' + esc(dEd.good) + '</textarea>'
+                + '<textarea data-d="change" rows="2" maxlength="500" placeholder="' + '\uE03C ' + esc(T('Nächstes Mal anders')) + ' …' + '" aria-label="' + esc(T('Nächstes Mal anders')) + '">' + esc(dEd.change) + '</textarea>'
+                + '<input type="text" data-d="limits" maxlength="300" value="' + esc(dEd.limits) + '" placeholder="' + '\uE025 ' + esc(T('Grenzen anpassen (optional)')) + '" aria-label="' + esc(T('Grenzen anpassen')) + '">'
                 + '<div class="nc-row"><label class="check small"><input type="checkbox" data-dagain' + (dEd.again ? ' checked' : '') + '> ' + esc(T('Gern wieder')) + '</label><span style="flex:1"></span>'
-                + '<button type="button" class="btn btn-sm btn-gold" data-x5="dsave">💾 ' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-x5="dcancel">' + esc(T('Abbrechen')) + '</button></div></div>';
+                + '<button type="button" class="btn btn-sm btn-gold" data-x5="dsave">\uE000 ' + esc(T('Speichern')) + '</button><button type="button" class="btn btn-sm" data-x5="dcancel">' + esc(T('Abbrechen')) + '</button></div></div>';
         } else if (!due) h += '<button type="button" class="btn btn-sm" data-x5="dnew">＋ ' + esc(T('Nachbesprechung')) + '</button>';
-        if (list.length) h += list.map(e => '<div class="nc-mrow"><b>' + esc(F[e.feel] || '') + ' ' + esc(e.scene || T('Ohne Titel')) + '</b><span class="muted small">' + esc(new Date(e.t).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE')) + (e.change ? ' · 🔧' : '') + (e.limits ? ' · 🚫' : '') + '</span>'
-            + '<button type="button" class="nc-link" data-x5="dcopy" data-id="' + esc(e.id) + '">📋 ' + esc(T('Als Text kopieren')) + '</button><button type="button" class="nc-x" data-x5="ddel" data-id="' + esc(e.id) + '" aria-label="' + esc(T('Löschen')) + '">✕</button></div>').join('')
+        if (list.length) h += list.map(e => '<div class="nc-mrow"><b>' + esc(F[e.feel] || '') + ' ' + esc(e.scene || T('Ohne Titel')) + '</b><span class="muted small">' + esc(new Date(e.t).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE')) + (e.change ? ' · \uE03C' : '') + (e.limits ? ' · \uE025' : '') + '</span>'
+            + '<button type="button" class="nc-link" data-x5="dcopy" data-id="' + esc(e.id) + '">\uE005 ' + esc(T('Als Text kopieren')) + '</button><button type="button" class="nc-x" data-x5="ddel" data-id="' + esc(e.id) + '" aria-label="' + esc(T('Löschen')) + '">✕</button></div>').join('')
             + '<button type="button" class="nc-link" data-x5="ddel" data-id="all">' + esc(T('Alle löschen')) + '</button>';
-        return sec('🗣 ' + esc(T('Nachbesprechung')), h, 'ns-wide');
+        return sec('\uE03F ' + esc(T('Nachbesprechung')), h, 'ns-wide');
     }
     function html(sub, render) {
         reRender = render;
-        if (!x && loadErr) return '<div class="nc-card"><p class="bad">⚠ ' + esc(T(loadErr)) + '</p><button type="button" class="btn btn-sm" data-x5="retry">' + esc(T('Erneut versuchen')) + '</button></div>';
+        if (!x && loadErr) return '<div class="nc-card"><p class="bad">\uE01E ' + esc(T(loadErr)) + '</p><button type="button" class="btn btn-sm" data-x5="retry">' + esc(T('Erneut versuchen')) + '</button></div>';
         if (!x) { load(); return '<div class="nc-card"><p class="muted">' + esc(T('Lade …')) + '</p></div>'; }
         return trustHtml() + checkinHtml() + careHtml() + debriefHtml();
     }
@@ -119,7 +119,7 @@
         if (a === 'dskip') { api('nsfwt_debrief_skip').then(st).catch(fail); return true; }
         if (a === 'dfeel' && dEd) { dEd.feel = +b.dataset.v; render(); return true; }
         if (a === 'dsave' && dEd) { api('nsfwt_debrief_save', { scene: dEd.scene, source: dEd.source, feel: dEd.feel, good: dEd.good, change: dEd.change, limits: dEd.limits, again: dEd.again ? '1' : '', with: JSON.stringify(dEd.with) }).then(d => { dEd = null; st(d); }).catch(fail); return true; }
-        if (a === 'dcopy') { api('nsfwt_debrief_text', { id: b.dataset.id }).then(d => (navigator.clipboard ? navigator.clipboard.writeText(d.text) : Promise.reject(new Error('–'))).then(() => toast('📋 ' + T('Kopiert.')))).catch(fail); return true; }
+        if (a === 'dcopy') { api('nsfwt_debrief_text', { id: b.dataset.id }).then(d => (navigator.clipboard ? navigator.clipboard.writeText(d.text) : Promise.reject(new Error('–'))).then(() => toast('\uE005 ' + T('Kopiert.')))).catch(fail); return true; }
         if (a === 'ddel') { (async () => { if (!(await UI.confirmAsk(T(b.dataset.id === 'all' ? 'Alle Nachbesprechungen löschen?' : 'Nachbesprechung löschen?')))) return true; api('nsfwt_debrief_del', { id: b.dataset.id }).then(st).catch(fail); return true; })(); return true; }
         if (a === 'mood') { api('nsfwt_mood', { mood: b.dataset.v }).then(st).catch(fail); return true; }
         if (a === 'send') { api('nsfwt_session_end').then(st).catch(fail); return true; }

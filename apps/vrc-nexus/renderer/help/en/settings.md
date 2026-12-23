@@ -20,4 +20,4 @@ keywords: settings interface theme language font zoom accessibility contrast men
 Under “Interface” you find text size, more line spacing, higher contrast, a strong focus ring, Alt+digits for the menu, underlined links, reduced motion, gamepad control and a Deck mode with large targets. The app also follows the system preferences for less motion and more contrast.
 
 ## Layout
-With **🧩 Layout** at the top you set the card size (S, M, L, XL) for every page. “Reset” restores the default.
+With ** Layout** at the top you set the card size (S, M, L, XL) for every page. “Reset” restores the default.

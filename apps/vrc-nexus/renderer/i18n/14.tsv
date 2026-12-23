@@ -92,24 +92,20 @@ zählt	counts	compte	有効
 ↻ rechts	↻ clockwise	↻ sens horaire	↻ 右回り
 ⇄ wechselnd	⇄ alternating	⇄ alterné	⇄ 交互
 ⇅ folgt Bewegung	⇅ follows motion	⇅ suit le mouvement	⇅ 動きに追従
-⏩ Stärke = Tempo	⏩ intensity = speed	⏩ intensité = vitesse	⏩ 強さ＝速さ
-⚪ Aus	⚪ Off	⚪ Désactivé	⚪ オフ
-✋ fremde Hände	✋ others' hands	✋ mains des autres	✋ 他人の手
-✋ meine Hände	✋ my hands	✋ mes mains	✋ 自分の手
-✋ nur Berührung	✋ touch only	✋ contact uniquement	✋ 接触のみ
-✨ Beides	✨ Both	✨ Les deux	✨ 両方
-🌊 Bewegung	🌊 Motion	🌊 Mouvement	🌊 動き
-🍆 fremde Plugs	🍆 others' plugs	🍆 plugs des autres	🍆 他人のプラグ
-🍆 meine Plugs	🍆 my plugs	🍆 mes plugs	🍆 自分のプラグ
-🍑 fremde Sockets	🍑 others' sockets	🍑 sockets des autres	🍑 他人のソケット
-🍑 meine Sockets	🍑 my sockets	🍑 mes sockets	🍑 自分のソケット
-🎭 Folgt meinem Avatar	🎭 Follows my avatar	🎭 Suit mon avatar	🎭 アバターに追従
-💗 ausgewogen	💗 balanced	💗 équilibré	💗 バランス
-💙 sanft	💙 gentle	💙 doux	💙 やさしく
-📏 Tiefe	📏 Depth	📏 Profondeur	📏 深さ
-📏 folgt der Tiefe	📏 follows depth	📏 suit la profondeur	📏 深さに追従
-🔥 intensiv	🔥 intense	🔥 intense	🔥 強め
-🛠 Experte	🛠 Expert	🛠 Expert	🛠 エキスパート
+Stärke = Tempo	intensity = speed	intensité = vitesse	強さ＝速さ
+fremde Hände	others' hands	mains des autres	他人の手
+meine Hände	my hands	mes mains	自分の手
+nur Berührung	touch only	contact uniquement	接触のみ
+Beides	Both	Les deux	両方
+fremde Plugs	others' plugs	plugs des autres	他人のプラグ
+meine Plugs	my plugs	mes plugs	自分のプラグ
+fremde Sockets	others' sockets	sockets des autres	他人のソケット
+meine Sockets	my sockets	mes sockets	自分のソケット
+Folgt meinem Avatar	Follows my avatar	Suit mon avatar	アバターに追従
+ausgewogen	balanced	équilibré	バランス
+folgt der Tiefe	follows depth	suit la profondeur	深さに追従
+intensiv	intense	intense	強め
+Experte	Expert	Expert	エキスパート
 Aus früheren Versionen übernommen und weiter wirksam. Neu besser über Bereich, Kurve und Modus.	Carried over from earlier versions and still active. For new setups better use range, curve and mode.	Repris des versions précédentes et toujours actifs. Pour du neuf, préfère plage, courbe et mode.	以前のバージョンから引き継がれ有効です。新規は範囲・カーブ・モードの使用がおすすめ。
 Deckelt jede Quelle, jedes Muster und jede Fernsteuerung.	Caps every source, pattern and remote control.	Plafonne chaque source, motif et télécommande.	すべてのソース・パターン・リモートの上限です。
 Hauptschalter für alle Avatar-Quellen. ALLES STOPPEN und Panik schalten ihn aus – danach bewusst wieder einschalten.	Main switch for all avatar sources. STOP EVERYTHING and panic turn it off – switch it back on deliberately afterwards.	Interrupteur principal pour toutes les sources de l'avatar. TOUT ARRÊTER et la panique le coupent – à réactiver volontairement ensuite.	全アバターソースのメインスイッチ。すべて停止やパニックでオフになり、その後は意図して再度オンに。

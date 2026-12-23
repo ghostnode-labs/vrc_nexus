@@ -18,7 +18,7 @@
     addEventListener('mousedown', () => body.classList.remove('kbd-nav'), true);
 
     /** Beschriftungen nachziehen: Symbol-Knöpfe bekommen ihren Tooltip als Namen, klickbare Kacheln werden per Tastatur erreichbar */
-    const GLYPH = { '⧉': 'Kopieren', '📋': 'Kopieren', '💾': 'Speichern', '＋': 'Hinzufügen', '+': 'Hinzufügen', '✕': 'Entfernen', '×': 'Schließen', '✖': 'Entfernen', '🗑': 'Entfernen', '🗑️': 'Entfernen' };
+    const GLYPH = { '⧉': 'Kopieren', '\uE005': 'Kopieren', '\uE000': 'Speichern', '＋': 'Hinzufügen', '+': 'Hinzufügen', '✕': 'Entfernen', '×': 'Schließen', '\uE00B': 'Entfernen', '\uE001': 'Entfernen', '\uE001': 'Entfernen' };
     // 9.1: Namen für Emoji-/Kaomoji-Knöpfe (sonst „Emoji einfügen: <Zeichen>“)
     const EMO_NAME = { '🦊': 'Fuchs', '🐺': 'Wolf', '🐾': 'Pfoten', '❤️': 'Herz', '✨': 'Funkeln', '😂': 'Lachen', '🥺': 'Flehender Blick', '👋': 'Winken', '🎉': 'Feier', '💤': 'Schlafen', '🎮': 'Spielen', '🎧': 'Kopfhörer', '☕': 'Kaffee', '🍕': 'Pizza', '🔥': 'Feuer', '👍': 'Daumen hoch', '😊': 'Lächeln', '😴': 'Müde', '🙏': 'Bitte', '😭': 'Weinen' };
     const KAO_NAME = { '(｡•ᴗ•｡)': 'Glückliches Gesicht', '(╯°□°)╯': 'Wütender Tischwurf', 'ʕ•ᴥ•ʔ': 'Bär', '¯\\_(ツ)_/¯': 'Schulterzucken', 'OwO': 'OwO-Gesicht', 'UwU': 'UwU-Gesicht' };
@@ -26,7 +26,7 @@
     // reine Symbol-Knöpfe nach Kontext (Tooltip fehlt oder ist unspezifisch): Selektor → Beschriftung
     const CTX = [['[data-n2a=bplay], [data-ot=play]', 'Abspielen'], ['[data-m=run]', 'Makro ausführen'], ['[data-ct]', 'Jetzt senden'], ['[data-cfa=breakreset]', 'Pause zurücksetzen'],
         ['[data-bmv="-1"], [data-mon="-1"]', 'Zurück'], ['[data-bmv="1"], [data-mon="1"]', 'Weiter'], ['[data-n2a=stopdev], [data-t2=stopdev], #ncCStop', 'Stoppen'], ['[data-plmkre], #ncPReload, #ncOscRefresh, [data-j=reload]', 'Neu laden']];
-    const SYM = { '↻': 'Neu laden', '⟳': 'Neu laden', '■': 'Stoppen', '⏹': 'Stoppen', '◀': 'Zurück', '▶': 'Abspielen', '↺': 'Zurücksetzen' };
+    const SYM = { '↻': 'Neu laden', '⟳': 'Neu laden', '■': 'Stoppen', '\uE036': 'Stoppen', '◀': 'Zurück', '▶': 'Abspielen', '↺': 'Zurücksetzen' };
     const CLICKABLE ='[data-user], [data-world], [data-avatar], [data-group], [data-open], .fc-card, .vx-card[data-id]';
     function label(root) {
         const r = root && root.querySelectorAll ? root : document;

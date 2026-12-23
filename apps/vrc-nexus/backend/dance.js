@@ -553,7 +553,7 @@ class Dance {
         if (n - this.vrCheckAt >= VR_CHECK_MS) { this.vrCheckAt = n; if (!this.vrActive()) { this.stop('vr'); return; } }
         if (this.mode === 'calib' && n - this.calibAt > CALIB_MAX_MS) { this.stop('calib_timeout'); return; }
         let f;
-        try { f = this.frame(n); } catch (e) { this.stop('error'); this.lastStop = '⚠ Tanz gestoppt: ' + e.message; return; }
+        try { f = this.frame(n); } catch (e) { this.stop('error'); this.lastStop = '\uE01E Tanz gestoppt: ' + e.message; return; }
         const dt = this.lastTick ? Math.min(0.1, Math.max(0.001, (n - this.lastTick) / 1000)) : 1 / this.cfg().rate_hz;
         f = this.limit(f, dt);
         this.last = f; this.lastTick = n; this.stats.ticks++;
@@ -661,7 +661,7 @@ class Dance {
         if (this.avatarSent || wasAvatar || this.cfg().mode === 'avatar') { this.send(AVATAR_PARAM, 0); this.avatarSent = 0; }
         if (this.clock.playing) this.clock = Object.assign({}, this.clock, { t: this.timeNow(), at: this.now(), playing: false });
         if (was !== 'idle') {
-            this.lastStop = { mode: '⏹ Tanz gestoppt (Modus gewechselt).', panic: '🚨 Tanz durch Panik gestoppt.', vr: '⚠ SteamVR ist weg – Tanz gestoppt.', end: 'Tanz zu Ende.', toys: '⏹ Tanz gestoppt.', handmenu: '⏹ Tanz gestoppt.', quit: '', calib_timeout: 'Kalibrier-Haltung nach 2 Minuten beendet.' }[str(why)] || '⏹ Tanz gestoppt.';
+            this.lastStop = { mode: '\uE036 Tanz gestoppt (Modus gewechselt).', panic: '\uE01E Tanz durch Panik gestoppt.', vr: '\uE01E SteamVR ist weg – Tanz gestoppt.', end: 'Tanz zu Ende.', toys: '\uE036 Tanz gestoppt.', handmenu: '\uE036 Tanz gestoppt.', quit: '', calib_timeout: 'Kalibrier-Haltung nach 2 Minuten beendet.' }[str(why)] || '\uE036 Tanz gestoppt.';
             if (!wasAvatar) { try { this.emit(this.restJoints(this.cfg().trackers)); } catch (e) { /* Loslassen darf den Stopp nie aufhalten */ } }
             // 9.5.1: Stopp von außen (Panik, Spielzeug-Stopp, Handmenü, VR weg) → Musik und virtuelles Mikro in der Oberfläche sofort aus
             if (str(why) !== 'stop') { try { const h = this.app && this.app.tools && this.app.tools.host; if (h && h.danceCmd) Promise.resolve(h.danceCmd('stop')).catch(() => {}); } catch (e) { /* Fenster zu */ } }
@@ -702,13 +702,13 @@ class Dance {
         input = input || {};
         switch (act) {
             case 'dance_state': return this.state();
-            case 'dance_load': { const f = this.load(input, files); return Object.assign(this.state(), { loaded: f, msg: '💃 Tanz geladen.' }); }
+            case 'dance_load': { const f = this.load(input, files); return Object.assign(this.state(), { loaded: f, msg: '\uE039 Tanz geladen.' }); }
             case 'dance_cfg': this.saveCfg(input); return this.state();
             case 'dance_calibrate': return this.calibrate(input);
             case 'dance_play': return this.play();
             case 'dance_pause': return this.pause();
             case 'dance_seek': return this.seek(input.t);
-            case 'dance_stop': this.stop('stop'); return Object.assign(this.state(), { msg: '⏹ Tanz gestoppt.' });
+            case 'dance_stop': this.stop('stop'); return Object.assign(this.state(), { msg: '\uE036 Tanz gestoppt.' });
             case 'dance_clock': return this.musicClock(input);
             case 'dance_preview': return this.preview(input.t);
             case 'dance_export': case 'dance_morphs': case 'dance_campath': return require('./dancebake').action(this, act, input);   // 9.5.2

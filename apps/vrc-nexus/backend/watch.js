@@ -9,6 +9,7 @@
  *  - Puls vom Uhr-Sensor (Quelle „watch“), Status für die Uhr, Aktionen: Panik/Entwarnung, Consent-Ampel,
  *    Spielzeug stoppen, Schlafmodus, Privat-Modus – 18+-Aktionen nur mit NSFW-Freigabe (prüft das jeweilige Modul)
  */
+const Z = require('./zeichen');   // eigene Zeichen (Schrift der Oberfläche) – alles, was die App verlässt, bleibt reiner Text
 const http = require('http');
 const dgram = require('dgram');
 const crypto = require('crypto');
@@ -139,7 +140,7 @@ class Watch {
         if (this.udp) { try { this.udp.close(); } catch (e) { /* egal */ } }
         this.server = null; this.udp = null; this.port = 0;
     }
-    send(res, code, data) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data)); }
+    send(res, code, data) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(Z.klarAlles(data))); }
     body(req, max = MAX_BODY) {
         return new Promise((ok, bad) => {
             let n = 0; const chunks = [];
@@ -188,7 +189,7 @@ class Watch {
         if (!auth) return this.send(res, 401, { error: 'Nicht gekoppelt.' });
         const { dev, v } = auth, b = v.body || {};
         // 9.4: alles ab hier versiegelt zurück (auch Fehler)
-        const out = (code, data) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Nexus-Sealed': '1' }); res.end(v.sealRes(data)); };
+        const out = (code, data) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Nexus-Sealed': '1' }); res.end(v.sealRes(Z.klarAlles(data))); };
         try { return await this.route(url.pathname, req.method, dev, b, out); }
         catch (e) { return out(e instanceof UserError ? 400 : 500, { error: e.message || 'Fehler' }); }
     }
@@ -205,7 +206,7 @@ class Watch {
         if (path === '/watch/state') { const st = this.state(dev); const bz = this.buzz[dev.id]; if (bz && Date.now() < bz) { st.buzz = bz; delete this.buzz[dev.id]; } return out(200, st); }
         if (path === '/watch/bg' && method === 'POST') {   // 5.2.4: Bild aus der Galerie der Uhr
             this.setBg(b.data);
-            return out(200, { ok: true, msg: '🖼 Hintergrund gespeichert.', state: this.state() });
+            return out(200, { ok: true, msg: '\uE045 Hintergrund gespeichert.', state: this.state() });
         }
         if (path === '/watch/bg') {
             const f = this.bgFile();
@@ -449,7 +450,7 @@ class Watch {
                 if (!d) throw new UserError('Gerät nicht gefunden.');
                 d.nsfw = !(input.on === false || input.on === '0' || input.on === 0);
                 this.saveCfg({ devices: c.devices });
-                return Object.assign(this.status(), { msg: d.nsfw ? '🔞 auf „' + d.name + '“ sichtbar.' : '🙈 🔞 auf „' + d.name + '“ ausgeblendet (Panik & Safeword gehen weiter).' });
+                return Object.assign(this.status(), { msg: d.nsfw ? '18+ auf „' + d.name + '“ sichtbar.' : '\uE033 18+ auf „' + d.name + '“ ausgeblendet (Panik & Safeword gehen weiter).' });
             }
             case 'watch_dev_adult': {   // 8.2: 18+-Freigabe an eine gekoppelte Uhr übertragen oder entziehen
                 const c = this.cfg(), d = c.devices.find(x => x.id === str(input.id));
@@ -462,16 +463,16 @@ class Watch {
                     d.adult = Date.now(); d.adult_off = '';
                 } else { d.adult = 0; d.adult_off = 'manual'; }
                 this.saveCfg({ devices: c.devices });
-                return Object.assign(this.status(), { msg: on ? '🔞 Freigabe auf „' + d.name + '“ übertragen.' : '🔒 Freigabe auf „' + d.name + '“ entzogen.' });
+                return Object.assign(this.status(), { msg: on ? '18+ Freigabe auf „' + d.name + '“ übertragen.' : '\uE026 Freigabe auf „' + d.name + '“ entzogen.' });
             }
             case 'watch_remove': return Object.assign(this.remove(input.id), { msg: 'Uhr entfernt.' });
-            case 'watch_bg': this.setBg(input.data); return Object.assign(this.status(), { msg: '🖼 Hintergrund gespeichert – die Uhr holt ihn gleich.' });
+            case 'watch_bg': this.setBg(input.data); return Object.assign(this.status(), { msg: '\uE045 Hintergrund gespeichert – die Uhr holt ihn gleich.' });
             case 'watch_bg_get': { const b = this.bgFile(); return { data: b ? 'data:image/jpeg;base64,' + b.toString('base64') : '' }; }
             case 'watch_bg_clear': this.clearBg(); return Object.assign(this.status(), { msg: 'Hintergrund entfernt.' });
             case 'watch_find': {
                 const c = this.cfg(), ids = input.id ? [str(input.id)] : c.devices.map(d => d.id);
                 for (const id of ids) this.buzz[id] = Date.now() + 30000;
-                return Object.assign(this.status(), { msg: '🔔 Die Uhr vibriert beim nächsten Abruf (bis zu 5 s).' });
+                return Object.assign(this.status(), { msg: '\uE030 Die Uhr vibriert beim nächsten Abruf (bis zu 5 s).' });
             }
         }
         throw new UserError('Unbekannte Aktion.');

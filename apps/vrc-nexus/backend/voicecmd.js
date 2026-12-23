@@ -15,19 +15,19 @@ const TABS = { freunde: 'friends', friends: 'friends', start: 'home', home: 'hom
     tagebuch: 'diary', diary: 'diary', leistung: 'perf', performance: 'perf', benachrichtigungen: 'notifs', notifications: 'notifs', suche: 'search', search: 'search', kalender: 'calendar', calendar: 'calendar', clubs: 'clubs', galerie: 'gallery', gallery: 'gallery', fotos: 'gallery', photos: 'gallery', 'smart home': 'smarthome', gruppen: 'groups', groups: 'groups', favoriten: 'favs', favorites: 'favs', knöpfe: 'buttons', buttons: 'buttons', welten: 'worlds', worlds: 'worlds', avatare: 'avatars', avatars: 'avatars' };
 /** eingebaute Befehle: [Kennung, Sätze nach dem Weckwort, Beschreibung] */
 const BUILTIN = [
-    ['panic', ['panik', 'panic', 'notaus', 'not aus', 'stopp alles', 'stop everything'], '🚨 Panik (wie der Panik-Knopf)'],
-    ['private_on', ['privat an', 'privat modus an', 'private on', 'private mode on'], '🕶 Privat-Modus an'],
+    ['panic', ['panik', 'panic', 'notaus', 'not aus', 'stopp alles', 'stop everything'], '\uE01E Panik (wie der Panik-Knopf)'],
+    ['private_on', ['privat an', 'privat modus an', 'private on', 'private mode on'], '\uE05D Privat-Modus an'],
     ['private_off', ['privat aus', 'privat modus aus', 'private off', 'private mode off'], 'Privat-Modus aus'],
-    ['break', ['pause', 'ich mache pause', 'break', 'taking a break'], '🌿 Pause eintragen (Pausen-Coach)'],
-    ['light_off', ['licht aus', 'lights off'], '💡 Smart-Home-Licht aus'],
-    ['light_on', ['licht an', 'lights on'], '💡 Smart-Home-Licht an (weiß)'],
-    ['status_busy', ['beschäftigt', 'status beschäftigt', 'busy', 'status busy'], '🔴 VRChat-Status „Beschäftigt“'],
-    ['status_online', ['online', 'status online', 'status aktiv'], '🟢 VRChat-Status „Online“'],
-    ['status_join', ['join me', 'status join me'], '🔵 VRChat-Status „Join Me“'],
-    ['obs_scene', ['szene *', 'scene *'], '🎬 OBS-Szene wechseln (Name danach sagen)'],
-    ['open', ['öffne *', 'open *', 'zeig *', 'show *'], '📂 Seite öffnen (Freunde, Start, Feed, Tagebuch, Leistung, Einstellungen …)'],
-    ['button', ['knopf *', 'button *'], '🔘 Knopf aus dem Knopf-Baukasten (Name danach sagen)'],
-    ['help', ['hilfe', 'help', 'was kannst du'], '❔ zeigt alle Befehle'],
+    ['break', ['pause', 'ich mache pause', 'break', 'taking a break'], '\uE06D Pause eintragen (Pausen-Coach)'],
+    ['light_off', ['licht aus', 'lights off'], '\uE06B Smart-Home-Licht aus'],
+    ['light_on', ['licht an', 'lights on'], '\uE06B Smart-Home-Licht an (weiß)'],
+    ['status_busy', ['beschäftigt', 'status beschäftigt', 'busy', 'status busy'], '\uE103 VRChat-Status „Beschäftigt“'],
+    ['status_online', ['online', 'status online', 'status aktiv'], '\uE100 VRChat-Status „Online“'],
+    ['status_join', ['join me', 'status join me'], '\uE107 VRChat-Status „Join Me“'],
+    ['obs_scene', ['szene *', 'scene *'], '\uE047 OBS-Szene wechseln (Name danach sagen)'],
+    ['open', ['öffne *', 'open *', 'zeig *', 'show *'], '\uE043 Seite öffnen (Freunde, Start, Feed, Tagebuch, Leistung, Einstellungen …)'],
+    ['button', ['knopf *', 'button *'], '\uE02D Knopf aus dem Knopf-Baukasten (Name danach sagen)'],
+    ['help', ['hilfe', 'help', 'was kannst du'], '\uE022 zeigt alle Befehle'],
 ];
 
 class VoiceCmd {
@@ -66,7 +66,7 @@ class VoiceCmd {
         const hit = this.parse(text);
         if (!hit) return null;
         let r;
-        try { r = await this.run(hit.id, hit.arg); } catch (e) { r = { msg: '⚠ ' + e.message }; }
+        try { r = await this.run(hit.id, hit.arg); } catch (e) { r = { msg: '\uE01E ' + e.message }; }
         this.last = Object.assign({ at: Date.now(), id: hit.id, text: cut(str(text), 120) }, r);
         if (c.feedback && this.app.game && this.app.game.osc && r.ok !== false && hit.id !== 'unknown' && !(this.app.nsfw && this.app.nsfw.private)) this.app.game.oscSend('typing', { on: '' }).catch(() => {});
         return Object.assign({ id: hit.id }, r);
@@ -76,24 +76,24 @@ class VoiceCmd {
         switch (id) {
             case 'panic': {
                 if (a.nsfw) await a.nsfw.panic();
-                return { msg: '🚨 Panik ausgelöst.' };
+                return { msg: '\uE01E Panik ausgelöst.' };
             }
             case 'private_on': case 'private_off': {
                 const on = id === 'private_on';
                 if (a.nsfwsafe && a.nsfwsafe.setPrivate) a.nsfwsafe.setPrivate(on); else if (a.nsfw) a.nsfw.private = on;
-                return { msg: on ? '🕶 Privat-Modus an' : 'Privat-Modus aus' };
+                return { msg: on ? '\uE05D Privat-Modus an' : 'Privat-Modus aus' };
             }
-            case 'break': if (!a.coach) throw new UserError('Pausen-Coach fehlt.'); a.coach.breakTaken(); return { msg: '🌿 Pause eingetragen.' };
+            case 'break': if (!a.coach) throw new UserError('Pausen-Coach fehlt.'); a.coach.breakTaken(); return { msg: '\uE06D Pause eingetragen.' };
             case 'light_off': case 'light_on': {
                 if (!a.smarthome) throw new UserError('Smart-Home fehlt.');
                 const r = await a.smarthome.apply(id === 'light_off' ? { event: 'voice', color: '#000000', bri: 0 } : { event: 'voice', color: '#ffffff', bri: 80 });
                 if (!r.sent && !r.failed) throw new UserError('Kein Smart-Home-Ziel eingerichtet.');
-                return { msg: '💡 Licht ' + (id === 'light_off' ? 'aus' : 'an') + (r.failed ? ' (' + r.failed + ' Fehler)' : '') };
+                return { msg: '\uE06B Licht ' + (id === 'light_off' ? 'aus' : 'an') + (r.failed ? ' (' + r.failed + ' Fehler)' : '') };
             }
             case 'status_busy': case 'status_online': case 'status_join': {
                 const status = { status_busy: 'busy', status_online: 'active', status_join: 'join me' }[id];
                 await a.post({ act: 'status', status, desc: '' }, {});
-                return { msg: '✔ Status: ' + status };
+                return { msg: '\uE00C Status: ' + status };
             }
             case 'obs_scene': {
                 if (!a.obs) throw new UserError('OBS fehlt.');
@@ -101,12 +101,12 @@ class VoiceCmd {
                 const want = norm(arg), pick = list.find(s => norm(s) === want) || list.find(s => norm(s).includes(want)) || '';
                 if (!pick) throw new UserError('OBS-Szene „' + arg + '“ nicht gefunden.');
                 await a.obs.scene(pick);
-                return { msg: '🎬 ' + pick };
+                return { msg: '\uE047 ' + pick };
             }
             case 'open': {
                 const w = norm(arg).replace(/^(die|den|das|the|meine|my) /, ''), tab = TABS[w];
                 if (!tab) throw new UserError('Seite „' + arg + '“ kenne ich nicht.');
-                return { msg: '📂 ' + arg, tab };
+                return { msg: '\uE043 ' + arg, tab };
             }
             case 'button': {
                 if (!a.buttons) throw new UserError('Knöpfe fehlen.');
@@ -115,10 +115,10 @@ class VoiceCmd {
                 for (const p of a.buttons.cfg().pages) for (const b of p.buttons) { const l = norm(b.label); if (l && (l === want || (!pick && l.includes(want)))) pick = b; }
                 if (!pick) throw new UserError('Knopf „' + arg + '“ nicht gefunden.');
                 const r = await a.buttons.run(pick.id);
-                return Object.assign({ msg: '🔘 ' + pick.label }, r && r.tab ? { tab: r.tab } : {});
+                return Object.assign({ msg: '\uE02D ' + pick.label }, r && r.tab ? { tab: r.tab } : {});
             }
-            case 'help': return { msg: '🗣 ' + this.cfg().wake + ' + ' + BUILTIN.map(b => b[1][0].replace(' *', ' …')).join(', ') };
-            default: return { ok: false, msg: '🤔 Befehl „' + arg + '“ nicht erkannt – sag „' + this.cfg().wake + ' Hilfe“.' };
+            case 'help': return { msg: '\uE03F ' + this.cfg().wake + ' + ' + BUILTIN.map(b => b[1][0].replace(' *', ' …')).join(', ') };
+            default: return { ok: false, msg: '\uE022 Befehl „' + arg + '“ nicht erkannt – sag „' + this.cfg().wake + ' Hilfe“.' };
         }
     }
     status() { return { cfg: this.cfg(), commands: BUILTIN.map(b => ({ id: b[0], say: b[1].slice(0, 2), label: b[2] })), tabs: Object.keys(TABS), last: this.last, speech: !!this.app.speech }; }
@@ -127,7 +127,7 @@ class VoiceCmd {
             case 'vcmd_status': return this.status();
             case 'vcmd_cfg': this.saveCfg(input); return Object.assign(this.status(), { msg: 'Gespeichert.' });
             case 'vcmd_run': { const id = str(input.id); if (!BUILTIN.some(b => b[0] === id) || ['open', 'button', 'obs_scene', 'help'].includes(id)) throw new UserError('Unbekannter Befehl.'); return Object.assign({ id }, await this.run(id, '')); }   // 8.0.5 Handmenü
-            case 'vcmd_try': { const r = this.parse(input.text); return { hit: r, msg: r ? (r.id === 'unknown' ? '🤔 kein Befehl: „' + r.arg + '“' : '✔ ' + (BUILTIN.find(b => b[0] === r.id) || ['', '', r.id])[2] + (r.arg ? ': ' + r.arg : '')) : 'Kein Befehl (Weckwort fehlt).' }; }   // nur prüfen, nichts auslösen
+            case 'vcmd_try': { const r = this.parse(input.text); return { hit: r, msg: r ? (r.id === 'unknown' ? '\uE022 kein Befehl: „' + r.arg + '“' : '\uE00C ' + (BUILTIN.find(b => b[0] === r.id) || ['', '', r.id])[2] + (r.arg ? ': ' + r.arg : '')) : 'Kein Befehl (Weckwort fehlt).' }; }   // nur prüfen, nichts auslösen
         }
         throw new UserError('Unbekannte Aktion.');
     }

@@ -98,11 +98,11 @@ class Scenes {
     async action(act, input) {
         switch (act) {
             case 'toys_scenes': return { scenes: this.list(), running: this.state(), patterns: this.toys.allPatterns() };
-            case 'toys_scenes_save': return Object.assign(this.save(input), { msg: '🎬 Szene gespeichert.' });
+            case 'toys_scenes_save': return Object.assign(this.save(input), { msg: '\uE047 Szene gespeichert.' });
             case 'toys_scenes_delete': return { scenes: this.remove(input.id), msg: 'Szene gelöscht.' };
-            case 'toys_scenes_play': { const s = this.play(input.id); return { running: s, msg: '🎬 ' + s.name + ' läuft – Rot oder ⏹ stoppt sofort.' }; }
-            case 'toys_scenes_skip': return { running: this.skip(), msg: '⏭ Nächster Schritt.' };
-            case 'toys_scenes_stop': { this.stop(); await this.toys.stopAll(); return { running: null, msg: '🎬 Szene beendet – Zeit für Aftercare 💞' }; }
+            case 'toys_scenes_play': { const s = this.play(input.id); return { running: s, msg: '\uE047 ' + s.name + ' läuft – Rot oder \uE036 stoppt sofort.' }; }
+            case 'toys_scenes_skip': return { running: this.skip(), msg: '\uE038 Nächster Schritt.' };
+            case 'toys_scenes_stop': { this.stop(); await this.toys.stopAll(); return { running: null, msg: '\uE047 Szene beendet – Zeit für Aftercare \uE02F' }; }
         }
         throw new UserError('Unbekannte Aktion.');
     }

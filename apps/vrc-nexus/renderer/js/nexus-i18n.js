@@ -28,7 +28,7 @@
     const D = () => (window.NexusDict || {})[lang] || null;
     const RX = () => ((window.NexusDict || {}).rx || {})[lang] || [];
     // Zeichen am Anfang/Ende, die nicht übersetzt werden (Emojis, Pfeile, Doppelpunkt …)
-    const HEAD = /^[^\p{L}\p{N}„"(]+/u, TAIL = /[\s:…→←▾▸▶◀·.!?)"“]+$/u;
+    const HEAD = /^[^\p{L}\p{N}„"(]+/u, TAIL = /[\s:…→←▾▸▶◀·.!?)"“\uE000-\uE1FF]+$/u;
     const SKIP = 'script, style, textarea, code, pre, .fmt, .md, .p18-bio, .cm-prof p, .cm-post header b, .w-note, .ch-name, [contenteditable], [data-no-i18n], .vx-feed-txt i, .hm-pre, .sb-msg, .hm-log, .bt-l, .mo-n, .mo-chips';
 
     /** übersetzt einen Text (mit Emojis/Satzzeichen drumherum); null = unbekannt */
@@ -38,6 +38,10 @@
         const t = text.trim().replace(/\s+/g, ' ');     // Zeilenumbrüche/Einrückung aus dem HTML zusammenfassen
         if (!t) return null;
         if (d[t] !== undefined) return d[t];
+        // eigene Zeichen mitten im Satz stehen nicht im Wörterbuch → ohne sie nachschlagen (vorne/hinten bleiben sie erhalten, s. u.)
+        const ohne = window.GN_Z ? window.GN_Z.klar(t) : t;
+        const innen = ohne !== t && !/^[\uE000-\uE1FF]/.test(t) && !/[\uE000-\uE1FF]$/.test(t);
+        if (innen && d[ohne.replace(/\s+/g, ' ').trim()] !== undefined) return d[ohne.replace(/\s+/g, ' ').trim()];
         const tp = /^(.+?)([.!?])$/.exec(t);   // Schlüssel ohne Schlusspunkt (z. B. Text endet auf „…“.)
         if (tp && d[tp[1]] !== undefined) return d[tp[1]] + tp[2];
         const h = (t.match(HEAD) || [''])[0], rest = t.slice(h.length);
@@ -170,13 +174,13 @@
         const TH = (window.NexusApp && window.NexusApp.THEMES) || null;
         const cur = document.documentElement.dataset.themeChoice || document.documentElement.dataset.theme || 'neon';
         const L = { de: ['Sprache', 'Theme'], en: ['Language', 'Theme'], fr: ['Langue', 'Thème'], ja: ['言語', 'テーマ'] }[lang] || ['Language', 'Theme'];   // 9.2: Community-Sprachen → Englisch
-        const TN = { neon: { en: '🌃 Neon', fr: '🌃 Néon', ja: '🌃 ネオン' }, midnight: { en: '🌌 Midnight', fr: '🌌 Minuit', ja: '🌌 ミッドナイト' }, snow: { en: '❄️ Snow', fr: '❄️ Neige', ja: '❄️ スノー' }, sakura: { en: '🌸 Sakura', fr: '🌸 Sakura', ja: '🌸 さくら' }, beach: { en: '🌴 Neon Beach', fr: '🌴 Neon Beach', ja: '🌴 ネオンビーチ' }, warm: { en: '🍂 Warm', fr: '🍂 Chaleureux', ja: '🍂 ウォーム' }, auto: { en: '🌗 Automatic', fr: '🌗 Automatique', ja: '🌗 自動' } };
-        box.innerHTML = '<div class="i18n-menu" role="menu" data-m="lang"' + (open === 'lang' ? '' : ' hidden') + '><b>' + L[0] + '</b>' + '<button type="button" data-lang="auto" class="' + (choice === 'auto' ? 'on' : '') + '"><i class="i18n-auto">🌐</i>' + ({ de: 'Automatisch', en: 'Automatic', fr: 'Automatique', ja: '自動' }[lang] || 'Automatic') + '</button>' + Object.entries(LANGS).map(([k, v]) => '<button type="button" data-lang="' + k + '" class="' + (k === choice ? 'on' : '') + '"><i>' + (FLAG[k] || GLOBE) + '</i>' + escT(v[0]) + '</button>').join('') + '</div>'
-            + (TH ? '<div class="i18n-menu" role="menu" data-m="theme"' + (open === 'theme' ? '' : ' hidden') + '><b>' + L[1] + '</b>' + Object.entries(TH).map(([k, v]) => '<button type="button" data-theme="' + k + '" class="' + (k === cur ? 'on' : '') + '"><i class="th-sw">' + v[2].map(c => '<span style="background:' + c + '"></span>').join('') + '</i>' + ((TN[k] || {})[lang] || v[0]) + '<small>' + (v[1] === 'light' ? '☀' : v[1] === 'auto' ? '◐' : '☾') + '</small></button>').join('') + '</div>' : '')
-            + '<span class="i18n-btns">' + (TH ? '<button type="button" class="i18n-fab" data-open="theme" title="' + L[1] + '" aria-label="' + L[1] + '" aria-haspopup="true" aria-expanded="' + (open === 'theme') + '">🎨</button>' : '')
+        const TN = { neon: { en: '\uE045 Neon', fr: '\uE045 Néon', ja: '\uE045 ネオン' }, midnight: { en: '\uE045 Midnight', fr: '\uE045 Minuit', ja: '\uE045 ミッドナイト' }, snow: { en: '\uE069 Snow', fr: '\uE069 Neige', ja: '\uE069 スノー' }, sakura: { en: '\uE06D Sakura', fr: '\uE06D Sakura', ja: '\uE06D さくら' }, beach: { en: '\uE06D Neon Beach', fr: '\uE06D Neon Beach', ja: '\uE06D ネオンビーチ' }, warm: { en: '\uE06D Warm', fr: '\uE06D Chaleureux', ja: '\uE06D ウォーム' }, auto: { en: '\uE068 Automatic', fr: '\uE068 Automatique', ja: '\uE068 自動' } };
+        box.innerHTML = '<div class="i18n-menu" role="menu" data-m="lang"' + (open === 'lang' ? '' : ' hidden') + '><b>' + L[0] + '</b>' + '<button type="button" data-lang="auto" class="' + (choice === 'auto' ? 'on' : '') + '"><i class="i18n-auto">\uE03D</i>' + ({ de: 'Automatisch', en: 'Automatic', fr: 'Automatique', ja: '自動' }[lang] || 'Automatic') + '</button>' + Object.entries(LANGS).map(([k, v]) => '<button type="button" data-lang="' + k + '" class="' + (k === choice ? 'on' : '') + '"><i>' + (FLAG[k] || GLOBE) + '</i>' + escT(v[0]) + '</button>').join('') + '</div>'
+            + (TH ? '<div class="i18n-menu" role="menu" data-m="theme"' + (open === 'theme' ? '' : ' hidden') + '><b>' + L[1] + '</b>' + Object.entries(TH).map(([k, v]) => '<button type="button" data-theme="' + k + '" class="' + (k === cur ? 'on' : '') + '"><i class="th-sw">' + v[2].map(c => '<span style="background:' + c + '"></span>').join('') + '</i>' + ((TN[k] || {})[lang] || v[0]) + '<small>' + (v[1] === 'light' ? '\uE067' : v[1] === 'auto' ? '◐' : '☾') + '</small></button>').join('') + '</div>' : '')
+            + '<span class="i18n-btns">' + (TH ? '<button type="button" class="i18n-fab" data-open="theme" title="' + L[1] + '" aria-label="' + L[1] + '" aria-haspopup="true" aria-expanded="' + (open === 'theme') + '">\uE06A</button>' : '')
             // 3.3.2: zwischen Design und Sprache – 👑 Admin (Besitzerin) und 🛡 Moderation (Besitzerin + Mods), sonst nichts
-            + (document.body.classList.contains('is-owner') ? '<button type="button" class="i18n-fab i18n-admin" data-admin="owner" title="Admin" aria-label="Admin">👑</button>' : '')
-            + (document.body.classList.contains('is-owner') || document.body.classList.contains('is-mod') ? '<button type="button" class="i18n-fab i18n-admin" data-admin="mod" title="Moderation" aria-label="Moderation">🛡</button>' : '')
+            + (document.body.classList.contains('is-owner') ? '<button type="button" class="i18n-fab i18n-admin" data-admin="owner" title="Admin" aria-label="Admin">\uE064</button>' : '')
+            + (document.body.classList.contains('is-owner') || document.body.classList.contains('is-mod') ? '<button type="button" class="i18n-fab i18n-admin" data-admin="mod" title="Moderation" aria-label="Moderation">\uE029</button>' : '')
             + '<button type="button" class="i18n-fab" data-open="lang" title="' + L[0] + '" aria-label="' + L[0] + ': ' + escT(LANGS[lang][0]) + '" aria-haspopup="true" aria-expanded="' + (open === 'lang') + '"><i>' + (FLAG[lang] || GLOBE) + '</i></button></span>';
     }
     function setTheme(k) {
@@ -201,7 +205,9 @@
         for (const [k, v] of Object.entries((over && over.langs) || {})) {
             if (k === 'de' || !/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(k) || !v || typeof v.strings !== 'object') continue;
             const ok = {};
-            for (const [de, val] of Object.entries(v.strings)) if (typeof val === 'string' && (!tools || !tools.check(de, val))) ok[de] = val;
+            // Ersatz-Dateien älterer Versionen haben noch Emojis in Schlüssel und Text → beide ohne Zeichen verwenden
+            const rein = x => x.replace(/(?![©®™✓✕★☆▶◀])\p{Extended_Pictographic}\uFE0F? ?/gu, '').trim();
+            for (const [de, val] of Object.entries(v.strings)) if (typeof val === 'string' && (!tools || !tools.check(de, val))) ok[rein(de) || de] = rein(val) || val;
             d[k] = Object.assign(d[k] || {}, ok);
             if (!LANGS[k]) LANGS[k] = [String(v.name || k).slice(0, 40) + ' · Community', k];
         }

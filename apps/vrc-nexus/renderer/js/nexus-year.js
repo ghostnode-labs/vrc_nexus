@@ -59,34 +59,34 @@
         const toolbar = '<div class="nx-row rc-bar"><span class="chips" id="yrYears" role="group" aria-label="' + esc(T('Jahr wählen')) + '">'
             + d.years.map(y => '<button type="button" class="chip' + (y === d.year ? ' on' : '') + '" data-yr="' + y + '" aria-pressed="' + (y === d.year) + '">' + y + '</button>').join('') + '</span>'
             + '<span class="nx-row"><label class="yr-hide"><input type="checkbox" id="yrHide"' + (hide ? ' checked' : '') + '> ' + esc(T('Namen auf der Karte ausblenden')) + '</label>'
-            + '<button type="button" class="btn btn-sm btn-gold" data-yr-png>🖼 ' + esc(T('Karte als Bild speichern')) + '</button></span></div>';
+            + '<button type="button" class="btn btn-sm btn-gold" data-yr-png>\uE045 ' + esc(T('Karte als Bild speichern')) + '</button></span></div>';
         if (d.empty) {
             box.innerHTML = toolbar + '<div class="nc-empty">' + esc(T('Für ' + d.year + ' gibt es noch keine Daten. Der Jahresrückblick entsteht aus dem Spiel-Log – er füllt sich, sobald VRChat mit VRC Nexus läuft.')) + '</div>';
             return;
         }
-        const hero = '<section class="panel sz-xl rc-hero" data-card="jahr-ueberblick"><h2>🎉 ' + esc(T('Mein VRChat-Jahr')) + ' ' + d.year + '</h2><div class="rc-kpis">'
-            + kpi('⏱', hm(t.playtime), 'Spielzeit', delta(t.playtime, pv('playtime'))) + kpi('🎮', num(t.sessions), 'Sitzungen', delta(t.sessions, pv('sessions')))
-            + kpi('📅', num(t.active_days), 'aktive Tage', delta(t.active_days, pv('active_days'))) + kpi('🌐', num(t.worlds), 'Welten', delta(t.worlds, pv('worlds')))
-            + kpi('👋', num(t.people), 'Leute getroffen', delta(t.people, pv('people'))) + kpi('💛', num(t.new_friends), 'neue Freunde', delta(t.new_friends, pv('new_friends')))
-            + kpi('📸', num(t.photos), 'Fotos', delta(t.photos, pv('photos'))) + kpi('🎭', num(t.avatars), 'Avatare getragen', delta(t.avatars, pv('avatars'))) + '</div>'
+        const hero = '<section class="panel sz-xl rc-hero" data-card="jahr-ueberblick"><h2>\uE071 ' + esc(T('Mein VRChat-Jahr')) + ' ' + d.year + '</h2><div class="rc-kpis">'
+            + kpi('\uE02A', hm(t.playtime), 'Spielzeit', delta(t.playtime, pv('playtime'))) + kpi('\uE05C', num(t.sessions), 'Sitzungen', delta(t.sessions, pv('sessions')))
+            + kpi('\uE04D', num(t.active_days), 'aktive Tage', delta(t.active_days, pv('active_days'))) + kpi('\uE03D', num(t.worlds), 'Welten', delta(t.worlds, pv('worlds')))
+            + kpi('\uE039', num(t.people), 'Leute getroffen', delta(t.people, pv('people'))) + kpi('\uE02F', num(t.new_friends), 'neue Freunde', delta(t.new_friends, pv('new_friends')))
+            + kpi('\uE046', num(t.photos), 'Fotos', delta(t.photos, pv('photos'))) + kpi('\uE06E', num(t.avatars), 'Avatare getragen', delta(t.avatars, pv('avatars'))) + '</div>'
             + (d.prev ? '' : '<p class="muted small">' + esc(T('Kein Vorjahr zum Vergleichen in den Daten.')) + '</p>') + '</section>';
         const hl = [];
-        if (d.streak.days > 1) hl.push('🔥 ' + esc(T('Längste Serie')) + ': <b>' + d.streak.days + ' ' + esc(T('Tage in Folge')) + '</b> (' + esc(dd(d.streak.from)) + ' – ' + esc(dd(d.streak.to)) + ')');
-        if (d.longest_session) hl.push('🏆 ' + esc(T('Längste Sitzung')) + ': <b>' + esc(hm(d.longest_session.seconds)) + '</b> (' + esc(dt(d.longest_session.start)) + ')');
-        if (d.busiest_days.length) hl.push('📆 ' + esc(T('Meistgespielter Tag')) + ': <b>' + esc(dd(d.busiest_days[0].date)) + '</b> – ' + esc(hm(d.busiest_days[0].seconds)));
-        if (d.first_session) hl.push('🌅 ' + esc(T('Erste Sitzung')) + ': ' + esc(dt(d.first_session.start)) + ' · ' + esc(d.first_session.world || '–'));
-        if (d.last_session) hl.push('🌙 ' + esc(T('Letzte Sitzung')) + ': ' + esc(dt(d.last_session.start)) + ' · ' + esc(d.last_session.world || '–'));
+        if (d.streak.days > 1) hl.push('\uE066 ' + esc(T('Längste Serie')) + ': <b>' + d.streak.days + ' ' + esc(T('Tage in Folge')) + '</b> (' + esc(dd(d.streak.from)) + ' – ' + esc(dd(d.streak.to)) + ')');
+        if (d.longest_session) hl.push('\uE063 ' + esc(T('Längste Sitzung')) + ': <b>' + esc(hm(d.longest_session.seconds)) + '</b> (' + esc(dt(d.longest_session.start)) + ')');
+        if (d.busiest_days.length) hl.push('\uE04D ' + esc(T('Meistgespielter Tag')) + ': <b>' + esc(dd(d.busiest_days[0].date)) + '</b> – ' + esc(hm(d.busiest_days[0].seconds)));
+        if (d.first_session) hl.push('\uE045 ' + esc(T('Erste Sitzung')) + ': ' + esc(dt(d.first_session.start)) + ' · ' + esc(d.first_session.world || '–'));
+        if (d.last_session) hl.push('\uE068 ' + esc(T('Letzte Sitzung')) + ': ' + esc(dt(d.last_session.start)) + ' · ' + esc(d.last_session.world || '–'));
         const cards = '<div class="rc-grid">' + hero
-            + '<section class="panel sz-xl" data-card="jahr-heatmap"><h3>🔥 ' + esc(T('Wann du spielst')) + '</h3>' + heatmap(d) + '</section>'
-            + '<section class="panel sz-m" data-card="jahr-monate"><h3>📊 ' + esc(T('Spielzeit je Monat')) + '</h3>' + months(d) + '</section>'
-            + '<section class="panel sz-m" data-card="jahr-highlights"><h3>✨ ' + esc(T('Highlights')) + '</h3>' + (hl.length ? hl.map(x => '<p class="yr-hl">' + x + '</p>').join('') : '<p class="muted">–</p>')
+            + '<section class="panel sz-xl" data-card="jahr-heatmap"><h3>\uE066 ' + esc(T('Wann du spielst')) + '</h3>' + heatmap(d) + '</section>'
+            + '<section class="panel sz-m" data-card="jahr-monate"><h3>\uE054 ' + esc(T('Spielzeit je Monat')) + '</h3>' + months(d) + '</section>'
+            + '<section class="panel sz-m" data-card="jahr-highlights"><h3>\uE071 ' + esc(T('Highlights')) + '</h3>' + (hl.length ? hl.map(x => '<p class="yr-hl">' + x + '</p>').join('') : '<p class="muted">–</p>')
             + (d.busiest_days.length > 1 ? '<h4>' + esc(T('Meistgespielte Tage')) + '</h4>' + rows(d.busiest_days, x => esc(dd(x.date)) + '<span>' + esc(hm(x.seconds)) + '</span>') : '') + '</section>'
-            + '<section class="panel sz-m" data-card="jahr-welten"><h3>🌐 ' + esc(T('Top-Welten')) + '</h3>' + rows(d.top_worlds, w => '<span class="yr-nm">' + esc(w.name || '–') + '</span><span>' + esc(hm(w.seconds)) + ' · ' + w.visits + '×</span>') + '</section>'
-            + '<section class="panel sz-m" data-card="jahr-leute"><h3>👥 ' + esc(T('Am meisten Zeit mit')) + '</h3>' + rows(d.top_people, x => (x.friend ? '💛 ' : '') + '<span class="yr-nm">' + esc(x.name) + '</span><span>' + esc(hm(x.seconds)) + ' · ' + x.meets + '×</span>') + '</section>'
-            + '<section class="panel sz-m" data-card="jahr-freunde"><h3>💛 ' + esc(T('Freunde, die du oft getroffen hast')) + '</h3>' + rows(d.top_friends, x => '<span class="yr-nm">' + esc(x.name) + '</span><span>' + esc(hm(x.seconds)) + ' · ' + x.meets + '×</span>') + '</section>'
-            + '<section class="panel sz-m" data-card="jahr-neue-freunde"><h3>🤝 ' + esc(T('Neue Freunde')) + ' (' + num(t.new_friends) + ')</h3>' + (d.new_friends.length ? d.new_friends.map(f => '<div class="rc-row"><span class="yr-nm">' + esc(f.name) + '</span><span>' + esc(new Date(f.ts * 1000).toLocaleDateString(loc())) + '</span></div>').join('') : '<p class="muted">–</p>') + '</section>'
-            + '<section class="panel sz-m" data-card="jahr-avatare"><h3>🎭 ' + esc(T('Avatare')) + '</h3>' + rows(d.avatars, a => '<span class="yr-nm">' + esc(a.name) + '</span><span>' + a.n + '× ' + esc(T('gewechselt')) + '</span>') + '</section>'
-            + '<section class="panel sz-xl" data-card="jahr-karte"><h3>🖼 ' + esc(T('Teilen-Karte')) + '</h3><p class="muted small">' + esc(T('Wird nur hier im Fenster gezeichnet – nichts wird hochgeladen. Mit „Namen ausblenden“ stehen keine Namen von Leuten, Welten oder Avataren darauf.')) + '</p>'
+            + '<section class="panel sz-m" data-card="jahr-welten"><h3>\uE03D ' + esc(T('Top-Welten')) + '</h3>' + rows(d.top_worlds, w => '<span class="yr-nm">' + esc(w.name || '–') + '</span><span>' + esc(hm(w.seconds)) + ' · ' + w.visits + '×</span>') + '</section>'
+            + '<section class="panel sz-m" data-card="jahr-leute"><h3>\uE03A ' + esc(T('Am meisten Zeit mit')) + '</h3>' + rows(d.top_people, x => (x.friend ? '\uE02F ' : '') + '<span class="yr-nm">' + esc(x.name) + '</span><span>' + esc(hm(x.seconds)) + ' · ' + x.meets + '×</span>') + '</section>'
+            + '<section class="panel sz-m" data-card="jahr-freunde"><h3>\uE02F ' + esc(T('Freunde, die du oft getroffen hast')) + '</h3>' + rows(d.top_friends, x => '<span class="yr-nm">' + esc(x.name) + '</span><span>' + esc(hm(x.seconds)) + ' · ' + x.meets + '×</span>') + '</section>'
+            + '<section class="panel sz-m" data-card="jahr-neue-freunde"><h3>\uE03A ' + esc(T('Neue Freunde')) + ' (' + num(t.new_friends) + ')</h3>' + (d.new_friends.length ? d.new_friends.map(f => '<div class="rc-row"><span class="yr-nm">' + esc(f.name) + '</span><span>' + esc(new Date(f.ts * 1000).toLocaleDateString(loc())) + '</span></div>').join('') : '<p class="muted">–</p>') + '</section>'
+            + '<section class="panel sz-m" data-card="jahr-avatare"><h3>\uE06E ' + esc(T('Avatare')) + '</h3>' + rows(d.avatars, a => '<span class="yr-nm">' + esc(a.name) + '</span><span>' + a.n + '× ' + esc(T('gewechselt')) + '</span>') + '</section>'
+            + '<section class="panel sz-xl" data-card="jahr-karte"><h3>\uE045 ' + esc(T('Teilen-Karte')) + '</h3><p class="muted small">' + esc(T('Wird nur hier im Fenster gezeichnet – nichts wird hochgeladen. Mit „Namen ausblenden“ stehen keine Namen von Leuten, Welten oder Avataren darauf.')) + '</p>'
             + '<canvas id="yrCard" class="yr-card" width="1080" height="1350" role="img" aria-label="' + esc(T('Vorschau der Teilen-Karte')) + '"></canvas></section></div>';
         box.innerHTML = toolbar + cards;
         drawCard(box.querySelector('#yrCard'), d, hide);
@@ -128,7 +128,7 @@
             c.fillStyle = '#b9c7da'; c.font = '500 28px ' + F; c.textAlign = 'center'; c.fillText(wd(i), x + 56, 1128); c.textAlign = 'left';
         });
         // Top 3 (ohne Namen: nur Platzhalter)
-        const lists = [['🌐 ' + T('Top-Welten'), d.top_worlds.slice(0, 3).map(w => w.name || '–')], ['👥 ' + T('Am meisten Zeit mit'), d.top_people.slice(0, 3).map(p => p.name)]];
+        const lists = [['\uE03D ' + T('Top-Welten'), d.top_worlds.slice(0, 3).map(w => w.name || '–')], ['\uE03A ' + T('Am meisten Zeit mit'), d.top_people.slice(0, 3).map(p => p.name)]];
         lists.forEach(([title, items], k) => {
             const x = 72 + k * 480;
             c.fillStyle = '#f3c262'; c.font = '700 30px ' + F; c.fillText(fit(c, title, 440), x, 1190);
@@ -157,7 +157,7 @@
         const my = ++busy;
         year = y || year;
         box.innerHTML = '<div class="vx-loading">…</div>';
-        UI.api('ins_year', { year }).then(d => { if (my !== busy) return; data = d; year = d.year; render(); }).catch(e => { if (my === busy) box.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });
+        UI.api('ins_year', { year }).then(d => { if (my !== busy) return; data = d; year = d.year; render(); }).catch(e => { if (my === busy) box.innerHTML = '<div class="vx-error">\uE01E ' + esc(e.message) + '</div>'; });
     }
     box.addEventListener('click', e => {
         const y = e.target.closest('[data-yr]'); if (y) { load(+y.dataset.yr); return; }

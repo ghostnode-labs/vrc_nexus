@@ -13,7 +13,7 @@ const crypto = require('crypto');
 const { str, cut, UserError } = require('./util');
 
 const FORMAT = 'nexus-template', VERSION = 1;
-const KINDS = { chatbox: ['💬', 'Chatbox'], scene: ['🎬', 'Overlays / Szene'], buttons: ['🎛', 'Tasten'] };
+const KINDS = { chatbox: ['\uE03F', 'Chatbox'], scene: ['\uE047', 'Overlays / Szene'], buttons: ['\uE03B', 'Tasten'] };
 const LIM = { text: 32 * 1024, user: 60, name: 40, note: 200, chat: 144, buttons: 24 };
 const BAD_TEXT = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩﻿]/;
 const PERSONAL = ['user', 'avatar', 'world', 'group'];   // persönliche IDs: nicht exportieren
@@ -119,19 +119,19 @@ class Templates {
     /** Kopie anlegen (Schnellknopf / Nexus-Szene / Knopf-Seite) – nichts bestehendes wird überschrieben */
     apply(tid) {
         const t = this.find(tid), d = this.cleanData(t.kind, t.data);
-        if (t.kind === 'chatbox') { this.app.game.presetSave(t.name, 'chatbox', { text: d.text }); return { msg: '💬 Schnellknopf „' + t.name + '“ angelegt.' }; }
+        if (t.kind === 'chatbox') { this.app.game.presetSave(t.name, 'chatbox', { text: d.text }); return { msg: '\uE03F Schnellknopf „' + t.name + '“ angelegt.' }; }
         if (t.kind === 'scene') {
             const s = this.app.studio, c = s.cfg();
             if (c.presets.length >= 30) throw new UserError('Höchstens 30 Nexus-Szenen.');
             const p = s.clean(Object.assign({ name: t.name }, d, { id: '' }));
             c.presets.push(p); s.write(c);
-            return { msg: '🎬 Nexus-Szene „' + t.name + '“ angelegt.' };
+            return { msg: '\uE047 Nexus-Szene „' + t.name + '“ angelegt.' };
         }
         const b = this.app.buttons, c = b.cfg();
         if (c.pages.length >= 12) throw new UserError('Höchstens 12 Seiten.');
         c.pages.push({ id: '', name: cut(t.name, 20), buttons: d.buttons });
         b.save({ cfg: c, quiet: 1 });
-        return { msg: '🎛 Seite „' + t.name + '“ angelegt.' };
+        return { msg: '\uE03B Seite „' + t.name + '“ angelegt.' };
     }
     export(tid) {
         const t = this.find(tid), o = { format: FORMAT, v: VERSION, kind: t.kind, name: t.name };

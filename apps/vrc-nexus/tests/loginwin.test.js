@@ -143,9 +143,9 @@ module.exports = function (test) {
         assert.ok(L.hint('xx'), 'unbekannte Sprache → Englisch');
         const h = L.barHtml('https://ghostnode-labs.dev/"><script>alert(1)</script>', 'de');
         assert.ok(!/<script>/i.test(h));
-        assert.match(h, /Discord/); assert.match(h, /🔒/);
-        assert.match(L.barHtml('http://127.0.0.1:5/callback', 'de'), /⚠ <span/, 'Schloss nur bei https');
-        assert.match(L.titleOf('http://127.0.0.1:5/callback'), /^⚠/);
+        assert.match(h, /Discord/); assert.match(h, /aria-label="Sichere Verbindung"/);
+        assert.match(L.barHtml('http://127.0.0.1:5/callback', 'de'), /aria-label="Unsichere Verbindung"[\s\S]*<span/, 'Schloss nur bei https');
+        assert.match(L.titleOf('http://127.0.0.1:5/callback'), /^Unsicher:/);
         for (const l of ['en', 'fr', 'ja']) { assert.notStrictEqual(L.hint(l, L.PROVIDER_DE), L.PROVIDER_DE); assert.notStrictEqual(L.hint(l, L.FAIL_DE), L.FAIL_DE); }
     });
 };

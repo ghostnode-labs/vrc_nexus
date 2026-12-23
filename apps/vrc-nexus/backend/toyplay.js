@@ -135,7 +135,7 @@ class ToyPlay {
         const lv = clamp(0.2 + 0.8 * Math.min(1, (t - g.start) / g.ramp)), pts = Math.round(lv * 100);
         g.score += pts; g.log.push({ round: g.round, pts });
         this.nextEdge(t, 10000);
-        return Object.assign(this.gameStatus(), { msg: '✋ Gehalten bei ' + pts + ' % → +' + pts + ' Punkte' });
+        return Object.assign(this.gameStatus(), { msg: '\uE024 Gehalten bei ' + pts + ' % → +' + pts + ' Punkte' });
     }
     endGame() { const g = this.game; this.game = null; if (g) this.lastGame = { kind: g.kind, score: g.score || 0, rolls: g.rolls || [], log: g.log || [], ended: Date.now() }; }
     gameStatus() { const g = this.game; return g ? { kind: g.kind, round: Math.min(g.round, g.rounds), rounds: g.rounds, score: g.score || 0, lv: Math.round((g.lv || 0) * 100), pause: g.pauseUntil > Date.now() } : null; }
@@ -159,7 +159,7 @@ class ToyPlay {
         const nm = cut(str(name).trim(), 40) || 'Aufnahme ' + new Date().toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
         all.push({ id: 'r' + Date.now().toString(36), name: nm, secs: Math.round(r.n / REC_HZ), data: Object.fromEntries(Object.entries(r.data).map(([k, v]) => [k, Buffer.from(v).toString('base64')])) });
         this.app.db.setSetting('toy_recordings', JSON.stringify(all));
-        return Object.assign(this.recStatus(), { msg: '⏺ „' + nm + '“ gespeichert (' + Math.round(r.n / REC_HZ) + ' s).' });
+        return Object.assign(this.recStatus(), { msg: '\uE037 „' + nm + '“ gespeichert (' + Math.round(r.n / REC_HZ) + ' s).' });
     }
     recordings() { try { return JSON.parse(this.app.db.setting('toy_recordings', '[]')) || []; } catch (e) { return []; } }
     playStart(id) {
@@ -186,7 +186,7 @@ class ToyPlay {
         const c = this.toys.cfg(), p = this.profiles();
         p[id] = Object.fromEntries(PROFILE_KEYS.filter(k => c[k] !== undefined).map(k => [k, c[k]]));
         this.app.db.setSetting('toy_profiles', JSON.stringify(p));
-        return { ok: true, msg: '💾 Spielzeug-Profil für diesen Avatar gespeichert.', profiles: Object.keys(p).length };
+        return { ok: true, msg: '\uE000 Spielzeug-Profil für diesen Avatar gespeichert.', profiles: Object.keys(p).length };
     }
     profileDelete(avatarId) { const p = this.profiles(); delete p[str(avatarId) || str(this.app.game.osc.avatarId)]; this.app.db.setSetting('toy_profiles', JSON.stringify(p)); return { ok: true, profiles: Object.keys(p).length }; }
     /** beim Avatarwechsel: passendes Profil laden */
@@ -221,13 +221,13 @@ class ToyPlay {
         switch (act) {
             case 'toys3_get': return this.status();
             case 'toys3_cfg': this.saveCfg(input); return Object.assign(this.status(), { msg: 'Gespeichert.' });
-            case 'toys3_fun_load': { const f = this.loadFunscript(input.name, input.json); return Object.assign(this.status(), { msg: '📜 ' + f.name + ' geladen.' }); }
+            case 'toys3_fun_load': { const f = this.loadFunscript(input.name, input.json); return Object.assign(this.status(), { msg: '\uE044 ' + f.name + ' geladen.' }); }
             case 'toys3_fun_start': this.funStart(input.offset, input.loop === '1'); return Object.assign(this.status(), { msg: '▶ Funscript läuft.' });
             case 'toys3_fun_stop': this.funStop(); await this.toys.stopAll().catch(() => {}); return this.status();
-            case 'toys3_game': this.startGame(str(input.kind), input); return Object.assign(this.status(), { msg: '🎲 Spiel gestartet.' });
+            case 'toys3_game': this.startGame(str(input.kind), input); return Object.assign(this.status(), { msg: '\uE06F Spiel gestartet.' });
             case 'toys3_hold': { const h = this.gameHold(); return Object.assign(this.status(), h); }
             case 'toys3_game_stop': this.endGame(); await this.toys.stopAll().catch(() => {}); return this.status();
-            case 'toys3_rec_start': this.recStart(); return Object.assign(this.status(), { msg: '⏺ Aufnahme läuft.' });
+            case 'toys3_rec_start': this.recStart(); return Object.assign(this.status(), { msg: '\uE037 Aufnahme läuft.' });
             case 'toys3_rec_stop': { const h = this.recStop(input.name); return Object.assign(this.status(), h); }
             case 'toys3_play': this.playStart(input.id); return Object.assign(this.status(), { msg: '▶ Wiedergabe.' });
             case 'toys3_play_stop': this.play = null; await this.toys.stopAll().catch(() => {}); return this.status();

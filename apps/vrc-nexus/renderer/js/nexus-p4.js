@@ -23,7 +23,7 @@
     }
     /** Boop-Knopf: nur im Profil einer befreundeten Person, nur per Klick */
     function boopButton(u) {
-        return '<span class="p4-boop"><button type="button" class="btn btn-sm" data-p4a="boop" data-id="' + esc(u.id) + '" title="' + esc(T('Einen Boop senden (nur per Klick, mit Pause)')) + '">👉 ' + esc(T('Boop')) + '</button>'
+        return '<span class="p4-boop"><button type="button" class="btn btn-sm" data-p4a="boop" data-id="' + esc(u.id) + '" title="' + esc(T('Einen Boop senden (nur per Klick, mit Pause)')) + '">\uE00F ' + esc(T('Boop')) + '</button>'
             + '<select class="p4-emo" data-p4="emojis" aria-label="' + esc(T('Emoji für den Boop')) + '" hidden></select></span>';
     }
 
@@ -43,8 +43,8 @@
         el.innerHTML = '<h5>Impostor</h5><span class="vx-small">…</span>';
         api('p4_impostor_stats').then(d => {
             const s = d.stats;
-            el.innerHTML = '<h5>Impostor</h5><div class="nx-row"><button type="button" class="btn btn-sm" data-p4a="imp" data-op="enqueue" data-id="' + esc(id) + '">⚙ ' + esc(T('Impostor erzeugen')) + '</button>'
-                + '<button type="button" class="btn btn-sm btn-danger" data-p4a="imp" data-op="delete" data-id="' + esc(id) + '">🗑 ' + esc(T('Impostor löschen')) + '</button></div>'
+            el.innerHTML = '<h5>Impostor</h5><div class="nx-row"><button type="button" class="btn btn-sm" data-p4a="imp" data-op="enqueue" data-id="' + esc(id) + '">\uE03B ' + esc(T('Impostor erzeugen')) + '</button>'
+                + '<button type="button" class="btn btn-sm btn-danger" data-p4a="imp" data-op="delete" data-id="' + esc(id) + '">\uE001 ' + esc(T('Impostor löschen')) + '</button></div>'
                 + '<span class="vx-small">' + (s ? esc(T('Warteschlange')) + ': ' + (s.state ? esc(s.state) + ' · ' : '') + '~' + s.eta_s + ' s' : esc(T('Warteschlange: keine Angabe von VRChat'))) + '</span>';
         }).catch(() => { el.remove(); });
     }
@@ -64,7 +64,7 @@
         const view = () => {
             const e = st.eye, c = st.cfg, lim = e.known ? (e.min !== null ? e.min : '?') + ' – ' + (e.max !== null ? e.max : '?') + ' m' : T('Grenzen unbekannt (OSCQuery nicht verbunden)');
             const wc = c.worlds[st.world];
-            el.innerHTML = '<details class="p4-eye"' + (el.dataset.open ? ' open' : '') + '><summary>📏 ' + esc(T('Avatar-Größe (OSC)')) + '</summary>'
+            el.innerHTML = '<details class="p4-eye"' + (el.dataset.open ? ' open' : '') + '><summary>\uE002 ' + esc(T('Avatar-Größe (OSC)')) + '</summary>'
                 + (e.allowed === false ? '<p class="vx-small">' + esc(T('Dieser Avatar oder diese Welt erlaubt keine Größenänderung.')) + '</p>' : '')
                 + '<div class="nx-row"><input type="number" step="0.01" min="0.1" max="100" class="p4-eyev" value="' + esc(e.current || '') + '" aria-label="' + esc(T('Augenhöhe in Metern')) + '"> m '
                 + '<input type="range" class="p4-eyer" min="' + esc(e.min !== null ? e.min : 0.1) + '" max="' + esc(e.max !== null ? e.max : 5) + '" step="0.01" value="' + esc(e.current || 1.2) + '" aria-label="' + esc(T('Größe')) + '">'

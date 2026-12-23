@@ -298,7 +298,7 @@ class VrcAccounts {
         if (!e) throw new UserError('Gespeichertes Konto nicht gefunden.');
         e.pw = '';
         this.save(j);
-        return Object.assign(this.list(), { msg: '🔑 Gespeichertes Passwort gelöscht.' });
+        return Object.assign(this.list(), { msg: '\uE028 Gespeichertes Passwort gelöscht.' });
     }
     /** Konto entfernen: Sitzung (bei VRChat abmelden, wenn sie nicht gerade benutzt wird), Passwort und Eintrag löschen */
     async remove(key) {
@@ -363,7 +363,7 @@ class VrcAccounts {
         const r = await this.vrc.login(c.u, c.p);
         if (r.need2fa) {
             this.vrc.pending = { cookies: r.cookies, types: r.need2fa, until: now() + 600, opts: p.opts, creds: p.creds };
-            return { need2fa: r.need2fa, msg: '✉ Neuer Code ist unterwegs – schau in dein E-Mail-Postfach.' };
+            return { need2fa: r.need2fa, msg: '\uE040 Neuer Code ist unterwegs – schau in dein E-Mail-Postfach.' };
         }
         this.vrc.pending = null;
         return this.finish(r.user, r.cookies, p.opts || {}, c.p);
@@ -375,7 +375,7 @@ class VrcAccounts {
         if (!/^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$/.test(email)) return { link: PW_RESET_URL, msg: 'Gib deine E-Mail-Adresse ein – oder setze das Passwort auf vrchat.com zurück.' };
         let code = 0;
         try { [code] = await this.vrc.http({}, 'PUT', '/auth/password', {}, { email }); } catch (e) { code = 0; }
-        if (code === 200) return { ok: true, msg: '✉ Wenn es zu dieser E-Mail ein VRChat-Konto gibt, kommt gleich eine E-Mail zum Zurücksetzen.' };
+        if (code === 200) return { ok: true, msg: '\uE040 Wenn es zu dieser E-Mail ein VRChat-Konto gibt, kommt gleich eine E-Mail zum Zurücksetzen.' };
         return { link: PW_RESET_URL, msg: 'Das ging gerade nicht – bitte das Passwort auf vrchat.com zurücksetzen.' };
     }
 

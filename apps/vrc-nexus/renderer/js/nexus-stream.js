@@ -6,7 +6,7 @@
     const esc = UI.esc;
     const api = (a, d) => UI.api(a, d);
     const toast = (m, bad) => UI.toast(m, bad);
-    const fail = e => toast('⚠ ' + e.message, true);
+    const fail = e => toast('\uE01E ' + e.message, true);
     let view = UI.store.get('streamView', 'chat'), st = null, seq = 0, feed = [], timer = null, plQ = '';
     const int0 = v => Number(v) || 0;
     const CMD_TPL = [
@@ -20,21 +20,21 @@
         { name: 'lurk', perm: 'all', cost: 0, cooldown: 0, script: '', response: '👀 {user} lurkt jetzt – viel Spaß!' },
         { name: 'hydrate', perm: 'all', cost: 0, cooldown: 600, script: 'chatbox 💧 Trinkpause! (von {user})', response: '💧 Danke {user}, wird gemacht!' },
     ];
-    const ICON = { twitch: '🟣', youtube: '🔴' };
+    const ICON = { twitch: '\uE106', youtube: '\uE103' };
     const STATE = s => /verbunden/.test(s) && !/getrennt/.test(s) ? 'ok' : /fehler/.test(s) ? 'bad' : '';
 
     function shell() {
-        box.innerHTML = '<div class="nx-row rc-bar"><span class="chips">' + [['chat', '💬 Live-Chat'], ['points', '🏆 Punkte'], ['cmds', '⌨️ Befehle'], ['rewards', '🎁 Belohnungen'], ['events', '⭐ Ereignisse'], ['overlay', '📺 Leiste & Twitch-Panel'], ['timers', '⏰ Timer'], ['extras', '🎲 Spiele & Extras'], ['setup', '🔌 Verbindung']]
+        box.innerHTML = '<div class="nx-row rc-bar"><span class="chips">' + [['chat', '\uE03F Live-Chat'], ['points', '\uE063 Punkte'], ['cmds', '\uE05A Befehle'], ['rewards', '\uE062 Belohnungen'], ['events', '\uE02E Ereignisse'], ['overlay', '\uE047 Leiste & Twitch-Panel'], ['timers', '\uE02A Timer'], ['extras', '\uE06F Spiele & Extras'], ['setup', '\uE065 Verbindung']]
             .map(v => '<button type="button" class="chip' + (view === v[0] ? ' on' : '') + '" data-sv="' + v[0] + '">' + v[1] + '</button>').join('') + '</span><span id="stState" class="small"></span></div><div id="stBody"></div>';
     }
     function stateHtml() {
         if (!st) return '';
         const c = st.cfg;
-        return (c.twitch.on ? '🟣 Twitch: <span class="' + STATE(st.twitch.state) + '">' + esc(st.twitch.state) + '</span>' + (st.twitch.error ? ' (' + esc(st.twitch.error) + ')' : '') : '🟣 Twitch aus')
-            + ' · ' + (c.youtube.on ? '🔴 YouTube: <span class="' + STATE(st.youtube.state) + '">' + esc(st.youtube.state) + '</span>' + (st.youtube.error ? ' (' + esc(st.youtube.error) + ')' : '') : '🔴 YouTube aus');
+        return (c.twitch.on ? '\uE106 Twitch: <span class="' + STATE(st.twitch.state) + '">' + esc(st.twitch.state) + '</span>' + (st.twitch.error ? ' (' + esc(st.twitch.error) + ')' : '') : '\uE106 Twitch aus')
+            + ' · ' + (c.youtube.on ? '\uE103 YouTube: <span class="' + STATE(st.youtube.state) + '">' + esc(st.youtube.state) + '</span>' + (st.youtube.error ? ' (' + esc(st.youtube.error) + ')' : '') : '\uE103 YouTube aus');
     }
     const line = e => '<div class="sb-m k-' + e.kind + ' p-' + e.platform + '"><span class="muted small">' + new Date(e.t).toLocaleTimeString(nxLoc(), { hour: '2-digit', minute: '2-digit' }) + '</span> '
-        + (e.kind === 'reward' ? '🎁 ' : e.kind === 'alert' ? '⭐ ' : e.kind === 'system' ? 'ℹ️ ' : ICON[e.platform] + ' ') + '<b' + (e.color ? ' style="color:' + esc(e.color) + '"' : '') + '>' + esc(e.user) + (e.mod ? ' 🛡' : '') + '</b> ' + esc(e.text) + '</div>';
+        + (e.kind === 'reward' ? '\uE062 ' : e.kind === 'alert' ? '\uE02E ' : e.kind === 'system' ? '\uE021 ' : ICON[e.platform] + ' ') + '<b' + (e.color ? ' style="color:' + esc(e.color) + '"' : '') + '>' + esc(e.user) + (e.mod ? ' \uE029' : '') + '</b> ' + esc(e.text) + '</div>';
 
     function render() {
         $('#stState').innerHTML = stateHtml();
@@ -42,9 +42,9 @@
         if (view === 'chat') {
             if (!b.querySelector('#sbFeed')) {
                 b.innerHTML = '<div class="nc-grid sb-grid"><div class="nc-card"><div id="sbFeed" class="sb-feed"></div>'
-                    + '<form id="sbSend" class="nx-row"><select name="platform"><option value="twitch">🟣 Twitch</option><option value="youtube">🔴 YouTube (nur Overlay)</option></select><input type="text" name="text" maxlength="480" placeholder="Nachricht in den Chat" style="flex:1"><button class="btn btn-sm btn-gold">Senden</button></form>'
-                    + '<details class="small"><summary>🧪 Testnachricht (als Zuschauer)</summary><form id="sbTest" class="nx-row"><input type="text" name="user" value="Testzuschauer" style="width:140px"><input type="text" name="text" placeholder="z. B. !punkte oder !winken" style="flex:1"><label class="check small"><input type="checkbox" name="mod"> Mod</label><button class="btn btn-sm">Senden</button></form></details></div>'
-                    + '<div class="nc-card"><h4>🏆 Top ' + esc(c.points.name) + '</h4><div id="sbTop"></div><p class="muted small" style="margin-top:10px">' + st.users + ' Zuschauer bekannt</p>'
+                    + '<form id="sbSend" class="nx-row"><select name="platform"><option value="twitch">\uE106 Twitch</option><option value="youtube">\uE103 YouTube (nur Overlay)</option></select><input type="text" name="text" maxlength="480" placeholder="Nachricht in den Chat" style="flex:1"><button class="btn btn-sm btn-gold">Senden</button></form>'
+                    + '<details class="small"><summary>\uE06B Testnachricht (als Zuschauer)</summary><form id="sbTest" class="nx-row"><input type="text" name="user" value="Testzuschauer" style="width:140px"><input type="text" name="text" placeholder="z. B. !punkte oder !winken" style="flex:1"><label class="check small"><input type="checkbox" name="mod"> Mod</label><button class="btn btn-sm">Senden</button></form></details></div>'
+                    + '<div class="nc-card"><h4>\uE063 Top ' + esc(c.points.name) + '</h4><div id="sbTop"></div><p class="muted small" style="margin-top:10px">' + st.users + ' Zuschauer bekannt</p>'
                     + '<h4 style="margin-top:12px">Befehle für Zuschauer</h4><p class="small">' + ['punkte', 'top', 'geben', 'welt', 'spieler', 'song', 'befehle', 'belohnungen'].concat(c.commands.map(x => x.name)).map(x => '<code>' + esc(c.prefix + x) + '</code>').join(' ') + '</p>'
                     + (c.rewards.length ? '<h4>Belohnungen</h4><p class="small">' + c.rewards.map(r => '<code>' + esc(c.prefix + r.name) + '</code> ' + r.cost).join(' · ') + '</p>' : '') + '</div></div>';
             }
@@ -54,43 +54,43 @@
             $('#sbTop').innerHTML = (st.top || []).map((u, i) => '<div class="rc-row">' + (i + 1) + '. ' + ICON[u.platform] + ' ' + esc(u.name) + '<span>' + u.p.toLocaleString(nxLoc()) + '</span></div>').join('') || '<span class="muted small">–</span>';
         }
         if (view === 'points') {
-            b.innerHTML = '<div class="nx-row"><input type="search" id="sbPQ" placeholder="🔎 Zuschauer suchen" value="' + esc(plQ) + '"></div><div id="sbPL"><div class="vx-loading">…</div></div>';
+            b.innerHTML = '<div class="nx-row"><input type="search" id="sbPQ" placeholder="\uE004 Zuschauer suchen" value="' + esc(plQ) + '"></div><div id="sbPL"><div class="vx-loading">…</div></div>';
             loadPoints();
         }
         if (view === 'cmds') {
             const PERM = { all: 'alle', sub: 'Abonnenten/Mitglieder', vip: 'VIPs', mod: 'Mods', owner: 'nur ich' };
-            b.innerHTML = '<div class="nc-grid"><div class="nc-card"><h4>⌨️ Eigene Befehle</h4>' + (c.commands.length ? c.commands.map(x => '<div class="nc-mrow' + (x.on === false ? ' off' : '') + '"><code>' + esc(c.prefix + x.name) + '</code>'
-                + '<span class="small" style="flex:1">' + (x.script ? '⚡ ' : '') + esc(x.response || (x.script || '').split('\n')[0]) + '</span><span class="muted small">' + esc(PERM[x.perm || (x.mod ? 'mod' : 'all')]) + (x.cost ? ' · ' + x.cost + ' ' + esc(c.points.name) : '') + ' · ' + int0(x.uses) + '×</span>'
+            b.innerHTML = '<div class="nc-grid"><div class="nc-card"><h4>\uE05A Eigene Befehle</h4>' + (c.commands.length ? c.commands.map(x => '<div class="nc-mrow' + (x.on === false ? ' off' : '') + '"><code>' + esc(c.prefix + x.name) + '</code>'
+                + '<span class="small" style="flex:1">' + (x.script ? '\uE065 ' : '') + esc(x.response || (x.script || '').split('\n')[0]) + '</span><span class="muted small">' + esc(PERM[x.perm || (x.mod ? 'mod' : 'all')]) + (x.cost ? ' · ' + x.cost + ' ' + esc(c.points.name) : '') + ' · ' + int0(x.uses) + '×</span>'
                 + '<button type="button" class="nc-link" data-cedit="' + esc(x.name) + '">bearbeiten</button><button type="button" class="nc-x" data-cdel="' + esc(x.name) + '">✕</button></div>').join('') : '<p class="muted small">Noch keine.</p>')
-                + '<h4 style="margin-top:12px">✨ Vorlagen</h4><div class="hm-btns">' + CMD_TPL.map((t, k) => '<button type="button" class="chip" data-ctpl="' + k + '">' + esc(c.prefix + t.name) + '</button>').join('') + '</div>'
+                + '<h4 style="margin-top:12px">\uE071 Vorlagen</h4><div class="hm-btns">' + CMD_TPL.map((t, k) => '<button type="button" class="chip" data-ctpl="' + k + '">' + esc(c.prefix + t.name) + '</button>').join('') + '</div>'
                 + '<p class="muted small" style="margin-top:8px">Eingebaut: ' + ['punkte', 'top', 'geben', 'zuschauzeit', 'uptime', 'welt', 'spieler', 'song', 'befehle', 'belohnungen', 'zitat', 'gamble', 'münze', 'slots', 'duell', 'tts', 'so (Mods)', 'umfrage (Mods)', 'verlosung (Mods)', 'addpunkte (Mods)'].map(x => '<code>' + esc(c.prefix + x) + '</code>').join(' ') + '</p></div>'
-                + '<form class="nc-card" id="sbCmd"><h4>🧱 Befehls-Baukasten</h4><input type="hidden" name="old">'
+                + '<form class="nc-card" id="sbCmd"><h4>\uE05E Befehls-Baukasten</h4><input type="hidden" name="old">'
                 + '<div class="nx-row"><span>' + esc(c.prefix) + '</span><input type="text" name="name" placeholder="ohren" required style="width:130px"><input type="text" name="aliases" placeholder="Aliase, z. B. ears, öhrchen" style="flex:1"><label class="check small"><input type="checkbox" name="on" checked> aktiv</label></div>'
                 + '<div class="nx-row"><label class="small">Wer darf <select name="perm">' + Object.entries(PERM).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select></label>'
                 + '<label class="small">Kosten <input type="number" name="cost" value="0" min="0" style="width:70px"></label><label class="small">Pause <input type="number" name="cooldown" value="10" min="0" style="width:60px"> s</label>'
                 + '<label class="small">pro Person <input type="number" name="user_cooldown" value="0" min="0" style="width:60px"> s</label></div>'
-                + '<label class="small">⚡ Aktion in VRChat (Makro-Schritte, optional):</label><textarea name="script" rows="5" class="mono" placeholder="param Ears = 1&#10;wait 3&#10;param Ears = 0" style="width:100%"></textarea>'
-                + '<div class="hm-btns"><span class="small">einfügen:</span>' + [['🔘 Parameter an/aus', 'toggle Ears'], ['🎚 Parameter = Wert', 'param Color = {1}'], ['⏱ warten', 'wait 3'], ['💬 Chatbox', 'chatbox {user}: {args}'], ['📸 Foto', 'cam Capture'], ['🎮 Springen', 'input Jump'], ['🔊 Vorlesen', 'speak {user} sagt {args}'], ['🌐 Webhook', 'webhook https://…']]
+                + '<label class="small">\uE065 Aktion in VRChat (Makro-Schritte, optional):</label><textarea name="script" rows="5" class="mono" placeholder="param Ears = 1&#10;wait 3&#10;param Ears = 0" style="width:100%"></textarea>'
+                + '<div class="hm-btns"><span class="small">einfügen:</span>' + [['\uE02D Parameter an/aus', 'toggle Ears'], ['\uE03B Parameter = Wert', 'param Color = {1}'], ['\uE02A warten', 'wait 3'], ['\uE03F Chatbox', 'chatbox {user}: {args}'], ['\uE046 Foto', 'cam Capture'], ['\uE05C Springen', 'input Jump'], ['\uE049 Vorlesen', 'speak {user} sagt {args}'], ['\uE03D Webhook', 'webhook https://…']]
                     .map(([l, v]) => '<button type="button" class="chip" data-cins="' + esc(v) + '">' + l + '</button>').join('') + '</div>'
-                + '<input type="text" name="response" placeholder="Antwort im Chat, z. B. 🎨 {user} hat die Farbe auf {1} gestellt!" style="width:100%;margin-top:6px">'
+                + '<input type="text" name="response" placeholder="Antwort im Chat, z. B. \uE06A {user} hat die Farbe auf {1} gestellt!" style="width:100%;margin-top:6px">'
                 + '<input type="text" name="usage" placeholder="Hilfe, wenn ein Wert fehlt, z. B. <0–7>" style="width:100%;margin-top:6px">'
                 + '<p class="muted small">Platzhalter: {user} {1} {2} … (Wörter nach dem Befehl) {args} (alles danach) {punkte} {punkte_name} {welt} {spieler} {avatar} {musik} {zeit} {plattform}. Übergaben werden bereinigt (keine Zeilenumbrüche). Kostet der Befehl Punkte und die Aktion schlägt fehl, gibt es die Punkte zurück.</p>'
-                + '<div class="nx-row"><button class="btn btn-sm btn-gold">Speichern</button><button type="button" class="btn btn-sm" id="sbCmdTry">🧪 als Testzuschauer ausprobieren</button></div></form></div>';
+                + '<div class="nx-row"><button class="btn btn-sm btn-gold">Speichern</button><button type="button" class="btn btn-sm" id="sbCmdTry">\uE06B als Testzuschauer ausprobieren</button></div></form></div>';
         }
         if (view === 'events') {
-            const EV = [['sub', '🟣 Neues Abo (Twitch)'], ['resub', '🟣 Abo-Verlängerung ({monate})'], ['subgift', '🎁 Geschenk-Abos ({menge})'], ['raid', '🚀 Raid ({menge} Leute)'], ['bits', '💎 Bits ({menge})'],
-                ['superchat', '🔴 Super Chat (YouTube, {betrag})'], ['member', '🔴 Neues Mitglied (YouTube)'], ['first', '🥇 Erster im Chat (Bonus)']];
+            const EV = [['sub', '\uE106 Neues Abo (Twitch)'], ['resub', '\uE106 Abo-Verlängerung ({monate})'], ['subgift', '\uE062 Geschenk-Abos ({menge})'], ['raid', '\uE065 Raid ({menge} Leute)'], ['bits', '\uE064 Bits ({menge})'],
+                ['superchat', '\uE103 Super Chat (YouTube, {betrag})'], ['member', '\uE103 Neues Mitglied (YouTube)'], ['first', '\uE063 Erster im Chat (Bonus)']];
             b.innerHTML = '<p class="muted small">Jedes Ereignis kann im Chat antworten und eine <b>VRChat-Aktion</b> auslösen (z. B. bei einem Raid den „Party“-Parameter an, bei Bits Konfetti …).</p><div class="sb-evgrid">' + EV.map(([k, l]) => { const e = c.events[k]; return '<form class="nc-card sb-ev" data-ev="' + k + '"><h4>' + l + '</h4>'
                 + '<label class="check small"><input type="checkbox" name="on"' + (e.on ? ' checked' : '') + '> aktiv</label>'
                 + (e.min !== undefined ? ' <label class="small">ab <input type="number" name="min" value="' + e.min + '" min="0" style="width:70px"></label>' : '') + (e.bonus !== undefined ? ' <label class="small">Bonus <input type="number" name="bonus" value="' + e.bonus + '" min="0" style="width:70px"></label>' : '')
                 + '<input type="text" name="response" value="' + esc(e.response) + '" placeholder="Antwort im Chat" style="width:100%">'
                 + '<textarea name="script" rows="3" class="mono" placeholder="Aktion, z. B. param Party = 1&#10;wait 10&#10;param Party = 0" style="width:100%">' + esc(e.script) + '</textarea>'
-                + '<div class="nx-row"><button class="btn btn-sm btn-gold">Speichern</button><button type="button" class="btn btn-sm" data-evtest="' + k + '">🧪 Test</button></div></form>'; }).join('') + '</div>';
+                + '<div class="nx-row"><button class="btn btn-sm btn-gold">Speichern</button><button type="button" class="btn btn-sm" data-evtest="' + k + '">\uE06B Test</button></div></form>'; }).join('') + '</div>';
         }
         if (view === 'timers') {
-            b.innerHTML = '<div class="nc-grid"><div class="nc-card"><h4>⏰ Timer-Nachrichten</h4><p class="muted small">Werden regelmäßig in den Chat geschrieben – aber nur, wenn seitdem genug geschrieben wurde (kein Spam in leeren Chats).</p>'
+            b.innerHTML = '<div class="nc-grid"><div class="nc-card"><h4>\uE02A Timer-Nachrichten</h4><p class="muted small">Werden regelmäßig in den Chat geschrieben – aber nur, wenn seitdem genug geschrieben wurde (kein Spam in leeren Chats).</p>'
                 + (c.timers.length ? c.timers.map(t => '<div class="nc-mrow' + (t.on ? '' : ' off') + '"><span class="small" style="flex:1">' + esc(t.text) + '</span><span class="muted small">alle ' + t.every + ' min · ab ' + t.min_msgs + ' Nachr.</span><button type="button" class="nc-link" data-tedit="' + esc(t.id) + '">bearbeiten</button><button type="button" class="nc-x" data-tdel="' + esc(t.id) + '">✕</button></div>').join('') : '<p class="muted small">Noch keine.</p>') + '</div>'
-                + '<form class="nc-card" id="sbTimer"><h4>✏️ Timer</h4><input type="hidden" name="id"><textarea name="text" rows="3" placeholder="z. B. 💜 Folge gern dem Kanal! · Befehle: !befehle" style="width:100%" required></textarea>'
+                + '<form class="nc-card" id="sbTimer"><h4>\uE002 Timer</h4><input type="hidden" name="id"><textarea name="text" rows="3" placeholder="z. B. \uE02F Folge gern dem Kanal! · Befehle: !befehle" style="width:100%" required></textarea>'
                 + '<div class="nx-row"><label class="small">alle <input type="number" name="every" value="20" min="1" style="width:60px"> min</label><label class="small">ab <input type="number" name="min_msgs" value="5" min="0" style="width:60px"> Nachrichten</label><label class="check small"><input type="checkbox" name="on" checked> aktiv</label></div>'
                 + '<button class="btn btn-sm btn-gold">Speichern</button></form></div>';
         }
@@ -99,25 +99,25 @@
             const chk = (n, v) => '<input type="checkbox" name="' + n + '"' + (v ? ' checked' : '') + '>';
             const poll = st.poll, ga = st.giveaway;
             b.innerHTML = '<div class="nc-grid">'
-                + '<form class="nc-card" id="sbGames"><h4>🎲 Spiele mit ' + esc(c.points.name) + '</h4>'
+                + '<form class="nc-card" id="sbGames"><h4>\uE06F Spiele mit ' + esc(c.points.name) + '</h4>'
                 + '<div class="nx-row small"><label class="check">' + chk('gamble_on', g.gamble.on) + ' <code>' + esc(c.prefix) + 'gamble</code></label> Einsatz ' + num('gamble_min', g.gamble.min, 60) + '–' + num('gamble_max', g.gamble.max) + ' Pause ' + num('gamble_cooldown', g.gamble.cooldown, 60) + ' s</div>'
                 + '<div class="nx-row small"><label class="check">' + chk('coinflip_on', g.coinflip.on) + ' <code>' + esc(c.prefix) + 'münze</code></label> Einsatz ' + num('coinflip_min', g.coinflip.min, 60) + '–' + num('coinflip_max', g.coinflip.max) + ' Pause ' + num('coinflip_cooldown', g.coinflip.cooldown, 60) + ' s</div>'
                 + '<div class="nx-row small"><label class="check">' + chk('slots_on', g.slots.on) + ' <code>' + esc(c.prefix) + 'slots</code></label> kostet ' + num('slots_cost', g.slots.cost, 60) + ' Pause ' + num('slots_cooldown', g.slots.cooldown, 60) + ' s</div>'
                 + '<div class="nx-row small"><label class="check">' + chk('duel_on', g.duel.on) + ' <code>' + esc(c.prefix) + 'duell</code></label> max. ' + num('duel_max', g.duel.max) + ' Pause ' + num('duel_cooldown', g.duel.cooldown, 60) + ' s</div>'
                 + '<div class="nx-row small"><label class="check">' + chk('tts_on', t.on) + ' <code>' + esc(c.prefix) + 'tts</code> Vorlesen am PC</label> kostet ' + num('tts_cost', t.cost, 60) + ' max. ' + num('tts_max', t.max, 60) + ' Zeichen</div>'
                 + '<button class="btn btn-sm btn-gold">Speichern</button></form>'
-                + '<div class="nc-card"><h4>🔢 Zähler</h4>' + c.counters.map(x => '<div class="nc-mrow"><code>' + esc(c.prefix + x.name) + '</code><b style="font-size:1.2rem">' + int0(x.value) + '</b><span class="small muted" style="flex:1">' + esc(x.text) + '</span>'
+                + '<div class="nc-card"><h4>\uE06F Zähler</h4>' + c.counters.map(x => '<div class="nc-mrow"><code>' + esc(c.prefix + x.name) + '</code><b style="font-size:1.2rem">' + int0(x.value) + '</b><span class="small muted" style="flex:1">' + esc(x.text) + '</span>'
                     + '<button type="button" class="chip" data-cstep="' + esc(x.name) + '" data-n="1">+1</button><button type="button" class="chip" data-cstep="' + esc(x.name) + '" data-n="-1">−1</button><button type="button" class="nc-x" data-ctdel="' + esc(x.name) + '">✕</button></div>').join('')
-                + '<form class="nx-row" id="sbCounter"><input type="text" name="name" placeholder="z. B. tode" style="width:100px" required><input type="text" name="text" placeholder="💀 Bisher {wert} Tode" style="flex:1"><button class="btn btn-sm">＋</button></form>'
+                + '<form class="nx-row" id="sbCounter"><input type="text" name="name" placeholder="z. B. tode" style="width:100px" required><input type="text" name="text" placeholder="\uE06E Bisher {wert} Tode" style="flex:1"><button class="btn btn-sm">＋</button></form>'
                 + '<p class="muted small">Im Chat: ' + esc(c.prefix) + 'name zeigt den Stand · Mods: ' + esc(c.prefix) + 'name + / - / Zahl / reset</p></div>'
-                + '<div class="nc-card"><h4>📊 Umfrage</h4>' + (poll ? '<b>' + esc(poll.q) + '</b>' + poll.options.map(o => '<div class="nx-row small"><span style="flex:1">' + esc(o.text) + '</span><div class="sp-meter" style="flex:2"><i style="width:' + (poll.total ? Math.round(o.votes / poll.total * 100) : 0) + '%"></i></div><b>' + o.votes + '</b></div>').join('')
+                + '<div class="nc-card"><h4>\uE054 Umfrage</h4>' + (poll ? '<b>' + esc(poll.q) + '</b>' + poll.options.map(o => '<div class="nx-row small"><span style="flex:1">' + esc(o.text) + '</span><div class="sp-meter" style="flex:2"><i style="width:' + (poll.total ? Math.round(o.votes / poll.total * 100) : 0) + '%"></i></div><b>' + o.votes + '</b></div>').join('')
                     + '<button type="button" class="btn btn-sm btn-gold" data-poll="end">Beenden &amp; Ergebnis posten</button>'
                     : '<form id="sbPoll"><input type="text" name="q" placeholder="Frage" style="width:100%" required><textarea name="options" rows="3" placeholder="Antworten – eine pro Zeile" style="width:100%" required></textarea><button class="btn btn-sm btn-gold">Starten</button></form>')
                 + '<p class="muted small">Auch im OBS-Chat-Overlay sichtbar. Im Chat: ' + esc(c.prefix) + 'stimme 1</p></div>'
-                + '<div class="nc-card"><h4>🎁 Verlosung</h4>' + (ga ? '<p>Stichwort: <code>' + esc(ga.keyword) + '</code>' + (ga.cost ? ' · kostet ' + ga.cost : '') + ' · <b>' + ga.entries.length + '</b> Teilnehmer</p><p class="small">' + ga.entries.map(esc).join(', ') + '</p>'
-                    + '<button type="button" class="btn btn-sm btn-gold" data-ga="draw">🎉 Gewinner ziehen</button> <button type="button" class="btn btn-sm" data-ga="stop">Beenden</button>'
+                + '<div class="nc-card"><h4>\uE062 Verlosung</h4>' + (ga ? '<p>Stichwort: <code>' + esc(ga.keyword) + '</code>' + (ga.cost ? ' · kostet ' + ga.cost : '') + ' · <b>' + ga.entries.length + '</b> Teilnehmer</p><p class="small">' + ga.entries.map(esc).join(', ') + '</p>'
+                    + '<button type="button" class="btn btn-sm btn-gold" data-ga="draw">\uE071 Gewinner ziehen</button> <button type="button" class="btn btn-sm" data-ga="stop">Beenden</button>'
                     : '<form class="nx-row" id="sbGa"><input type="text" name="keyword" value="' + esc(c.prefix) + 'mitmachen" style="width:140px"><label class="small">kostet <input type="number" name="cost" value="0" min="0" style="width:70px"></label><button class="btn btn-sm btn-gold">Starten</button></form>') + '</div>'
-                + '<div class="nc-card"><h4>📝 Zitate</h4>' + (c.quotes.length ? c.quotes.map((q, k) => '<div class="nc-mrow small"><b>#' + (k + 1) + '</b><span style="flex:1">„' + esc(q.text) + '“</span><button type="button" class="nc-x" data-qdel="' + k + '">✕</button></div>').join('') : '<p class="muted small">Noch keine. Mods im Chat: ' + esc(c.prefix) + 'zitat add Text</p>')
+                + '<div class="nc-card"><h4>\uE002 Zitate</h4>' + (c.quotes.length ? c.quotes.map((q, k) => '<div class="nc-mrow small"><b>#' + (k + 1) + '</b><span style="flex:1">„' + esc(q.text) + '“</span><button type="button" class="nc-x" data-qdel="' + k + '">✕</button></div>').join('') : '<p class="muted small">Noch keine. Mods im Chat: ' + esc(c.prefix) + 'zitat add Text</p>')
                 + '<form class="nx-row" id="sbQuote"><input type="text" name="text" placeholder="Neues Zitat" style="flex:1" required><button class="btn btn-sm">＋</button></form></div>'
                 + '</div>';
         }
@@ -126,58 +126,58 @@
             const chk = (n, v, t) => '<label class="check small"><input type="checkbox" name="' + n + '"' + (v ? ' checked' : '') + '> ' + t + '</label>';
             const sel = (n, v, o) => '<select name="' + n + '">' + o.map(([k, t]) => '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
             b.innerHTML = '<div class="nc-grid">'
-                + '<form class="nc-card" id="sbGoal"><h4>🎯 Ziel</h4>' + chk('on', g.on, 'Ziel anzeigen (Leiste + Twitch-Panel)')
+                + '<form class="nc-card" id="sbGoal"><h4>\uE070 Ziel</h4>' + chk('on', g.on, 'Ziel anzeigen (Leiste + Twitch-Panel)')
                 + '<div class="nx-row"><input type="text" name="text" value="' + esc(g.text) + '" maxlength="40" style="flex:1"><input type="number" name="cur" value="' + int0(g.cur) + '" min="0" style="width:80px"> / <input type="number" name="max" value="' + int0(g.max) + '" min="1" style="width:80px"></div>'
                 + '<div class="nx-row small">Zählt automatisch: ' + sel('auto', g.auto, [['none', 'nichts (nur von Hand)'], ['subs', 'Abos & Geschenk-Abos'], ['bits', 'Bits'], ['raids', 'Raids']]) + '</div>'
                 + '<div class="sb-goal"><i style="width:' + Math.min(100, Math.round(int0(g.cur) / Math.max(1, int0(g.max)) * 100)) + '%"></i></div>'
                 + '<div class="nx-row"><button type="button" class="chip" data-gstep="-1">−1</button><button type="button" class="chip" data-gstep="1">+1</button><span style="flex:1"></span><button class="btn btn-sm btn-gold">Speichern</button></div></form>'
-                + '<form class="nc-card" id="sbBar"><h4>📺 Stream-Leiste oben</h4><p class="muted small">OBS → Quelle „Browser“ → Adresse aus Einstellungen → Integrationen („Stream-Leiste oben“), Größe 1920 × 260. Zeigt Welt, Puls, Song, Ziel, Umfrage und ein Laufband mit den letzten Unterstützern und diesen Infos:</p>'
+                + '<form class="nc-card" id="sbBar"><h4>\uE047 Stream-Leiste oben</h4><p class="muted small">OBS → Quelle „Browser“ → Adresse aus Einstellungen → Integrationen („Stream-Leiste oben“), Größe 1920 × 260. Zeigt Welt, Puls, Song, Ziel, Umfrage und ein Laufband mit den letzten Unterstützern und diesen Infos:</p>'
                 + '<textarea name="infos" rows="5" style="width:100%" placeholder="Eine Info pro Zeile">' + esc((c.bar.infos || []).join('\n')) + '</textarea>'
-                + '<p class="muted small">Zähler (z. B. 💀 Tode) laufen automatisch mit. Im Privat-Modus steht „🔒 Privat“ statt der Welt.</p><button class="btn btn-sm btn-gold">Speichern</button>'
-                + (st.recent && st.recent.length ? '<h4 style="margin-top:12px">Zuletzt</h4>' + st.recent.map(r => '<div class="small">⭐ ' + esc(r.user) + ' – ' + esc(r.label) + (r.menge ? ' (' + esc(r.menge) + ')' : '') + '</div>').join('') : '') + '</form>'
-                + '<form class="nc-card" id="sbExt"><h4>🟣 Twitch-Panel (Erweiterung unter dem Stream)</h4>'
+                + '<p class="muted small">Zähler (z. B. \uE06E Tode) laufen automatisch mit. Im Privat-Modus steht „\uE026 Privat“ statt der Welt.</p><button class="btn btn-sm btn-gold">Speichern</button>'
+                + (st.recent && st.recent.length ? '<h4 style="margin-top:12px">Zuletzt</h4>' + st.recent.map(r => '<div class="small">\uE02E ' + esc(r.user) + ' – ' + esc(r.label) + (r.menge ? ' (' + esc(r.menge) + ')' : '') + '</div>').join('') : '') + '</form>'
+                + '<form class="nc-card" id="sbExt"><h4>\uE106 Twitch-Panel (Erweiterung unter dem Stream)</h4>'
                 + '<p class="small">Status: <span class="' + STATE(e.state || '') + '">' + esc(e.state || 'aus') + '</span>' + (e.error ? ' – ' + esc(e.error) : '') + (e.at ? ' · ' + new Date(e.at).toLocaleTimeString(nxLoc()) : '') + '</p>'
                 + chk('on', x.on, '<b>Panel mit Daten versorgen</b> (alle 15 s über die GhostNode-Webseite)')
                 + '<div class="nx-row"><input type="password" name="key" placeholder="' + (e.has_key ? '•••• Verbindungscode gespeichert' : 'Verbindungscode gnx_… aus dem Panel') + '" style="flex:1" autocomplete="off"></div>'
                 + '<p class="muted small">Den Code zeigt die Erweiterung in deinem Twitch-Dashboard unter „Konfigurieren“. Er wird verschlüsselt gespeichert.</p>'
-                + '<div class="sb-ext">' + chk('world', x.world, '🌐 Welt & Spieler') + chk('heart', x.heart, '❤ Puls') + chk('music', x.music, '🎵 Song') + chk('top', x.top, '🏆 Bestenliste')
-                + chk('commands', x.commands, '⌨️ Befehle') + chk('rewards', x.rewards, '🎁 Belohnungen') + chk('poll', x.poll, '📊 Umfrage (Zuschauer stimmen im Panel ab)') + chk('goal', x.goal, '🎯 Ziel') + chk('recent', x.recent, '⭐ Letzte Unterstützer') + '</div>'
+                + '<div class="sb-ext">' + chk('world', x.world, '\uE03D Welt & Spieler') + chk('heart', x.heart, '\uE02F Puls') + chk('music', x.music, '\uE048 Song') + chk('top', x.top, '\uE063 Bestenliste')
+                + chk('commands', x.commands, '\uE05A Befehle') + chk('rewards', x.rewards, '\uE062 Belohnungen') + chk('poll', x.poll, '\uE054 Umfrage (Zuschauer stimmen im Panel ab)') + chk('goal', x.goal, '\uE070 Ziel') + chk('recent', x.recent, '\uE02E Letzte Unterstützer') + '</div>'
                 + '<input type="url" name="discord" value="' + esc(x.discord || '') + '" placeholder="https://discord.gg/… (optional)" style="width:100%">'
                 + '<p class="muted small">Nie im Panel: Welt im Privat-Modus, 18+-Inhalte, Chat-Nachrichten, Befehle nur für Mods/Subs.</p>'
-                + '<div class="nx-row"><button type="button" class="btn btn-sm" data-extprev>👁 Vorschau der Daten</button><span style="flex:1"></span><button class="btn btn-sm btn-gold">Speichern</button></div><pre id="sbExtPrev" class="small mono" hidden></pre></form>'
+                + '<div class="nx-row"><button type="button" class="btn btn-sm" data-extprev>\uE032 Vorschau der Daten</button><span style="flex:1"></span><button class="btn btn-sm btn-gold">Speichern</button></div><pre id="sbExtPrev" class="small mono" hidden></pre></form>'
                 + '</div>';
         }
         if (view === 'rewards') {
-            b.innerHTML = '<div class="nc-grid"><div class="nc-card"><h4>🎁 Belohnungen</h4><p class="muted small">Zuschauer lösen sie mit ' + esc(c.prefix) + 'Name im Chat ein – die Punkte werden abgezogen und das Makro läuft in VRChat (Avatar-Parameter, Chatbox, Kamera, Webhook …).</p>'
+            b.innerHTML = '<div class="nc-grid"><div class="nc-card"><h4>\uE062 Belohnungen</h4><p class="muted small">Zuschauer lösen sie mit ' + esc(c.prefix) + 'Name im Chat ein – die Punkte werden abgezogen und das Makro läuft in VRChat (Avatar-Parameter, Chatbox, Kamera, Webhook …).</p>'
                 + (c.rewards.length ? c.rewards.map(r => '<div class="nc-mrow"><code>' + esc(c.prefix + r.name) + '</code><b>' + r.cost + '</b><span class="small mono" style="flex:1">' + esc(r.script.split('\n')[0]) + (r.script.includes('\n') ? ' …' : '') + '</span><span class="muted small">' + r.cooldown + ' s</span>'
                     + '<button type="button" class="nc-link" data-redit="' + esc(r.name) + '">bearbeiten</button><button type="button" class="nc-x" data-rdel="' + esc(r.name) + '">✕</button></div>').join('') : '<p class="muted small">Noch keine.</p>') + '</div>'
-                + '<form class="nc-card" id="sbRw"><h4>✏️ Belohnung</h4><input type="hidden" name="old"><div class="nx-row"><span>' + esc(c.prefix) + '</span><input type="text" name="name" placeholder="ohren" required style="width:140px"><label class="small">Kosten <input type="number" name="cost" value="100" min="1" style="width:80px"></label><label class="small">Pause <input type="number" name="cooldown" value="30" min="0" style="width:64px"> s</label></div>'
-                + '<textarea name="script" rows="5" class="mono" placeholder="param Ears = 1&#10;wait 5&#10;param Ears = 0&#10;chatbox 🐾 {user} hat meine Ohren bewegt!" required style="width:100%"></textarea>'
-                + '<input type="text" name="response" placeholder="Antwort im Chat, z. B. {user} hat „Ohren“ eingelöst! 🐾" style="width:100%">'
+                + '<form class="nc-card" id="sbRw"><h4>\uE002 Belohnung</h4><input type="hidden" name="old"><div class="nx-row"><span>' + esc(c.prefix) + '</span><input type="text" name="name" placeholder="ohren" required style="width:140px"><label class="small">Kosten <input type="number" name="cost" value="100" min="1" style="width:80px"></label><label class="small">Pause <input type="number" name="cooldown" value="30" min="0" style="width:64px"> s</label></div>'
+                + '<textarea name="script" rows="5" class="mono" placeholder="param Ears = 1&#10;wait 5&#10;param Ears = 0&#10;chatbox \uE06D {user} hat meine Ohren bewegt!" required style="width:100%"></textarea>'
+                + '<input type="text" name="response" placeholder="Antwort im Chat, z. B. {user} hat „Ohren“ eingelöst! \uE06D" style="width:100%">'
                 + '<p class="muted small">Makro-Schritte wie unter Spiel &amp; OSC → Makros. Platzhalter im Makro: {user} {args} {kosten}.</p>'
                 + '<div class="hm-btns"><span class="small">Vorlagen:</span>' + [['ohren', 50, 'param Ears = 1\nwait 5\nparam Ears = 0'], ['tanz', 200, 'param Dance = 1\nwait 10\nparam Dance = 0'], ['foto', 100, 'cam Capture'], ['gruss', 25, 'chatbox 👋 Grüße an {user}!'], ['hupe', 150, 'input Jump']]
                     .map(t => '<button type="button" class="chip" data-rtpl="' + esc(JSON.stringify(t)) + '">' + esc(t[0]) + '</button>').join('') + '</div><button class="btn btn-sm btn-gold">Speichern</button></form></div>';
         }
         if (view === 'setup') {
             b.innerHTML = '<form class="nc-grid" id="sbCfg">'
-                + '<div class="nc-card"><h4>🟣 Twitch</h4><label class="check"><input type="checkbox" name="tw_on"' + (c.twitch.on ? ' checked' : '') + '> verbinden</label>'
+                + '<div class="nc-card"><h4>\uE106 Twitch</h4><label class="check"><input type="checkbox" name="tw_on"' + (c.twitch.on ? ' checked' : '') + '> verbinden</label>'
                 + '<div class="nx-row"><span class="small">Kanal</span><input type="text" name="tw_channel" value="' + esc(c.twitch.channel) + '" placeholder="deinkanal"><span class="small">Bot-Konto</span><input type="text" name="tw_bot" value="' + esc(c.twitch.bot) + '" placeholder="leer = Kanal"></div>'
                 + '<div class="nx-row"><input type="password" id="sbTwTok" placeholder="' + (st.has.twitch ? '•••• Token gespeichert' : 'OAuth-Token (oauth:…)') + '" style="flex:1" autocomplete="off"><button type="button" class="btn btn-sm" data-key="twitch">Token speichern</button></div>'
                 + '<p class="muted small">Token mit Chat-Rechten (chat:read, chat:edit) für das Bot-Konto, z. B. über die Twitch-Entwicklerkonsole oder einen Token-Generator. Wird verschlüsselt gespeichert.</p></div>'
-                + '<div class="nc-card"><h4>🔴 YouTube</h4><label class="check"><input type="checkbox" name="yt_on"' + (c.youtube.on ? ' checked' : '') + '> verbinden</label>'
+                + '<div class="nc-card"><h4>\uE103 YouTube</h4><label class="check"><input type="checkbox" name="yt_on"' + (c.youtube.on ? ' checked' : '') + '> verbinden</label>'
                 + '<div class="nx-row"><span class="small">Live-Video</span><input type="text" name="yt_video" value="' + esc(c.youtube.video) + '" placeholder="Link oder Video-ID des Livestreams" style="flex:1"></div>'
                 + '<div class="nx-row"><span class="small">Abfrage alle</span><input type="number" name="yt_interval" value="' + c.youtube.interval + '" min="5" max="120" style="width:64px"><span class="small">s</span></div>'
                 + '<div class="nx-row"><input type="password" id="sbYtKey" placeholder="' + (st.has.youtube ? '•••• Schlüssel gespeichert' : 'Google-API-Schlüssel (YouTube Data API v3)') + '" style="flex:1" autocomplete="off"><button type="button" class="btn btn-sm" data-key="youtube">Schlüssel speichern</button></div>'
                 + '<p class="muted small">YouTube: Chat lesen, Punkte, Befehle und Belohnungen gehen. Antworten des Bots erscheinen im OBS-Chat-Overlay und hier – in den YouTube-Chat schreiben bräuchte eine Google-Anmeldung (OAuth). Kostenloses Kontingent: alle 10 s reicht für ~6 h Stream.</p></div>'
-                + '<div class="nc-card"><h4>🏆 Punkte</h4><div class="nx-row"><span class="small">Name</span><input type="text" name="p_name" value="' + esc(c.points.name) + '" style="width:120px"><span class="small">Start</span><input type="number" name="p_start" value="' + c.points.start + '" min="0" style="width:80px"></div>'
+                + '<div class="nc-card"><h4>\uE063 Punkte</h4><div class="nx-row"><span class="small">Name</span><input type="text" name="p_name" value="' + esc(c.points.name) + '" style="width:120px"><span class="small">Start</span><input type="number" name="p_start" value="' + c.points.start + '" min="0" style="width:80px"></div>'
                 + '<div class="nx-row"><span class="small">pro Nachricht</span><input type="number" name="p_per_msg" value="' + c.points.per_msg + '" min="0" style="width:64px"><span class="small">höchstens alle</span><input type="number" name="p_msg_cooldown" value="' + c.points.msg_cooldown + '" min="0" style="width:70px"><span class="small">s</span></div>'
                 + '<div class="nx-row"><span class="small">fürs Zuschauen</span><input type="number" name="p_per_watch" value="' + c.points.per_watch + '" min="0" style="width:64px"><span class="small">alle</span><input type="number" name="p_watch_every" value="' + c.points.watch_every + '" min="1" style="width:64px"><span class="small">min (wer in den letzten 15 min geschrieben hat)</span></div></div>'
-                + '<div class="nc-card"><h4>⚙ Bot</h4><div class="nx-row"><span class="small">Befehls-Zeichen</span><input type="text" name="prefix" value="' + esc(c.prefix) + '" maxlength="2" style="width:50px"></div>'
+                + '<div class="nc-card"><h4>\uE03B Bot</h4><div class="nx-row"><span class="small">Befehls-Zeichen</span><input type="text" name="prefix" value="' + esc(c.prefix) + '" maxlength="2" style="width:50px"></div>'
                 + '<label class="check small"><input type="checkbox" name="chat_to_vrc"' + (c.chat_to_vrc ? ' checked' : '') + '> Stream-Chat in die VRChat-Chatbox</label> <input type="text" name="vrc_prefix" value="' + esc(c.vrc_prefix) + '" style="width:50px" title="Vorsatz">'
                 + '<label class="check small"><input type="checkbox" name="vrc_only_game"' + (c.vrc_only_game ? ' checked' : '') + '> nur wenn VRChat läuft</label>'
                 + '<label class="check small"><input type="checkbox" name="greet"' + (c.greet ? ' checked' : '') + '> neue Zuschauer begrüßen</label><input type="text" name="greet_text" value="' + esc(c.greet_text) + '" style="width:100%">'
                 + '<p class="muted small">OBS-Chat-Overlay: Einstellungen → Integrationen → „Stream-Chat“-Adresse.</p></div>'
-                + '<div><button class="btn btn-gold">💾 Speichern &amp; verbinden</button> <button type="button" class="btn btn-sm" id="sbRe">↻ Neu verbinden</button></div></form>';
+                + '<div><button class="btn btn-gold">\uE000 Speichern &amp; verbinden</button> <button type="button" class="btn btn-sm" id="sbRe">↻ Neu verbinden</button></div></form>';
         }
     }
     function $(s) { return box.querySelector(s); }
@@ -200,7 +200,7 @@
             const busy = a && box.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
             if (view === 'chat' || !$('#stBody').firstChild || (view === 'extras' && !busy && (d.poll || d.giveaway))) render(); else $('#stState').innerHTML = stateHtml();
             if (a && box.contains(a) && a.focus) a.focus();
-        }).catch(e => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; }).finally(() => {
+        }).catch(e => { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(e.message) + '</div>'; }).finally(() => {
             const pane = document.querySelector('[data-pane=stream]');
             if (pane && !pane.hidden) timer = setTimeout(poll, view === 'chat' || view === 'extras' ? 1500 : 5000);
         });
@@ -226,7 +226,7 @@
         if (ct) { const t = CMD_TPL[+ct.dataset.ctpl]; const f = $('#sbCmd'); f.reset(); return fillForm(f, Object.assign({ old: '', on: true, aliases: '', usage: '', user_cooldown: 0 }, t)); }
         const ci = e.target.closest('[data-cins]');
         if (ci) { const ta = $('#sbCmd [name=script]'); ta.value = (ta.value.trim() ? ta.value.replace(/\s*$/, '\n') : '') + ci.dataset.cins; ta.focus(); return; }
-        if (e.target.closest('#sbCmdTry')) { const f = $('#sbCmd'); const name = f.name.value.trim(); if (!name) return; return api('stream_cmd_save', formData(f)).then(d => { st = d; return api('stream_test', { user: 'Testzuschauer', text: st.cfg.prefix + name + ' 3', mod: '1', since: seq }); }).then(() => { toast('🧪 ' + st.cfg.prefix + name + ' 3 ausgelöst – siehe Live-Chat'); }).catch(fail); }
+        if (e.target.closest('#sbCmdTry')) { const f = $('#sbCmd'); const name = f.name.value.trim(); if (!name) return; return api('stream_cmd_save', formData(f)).then(d => { st = d; return api('stream_test', { user: 'Testzuschauer', text: st.cfg.prefix + name + ' 3', mod: '1', since: seq }); }).then(() => { toast('\uE06B ' + st.cfg.prefix + name + ' 3 ausgelöst – siehe Live-Chat'); }).catch(fail); }
         const et = e.target.closest('[data-evtest]');
         if (et) return api('stream_event_test', { kind: et.dataset.evtest }).then(d => toast(d.msg)).catch(fail);
         const te = e.target.closest('[data-tedit]');
@@ -260,8 +260,8 @@
         if (f.id === 'sbGames') return api('stream_games_save', data).then(d => { st = d; toast(d.msg); }).catch(fail);
         if (f.id === 'sbCounter') return api('stream_counter_save', data).then(d => { st = d; render(); }).catch(fail);
         if (f.id === 'sbQuote') return api('stream_quote_add', data).then(d => { st = d; render(); }).catch(fail);
-        if (f.id === 'sbPoll') return api('stream_poll', Object.assign(data, { op: 'start' })).then(d => { st = d; toast('📊 Umfrage gestartet'); render(); }).catch(fail);
-        if (f.id === 'sbGa') return api('stream_giveaway', Object.assign(data, { op: 'start' })).then(d => { st = d; toast('🎁 Verlosung gestartet'); render(); }).catch(fail);
+        if (f.id === 'sbPoll') return api('stream_poll', Object.assign(data, { op: 'start' })).then(d => { st = d; toast('\uE054 Umfrage gestartet'); render(); }).catch(fail);
+        if (f.id === 'sbGa') return api('stream_giveaway', Object.assign(data, { op: 'start' })).then(d => { st = d; toast('\uE062 Verlosung gestartet'); render(); }).catch(fail);
         if (f.id === 'sbSend') return api('stream_send', data).then(() => { f.text.value = ''; poll(); }).catch(fail);
         if (f.id === 'sbTest') return api('stream_test', Object.assign(data, { since: seq })).then(() => { f.text.value = ''; poll(); }).catch(fail);
         if (f.id === 'sbCmd') return api('stream_cmd_save', data).then(d => { st = d; toast(d.msg); render(); }).catch(fail);

@@ -23,22 +23,18 @@ Test-Modus ist aus – Plugin läuft nicht.	Test mode is off – the plugin is n
 Zum Weitergeben packen: node scripts/plugin-pack.js <Ordner> – siehe docs/PLUGIN-SDK.md.	To share, pack it: node scripts/plugin-pack.js <folder> – see docs/PLUGIN-SDK.md.	Pour partager, empaqueter : node scripts/plugin-pack.js <dossier> – voir docs/PLUGIN-SDK.md.	配布するにはパッケージ化：node scripts/plugin-pack.js <フォルダー> – docs/PLUGIN-SDK.md を参照。
 Beste Bewertung	Best rated	Les mieux notés	評価が高い順
 Beliebt (Downloads)	Popular (downloads)	Populaires (téléchargements)	人気（ダウンロード数）
-🛠 Werkzeuge	🛠 Tools	🛠 Outils	🛠 ツール
-💬 Chatbox	💬 Chatbox	💬 Chatbox	💬 チャットボックス
-🎛 OSC & Avatar	🎛 OSC & avatar	🎛 OSC et avatar	🎛 OSCとアバター
-👥 Freunde, Clan & Gruppen	👥 Friends, clan & groups	👥 Amis, clan et groupes	👥 フレンド・クラン・グループ
-📺 Stream	📺 Stream	📺 Stream	📺 配信
-🎒 Inventar & Loadouts	🎒 Inventory & loadouts	🎒 Inventaire et loadouts	🎒 インベントリとロードアウト
-🛡 Admin & Moderation	🛡 Admin & moderation	🛡 Admin et modération	🛡 管理とモデレーション
-🎉 Spaß	🎉 Fun	🎉 Amusement	🎉 お楽しみ
-🧩 Sonstiges	🧩 Other	🧩 Autres	🧩 その他
+OSC & Avatar	OSC & avatar	OSC et avatar	OSCとアバター
+Freunde, Clan & Gruppen	Friends, clan & groups	Amis, clan et groupes	フレンド・クラン・グループ
+Inventar & Loadouts	Inventory & loadouts	Inventaire et loadouts	インベントリとロードアウト
+Admin & Moderation	Admin & moderation	Admin et modération	管理とモデレーション
+Spaß	Fun	Amusement	お楽しみ
 Hallo Welt (ohne Rechte)	Hello world (no permissions)	Bonjour le monde (sans droits)	Hello World（権限なし）
 Chatbox senden	Send to chatbox	Envoyer dans la chatbox	チャットボックスに送信
 OSC lesen und setzen	Read and set OSC	Lire et définir OSC	OSCの読み取りと設定
 Einstellungs-Seite und eigenes Panel (Plugins 2.0)	Settings page and own panel (Plugins 2.0)	Page de réglages et panneau propre (Plugins 2.0)	設定ページと専用パネル（Plugins 2.0）
 # Plugin(s) gesichert.	# plugin(s) backed up.	# plugin(s) sauvegardé(s).	#個のプラグインをバックアップしました。
 # Plugin(s) wiederhergestellt – die alten Daten liegen als Kopie im Ordner „spare“.	# plugin(s) restored – the old data is kept as a copy in the “spare” folder.	# plugin(s) restauré(s) – les anciennes données sont conservées en copie dans le dossier « spare ».	#個のプラグインを復元しました。元のデータはコピーとして「spare」フォルダーに残っています。
-🧪 Entwickler-Test-Modus ist an.	🧪 Developer test mode is on.	🧪 Le mode test développeur est activé.	🧪 開発テストモードがオンです。
+Entwickler-Test-Modus ist an.	Developer test mode is on.	Le mode test développeur est activé.	開発テストモードがオンです。
 Entwickler-Test-Modus ist aus – Test-Plugins wurden angehalten.	Developer test mode is off – test plugins were stopped.	Le mode test développeur est désactivé – les plugins de test ont été arrêtés.	開発テストモードがオフになり、テスト用プラグインを停止しました。
 Vorlage angelegt.	Template created.	Modèle créé.	テンプレートを作成しました。
 Plugin ist nicht installiert – wird übersprungen.	Plugin is not installed – skipped.	Le plugin n’est pas installé – ignoré.	プラグインがインストールされていないためスキップします。

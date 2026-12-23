@@ -264,7 +264,7 @@ class Nsfw {
         if (!f.length) throw new UserError('Mindestens eine Rolle wählen (Supporter, Moderator, Creator oder Beta-Tester) oder ein Tag.');
         const l = this.issued();
         const old = input.replace ? l.find(x => x.id === str(input.replace)) : null;
-        if (input.replace && this.isWebKey(input.replace)) throw new UserError('Dieser Schlüssel wird auf der Webseite verwaltet – Tags dort ändern (Admin → 🔑 Lizenzen & Tags).');
+        if (input.replace && this.isWebKey(input.replace)) throw new UserError('Dieser Schlüssel wird auf der Webseite verwaltet – Tags dort ändern (Admin → \uE028 Lizenzen & Tags).');
         if (input.replace && !old) throw new UserError('Alter Eintrag nicht gefunden.');
         if (old && old.uid.toLowerCase() !== uid.toLowerCase()) throw new UserError('Beim Bearbeiten bleibt die Person gleich.');
         let name = cut(str(input.name).trim(), 60) || (old ? old.name : '');
@@ -291,7 +291,7 @@ class Nsfw {
         if (!e || this.isWebKey(id)) {   // 9.0: Webseiten-Schlüssel: sperren geht auch hier (gilt nach dem Abgleich überall), entsperren nur auf der Webseite
             const w = this.webKeys().find(x => x.id === str(id));
             if (!w && !e) throw new UserError('Nicht gefunden.');
-            if (on === false) throw new UserError('Auf der Webseite gesperrte Schlüssel bitte dort entsperren (Admin → 🔑 Lizenzen & Tags).');
+            if (on === false) throw new UserError('Auf der Webseite gesperrte Schlüssel bitte dort entsperren (Admin → \uE028 Lizenzen & Tags).');
             if (e) { e.revoked = true; this.app.db.setSetting('nsfw_issued', JSON.stringify(l)); }
             const r = new Set(this.revokedLocal()); r.add(str(id));
             this.app.db.setSetting('nsfw_revoked', JSON.stringify([...r]));
@@ -312,7 +312,7 @@ class Nsfw {
     /** 5.6: Schlüssel verlängern – gleiche ID (Sperren gelten weiter), neues Ablaufdatum, neuer Schlüssel zum Weitergeben */
     extend(id, days) {
         if (!this.isOwner()) throw new UserError('Nur für den Besitzer.');
-        if (this.isWebKey(id)) throw new UserError('Dieser Schlüssel wird auf der Webseite verwaltet – dort verlängern (Admin → 🔑 Lizenzen & Tags).');
+        if (this.isWebKey(id)) throw new UserError('Dieser Schlüssel wird auf der Webseite verwaltet – dort verlängern (Admin → \uE028 Lizenzen & Tags).');
         const l = this.issued(), e = l.find(x => x.id === str(id));
         if (!e) throw new UserError('Nicht gefunden.');
         if (e.revoked) throw new UserError('Gesperrte Schlüssel erst entsperren.');
@@ -377,12 +377,12 @@ class Nsfw {
             if (this.app.chatmods && this.app.chatmods.cfg().on) await this.app.chatmods.action('cm_save', { on: '0', quiet: '1' }).catch(() => {});
             await g.osc.chatbox('', false).catch(() => {}); done.push('Chatbox leer & aus');
         }
-        if (c.panic_avatar && c.safe_avatar) { await this.selectAvatar(c.safe_avatar).catch(e => done.push('⚠ Avatar: ' + e.message)); done.push('sicherer Avatar'); }
-        if (c.panic_we && c.panic_we !== 'off') { try { const m = await this.we().panic(c); if (m) done.push(m); } catch (e) { done.push('⚠ Wallpaper: ' + e.message); } }
+        if (c.panic_avatar && c.safe_avatar) { await this.selectAvatar(c.safe_avatar).catch(e => done.push('\uE01E Avatar: ' + e.message)); done.push('sicherer Avatar'); }
+        if (c.panic_we && c.panic_we !== 'off') { try { const m = await this.we().panic(c); if (m) done.push(m); } catch (e) { done.push('\uE01E Wallpaper: ' + e.message); } }
         if (this.app.studio) { try { const m = this.app.studio.onPanic(); if (m) done.push(m); } catch (e) { /* darf die Panik nie aufhalten */ } }   // 9.3: Stream-Overlays sofort leer
         if (this.app.obs) { const m = await this.app.obs.onPanic(); if (m) done.push(m); }   // 5.0
         if (this.app.tools.rpc) this.app.tools.rpc.setActivity(null);
-        return { ok: true, msg: '🚨 Panik: ' + done.join(' · '), private: this.private };
+        return { ok: true, msg: '\uE01E Panik: ' + done.join(' · '), private: this.private };
     }
     /** 5.3: Panik wie der Knopf oben im Client – Panik-Aktionen UND NSFW am Nexus-Konto aus (Uhr, Handy, Client gleich).
      *  Ist der Server nicht erreichbar, wird NSFW lokal aus gemerkt, damit die Freischaltung trotzdem sofort weg ist. */
@@ -406,8 +406,8 @@ class Nsfw {
         this.panicAt = 0;
         if (this.private) { this.private = false; done.push('Privat-Modus aus'); }
         if (this.app.game.suppressRotator) { this.app.game.suppressRotator = false; done.push('Chatbox-Rotation frei'); }
-        if (c.panic_we && c.panic_we !== 'off') { try { const m = await this.we().restore(c); if (m) done.push(m); } catch (e) { done.push('⚠ Wallpaper: ' + e.message); } }
-        return { ok: true, msg: '✅ Entwarnung' + (done.length ? ': ' + done.join(' · ') : ''), private: this.private };
+        if (c.panic_we && c.panic_we !== 'off') { try { const m = await this.we().restore(c); if (m) done.push(m); } catch (e) { done.push('\uE01E Wallpaper: ' + e.message); } }
+        return { ok: true, msg: '\uE01F Entwarnung' + (done.length ? ': ' + done.join(' · ') : ''), private: this.private };
     }
     async toggleAvatar(i) {
         const c = this.cfg(), p = c.pairs[int(i)];
@@ -418,7 +418,7 @@ class Nsfw {
         await this.selectAvatar(to);
         this.curAv = to;
         if (acc && acc.me) acc.me.currentAvatar = to;
-        return { ok: true, msg: (to === p.nsfw ? '🔞 ' : '🙂 ') + (p.name || 'Avatar') + ' – ' + (to === p.nsfw ? 'NSFW' : 'SFW'), nsfw: to === p.nsfw };
+        return { ok: true, msg: (to === p.nsfw ? '18+ ' : '\uE06E ') + (p.name || 'Avatar') + ' – ' + (to === p.nsfw ? 'NSFW' : 'SFW'), nsfw: to === p.nsfw };
     }
     boundariesText() {
         const c = this.cfg();
@@ -450,7 +450,7 @@ class Nsfw {
                 const enc = this.crypt.encrypt(t);
                 this.app.db.setSetting('nsfw_token', enc);
                 require('./profiles').setSharedKey(this.app.tools && this.app.tools.userData, enc);   // 3.4.1: gilt auch in den anderen Konten dieser App
-                return Object.assign(this.state(), { msg: '🔑 Schlüssel gespeichert: ' + (tagsOf(r.payload).map(f => ALL_TAGS[f]).join(', ') || 'keine Rolle') + '.' });
+                return Object.assign(this.state(), { msg: '\uE028 Schlüssel gespeichert: ' + (tagsOf(r.payload).map(f => ALL_TAGS[f]).join(', ') || 'keine Rolle') + '.' });
             }
         }
         // ab hier nur freigeschaltet
@@ -461,7 +461,7 @@ class Nsfw {
                 case 'nsfw_admin_issue': return Object.assign(await this.issue(input), { items: this.issuedPublic() });
                 case 'nsfw_admin_revoke': return this.revoke(input.id, input.on !== '0');
                 case 'nsfw_admin_extend': return this.extend(input.id, input.days);
-                case 'nsfw_admin_check': { const r = this.check(input.token, str(input.uid)); return r.error ? { ok: false, msg: r.error } : { ok: true, msg: '✔ gültig für ' + r.payload.uid, payload: r.payload }; }
+                case 'nsfw_admin_check': { const r = this.check(input.token, str(input.uid)); return r.error ? { ok: false, msg: r.error } : { ok: true, msg: '\uE00C gültig für ' + r.payload.uid, payload: r.payload }; }
             }
         }
         // 9.4: Panik geht IMMER – auch ohne Freischaltung (Verstärkung, nie Schwächung: stoppt Spielzeug, schaltet NSFW aus)
@@ -473,13 +473,13 @@ class Nsfw {
             case 'nsfw_panic': return await this.panic();   // interne Panik-Aktionen; alle Panik-KNÖPFE rufen seit 8.3.3 nsfw_panic_full (NSFW aus)
             case 'nsfw_panic_full': return await this.panicFull();
             case 'nsfw_allclear': return await this.allClear();
-            case 'nsfw_private': { const want = input.on === undefined ? !this.private : input.on === '1' || input.on === true; if (this.app.nsfwsafe) this.app.nsfwsafe.setPrivate(want); else this.private = want; /* 6.7: Auto-Aus & Neustart */ if (this.private && this.app.tools.rpc) this.app.tools.rpc.setActivity(null); return { ok: true, private: this.private, msg: this.private ? '🕶 Privat-Modus an' : 'Privat-Modus aus' }; }
+            case 'nsfw_private': { const want = input.on === undefined ? !this.private : input.on === '1' || input.on === true; if (this.app.nsfwsafe) this.app.nsfwsafe.setPrivate(want); else this.private = want; /* 6.7: Auto-Aus & Neustart */ if (this.private && this.app.tools.rpc) this.app.tools.rpc.setActivity(null); return { ok: true, private: this.private, msg: this.private ? '\uE05D Privat-Modus an' : 'Privat-Modus aus' }; }
             case 'nsfw_avatar': return await this.toggleAvatar(input.i);
             case 'nsfw_chat': {
                 const t = cut(str(input.text).replace(/\s+/g, ' ').trim(), 144);
                 if (!t) throw new UserError('Kein Text.');
-                if (this.private) throw new UserError('🕶 Privat-Modus ist an – Chatbox gesperrt.');
-                await this.app.game.osc.chatbox(t, input.sound !== '0'); return { ok: true, msg: '💬 In die Chatbox geschickt.', text: t };
+                if (this.private) throw new UserError('\uE05D Privat-Modus ist an – Chatbox gesperrt.');
+                await this.app.game.osc.chatbox(t, input.sound !== '0'); return { ok: true, msg: '\uE03F In die Chatbox geschickt.', text: t };
             }
             case 'nsfw_consent': { const t = '💬 Alles okay für dich? 🟢 weiter · 🟡 langsamer · 🔴 stopp'; await this.app.game.osc.chatbox(t, true); return { ok: true, msg: '🤝 Nachfrage geschickt.', text: t }; }
             case 'nsfw_boundaries': { const t = this.boundariesText(); await this.app.game.osc.chatbox(t, true); return { ok: true, msg: 'Grenzen-Karte in die Chatbox geschickt.', text: t }; }

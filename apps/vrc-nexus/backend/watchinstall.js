@@ -84,7 +84,7 @@ class WatchInstall {
             fs.writeFileSync(f, data);
             if (this.platform !== 'win32') fs.chmodSync(f, 0o755);
         }
-        this.say('✔ adb bereit.');
+        this.say('\uE00C adb bereit.');
         return path.join(out, this.exe());
     }
 
@@ -103,7 +103,7 @@ class WatchInstall {
         if (!/^\d{6}$/.test(code)) throw new UserError('Der Kopplungscode hat 6 Ziffern.');
         const r = await this.adb(['pair', hp, code], 25000);
         if (!/success/i.test(r.out)) throw new UserError('Koppeln fehlgeschlagen: ' + (r.out.trim().split(/\r?\n/).pop() || 'keine Antwort').slice(0, 160));
-        this.say('✔ Gekoppelt mit ' + hp);
+        this.say('\uE00C Gekoppelt mit ' + hp);
         return true;
     }
     async connect(hp) {
@@ -111,7 +111,7 @@ class WatchInstall {
         if (!HOSTPORT.test(hp)) throw new UserError('Adresse wie 192.168.1.50:41234 eingeben (oben in „Kabelloses Debugging“).');
         const r = await this.adb(['connect', hp], 20000);
         if (!/connected to|already connected/i.test(r.out)) throw new UserError('Verbinden fehlgeschlagen: ' + (r.out.trim() || 'keine Antwort').slice(0, 160));
-        this.say('✔ Verbunden mit ' + hp);
+        this.say('\uE00C Verbunden mit ' + hp);
         return hp;
     }
 
@@ -155,18 +155,18 @@ class WatchInstall {
         if (!/watch/i.test(ch.out)) throw new UserError('Das ist keine Wear-OS-Uhr.');
         const l = await this.latest();
         await this.push(serial, l, 'nexus-watch.apk', 'Uhr-App');
-        this.say('✔ Nexus Watch ' + l.version + ' installiert.');
+        this.say('\uE00C Nexus Watch ' + l.version + ' installiert.');
         // 8.1.1: Zifferblatt mitinstallieren (Wear OS 4+) und als aktives Zifferblatt setzen – beides „wenn möglich“, die Uhr-App ist schon drauf
         try {
             const sdk = Number(((await this.adb(['-s', serial, 'shell', 'getprop', 'ro.build.version.sdk'], 15000)).out || '').trim()) || 0;
-            if (sdk && sdk < 33) this.say('ℹ Zifferblatt braucht Wear OS 4 – diese Uhr hat es noch nicht.');
+            if (sdk && sdk < 33) this.say('\uE021 Zifferblatt braucht Wear OS 4 – diese Uhr hat es noch nicht.');
             else {
                 const fc = await this.latest(FACE);
                 await this.push(serial, fc, 'nexus-face.apk', 'Zifferblatt');
                 const set = await this.adb(['-s', serial, 'shell', 'am', 'broadcast', '-a', 'com.google.android.wearable.app.DEBUG_SURFACE', '--es', 'operation', 'set-watchface', '--es', 'watchFaceId', FACE_PKG], 20000);
-                this.say(/result=0|completed/i.test(set.out) && !/error|unknown/i.test(set.out) ? '✔ Zifferblatt „VRC Nexus“ ist aktiv.' : '✔ Zifferblatt installiert – auf der Uhr lange aufs Zifferblatt drücken und „VRC Nexus“ wählen.');
+                this.say(/result=0|completed/i.test(set.out) && !/error|unknown/i.test(set.out) ? '\uE00C Zifferblatt „VRC Nexus“ ist aktiv.' : '\uE00C Zifferblatt installiert – auf der Uhr lange aufs Zifferblatt drücken und „VRC Nexus“ wählen.');
             }
-        } catch (e) { this.say('ℹ Zifferblatt nicht installiert: ' + (e.message || e)); }
+        } catch (e) { this.say('\uE021 Zifferblatt nicht installiert: ' + (e.message || e)); }
         return l.version;
     }
     /** 8.2: Kacheln hinzufügen (nur bekannte Kacheln der eigenen App, nur Uhren) – 🔞-Kachel nur, wenn ausdrücklich gewählt */
@@ -183,7 +183,7 @@ class WatchInstall {
             const r = await this.adb(['-s', serial, 'shell', 'am', 'broadcast', '-a', 'com.google.android.wearable.app.DEBUG_SURFACE', '--es', 'operation', 'add-tile', '--ecn', 'component', TILE_PKG + '/' + TILE_PKG + '.' + TILES[k]], 20000);
             if (r.code === 0 && !/error|exception|unknown/i.test(r.out)) ok++;
         }
-        this.say(ok === keys.length ? '✔ ' + ok + ' Kachel(n) hinzugefügt – auf dem Zifferblatt nach links/rechts wischen.' : 'ℹ ' + ok + ' von ' + keys.length + ' Kacheln hinzugefügt – sonst auf der Uhr lange auf eine Kachel drücken und „+“ wählen.');
+        this.say(ok === keys.length ? '\uE00C ' + ok + ' Kachel(n) hinzugefügt – auf dem Zifferblatt nach links/rechts wischen.' : '\uE021 ' + ok + ' von ' + keys.length + ' Kacheln hinzugefügt – sonst auf der Uhr lange auf eine Kachel drücken und „+“ wählen.');
         return ok;
     }
     /** eine APK aus dem Release laden, prüfen und per adb installieren */
@@ -220,11 +220,11 @@ class WatchInstall {
     }
     async action(act, input = {}) {
         if (act === 'watch_adb_status') return this.status();
-        if (act === 'watch_adb_get') { await this.run('ADB laden', () => this.getAdb()); return Object.assign(await this.status(), { msg: '✔ adb ist bereit.' }); }
-        if (act === 'watch_adb_pair') { await this.run('Koppeln', () => this.pair(input.addr, input.code)); return Object.assign(await this.status(), { msg: '✔ Uhr gekoppelt – jetzt verbinden.' }); }
-        if (act === 'watch_adb_connect') { await this.run('Verbinden', () => this.connect(input.addr)); return Object.assign(await this.status(), { msg: '✔ Uhr verbunden.' }); }
-        if (act === 'watch_adb_tiles') { const n = await this.run('Kacheln', () => this.addTiles(input.serial, input.tiles)); return Object.assign(await this.status(), { msg: '🧩 ' + n + ' Kachel(n) hinzugefügt.' }); }   // 8.2
-        if (act === 'watch_adb_install') { const v = await this.run('Installieren', () => this.install(input.serial)); return Object.assign(await this.status(), { msg: '✔ Nexus Watch ' + v + ' ist auf der Uhr.' }); }
+        if (act === 'watch_adb_get') { await this.run('ADB laden', () => this.getAdb()); return Object.assign(await this.status(), { msg: '\uE00C adb ist bereit.' }); }
+        if (act === 'watch_adb_pair') { await this.run('Koppeln', () => this.pair(input.addr, input.code)); return Object.assign(await this.status(), { msg: '\uE00C Uhr gekoppelt – jetzt verbinden.' }); }
+        if (act === 'watch_adb_connect') { await this.run('Verbinden', () => this.connect(input.addr)); return Object.assign(await this.status(), { msg: '\uE00C Uhr verbunden.' }); }
+        if (act === 'watch_adb_tiles') { const n = await this.run('Kacheln', () => this.addTiles(input.serial, input.tiles)); return Object.assign(await this.status(), { msg: '\uE05E ' + n + ' Kachel(n) hinzugefügt.' }); }   // 8.2
+        if (act === 'watch_adb_install') { const v = await this.run('Installieren', () => this.install(input.serial)); return Object.assign(await this.status(), { msg: '\uE00C Nexus Watch ' + v + ' ist auf der Uhr.' }); }
         throw new UserError('Unbekannte Aktion.');
     }
 }

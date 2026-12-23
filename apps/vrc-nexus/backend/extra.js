@@ -12,17 +12,17 @@ const FAV_KINDS = { friend: 'friends', world: 'worlds', avatar: 'avatars' };
 const FAV_LIMIT_DEFAULT = { friend: 150, world: 100, avatar: 50 };
 
 const NOTIF_TYPES = {
-    friendRequest: ['🤝', 'Freundschaftsanfrage'], invite: ['📨', 'Einladung'], requestInvite: ['🙋', 'Einladungsanfrage'], inviteResponse: ['↩️', 'Antwort auf Einladung'],
-    requestInviteResponse: ['↩️', 'Antwort auf Anfrage'], votetokick: ['🗳️', 'Abstimmung zum Kicken'], message: ['💬', 'Nachricht'], halp: ['🆘', 'Hilfe'],
-    'group.announcement': ['📢', 'Gruppen-Ankündigung'], 'group.invite': ['✉️', 'Gruppen-Einladung'], 'group.joinRequest': ['🚪', 'Beitrittsanfrage'],
-    'group.informative': ['ℹ️', 'Gruppen-Info'], 'group.post': ['📝', 'Gruppen-Beitrag'], 'group.event.created': ['📅', 'Neues Gruppen-Event'],
-    'group.event.starting': ['⏰', 'Event beginnt'], 'group.transfer': ['🔁', 'Gruppen-Übergabe'], 'event.announcement': ['🎉', 'Event'], boop: ['👃', 'Boop'],
-    'badge.earned': ['🏅', 'Abzeichen'], 'economy.alert': ['💰', 'Shop-Hinweis'], 'economy.received.gift': ['🎁', 'Geschenk erhalten'], 'vrcplus.gift': ['💎', 'VRC+ geschenkt'],
-    'promo.redeem': ['🎟️', 'Gutschein'], 'avatarreview.success': ['✅', 'Avatar geprüft'], 'avatarreview.failure': ['❌', 'Avatar abgelehnt'],
-    'moderation.warning.group': ['⚠️', 'Gruppen-Verwarnung'], 'moderation.notice': ['🛡️', 'Moderations-Hinweis'], 'moderation.report.closed': ['📋', 'Meldung abgeschlossen'],
-    'moderation.contentrestriction': ['🚫', 'Inhaltsbeschränkung'], 'invite.instance.contentGated': ['🔒', 'Einladung (eingeschränkt)'], 'text.adventure': ['📖', 'Textabenteuer'],
+    friendRequest: ['\uE03A', 'Freundschaftsanfrage'], invite: ['\uE008', 'Einladung'], requestInvite: ['\uE039', 'Einladungsanfrage'], inviteResponse: ['↩️', 'Antwort auf Einladung'],
+    requestInviteResponse: ['↩️', 'Antwort auf Anfrage'], votetokick: ['\uE052', 'Abstimmung zum Kicken'], message: ['\uE03F', 'Nachricht'], halp: ['\uE01E', 'Hilfe'],
+    'group.announcement': ['\uE030', 'Gruppen-Ankündigung'], 'group.invite': ['\uE040', 'Gruppen-Einladung'], 'group.joinRequest': ['\uE01C', 'Beitrittsanfrage'],
+    'group.informative': ['\uE021', 'Gruppen-Info'], 'group.post': ['\uE002', 'Gruppen-Beitrag'], 'group.event.created': ['\uE04D', 'Neues Gruppen-Event'],
+    'group.event.starting': ['\uE02A', 'Event beginnt'], 'group.transfer': ['\uE00D', 'Gruppen-Übergabe'], 'event.announcement': ['\uE071', 'Event'], boop: ['\uE06E', 'Boop'],
+    'badge.earned': ['\uE063', 'Abzeichen'], 'economy.alert': ['\uE061', 'Shop-Hinweis'], 'economy.received.gift': ['\uE062', 'Geschenk erhalten'], 'vrcplus.gift': ['\uE064', 'VRC+ geschenkt'],
+    'promo.redeem': ['\uE071', 'Gutschein'], 'avatarreview.success': ['\uE01F', 'Avatar geprüft'], 'avatarreview.failure': ['\uE020', 'Avatar abgelehnt'],
+    'moderation.warning.group': ['\uE01E', 'Gruppen-Verwarnung'], 'moderation.notice': ['\uE029', 'Moderations-Hinweis'], 'moderation.report.closed': ['\uE005', 'Meldung abgeschlossen'],
+    'moderation.contentrestriction': ['\uE025', 'Inhaltsbeschränkung'], 'invite.instance.contentGated': ['\uE026', 'Einladung (eingeschränkt)'], 'text.adventure': ['\uE051', 'Textabenteuer'],
 };
-const NOTIF_RESPONSES = { accept: '✓ Annehmen', decline: '✕ Ablehnen', block: '⛔ Blockieren', unsubscribe: '🔕 Abbestellen', delete: '🗑 Löschen', boop: '👃 Zurück-Boopen' };
+const NOTIF_RESPONSES = { accept: '✓ Annehmen', decline: '✕ Ablehnen', block: '\uE024 Blockieren', unsubscribe: '\uE031 Abbestellen', delete: '\uE001 Löschen', boop: '\uE06E Zurück-Boopen' };
 const AVATAR_PROVIDERS_DEFAULT = ['https://api.avtrdb.com/v3/avatar/search/vrcx', 'https://paw-api.amelia.fun/vrcx_search',
     'https://vrcavatarsearch.nekosunevr.co.uk/vrcx_search',        // 3.2.2: NSVR – NekoSune Community
     'https://vrcx.vrcdb.com/avatars/Avatar/VRCX',                  // 3.2.2: VRCDB
@@ -163,7 +163,7 @@ class Extra {
         let d = n.details || {};
         if (typeof d === 'string') { try { d = JSON.parse(d) || {}; } catch (e) { d = {}; } }
         let msg = str(n.message);
-        if (d.worldName) msg = ('🌐 ' + d.worldName + (msg ? ' · ' + msg : '')).trim();
+        if (d.worldName) msg = ('\uE03D ' + d.worldName + (msg ? ' · ' + msg : '')).trim();
         for (const k of ['inviteMessage', 'requestMessage', 'responseMessage']) if (d[k]) msg = (msg + ' „' + d[k] + '“').trim();
         return { id: str(n.id), src: 'v1', type: str(n.type), created: U.ts(n.created_at) || now(), sender_id: str(n.senderUserId), sender_name: str(n.senderUsername),
             group_id: '', group_name: '', image: '', title: '', message: cut(msg, 1000), link: '', responses: [], seen: !!n.seen, can_delete: true };
@@ -259,7 +259,7 @@ class Extra {
                 if (!r) throw new UserError('Diese Antwort ist hier nicht möglich.');
                 await this.vrc.call(acc, 'POST', '/notifications/' + enc + '/respond', {}, { responseType: rtype, responseData: str(r.data) });
                 done({ active: rtype === 'unsubscribe' ? 1 : 0, seen: 1 });
-                return { accept: 'Angenommen.', decline: 'Abgelehnt.', block: 'Blockiert.', unsubscribe: 'Abbestellt – davon kommt nichts mehr.', delete: 'Gelöscht.', boop: 'Zurück-gebooped! 👃' }[rtype];
+                return { accept: 'Angenommen.', decline: 'Abgelehnt.', block: 'Blockiert.', unsubscribe: 'Abbestellt – davon kommt nichts mehr.', delete: 'Gelöscht.', boop: 'Zurück-gebooped! \uE06E' }[rtype];
             }
             case 'see':
                 if (n.src === 'v2') await this.vrc.call(acc, 'POST', '/notifications/' + enc + '/see');

@@ -44,7 +44,7 @@
         if (sel.id) {
             const id = await resolve(sel, 'audioinput');
             if (id) { try { return await md().getUserMedia({ audio: Object.assign({ deviceId: { exact: id } }, c) }); } catch (e) { /* weiter mit Standard */ } }
-            if (window.NexusUI && NexusUI.toast) NexusUI.toast('⚠ Mikrofon „' + (sel.label || '?') + '“ nicht gefunden – nehme das Standard-Mikrofon.', true);
+            if (window.NexusUI && NexusUI.toast) NexusUI.toast('\uE01E Mikrofon „' + (sel.label || '?') + '“ nicht gefunden – nehme das Standard-Mikrofon.', true);
         }
         return md().getUserMedia({ audio: c });
     }

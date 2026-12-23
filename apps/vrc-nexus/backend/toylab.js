@@ -105,7 +105,7 @@ class ToyLab {
     // ---------- Muster (Zeitleiste & Mixer) ----------
     patterns() {
         const c = this.cfg();
-        return c.timelines.map(t => ({ id: 't:' + t.id, name: '📈 ' + t.name, custom: true })).concat(c.mixes.map(m => ({ id: 'm:' + m.id, name: '🧬 ' + m.name, custom: true })));
+        return c.timelines.map(t => ({ id: 't:' + t.id, name: '\uE055 ' + t.name, custom: true })).concat(c.mixes.map(m => ({ id: 'm:' + m.id, name: '\uE059 ' + m.name, custom: true })));
     }
     /** Muster-Funktion für „t:…“ (Zeitleiste) und „m:…“ (Mixer) – null, wenn unbekannt */
     patternFn(id) {
@@ -183,7 +183,7 @@ class ToyLab {
     saveStats(list) { this.app.db.setSetting('toylab_stats', list.length ? this.crypt.encrypt(JSON.stringify(list)) : ''); }
     /** jede Sekunde: Sitzung mitzählen (nur wenn eingeschaltet), Ausklingen-Ende */
     tick(t = Date.now()) {
-        if (this.fade && t >= this.fade.until) { this.fade = null; this.toys.stopAll().catch(() => {}); this.toys.pauseMsg = '🌅 Ausgeklungen – alles aus'; }
+        if (this.fade && t >= this.fade.until) { this.fade = null; this.toys.stopAll().catch(() => {}); this.toys.pauseMsg = '\uE045 Ausgeklungen – alles aus'; }
         const c = this.cfg().stats;
         const out = Math.max(0, ...[...this.toys.cur.values()]);
         if (!c.on) { this.sess = null; return; }
@@ -227,7 +227,7 @@ class ToyLab {
     async action(act, input) {
         switch (act) {
             case 'toys_lab_state': return this.status();
-            case 'toys_lab_cfg': this.saveCfg(input); return Object.assign(this.status(), { msg: '🧪 Gespeichert.' });
+            case 'toys_lab_cfg': this.saveCfg(input); return Object.assign(this.status(), { msg: '\uE06B Gespeichert.' });
             case 'toys_lab_preview': {   // Vorschau wie bei den Mustern: 48 Werte über die Länge der Zeitleiste (Mixer: 24 s)
                 const id = str(input.id), f = this.patternFn(id); if (!f) throw new UserError('Unbekanntes Muster.');
                 const tl = id.startsWith('t:') ? this.cfg().timelines.find(x => x.id === id.slice(2)) : null, secs = tl ? tl.points[tl.points.length - 1].t : 24;
@@ -236,12 +236,12 @@ class ToyLab {
             case 'toys_lab_fade': {
                 if (!this.toys.ws || !this.toys.devices.size) throw new UserError('Erst mit Intiface verbinden und ein Gerät finden.');
                 const f = this.startFade(input);
-                return Object.assign(this.status(), { msg: '🌅 Läuft noch ' + Math.round((f.until - f.start) / 60000) + ' min, klingt dann ' + Math.round(f.fade_ms / 1000) + ' s lang aus.' });
+                return Object.assign(this.status(), { msg: '\uE045 Läuft noch ' + Math.round((f.until - f.start) / 60000) + ' min, klingt dann ' + Math.round(f.fade_ms / 1000) + ' s lang aus.' });
             }
             case 'toys_lab_fade_now': {   // sofort sanft ausklingen lassen
                 const fade = Math.max(5, Math.min(120, int(input.fade_s) || 15)), t = Date.now();
                 this.fade = { start: t, until: t + fade * 1000, fade_ms: fade * 1000 };
-                return Object.assign(this.status(), { msg: '🌅 Klingt ' + fade + ' s lang aus.' });
+                return Object.assign(this.status(), { msg: '\uE045 Klingt ' + fade + ' s lang aus.' });
             }
             case 'toys_lab_fade_stop': this.fade = null; return Object.assign(this.status(), { msg: 'Ausklingen-Timer aus.' });
             case 'toys_lab_group_set': {
@@ -249,22 +249,22 @@ class ToyLab {
                 if (!devs.length) throw new UserError('Kein Gerät dieser Gruppe ist verbunden.');
                 const lv = clamp(input.level);
                 for (const d of devs) { this.toys.manual.set(d.index, { lv, at: Date.now() }); await this.toys.set(String(d.index), lv); }
-                return Object.assign(this.status(), { msg: '👥 ' + g.name + ': ' + Math.round(lv * 100) + ' %' });
+                return Object.assign(this.status(), { msg: '\uE03A ' + g.name + ': ' + Math.round(lv * 100) + ' %' });
             }
             case 'toys_lab_group_stop': {
                 const { g, devs } = this.groupDevices(input.group);
                 for (const d of devs) await this.toys.stopDevice(d.index).catch(() => {});
-                return Object.assign(this.status(), { msg: '⏹ ' + g.name + ' gestoppt.' });
+                return Object.assign(this.status(), { msg: '\uE036 ' + g.name + ' gestoppt.' });
             }
             case 'toys_lab_group_mute': {
                 const groups = this.cfg().groups.map(x => Object.assign({}, x)), g = groups.find(x => x.id === str(input.group));
                 if (!g) throw new UserError('Gruppe nicht gefunden.');
                 g.on = !yes(input.mute);
                 this.saveCfg({ groups });
-                return Object.assign(this.status(), { msg: '👥 ' + g.name + (g.on ? ' wieder an.' : ' stumm.') });
+                return Object.assign(this.status(), { msg: '\uE03A ' + g.name + (g.on ? ' wieder an.' : ' stumm.') });
             }
             case 'toys_lab_stats': return { stats: this.statsSummary(input.days), on: this.cfg().stats.on };
-            case 'toys_lab_stats_clear': this.sess = null; this.saveStats([]); return Object.assign(this.status(), { msg: '🗑 Statistik gelöscht.' });
+            case 'toys_lab_stats_clear': this.sess = null; this.saveStats([]); return Object.assign(this.status(), { msg: '\uE001 Statistik gelöscht.' });
         }
         throw new UserError('Unbekannte Aktion.');
     }

@@ -30,7 +30,7 @@
         const out = builtin.map(b => Object.assign({ builtin: true }, b, custom.find(c => c.id === b.id) || {}, { edited: custom.some(c => c.id === b.id) }));
         return out.concat(custom.filter(c => !builtin.some(b => b.id === c.id)));
     };
-    const ALL = { id: 'all', icon: '🗂', name: 'Alle', menu: [], start: '', home: [] };
+    const ALL = { id: 'all', icon: '\uE043', name: 'Alle', menu: [], start: '', home: [] };
     const find = id => (id === 'all' ? ALL : list().find(w => w.id === id)) || null;
     const label = w => (w.builtin || w.id === 'all' ? T(w.name) : w.name);
 
@@ -155,7 +155,7 @@
             + '<button type="button" class="btn btn-sm" data-nxw="dup" data-id="' + esc(w.id) + '">' + esc(T('Duplizieren')) + '</button>'
             + (w.builtin ? (w.edited ? '<button type="button" class="btn btn-sm" data-nxw="restore" data-id="' + esc(w.id) + '">' + esc(T('Standard')) + '</button>' : '')
                 : '<button type="button" class="btn btn-sm btn-danger" data-nxw="del" data-id="' + esc(w.id) + '">' + esc(T('Löschen')) + '</button>') + '</span></div>').join('');
-        return '<div class="nxw-dlg"><h2>🗂 ' + esc(T('Arbeitsbereiche')) + '</h2>'
+        return '<div class="nxw-dlg"><h2>\uE043 ' + esc(T('Arbeitsbereiche')) + '</h2>'
             + '<p class="vx-small">' + esc(T('Ein Arbeitsbereich zeigt nur die Menü-Einträge, die du dafür brauchst, öffnet seine Startseite und heftet passende Widgets an. „Alle“ zeigt alles. Welcher Bereich aktiv ist, merkt sich jedes Gerät. Wechseln: Strg+Umschalt+W.')) + '</p>'
             + '<div class="nxw-list">' + rows + '</div>'
             + '<div class="nxw-foot"><button type="button" class="btn btn-sm" data-close="1">' + esc(T('Schließen')) + '</button></div></div>';
@@ -173,7 +173,7 @@
             + '<fieldset class="nxw-fs"><legend>' + esc(T('Menü-Einträge (Reihenfolge mit ↑ ↓)')) + '</legend><div class="nxw-menu" id="nxwMenu">'
             + rows.map(c => '<div class="nxw-mi" data-k="' + esc(c.k) + '"><label><input type="checkbox"' + (chosen.includes(c.k) ? ' checked' : '') + '> ' + esc(c.l) + '</label>'
                 + '<button type="button" data-nxw="up" aria-label="' + esc(T('nach oben') + ': ' + c.l) + '">↑</button><button type="button" data-nxw="down" aria-label="' + esc(T('nach unten') + ': ' + c.l) + '">↓</button></div>').join('')
-            + '</div><p class="vx-small">' + esc(T('🔞- und Admin-Einträge gehören zu keinem Arbeitsbereich – sie erscheinen nur nach ihrer eigenen Freigabe.')) + '</p></fieldset>'
+            + '</div><p class="vx-small">' + esc(T('18+- und Admin-Einträge gehören zu keinem Arbeitsbereich – sie erscheinen nur nach ihrer eigenen Freigabe.')) + '</p></fieldset>'
             + '<fieldset class="nxw-fs"><legend>' + esc(T('Auf der Startseite angeheftet')) + '</legend><div class="nxw-wid">'
             + widgets.map(([k, l]) => '<label><input type="checkbox" data-wk="' + esc(k) + '"' + (w.home.includes(k) ? ' checked' : '') + '> ' + esc(T(l)) + '</label>').join('') + '</div></fieldset>'
             + '<div class="nxw-foot"><button type="button" class="btn btn-sm" data-nxw="back">' + esc(T('Zurück')) + '</button><button type="button" class="btn btn-sm btn-gold" data-nxw="save">' + esc(T('Speichern')) + '</button></div></div>';
@@ -182,7 +182,7 @@
     function openEditor() { draft = null; UI.openModal(editorHtml()); }
     function openForm(w) { draft = JSON.parse(JSON.stringify(w)); UI.openModal(formHtml(draft)); const n = document.getElementById('nxwName'); if (n) n.focus(); }
     function readForm() {
-        const name = (document.getElementById('nxwName').value || '').trim(), icon = (document.getElementById('nxwIcon').value || '').trim() || '🗂';
+        const name = (document.getElementById('nxwName').value || '').trim(), icon = (document.getElementById('nxwIcon').value || '').trim() || '\uE043';
         if (!name) throw new Error(T('Bitte einen Namen eingeben.'));
         const menuKeys = $$('#nxwMenu .nxw-mi', body()).filter(r => r.querySelector('input').checked).map(r => r.dataset.k);
         if (!menuKeys.length) throw new Error(T('Mindestens einen Menü-Eintrag wählen.'));
@@ -223,11 +223,11 @@
     };
     const sumText = s => s.pages + ' ' + T(s.pages === 1 ? 'Seite' : 'Seiten') + ' · ' + s.sizes + ' ' + T('Größen') + ' · ' + s.orders + ' ' + T('Reihenfolgen') + ' · ' + s.hidden + ' ' + T('ausgeblendet');
     function layoutsHtml(d) {
-        const rows = d.layouts.map(l => '<div class="nxw-li"><span class="nxw-ic" aria-hidden="true">🧩</span><b>' + esc(l.name) + '</b><small>' + esc(sumText(l.summary)) + (l.ts ? ' · ' + esc(new Date(l.ts * 1000).toLocaleDateString(window.nxLoc ? window.nxLoc() : undefined)) : '') + '</small>'
+        const rows = d.layouts.map(l => '<div class="nxw-li"><span class="nxw-ic" aria-hidden="true">\uE05E</span><b>' + esc(l.name) + '</b><small>' + esc(sumText(l.summary)) + (l.ts ? ' · ' + esc(new Date(l.ts * 1000).toLocaleDateString(window.nxLoc ? window.nxLoc() : undefined)) : '') + '</small>'
             + '<span class="nxw-acts"><button type="button" class="btn btn-sm" data-nxl2="preview" data-n="' + esc(l.name) + '">' + esc(T('Vorschau')) + '</button><button type="button" class="btn btn-sm" data-nxl2="apply" data-n="' + esc(l.name) + '">' + esc(T('Übernehmen')) + '</button>'
             + '<button type="button" class="btn btn-sm" data-nxl2="export" data-n="' + esc(l.name) + '">' + esc(T('Teilen …')) + '</button><button type="button" class="btn btn-sm btn-danger" data-nxl2="del" data-n="' + esc(l.name) + '">' + esc(T('Löschen')) + '</button></span></div>').join('');
-        return '<div class="nxw-dlg"><h2>🧩 ' + esc(T('Layouts')) + '</h2>'
-            + '<p class="vx-small">' + esc(T('Ein Layout umfasst Größe, Reihenfolge, Spalten und ausgeblendete Karten aller Seiten. Geteilte Dateien enthalten keine persönlichen Daten, keine Kennungen und nichts aus dem 🔞-Bereich.')) + '</p>'
+        return '<div class="nxw-dlg"><h2>\uE05E ' + esc(T('Layouts')) + '</h2>'
+            + '<p class="vx-small">' + esc(T('Ein Layout umfasst Größe, Reihenfolge, Spalten und ausgeblendete Karten aller Seiten. Geteilte Dateien enthalten keine persönlichen Daten, keine Kennungen und nichts aus dem 18+-Bereich.')) + '</p>'
             + '<div class="nxw-list">' + (rows || '<p class="vx-small">' + esc(T('Noch keine gespeicherten Layouts.')) + '</p>') + '</div>'
             + '<form class="nxw-save" data-nxlform="save"><label for="nxlName">' + esc(T('Aktuelles Layout speichern als')) + '</label><div class="nxw-row"><input type="text" id="nxlName" maxlength="40" required placeholder="' + esc(T('z. B. Stream-Abend')) + '"><button type="submit" class="btn btn-sm btn-gold">' + esc(T('Speichern')) + '</button></div></form>'
             + '<div class="nxw-foot"><button type="button" class="btn btn-sm" data-nxl2="export">' + esc(T('Aktuelles teilen …')) + '</button>'
@@ -236,14 +236,14 @@
     }
     function openLayouts() { pending = null; return UI.api('layout_list').then(d => { if (Array.isArray(d.builtin)) setBuiltin(d.builtin); UI.openModal(layoutsHtml(d)); }).catch(x => toast(x.message, true)); }
     function checkHtml(c) {
-        return '<div class="nxw-dlg"><h2>🧩 ' + esc(T('Layout prüfen')) + ': „' + esc(c.name) + '“</h2><p class="vx-small">✔ ' + esc(T('Datei geprüft – gültiges Layout ohne Kennungen und ohne 🔞-Inhalte.')) + ' ' + esc(sumText(c.summary)) + '</p>'
+        return '<div class="nxw-dlg"><h2>\uE05E ' + esc(T('Layout prüfen')) + ': „' + esc(c.name) + '“</h2><p class="vx-small">\uE00C ' + esc(T('Datei geprüft – gültiges Layout ohne Kennungen und ohne 18+-Inhalte.')) + ' ' + esc(sumText(c.summary)) + '</p>'
             + '<ul class="nxw-pages">' + c.summary.list.map(e => '<li><b>' + esc(pageLabel(e.page)) + '</b> <small>' + e.sizes + ' ' + esc(T('Größen')) + (e.orders ? ' · ' + esc(T('Reihenfolge')) : '') + (e.cols ? ' · ' + esc(T('Spalten')) : '') + (e.hidden ? ' · ' + e.hidden + ' ' + esc(T('ausgeblendet')) : '') + '</small></li>').join('') + '</ul>'
             + '<fieldset class="nxw-fs"><legend>' + esc(T('Beim Übernehmen')) + '</legend><label><input type="radio" name="nxlMode" value="merge" checked> ' + esc(T('nur diese Seiten ändern')) + '</label><label><input type="radio" name="nxlMode" value="replace"> ' + esc(T('alle Seiten ersetzen (übrige auf Standard)')) + '</label></fieldset>'
             + '<div class="nxw-foot"><button type="button" class="btn btn-sm" data-nxl2="back">' + esc(T('Zurück')) + '</button><button type="button" class="btn btn-sm" data-nxl2="keep">' + esc(T('Nur speichern')) + '</button>'
             + '<button type="button" class="btn btn-sm" data-nxl2="pview">' + esc(T('Vorschau ansehen')) + '</button><button type="button" class="btn btn-sm btn-gold" data-nxl2="papply">' + esc(T('Übernehmen')) + '</button></div></div>';
     }
     function exportHtml(r) {
-        return '<div class="nxw-dlg"><h2>🧩 ' + esc(T('Layout teilen')) + '</h2><p class="vx-small">' + esc(T('So sieht die Datei aus – nur Seiten und Kachel-Einstellungen, nichts Persönliches.')) + ' ' + esc(sumText(r.summary)) + '</p>'
+        return '<div class="nxw-dlg"><h2>\uE05E ' + esc(T('Layout teilen')) + '</h2><p class="vx-small">' + esc(T('So sieht die Datei aus – nur Seiten und Kachel-Einstellungen, nichts Persönliches.')) + ' ' + esc(sumText(r.summary)) + '</p>'
             + '<textarea class="nxw-json" readonly rows="10" aria-label="' + esc(T('Inhalt der Layout-Datei')) + '">' + esc(r.text) + '</textarea>'
             + '<div class="nxw-foot"><button type="button" class="btn btn-sm" data-nxl2="back">' + esc(T('Zurück')) + '</button><button type="button" class="btn btn-sm" data-nxl2="copy">' + esc(T('Kopieren')) + '</button><button type="button" class="btn btn-sm btn-gold" data-nxl2="file" data-file="' + esc(r.file) + '">' + esc(T('Datei speichern')) + '</button></div></div>';
     }
@@ -290,7 +290,7 @@
         const fail = x => toast(x.message, true);
         if (op === 'back') return openLayouts();
         if (op === 'del') { if (!(await UI.confirmAsk(T('Layout löschen?') + ' ' + n))) return; return UI.api('layout_delete', { name: n }).then(r => { toast(r.msg); openLayouts(); }).catch(fail); }
-        if (op === 'apply') { if (!(await UI.confirmAsk(T('Layout übernehmen? Alle Seiten bekommen dieses Layout (🔞-Seiten bleiben, wie sie sind).')))) return; return applySrc({ name: n, mode: 'replace' }).then(() => UI.closeModal()).catch(fail); }
+        if (op === 'apply') { if (!(await UI.confirmAsk(T('Layout übernehmen? Alle Seiten bekommen dieses Layout (18+-Seiten bleiben, wie sie sind).')))) return; return applySrc({ name: n, mode: 'replace' }).then(() => UI.closeModal()).catch(fail); }
         if (op === 'preview') return UI.api('layout_export', { name: n }).then(r => startPreview(n, JSON.parse(r.text).pages, { name: n, mode: 'replace' })).catch(fail);
         if (op === 'export') return UI.api('layout_export', n ? { name: n } : { title: T('Mein Layout') }).then(r => UI.openModal(exportHtml(r))).catch(fail);
         if (op === 'copy') { const ta = document.querySelector('.nxw-json'); if (ta && UI.copy) UI.copy(ta.value); return; }

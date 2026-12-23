@@ -91,7 +91,7 @@
         s.className = 'nxm-sz'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', t('Kachel-Größe'));
         s.innerHTML = '<button type="button" class="nxm-drag" aria-label="' + esc(t('Verschieben') + (name ? ': ' + name : '')) + '" title="' + esc(t('Ziehen zum Verschieben – oder Pfeiltasten')) + '" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">⠿</button>'
             + LET.map(function (l) { return '<button type="button" data-nxsz="' + l + '" aria-label="' + t('Größe') + ' ' + l.toUpperCase() + ' (' + t(NAMES[l]) + ')" title="' + t(NAMES[l]) + '">' + l.toUpperCase() + '</button>'; }).join('')
-            + (canHide(card, pageOf(card.parentElement)) ? '<button type="button" class="nxm-hide" data-nxhide="1" aria-pressed="false" aria-label="' + esc(t('Ausblenden') + (name ? ': ' + name : '')) + '" title="' + esc(t('Ausblenden / einblenden')) + '">👁</button>' : '');
+            + (canHide(card, pageOf(card.parentElement)) ? '<button type="button" class="nxm-hide" data-nxhide="1" aria-pressed="false" aria-label="' + esc(t('Ausblenden') + (name ? ': ' + name : '')) + '" title="' + esc(t('Ausblenden / einblenden')) + '">\uE032</button>' : '');
         return s;
     }
     function mark(card) {
@@ -99,7 +99,7 @@
         var bs = card.querySelectorAll(':scope > .nxm-sz [data-nxsz]');
         for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].dataset.nxsz === cur ? 'true' : 'false');
         var hb = card.querySelector(':scope > .nxm-sz [data-nxhide]');
-        if (hb) { var on = card.classList.contains('nxm-hid'); hb.setAttribute('aria-pressed', on ? 'true' : 'false'); hb.textContent = on ? '🙈' : '👁'; }
+        if (hb) { var on = card.classList.contains('nxm-hid'); hb.setAttribute('aria-pressed', on ? 'true' : 'false'); hb.textContent = on ? '\uE033' : '\uE032'; }
     }
     /** gemerkte Reihenfolge anwenden (nur Bereichskarten; Kopfzeilen/Werkzeugleisten bleiben an ihrem Platz) */
     function applyOrder(c, l, order) {

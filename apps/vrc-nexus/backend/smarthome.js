@@ -164,15 +164,15 @@ class SmartHome {
         switch (act) {
             case 'shome_status': return this.status();
             case 'shome_cfg': this.saveCfg(input); return Object.assign(this.status(), { msg: 'Gespeichert.' });
-            case 'shome_hue_pair': await this.huePair(input); return Object.assign(this.status(), { msg: '💡 Hue gekoppelt.' });
+            case 'shome_hue_pair': await this.huePair(input); return Object.assign(this.status(), { msg: '\uE06B Hue gekoppelt.' });
             case 'shome_unlock': this.locked = false; return Object.assign(this.status(), { msg: 'Regeln wieder aktiv.' });
-            case 'shome_target_save': this.saveTarget(input); return Object.assign(this.status(), { msg: '💡 Ziel gespeichert.' });
+            case 'shome_target_save': this.saveTarget(input); return Object.assign(this.status(), { msg: '\uE06B Ziel gespeichert.' });
             case 'shome_target_del': this.delTarget(input.id); return this.status();
             case 'shome_map': this.mapWorld(input.world, input.color); return Object.assign(this.status(), { msg: 'Welt-Farbe gespeichert.' });
             case 'shome_test': {
                 const color = hex(input.color) || '#38d5e6';
                 const r = await this.apply({ event: 'test', color, bri: 80 }, str(input.id) || null);
-                return Object.assign(this.status(), { msg: r.sent ? '💡 Test gesendet (' + r.sent + ')' + (r.failed ? ' – ' + r.failed + ' Fehler' : '') : (r.failed ? '⚠ Nicht erreichbar – siehe Protokoll.' : 'Kein aktives Ziel.') });
+                return Object.assign(this.status(), { msg: r.sent ? '\uE06B Test gesendet (' + r.sent + ')' + (r.failed ? ' – ' + r.failed + ' Fehler' : '') : (r.failed ? '\uE01E Nicht erreichbar – siehe Protokoll.' : 'Kein aktives Ziel.') });
             }
         }
         throw new UserError('Unbekannte Aktion.');

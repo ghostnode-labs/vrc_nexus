@@ -24,7 +24,7 @@
             + '<button type="button" class="btn btn-sm" data-adw="ext"' + (info && info.url ? '' : ' disabled') + '>↗ ' + esc(T('Im Browser öffnen')) + '</button></div>';
     }
     function empty(why) {
-        return '<div class="adw-empty" role="status"><div class="adw-empty-ic" aria-hidden="true">🌐</div>'
+        return '<div class="adw-empty" role="status"><div class="adw-empty-ic" aria-hidden="true">\uE03D</div>'
             + '<h3>' + esc(why === 'noembed' ? T('Eingebettete Ansicht nicht verfügbar') : T('Webseite nicht erreichbar')) + '</h3>'
             + '<p class="muted small">' + esc(why === 'noembed' ? T('Der Admin-Bereich der Webseite lässt sich nur in der Desktop-App einbetten. Im Browser geht es immer.')
                 : T('Der Admin-Bereich der GhostNode-Webseite antwortet gerade nicht. Prüfe die Verbindung und versuche es noch einmal.')) + '</p>'
@@ -67,7 +67,7 @@
         syncBar(); requestAnimationFrame(fit);
     }
     function load(check) {
-        return api('admin_site', { check: check ? '1' : '0' }).then(d => { info = d; draw(); }).catch(x => { if (root) root.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
+        return api('admin_site', { check: check ? '1' : '0' }).then(d => { info = d; draw(); }).catch(x => { if (root) root.innerHTML = '<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'; });
     }
     function onClick(e) {
         const b = e.target.closest('[data-adw]');

@@ -116,6 +116,6 @@
     };
     // einmaliger Hinweis
     try {
-        if (!localStorage.getItem('nx_gest_hint')) { localStorage.setItem('nx_gest_hint', '1'); setTimeout(() => UI && UI.toast('👆 ' + T('Neu: nach unten ziehen = aktualisieren, seitlich wischen = nächste Seite, vom linken Rand = Menü.')), 2500); }
+        if (!localStorage.getItem('nx_gest_hint')) { localStorage.setItem('nx_gest_hint', '1'); setTimeout(() => UI && UI.toast('\uE010 ' + T('Neu: nach unten ziehen = aktualisieren, seitlich wischen = nächste Seite, vom linken Rand = Menü.')), 2500); }
     } catch (e) { /* egal */ }
 })();

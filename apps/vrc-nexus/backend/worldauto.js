@@ -92,7 +92,7 @@ class WorldAuto {
     onGameEvent(e) {
         if (!e || e.kind !== 'world_join') return Promise.resolve('');
         if (this.app.p4EyeForWorld) this.app.p4EyeForWorld(str(e.world_id));   // 9.9.4: gespeicherte Größe dieser Welt
-        return this.onWorld(str(e.world_id)).catch(err => { this.last = { at: this.clock(), msg: '⚠ ' + (err && err.message) }; return 'fehler'; });
+        return this.onWorld(str(e.world_id)).catch(err => { this.last = { at: this.clock(), msg: '\uE01E ' + (err && err.message) }; return 'fehler'; });
     }
     clearPending() { this.pending = ''; if (this.pendingTimer) { this.unlater(this.pendingTimer); this.pendingTimer = null; } }
     inWorld(id) {
@@ -106,7 +106,7 @@ class WorldAuto {
             this.pendingTimer = null;
             const w = this.pending; this.pending = '';
             if (!w || !this.inWorld(w)) return;
-            this.onWorld(w).catch(err => { this.last = { at: this.clock(), msg: '⚠ ' + (err && err.message) }; });
+            this.onWorld(w).catch(err => { this.last = { at: this.clock(), msg: '\uE01E ' + (err && err.message) }; });
         }, Math.max(1000, wait) + 200);
     }
     async onWorld(worldId) {

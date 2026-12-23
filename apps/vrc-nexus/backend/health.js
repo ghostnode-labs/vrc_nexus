@@ -45,16 +45,16 @@ class Health {
     /** freundliche Hinweise (keine Diagnose) */
     tips(t, days) {
         const out = [];
-        if (!t.play_days && !t.steps_days) return ['📭 Noch keine Daten – der Pausen-Coach zählt VR-Zeit und Pausen, die Nexus Watch liefert Puls und Schritte.'];
-        if (t.vr_total >= 120 && t.breaks_per_h < 0.5) out.push('🌿 Im Schnitt weniger als eine Pause alle 2 Stunden – kurze Pausen tun Augen und Nacken gut.');
-        if (t.breaks_per_h >= 1) out.push('✨ Gut gemacht: mindestens eine Pause pro Stunde VR.');
-        if (t.longest >= 180) out.push('⏱ Längste Strecke ohne Pause: ' + Math.floor(t.longest / 60) + ' h ' + (t.longest % 60) + ' min.');
-        if (t.steps_days && t.steps_avg < 3000) out.push('🚶 Wenig Schritte an den Tagen mit Uhr – ein kurzer Spaziergang zwischen zwei Sessions zählt schon.');
-        if (t.steps_days && t.steps_avg >= 8000) out.push('🏃 Im Schnitt über 8000 Schritte – stark!');
-        if (t.vr_trend !== null && t.vr_trend >= 50) out.push('📈 Deutlich mehr VR-Zeit als im Zeitraum davor (+' + t.vr_trend + ' %).');
+        if (!t.play_days && !t.steps_days) return ['\uE040 Noch keine Daten – der Pausen-Coach zählt VR-Zeit und Pausen, die Nexus Watch liefert Puls und Schritte.'];
+        if (t.vr_total >= 120 && t.breaks_per_h < 0.5) out.push('\uE06D Im Schnitt weniger als eine Pause alle 2 Stunden – kurze Pausen tun Augen und Nacken gut.');
+        if (t.breaks_per_h >= 1) out.push('\uE071 Gut gemacht: mindestens eine Pause pro Stunde VR.');
+        if (t.longest >= 180) out.push('\uE02A Längste Strecke ohne Pause: ' + Math.floor(t.longest / 60) + ' h ' + (t.longest % 60) + ' min.');
+        if (t.steps_days && t.steps_avg < 3000) out.push('\uE039 Wenig Schritte an den Tagen mit Uhr – ein kurzer Spaziergang zwischen zwei Sessions zählt schon.');
+        if (t.steps_days && t.steps_avg >= 8000) out.push('\uE039 Im Schnitt über 8000 Schritte – stark!');
+        if (t.vr_trend !== null && t.vr_trend >= 50) out.push('\uE055 Deutlich mehr VR-Zeit als im Zeitraum davor (+' + t.vr_trend + ' %).');
         const late = days.slice(-3).filter(d => d.vr >= 360).length;
-        if (late >= 2) out.push('😴 An mehreren der letzten Tage über 6 h in VR – genug Schlaf nicht vergessen.');
-        if (!out.length) out.push('👍 Alles im grünen Bereich.');
+        if (late >= 2) out.push('\uE068 An mehreren der letzten Tage über 6 h in VR – genug Schlaf nicht vergessen.');
+        if (!out.length) out.push('\uE00C Alles im grünen Bereich.');
         return out;
     }
     /** kurz für Uhr/Handy */

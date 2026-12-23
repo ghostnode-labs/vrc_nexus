@@ -45,19 +45,19 @@
         if (!state) { box.innerHTML = '<div class="vx-loading">…</div>'; return; }
         let h = '<p class="nx-hint">' + esc(T('Eigene Farbschemata: selbst bauen, als Code teilen oder aus dem Themes-Marktplatz der GhostNode-Website holen. Ein Theme besteht nur aus Farben – kein Code.')) + '</p>'
             + '<div class="th-list"><button type="button" class="th-item' + (!state.active ? ' on' : '') + '" data-thuse="">' + esc(T('Eingebautes Theme (oben gewählt)')) + '</button>'
-            + state.items.map(t => '<div class="th-item' + (state.active === t.id ? ' on' : '') + '">' + swatch(t) + '<button type="button" class="th-name" data-thuse="' + esc(t.id) + '">' + esc(t.name) + (t.author ? ' <small>· ' + esc(t.author) + '</small>' : '') + (t.from === 'market' ? ' <small>🛒</small>' : '') + '</button>'
-                + '<button type="button" class="btn btn-sm" data-thedit="' + esc(t.id) + '" title="' + esc(T('Bearbeiten')) + '">✏️</button><button type="button" class="btn btn-sm" data-thcode="' + esc(t.id) + '" title="' + esc(T('Teilen')) + '">🔗</button><button type="button" class="btn btn-sm" data-thdel="' + esc(t.id) + '" title="' + esc(T('Löschen')) + '">🗑</button></div>').join('') + '</div>'
-            + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-thnew>➕ ' + esc(T('Neues Theme aus den aktuellen Farben')) + '</button><button type="button" class="btn btn-sm" data-thmarket>🛒 ' + esc(T('Themes-Marktplatz')) + '</button></div>'
-            + '<div class="nx-row"><input type="text" id="thImport" placeholder="NXT1.… ' + esc(T('oder JSON einfügen')) + '" style="flex:1"><button type="button" class="btn btn-sm" data-thimport>⬇ ' + esc(T('Importieren')) + '</button></div>';
+            + state.items.map(t => '<div class="th-item' + (state.active === t.id ? ' on' : '') + '">' + swatch(t) + '<button type="button" class="th-name" data-thuse="' + esc(t.id) + '">' + esc(t.name) + (t.author ? ' <small>· ' + esc(t.author) + '</small>' : '') + (t.from === 'market' ? ' <small>\uE060</small>' : '') + '</button>'
+                + '<button type="button" class="btn btn-sm" data-thedit="' + esc(t.id) + '" title="' + esc(T('Bearbeiten')) + '">\uE002</button><button type="button" class="btn btn-sm" data-thcode="' + esc(t.id) + '" title="' + esc(T('Teilen')) + '">\uE013</button><button type="button" class="btn btn-sm" data-thdel="' + esc(t.id) + '" title="' + esc(T('Löschen')) + '">\uE001</button></div>').join('') + '</div>'
+            + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-thnew>\uE009 ' + esc(T('Neues Theme aus den aktuellen Farben')) + '</button><button type="button" class="btn btn-sm" data-thmarket>\uE060 ' + esc(T('Themes-Marktplatz')) + '</button></div>'
+            + '<div class="nx-row"><input type="text" id="thImport" placeholder="NXT1.… ' + esc(T('oder JSON einfügen')) + '" style="flex:1"><button type="button" class="btn btn-sm" data-thimport>\uE006 ' + esc(T('Importieren')) + '</button></div>';
         if (edit) {
             h += '<div class="th-edit"><div class="nx-row"><input type="text" id="thName" value="' + esc(edit.name) + '" maxlength="40" placeholder="Name" style="flex:1"><input type="text" id="thId" value="' + esc(edit.id) + '" maxlength="40" placeholder="id" style="width:160px">'
-                + '<select id="thScheme"><option value="dark"' + (edit.scheme !== 'light' ? ' selected' : '') + '>🌙 ' + esc(T('dunkel')) + '</option><option value="light"' + (edit.scheme === 'light' ? ' selected' : '') + '>☀️ ' + esc(T('hell')) + '</option></select></div>'
+                + '<select id="thScheme"><option value="dark"' + (edit.scheme !== 'light' ? ' selected' : '') + '>\uE068 ' + esc(T('dunkel')) + '</option><option value="light"' + (edit.scheme === 'light' ? ' selected' : '') + '>\uE067 ' + esc(T('hell')) + '</option></select></div>'
                 + '<div class="th-colors">' + KEYS.map(k => '<label><input type="color" data-thc="' + k + '" value="' + esc(edit.colors[k] || '#888888') + '"> ' + esc(T(LABEL[k])) + '</label>').join('') + '</div>'
-                + '<div class="nx-row"><input type="text" id="thAuthor" value="' + esc(edit.author || '') + '" maxlength="40" placeholder="' + esc(T('Autor (optional)')) + '" style="flex:1"><button type="button" class="btn btn-sm btn-gold" data-thsave>💾 ' + esc(T('Speichern & benutzen')) + '</button><button type="button" class="btn btn-sm" data-thcancel>' + esc(T('Abbrechen')) + '</button></div>'
+                + '<div class="nx-row"><input type="text" id="thAuthor" value="' + esc(edit.author || '') + '" maxlength="40" placeholder="' + esc(T('Autor (optional)')) + '" style="flex:1"><button type="button" class="btn btn-sm btn-gold" data-thsave>\uE000 ' + esc(T('Speichern & benutzen')) + '</button><button type="button" class="btn btn-sm" data-thcancel>' + esc(T('Abbrechen')) + '</button></div>'
                 + '<p class="vx-small">' + esc(T('Vorschau läuft live. Text und Hintergrund brauchen genug Kontrast (mind. 4,5 : 1).')) + '</p></div>';
         }
-        if (market) h += '<div class="th-market"><h4>🛒 ' + esc(T('Themes-Marktplatz')) + '</h4>' + (market.items.length ? '<div class="th-grid">' + market.items.map(t => '<div class="th-card">' + swatch(t) + '<b>' + esc(t.name) + '</b><small>' + (t.scheme === 'light' ? '☀️' : '🌙') + (t.author ? ' · ' + esc(t.author) : '') + ' · ⬇ ' + t.installs + '</small>'
-            + (market.have.includes(t.id) ? '<button type="button" class="btn btn-sm" data-thuse="' + esc(t.id) + '">✔ ' + esc(T('Benutzen')) + '</button>' : '<button type="button" class="btn btn-sm btn-gold" data-thinst="' + esc(t.id) + '">⬇ ' + esc(T('Installieren')) + '</button>') + '</div>').join('') + '</div>' : '<p class="vx-small">' + esc(T('Noch keine Themes im Katalog – reich auf der Website das erste ein!')) + '</p>') + '</div>';
+        if (market) h += '<div class="th-market"><h4>\uE060 ' + esc(T('Themes-Marktplatz')) + '</h4>' + (market.items.length ? '<div class="th-grid">' + market.items.map(t => '<div class="th-card">' + swatch(t) + '<b>' + esc(t.name) + '</b><small>' + (t.scheme === 'light' ? '\uE067' : '\uE068') + (t.author ? ' · ' + esc(t.author) : '') + ' · \uE006 ' + t.installs + '</small>'
+            + (market.have.includes(t.id) ? '<button type="button" class="btn btn-sm" data-thuse="' + esc(t.id) + '">\uE00C ' + esc(T('Benutzen')) + '</button>' : '<button type="button" class="btn btn-sm btn-gold" data-thinst="' + esc(t.id) + '">\uE006 ' + esc(T('Installieren')) + '</button>') + '</div>').join('') + '</div>' : '<p class="vx-small">' + esc(T('Noch keine Themes im Katalog – reich auf der Website das erste ein!')) + '</p>') + '</div>';
         box.innerHTML = h;
     }
     function current() {
@@ -68,7 +68,7 @@
     }
     function card(box) {
         if (!box) return;
-        const load = () => api('theme_list').then(r => { state = r; render(box); }).catch(e => { box.innerHTML = '<p class="vx-small">⚠ ' + esc(e.message) + '</p>'; });
+        const load = () => api('theme_list').then(r => { state = r; render(box); }).catch(e => { box.innerHTML = '<p class="vx-small">\uE01E ' + esc(e.message) + '</p>'; });
         load();
         if (box.dataset.thBound) return;
         box.dataset.thBound = '1';
@@ -83,7 +83,7 @@
             const b = e.target.closest('button'); if (!b) return;
             if (b.dataset.thuse !== undefined) return api('theme_use', { id: b.dataset.thuse }).then(r => { done(r); setActive(r.theme); }).catch(bad);
             if (b.dataset.thdel) return (await UI.confirmAsk(T('Theme löschen?'))) && api('theme_del', { id: b.dataset.thdel }).then(r => { done(r); if (!r.active) setActive(null); }).catch(bad);
-            if (b.dataset.thcode) return api('theme_code', { id: b.dataset.thcode }).then(r => navigator.clipboard.writeText(r.code)).then(() => toast('🔗 ' + T('Theme-Code kopiert – zum Einreichen auf der Website das JSON aus „Bearbeiten“ nehmen oder den Code teilen.'))).catch(bad);
+            if (b.dataset.thcode) return api('theme_code', { id: b.dataset.thcode }).then(r => navigator.clipboard.writeText(r.code)).then(() => toast('\uE013 ' + T('Theme-Code kopiert – zum Einreichen auf der Website das JSON aus „Bearbeiten“ nehmen oder den Code teilen.'))).catch(bad);
             if (b.hasAttribute('data-thnew')) { edit = current(); render(box); return; }
             if (b.dataset.thedit) { const t = state.items.find(x => x.id === b.dataset.thedit); edit = JSON.parse(JSON.stringify(t)); KEYS.forEach(k => { if (!edit.colors[k]) edit.colors[k] = current().colors[k]; }); render(box); return; }
             if (b.hasAttribute('data-thcancel')) { edit = null; api('theme_active').then(r => setActive(r.theme)); render(box); return; }

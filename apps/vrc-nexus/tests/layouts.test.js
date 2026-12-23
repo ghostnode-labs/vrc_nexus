@@ -87,8 +87,8 @@ module.exports = test => {
             [JSON.stringify(Object.assign({}, doc, { name: 'x'.repeat(41) })), /zu lang/],
             [JSON.stringify(Object.assign({}, doc, { pages: {} })), /leer/],
             [JSON.stringify(Object.assign({}, doc, { pages: [] })), /pages/],
-            [JSON.stringify(Object.assign({}, doc, { pages: { 'nsfw:toys': { stop: 's' } } })), /🔞/],
-            [JSON.stringify(Object.assign({}, doc, { pages: { tools: { 'lust-menu': 's' } } })), /🔞/],
+            [JSON.stringify(Object.assign({}, doc, { pages: { 'nsfw:toys': { stop: 's' } } })), /18\+/],
+            [JSON.stringify(Object.assign({}, doc, { pages: { tools: { 'lust-menu': 's' } } })), /18\+/],
             [JSON.stringify(Object.assign({}, doc, { pages: { 'Tools Seite': { a: 's' } } })), /Seiten-Schlüssel/],
             [JSON.stringify(Object.assign({}, doc, { pages: { tools: { a: 'xxl' } } })), /Größe/],
             [JSON.stringify(Object.assign({}, doc, { pages: { tools: { '@cols:l': 5 } } })), /Spaltenzahl/],
@@ -112,7 +112,7 @@ module.exports = test => {
         assert.ok(a.card_sizes.worlds && a.card_sizes.tools && a.card_sizes['nsfw:toys'], 'zusammenführen');
         a = await post('layout_apply', { text: other, mode: 'replace' });
         assert.deepStrictEqual(Object.keys(a.card_sizes).sort(), ['community:nsfw', 'nsfw:toys', 'worlds'], 'ersetzen: 18+-Seiten bleiben unberührt');
-        await assert.rejects(post('layout_apply', { text: '{"format":"vrcnexus-layout","v":1,"name":"x","pages":{"nsfw":{"a":"s"}}}' }), /🔞/);
+        await assert.rejects(post('layout_apply', { text: '{"format":"vrcnexus-layout","v":1,"name":"x","pages":{"nsfw":{"a":"s"}}}' }), /18\+/);
         a = await post('layout_apply', { name: 'Abend Stream' });
         assert.strictEqual(a.card_sizes.tools.overview, 'l'); assert.ok(a.card_sizes['nsfw:toys']);
 

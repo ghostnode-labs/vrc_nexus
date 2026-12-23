@@ -94,7 +94,7 @@
 
     const C = k => d.cfg[k];
     const tog = (k, label) => '<label class="sp-tog"><input type="checkbox" data-k="' + k + '"' + (C(k) ? ' checked' : '') + '><span>' + esc(T(label)) + '</span></label>';
-    const lock = (k, label) => '<button type="button" class="chip' + (C(k) ? ' on' : '') + '" data-lock="' + k + '">' + (C(k) ? '🔒 ' : '🔓 ') + esc(label) + '</button>';
+    const lock = (k, label) => '<button type="button" class="chip' + (C(k) ? ' on' : '') + '" data-lock="' + k + '">' + (C(k) ? '\uE026 ' : '\uE027 ') + esc(label) + '</button>';
     const mul = v => (v / 100).toFixed(1) + '×';
     /** Anzeige hinter den Reglern (auch beim Ziehen, ohne neu zu zeichnen) */
     const FMT = { 'vr.fly_g': v => (v / 10).toFixed(1) + ' m/s²', 'vr.height_speed': v => v + ' cm/s', 'vr.fly_boost': mul };
@@ -108,7 +108,7 @@
         const s = Object.assign({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0 }, d.state || {}), live = !!s.on, src = source(), c = curCtrl();
         const card = (k, ic, title, body) => '<section class="nc-card sp-card sz-m' + (C(k) ? '' : ' off') + '"><header><h4>' + ic + ' ' + esc(title) + '</h4>'
             + '<label class="sp-sw"><input type="checkbox" data-k="' + k + '"' + (C(k) ? ' checked' : '') + ' aria-label="' + esc(title) + '"><i></i></label></header>' + body + '</section>';
-        const badge = src === 'live' ? '<span class="sp-badge ok">✔ ' + esc(T('aktiv in SteamVR')) + '</span>'
+        const badge = src === 'live' ? '<span class="sp-badge ok">\uE00C ' + esc(T('aktiv in SteamVR')) + '</span>'
             : src === 'mine' ? '<span class="sp-badge">' + esc(T('Eigene Belegung – SteamVR nicht verbunden')) + '</span>'
             : src === 'default' ? '<span class="sp-badge">' + esc(T('Standard – SteamVR nicht verbunden')) + '</span>' : '';
         const ctrlSel = d.mode === 'standard'
@@ -121,17 +121,17 @@
         main.innerHTML = ''
             + '<section class="nc-card sp-head sz-xl"><div class="sp-st"><span class="sp-dot' + (live ? ' on' : '') + '"></span><div><b>' + esc(T(live ? 'Verbunden' : 'Nicht verbunden')) + '</b><small>' + esc(T(s.status || '')) + (s.auto ? ' · ' + esc(T('automatisch mit VRChat')) : '') + '</small></div>'
             + (d.windows ? '<button type="button" class="btn btn-sm' + (C('vr.space') ? '' : ' btn-gold') + '" data-conn="1">' + esc(T(C('vr.space') ? 'Trennen' : 'Verbinden')) + '</button>' : '') + '</div>'
-            + (d.windows ? '' : '<p class="small bad">⚠ ' + esc(T('VR-Bewegung gibt es nur in der Windows-App mit SteamVR.')) + '</p>')
+            + (d.windows ? '' : '<p class="small bad">\uE01E ' + esc(T('VR-Bewegung gibt es nur in der Windows-App mit SteamVR.')) + '</p>')
             + '<div class="sp-row">' + tog('vr.space_autostart', 'Beim Start von VRChat in VR starten')
             + sel('vr.space_input', 'Tastenbelegung', [['standard', 'Standard (SteamVR-Eingabe, änderbar)'], ['legacy', 'Legacy (feste Tasten)']]) + ctrlSel + badge + '</div>'
-            + (mismatch() ? '<p class="sp-warn" role="status">⚠ ' + esc(T('SteamVR nutzt eine andere Belegung – in SteamVR „VRC Nexus“ auswählen.')) + ' <button type="button" class="btn btn-sm" data-bind-ui="1">🎮 ' + esc(T('In SteamVR öffnen')) + '</button></p>' : '')
-            + (d.bindMsg ? '<p class="sp-warn" role="status">⚠ ' + esc(d.bindMsg) + '</p>' : '')
+            + (mismatch() ? '<p class="sp-warn" role="status">\uE01E ' + esc(T('SteamVR nutzt eine andere Belegung – in SteamVR „VRC Nexus“ auswählen.')) + ' <button type="button" class="btn btn-sm" data-bind-ui="1">\uE05C ' + esc(T('In SteamVR öffnen')) + '</button></p>' : '')
+            + (d.bindMsg ? '<p class="sp-warn" role="status">\uE01E ' + esc(d.bindMsg) + '</p>' : '')
             + '<div class="sp-pos"><span>X <b>' + s.x.toFixed(2) + '</b></span><span>Y <b>' + s.y.toFixed(2) + '</b></span><span>Z <b>' + s.z.toFixed(2) + '</b> m</span><span>Yaw <b>' + s.yaw + '°</b></span><span>Pitch <b>' + s.pitch + '°</b></span><span>Roll <b>' + s.roll + '°</b></span>'
-            + (s.drag ? '<span class="sp-drag">✋ ' + esc(T('greift')) + '</span>' : '') + (s.pause ? '<span class="sp-drag">⏸ ' + esc(T('pausiert')) + '</span>' : '') + (s.mark ? '<span class="sp-mark">📍 ' + esc(T('Position gemerkt')) + '</span>' : '')
+            + (s.drag ? '<span class="sp-drag">\uE024 ' + esc(T('greift')) + '</span>' : '') + (s.pause ? '<span class="sp-drag">\uE035 ' + esc(T('pausiert')) + '</span>' : '') + (s.mark ? '<span class="sp-mark">\uE04E ' + esc(T('Position gemerkt')) + '</span>' : '')
             + '<button type="button" class="btn btn-sm" data-reset="1">↺ ' + esc(T('Alles zurücksetzen')) + '</button></div>'
             + '<p class="nx-hint">' + esc(hint) + '</p></section>'
             // 🚀 Space Flight
-            + card('vr.fly_on', '🚀', 'Space Flight', '<p class="sp-desc">' + esc(T('Spielbereich verschieben: Taste halten und die Welt greifen – Hand ziehen bewegt dich.')) + '</p>'
+            + card('vr.fly_on', '\uE065', 'Space Flight', '<p class="sp-desc">' + esc(T('Spielbereich verschieben: Taste halten und die Welt greifen – Hand ziehen bewegt dich.')) + '</p>'
                 + '<div class="sp-grid">' + sel('vr.fly_hand', 'Greifen mit', [['both', 'beiden Händen'], ['left', 'linker Hand'], ['right', 'rechter Hand']])
                 + slider('vr.fly_mul', 'Drag-Multiplikator', 10, 500) + tog('vr.fly_gravity', 'Gravitation') + slider('vr.fly_g', 'Stärke', 10, 300)
                 + slider('vr.fly_boost', 'Boost-Multiplikator', 150, 500) + slider('vr.height_speed', 'Boden heben/senken', 10, 200) + '</div>'
@@ -139,22 +139,22 @@
                 + '<div class="sp-maps">' + map('reset', ['space_reset'], 'Position zurücksetzen') + map('fly', ['fly_left', 'fly_right'], 'Drag-Steuerung') + map('gravity', ['gravity'], 'Gravitations-Steuerung')
                 + map('', ['height_up'], 'Boden heben') + map('', ['height_down'], 'Boden senken') + map('', ['boost'], 'Flug-Boost (halten)') + '</div>')
             // 🔄 Space Turn
-            + card('vr.turn_on', '🔄', 'Space Turn', '<p class="sp-desc">' + esc(T('Spielbereich drehen: Taste halten und die Hand um dich herum bewegen.')) + '</p>'
+            + card('vr.turn_on', '\uE00D', 'Space Turn', '<p class="sp-desc">' + esc(T('Spielbereich drehen: Taste halten und die Hand um dich herum bewegen.')) + '</p>'
                 + '<div class="sp-grid">' + slider('vr.turn_mul', 'Turn-Multiplikator', 10, 400) + slider('vr.turn_smooth', 'Glättung', 0, 95)
                 + sel('vr.turn_comfort', 'Komfortmodus', [['0', 'fließend'], ['15', 'Stufen 15°'], ['30', 'Stufen 30°'], ['45', 'Stufen 45°']]) + tog('vr.turn_invert', 'Richtung umkehren')
                 + sel('vr.turn_snap', 'Sofortdrehung um', [['15', '15°'], ['30', '30°'], ['45', '45°'], ['90', '90°']]) + '</div>'
                 + '<div class="sp-maps">' + map('turn', ['turn_left', 'turn_right'], 'Dreh-Steuerung') + map('', ['snap_left'], 'Sofortdrehung links') + map('', ['snap_right'], 'Sofortdrehung rechts') + map('reset', ['space_reset'], 'Drehung zurücksetzen') + '</div>')
             // 🧭 Space Walk
-            + card('vr.walk_on', '🧭', 'Space Walk', '<p class="sp-desc">' + esc(T('Ausrichtung ändern (Pitch / Roll / Yaw): Taste halten und die Hand drehen – z. B. an Wänden oder Decken laufen.')) + '</p>'
+            + card('vr.walk_on', '\uE04E', 'Space Walk', '<p class="sp-desc">' + esc(T('Ausrichtung ändern (Pitch / Roll / Yaw): Taste halten und die Hand drehen – z. B. an Wänden oder Decken laufen.')) + '</p>'
                 + '<div class="sp-grid">' + slider('vr.walk_mul', 'Rotations-Multiplikator', 10, 400) + slider('vr.walk_smooth', 'Glättung', 0, 95)
                 + tog('vr.walk_momentum', 'Nachrollen') + tog('vr.walk_invert', 'Richtung umkehren') + '</div>'
                 + '<div class="sp-locks"><span>' + esc(T('Ausrichtung sperren')) + '</span>' + lock('vr.walk_lock_pitch', 'Pitch') + lock('vr.walk_lock_roll', 'Roll') + lock('vr.walk_lock_yaw', 'Yaw') + '</div>'
                 + '<div class="sp-maps">' + map('walk', ['walk_left', 'walk_right'], 'Walk-Steuerung') + map('reset', ['space_reset'], 'Ausrichtung zurücksetzen') + '</div>')
             // 📍 Allgemein: Pause und Marke (auch ohne Controller-Taste per Knopf)
-            + '<section class="nc-card sp-card sz-m"><header><h4>⏯ ' + esc(T('Pause & Marke')) + '</h4></header>'
+            + '<section class="nc-card sp-card sz-m"><header><h4>\uE034 ' + esc(T('Pause & Marke')) + '</h4></header>'
             + '<p class="sp-desc">' + esc(T('Pause hält alle Bewegungen an (die Position bleibt). Die Marke merkt sich die Lage des Spielbereichs, bis die VR-Bewegung getrennt wird.')) + '</p>'
-            + '<div class="sp-btns"><button type="button" class="btn" data-mk="space_pause"' + (live ? '' : ' disabled') + '>' + (s.pause ? '▶ ' + esc(T('Fortsetzen')) : '⏸ ' + esc(T('Pause'))) + '</button>'
-            + '<button type="button" class="btn" data-mk="space_mark_save"' + (live ? '' : ' disabled') + '>📍 ' + esc(T('Position merken')) + '</button>'
+            + '<div class="sp-btns"><button type="button" class="btn" data-mk="space_pause"' + (live ? '' : ' disabled') + '>' + (s.pause ? '▶ ' + esc(T('Fortsetzen')) : '\uE035 ' + esc(T('Pause'))) + '</button>'
+            + '<button type="button" class="btn" data-mk="space_mark_save"' + (live ? '' : ' disabled') + '>\uE04E ' + esc(T('Position merken')) + '</button>'
             + '<button type="button" class="btn" data-mk="space_mark_go"' + (live && s.mark ? '' : ' disabled') + '>↩ ' + esc(T('Zur Marke')) + '</button></div>'
             + (d.mode === 'legacy' ? '<p class="nx-hint">' + esc(T('Im Legacy-Modus gibt es dafür keine Controller-Tasten – bitte diese Knöpfe benutzen.')) + '</p>' : '')
             + '<div class="sp-maps">' + map('', ['move_pause'], 'Bewegung pausieren/fortsetzen') + map('', ['mark_save'], 'Position merken') + map('', ['mark_go'], 'Zur gemerkten Position') + '</div></section>';
@@ -179,8 +179,8 @@
         if (!show) return;
         const c = curCtrl(), cname = (CTRL.find(x => x[0] === c) || [c, c])[1];
         if (!d.bind.inputs[c]) {
-            ed.innerHTML = '<header><h4>🎮 ' + esc(T('Belegung ändern')) + '</h4></header><p class="sp-desc">' + esc(T('Für diesen Controller gibt es hier noch keine Belegung – bitte in SteamVR ändern.')) + '</p>'
-                + '<div class="sp-btns"><button type="button" class="btn" data-bind-ui="1">🎮 ' + esc(T('In SteamVR öffnen')) + '</button></div>';
+            ed.innerHTML = '<header><h4>\uE05C ' + esc(T('Belegung ändern')) + '</h4></header><p class="sp-desc">' + esc(T('Für diesen Controller gibt es hier noch keine Belegung – bitte in SteamVR ändern.')) + '</p>'
+                + '<div class="sp-btns"><button type="button" class="btn" data-bind-ui="1">\uE05C ' + esc(T('In SteamVR öffnen')) + '</button></div>';
             return;
         }
         if (!draft || draftCtrl !== c) startDraft(c);
@@ -198,15 +198,15 @@
         if (sig === lastEdSig && ed.firstChild) return;
         lastEdSig = sig;
         const focus = document.activeElement && ed.contains(document.activeElement) ? [document.activeElement.dataset.ed, document.activeElement.dataset.a, document.activeElement.dataset.edAct] : null;
-        ed.innerHTML = '<header><h4>🎮 ' + esc(T('Belegung ändern')) + ' <small>· ' + esc(cname) + '</small></h4></header>'
+        ed.innerHTML = '<header><h4>\uE05C ' + esc(T('Belegung ändern')) + ' <small>· ' + esc(cname) + '</small></h4></header>'
             + '<p class="sp-desc">' + esc(T('Wähle je Funktion Hand, Taste und Auslöser. Die App schreibt daraus die SteamVR-Belegung „VRC Nexus“. Nicht aufgeführte Tasten (z. B. System) lassen sich nicht belegen.')) + '</p>'
             + '<p class="nx-hint">' + esc(T('Achtung: Die Tasten wirken zusätzlich in VRChat. Ein Doppelklick oder langer Druck gibt nur einen kurzen Impuls, zum Halten (Flug, Drehen) bitte „Klick“ wählen.')) + '</p>'
             + '<div class="sp-ed" role="table"><div class="sp-er sp-eh" role="row"><span>' + esc(T('Funktion')) + '</span><span>' + esc(T('Hand')) + '</span><span>' + esc(T('Taste')) + '</span><span>' + esc(T('Auslöser')) + '</span></div>' + rows + '</div>'
-            + (conf.length ? '<p class="sp-warn" role="alert">⚠ ' + esc(T('Doppelt belegt (gleiche Taste und gleicher Auslöser):')) + ' ' + esc(conf.map(x => T(x[0]) + ' + ' + T(x[1])).join('; ')) + '</p>' : '')
-            + (edNote ? '<p class="sp-warn" role="alert">⚠ ' + esc(edNote) + '</p>' : '')
-            + '<div class="sp-btns"><button type="button" class="btn btn-gold" data-ed-act="save"' + (conf.length || edBusy ? ' disabled' : '') + '>💾 ' + esc(T('Belegung übernehmen')) + '</button>'
+            + (conf.length ? '<p class="sp-warn" role="alert">\uE01E ' + esc(T('Doppelt belegt (gleiche Taste und gleicher Auslöser):')) + ' ' + esc(conf.map(x => T(x[0]) + ' + ' + T(x[1])).join('; ')) + '</p>' : '')
+            + (edNote ? '<p class="sp-warn" role="alert">\uE01E ' + esc(edNote) + '</p>' : '')
+            + '<div class="sp-btns"><button type="button" class="btn btn-gold" data-ed-act="save"' + (conf.length || edBusy ? ' disabled' : '') + '>\uE000 ' + esc(T('Belegung übernehmen')) + '</button>'
             + '<button type="button" class="btn" data-ed-act="reset"' + (edBusy ? ' disabled' : '') + '>↩ ' + esc(T('Auf Standard zurücksetzen')) + '</button>'
-            + '<button type="button" class="btn" data-bind-ui="1">🎮 ' + esc(T('In SteamVR öffnen')) + '</button></div>';
+            + '<button type="button" class="btn" data-bind-ui="1">\uE05C ' + esc(T('In SteamVR öffnen')) + '</button></div>';
         if (focus && (focus[0] || focus[2])) {
             const el = focus[2] ? ed.querySelector('[data-ed-act="' + focus[2] + '"]') : ed.querySelector('[data-ed="' + focus[0] + '"][data-a="' + focus[1] + '"]');
             if (el && !el.disabled) el.focus();
@@ -230,13 +230,13 @@
         const c = curCtrl();
         edBusy = true; renderEd();
         const done = r => { d = r; edBusy = false; draft = null; edNote = ''; toast(r.msg); render(); };
-        const fail = e => { edBusy = false; edNote = e.message; renderEd(); toast('⚠ ' + e.message, true); };
+        const fail = e => { edBusy = false; edNote = e.message; renderEd(); toast('\uE01E ' + e.message, true); };
         if (what === 'save') api('space_bind_save', { ctrl: c, map: JSON.stringify(draft) }).then(done).catch(fail);
         else api('space_bind_reset', { ctrl: c }).then(done).catch(fail);
     }
 
-    const save = (k, v) => api('space_save', { [k]: v, quiet: '1' }).then(r => { d = r; render(); }).catch(e => toast('⚠ ' + e.message, true));
-    const act = (a, data) => api(a, data).then(r => { d = r; toast(r.msg); render(); }).catch(x => toast('⚠ ' + x.message, true));
+    const save = (k, v) => api('space_save', { [k]: v, quiet: '1' }).then(r => { d = r; render(); }).catch(e => toast('\uE01E ' + e.message, true));
+    const act = (a, data) => api(a, data).then(r => { d = r; toast(r.msg); render(); }).catch(x => toast('\uE01E ' + x.message, true));
     function bind() {
         box.addEventListener('change', e => {
             const el = e.target;
@@ -249,7 +249,7 @@
         box.addEventListener('click', e => {
             const l = e.target.closest('[data-lock]'); if (l) return save(l.dataset.lock, C(l.dataset.lock) ? '0' : '1');
             if (e.target.closest('[data-conn]')) return save('vr.space', C('vr.space') ? '0' : '1');
-            if (e.target.closest('[data-reset]')) return api('space_reset').then(r => { d = r; toast(r.msg); render(); }).catch(x => toast('⚠ ' + x.message, true));
+            if (e.target.closest('[data-reset]')) return api('space_reset').then(r => { d = r; toast(r.msg); render(); }).catch(x => toast('\uE01E ' + x.message, true));
             const mk = e.target.closest('[data-mk]'); if (mk && !mk.disabled) return act(mk.dataset.mk);
             if (e.target.closest('[data-bind-ui]')) return act('space_bind_ui');
             const ea = e.target.closest('[data-ed-act]'); if (ea && !ea.disabled) return editAct(ea.dataset.edAct);
@@ -269,7 +269,7 @@
                 main = box.querySelector('.sp-main'); ed = box.querySelector('.sp-edit'); bind();
             }
             if (!d) main.innerHTML = '<div class="vx-loading">' + esc(T('Lade …')) + '</div>';
-            api('space_get').then(r => { d = r; render(); poll(); }).catch(e => { main.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });
+            api('space_get').then(r => { d = r; render(); poll(); }).catch(e => { main.innerHTML = '<div class="vx-error">\uE01E ' + esc(e.message) + '</div>'; });
         },
     };
 })();

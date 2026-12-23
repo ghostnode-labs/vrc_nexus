@@ -72,7 +72,7 @@ class GnAccount {
                     if (!r.ok || !j || !/^gno_[0-9a-f]{40}$/.test(String(j.access_token))) throw new Error((j && (j.error_description || j.error)) || 'Token-Tausch fehlgeschlagen (HTTP ' + r.status + ').');
                     this.saveToken(j.access_token, null);
                     const me = await this.refresh();
-                    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(page('✔ Angemeldet', 'Du bist jetzt als <b>' + String(me && me.name || '').replace(/[<>&"]/g, '') + '</b> verbunden. Dieses Fenster kannst du schließen.'));
+                    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(page('\uE00C Angemeldet', 'Du bist jetzt als <b>' + String(me && me.name || '').replace(/[<>&"]/g, '') + '</b> verbunden. Dieses Fenster kannst du schließen.'));
                     finish(null, this.status());
                 } catch (e) {
                     res.writeHead(500, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(page('Fehler', 'Anmeldung fehlgeschlagen. Bitte in der App erneut versuchen.'));

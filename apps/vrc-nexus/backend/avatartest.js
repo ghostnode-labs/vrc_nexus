@@ -138,7 +138,7 @@ class AvatarTest {
         switch (act) {
             case 'atest_status': return Object.assign(this.status(), { candidates: this.candidates(false).params.length });
             case 'atest_cfg': this.saveCfg(input); return this.status();
-            case 'atest_start': { const o = Object.assign({}, input); if (o.only && typeof o.only === 'string') { try { o.only = JSON.parse(o.only); } catch (e) { o.only = null; } } this.saveCfg(Object.assign(this.cfg(), input.delay !== undefined ? input : {})); return Object.assign(this.start(o), { msg: '🧪 Test-Bank gestartet.' }); }
+            case 'atest_start': { const o = Object.assign({}, input); if (o.only && typeof o.only === 'string') { try { o.only = JSON.parse(o.only); } catch (e) { o.only = null; } } this.saveCfg(Object.assign(this.cfg(), input.delay !== undefined ? input : {})); return Object.assign(this.start(o), { msg: '\uE06B Test-Bank gestartet.' }); }
             case 'atest_stop': this.stop('user'); return Object.assign(this.status(), { msg: 'Test-Bank gestoppt.' });
         }
         throw new UserError('Unbekannte Aktion.');
@@ -189,7 +189,7 @@ class ExprRec {
         const rec = { id: old ? old.id : newId(), name: nm, params, frames, dur: Math.round(dur / 100) / 10, loop: false, at: Date.now() };
         if (old) Object.assign(old, rec); else { if (l.length >= 30) throw new UserError('Höchstens 30 Ausdrücke pro Avatar.'); l.push(rec); }
         this.saveAll(a);
-        return Object.assign(this.list(), { msg: '😊 „' + nm + '“ gespeichert (' + params.length + ' Parameter' + (dur ? ', ' + rec.dur + ' s' : '') + ').' });
+        return Object.assign(this.list(), { msg: '\uE06E „' + nm + '“ gespeichert (' + params.length + ' Parameter' + (dur ? ', ' + rec.dur + ' s' : '') + ').' });
     }
     recStart(name, names, seconds) {
         if (this.rec) throw new UserError('Aufnahme läuft schon.');
@@ -245,7 +245,7 @@ class ExprRec {
         };
         const done = run().finally(() => { if (this.playing === pl) this.playing = null; });
         done.catch(() => {});
-        return { ok: true, done, msg: '😊 „' + p.name + '“ ' + (loop ? 'läuft in Schleife.' : 'abgespielt.') };
+        return { ok: true, done, msg: '\uE06E „' + p.name + '“ ' + (loop ? 'läuft in Schleife.' : 'abgespielt.') };
     }
     stopPlay() {
         const p = this.playing; if (!p) return false;
@@ -277,7 +277,7 @@ class ExprRec {
         switch (act) {
             case 'expr_list': return Object.assign(this.list(), { candidates: this.candidates().params });
             case 'expr_snapshot': return this.snapshot(input.name, names());
-            case 'expr_rec_start': return Object.assign(this.recStart(input.name, names(), input.seconds), { msg: '⏺ Aufnahme läuft …' });
+            case 'expr_rec_start': return Object.assign(this.recStart(input.name, names(), input.seconds), { msg: '\uE037 Aufnahme läuft …' });
             case 'expr_rec_stop': return await this.recStop(input.name);
             case 'expr_play': { const r = await this.play(input.id || input.name, input); return Object.assign(this.list(), { msg: r.msg }); }
             case 'expr_stop': this.stopPlay(); return Object.assign(this.list(), { msg: 'Gestoppt.' });

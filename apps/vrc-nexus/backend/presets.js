@@ -39,7 +39,7 @@ class Presets {
         if (old) { old.values = values; old.at = Date.now(); }
         else { if (list.length >= MAX_PER_AVATAR) throw new UserError('Höchstens ' + MAX_PER_AVATAR + ' Presets pro Avatar.'); list.push({ id: newId(), name: nm, values, at: Date.now() }); }
         this.saveAll(a);
-        return Object.assign(this.list(), { msg: '💾 „' + nm + '“ gespeichert (' + Object.keys(values).length + ' Werte).' });
+        return Object.assign(this.list(), { msg: '\uE000 „' + nm + '“ gespeichert (' + Object.keys(values).length + ' Werte).' });
     }
     find(ref, avatarId) {
         const a = this.all(), list = a[avatarId || this.current().id] || [];
@@ -62,7 +62,7 @@ class Presets {
             osc.params[name] = v;
         }
         await Promise.all(sent);
-        return { ok: true, sent: sent.length, msg: '🎭 „' + p.name + '“ geladen (' + sent.length + ' geändert).' };
+        return { ok: true, sent: sent.length, msg: '\uE06E „' + p.name + '“ geladen (' + sent.length + ' geändert).' };
     }
     rename(id, name) {
         const a = this.all(), cur = this.current(), p = (a[cur.id] || []).find(x => x.id === str(id));

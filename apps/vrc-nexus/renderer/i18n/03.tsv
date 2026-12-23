@@ -3,7 +3,7 @@ Nuisance	Nuisance	Nuisance	Nuisance
 Nur Gruppe	Group only	Groupe uniquement	グループのみ
 Nur auf diesem PC erreichbar (#	Only reachable on this PC (#	Accessible uniquement sur ce PC (#	このPCからのみアクセス可能 (#
 Nur bedienbar, wenn ich draufschaue	Only interactive when I look at it	Utilisable seulement quand je le regarde	見ている時だけ操作可能
-Nur ⭐ Favoriten	Only ⭐ favourites	Seulement ⭐ favoris	⭐ お気に入りのみ
+Nur Favoriten	Only favourites	Seulement favoris	お気に入りのみ
 OBS / Streamlabs – Adressen für „Browser“-Quellen	OBS / Streamlabs – addresses for “Browser” sources	OBS / Streamlabs – adresses pour les sources « Navigateur »	OBS / Streamlabs – 「ブラウザ」ソース用アドレス
 OBS-Chat-Overlay: Einstellungen → Integrationen → „Stream-Chat“-Adresse	OBS chat overlay: Settings → Integrations → “Stream chat” address	Overlay de chat OBS : Paramètres → Intégrations → adresse « Chat du stream »	OBSチャットオーバーレイ: 設定 → 連携 →「配信チャット」アドレス
 OSC	OSC	OSC	OSC
@@ -155,7 +155,7 @@ Speichern	Save	Enregistrer	保存
 Speichern & verbinden	Save & connect	Enregistrer & connecter	保存して接続
 Spiel	Game	Jeu	ゲーム
 Spiel & OSC	Game & OSC	Jeu & OSC	ゲーム & OSC
-Spiel & OSC → 📜 OSC-Log. Gespeichert im Datenordner unter „osc-log	Game & OSC → 📜 OSC log. Stored in the data folder under “osc-log	Jeu & OSC → 📜 Journal OSC. Enregistré dans le dossier de données sous « osc-log	ゲーム & OSC → 📜 OSCログ。データフォルダーの「osc-log」に保存
+Spiel & OSC → OSC-Log. Gespeichert im Datenordner unter „osc-log	Game & OSC → OSC log. Stored in the data folder under “osc-log	Jeu & OSC → Journal OSC. Enregistré dans le dossier de données sous « osc-log	ゲーム & OSC → OSCログ。データフォルダーの「osc-log」に保存
 Spiel-Log	Game log	Journal de jeu	ゲームログ
 Spiel-Log & Live-Status hochladen	Upload game log & live status	Envoyer le journal & statut en direct	ゲームログ & ライブ状態をアップロード
 Spiele & Extras	Games & extras	Jeux & extras	ゲーム & おまけ
@@ -167,7 +167,7 @@ Spieler ging	Player left	Joueur parti	プレイヤー退出
 Spieler kam	Player joined	Joueur arrivé	プレイヤー参加
 Spieler kommt	Player joins	Un joueur arrive	プレイヤー参加
 Spieler online	Players online	Joueurs en ligne	オンラインのプレイヤー
-Spieler · 🤝 # Freunde · ➕ # VRC+ · 🔞 # #+ verifiziert	players · 🤝 # friends · ➕ # VRC+ · 🔞 # #+ verified	joueurs · 🤝 # amis · ➕ # VRC+ · 🔞 # #+ vérifiés	人 · 🤝 フレンド # · ➕ VRC+ # · 🔞 #+認証 #
+Spieler · # Freunde · # VRC+ · 18+ # #+ verifiziert	players · # friends · # VRC+ · 18+ # #+ verified	joueurs · # amis · # VRC+ · 18+ # #+ vérifiés	人 · フレンド # · VRC+ # · 18+ #+認証 #
 Spielerliste	Player list	Liste des joueurs	プレイヤーリスト
 Spielerzahl zeigen	Show player count	Afficher le nombre de joueurs	プレイヤー数を表示
 Spielt gerade	Now playing	En lecture	再生中
@@ -177,7 +177,6 @@ Spielzeit heute	Playtime today	Temps de jeu aujourd'hui	今日のプレイ時間
 Spitze (# Std	Peak (# h	Pic (# h	ピーク (# 時間
 Spitze (# Tage, Ø/Std	Peak (# days, avg/h	Pic (# jours, moy./h	ピーク (# 日、平均/時
 Sprachausgabe von Windows	Windows speech output	Synthèse vocale de Windows	Windowsの音声出力
-Sprache	Language	Langue	言語
 Sprache / Language	Language	Langue / Language	言語 / Language
 Sprache → Chatbox	Voice → chatbox	Voix → chatbox	音声 → チャットボックス
 Spracheingabe an	Voice input on	Saisie vocale activée	音声入力オン
@@ -254,7 +253,7 @@ Tiny/Base sind schnell, Small/Medium genauer (brauchen mehr CPU). Modelle von hu
 Tipp-Anzeige an	Typing indicator on	Indicateur de saisie on	入力中表示オン
 Tipp-Anzeige aus	Typing indicator off	Indicateur de saisie off	入力中表示オフ
 Tipp-Anzeige ein	Typing indicator on	Indicateur de saisie on	入力中表示オン
-Tipp: Text irgendwo markieren → 🌐 klicken oder	Tip: select text anywhere → click 🌐 or	Astuce : sélectionne du texte → clique sur 🌐 ou	ヒント: テキストを選択 → 🌐 をクリック、または
+Tipp: Text irgendwo markieren → klicken oder	Tip: select text anywhere → click or	Astuce : sélectionne du texte → clique sur ou	ヒント: テキストを選択 → をクリック、または
 Titel	Title	Titre	タイトル
 Token gespeichert	Token saved	Jeton enregistré	トークンを保存しました
 Token mit Chat-Rechten (chat:read, chat:edit) für das Bot-Konto, z. B. über die Twitch-Entwicklerkonsole oder einen Token-Generator. Wird verschlüsselt gespeichert	Token with chat rights (chat:read, chat:edit) for the bot account, e.g. via the Twitch developer console or a token generator. Stored encrypted	Jeton avec droits de chat (chat:read, chat:edit) pour le compte du bot, p. ex. via la console développeur Twitch ou un générateur. Stocké chiffré	ボットアカウント用のチャット権限 (chat:read, chat:edit) 付きトークン。Twitch開発者コンソールやトークン生成ツールで取得。暗号化して保存

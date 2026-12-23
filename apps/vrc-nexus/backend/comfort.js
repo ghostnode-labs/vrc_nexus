@@ -48,7 +48,7 @@ class Comfort {
         if (c.sleep_chatbox) { g.suppressRotator = true; await g.osc.chatbox(c.sleep_text || '', false).catch(() => {}); done.push('Chatbox'); }
         if (c.sleep_toys && this.app.toys) { await this.app.toys.stopAll().catch(() => {}); done.push('Spielzeug gestoppt'); }
         if (c.sleep_param) { await g.osc.sendParam(c.sleep_param, true, 'bool').catch(() => {}); done.push(c.sleep_param); }
-        return Object.assign(this.status(), { msg: '💤 Schlafmodus an' + (done.length ? ' (' + done.join(', ') + ')' : '') + (this.sleep.wake ? ' – Wecker in ' + wakeMin + ' min' : '') });
+        return Object.assign(this.status(), { msg: '\uE068 Schlafmodus an' + (done.length ? ' (' + done.join(', ') + ')' : '') + (this.sleep.wake ? ' – Wecker in ' + wakeMin + ' min' : '') });
     }
     async sleepOff(byAlarm) {
         if (this.app.smarthome) Promise.resolve(this.app.smarthome.onSleep(false)).catch(() => {});   // 8.0.1
@@ -60,7 +60,7 @@ class Comfort {
         if (c.sleep_param) await g.osc.sendParam(c.sleep_param, false, 'bool').catch(() => {});
         if (c.sleep_status) { try { await this.app.tools.setStatus('active', '', 'wake'); } catch (e) { /* egal */ } }
         if (byAlarm) this.app.tools.alert('⏰ Guten Morgen!', 'Dein Wecker in VRC Nexus – ' + Math.round((Date.now() - s.since) / 60000) + ' min geschlafen.');
-        return Object.assign(this.status(), { msg: '☀️ Schlafmodus aus' });
+        return Object.assign(this.status(), { msg: '\uE067 Schlafmodus aus' });
     }
 
     // ---------- Pausen & Puls ----------

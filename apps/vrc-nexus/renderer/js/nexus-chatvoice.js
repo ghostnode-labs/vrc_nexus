@@ -28,9 +28,9 @@
     function recHtml(o) {
         const off = !o || !o.ready || blockedOf(o);
         const tt = blockedOf(o) ? T('Gesperrt: Panik oder Privat-Modus') : T('Sprach-Nachricht: gedrückt halten (oder Alt+V halten), loslassen sendet – kurz klicken startet und stoppt');
-        if (R.rec) return '<button type="button" class="btn btn-sm btn-danger ch-vrec on" data-chvrec="1" aria-pressed="true" title="' + esc(T('Aufnahme beenden und senden')) + '">⏺ <span class="ch-vrec-t">' + fmt(Date.now() - R.t0) + '</span></button>'
+        if (R.rec) return '<button type="button" class="btn btn-sm btn-danger ch-vrec on" data-chvrec="1" aria-pressed="true" title="' + esc(T('Aufnahme beenden und senden')) + '">\uE037 <span class="ch-vrec-t">' + fmt(Date.now() - R.t0) + '</span></button>'
             + '<button type="button" class="btn btn-sm" data-chvcancel="1" title="' + esc(T('Aufnahme verwerfen')) + '" aria-label="' + esc(T('Aufnahme verwerfen')) + '">✕</button>';
-        return '<button type="button" class="btn btn-sm ch-vrec" data-chvrec="1" aria-pressed="false" title="' + esc(tt) + '" aria-label="' + esc(T('Sprach-Nachricht aufnehmen')) + '"' + (off ? ' disabled' : '') + '>🎙</button>';
+        return '<button type="button" class="btn btn-sm ch-vrec" data-chvrec="1" aria-pressed="false" title="' + esc(tt) + '" aria-label="' + esc(T('Sprach-Nachricht aufnehmen')) + '"' + (off ? ' disabled' : '') + '>\uE04B</button>';
     }
     function bars(w64) {
         let raw = [];
@@ -44,17 +44,17 @@
     function msgHtml(m, conv, o) {
         const v = m.voice, ref = conv + ':' + m.id, playing = P.ref === ref && P.audio && !P.audio.paused, blocked = blockedOf(o);
         return '<div class="ch-voice" data-vref="' + esc(ref) + '" data-vdur="' + (v.d || 0) + '">'
-            + '<button type="button" class="btn btn-sm ch-vplay" data-chvplay="1" aria-label="' + esc(T(playing ? 'Pause' : 'Abspielen')) + '"' + (blocked ? ' disabled title="' + esc(T('Gesperrt: Panik oder Privat-Modus')) + '"' : '') + '>' + (playing ? '⏸' : '▶') + '</button>'
+            + '<button type="button" class="btn btn-sm ch-vplay" data-chvplay="1" aria-label="' + esc(T(playing ? 'Pause' : 'Abspielen')) + '"' + (blocked ? ' disabled title="' + esc(T('Gesperrt: Panik oder Privat-Modus')) + '"' : '') + '>' + (playing ? '\uE035' : '▶') + '</button>'
             + '<span class="ch-wave" aria-hidden="true">' + bars(v.w) + '</span>'
             + '<span class="ch-vtime">' + fmt(v.d) + '</span>'
             + '<button type="button" class="btn btn-sm ch-vspeed" data-chvspeed="1" title="' + esc(T('Wiedergabe-Geschwindigkeit')) + '">' + String(P.speed).replace('.', ',') + '×</button>'
-            + (o && o.voice && o.voice.stt && !v.tx ? '<button type="button" class="btn btn-sm" data-chvtx="1" title="' + esc(T('Transkript erstellen (nur lokal mit whisper.cpp, nie in der Cloud)')) + '"' + (blocked ? ' disabled' : '') + '>📝</button>' : '')
-            + '</div>' + (v.tx ? '<div class="ch-vtx small"><span class="muted">📝 ' + esc(T('Transkript (lokal)')) + ':</span> ' + esc(v.tx) + '</div>' : '');
+            + (o && o.voice && o.voice.stt && !v.tx ? '<button type="button" class="btn btn-sm" data-chvtx="1" title="' + esc(T('Transkript erstellen (nur lokal mit whisper.cpp, nie in der Cloud)')) + '"' + (blocked ? ' disabled' : '') + '>\uE002</button>' : '')
+            + '</div>' + (v.tx ? '<div class="ch-vtx small"><span class="muted">\uE002 ' + esc(T('Transkript (lokal)')) + ':</span> ' + esc(v.tx) + '</div>' : '');
     }
     function paint() {
         document.querySelectorAll('.ch-voice').forEach(el => {
             const on = P.audio && el.dataset.vref === P.ref, b = el.querySelector('[data-chvplay]');
-            if (b) { b.textContent = on && !P.audio.paused ? '⏸' : '▶'; b.setAttribute('aria-label', T(on && !P.audio.paused ? 'Pause' : 'Abspielen')); }
+            if (b) { b.textContent = on && !P.audio.paused ? '\uE035' : '▶'; b.setAttribute('aria-label', T(on && !P.audio.paused ? 'Pause' : 'Abspielen')); }
             const sp = el.querySelector('[data-chvspeed]'); if (sp) sp.textContent = String(P.speed).replace('.', ',') + '×';
             const dur = Number(el.dataset.vdur) || 0, cur = on ? P.audio.currentTime * 1000 : 0, frac = on && dur ? Math.min(1, cur / dur) : 0;
             const is = el.querySelectorAll('.ch-wave i'); is.forEach((x, i) => x.classList.toggle('on', on && i < Math.round(frac * is.length)));
@@ -108,7 +108,7 @@
         const wave = await waveOf(blob).catch(() => '');
         const fd = new FormData();
         fd.append('act', 'chat_voice'); fd.append('uid', uid); fd.append('dur', String(dur)); fd.append('wave', wave); fd.append('file', blob, 'voice.webm');
-        toast('🎙 ' + T('Sprach-Nachricht wird verschlüsselt und gesendet …'));
+        toast('\uE04B ' + T('Sprach-Nachricht wird verschlüsselt und gesendet …'));
         return fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body: fd }).then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); if (hooks.uid() === uid) hooks.after(d); })
             .catch(x => toast(x.message, true));
     }
@@ -187,7 +187,7 @@
     }
     async function transcribe(el, btn) {
         const ref = el.dataset.vref, cut = ref.lastIndexOf(':'), uid = ref.slice(0, cut), id = ref.slice(cut + 1);
-        btn.disabled = true; toast('📝 ' + T('Transkript wird lokal erstellt …'));
+        btn.disabled = true; toast('\uE002 ' + T('Transkript wird lokal erstellt …'));
         try {
             const r = await fetch('nexus.php?chvoice=' + encodeURIComponent(ref), { credentials: 'same-origin' });
             if (!r.ok) throw new Error(T('Sprach-Nachricht nicht verfügbar (abgelaufen, gelöscht, gesperrt oder verändert).'));

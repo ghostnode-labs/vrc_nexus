@@ -51,7 +51,7 @@
         const me = st.me || {};
         // 3.4: „Ich“ entfällt – die Profil-Box oben rechts führt jetzt zu „Mein Profil“
         el.innerHTML = ''
-            + (fr.some(fresh) ? section('fresh', '✨ ' + T('Gerade online'), fr.filter(fresh)) : '')
+            + (fr.some(fresh) ? section('fresh', '\uE071 ' + T('Gerade online'), fr.filter(fresh)) : '')
             + section('fav', 'Favoriten', fr.filter(f => f.fav_group))
             + section('online', 'Im Spiel', fr.filter(f => f.state === 'online'))
             + section('active', 'Online', fr.filter(f => f.state === 'active'))
@@ -59,13 +59,13 @@
     }
     function renderGroups(el) {
         if (!groups && !gLoading) loadGroups();
-        if (!groups) { el.innerHTML = gErr ? '<div class="fs-empty">⚠ ' + esc(gErr) + '</div>' : '<div class="fs-empty">Lade …</div>'; return; }
+        if (!groups) { el.innerHTML = gErr ? '<div class="fs-empty">\uE01E ' + esc(gErr) + '</div>' : '<div class="fs-empty">Lade …</div>'; return; }
         const by = {};
         for (const i of groups) (by[i.group_id] = by[i.group_id] || { name: i.group_name, items: [] }).items.push(i);
         const keys = Object.keys(by).filter(k => !q || by[k].name.toLowerCase().includes(q) || by[k].items.some(i => i.world.toLowerCase().includes(q)));
-        el.innerHTML = keys.length ? keys.map(k => '<div class="fs-sec"><div class="fs-gname" data-no-i18n>🛡 ' + esc(by[k].name) + '</div>'
+        el.innerHTML = keys.length ? keys.map(k => '<div class="fs-sec"><div class="fs-gname" data-no-i18n>\uE029 ' + esc(by[k].name) + '</div>'
             + by[k].items.filter(i => !q || by[k].name.toLowerCase().includes(q) || i.world.toLowerCase().includes(q)).map(i => '<button type="button" class="fs-row fs-inst" data-inst="' + esc(i.loc.location) + '">' + UI.img(i.thumb, 'fs-thumb', '')
-                + '<span class="fs-txt"><b data-no-i18n>' + esc(i.world || 'Welt') + '</b><small>👥 ' + i.users + (i.capacity ? ' / ' + i.capacity : '') + (i.loc.region ? ' · ' + esc(i.loc.region) : '') + '</small></span>'
+                + '<span class="fs-txt"><b data-no-i18n>' + esc(i.world || 'Welt') + '</b><small>\uE03A ' + i.users + (i.capacity ? ' / ' + i.capacity : '') + (i.loc.region ? ' · ' + esc(i.loc.region) : '') + '</small></span>'
                 + '<span class="fs-join" role="button" tabindex="0" data-join="' + esc(i.loc.location) + '" title="' + esc(T('Selbst-Einladung – im Spiel annehmen')) + '">' + esc(T('Beitreten')) + '</span></button>').join('') + '</div>').join('')
             : '<div class="fs-empty">Gerade hat keine deiner Gruppen eine offene Instanz.</div>';
         el.insertAdjacentHTML('beforeend', '<div class="fs-foot"><button type="button" class="nc-link" data-greload>⟳ neu laden</button> <span class="muted small">' + (gAt ? UI.ago(Math.floor(gAt / 1000)) : '') + '</span></div>');
@@ -107,22 +107,22 @@
         const g = e.target.closest('[data-tab-go]');
         if (g) return UI.tab(g.dataset.tabGo, g.dataset.tabSub);
     }
-    const join = loc => UI.api('invite_self', { location: loc }).then(r => UI.toast(r.msg)).catch(x => UI.toast('⚠ ' + x.message, true));
-    const act = (a, data) => UI.api(a, data).then(r => UI.toast(r.msg || '✔')).catch(x => UI.toast('⚠ ' + x.message, true));
+    const join = loc => UI.api('invite_self', { location: loc }).then(r => UI.toast(r.msg)).catch(x => UI.toast('\uE01E ' + x.message, true));
+    const act = (a, data) => UI.api(a, data).then(r => UI.toast(r.msg || '\uE00C')).catch(x => UI.toast('\uE01E ' + x.message, true));
     /** Rechtsklick auf einen Freund */
     function friendMenu(el, f) {
         const loc = f.loc && f.loc.kind === 'world' ? f.loc.location : '';
-        const items = [{ head: f.name }, { label: '👤 ' + T('Profil öffnen'), fn: () => UI.openUser(f.id) }, ...(window.NexusChat ? [{ label: '💬 ' + T('Chat öffnen'), fn: () => window.NexusChat.openWith(f.id) }] : [])];
-        if (loc) items.push({ label: '🚪 ' + T('Beitreten') + (f.loc.world_name ? ' – ' + f.loc.world_name : ''), fn: () => join(loc) }, { label: '🔎 ' + T('Instanz ansehen'), fn: () => UI.openInstance(loc) });
-        if (f.state !== 'offline') items.push({ label: '🙋 ' + T('Einladung anfragen'), fn: () => act('request_invite', { id: f.id }) });
-        items.push({ label: '📨 ' + T('In meine Instanz einladen'), fn: () => act('invite', { id: f.id }) }, '-', { label: '⧉ ' + T('ID kopieren'), fn: () => UI.copy(f.id) });
+        const items = [{ head: f.name }, { label: '\uE039 ' + T('Profil öffnen'), fn: () => UI.openUser(f.id) }, ...(window.NexusChat ? [{ label: '\uE03F ' + T('Chat öffnen'), fn: () => window.NexusChat.openWith(f.id) }] : [])];
+        if (loc) items.push({ label: '\uE01C ' + T('Beitreten') + (f.loc.world_name ? ' – ' + f.loc.world_name : ''), fn: () => join(loc) }, { label: '\uE004 ' + T('Instanz ansehen'), fn: () => UI.openInstance(loc) });
+        if (f.state !== 'offline') items.push({ label: '\uE039 ' + T('Einladung anfragen'), fn: () => act('request_invite', { id: f.id }) });
+        items.push({ label: '\uE008 ' + T('In meine Instanz einladen'), fn: () => act('invite', { id: f.id }) }, '-', { label: '⧉ ' + T('ID kopieren'), fn: () => UI.copy(f.id) });
         UI.popMenu(el, items);
     }
     function onContext(e) {
         const u = e.target.closest('[data-user]');
         if (u && st) { const f = (st.friends || []).find(x => x.id === u.dataset.user); if (f) { e.preventDefault(); return friendMenu(u, f); } }
         const i = e.target.closest('[data-inst]');
-        if (i) { e.preventDefault(); UI.popMenu(i, [{ label: '🚪 ' + T('Beitreten'), fn: () => join(i.dataset.inst) }, { label: '🔎 ' + T('Instanz ansehen'), fn: () => UI.openInstance(i.dataset.inst) }]); }
+        if (i) { e.preventDefault(); UI.popMenu(i, [{ label: '\uE01C ' + T('Beitreten'), fn: () => join(i.dataset.inst) }, { label: '\uE004 ' + T('Instanz ansehen'), fn: () => UI.openInstance(i.dataset.inst) }]); }
     }
     // Gruppen-Instanzen im Hintergrund alle 2 Minuten auffrischen, solange der Reiter offen ist
     setInterval(() => { if (tab === 'groups' && document.body.classList.contains('fside-on') && !document.hidden) loadGroups(); }, 120000);

@@ -16,6 +16,7 @@ const fs = require('fs');
 const initSqlJs = require('sql.js');
 const { Database } = require('../../vrc-nexus/backend/db');
 const { NexusApp, handleWebRequest } = require('../../vrc-nexus/backend/app');
+const Z = require('../../vrc-nexus/backend/zeichen');
 
 const native = Capacitor.isNativePlatform();
 const status = t => { const el = document.getElementById('bootMsg'); if (el) el.textContent = t; };
@@ -25,7 +26,7 @@ let notifId = 1;
 async function notify(title, body) {
     if (!native) { console.log('[Benachrichtigung]', title, body); return; }
     const tr = s => (typeof window.t === 'function' ? window.t(String(s)) : String(s));   // 9.2: feste Texte (z. B. Push) in der gewählten Sprache
-    try { await LocalNotifications.schedule({ notifications: [{ id: notifId++, title: tr(title).slice(0, 120), body: (body ? tr(body) : '').slice(0, 300) }] }); } catch (e) { /* keine Berechtigung */ }
+    try { await LocalNotifications.schedule({ notifications: [{ id: notifId++, title: Z.klar(tr(title)).slice(0, 120), body: Z.klar(body ? tr(body) : '').slice(0, 300) }] }); } catch (e) { /* keine Berechtigung */ }
 }
 if (native) {
     // Die Oberfläche benutzt die Browser-Notification-API – auf Android gibt es sie im WebView nicht
@@ -97,7 +98,7 @@ bootStep('start');
             } finally { sub.remove(); }
         },
         restart: async () => { try { db.save(); await fs.__flush(); } catch (e) { /* egal */ } window.location.reload(); },   // 3.4: Konto-Wechsel
-        speak: t => { if (window.speechSynthesis) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(t), { lang: 'de-DE' })); },
+        speak: t => { if (window.speechSynthesis) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(Z.klar(String(t))), { lang: 'de-DE' })); },
     };
     bootStep('app', { db: dbInfo });
     const app = new NexusApp({ db, crypt, host, notify, mobile: true, licenseTimer: true });
@@ -132,7 +133,7 @@ bootStep('start');
     // Homescreen-Widget: Text in der gewählten Sprache (Übersetzer aus nexus-i18n.js, sobald geladen)
     // 7.0.1: Texte für alle Widgets (Puls & PC, Events, Benachrichtigungen, Schnellzugriff) – Schlüssel = deutsche Originale aus 10.tsv
     const WL = { stand: 'Stand', live: 'läuft gerade', in: 'in', today: 'heute', days: 'Tagen', years: 'Jahre', events: 'Nächste Events', no_events: 'Keine Events geplant.',
-        no_data: 'Noch keine Daten – App einmal öffnen.', notifs: 'Benachrichtigungen', no_notifs: 'Alles gelesen 🎉', pc_none: 'Nicht mit dem PC gekoppelt – tippen zum Koppeln',
+        no_data: 'Noch keine Daten – App einmal öffnen.', notifs: 'Benachrichtigungen', no_notifs: 'Alles gelesen \uE071', pc_none: 'Nicht mit dem PC gekoppelt – tippen zum Koppeln',
         pc_old: 'PC gerade nicht erreichbar', vrc_off: 'VRChat aus', private: 'Privat-Modus', sleep: 'Schlafmodus an',
         q_friends: 'Freunde', q_events: 'Events', q_clubs: 'Clubs', q_buttons: 'Knöpfe', q_panic: 'Panik',
         // 7.3.3: Widget-Einstellungen
@@ -141,12 +142,12 @@ bootStep('start');
         cfg_size: 'Schriftgröße', size_s: 'Klein', size_m: 'Normal', size_l: 'Groß', cfg_foot: '„Stand“ (Uhrzeit der Daten) zeigen', cfg_content: 'Inhalt',
         cfg_rows: 'Freunde in der Liste', cfg_dot: 'Status-Punkt hinter dem Namen', cfg_bell: 'Ungelesene Benachrichtigungen zeigen',
         cfg_world: 'Welt zeigen (nie im Privat-Modus)', cfg_players: 'Spielerzahl zeigen', cfg_sleep: 'Hinweis „Schlafmodus an“',
-        cfg_count: 'Anzahl Events', cfg_star: 'Nur Gruppen, denen ich folge (⭐)', cfg_anniv: 'Jubiläen und Geburtstage',
-        cfg_count2: 'Anzahl Einträge', cfg_msg: 'Nachrichtentext zeigen', cfg_badge: 'Zähler oben rechts', cfg_btn: 'Knopf', cfg_panic: '🛑 Panik-Knopf zeigen',
+        cfg_count: 'Anzahl Events', cfg_star: 'Nur Gruppen, denen ich folge (\uE02E)', cfg_anniv: 'Jubiläen und Geburtstage',
+        cfg_count2: 'Anzahl Einträge', cfg_msg: 'Nachrichtentext zeigen', cfg_badge: 'Zähler oben rechts', cfg_btn: 'Knopf', cfg_panic: '\uE024 Panik-Knopf zeigen',
         cfg_tap: 'Beim Tippen öffnen', cfg_unknown: 'Dieses Widget hat keine weiteren Einstellungen.', save: 'Speichern', cancel: 'Abbrechen',
         w_friends: 'Freunde online', w_pulse: 'Puls & PC', w_events: 'Nächste Events', w_notifs: 'Benachrichtigungen', w_quick: 'Schnellzugriff & Panik',
-        tab_home: '🏠 Start', tab_friends: '👥 Freunde', tab_community: '🫂 Community', tab_clubs: '🏠 Clubs', tab_calendar: '📅 Kalender', tab_notifs: '🔔 Benachrichtigungen',
-        tab_buttons: '🎛 Knöpfe', tab_pc: '🖥 PC', tab_nsfw: '🔞 18+', tab_settings: '⚙ Einstellungen' };
+        tab_home: '\uE03E Start', tab_friends: '\uE03A Freunde', tab_community: '\uE03A Community', tab_clubs: '\uE03E Clubs', tab_calendar: '\uE04D Kalender', tab_notifs: '\uE030 Benachrichtigungen',
+        tab_buttons: '\uE03B Knöpfe', tab_pc: '\uE05A PC', tab_nsfw: '18+', tab_settings: '\uE03B Einstellungen' };
     const widgetData = () => {
         const d = app.home.summary();
         const t = typeof window.t === 'function' ? window.t : s => s;
@@ -160,7 +161,7 @@ bootStep('start');
         if (!NexusWidget) return;
         // Puls & PC: höchstens jede Minute beim gekoppelten PC nachfragen (nur solange die App läuft)
         if (app.pclink && app.pclink.paired() && Date.now() - pcAt > 55000) { pcAt = Date.now(); await app.pclink.state().catch(() => {}); }
-        try { NexusWidget.update({ data: JSON.stringify(widgetData()) }).catch(() => {}); } catch (e) { /* egal */ }
+        try { NexusWidget.update({ data: JSON.stringify(Z.klarAlles(widgetData())) }).catch(() => {}); } catch (e) { /* egal */ }
     };
     setTimeout(pushWidget, 8000);
     setInterval(pushWidget, 60000);
@@ -183,8 +184,8 @@ bootStep('start');
         }
         if (kind === 'act' && what === 'panic') {
             if (!app.pclink || !app.pclink.paired()) { UI.toast(t('Für Panik vom Handy erst mit dem PC koppeln.'), true); if (window.NexusOpenTool) window.NexusOpenTool('pc'); return; }
-            try { await app.pclink.act('nsfw_panic', {}); UI.toast('🛑 ' + t('Panik an den PC gesendet – alles gestoppt.')); }
-            catch (e) { UI.toast('⚠ ' + e.message, true); }
+            try { await app.pclink.act('nsfw_panic', {}); UI.toast('\uE024 ' + t('Panik an den PC gesendet – alles gestoppt.')); }
+            catch (e) { UI.toast('\uE01E ' + e.message, true); }
             pushWidget();
         }
     };
@@ -208,7 +209,7 @@ bootStep('start');
     setTimeout(cleanApks, 20000);   // 7.3.1: heruntergeladene Update-APKs nicht liegen lassen
     if (bootSafe) setTimeout(safeNotice, 1500);
     runPending();   // Start über ein Widget
-})().catch(e => { status('⚠ Start fehlgeschlagen: ' + e.message); console.error(e); });
+})().catch(e => { status('\uE01E Start fehlgeschlagen: ' + e.message); console.error(e); });
 
 // 7.3.1: alte Update-APKs aus dem App-Cache entfernen (jedes Update lud ~6 MB nach, gelöscht wurde nie)
 async function cleanApks() {
@@ -228,11 +229,11 @@ function safeNotice() {
     box.className = 'nx-safe';
     box.setAttribute('style', 'position:fixed;left:10px;right:10px;bottom:84px;z-index:99999;background:#1c2433;border:1px solid #f3c262;border-radius:10px;padding:12px;color:#e2e8f0;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)');
     const p = document.createElement('div');
-    p.textContent = '⚠ ' + t('Der letzte Start ist hängen geblieben – die App ist deshalb auf der Startseite gestartet.') + ' (' + (info.step || '?') + (info.tab ? ' · ' + info.tab : '') + ')';
+    p.textContent = '\uE01E ' + t('Der letzte Start ist hängen geblieben – die App ist deshalb auf der Startseite gestartet.') + ' (' + (info.step || '?') + (info.tab ? ' · ' + info.tab : '') + ')';
     const row = document.createElement('div');
     row.setAttribute('style', 'display:flex;gap:8px;margin-top:10px;justify-content:flex-end');
-    const copy = document.createElement('button'); copy.className = 'btn btn-sm'; copy.textContent = '📋 ' + t('Bericht kopieren');
-    copy.onclick = () => { const txt = 'VRC Nexus Start-Bericht ' + JSON.stringify(info); try { navigator.clipboard.writeText(txt); copy.textContent = '✔'; } catch (e) { const ta = document.createElement('textarea'); ta.readOnly = true; ta.value = txt; ta.style.cssText = 'width:100%;height:6em;margin-top:8px'; copy.after(ta); ta.focus(); ta.select(); } };   // 9.5.2: Text zum Markieren anzeigen
+    const copy = document.createElement('button'); copy.className = 'btn btn-sm'; copy.textContent = '\uE005 ' + t('Bericht kopieren');
+    copy.onclick = () => { const txt = 'VRC Nexus Start-Bericht ' + JSON.stringify(info); try { navigator.clipboard.writeText(txt); copy.textContent = '\uE00C'; } catch (e) { const ta = document.createElement('textarea'); ta.readOnly = true; ta.value = txt; ta.style.cssText = 'width:100%;height:6em;margin-top:8px'; copy.after(ta); ta.focus(); ta.select(); } };   // 9.5.2: Text zum Markieren anzeigen
     const ok = document.createElement('button'); ok.className = 'btn btn-sm btn-gold'; ok.textContent = 'OK';
     ok.onclick = () => box.remove();
     row.append(copy, ok); box.append(p, row); document.body.appendChild(box);

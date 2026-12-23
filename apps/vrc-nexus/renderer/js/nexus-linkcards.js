@@ -37,7 +37,7 @@
     }
     const fmtDate = s => { try { return new Date(s).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
     const num = n => Number(n || 0).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE');
-    const ICON = { user: '👤', group: '🛡', gshort: '🛡', world: '🌐', instance: '📍', avatar: '🎭', event: '📅' };
+    const ICON = { user: '\uE039', group: '\uE029', gshort: '\uE029', world: '\uE03D', instance: '\uE04E', avatar: '\uE06E', event: '\uE04D' };
     const LABEL = { user: 'Konto', group: 'Gruppe', gshort: 'Gruppe', world: 'Welt', instance: 'Instanz', avatar: 'Avatar', event: 'Event' };
 
     /** Karte als HTML (aus dem Zwischenspeicher oder als Platzhalter, der später gefüllt wird) */
@@ -48,11 +48,11 @@
         if (c.error) return '<div class="lc lc-err"' + attrs + '><span class="lc-ic">' + ICON[ref.kind] + '</span><span class="small muted">' + esc(T(LABEL[ref.kind])) + ': ' + esc(T(c.error)) + '</span></div>';
         let open = '', meta = '';
         if (c.kind === 'user') { open = ' data-user="' + esc(c.id) + '"'; meta = (c.trust ? '<span class="vx-pill" style="--pc:' + esc(c.trust[1] || '#888') + '">' + esc(c.trust[0] || '') + '</span>' : '') + (c.friend ? '<span class="vx-pill" style="--pc:#51e57e">' + esc(T('Freund')) + '</span>' : '') + (c.pronouns ? '<small>' + esc(c.pronouns) + '</small>' : ''); }
-        if (c.kind === 'group') { open = ' data-opengroup="' + esc(c.id) + '"'; meta = '<small>👥 ' + num(c.members) + (c.online ? ' · 🟢 ' + num(c.online) : '') + (c.sub ? ' · ' + esc(c.sub) : '') + '</small>'; }
-        if (c.kind === 'world') { open = ' data-world="' + esc(c.world) + '"'; meta = '<small>' + (c.sub ? esc(T('von')) + ' ' + esc(c.sub) + ' · ' : '') + '👥 ' + num(c.occupants) + ' · ⭐ ' + num(c.favorites) + '</small>'; }
+        if (c.kind === 'group') { open = ' data-opengroup="' + esc(c.id) + '"'; meta = '<small>\uE03A ' + num(c.members) + (c.online ? ' · \uE100 ' + num(c.online) : '') + (c.sub ? ' · ' + esc(c.sub) : '') + '</small>'; }
+        if (c.kind === 'world') { open = ' data-world="' + esc(c.world) + '"'; meta = '<small>' + (c.sub ? esc(T('von')) + ' ' + esc(c.sub) + ' · ' : '') + '\uE03A ' + num(c.occupants) + ' · \uE02E ' + num(c.favorites) + '</small>'; }
         if (c.kind === 'instance') { open = ' data-inst="' + esc(c.id) + '"'; meta = '<small>' + (c.access ? esc(c.access) + ' · ' : '') + (c.region ? esc(c.region.toUpperCase()) + ' · ' : '') + (c.sub ? esc(T('von')) + ' ' + esc(c.sub) : '') + '</small>'; }
         if (c.kind === 'avatar') { open = ' data-lcavatar="' + esc(c.id) + '"'; meta = '<small>' + (c.sub ? esc(T('von')) + ' ' + esc(c.sub) : '') + (c.status ? ' · ' + esc(c.status) : '') + '</small>'; }
-        if (c.kind === 'event') { open = ' data-opengroup="' + esc(c.group) + '"'; meta = '<small>🕒 ' + esc(fmtDate(c.starts)) + (c.ends ? ' – ' + esc(fmtDate(c.ends).split(', ').pop()) : '') + (c.interested ? ' · ⭐ ' + num(c.interested) : '') + '</small>'; }
+        if (c.kind === 'event') { open = ' data-opengroup="' + esc(c.group) + '"'; meta = '<small>\uE02A ' + esc(fmtDate(c.starts)) + (c.ends ? ' – ' + esc(fmtDate(c.ends).split(', ').pop()) : '') + (c.interested ? ' · \uE02E ' + num(c.interested) : '') + '</small>'; }
         const pic = c.image && (UI.pic ? UI.pic(c.image) : c.image);
         return '<a href="#" class="lc lc-' + esc(c.kind) + '"' + attrs + open + '>'
             + (pic ? '<img class="lc-img' + (c.kind === 'user' || c.kind === 'group' ? ' round' : '') + '" src="' + esc(pic) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="lc-ic">' + ICON[c.kind] + '</span>')

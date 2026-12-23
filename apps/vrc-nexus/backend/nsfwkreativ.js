@@ -175,7 +175,7 @@ class NsfwKreativ {
     visible() { try { return typeof this.app.nsfwVisible === 'function' && !!this.app.nsfwVisible() && !!this.app.nsfw.access().features.includes('toys'); } catch (e) { return false; } }
     need() {
         if (this.app.nsfw) this.app.nsfw.need('toys');
-        if (!this.visible()) throw new UserError('🕶 Privat-Modus ist an – die Kreativ-Werkzeuge sind ausgeblendet.');
+        if (!this.visible()) throw new UserError('\uE05D Privat-Modus ist an – die Kreativ-Werkzeuge sind ausgeblendet.');
     }
     get toys() { return this.app.toys || null; }
     load() {
@@ -273,7 +273,7 @@ class NsfwKreativ {
             const { normTimeline, timelineAt } = require('./toylab');
             const tl = normTimeline({ points: parse(input.points), loop: input.loop === undefined ? true : yes(input.loop) }, 0);
             if (!tl) throw new UserError('Mindestens 2 Punkte.');
-            return { fn: t => timelineAt(tl, t), name: '✏️ ' + (cut(str(input.name), 30) || 'Entwurf'), secs: tl.loop ? Math.min(300, tl.points[tl.points.length - 1].t * 3) : tl.points[tl.points.length - 1].t };
+            return { fn: t => timelineAt(tl, t), name: '\uE002 ' + (cut(str(input.name), 30) || 'Entwurf'), secs: tl.loop ? Math.min(300, tl.points[tl.points.length - 1].t * 3) : tl.points[tl.points.length - 1].t };
         }
         if (!this.toys) throw new UserError('Muster gibt es nur in der Windows-App.');
         const f = this.toys.patternFn(str(input.id));
@@ -289,7 +289,7 @@ class NsfwKreativ {
             const s = this.scenes().find(x => x.id === str(input.id)); if (!s) throw new UserError('Szene nicht gefunden.');
             if (this.toys && this.toys.consent === 'red') throw new UserError('Die Ampel steht auf Rot.');
             const dur = s.steps.reduce((a, x) => a + x.seconds, 0) * s.rounds;
-            this.virt.play = { kind: 'scene', name: '🎬 ' + s.name, scene: s, start: t, until: t + dur * 1000, st: {} };
+            this.virt.play = { kind: 'scene', name: '\uE047 ' + s.name, scene: s, start: t, until: t + dur * 1000, st: {} };
         } else {
             const f = this.fnFor(input), secs = Math.max(0, Math.min(1800, int(input.seconds) || f.secs || 60));
             this.virt.play = { kind: 'pattern', name: f.name, fn: f.fn, strength: Math.max(0.05, Math.min(1, (Number(input.strength) || 100) / 100)), speed: Math.max(0.25, Math.min(3, Number(input.speed) || 1)), start: t, until: t + secs * 1000, st: {} };
@@ -384,14 +384,14 @@ class NsfwKreativ {
                 st.before = this.readVal(st.name);
                 const v = st.vals[r.k++]; r.at = t;
                 r.level = typeof v === 'boolean' ? (v ? 1 : 0) : st.type === 'int' ? v / 2 : v;
-                r.hint = '⚙ ' + st.name + ' = ' + String(v);
+                r.hint = '\uE03B ' + st.name + ' = ' + String(v);
                 osc.sendParam(st.name, v, st.type).catch(() => {});
             }
             return;
         }
         // Lesen: „Berühre jetzt …“ – Änderung innerhalb der Wartezeit?
         const v = Number(this.readVal(st.name));
-        if (!r.at) { r.at = t; st.base = Number.isFinite(v) ? v : 0; r.hint = '👆 ' + st.name; }
+        if (!r.at) { r.at = t; st.base = Number.isFinite(v) ? v : 0; r.hint = '\uE010 ' + st.name; }
         r.level = Number.isFinite(v) ? clamp(v) : 0;
         if (Number.isFinite(v) && Math.abs(v - st.base) > 0.05) { r.results.push({ name: st.name, kind: 'read', state: 'ok' }); r.i++; r.at = 0; return; }
         if (t - r.at >= r.waitMs) { r.results.push({ name: st.name, kind: 'read', state: Number.isFinite(v) ? 'nothing' : 'unknown' }); r.i++; r.at = 0; }
@@ -434,8 +434,8 @@ class NsfwKreativ {
             st.forEach((s, i) => add(s.param || 'NX/Stage' + (i + 1), 'bool', false, 'Lust-Stufe „' + cut(str(s.name), 24) + '“ aktiv', 'nexus→avatar', 'Anzeige / Animation', root + '/Stufen/' + cut(str(s.name), 24), 'An, solange die Stufe gilt.'));
         }
         if (has('climax')) add((c && c.lust.climax_param) || 'NX/Climax', 'bool', false, 'Höhepunkt (3 s an)', 'nexus→avatar', 'Animation / Effekt', root + '/Höhepunkt', 'Nexus schaltet ihn für 3 Sekunden ein.');
-        if (has('strength')) add('NX/Strength', 'float', 0, 'Stärke aus dem Avatar-Menü', 'avatar→nexus', 'Radial-Regler (Radial Puppet)', root + '/Stärke einstellen', 'In Nexus unter 🎮 Spielzeug → Eigene Regeln „NX/Strength | all | 0 | 1“ eintragen.');
-        if (has('safeword')) add(sw.param || 'NX/Safeword', 'bool', false, 'Safeword-Geste', 'avatar→nexus', 'Knopf (Button)', root + '/🛑 Safeword', 'In 🛡 Grenzen & Sicherheit als Safeword-Parameter eintragen (Wert ' + (sw.param_value || '1') + ').');
+        if (has('strength')) add('NX/Strength', 'float', 0, 'Stärke aus dem Avatar-Menü', 'avatar→nexus', 'Radial-Regler (Radial Puppet)', root + '/Stärke einstellen', 'In Nexus unter \uE05C Spielzeug → Eigene Regeln „NX/Strength | all | 0 | 1“ eintragen.');
+        if (has('safeword')) add(sw.param || 'NX/Safeword', 'bool', false, 'Safeword-Geste', 'avatar→nexus', 'Knopf (Button)', root + '/\uE024 Safeword', 'In \uE029 Grenzen & Sicherheit als Safeword-Parameter eintragen (Wert ' + (sw.param_value || '1') + ').');
         if (has('haptics')) add('OGB/Enabled', 'bool', false, 'Freigabe der Haptik-Kontakte', 'nexus→avatar', '– (setzt Nexus)', '(kein Menüeintrag)', 'Nur nötig, wenn das Kontakt-System diesen Schalter nutzt; Nexus setzt ihn selbst.');
         if (!params.length) throw new UserError('Mindestens einen Baustein wählen.');
         const bits = params.reduce((n, p) => n + (p.type === 'bool' ? 1 : 8), 0);
@@ -457,7 +457,7 @@ class NsfwKreativ {
         const scenes = this.scenes().filter(s => wantS.has(s.id));
         for (const s of scenes) for (const st of s.steps) if (!st.pause) {
             if (/^t:/.test(st.pattern)) want.add(st.pattern.slice(2));
-            else if (!this.builtinIds().includes(st.pattern)) throw new UserError('Szene „' + s.name + '“ nutzt ein Muster, das sich nicht exportieren lässt (nur eingebaute und 📈 Zeitleisten-Muster).');
+            else if (!this.builtinIds().includes(st.pattern)) throw new UserError('Szene „' + s.name + '“ nutzt ein Muster, das sich nicht exportieren lässt (nur eingebaute und \uE055 Zeitleisten-Muster).');
         }
         const pats = tls.filter(x => want.has(x.id));
         if (!pats.length && !scenes.length) throw new UserError('Mindestens ein Muster oder eine Szene wählen.');
@@ -494,7 +494,7 @@ class NsfwKreativ {
             if (!T.scenes) { const { Scenes } = require('./scenes'); T.scenes = new Scenes(T); }
             for (const s of v.pack.scenes) T.scenes.save({ name: s.name, rounds: s.rounds, ramp: s.ramp, steps: JSON.stringify(s.steps.map(st => st.pause ? st : Object.assign({}, st, { pattern: /^p:/.test(st.pattern) ? 't:' + idMap.get(st.pattern.slice(2)) : st.pattern }))) });
         }
-        return { ok: true, patterns: v.pack.patterns.length, scenes: v.pack.scenes.length, hash: v.hash, msg: '📦 „' + v.pack.name + '“ importiert: ' + v.pack.patterns.length + ' Muster, ' + v.pack.scenes.length + ' Szene(n).' };
+        return { ok: true, patterns: v.pack.patterns.length, scenes: v.pack.scenes.length, hash: v.hash, msg: '\uE05F „' + v.pack.name + '“ importiert: ' + v.pack.patterns.length + ' Muster, ' + v.pack.scenes.length + ' Szene(n).' };
     }
 
     // ---------- 8. Melden & blockieren (nur lokal) ----------
@@ -518,7 +518,7 @@ class NsfwKreativ {
         this.save();
         this.block({ hash: h, name: input.name, note: 'gemeldet: ' + REASONS[why] });
         const text = 'Meldung zu einem geteilten Pack · Prüfwert ' + h + ' · „' + cut(str(input.name).trim(), 40) + '“ · Grund: ' + REASONS[why] + (str(input.note).trim() ? ' · ' + cut(str(input.note).trim(), 200) : '');
-        return { ok: true, text, online: false, msg: '🚩 Lokal gesperrt. Für 18+-Packs gibt es noch keinen Online-Meldeweg – den Meldetext kannst du an die Moderation weitergeben.' };
+        return { ok: true, text, online: false, msg: '\uE04E Lokal gesperrt. Für 18+-Packs gibt es noch keinen Online-Meldeweg – den Meldetext kannst du an die Moderation weitergeben.' };
     }
 
     // ---------- 10. Profile je Partner ----------
@@ -594,14 +594,14 @@ class NsfwKreativ {
         const pts = simplify(r.samples.map(([t, v]) => [Math.round((t - t0) * 10) / 10, v]), 60);
         const { normTimeline } = require('./toylab');
         const id = 'r' + crypto.randomBytes(3).toString('hex').slice(0, 5);
-        const tl = normTimeline({ id, name: cut(str(input.name).trim(), 30) || '⏺ Aufnahme ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), points: pts, loop: false }, 0);
+        const tl = normTimeline({ id, name: cut(str(input.name).trim(), 30) || '\uE037 Aufnahme ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), points: pts, loop: false }, 0);
         if (!tl) throw new UserError('Aufnahme ohne Verlauf.');
         if (this.toys && this.toys.lab && input.save !== '0') {
             const list = this.toys.lab.cfg().timelines;
             if (list.length >= 20) throw new UserError('Schon 20 Zeitleisten-Muster – erst eins löschen.');
             this.toys.lab.saveCfg({ timelines: JSON.stringify(list.concat([tl])) });
         }
-        return { timeline: tl, samples: r.samples.length, points: tl.points.length, msg: '⏺ Aufnahme als Muster „' + tl.name + '“ gespeichert (' + tl.points.length + ' Punkte) – jetzt im Toy-Editor nachbearbeiten.' };
+        return { timeline: tl, samples: r.samples.length, points: tl.points.length, msg: '\uE037 Aufnahme als Muster „' + tl.name + '“ gespeichert (' + tl.points.length + ' Punkte) – jetzt im Toy-Editor nachbearbeiten.' };
     }
     recState() { const r = this.rec; return r ? { src: r.src, secs: Math.round((Date.now() - r.start) / 1000), n: r.samples.length, max_s: r.max_s, last: r.samples.length ? r.samples[r.samples.length - 1][1] : 0 } : null; }
 
@@ -616,30 +616,30 @@ class NsfwKreativ {
     live() { return { virt: this.virtState(), test: this.testState(), rec: this.recState() }; }
     async action(act, input) {
         // Stopp geht immer – auch ohne Freigabe
-        if (act === 'nsfwk_halt') { this.halt('user'); return { ok: true, msg: '⏹ ' + 'Test-Modus aus.' }; }
+        if (act === 'nsfwk_halt') { this.halt('user'); return { ok: true, msg: '\uE036 ' + 'Test-Modus aus.' }; }
         this.need();
         switch (act) {
             case 'nsfwk_state': return this.state();
             case 'nsfwk_live': return this.live();
             case 'nsfwk_check': return this.avatarCheck();
             case 'nsfwk_compat_note': return { compat: this.setCompat(input), msg: 'Gespeichert.' };
-            case 'nsfwk_test_mode': return Object.assign({ virt: await this.setTest(yes(input.on)) }, { msg: yes(input.on) ? '🧪 Test-Modus an – echte Geräte bekommen keine Befehle.' : 'Test-Modus aus.' });
+            case 'nsfwk_test_mode': return Object.assign({ virt: await this.setTest(yes(input.on)) }, { msg: yes(input.on) ? '\uE06B Test-Modus an – echte Geräte bekommen keine Befehle.' : 'Test-Modus aus.' });
             case 'nsfwk_virt_set': { if (!this.virt.on) await this.setTest(true); this.virt.manual = clamp(Number(input.level) / 100); return this.live(); }
             case 'nsfwk_virt_play': { const v = await this.play(input); return Object.assign(this.live(), { msg: '▶ ' + (v.play ? v.play.name : '') + ' (Test-Modus)' }); }
             case 'nsfwk_virt_stop': this.virt.play = null; this.virt.manual = 0; return this.live();
-            case 'nsfwk_test_start': { if (!this.virt.on) await this.setTest(true); this.startTest(input); this.startTimer(); return Object.assign(this.live(), { msg: '🧪 Kompatibilitäts-Test gestartet.' }); }
+            case 'nsfwk_test_start': { if (!this.virt.on) await this.setTest(true); this.startTest(input); this.startTimer(); return Object.assign(this.live(), { msg: '\uE06B Kompatibilitäts-Test gestartet.' }); }
             case 'nsfwk_test_stop': this.finishTest('user'); return Object.assign(this.live(), { msg: 'Test gestoppt – Werte zurückgesetzt.' });
             case 'nsfwk_template': return this.template(input);
             case 'nsfwk_pack_export': return this.exportPack(input);
             case 'nsfwk_pack_preview': return this.previewPack(str(input.text));
             case 'nsfwk_pack_import': return this.importPack(str(input.text), input.confirm);
-            case 'nsfwk_block': return { blocked: this.block(input), msg: '⛔ Gesperrt.' };
+            case 'nsfwk_block': return { blocked: this.block(input), msg: '\uE024 Gesperrt.' };
             case 'nsfwk_unblock': return { blocked: this.unblock(input.i), msg: 'Sperre aufgehoben.' };
             case 'nsfwk_report': return this.report(input);
-            case 'nsfwk_partner_save': return { partners: this.savePartner(input), msg: '💞 Profil gespeichert.' };
+            case 'nsfwk_partner_save': return { partners: this.savePartner(input), msg: '\uE02F Profil gespeichert.' };
             case 'nsfwk_partner_del': return { partners: this.delPartner(input.id), msg: 'Profil gelöscht.' };
-            case 'nsfwk_partner_active': return { partners: this.setActive(input.id), msg: str(input.id) ? '💞 Profil aktiv – seine Grenzen gelten jetzt.' : 'Kein Partner-Profil aktiv.' };
-            case 'nsfwk_rec_start': return Object.assign(this.live(), { rec: this.recStart(input), msg: '⏺ Aufnahme läuft.' });
+            case 'nsfwk_partner_active': return { partners: this.setActive(input.id), msg: str(input.id) ? '\uE02F Profil aktiv – seine Grenzen gelten jetzt.' : 'Kein Partner-Profil aktiv.' };
+            case 'nsfwk_rec_start': return Object.assign(this.live(), { rec: this.recStart(input), msg: '\uE037 Aufnahme läuft.' });
             case 'nsfwk_rec_push': return this.recPush(input.v);
             case 'nsfwk_rec_stop': return this.recStop(input);
             case 'nsfwk_rec_cancel': this.rec = null; return this.live();

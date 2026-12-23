@@ -41,9 +41,9 @@ class Coach {
     }
     reply(r, now = Date.now()) {
         const c = this.cfg();
-        if (r === 'later') { this.next.brk = now + c.snooze_min * 60000; return { tip: '⏰ ' + c.snooze_min + ' min' }; }
-        if (r === 'done') { this.breakTaken(now); return { tip: '🌿 Danke – gute Pause!' }; }
-        return { tip: '👍' };
+        if (r === 'later') { this.next.brk = now + c.snooze_min * 60000; return { tip: '\uE02A ' + c.snooze_min + ' min' }; }
+        if (r === 'done') { this.breakTaken(now); return { tip: '\uE06D Danke – gute Pause!' }; }
+        return { tip: '\uE00C' };
     }
     breakTaken(now = Date.now()) {
         const stretch = this.vrSince ? Math.round((now - this.vrSince) / 60000) : 0;
@@ -91,7 +91,7 @@ class Coach {
         switch (act) {
             case 'coach_status': return this.status();
             case 'coach_cfg': return Object.assign({}, this.status(), { cfg: this.saveCfg(input), msg: 'Gespeichert.' });
-            case 'coach_break': this.breakTaken(); return Object.assign(this.status(), { msg: '🌿 Pause eingetragen – der Zähler startet neu.' });
+            case 'coach_break': this.breakTaken(); return Object.assign(this.status(), { msg: '\uE06D Pause eingetragen – der Zähler startet neu.' });
         }
         throw new UserError('Unbekannte Aktion.');
     }

@@ -7,12 +7,12 @@ const { UserError, str, cut } = require('./util');
 
 /* Zielsprachen (DeepL-Code, Google-Code, Name) */
 const LANGS = [
-    ['DE', 'de', '🇩🇪 Deutsch'], ['EN-US', 'en', '🇺🇸 Englisch (US)'], ['EN-GB', 'en', '🇬🇧 Englisch (UK)'], ['JA', 'ja', '🇯🇵 Japanisch'], ['KO', 'ko', '🇰🇷 Koreanisch'],
-    ['ZH-HANS', 'zh-CN', '🇨🇳 Chinesisch (vereinfacht)'], ['ZH-HANT', 'zh-TW', '🇹🇼 Chinesisch (traditionell)'], ['FR', 'fr', '🇫🇷 Französisch'], ['ES', 'es', '🇪🇸 Spanisch'],
-    ['PT-BR', 'pt', '🇧🇷 Portugiesisch (BR)'], ['IT', 'it', '🇮🇹 Italienisch'], ['NL', 'nl', '🇳🇱 Niederländisch'], ['PL', 'pl', '🇵🇱 Polnisch'], ['RU', 'ru', '🇷🇺 Russisch'],
-    ['UK', 'uk', '🇺🇦 Ukrainisch'], ['TR', 'tr', '🇹🇷 Türkisch'], ['SV', 'sv', '🇸🇪 Schwedisch'], ['DA', 'da', '🇩🇰 Dänisch'], ['NB', 'no', '🇳🇴 Norwegisch'], ['FI', 'fi', '🇫🇮 Finnisch'],
-    ['CS', 'cs', '🇨🇿 Tschechisch'], ['HU', 'hu', '🇭🇺 Ungarisch'], ['RO', 'ro', '🇷🇴 Rumänisch'], ['EL', 'el', '🇬🇷 Griechisch'], ['ID', 'id', '🇮🇩 Indonesisch'],
-    ['AR', 'ar', '🇸🇦 Arabisch'], ['TH', 'th', '🇹🇭 Thai'], ['VI', 'vi', '🇻🇳 Vietnamesisch'],
+    ['DE', 'de', 'Deutsch'], ['EN-US', 'en', 'Englisch (US)'], ['EN-GB', 'en', 'Englisch (UK)'], ['JA', 'ja', 'Japanisch'], ['KO', 'ko', 'Koreanisch'],
+    ['ZH-HANS', 'zh-CN', 'Chinesisch (vereinfacht)'], ['ZH-HANT', 'zh-TW', 'Chinesisch (traditionell)'], ['FR', 'fr', 'Französisch'], ['ES', 'es', 'Spanisch'],
+    ['PT-BR', 'pt', 'Portugiesisch (BR)'], ['IT', 'it', 'Italienisch'], ['NL', 'nl', 'Niederländisch'], ['PL', 'pl', 'Polnisch'], ['RU', 'ru', 'Russisch'],
+    ['UK', 'uk', 'Ukrainisch'], ['TR', 'tr', 'Türkisch'], ['SV', 'sv', 'Schwedisch'], ['DA', 'da', 'Dänisch'], ['NB', 'no', 'Norwegisch'], ['FI', 'fi', 'Finnisch'],
+    ['CS', 'cs', 'Tschechisch'], ['HU', 'hu', 'Ungarisch'], ['RO', 'ro', 'Rumänisch'], ['EL', 'el', 'Griechisch'], ['ID', 'id', 'Indonesisch'],
+    ['AR', 'ar', 'Arabisch'], ['TH', 'th', 'Thai'], ['VI', 'vi', 'Vietnamesisch'],
 ];
 /** 9.9: LibreTranslate nutzt eigene Kürzel für ein paar Sprachen */
 const LIBRE = { 'zh-CN': 'zh', 'zh-TW': 'zt', no: 'nb' };

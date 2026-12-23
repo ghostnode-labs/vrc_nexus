@@ -58,7 +58,7 @@
     }
 
     function head() {
-        return '<section class="panel sz-xl" data-card="hilfe-suche"><h2>❓ ' + esc(T('Hilfe')) + '</h2>'
+        return '<section class="panel sz-xl" data-card="hilfe-suche"><h2>\uE022 ' + esc(T('Hilfe')) + '</h2>'
             + '<p class="muted small">' + esc(T('Alles Wichtige zur App, direkt hier gespeichert – funktioniert ohne Internet.')) + '</p>'
             + '<div class="nx-row"><input type="search" id="hlQ" class="hl-q" value="' + esc(q) + '" placeholder="' + esc(T('Hilfe durchsuchen …')) + '" aria-label="' + esc(T('Hilfe durchsuchen')) + '" autocomplete="off" spellcheck="false"></div>'
             + '<div class="chips hl-cats" id="hlCats" role="group" aria-label="' + esc(T('Kategorien')) + '"><button type="button" class="chip' + (cat ? '' : ' on') + '" data-hcat="" aria-pressed="' + !cat + '">' + esc(T('Alle')) + '</button>'
@@ -103,7 +103,7 @@
     function render() { if (cur) article(cur); else list(); }
     function show() {
         box.innerHTML = '<div class="vx-loading">…</div>';
-        return load().then(render).catch(e => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(T('Die Hilfe konnte nicht geladen werden.')) + ' ' + esc(e.message || '') + '</div>'; });
+        return load().then(render).catch(e => { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(T('Die Hilfe konnte nicht geladen werden.')) + ' ' + esc(e.message || '') + '</div>'; });
     }
 
     box.addEventListener('click', e => {

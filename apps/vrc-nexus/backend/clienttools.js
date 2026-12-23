@@ -11,10 +11,10 @@ const crypto = require('crypto');
 const { str, cut, UserError } = require('./util');
 
 const SCOPES = {
-    read: ['📖 Nur lesen', 'Zustand abfragen und Ereignisse empfangen – keine Befehle.'],
-    chatbox: ['💬 Chatbox & Status', 'Zusätzlich Chatbox, Tippen, Status, Rotator, Vorlesen.'],
-    avatar: ['🎚 Avatar & OSC', 'Zusätzlich Parameter, Eingaben, Presets, Kamera, Avatar wechseln.'],
-    all: ['🔓 Alles', 'Alle Aktionen wie der Hauptschlüssel (z. B. Makros, Automatik, Instanzen).'],
+    read: ['\uE051 Nur lesen', 'Zustand abfragen und Ereignisse empfangen – keine Befehle.'],
+    chatbox: ['\uE03F Chatbox & Status', 'Zusätzlich Chatbox, Tippen, Status, Rotator, Vorlesen.'],
+    avatar: ['\uE03B Avatar & OSC', 'Zusätzlich Parameter, Eingaben, Presets, Kamera, Avatar wechseln.'],
+    all: ['\uE027 Alles', 'Alle Aktionen wie der Hauptschlüssel (z. B. Makros, Automatik, Instanzen).'],
 };
 const LEVEL = { read: 0, chatbox: 1, avatar: 2, all: 3 };
 /** welche Stufe eine Aktion mindestens braucht (unbekannte Aktionen: „alles“) */
@@ -26,18 +26,18 @@ const need = action => NEED[action] !== undefined ? NEED[action] : 3;
 
 /** feste Aktionen für Tastenkürzel: [Einstellung, Beschriftung, Aktion der Client-API, Daten] */
 const HOTKEYS = [
-    ['keys.panic', '🚨 Panik (NSFW ganz aus)', 'nsfw_panic_full'],
-    ['keys.safeword', '🛑 Safeword (18+)', 'safeword'],
-    ['keys.rotator', '🔄 Chatbox-Rotator an/aus', 'rotator'],
-    ['keys.sleep', '💤 Schlafmodus an/aus', 'sleep'],
-    ['keys.mute', '🔇 Stummschalten (VRChat)', 'input', { name: 'Voice' }],   // kurzer Druck wie die Taste in VRChat
-    ['keys.chatbox_clear', '🧹 Chatbox leeren', 'chatbox', { text: '' }],
-    ['keys.overlay', '🥽 VR-Overlay ein/aus', 'overlay'],
-    ['keys.show', '🪟 VRC Nexus nach vorne holen', 'show'],
-    ['keys.mini', '🪟 Mini-Modus ein/aus', 'mini'],
-    ['keys.clip', '🎬 Clip der letzten Minuten speichern', 'clip'],
-    ['keys.musicviz', '🎵 Musik-Visualisierung an/aus', 'musicviz'],
-    ['keys.studio', '🎞 Nächste Nexus-Szene (Stream-Studio)', 'studio_next'],
+    ['keys.panic', '\uE01E Panik (NSFW ganz aus)', 'nsfw_panic_full'],
+    ['keys.safeword', '\uE024 Safeword (18+)', 'safeword'],
+    ['keys.rotator', '\uE00D Chatbox-Rotator an/aus', 'rotator'],
+    ['keys.sleep', '\uE068 Schlafmodus an/aus', 'sleep'],
+    ['keys.mute', '\uE04A Stummschalten (VRChat)', 'input', { name: 'Voice' }],   // kurzer Druck wie die Taste in VRChat
+    ['keys.chatbox_clear', '\uE001 Chatbox leeren', 'chatbox', { text: '' }],
+    ['keys.overlay', '\uE05D VR-Overlay ein/aus', 'overlay'],
+    ['keys.show', '\uE05A VRC Nexus nach vorne holen', 'show'],
+    ['keys.mini', '\uE05A Mini-Modus ein/aus', 'mini'],
+    ['keys.clip', '\uE047 Clip der letzten Minuten speichern', 'clip'],
+    ['keys.musicviz', '\uE048 Musik-Visualisierung an/aus', 'musicviz'],
+    ['keys.studio', '\uE034 Nächste Nexus-Szene (Stream-Studio)', 'studio_next'],
 ];
 /** nie aus einer Datei übernehmen: Server-Adressen und Webhooks (eine fremde Sicherung könnte sonst Daten umleiten) */
 const IMPORT_DENY = /(api_base|audio\.(mic|out|mon)_id|webhook|_url$|relay|server|endpoint|\.host$)/i;
@@ -95,7 +95,7 @@ class ClientTools {
         if (action === 'safeword') return await this.app.post({ act: 'nsfwx_safeword', source: 'Tastenkürzel' }, {});
         if (action === 'overlay') { if (!host.overlayToggle) throw new UserError('Overlay nur in der Windows-App.'); return { msg: label, on: await host.overlayToggle() }; }
         if (action === 'show') { if (host.show) host.show(); return { msg: label }; }
-        if (action === 'mini') { if (!host.miniToggle) throw new UserError('Mini-Modus nur in der Windows-App.'); return { msg: host.miniToggle() ? '🪟 Mini-Modus an' : '🪟 Mini-Modus aus' }; }
+        if (action === 'mini') { if (!host.miniToggle) throw new UserError('Mini-Modus nur in der Windows-App.'); return { msg: host.miniToggle() ? '\uE05A Mini-Modus an' : '\uE05A Mini-Modus aus' }; }
         return await this.app.tools.apiAction(action, Object.assign({}, data || {}));
     }
 
@@ -154,7 +154,7 @@ class ClientTools {
     async action(act, input) {
         switch (act) {
             case 'ctools_apps': return { apps: this.publicApps(), scopes: SCOPES };
-            case 'ctools_app_create': { const r = this.createApp(input.name, str(input.scope) || 'read'); return Object.assign(r, { msg: '🔑 Schlüssel erzeugt – jetzt kopieren, er wird nur einmal angezeigt.' }); }
+            case 'ctools_app_create': { const r = this.createApp(input.name, str(input.scope) || 'read'); return Object.assign(r, { msg: '\uE028 Schlüssel erzeugt – jetzt kopieren, er wird nur einmal angezeigt.' }); }
             case 'ctools_app_scope': return { apps: this.setScope(input.id, str(input.scope)), msg: 'Rechte geändert.' };
             case 'ctools_app_revoke': return { apps: this.revokeApp(input.id), msg: 'Schlüssel gesperrt.' };
             case 'ctools_hotkeys': return { hotkeys: this.hotkeys(), all: HOTKEYS.map(([key, label]) => ({ key, label, accel: str(this.settings.get(key)) })) };

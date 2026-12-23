@@ -57,7 +57,7 @@ class PcLink {
         this.app.db.setSetting('pclink', JSON.stringify({ host, port, id: done.id, pc: cut(str(done.info.name || r.name || hello.name), 40), key: this.crypt.encrypt(done.key.toString('base64')) }));
         this.error = '';
         await this.state().catch(() => {});
-        return Object.assign(this.status(), { msg: '🖥 Mit „' + (done.info.name || hello.name || 'PC') + '“ verbunden.' });
+        return Object.assign(this.status(), { msg: '\uE05A Mit „' + (done.info.name || hello.name || 'PC') + '“ verbunden.' });
     }
     async state() {
         if (!this.paired()) throw new UserError('Noch nicht mit dem PC gekoppelt.');

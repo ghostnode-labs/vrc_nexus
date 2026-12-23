@@ -145,7 +145,7 @@ class G18Remote {
     reject(why, m) {
         this.rejected++;
         const g = m && typeof m === 'object' && /^[0-9a-f]{20}$/.test(String(m.g || '')) ? ' (' + String(m.g).slice(0, 6) + '…)' : '';
-        this.note('⛔ verworfen: ' + why + g);
+        this.note('\uE024 verworfen: ' + why + g);
         return { ok: false, why };
     }
     /** Grund, warum gerade nicht empfangen werden darf ('' = ok). forEnable: Empfangs-Schalter selbst nicht prüfen */
@@ -174,7 +174,7 @@ class G18Remote {
         const had = !!this.active || this.lastLv > 0 || !!this.patRef;
         this.active = null; this.lastLv = 0;
         const t = this.app.toys;
-        if (why && (had || hard)) this.note('⏹ ' + why);
+        if (why && (had || hard)) this.note('\uE036 ' + why);
         if (!t) { this.patRef = null; return Promise.resolve(had); }
         if (hard) { this.patRef = null; return Promise.resolve(t.stopAll()).then(() => had, () => had); }
         if (this.patRef && t.pat === this.patRef) t.pat = null;
@@ -182,13 +182,13 @@ class G18Remote {
         return had ? Promise.resolve(t.set('all', 0)).then(() => had, () => had) : Promise.resolve(false);
     }
     /** Stopp der Nutzerin über das Spielzeug (toys.stopAll): laufende Fernsteuerung endet – ohne erneut zu stoppen */
-    onToysStop() { if (this.active || this.patRef) { this.note('⏹ Stopp – Fernsteuerung beendet'); } this.active = null; this.lastLv = 0; this.patRef = null; }
+    onToysStop() { if (this.active || this.patRef) { this.note('\uE036 Stopp – Fernsteuerung beendet'); } this.active = null; this.lastLv = 0; this.patRef = null; }
     /** Panik: Empfang aus, alles anhalten, Freigaben vergessen, Live-Verbindung zu */
     panic() {
         const c = this.cfg();
         if (c.recv_on) { c.recv_on = false; this.app.db.setSetting('g18remote_cfg', JSON.stringify(c)); }
         this.v.clear(); this.liveClose();
-        this.note('🚨 Panik – Empfang aus');
+        this.note('\uE01E Panik – Empfang aus');
         return this.halt('Panik', true);
     }
     /** Safeword: sofort alles aus, Empfang aus, gesperrt bis „Grün“ */
@@ -196,11 +196,11 @@ class G18Remote {
         this.red = true;
         const c = this.cfg(); c.recv_on = false; this.app.db.setSetting('g18remote_cfg', JSON.stringify(c));
         this.liveClose(); this.v.clear();
-        return this.halt('🛑 Safeword – gesperrt bis Grün', true);
+        return this.halt('\uE024 Safeword – gesperrt bis Grün', true);
     }
     /** globaler Stopp der Nutzerin (Assistent, Stopp-Knopf): Spielzeug aus, Empfang aus */
-    userStop() { const c = this.cfg(); if (c.recv_on) this.saveCfg({ recv_on: false }); else this.halt('Stopp', true); this.note('⏹ Stopp – Empfang aus'); }
-    green() { this.red = false; this.note('🟢 Grün'); }
+    userStop() { const c = this.cfg(); if (c.recv_on) this.saveCfg({ recv_on: false }); else this.halt('Stopp', true); this.note('\uE036 Stopp – Empfang aus'); }
+    green() { this.red = false; this.note('\uE100 Grün'); }
     /** neue Freigaben (von der Webseite) – entfernte, geänderte oder gesenkte → sofort anhalten */
     setGrants(list, rmax) {
         if (rmax !== undefined && rmax !== null) this.webMax = Math.max(0, Math.min(100, int(rmax)));
@@ -234,7 +234,7 @@ class G18Remote {
         if (this.reason()) return this.reject(this.reason(), m);   // während der Prüfung geändert (Panik, Safeword)
         const g = r.grant, t = this.app.toys;
         if (this.active && this.active.id !== g.id && this.now() - this.active.at <= IDLE_MS) return this.reject('Gerade steuert jemand anderes.', m);
-        if (!this.active || this.active.id !== g.id) this.note('🔗 ' + (g.name || 'Freigabe') + ' steuert');
+        if (!this.active || this.active.id !== g.id) this.note('\uE013 ' + (g.name || 'Freigabe') + ' steuert');
         this.active = { id: g.id, name: g.name, at: this.now() };
         if (r.c === 'ping') return { ok: true };
         if (!t || !t.ws || !t.devices || !t.devices.size) return { ok: false, why: 'Kein Spielzeug verbunden.' };
@@ -264,9 +264,9 @@ class G18Remote {
         const c = this.cfg();
         if (c.recv_on && !this.recvSince) this.recvSince = this.now();
         if (c.recv_on && c.limit_min > 0 && this.recvSince && this.now() - this.recvSince > c.limit_min * 60000) {
-            this.saveCfg({ recv_on: false }); this.note('⌛ Zeitlimit ' + c.limit_min + ' min – Empfang aus');
+            this.saveCfg({ recv_on: false }); this.note('\uE02B Zeitlimit ' + c.limit_min + ' min – Empfang aus');
         }
-        if (c.recv_on && this.reason()) { this.saveCfg({ recv_on: false }); this.note('⛔ ' + this.reason(true) + ' – Empfang aus'); }   // Freischaltung/Einwilligung weg
+        if (c.recv_on && this.reason()) { this.saveCfg({ recv_on: false }); this.note('\uE024 ' + this.reason(true) + ' – Empfang aus'); }   // Freischaltung/Einwilligung weg
         if (this.active && this.now() - this.active.at > IDLE_MS) this.halt('Keine Lebenszeichen der steuernden Person');
         if (this.cfg().recv_on && this.now() - this.grantsAt > 60000) { this.grantsAt = this.now(); this.refreshGrants().catch(() => {}); }
         this.liveTick();
@@ -310,14 +310,14 @@ class G18Remote {
     async action(act, input = {}) {
         switch (act) {
             case 'g18r_state': return this.status();
-            case 'g18r_stop': await this.halt('Stopp', true); return Object.assign(this.status(), { msg: '⏹ Gestoppt.' });   // geht immer
-            case 'g18r_safeword': await this.safeword(); return Object.assign(this.status(), { msg: '🛑 Safeword – alles gestoppt, Empfang aus.' });   // geht immer
-            case 'g18r_green': this.green(); return Object.assign(this.status(), { msg: '🟢 Grün.' });
+            case 'g18r_stop': await this.halt('Stopp', true); return Object.assign(this.status(), { msg: '\uE036 Gestoppt.' });   // geht immer
+            case 'g18r_safeword': await this.safeword(); return Object.assign(this.status(), { msg: '\uE024 Safeword – alles gestoppt, Empfang aus.' });   // geht immer
+            case 'g18r_green': this.green(); return Object.assign(this.status(), { msg: '\uE100 Grün.' });
         }
         if (this.app.nsfw) this.app.nsfw.need('toys');
         switch (act) {
             case 'g18r_cfg': this.saveCfg(input); if (this.cfg().recv_on) await this.refreshGrants(); return Object.assign(this.status(), { msg: 'Gespeichert.' });
-            case 'g18r_refresh': await this.refreshGrants(); return Object.assign(this.status(), { msg: this.grantErr ? '⚠ ' + this.grantErr : 'Freigaben aktualisiert.' });
+            case 'g18r_refresh': await this.refreshGrants(); return Object.assign(this.status(), { msg: this.grantErr ? '\uE01E ' + this.grantErr : 'Freigaben aktualisiert.' });
         }
         throw new UserError('Unbekannte Aktion.');
     }

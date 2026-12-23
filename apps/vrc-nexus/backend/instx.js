@@ -128,7 +128,7 @@ async function worldRating(call, worldId, op) {
     }
     if (op === 'like' || op === 'dislike') {
         const r = await call('PUT', '/worlds/' + encodeURIComponent(worldId) + '/rating', {}, { value: op });
-        return { supported: true, rating: val(r) || op, msg: op === 'like' ? '👍 Du hast die Welt mit „Gefällt mir“ bewertet.' : '👎 Bewertung gespeichert (Dislikes sind privat).' };
+        return { supported: true, rating: val(r) || op, msg: op === 'like' ? '\uE00C Du hast die Welt mit „Gefällt mir“ bewertet.' : '\uE00B Bewertung gespeichert (Dislikes sind privat).' };
     }
     if (op === 'clear') {
         await call('DELETE', '/worlds/' + encodeURIComponent(worldId) + '/rating');
@@ -156,7 +156,7 @@ async function announce(call, st, acc, loc, input, perms, clock = Date.now) {
     st.last = t;   // auch bei Fehlern: keine Wiederholungs-Schleife
     const i = loc.indexOf(':');
     await call('POST', '/instances/' + encodeURIComponent(loc.slice(0, i)) + ':' + encodeURIComponent(loc.slice(i + 1)) + '/announce', {}, { title, message });
-    return { msg: '📣 Ankündigung gesendet.' };
+    return { msg: '\uE030 Ankündigung gesendet.' };
 }
 
 /** Gruppen-Galerien aus dem Gruppenobjekt; 18+/Altersfreigabe-Markierung oder verdächtiger Name → gesperrt, solange der 18+-Bereich nicht freigeschaltet ist */
@@ -211,7 +211,7 @@ async function moderate(call, loc, userId, input, perms) {
     if (!reason) throw new UserError('Bitte einen Grund angeben.');
     const i = loc.indexOf(':');
     await call('POST', '/user/' + encodeURIComponent(userId) + '/moderations', {}, { type, reason, worldId: loc.slice(0, i), instanceId: loc.slice(i + 1) });
-    return { msg: type === 'kick' ? '🚪 Person aus der Instanz gekickt (sie kann nicht wieder beitreten).' : '⚠ Verwarnung gesendet.' };
+    return { msg: type === 'kick' ? '\uE01C Person aus der Instanz gekickt (sie kann nicht wieder beitreten).' : '\uE01E Verwarnung gesendet.' };
 }
 
 module.exports = { LIMITS, PERFS, AI_KINDS, GAL_ADULT, loadOptions, createExtras, worldInfo, instanceInfo, worldRating, instanceGroup, hasPerm, announce, galleryList, galleryImages, auditTypes, memberSearch, moderate };

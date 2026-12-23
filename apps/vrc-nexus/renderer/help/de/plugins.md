@@ -14,7 +14,7 @@ Plugins erweitern VRC Nexus und haben das Format **.nxp**. Jedes Plugin läuft a
 ## Plugins 2.0
 Plugins im neuen Format (Abzeichen **✦ Plugins 2.0**) bringen mehr mit:
 - **Rechte einzeln wählen:** Im Installations-Dialog nimmst du bei jedem Recht den Haken weg, das du nicht erlauben willst. Später änderst du die Rechte an der Plugin-Karte.
-- **Einstellungs-Seite:** Im Reiter des Plugins gibt es eine Karte **⚙ Einstellungen**. VRC Nexus zeichnet sie selbst und prüft jede Eingabe; **↺ Standardwerte** setzt alles zurück.
+- **Einstellungs-Seite:** Im Reiter des Plugins gibt es eine Karte ** Einstellungen**. VRC Nexus zeichnet sie selbst und prüft jede Eingabe; **↺ Standardwerte** setzt alles zurück.
 - **Eigenes Panel:** Manche Plugins zeigen eine eigene Oberfläche. Sie läuft abgeschottet und hat keinen Zugriff auf die App, dein Konto oder das Internet – sie spricht nur mit ihrem Plugin.
 - **Wächter:** Ein Plugin, das hängt oder die App mit Anfragen überflutet, wird automatisch beendet. Du siehst den Grund an der Plugin-Karte und im Protokoll.
 

@@ -6,6 +6,7 @@
  *   WS   /ws                   → 5.4: Client-API über WebSocket (Befehle + Ereignisse), siehe wsapi.js
  * Jede Anfrage braucht den Zugangsschlüssel im Kopf „X-Nexus-Token“ (oder ?token=).
  */
+const Z = require('./zeichen');   // eigene Zeichen (Schrift der Oberfläche) – alles, was die App verlässt, bleibt reiner Text
 const http = require('http');
 const crypto = require('crypto');
 const { str, int, UserError } = require('./util');
@@ -38,7 +39,7 @@ class LocalApi {
     hiddenOverlay(id) { const st = this.tools.app.studio; return !!(st && st.hidden(id)); }
     send(res, code, data) {
         res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-        res.end(JSON.stringify(data));
+        res.end(JSON.stringify(Z.klarAlles(data)));
     }
     async handle(req, res) {
         const url = new URL(req.url, 'http://127.0.0.1');

@@ -29,17 +29,12 @@ Vorschlag einsetzen	Insert suggestion	Insérer une suggestion	提案を挿入
 Chatbox und Parameter nie im Privat-Modus. Höchststärke kann nur senken.	Chatbox and parameters never in private mode. Maximum strength can only lower.	Chatbox et paramètres jamais en mode privé. L’intensité maximale ne peut que baisser.	プライベートモードではチャットボックスとパラメーターは使われません。最大強度は下げることしかできません。
 Höchstens 60 Punkte.	At most 60 points.	60 points maximum.	最大60点です。
 Mindestens 2 Punkte.	At least 2 points.	Au moins 2 points.	最低2点必要です。
-Muster gespeichert – läuft jetzt überall als „	Pattern saved – now runs everywhere as “	Motif enregistré – s’exécute partout sous « 	パターンを保存しました – どこでも次の名前で使えます：「
+Muster gespeichert – läuft jetzt überall als „	Pattern saved – now runs everywhere as “	Motif enregistré – s’exécute partout sous «	パターンを保存しました – どこでも次の名前で使えます：「
 Test läuft.	Test running.	Test en cours.	テスト中です。
 Gestoppt.	Stopped.	Arrêté.	停止しました。
 Lust-Editor gespeichert.	Arousal editor saved.	Éditeur d’excitation enregistré.	興奮エディターを保存しました。
 Editoren	Editors	Éditeurs	エディター
-🌊 Welle	🌊 Wave	🌊 Vague	🌊 ウェーブ
-📈 Rampe	📈 Ramp	📈 Rampe	📈 ランプ
-🪜 Treppe	🪜 Stairs	🪜 Escalier	🪜 階段
-💓 Herzschlag	💓 Heartbeat	💓 Battement	💓 鼓動
-⛰ Steigerung	⛰ Build-up	⛰ Montée	⛰ 盛り上がり
-🎲 Zufall	🎲 Random	🎲 Aléatoire	🎲 ランダム
+Rampe	Ramp	Rampe	ランプ
 warm	warm	chaud	温かい
 heiß	hot	brûlant	熱い
 kurz davor	close	presque	もうすぐ
@@ -87,7 +82,7 @@ Countdown auf Wunsch live in der VRChat-Chatbox	Countdown live in the VRChat cha
 Besondere Unicode-Schriften für Chatbox, Status und Bio	Special Unicode fonts for chatbox, status and bio	Polices Unicode spéciales pour chatbox, statut et bio	チャットボックス・ステータス・自己紹介用の特殊フォント
 SteamVR-Werkzeuge	SteamVR tools	Outils SteamVR	SteamVRツール
 SteamVR-Werkzeuge (Geräte, Akkus, Render-Auflösung)	SteamVR tools (devices, batteries, render resolution)	Outils SteamVR (appareils, batteries, résolution)	SteamVRツール（デバイス、バッテリー、解像度）
-Startet einen kleinen Helfer, sobald SteamVR läuft – ohne Overlay. Werkzeuge → 🥽 SteamVR.	Starts a small helper as soon as SteamVR runs – without overlay. Tools → 🥽 SteamVR.	Lance un petit assistant dès que SteamVR tourne – sans overlay. Outils → 🥽 SteamVR.	SteamVR起動時に小さなヘルパーを起動します（オーバーレイなし）。ツール → 🥽 SteamVR。
+Startet einen kleinen Helfer, sobald SteamVR läuft – ohne Overlay. Werkzeuge → SteamVR.	Starts a small helper as soon as SteamVR runs – without overlay. Tools → SteamVR.	Lance un petit assistant dès que SteamVR tourne – sans overlay. Outils → SteamVR.	SteamVR起動時に小さなヘルパーを起動します（オーバーレイなし）。ツール → SteamVR。
 Warnen, wenn ein Controller oder Tracker schwach wird	Warn when a controller or tracker runs low	Avertir quand une manette ou un tracker est faible	コントローラーやトラッカーの電池が少ないと警告
 Akku-Warnung ab (%)	Battery warning from (%)	Alerte batterie à partir de (%)	バッテリー警告のしきい値（%）
 Zweite Warnung bei 10 %. Nach dem Laden wird erneut gewarnt.	Second warning at 10 %. Warns again after charging.	Deuxième alerte à 10 %. Nouvelle alerte après recharge.	10 %で2回目の警告。充電後は再び警告します。

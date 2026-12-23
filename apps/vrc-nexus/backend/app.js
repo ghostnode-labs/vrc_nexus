@@ -3,6 +3,7 @@
  * „nexus.php“ der App: beantwortet alle Anfragen der Oberfläche (POST act=…), liefert Bilder (img=file_…),
  * Exporte (CSV/ICS) und die Seite selbst. Wird von Electron (Protokoll app://) und vom Test-Server benutzt.
  */
+const Z = require('./zeichen');   // eigene Zeichen (Schrift der Oberfläche) – alles, was die App verlässt, bleibt reiner Text
 const fs = require('fs');
 const path = require('path');
 const U = require('./util');
@@ -334,6 +335,7 @@ class NexusApp {
         return p.includes('*') || p.includes('group-calendar-manage');
     }
     async post(input, files) {
+        input = Z.klarAlles(input);   // Vorgaben aus der Oberfläche können eigene Zeichen enthalten → nie speichern oder verschicken
         const act = str(input.act), id = str(input.id), user = str(input.user);
         const valid = U.valid;
         // 9.4 Familien-Profile: gesperrtes Profil (PIN), Kinder/Jugend (kein 18+), ausgeblendete Werkzeuge, Gast-Rechte – Panik/Safeword/Stopp gehen immer
@@ -477,7 +479,7 @@ class NexusApp {
             if (act.startsWith('tools_')) return await this.toolAction(act, input);
             if (['tr_status', 'tr_key', 'tr_prefs', 'translate', 'tr_test'].includes(act)) return await this.trAction(act, input);
             if (act === 'update_status') return this.updater.status();
-            if (act === 'update_check') { const st = await this.updater.check(); return Object.assign(this.updater.status(), { msg: st.available ? '⬆ Version ' + st.version + ' ist verfügbar.' : '✔ Du hast die neueste Version (' + st.current + ').' }); }
+            if (act === 'update_check') { const st = await this.updater.check(); return Object.assign(this.updater.status(), { msg: st.available ? '\uE007 Version ' + st.version + ' ist verfügbar.' : '\uE00C Du hast die neueste Version (' + st.current + ').' }); }
             if (act === 'update_install') return await this.updater.install();
             if (act === 'offline_status' || act === 'offline_sync') return await this.offline.action(act);   // 9.2
             if (act === 'push_status') return this.livepush ? this.livepush.status() : { enabled: false, connected: false };   // 9.2
@@ -558,25 +560,25 @@ class NexusApp {
         const mime = m4 === 'wOF2' ? 'font/woff2' : m4 === 'wOFF' ? 'font/woff' : m4 === 'OTTO' ? 'font/otf' : (b.readUInt32BE(0) === 0x00010000 || m4 === 'true') ? 'font/ttf' : '';
         if (!mime) throw new UserError('Bitte eine Schrift-Datei (TTF, OTF, WOFF oder WOFF2) wählen.');
         this.db.setSetting('ui_font_file', 'data:' + mime + ';base64,' + b.toString('base64'));
-        return Object.assign(this.settings.save({ 'ui.font_file': 'local:' + Date.now(), 'ui.font': 'custom' }), { msg: '🔤 Schrift übernommen.' });
+        return Object.assign(this.settings.save({ 'ui.font_file': 'local:' + Date.now(), 'ui.font': 'custom' }), { msg: '\uE002 Schrift übernommen.' });
     }
 
     /** Inhalt für das SteamVR-HUD: gewählte Infos + die letzten Untertitel */
     hudState() {
         const s = this.settings.all(), v = this.game.values();
         let fr = 0; try { fr = this.vrc.friendList().filter(f => f.state === 'online').length; } catch (e) { /* ohne Konto */ }
-        const ALL = { zeit: ['🕒', v.zeit, ''], welt: ['🌐', v.welt, ''], spieler: ['👥', v.spieler, 'Spieler'], dauer: ['⏱', v.dauer, ''], musik: ['🎵', v.musik || '', ''],
-            freunde: ['🟢', String(fr), 'Freunde online'], avatar: ['🎭', v.avatar, ''], region: ['📍', v.region, ''], puls: ['💓', v.puls ? v.puls : '', 'bpm'] };
+        const ALL = { zeit: ['\uE02A', v.zeit, ''], welt: ['\uE03D', v.welt, ''], spieler: ['\uE03A', v.spieler, 'Spieler'], dauer: ['\uE02A', v.dauer, ''], musik: ['\uE048', v.musik || '', ''],
+            freunde: ['\uE100', String(fr), 'Freunde online'], avatar: ['\uE06E', v.avatar, ''], region: ['\uE04E', v.region, ''], puls: ['\uE02F', v.puls ? v.puls : '', 'bpm'] };
         // 4.1 (NSFW): Lust & Spielzeug-Stärke – nur freigeschaltet, nie im Privat-Modus
         if (this.toys && this.nsfw && this.nsfw.access().features.includes('toys') && !this.nsfw.private) {
             const ts = this.toys.status();
-            ALL.lust = ['💗', ts.lust.v ? ts.lust.v + ' %' : '', ts.lust.edging ? 'Edging' : ''];
-            ALL.toy = ['🎮', ts.devices.length ? Math.max(0, ...ts.devices.map(d => d.out)) + ' %' : '', ''];
+            ALL.lust = ['\uE02F', ts.lust.v ? ts.lust.v + ' %' : '', ts.lust.edging ? 'Edging' : ''];
+            ALL.toy = ['\uE05C', ts.devices.length ? Math.max(0, ...ts.devices.map(d => d.out)) + ' %' : '', ''];
         }
         const evm = this.together ? this.together.hudEvent() : null;   // 9.9: Event-Modus zeigt sich im HUD
-        if (evm) ALL.event = ['🎉', evm.title, evm.min + ' min'];
+        if (evm) ALL.event = ['\uE071', evm.title, evm.min + ' min'];
         const items = str(s['vr.overlay_hud_items']).split(/[\s,;]+/).filter(k => ALL[k] && ALL[k][1] && ALL[k][1] !== '–').map(k => ({ key: k, icon: ALL[k][0], value: cut(ALL[k][1], 60), label: ALL[k][2] }));
-        if (evm && !items.some(i => i.key === 'event')) items.unshift({ key: 'event', icon: '🎉', value: cut(evm.title, 60), label: evm.min + ' min' });
+        if (evm && !items.some(i => i.key === 'event')) items.unshift({ key: 'event', icon: '\uE071', value: cut(evm.title, 60), label: evm.min + ' min' });
         const subs = this.subs, now = Date.now();
         const lines = s['vr.overlay_hud_subs'] !== false && subs ? subs.recent().filter(l => now - l.t < 30000).slice(-3) : [];
         const c = subs ? subs.cfg() : {};
@@ -609,7 +611,7 @@ class NexusApp {
         }
         if (act === 'translate') return await tr.translate(str(input.text), str(input.target), str(input.provider));
         const r = await tr.translate('Hallo, wie geht es dir?', 'EN-US', str(input.provider));
-        return { msg: '✔ ' + (r.provider === 'deepl' ? 'DeepL' : 'Google') + ': „' + r.text + '“' };
+        return { msg: '\uE00C ' + (r.provider === 'deepl' ? 'DeepL' : 'Google') + ': „' + r.text + '“' };
     }
 
     async toolAction(act, input) {
@@ -628,7 +630,7 @@ class NexusApp {
             }
             case 'tools_translate': return await this.tr.translate(str(input.text), str(input.target), str(input.provider));
             case 'tools_tr_key': return Object.assign(this.tr.saveKey(str(input.provider), str(input.key)), { msg: str(input.key).trim() ? 'Schlüssel gespeichert.' : 'Schlüssel entfernt.' });
-            case 'tools_tr_test': { const r = await this.tr.translate('Hallo, wie geht es dir?', 'EN-US', str(input.provider)); return { msg: '✔ ' + (r.provider === 'deepl' ? 'DeepL' : 'Google') + ': „' + r.text + '“' }; }
+            case 'tools_tr_test': { const r = await this.tr.translate('Hallo, wie geht es dir?', 'EN-US', str(input.provider)); return { msg: '\uE00C ' + (r.provider === 'deepl' ? 'DeepL' : 'Google') + ': „' + r.text + '“' }; }
             case 'tools_link_status': return this.link.info();
             case 'tools_link_token': return Object.assign(this.link.saveToken(str(input.token)), { msg: str(input.token).trim() ? 'Token gespeichert.' : 'Token entfernt.' });
             case 'tools_link_test': return await this.link.test();
@@ -714,7 +716,7 @@ class NexusApp {
                 const body = P4.boopBody(input);
                 await v.boop(a, id, body);
                 this.boopGate.mark(id);
-                return { msg: '👉 Boop gesendet.' };
+                return { msg: '\uE00F Boop gesendet.' };
             }
             case 'p4_emojis': { const a = acc(); const r = await soft(() => v.call(a, 'GET', '/inventory', { types: 'emoji', n: 60 }));
                 return { emojis: arr(r && (r.data || r)).map(i => ({ id: str(i && i.metadata && i.metadata.fileId), name: cut(str(i && i.name), 40), version: int(i && i.metadata && i.metadata.fileVersion) })).filter(e => e.id).slice(0, 60) }; }
@@ -1068,7 +1070,7 @@ class NexusApp {
             case 'cal_follow':
                 await call('POST', '/calendar/' + enc(valid(str(input.group), 'grp')) + '/' + enc(valid(id, 'cal')) + '/follow', {}, { isFollowing: truthy(input.on) });
                 db.prepare('UPDATE vrc_events SET following = ? WHERE user_id = ? AND id = ?').run(truthy(input.on) ? 1 : 0, UID, id);
-                return { msg: truthy(input.on) ? '⭐ Du bist interessiert.' : 'Nicht mehr interessiert.' };
+                return { msg: truthy(input.on) ? '\uE02E Du bist interessiert.' : 'Nicht mehr interessiert.' };
             case 'cal_create': {
                 const g = valid(str(input.group), 'grp');
                 const body = Cal.buildEventBody(input, { now: now() });

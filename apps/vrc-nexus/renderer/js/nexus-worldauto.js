@@ -5,7 +5,7 @@
     if (!UI || !box) return;
     const esc = UI.esc, api = UI.api, toast = (m, b) => UI.toast(m, b), T = s => (window.t ? window.t(s) : s);
     let d = null, avs = [];
-    const fail = e => toast('⚠ ' + e.message, true);
+    const fail = e => toast('\uE01E ' + e.message, true);
     const short = id => String(id || '').slice(0, 13) + '…';
     const avName = id => { const a = avs.find(x => x.id === id); return a ? a.name : ''; };
     const when = ts => { if (!ts) return '–'; try { return new Date(ts * 1000).toLocaleString(); } catch (e) { return '–'; } };
@@ -15,10 +15,10 @@
         if (box.contains(document.activeElement) && document.activeElement.matches('input[type=text]')) return;
         const c = d.cfg, rules = c.rules || [];
         const avOpts = '<option value="">' + esc(T('– Avatar wählen –')) + '</option>' + avs.map(a => '<option value="' + esc(a.id) + '">' + esc(a.name) + (a.fav ? ' ★' : '') + '</option>').join('');
-        box.innerHTML = '<div class="nc-card sz-l"><h4>🎭 ' + esc(T('Avatar je Welt')) + '</h4>'
+        box.innerHTML = '<div class="nc-card sz-l"><h4>\uE06E ' + esc(T('Avatar je Welt')) + '</h4>'
             + '<p class="small muted">' + esc(T('Beim Betreten einer Welt wird automatisch der passende Avatar gewählt (höchstens alle 20 Sekunden). Bei Panik, im Privat-Modus oder bei gesperrtem 18+ wird nie gewechselt.')) + '</p>'
             + '<label class="check"><input type="checkbox" data-wa="on"' + (c.on ? ' checked' : '') + '> ' + esc(T('Avatar je Welt automatisch wechseln')) + '</label>'
-            + (d.blocked ? '<p class="small bad">⏸ ' + esc(T(d.blocked)) + '</p>' : '')
+            + (d.blocked ? '<p class="small bad">\uE035 ' + esc(T(d.blocked)) + '</p>' : '')
             + (d.last && d.last.msg ? '<p class="small muted">' + esc(T('Zuletzt')) + ': ' + esc(T(d.last.msg.split(':')[0])) + '</p>' : '')
             + '<table class="ob-rules">' + (rules.length ? rules.map(r => '<tr><td><b>' + esc(r.wname || short(r.world)) + '</b><div class="small muted">' + esc(short(r.world)) + '</div></td>'
                 + '<td>→ ' + esc(r.aname || avName(r.avatar) || short(r.avatar)) + '</td>'
@@ -28,16 +28,16 @@
             + '<div class="cf-grid"><label class="small cf-txt"><span>' + esc(T('Welt')) + '</span><input type="text" data-wa-world value="' + esc(d.world ? d.world.id : '') + '" placeholder="wrld_…"></label>'
             + '<label class="small cf-txt"><span>' + esc(T('Avatar')) + '</span><select data-wa-av>' + avOpts + '</select></label></div>'
             + '<p><button type="button" class="btn btn-sm btn-gold" data-wa-add>＋ ' + esc(T('Regel speichern')) + '</button> '
-            + '<button type="button" class="btn btn-sm" data-wa-cur' + (d.world && d.wearing ? '' : ' disabled') + ' title="' + esc(T('Aktuelle Welt und aktuellen Avatar als Regel')) + '">📍 ' + esc(T('Aktuelle Welt + Avatar')) + '</button></p>'
+            + '<button type="button" class="btn btn-sm" data-wa-cur' + (d.world && d.wearing ? '' : ' disabled') + ' title="' + esc(T('Aktuelle Welt und aktuellen Avatar als Regel')) + '">\uE04E ' + esc(T('Aktuelle Welt + Avatar')) + '</button></p>'
             + (d.world ? '<p class="small muted">' + esc(T('Aktuelle Welt')) + ': ' + esc(d.world.name || short(d.world.id)) + '</p>' : '') + '</div>'
-            + '<div class="nc-card sz-xl"><h4>🔔 ' + esc(T('Merkliste')) + (d.new_count ? ' <span class="vx-pill rep">' + d.new_count + ' ' + esc(T('aktualisiert')) + '</span>' : '') + '</h4>'
+            + '<div class="nc-card sz-xl"><h4>\uE030 ' + esc(T('Merkliste')) + (d.new_count ? ' <span class="vx-pill rep">' + d.new_count + ' ' + esc(T('aktualisiert')) + '</span>' : '') + '</h4>'
             + '<p class="small muted">' + esc(T('Gemerkte Welten werden alle 6 Stunden auf Updates geprüft. Neu aktualisierte Welten tragen ein Kennzeichen, bis du sie als gesehen markierst.')) + '</p>'
             + (d.watch.length ? '<div class="cl-grid">' + d.watch.map(x => '<div class="cl-item"><div class="cl-img"' + (UI.pic(x.thumb) && !x.adult ? ' style="background-image:url(\'' + esc(UI.pic(x.thumb).replace(/['"()\\\s]/g, encodeURIComponent)) + '\')"' : '') + ' data-wa-open="' + esc(x.id) + '"></div>'
-                + '<b>' + esc(x.name) + '</b>' + (x.wnew ? ' <span class="vx-pill rep">🆕 ' + esc(T('aktualisiert')) + '</span>' : '')
+                + '<b>' + esc(x.name) + '</b>' + (x.wnew ? ' <span class="vx-pill rep">\uE071 ' + esc(T('aktualisiert')) + '</span>' : '')
                 + '<span class="muted small">' + esc(x.author) + '</span><span class="muted small">' + esc(T('geprüft')) + ': ' + esc(when(x.wchk)) + '</span>'
                 + '<div class="nx-row">' + (x.wnew ? '<button type="button" class="nc-link" data-wa-seen="' + esc(x.id) + '">✓ ' + esc(T('Gesehen')) + '</button>' : '')
                 + '<button type="button" class="nc-x" data-wa-unwatch="' + esc(x.id) + '" title="' + esc(T('Von der Merkliste entfernen')) + '">✕</button></div></div>').join('') + '</div>'
-                : '<div class="nc-empty">' + esc(T('Noch keine Welt gemerkt. Im Welt-Fenster gibt es den Knopf „🔔 Merken“.')) + '</div>')
+                : '<div class="nc-empty">' + esc(T('Noch keine Welt gemerkt. Im Welt-Fenster gibt es den Knopf „\uE030 Merken“.')) + '</div>')
             + '<p><button type="button" class="btn btn-sm" data-wa-check>↻ ' + esc(T('Jetzt prüfen')) + '</button></p></div>';
         const cur = d.wearing && box.querySelector('[data-wa-av]'); if (cur && avs.some(a => a.id === d.wearing)) cur.value = d.wearing;
     }
@@ -76,10 +76,10 @@
         const btns = document.querySelector('#userBody .vx-u-btns') || document.querySelector('#userBody .vx-w-head');
         if (!btns || document.getElementById('waBtn')) return;
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'btn btn-sm'; b.id = 'waBtn'; b.textContent = '🔔 ' + T('Merken');
+        b.type = 'button'; b.className = 'btn btn-sm'; b.id = 'waBtn'; b.textContent = '\uE030 ' + T('Merken');
         let on = false;
-        api('wauto_get').then(r => { on = r.watch.some(x => x.id === id); if (on) b.textContent = '🔔 ' + T('Gemerkt'); }).catch(() => {});
-        b.onclick = () => { b.disabled = true; api('wauto_watch', { id, on: on ? '0' : '1' }).then(r => { on = !on; b.textContent = '🔔 ' + T(on ? 'Gemerkt' : 'Merken'); toast(T(r.msg)); if (r.new_count !== undefined) { d = r; render(); } }).catch(fail).then(() => { b.disabled = false; }); };
+        api('wauto_get').then(r => { on = r.watch.some(x => x.id === id); if (on) b.textContent = '\uE030 ' + T('Gemerkt'); }).catch(() => {});
+        b.onclick = () => { b.disabled = true; api('wauto_watch', { id, on: on ? '0' : '1' }).then(r => { on = !on; b.textContent = '\uE030 ' + T(on ? 'Gemerkt' : 'Merken'); toast(T(r.msg)); if (r.new_count !== undefined) { d = r; render(); } }).catch(fail).then(() => { b.disabled = false; }); };
         btns.appendChild(b);
     }
     function open() { load(); loadAvatars().then(() => render()); }

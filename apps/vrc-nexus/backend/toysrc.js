@@ -89,11 +89,11 @@ function linPlan(st, depth, now, o) {
 const SRC_OTHERS = { pen_others: true, touch_others: true, frot_others: true, pen_self: false, touch_self: false, frot_self: false };
 const SRC_HANDS = { pen_others: false, touch_others: true, frot_others: false, pen_self: false, touch_self: false, frot_self: false };
 const PRESETS = {
-    sanft: { name: '💙 sanft', desc: 'leise und weich, steigt langsam an', types: ZONE_TYPES, src: SRC_OTHERS, o: { mode: 'depth', lo: 0, hi: 60, curve: 1.6, smooth: 600 } },
-    normal: { name: '💗 ausgewogen', desc: 'Tiefe und Bewegung, gut für den Anfang', types: ZONE_TYPES, src: SRC_OTHERS, o: { mode: 'mix', lo: 5, hi: 100, curve: 1, smooth: 250 } },
-    intensiv: { name: '🔥 intensiv', desc: 'reagiert früh und kräftig', types: ZONE_TYPES, src: SRC_OTHERS, o: { mode: 'mix', lo: 20, hi: 100, curve: 0.7, smooth: 100, sens: 1.6 } },
-    bewegung: { name: '🌊 Bewegung', desc: 'nur Bewegung zählt – stillhalten = ruhig', types: ['plugs', 'sockets'], src: SRC_OTHERS, o: { mode: 'motion', lo: 10, hi: 100, curve: 1, smooth: 300, sens: 1.2 } },
-    beruehrung: { name: '✋ nur Berührung', desc: 'Hände und Touch-Zonen, kein Eindringen', types: ZONE_TYPES, src: SRC_HANDS, o: { mode: 'depth', lo: 5, hi: 80, curve: 1.2, smooth: 300 } },
+    sanft: { name: '\uE02F sanft', desc: 'leise und weich, steigt langsam an', types: ZONE_TYPES, src: SRC_OTHERS, o: { mode: 'depth', lo: 0, hi: 60, curve: 1.6, smooth: 600 } },
+    normal: { name: '\uE02F ausgewogen', desc: 'Tiefe und Bewegung, gut für den Anfang', types: ZONE_TYPES, src: SRC_OTHERS, o: { mode: 'mix', lo: 5, hi: 100, curve: 1, smooth: 250 } },
+    intensiv: { name: '\uE066 intensiv', desc: 'reagiert früh und kräftig', types: ZONE_TYPES, src: SRC_OTHERS, o: { mode: 'mix', lo: 20, hi: 100, curve: 0.7, smooth: 100, sens: 1.6 } },
+    bewegung: { name: '\uE069 Bewegung', desc: 'nur Bewegung zählt – stillhalten = ruhig', types: ['plugs', 'sockets'], src: SRC_OTHERS, o: { mode: 'motion', lo: 10, hi: 100, curve: 1, smooth: 300, sens: 1.2 } },
+    beruehrung: { name: '\uE024 nur Berührung', desc: 'Hände und Touch-Zonen, kein Eindringen', types: ZONE_TYPES, src: SRC_HANDS, o: { mode: 'depth', lo: 5, hi: 80, curve: 1.2, smooth: 300 } },
 };
 /** Verknüpfungen aus einer Vorlage bauen (gleiches Format wie gespeicherte Verknüpfungen) */
 function autoLinks(preset) {

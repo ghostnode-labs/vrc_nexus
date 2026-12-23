@@ -9,7 +9,7 @@
     const T = s => (window.t ? window.t(s) : s);
     const TG = window.NexusTags;
     // 9.0: Funktionen, die es im Admin-Bereich der Webseite schon gibt, verlinken statt doppelt bauen (öffnet 🌐 Webseite)
-    const WEB_LINKS = [['nx_accounts', '🪪', 'GhostIDs'], ['nx_warn', '⚠', 'Nexus-Warnliste'], ['nx_comm', '🫂', 'Community-Moderation'], ['nx_chat', '💬', 'Nexus-Chat'], ['nx_lic', '🔑', 'Lizenzen'], ['audit', '📜', 'Protokoll']];
+    const WEB_LINKS = [['nx_accounts', '\uE039', 'GhostIDs'], ['nx_warn', '\uE01E', 'Nexus-Warnliste'], ['nx_comm', '\uE03A', 'Community-Moderation'], ['nx_chat', '\uE03F', 'Nexus-Chat'], ['nx_lic', '\uE028', 'Lizenzen'], ['audit', '\uE044', 'Protokoll']];
     const webLink = (tab, ic, label) => '<button type="button" class="btn btn-sm" data-ad="web" data-wt="' + tab + '">' + ic + ' ' + esc(T(label)) + '</button>';
     let sub = 'app';
 
@@ -23,103 +23,103 @@
         const s = UI.state && UI.state(), fr = s && s.friends ? s.friends : [];
         const ql = q.toLowerCase();
         const hits = fr.filter(f => String(f.name || '').toLowerCase().includes(ql) || String(f.id || '').toLowerCase() === ql).slice(0, 8);
-        return (m ? '<button type="button" class="btn btn-sm" data-ad="tagpick" data-uid="' + esc(m[1]) + '" data-name="">🆔 ' + esc(m[1]) + '</button>' : '')
+        return (m ? '<button type="button" class="btn btn-sm" data-ad="tagpick" data-uid="' + esc(m[1]) + '" data-name="">\uE050 ' + esc(m[1]) + '</button>' : '')
             + hits.map(f => '<button type="button" class="ad-taghit" data-ad="tagpick" data-uid="' + esc(f.id) + '" data-name="' + esc(f.name) + '" data-img="' + esc(f.image || '') + '">' + UI.img(f.image, 'vx-av', f.name) + '<span>' + esc(f.name) + '</span></button>').join('')
             + (!m && !hits.length ? '<p class="muted small">' + esc(T('Kein Freund gefunden – VRChat-ID (usr_…) oder Profil-Link einfügen.')) + '</p>' : '');
     }
     function expTxt(k) {
         if (!k.exp) return '∞ ' + esc(T('unbegrenzt'));
         const left = Math.ceil((k.exp - Date.now() / 1000) / 86400);
-        return esc(new Date(k.exp * 1000).toLocaleDateString(loc())) + (left <= 0 ? ' ⌛' : left <= 14 ? ' ⏳ ' + left + ' T' : '');
+        return esc(new Date(k.exp * 1000).toLocaleDateString(loc())) + (left <= 0 ? ' \uE02B' : left <= 14 ? ' \uE02B ' + left + ' T' : '');
     }
     function tagsCard() {
-        if (!st) return card('🏷 ' + esc(T('Tags vergeben')), '<div class="vx-loading">…</div>', 'ad-wide');
+        if (!st) return card('\uE050 ' + esc(T('Tags vergeben')), '<div class="vx-loading">…</div>', 'ad-wide');
         if (!TG) return '';
-        if (!st.owner_key) return card('🏷 ' + esc(T('Tags vergeben')), '<p class="muted small">' + esc(T('Erst unten bei „Freischalt-Schlüssel“ ein Schlüsselpaar erzeugen.')) + '</p>', 'ad-wide');
+        if (!st.owner_key) return card('\uE050 ' + esc(T('Tags vergeben')), '<p class="muted small">' + esc(T('Erst unten bei „Freischalt-Schlüssel“ ein Schlüsselpaar erzeugen.')) + '</p>', 'ad-wide');
         const sel = tg.sel;
-        const person = sel ? '<div class="nc-row ad-tagsel">' + (sel.img ? UI.img(sel.img, 'vx-av', sel.name) : '<span class="vx-av">👤</span>') + '<div><b>' + esc(sel.name || '–') + '</b><br><code class="small">' + esc(sel.uid) + '</code></div>'
+        const person = sel ? '<div class="nc-row ad-tagsel">' + (sel.img ? UI.img(sel.img, 'vx-av', sel.name) : '<span class="vx-av">\uE039</span>') + '<div><b>' + esc(sel.name || '–') + '</b><br><code class="small">' + esc(sel.uid) + '</code></div>'
                 + (tg.edit ? '' : '<button type="button" class="btn btn-sm" data-ad="tagunpick">✕ ' + esc(T('andere Person')) + '</button>') + '</div>'
             : '<input type="text" id="adTagQ" placeholder="' + esc(T('Freund suchen oder VRChat-ID / Profil-Link')) + '" value="' + esc(tg.q) + '" autocomplete="off"><div class="ad-taghits" id="adTagHits">' + tagHits(tg.q) + '</div>';
-        const chipBtn = k => { const m = TG.META[k], on = tg.chips.has(k); return '<button type="button" class="vx-pill nx-tag ad-tagchip' + (on ? ' on' : '') + '" style="--pc:' + m[2] + '" data-ad="tagchip" data-k="' + k + '" aria-pressed="' + on + '">' + (on ? '✔ ' : '') + m[0] + ' ' + esc(T(m[1])) + '</button>'; };
+        const chipBtn = k => { const m = TG.META[k], on = tg.chips.has(k); return '<button type="button" class="vx-pill nx-tag ad-tagchip' + (on ? ' on' : '') + '" style="--pc:' + m[2] + '" data-ad="tagchip" data-k="' + k + '" aria-pressed="' + on + '">' + (on ? '\uE00C ' : '') + m[0] + ' ' + esc(T(m[1])) + '</button>'; };
         const roles = TG.ISSUABLE.filter(k => TG.META[k][3] === 'role'), looks = TG.ISSUABLE.filter(k => TG.META[k][3] === 'look');
         const ed = tg.edit ? (st.issued || []).find(x => x.id === tg.edit) : null;
         const left = ed && ed.exp ? Math.max(1, Math.ceil((ed.exp - Date.now() / 1000) / 86400)) : 0;
         const dayOpts = [['0', T('unbegrenzt')], ['30', '30 ' + T('Tage')], ['90', '90 ' + T('Tage')], ['365', '365 ' + T('Tage')]].concat(left && ![30, 90, 365].includes(left) ? [[String(left), T('wie bisher') + ' (' + left + ' ' + T('Tage') + ')']] : []);
         const items = (st.issued || []).filter(k => !k.replaced_by);
-        const webPill = k => k.web ? ' <span class="vx-pill" style="--pc:#60a5fa" title="' + esc(T('Auf der Webseite ausgestellt oder verwaltet – Änderungen dort (Admin → Lizenzen & Tags).')) + '">🌐 ' + esc(T('Webseite')) + '</span>' : '';
-        const status = k => k.revoked ? '<span class="vx-pill" style="--pc:#ff5c5c">⛔ ' + esc(T('entzogen')) + '</span>' : k.exp && k.exp < Date.now() / 1000 ? '<span class="vx-pill" style="--pc:#9aa0a6">⌛ ' + esc(T('abgelaufen')) + '</span>'
-            : k.deliver && k.has_tok ? '<span class="vx-pill" style="--pc:#51e57e" title="' + esc(T('Wird beim Abgleich automatisch zugestellt – die Person muss nichts eintippen.')) + '">📨 ' + esc(T('automatisch')) + '</span>'
-            : '<span class="vx-pill" style="--pc:#f3c262" title="' + esc(T('Moderator-Schlüssel und ältere Schlüssel bitte selbst weitergeben.')) + '">✋ ' + esc(T('von Hand')) + '</span>';
-        return card('🏷 ' + esc(T('Tags vergeben')), '<form class="ad-tagform" id="adTags">'
+        const webPill = k => k.web ? ' <span class="vx-pill" style="--pc:#60a5fa" title="' + esc(T('Auf der Webseite ausgestellt oder verwaltet – Änderungen dort (Admin → Lizenzen & Tags).')) + '">\uE03D ' + esc(T('Webseite')) + '</span>' : '';
+        const status = k => k.revoked ? '<span class="vx-pill" style="--pc:#ff5c5c">\uE024 ' + esc(T('entzogen')) + '</span>' : k.exp && k.exp < Date.now() / 1000 ? '<span class="vx-pill" style="--pc:#9aa0a6">\uE02B ' + esc(T('abgelaufen')) + '</span>'
+            : k.deliver && k.has_tok ? '<span class="vx-pill" style="--pc:#51e57e" title="' + esc(T('Wird beim Abgleich automatisch zugestellt – die Person muss nichts eintippen.')) + '">\uE008 ' + esc(T('automatisch')) + '</span>'
+            : '<span class="vx-pill" style="--pc:#f3c262" title="' + esc(T('Moderator-Schlüssel und ältere Schlüssel bitte selbst weitergeben.')) + '">\uE024 ' + esc(T('von Hand')) + '</span>';
+        return card('\uE050 ' + esc(T('Tags vergeben')), '<form class="ad-tagform" id="adTags">'
             + '<div class="ad-tagstep"><b>1 · ' + esc(T('Person')) + '</b>' + person + '</div>'
             + '<div class="ad-tagstep"><b>2 · ' + esc(T('Rollen')) + '</b><div class="ad-tagchips">' + roles.map(chipBtn).join('') + '</div>'
             + '<b>' + esc(T('Optische Tags (ohne Rechte)')) + '</b><div class="ad-tagchips">' + looks.map(chipBtn).join('') + '</div>'
-            + (tg.chips.has('mod') ? '<p class="nx-hint small">🛡 ' + esc(T('Moderator gibt Moderations-Rechte. Dieser Schlüssel wird aus Sicherheitsgründen nicht automatisch zugestellt – bitte selbst weitergeben (wird kopiert).')) + '</p>' : '')
+            + (tg.chips.has('mod') ? '<p class="nx-hint small">\uE029 ' + esc(T('Moderator gibt Moderations-Rechte. Dieser Schlüssel wird aus Sicherheitsgründen nicht automatisch zugestellt – bitte selbst weitergeben (wird kopiert).')) + '</p>' : '')
             + '<p class="muted small">' + esc(T('„Besitzerin“ ist kein Tag und nicht vergebbar. Tags ersetzen keine 18+-Freigabe.')) + '</p></div>'
             + '<div class="ad-tagstep"><b>3 · ' + esc(T('Laufzeit & Notiz')) + '</b><div class="nc-row"><select name="days">' + dayOpts.map(o => '<option value="' + o[0] + '"' + (o[0] === tg.days ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>'
             + '<input name="note" placeholder="' + esc(T('Notiz (z. B. Discord-Name)')) + '" value="' + esc(tg.note) + '" maxlength="80" style="flex:1"></div></div>'
-            + '<div class="nc-row"><button class="btn btn-gold"' + (sel && tg.chips.size ? '' : ' disabled') + '>' + (tg.edit ? '💾 ' + esc(T('Änderung speichern')) : '🏷 ' + esc(T('Vergeben'))) + '</button>'
+            + '<div class="nc-row"><button class="btn btn-gold"' + (sel && tg.chips.size ? '' : ' disabled') + '>' + (tg.edit ? '\uE000 ' + esc(T('Änderung speichern')) : '\uE050 ' + esc(T('Vergeben'))) + '</button>'
             + (tg.edit ? '<button type="button" class="btn btn-sm" data-ad="tagcancel">' + esc(T('Abbrechen')) + '</button><span class="muted small">' + esc(T('Neu ausstellen ersetzt den alten Schlüssel (der alte wird gesperrt).')) + '</span>' : '') + '</div></form>'
             + '<table class="nx-list ad-tagtab"><thead><tr><th>' + esc(T('Person')) + '</th><th>' + esc(T('Tags')) + '</th><th>' + esc(T('läuft ab')) + '</th><th>' + esc(T('Status')) + '</th><th></th></tr></thead><tbody>'
             + (items.length ? items.map(k => '<tr class="' + (k.revoked ? 'ns-rev' : '') + '"><td><b>' + esc(k.name || '–') + '</b><br><code class="small">' + esc(k.uid) + '</code>' + (k.note ? '<br><small class="muted">' + esc(k.note) + '</small>' : '') + '</td>'
                 + '<td>' + TG.chips(k.f) + '</td><td class="small">' + expTxt(k) + '</td><td>' + status(k) + webPill(k) + '</td><td class="nc-row" style="margin:0;flex-wrap:nowrap">'
                 + (k.revoked ? '' : k.web ? '<button type="button" class="btn btn-sm btn-danger" data-ad="tagrevoke" data-id="' + esc(k.id) + '">' + esc(T('Entziehen')) + '</button>' : '<button type="button" class="btn btn-sm" data-ad="tagedit" data-id="' + esc(k.id) + '" title="' + esc(T('Bearbeiten')) + '">✎</button>'
-                    + '<select class="ad-tagext" data-adext="' + esc(k.id) + '" aria-label="' + esc(T('Verlängern')) + '"><option value="">⏩ ' + esc(T('Verlängern')) + '</option><option value="30">+30 ' + esc(T('Tage')) + '</option><option value="90">+90 ' + esc(T('Tage')) + '</option><option value="365">+365 ' + esc(T('Tage')) + '</option></select>'
+                    + '<select class="ad-tagext" data-adext="' + esc(k.id) + '" aria-label="' + esc(T('Verlängern')) + '"><option value="">\uE038 ' + esc(T('Verlängern')) + '</option><option value="30">+30 ' + esc(T('Tage')) + '</option><option value="90">+90 ' + esc(T('Tage')) + '</option><option value="365">+365 ' + esc(T('Tage')) + '</option></select>'
                     + '<button type="button" class="btn btn-sm btn-danger" data-ad="tagrevoke" data-id="' + esc(k.id) + '">' + esc(T('Entziehen')) + '</button>') + '</td></tr>').join('')
                 : '<tr><td colspan="5" class="muted small">' + esc(T('Noch keine Tags vergeben.')) + '</td></tr>') + '</tbody></table>'
             + '<p class="muted small">' + esc(T('Die Person bekommt ihre Tags automatisch über ihre GhostID (beim Start, alle 6 Stunden oder per Knopf) – nach dem Vergeben gleicht die App mit der Webseite ab.')) + '</p>'
-            + '<p class="muted small">🌐 ' + esc(T('Lizenzen und Tags lassen sich auch im Admin-Bereich der Webseite verwalten (Lizenzen & Tags) – dort ausgestellte Schlüssel erscheinen hier nach dem Abgleich.')) + (st.server_key && st.server_key.admin_url ? ' <a href="' + esc(st.server_key.admin_url) + '" target="_blank" rel="noopener">' + esc(T('Webseite öffnen')) + ' ↗</a>' : '') + '</p>', 'ad-wide');
+            + '<p class="muted small">\uE03D ' + esc(T('Lizenzen und Tags lassen sich auch im Admin-Bereich der Webseite verwalten (Lizenzen & Tags) – dort ausgestellte Schlüssel erscheinen hier nach dem Abgleich.')) + (st.server_key && st.server_key.admin_url ? ' <a href="' + esc(st.server_key.admin_url) + '" target="_blank" rel="noopener">' + esc(T('Webseite öffnen')) + ' ↗</a>' : '') + '</p>', 'ad-wide');
     }
 
     /** 9.0: Schlüssel der Webseite – Besitzerin bestätigt ihn per Zertifikat (Fingerabdruck vergleichen) oder zieht die Bestätigung zurück */
     function srvKeyBlock() {
         const k = st.server_key || {};
-        const state = k.cert_ok ? '✔ ' + esc(T('von dir bestätigt bis')) + ' ' + esc(new Date(k.cert_exp * 1000).toLocaleDateString(loc()))
-            : k.known ? '✔ ' + esc(T('in der App hinterlegt')) : '⚠ ' + esc(T(k.cert_reason || 'Der Schlüssel der Webseite ist (noch) nicht von der Besitzerin bestätigt.'));
-        return '<div class="ad-srvkey"><p class="small">🌐 <b>' + esc(T('Schlüssel der Webseite')) + '</b> · ' + state + '</p>'
+        const state = k.cert_ok ? '\uE00C ' + esc(T('von dir bestätigt bis')) + ' ' + esc(new Date(k.cert_exp * 1000).toLocaleDateString(loc()))
+            : k.known ? '\uE00C ' + esc(T('in der App hinterlegt')) : '\uE01E ' + esc(T(k.cert_reason || 'Der Schlüssel der Webseite ist (noch) nicht von der Besitzerin bestätigt.'));
+        return '<div class="ad-srvkey"><p class="small">\uE03D <b>' + esc(T('Schlüssel der Webseite')) + '</b> · ' + state + '</p>'
             + (k.pub ? '<p class="small muted">' + esc(T('Fingerabdruck')) + ': <code>' + esc(k.fp || '') + '</code></p>' : '')
-            + '<div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-ad="srvconfirm">🌐 ' + esc(T('Server-Schlüssel bestätigen')) + '</button>'
+            + '<div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-ad="srvconfirm">\uE03D ' + esc(T('Server-Schlüssel bestätigen')) + '</button>'
             + (k.cert_ok || (k.cert_pub_fp && !k.cert_revoked) ? '<button type="button" class="btn btn-sm btn-danger" data-ad="srvwithdraw">' + esc(T('Bestätigung zurückziehen')) + '</button>' : '') + '</div>'
             + '<p class="muted small">' + esc(T('Mit der Bestätigung nehmen alle Apps Schlüssel an, die im Admin-Bereich der Webseite ausgestellt werden (nie Moderator, nie 18+). Wechsel: neuen Schlüssel auf dem Server erzeugen und hier erneut bestätigen.')) + '</p></div>';
     }
     function keysCard() {
-        if (!st) return card('🔑 Freischalt-Schlüssel', '<div class="vx-loading">…</div>', 'ad-wide');
+        if (!st) return card('\uE028 Freischalt-Schlüssel', '<div class="vx-loading">…</div>', 'ad-wide');
         const items = st.issued || [];
-        return card('🔑 Freischalt-Schlüssel', (st.owner_key ? '<p class="small">Öffentlicher Schlüssel ' + (st.key_known ? '✔ in der App hinterlegt' : '⚠ noch <b>nicht</b> in der App hinterlegt – an Claude schicken, damit andere Apps deine Schlüssel prüfen können.') + '</p><div class="nc-row"><code class="ns-url">' + esc(st.owner_key) + '</code><button type="button" class="vx-copy" data-copy="' + esc(st.owner_key) + '">⧉</button></div>'
-            : '<p class="small">Noch kein Schlüsselpaar.</p><button type="button" class="btn btn-sm btn-gold" data-ad="keypair">🔑 Schlüsselpaar erzeugen</button>')
+        return card('\uE028 Freischalt-Schlüssel', (st.owner_key ? '<p class="small">Öffentlicher Schlüssel ' + (st.key_known ? '\uE00C in der App hinterlegt' : '\uE01E noch <b>nicht</b> in der App hinterlegt – an Claude schicken, damit andere Apps deine Schlüssel prüfen können.') + '</p><div class="nc-row"><code class="ns-url">' + esc(st.owner_key) + '</code><button type="button" class="vx-copy" data-copy="' + esc(st.owner_key) + '">⧉</button></div>'
+            : '<p class="small">Noch kein Schlüsselpaar.</p><button type="button" class="btn btn-sm btn-gold" data-ad="keypair">\uE028 Schlüsselpaar erzeugen</button>')
             + (st.owner_key ? '<form class="ns-issue" id="adIssue"><input name="uid" placeholder="VRChat-User-ID (usr_…) oder Profil-Link" required><input name="name" placeholder="Name (optional)"><select name="days"><option value="30">30 Tage</option><option value="90">90 Tage</option><option value="365" selected>1 Jahr</option><option value="0">unbegrenzt</option></select>'
-                + '<label class="check small"><input type="checkbox" name="f_supporter" checked> 💖 Supporter</label><label class="check small" title="Moderator: verwaltet die Warnliste (später auch Community &amp; Chat) – kein NSFW, keine Besitzer-Rechte"><input type="checkbox" name="f_mod"> 🛡 Moderator</label><label class="check small"><input type="checkbox" name="f_creator"> 🎨 Creator</label><label class="check small"><input type="checkbox" name="f_beta"> 🧪 Beta-Tester</label><span class="muted small">NSFW gibt es nur über Verified 18+ (GhostID), nicht per Schlüssel.</span><input name="note" placeholder="Notiz (z. B. Discord-Name)"><button class="btn btn-sm btn-gold">＋ Schlüssel erzeugen</button></form>'
+                + '<label class="check small"><input type="checkbox" name="f_supporter" checked> \uE02F Supporter</label><label class="check small" title="Moderator: verwaltet die Warnliste (später auch Community &amp; Chat) – kein NSFW, keine Besitzer-Rechte"><input type="checkbox" name="f_mod"> \uE029 Moderator</label><label class="check small"><input type="checkbox" name="f_creator"> \uE06A Creator</label><label class="check small"><input type="checkbox" name="f_beta"> \uE06B Beta-Tester</label><span class="muted small">NSFW gibt es nur über Verified 18+ (GhostID), nicht per Schlüssel.</span><input name="note" placeholder="Notiz (z. B. Discord-Name)"><button class="btn btn-sm btn-gold">＋ Schlüssel erzeugen</button></form>'
                 + (lastToken ? '<div class="ns-newtok"><b>Neuer Schlüssel</b> – nur für diese Person, an ihre User-ID gebunden (schon kopiert):<div class="nc-row"><code class="ns-url">' + esc(lastToken) + '</code><button type="button" class="vx-copy" data-copy="' + esc(lastToken) + '">⧉</button></div></div>' : '')
-                + '<table class="nx-list ns-keys"><thead><tr><th>Name</th><th>User-ID</th><th>Rechte</th><th>Bis</th><th></th></tr></thead><tbody>' + (items.length ? items.map(k => '<tr class="' + (k.revoked ? 'ns-rev' : '') + '"><td>' + esc(k.name || '–') + (k.web ? ' <span title="' + esc(T('Webseite')) + '">🌐</span>' : '') + (k.note ? '<br><small class="muted">' + esc(k.note) + '</small>' : '') + '</td><td><code class="small">' + esc(k.uid) + '</code></td><td class="small">' + esc(k.f.join(', ')) + '</td>'
-                    + '<td class="small">' + (k.exp ? esc(new Date(k.exp * 1000).toLocaleDateString(loc())) + (k.exp < Date.now() / 1000 ? ' ⌛' : k.exp - Date.now() / 1000 < 14 * 86400 ? ' ⏳' : '') : '∞') + '</td><td class="nc-row" style="margin:0;flex-wrap:nowrap">' + (k.revoked || k.web ? '' : '<button type="button" class="btn btn-sm" data-ad="extend" data-id="' + esc(k.id) + '" title="Um 90 Tage verlängern (neuer Schlüssel zum Weitergeben)">⏩ +90 T</button>') + (k.web && k.revoked ? '' : '<button type="button" class="btn btn-sm ' + (k.revoked ? '' : 'btn-danger') + '" data-ad="revoke" data-id="' + esc(k.id) + '" data-on="' + (k.revoked ? '0' : '1') + '">' + (k.revoked ? 'entsperren' : 'sperren') + '</button>') + '</td></tr>').join('') : '<tr><td colspan="5" class="muted small">Noch keine Schlüssel.</td></tr>') + '</tbody></table>'
+                + '<table class="nx-list ns-keys"><thead><tr><th>Name</th><th>User-ID</th><th>Rechte</th><th>Bis</th><th></th></tr></thead><tbody>' + (items.length ? items.map(k => '<tr class="' + (k.revoked ? 'ns-rev' : '') + '"><td>' + esc(k.name || '–') + (k.web ? ' <span title="' + esc(T('Webseite')) + '">\uE03D</span>' : '') + (k.note ? '<br><small class="muted">' + esc(k.note) + '</small>' : '') + '</td><td><code class="small">' + esc(k.uid) + '</code></td><td class="small">' + esc(k.f.join(', ')) + '</td>'
+                    + '<td class="small">' + (k.exp ? esc(new Date(k.exp * 1000).toLocaleDateString(loc())) + (k.exp < Date.now() / 1000 ? ' \uE02B' : k.exp - Date.now() / 1000 < 14 * 86400 ? ' \uE02B' : '') : '∞') + '</td><td class="nc-row" style="margin:0;flex-wrap:nowrap">' + (k.revoked || k.web ? '' : '<button type="button" class="btn btn-sm" data-ad="extend" data-id="' + esc(k.id) + '" title="Um 90 Tage verlängern (neuer Schlüssel zum Weitergeben)">\uE038 +90 T</button>') + (k.web && k.revoked ? '' : '<button type="button" class="btn btn-sm ' + (k.revoked ? '' : 'btn-danger') + '" data-ad="revoke" data-id="' + esc(k.id) + '" data-on="' + (k.revoked ? '0' : '1') + '">' + (k.revoked ? 'entsperren' : 'sperren') + '</button>') + '</td></tr>').join('') : '<tr><td colspan="5" class="muted small">Noch keine Schlüssel.</td></tr>') + '</tbody></table>'
                 + srvKeyBlock()
-                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ad="licsync">☁ Mit der Webseite abgleichen</button>' + webLink('nx_lic', '🌐', 'Sperrliste auf der Webseite') + '<span class="muted small">' + (st.lic_synced ? 'zuletzt ' + esc(new Date(st.lic_synced).toLocaleString(loc())) : 'noch nie abgeglichen') + '</span></div>'
+                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ad="licsync">\uE058 Mit der Webseite abgleichen</button>' + webLink('nx_lic', '\uE03D', 'Sperrliste auf der Webseite') + '<span class="muted small">' + (st.lic_synced ? 'zuletzt ' + esc(new Date(st.lic_synced).toLocaleString(loc())) : 'noch nie abgeglichen') + '</span></div>'
                 + '<p class="muted small">5.6: Neue und gesperrte Schlüssel gehen automatisch an die GhostNode-Webseite – Sperren gelten dann in <b>jeder</b> App (Abgleich alle 6 h) und lassen sich auch im Admin-Bereich der Webseite setzen.</p>'
-                + ((st.permlog || []).length ? '<details class="ad-permlog"><summary class="small">📜 Rechte-Protokoll (' + st.permlog.length + ')</summary>' + st.permlog.map(x => '<div class="small"><span class="muted">' + esc(new Date(x.at * 1000).toLocaleString(loc())) + '</span> · <b>' + esc(x.what) + '</b> · ' + esc(x.detail) + '</div>').join('') + '</details>' : '') : ''), 'ad-wide');
+                + ((st.permlog || []).length ? '<details class="ad-permlog"><summary class="small">\uE044 Rechte-Protokoll (' + st.permlog.length + ')</summary>' + st.permlog.map(x => '<div class="small"><span class="muted">' + esc(new Date(x.at * 1000).toLocaleString(loc())) + '</span> · <b>' + esc(x.what) + '</b> · ' + esc(x.detail) + '</div>').join('') + '</details>' : '') : ''), 'ad-wide');
     }
     function render() {
         if (!box) return;
         if (box.contains(document.activeElement) && document.activeElement.matches('input, textarea')) return;
         const s = sys;
         box.innerHTML = '<div class="nc-grid">' + tagsCard() + keysCard()
-            + card('🌐 ' + esc(T('Webseiten-Admin')), '<p class="muted small">' + esc(T('Konten, Warnliste, Community-Moderation, Chat und Lizenzen verwaltest du direkt im Admin-Bereich der Webseite – hier eingebettet.')) + '</p>'
+            + card('\uE03D ' + esc(T('Webseiten-Admin')), '<p class="muted small">' + esc(T('Konten, Warnliste, Community-Moderation, Chat und Lizenzen verwaltest du direkt im Admin-Bereich der Webseite – hier eingebettet.')) + '</p>'
                 + '<div class="nc-row ad-links">' + WEB_LINKS.map(l => webLink(l[0], l[1], l[2])).join('') + '</div>'
                 + '<p class="muted small">' + esc(T('Meldungen und Einsprüche der Warnliste bearbeitest du auch in der App unter Warnliste.')) + '</p>', 'sz-m')
-            + card('🧪 Ereignis simulieren', '<p class="muted small">Testet Benachrichtigungen, Automatik und Warnungen, ohne dass jemand wirklich kommt.</p><div class="nc-row"><input type="text" id="adSimName" placeholder="Name" value="Testspieler" style="flex:1"></div>'
-                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ad="sim" data-k="player_join">👋 Spieler kommt</button><button type="button" class="btn btn-sm" data-ad="sim" data-k="player_leave">🚪 Spieler geht</button><button type="button" class="btn btn-sm" data-ad="sim" data-k="video">📺 Video startet</button></div>')
-            + card('✨ Spielereien', '<p class="muted small">In die Chatbox:</p><div class="nc-row ad-fun"><button type="button" class="btn btn-sm" data-ad="fun" data-k="crown">👑 Admin da</button><button type="button" class="btn btn-sm" data-ad="fun" data-k="hearts">💖 Herz-Animation</button><button type="button" class="btn btn-sm" data-ad="fun" data-k="countdown">3️⃣2️⃣1️⃣ Countdown</button>'
-                + '<button type="button" class="btn btn-sm" data-ad="fun" data-k="wave">🌊 Welle</button><button type="button" class="btn btn-sm" data-ad="fun" data-k="dice">🎲 Würfeln</button><button type="button" class="btn btn-sm" data-ad="fun" data-k="coin">🪙 Münze</button></div>'
-                + '<p class="muted small">In der App:</p><div class="nc-row"><button type="button" class="btn btn-sm" data-ad="confetti">🎉 Konfetti</button><button type="button" class="btn btn-sm" data-ad="disco">🪩 Theme-Disco</button><button type="button" class="btn btn-sm" data-ad="matrix">🟩 Matrix</button></div>')
-            + card('🖥 System', s ? '<dl class="vx-u-facts"><dt>Version</dt><dd>' + esc(s.version) + ' · ' + esc(s.platform) + (s.electron ? ' · Electron ' + esc(s.electron) : '') + ' · Node ' + esc(s.node) + '</dd><dt>Läuft seit</dt><dd>' + Math.floor(s.uptime / 3600) + ' h ' + Math.floor(s.uptime / 60) % 60 + ' min</dd>'
-                + '<dt>Speicher</dt><dd>' + s.mem + ' MB (Heap ' + s.heap + ' MB)</dd>' + (s.db ? '<dt>Datenbank</dt><dd>' + (s.db.size / 1048576).toFixed(1) + ' MB · ' + s.db.rows.toLocaleString(loc()) + ' Einträge</dd>' : '') + '<dt>Spiel</dt><dd>' + (s.game.running ? '🟢 ' + esc(s.game.world || 'läuft') + ' · ' + s.game.players + ' Spieler' : '⚪ aus') + '</dd></dl>'
+            + card('\uE06B Ereignis simulieren', '<p class="muted small">Testet Benachrichtigungen, Automatik und Warnungen, ohne dass jemand wirklich kommt.</p><div class="nc-row"><input type="text" id="adSimName" placeholder="Name" value="Testspieler" style="flex:1"></div>'
+                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ad="sim" data-k="player_join">\uE039 Spieler kommt</button><button type="button" class="btn btn-sm" data-ad="sim" data-k="player_leave">\uE01C Spieler geht</button><button type="button" class="btn btn-sm" data-ad="sim" data-k="video">\uE047 Video startet</button></div>')
+            + card('\uE071 Spielereien', '<p class="muted small">In die Chatbox:</p><div class="nc-row ad-fun"><button type="button" class="btn btn-sm" data-ad="fun" data-k="crown">\uE064 Admin da</button><button type="button" class="btn btn-sm" data-ad="fun" data-k="hearts">\uE02F Herz-Animation</button><button type="button" class="btn btn-sm" data-ad="fun" data-k="countdown">3️⃣2️⃣1️⃣ Countdown</button>'
+                + '<button type="button" class="btn btn-sm" data-ad="fun" data-k="wave">\uE069 Welle</button><button type="button" class="btn btn-sm" data-ad="fun" data-k="dice">\uE06F Würfeln</button><button type="button" class="btn btn-sm" data-ad="fun" data-k="coin">\uE061 Münze</button></div>'
+                + '<p class="muted small">In der App:</p><div class="nc-row"><button type="button" class="btn btn-sm" data-ad="confetti">\uE071 Konfetti</button><button type="button" class="btn btn-sm" data-ad="disco">\uE071 Theme-Disco</button><button type="button" class="btn btn-sm" data-ad="matrix">\uE02C Matrix</button></div>')
+            + card('\uE05A System', s ? '<dl class="vx-u-facts"><dt>Version</dt><dd>' + esc(s.version) + ' · ' + esc(s.platform) + (s.electron ? ' · Electron ' + esc(s.electron) : '') + ' · Node ' + esc(s.node) + '</dd><dt>Läuft seit</dt><dd>' + Math.floor(s.uptime / 3600) + ' h ' + Math.floor(s.uptime / 60) % 60 + ' min</dd>'
+                + '<dt>Speicher</dt><dd>' + s.mem + ' MB (Heap ' + s.heap + ' MB)</dd>' + (s.db ? '<dt>Datenbank</dt><dd>' + (s.db.size / 1048576).toFixed(1) + ' MB · ' + s.db.rows.toLocaleString(loc()) + ' Einträge</dd>' : '') + '<dt>Spiel</dt><dd>' + (s.game.running ? '\uE100 ' + esc(s.game.world || 'läuft') + ' · ' + s.game.players + ' Spieler' : '\uE105 aus') + '</dd></dl>'
                 + '<div class="nc-row"><label class="check small"><input type="checkbox" id="adDebug"' + (s.debug ? ' checked' : '') + '> Fehler-Log schreiben</label><button type="button" class="btn btn-sm" data-ad="sys">⟳</button><button type="button" class="btn btn-sm" data-ad="logclr">Log leeren</button></div>'
                 + '<pre class="ad-log">' + esc(s.log || '– leer –') + '</pre>' : '<div class="vx-loading">…</div>')
-            + card('🔍 API-Konsole (nur lesen)', '<form class="nc-row" id="adApi"><input type="text" name="path" placeholder="/auth/user  ·  /worlds/wrld_…  ·  /users/usr_…" style="flex:1" value="/auth/user"><button class="btn btn-sm btn-gold">GET</button></form>'
+            + card('\uE004 API-Konsole (nur lesen)', '<form class="nc-row" id="adApi"><input type="text" name="path" placeholder="/auth/user  ·  /worlds/wrld_…  ·  /users/usr_…" style="flex:1" value="/auth/user"><button class="btn btn-sm btn-gold">GET</button></form>'
                 + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ad="apicopy"' + (apiOut ? '' : ' disabled') + '>⧉ Antwort kopieren</button></div><pre class="ad-log" id="adApiOut">' + esc(apiOut || 'Antwort erscheint hier.') + '</pre>', 'ad-wide')
             + '</div>';
     }
     function load() {
-        return Promise.all([api('nsfw_state').then(d => { st = d; }), api('admin_sys').then(d => { sys = d; })]).then(render).catch(x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
+        return Promise.all([api('nsfw_state').then(d => { st = d; }), api('admin_sys').then(d => { sys = d; })]).then(render).catch(x => { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'; });
     }
     // ---------- Spielereien in der App ----------
     function confetti() {
@@ -222,7 +222,7 @@
             e.preventDefault();
             const out = box.querySelector('#adApiOut'); out.textContent = '…';
             api('admin_api', { path: e.target.path.value }).then(d => { apiOut = JSON.stringify(d.data, null, 2); out.textContent = '// ' + d.ms + ' ms\n' + apiOut; box.querySelector('[data-ad=apicopy]').disabled = false; })
-                .catch(x => { out.textContent = '⚠ ' + x.message; });
+                .catch(x => { out.textContent = '\uE01E ' + x.message; });
         }
     }
     function onInput(e) {

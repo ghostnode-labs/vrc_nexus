@@ -21,7 +21,7 @@
         if (m) return 'nexus.php?img=' + m[2] + '&v=' + m[3] + (/^\d+$/.test(m[4] || '') ? '&s=' + m[4] : '');
         return /^https:\/\//.test(u) || /^nexus\.php\?img=file_/.test(u) ? u : '';
     };
-    const img = (u, cls, alt) => (u = pic(u)) ? '<img class="' + cls + '" src="' + esc(u) + '" alt="' + esc(alt || '') + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="' + cls + ' vx-noimg">🦊</span>';
+    const img = (u, cls, alt) => (u = pic(u)) ? '<img class="' + cls + '" src="' + esc(u) + '" alt="' + esc(alt || '') + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="' + cls + ' vx-noimg">\uE06D</span>';
     // Sicherheitsnetz für alle übrigen Stellen (Hintergrundbilder, andere Module): VRChat-Adressen im DOM umschreiben
     const fixPics = root => {
         if (!root || root.nodeType !== 1) return;
@@ -90,11 +90,11 @@
         if (i.tagName !== 'IMG' || !/\bvx-/.test(i.className)) return;
         const s = document.createElement('span');
         s.className = i.className + ' vx-noimg';
-        s.textContent = '🦊';
+        s.textContent = '\uE06D';
         i.replaceWith(s);
     }, true);
     function showErr(box, msg) {
-        box.hidden = !msg; box.textContent = msg ? '⚠ ' + msg : '';
+        box.hidden = !msg; box.textContent = msg ? '\uE01E ' + msg : '';
         // 3.7.2: bei Anmelde-Problemen immer einen Abmelde-Knopf anbieten (auch wenn die Profil-Box leer bleibt)
         if (msg && box.id === 'globalErr' && /sitzung|abgelaufen|anmeld|session|expired|sign in/i.test(msg)) {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm'; b.style.marginLeft = '10px'; b.textContent = '⏻ Abmelden & neu anmelden';
@@ -102,7 +102,7 @@
             box.appendChild(b);
         }
     }
-    const fail = box => x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; };
+    const fail = box => x => { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'; };
     const loading = (box, txt) => { box.innerHTML = '<div class="vx-loading">' + esc(txt || 'Lade …') + '</div>'; };
 
     // =============== Anmeldung ===============
@@ -243,9 +243,9 @@
                 + '<button type="button" class="vx-acc-main" data-va="use" aria-label="' + esc((a.here ? 'Anmelden als ' : 'Zum Profil wechseln: ') + a.name) + '">'
                 + img(a.image, 'vx-acc-img', '') + '<span class="vx-acc-txt"><b>' + esc(a.name || '?') + '</b>'
                 + (a.username ? '<small>' + esc(a.username) + '</small>' : '')
-                + '<small class="vx-acc-tags">' + (a.here ? (a.has_session ? '🟢 Sitzung gespeichert' : '⚪ Anmeldung nötig') + (a.has_pw ? ' · 🔑 Passwort gespeichert' : '') : '👥 Profil „' + esc(a.profile) + '“ – Wechsel startet die App neu') + '</small></span></button>'
-                + (a.has_pw ? '<button type="button" class="btn btn-sm" data-va="forget" title="Passwort vergessen lassen" aria-label="Passwort vergessen lassen: ' + esc(a.name) + '">🔑✕</button>' : '')
-                + (a.here ? '<button type="button" class="btn btn-sm btn-danger" data-va="remove" title="Konto entfernen" aria-label="Konto entfernen: ' + esc(a.name) + '">🗑</button>' : '')
+                + '<small class="vx-acc-tags">' + (a.here ? (a.has_session ? '\uE100 Sitzung gespeichert' : '\uE105 Anmeldung nötig') + (a.has_pw ? ' · \uE028 Passwort gespeichert' : '') : '\uE03A Profil „' + esc(a.profile) + '“ – Wechsel startet die App neu') + '</small></span></button>'
+                + (a.has_pw ? '<button type="button" class="btn btn-sm" data-va="forget" title="Passwort vergessen lassen" aria-label="Passwort vergessen lassen: ' + esc(a.name) + '">\uE028✕</button>' : '')
+                + (a.here ? '<button type="button" class="btn btn-sm btn-danger" data-va="remove" title="Konto entfernen" aria-label="Konto entfernen: ' + esc(a.name) + '">\uE001</button>' : '')
                 + '</div>').join('');
         }
         const loadSaved = () => api('vacc_list').then(d => { renderSaved(d); return d; });
@@ -560,7 +560,7 @@
             const s = d.sync || {};
             $('#syncInfo').innerHTML = '<b>' + d.friends.filter(f => f.state === 'online').length + '</b> im Spiel · <b>' + d.friends.filter(f => f.state === 'active').length
                 + '</b> online · ' + d.friends.length + ' Freunde · abgeglichen ' + (d.last_sync ? ago(d.last_sync) : 'noch nie')
-                + (s.live ? ' · <span class="vx-small" title="Live-Verbindung zu VRChat">⚡ Live</span>' : refresh && !s.synced && s.wait ? ' <span class="vx-small">(nächster Abgleich in ' + s.wait + ' s möglich)</span>' : '');
+                + (s.live ? ' · <span class="vx-small" title="Live-Verbindung zu VRChat">\uE065 Live</span>' : refresh && !s.synced && s.wait ? ' <span class="vx-small">(nächster Abgleich in ' + s.wait + ' s möglich)</span>' : '');
             if ($('#connInfo')) $('#connInfo').innerHTML = 'Verbunden als <b>' + esc(d.me.name) + '</b> seit ' + esc(new Date(d.connected_at * 1000).toLocaleString(nxLoc())) + '.<br>Letzter Abgleich: ' + (d.last_sync ? esc(new Date(d.last_sync * 1000).toLocaleTimeString(nxLoc())) : '–');
             fillProfile();
             if (!$('[data-pane=feed]').hidden && refresh) loadFeed(true);
@@ -612,13 +612,13 @@
         e.preventDefault(); e.stopPropagation();
         api('prof_list').then(d => {
             const go = (act, data) => api(act, data).then(r => { if (r.msg) toast(r.msg); if (r.restart && !(window.VRCX && window.VRCX.app)) setTimeout(() => location.reload(), 600); }).catch(x => toast(x.message, true));
-            const items = [{ head: 'Konten' }].concat(d.items.map(p => ({ label: (p.current ? '✔ ' : p.kids ? '🧒 ' : '👤 ') + (p.label || p.name || 'Neues Konto (noch nicht angemeldet)') + (p.pin ? ' 🔒' : ''), fn: p.current ? () => {} : () => go('prof_switch', { id: p.id }) })));
+            const items = [{ head: 'Konten' }].concat(d.items.map(p => ({ label: (p.current ? '\uE00C ' : p.kids ? '\uE039 ' : '\uE039 ') + (p.label || p.name || 'Neues Konto (noch nicht angemeldet)') + (p.pin ? ' \uE026' : ''), fn: p.current ? () => {} : () => go('prof_switch', { id: p.id }) })));
             if (d.items.length < d.max && d.role !== 'guest') items.push({ label: '＋ Weiteres VRChat-Konto anmelden', fn: async () => { if ((await UI.confirmAsk('Weiteres Konto hinzufügen? VRC Nexus startet dafür neu und zeigt die Anmeldung. Deine bisherigen Daten bleiben beim jetzigen Konto.'))) go('prof_add'); } });
             const others = d.items.filter(p => !p.current && p.id !== 'main');
             // 9.4 Familien-Profile: verwalten und sofort sperren
-            items.push({ label: '👪 Familie & Profile verwalten', fn: () => { if (window.NexusOpenTool) window.NexusOpenTool('fam:profiles'); } });
-            if (d.pin) items.push({ label: '🔒 Jetzt sperren', fn: () => api('prof_lock').then(() => location.reload()).catch(x => toast(x.message, true)) });
-            if (others.length && d.role === 'owner') { items.push({ head: 'Entfernen' }); others.forEach(p => items.push({ label: '🗑 ' + (p.name || p.id), fn: async () => { if ((await UI.confirmAsk('Konto „' + (p.name || p.id) + '“ und alle seine Daten auf diesem Gerät entfernen?'))) go('prof_remove', { id: p.id }); } })); }
+            items.push({ label: '\uE03A Familie & Profile verwalten', fn: () => { if (window.NexusOpenTool) window.NexusOpenTool('fam:profiles'); } });
+            if (d.pin) items.push({ label: '\uE026 Jetzt sperren', fn: () => api('prof_lock').then(() => location.reload()).catch(x => toast(x.message, true)) });
+            if (others.length && d.role === 'owner') { items.push({ head: 'Entfernen' }); others.forEach(p => items.push({ label: '\uE001 ' + (p.name || p.id), fn: async () => { if ((await UI.confirmAsk('Konto „' + (p.name || p.id) + '“ und alle seine Daten auf diesem Gerät entfernen?'))) go('prof_remove', { id: p.id }); } })); }
             popMenu(b, items);
         }).catch(x => toast(x.message, true));
     }, true);
@@ -644,10 +644,10 @@
         if (l.kind !== 'world' && l.kind !== 'private' && l.kind !== 'traveling') { box.hidden = true; return; }
         const here = state.friends.filter(f => f.state === 'online' && f.loc && f.loc.location && f.loc.location === l.location);
         box.hidden = false;
-        box.innerHTML = '🧭 <b>Du bist gerade in:</b> ' + (l.kind === 'world' ? '<a href="#" data-world="' + esc(l.world) + '">' + esc(l.world_name || 'Welt') + '</a> <small>' + esc(l.access) + ' · ' + esc(l.region) + '</small>' : esc(l.label))
+        box.innerHTML = '\uE04E <b>Du bist gerade in:</b> ' + (l.kind === 'world' ? '<a href="#" data-world="' + esc(l.world) + '">' + esc(l.world_name || 'Welt') + '</a> <small>' + esc(l.access) + ' · ' + esc(l.region) + '</small>' : esc(l.label))
             + (here.length ? ' · mit ' + here.map(f => '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a>').join(', ') : '')
-            + (l.kind === 'world' ? ' <button type="button" class="btn btn-sm" data-inst="' + esc(l.location) + '">Instanz-Info</button><button type="button" class="btn btn-sm" data-party="' + esc(l.location) + '">👥 Freunde einladen</button>'
-                + '<button type="button" class="btn btn-sm" data-link="' + esc(l.location) + '">🔗 Link</button>' + (window.VRCX.discord ? '<button type="button" class="btn btn-sm" data-share="' + esc(l.location) + '">📣 Discord</button>' : '') : '');
+            + (l.kind === 'world' ? ' <button type="button" class="btn btn-sm" data-inst="' + esc(l.location) + '">Instanz-Info</button><button type="button" class="btn btn-sm" data-party="' + esc(l.location) + '">\uE03A Freunde einladen</button>'
+                + '<button type="button" class="btn btn-sm" data-link="' + esc(l.location) + '">\uE013 Link</button>' + (window.VRCX.discord ? '<button type="button" class="btn btn-sm" data-share="' + esc(l.location) + '">\uE030 Discord</button>' : '') : '');
     }
 
     // ---------- Benachrichtigungen ----------
@@ -683,27 +683,27 @@
     const locLine = l => {
         if (!l || l.kind === 'offline') return '';
         if (l.kind !== 'world') return '<span class="vx-loc muted">' + esc(l.label) + '</span>';
-        return '<span class="vx-loc">🌐 <a href="#" data-world="' + esc(l.world) + '">' + esc(l.world_name || 'Welt wird geladen …') + '</a> <small>' + esc(l.access) + ' · ' + esc(l.region) + '</small></span>';
+        return '<span class="vx-loc">\uE03D <a href="#" data-world="' + esc(l.world) + '">' + esc(l.world_name || 'Welt wird geladen …') + '</a> <small>' + esc(l.access) + ' · ' + esc(l.region) + '</small></span>';
     };
-    const FLAG = { EU: '🇪🇺', US: '🇺🇸', USE: '🇺🇸', USW: '🇺🇸', USX: '🇺🇸', JP: '🇯🇵' };
+    const FLAG = { EU: '', US: '', USE: '', USW: '', USX: '', JP: '' };
     const banMode = () => { const m = ((window.VRCX || {}).ui || {})['ui.friend_banner']; return m === 'off' || m === 'soft' ? m : 'strong'; };   // 6.3: Profilbanner
     const banStyle = u => { const p = u && pic(u); return p ? ';--fb:url(\'' + esc(p.replace(/['"()\\\s]/g, encodeURIComponent)) + '\')' : ''; };
     function friendCard(f) {
         const compact = $('#compactView').checked, bm = banMode(), fb = bm !== 'off' && f.banner ? banStyle(f.banner) : '';
         const st = f.state === 'offline' ? 'offline' : f.status, col = (ST[st] || ST.offline).color, l = f.loc || {};
         let where;
-        if (f.state === 'online' && l.kind === 'world') where = '<span class="fc-loc"><span class="fc-flag" title="Region ' + esc(l.region) + '">' + (FLAG[l.region] || '🌐') + '</span><a href="#" data-world="' + esc(l.world) + '">'
+        if (f.state === 'online' && l.kind === 'world') where = '<span class="fc-loc"><span class="fc-flag" title="Region ' + esc(l.region) + '">' + (FLAG[l.region] || '\uE03D') + '</span><a href="#" data-world="' + esc(l.world) + '">'
             + esc(l.world_name || 'Welt wird geladen …') + '</a><small>' + esc(l.access) + '</small></span>';
-        else if (f.state === 'online') where = '<span class="fc-loc muted"><span class="fc-flag">🔒</span>' + esc(l.label || 'Private Welt') + '</span>';
-        else if (f.state === 'active') where = '<span class="fc-loc muted"><span class="fc-flag">💻</span>' + esc(f.platform || 'Website / App') + '</span>';
+        else if (f.state === 'online') where = '<span class="fc-loc muted"><span class="fc-flag">\uE026</span>' + esc(l.label || 'Private Welt') + '</span>';
+        else if (f.state === 'active') where = '<span class="fc-loc muted"><span class="fc-flag">\uE05A</span>' + esc(f.platform || 'Website / App') + '</span>';
         else where = '<span class="fc-loc muted">Offline' + (f.since ? ' · ' + ago(f.since) : '') + '</span>';
         return '<div class="vx-friend fc st-' + f.state + (f.favorite ? ' fav' : '') + (compact ? ' compact' : '') + (fb ? ' fc-ban fb-' + bm : '') + '" data-user="' + esc(f.id) + '" tabindex="0" role="button" style="--sc:' + esc(col) + fb + '">'
             + '<span class="fc-av">' + img(f.image, 'vx-av', f.name) + '</span>'
-            + '<span class="vx-f-main"><span class="fc-name"><b style="color:' + esc(tcol(f)) + '">' + esc(f.name) + '</b>' + (f.favorite ? ' ⭐' : '')
-            + (f.fav_group ? ' <span class="vx-vfav" title="VRChat-Favorit: ' + esc((state.fav_groups || {})[f.fav_group] || f.fav_group) + '">♥</span>' : '') + (f.pronouns ? ' <span class="vx-pron" data-nogender>' + esc(f.pronouns) + '</span>' : '') + '</span>'
+            + '<span class="vx-f-main"><span class="fc-name"><b style="color:' + esc(tcol(f)) + '">' + esc(f.name) + '</b>' + (f.favorite ? ' \uE02E' : '')
+            + (f.fav_group ? ' <span class="vx-vfav" title="VRChat-Favorit: ' + esc((state.fav_groups || {})[f.fav_group] || f.fav_group) + '">\uE02F</span>' : '') + (f.pronouns ? ' <span class="vx-pron" data-nogender>' + esc(f.pronouns) + '</span>' : '') + '</span>'
             + (!compact && f.status_desc ? '<span class="fc-sd"><i>✎</i>' + esc(f.status_desc) + '</span>' : '')
             + where
-            + (!compact && f.note ? '<span class="vx-f-note">📝 ' + esc(f.note.slice(0, 60)) + '</span>' : '')
+            + (!compact && f.note ? '<span class="vx-f-note">\uE002 ' + esc(f.note.slice(0, 60)) + '</span>' : '')
             + '</span><i class="fc-dot" title="' + esc((ST[st] || ST.offline).label) + '"></i>'
             + '<span class="vx-f-side"><span class="vx-f-since" title="seit">' + esc(f.state === 'offline' ? '' : dur(f.since)) + '</span>'
             + (f.state === 'online' && joinable(l) ? '<a class="vx-join" href="' + esc(launch(l.location)) + '" title="Beitreten (öffnet VRChat)">▶</a>' : '') + '</span></div>';
@@ -717,7 +717,7 @@
         const g = state.fav_groups || {}, box = $('#favChips');
         const used = [...new Set(state.friends.map(f => f.fav_group).filter(Boolean))];
         const lists = [...new Set(state.friends.flatMap(f => f.lists || []))].sort((a, b) => a.localeCompare(b, 'de'));
-        const chips = [['', 'Alle'], ['__mine', '⭐ Meine Favoriten'], ['__watch', '🔔 Beobachtet'], ...used.map(k => [k, '♥ ' + (g[k] || k)]), ...lists.map(l => ['list:' + l, '🏷 ' + l])];
+        const chips = [['', 'Alle'], ['__mine', '\uE02E Meine Favoriten'], ['__watch', '\uE030 Beobachtet'], ...used.map(k => [k, '\uE02F ' + (g[k] || k)]), ...lists.map(l => ['list:' + l, '\uE050 ' + l])];
         const count = k => k === '' ? state.friends.length : k === '__mine' ? state.friends.filter(f => f.favorite).length : k === '__watch' ? state.friends.filter(f => f.watch).length
             : k.startsWith('list:') ? state.friends.filter(f => (f.lists || []).includes(k.slice(5))).length : state.friends.filter(f => f.fav_group === k).length;
         box.innerHTML = chips.filter(([k]) => k === '' || count(k) > 0).length > 1 ? chips.filter(([k]) => k === '' || count(k) > 0).map(([k, n]) => '<button type="button" class="chip' + (favFilter === k ? ' on' : '') + '" data-fav="' + esc(k) + '">' + esc(n) + ' <small>' + count(k) + '</small></button>').join('') : '';
@@ -739,23 +739,23 @@
         };
         list.sort(by[sort] || by.name);
         const groups = [
-            ['⭐ Favoriten', list.filter(f => f.favorite && f.state !== 'offline'), 'favoriten'],
-            ['🎮 Im Spiel', list.filter(f => f.state === 'online' && !f.favorite), 'im-spiel'],
-            ['💻 Website / App', list.filter(f => f.state === 'active' && !f.favorite), 'website-app'],
+            ['\uE02E Favoriten', list.filter(f => f.favorite && f.state !== 'offline'), 'favoriten'],
+            ['\uE05C Im Spiel', list.filter(f => f.state === 'online' && !f.favorite), 'im-spiel'],
+            ['\uE05A Website / App', list.filter(f => f.state === 'active' && !f.favorite), 'website-app'],
         ];
-        if (off || q) groups.push(['⚫ Offline', list.filter(f => f.state === 'offline'), 'offline']);
+        if (off || q) groups.push(['\uE104 Offline', list.filter(f => f.state === 'offline'), 'offline']);
         const inst = {};
         state.friends.filter(f => f.state === 'online' && f.loc && f.loc.kind === 'world').forEach(f => { (inst[f.loc.location] = inst[f.loc.location] || []).push(f); });
         const together = Object.values(inst).filter(a => a.length > 1).sort((a, b) => b.length - a.length);
         let html = '';
         if (together.length && !q && !favFilter) {
-            html += '<div class="vx-sec" data-card="zusammen-unterwegs"><h3>👯 Zusammen unterwegs <small>' + together.length + '</small></h3><div class="vx-inst">'
+            html += '<div class="vx-sec" data-card="zusammen-unterwegs"><h3>\uE03A Zusammen unterwegs <small>' + together.length + '</small></h3><div class="vx-inst">'
                 + together.map(a => '<div class="vx-inst-card">' + img(a[0].loc.world_thumb, 'vx-inst-img', '') + '<div><b><a href="#" data-world="' + esc(a[0].loc.world) + '">' + esc(a[0].loc.world_name || 'Welt') + '</a></b><small>' + esc(a[0].loc.access) + ' · ' + esc(a[0].loc.region) + ' · ' + a.length + ' Freunde</small><span>'
                     + a.map(f => '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a>').join(', ') + '</span><span class="vx-u-btns">'
                     + (joinable(a[0].loc) ? '<a class="btn btn-sm" href="' + esc(launch(a[0].loc.location)) + '">▶ Beitreten</a>' : '') + '<button type="button" class="btn btn-sm" data-inst="' + esc(a[0].loc.location) + '">Info</button></span></div></div>').join('') + '</div></div>';
         }
         groups.forEach(([title, items, key]) => {
-            if (!items.length && title.startsWith('⭐')) return;
+            if (!items.length && title.startsWith('\uE02E')) return;
             html += '<div class="vx-sec" data-card="' + key + '"><h3>' + title + ' <small>' + items.length + '</small></h3>'
                 + (items.length ? '<div class="vx-grid' + ($('#compactView').checked ? ' compact' : '') + '">' + items.map(friendCard).join('') + '</div>' : '<div class="vx-empty">Niemand.</div>') + '</div>';
         });
@@ -773,7 +773,7 @@
     /** Text kopieren: erst über die App (Electron), dann Browser-Zwischenablage, zuletzt der alte Weg */
     function copyText(t) {
         t = String(t || '');
-        const ok = () => toast('📋 Kopiert: ' + (t.length > 40 ? t.slice(0, 40) + '…' : t));
+        const ok = () => toast('\uE005 Kopiert: ' + (t.length > 40 ? t.slice(0, 40) + '…' : t));
         const old = () => { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); let r = false; try { r = document.execCommand('copy'); } catch (e) { /* egal */ } a.remove(); return r; };
         return api('clipboard_write', { text: t }).then(ok)
             .catch(() => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok))
@@ -826,7 +826,7 @@
         const l = u.loc || {}, w = l.world_info || {}, s = u.stats || {}, myLoc = state.me.location;
         if (window.NexusDeco) window.NexusDeco.set(u.id, u.deco);
         // 3.8.3: Profilkarte links (Banner, rundes Bild, Name, Status, Merkmale, Sprachen, Abzeichen, Avatar, vertretene Gruppe)
-        const LANG = { deu: ['🇩🇪', 'Deutsch'], eng: ['🇬🇧', 'English'], fra: ['🇫🇷', 'Français'], spa: ['🇪🇸', 'Español'], ita: ['🇮🇹', 'Italiano'], jpn: ['🇯🇵', '日本語'], kor: ['🇰🇷', '한국어'], zho: ['🇨🇳', '中文'], rus: ['🇷🇺', 'Русский'], por: ['🇵🇹', 'Português'], nld: ['🇳🇱', 'Nederlands'], pol: ['🇵🇱', 'Polski'], tur: ['🇹🇷', 'Türkçe'], swe: ['🇸🇪', 'Svenska'], fin: ['🇫🇮', 'Suomi'], dan: ['🇩🇰', 'Dansk'], nor: ['🇳🇴', 'Norsk'], ukr: ['🇺🇦', 'Українська'], ces: ['🇨🇿', 'Čeština'], ase: ['🤟', 'ASL'], bfi: ['🤟', 'BSL'], dse: ['🤟', 'NGT'], fsl: ['🤟', 'LSF'], jsl: ['🤟', 'JSL'], kvk: ['🤟', 'KSL'], zxx: ['❔', 'keine Sprache'] };
+        const LANG = { deu: ['', 'Deutsch'], eng: ['', 'English'], fra: ['', 'Français'], spa: ['', 'Español'], ita: ['', 'Italiano'], jpn: ['', '日本語'], kor: ['', '한국어'], zho: ['', '中文'], rus: ['', 'Русский'], por: ['', 'Português'], nld: ['', 'Nederlands'], pol: ['', 'Polski'], tur: ['', 'Türkçe'], swe: ['', 'Svenska'], fin: ['', 'Suomi'], dan: ['', 'Dansk'], nor: ['', 'Norsk'], ukr: ['', 'Українська'], ces: ['', 'Čeština'], ase: ['\uE039', 'ASL'], bfi: ['\uE039', 'BSL'], dse: ['\uE039', 'NGT'], fsl: ['\uE039', 'LSF'], jsl: ['\uE039', 'JSL'], kvk: ['\uE039', 'KSL'], zxx: ['\uE022', 'keine Sprache'] };
         const mineG = new Set((loaded.groupList || []).map(g => g.id)), repG = (u.groups || []).filter(g => g.rep);
         u._gshared = (u.groups || []).filter(g => mineG.has(g.id)).map(g => g.id);
         const ban = u.banner && pic(u.banner);
@@ -837,37 +837,37 @@
             + (u.pronouns ? '<div class="u-pron">' + esc(u.pronouns) + '</div>' : '')
             + '<div class="vx-u-sub">' + statusDot(u.status) + esc(u.status_desc || (ST[u.status] || {}).label || '') + '</div>'
             + '<div class="vx-u-tags"><span class="vx-pill" style="--pc:' + esc(tcol(u)) + '">' + esc(u.trust[0]) + '</span>'
-            + (u.age18 ? '<span class="vx-pill" style="--pc:#38d5e6" title="Altersverifiziert (VRChat)">🪪 18+</span>' : '')
-            + (u.nexus_admin ? '<span class="vx-pill nx-admin-pill" title="Entwicklerin von VRC Nexus">👑 Nexus Admin</span>' : '') + (u.platform ? '<span class="vx-pill">' + esc(u.platform) + '</span>' : '')
-            + (u.is_friend ? '<span class="vx-pill" style="--pc:#51e57e">Freund</span>' : '') + (u.chips || []).map(c => '<span class="vx-pill p4-chip p4-' + esc(c.kind) + '">' + esc(c.label) + '</span>').join('') + (window.NexusWarn ? window.NexusWarn.pill(u.warn) : '') + (u.favorite ? '<span class="vx-pill rep">⭐ Favorit</span>' : '') + '</div>'
+            + (u.age18 ? '<span class="vx-pill" style="--pc:#38d5e6" title="Altersverifiziert (VRChat)">\uE039 18+</span>' : '')
+            + (u.nexus_admin ? '<span class="vx-pill nx-admin-pill" title="Entwicklerin von VRC Nexus">\uE064 Nexus Admin</span>' : '') + (u.platform ? '<span class="vx-pill">' + esc(u.platform) + '</span>' : '')
+            + (u.is_friend ? '<span class="vx-pill" style="--pc:#51e57e">Freund</span>' : '') + (u.chips || []).map(c => '<span class="vx-pill p4-chip p4-' + esc(c.kind) + '">' + esc(c.label) + '</span>').join('') + (window.NexusWarn ? window.NexusWarn.pill(u.warn) : '') + (u.favorite ? '<span class="vx-pill rep">\uE02E Favorit</span>' : '') + '</div>'
             + ((u.languages || []).length ? '<div class="u-langs">' + u.languages.map(c => '<span class="u-lang">' + (LANG[c] ? LANG[c][0] + ' ' + esc(LANG[c][1]) : esc(c)) + ' <small>(' + esc(c) + ')</small></span>').join('') + '</div>' : '')
             + (!(u.badge_list || []).length && (u.badges || []).length ? '<div class="u-badges">' + u.badges.map(b => '<img src="' + esc(pic(b.img) || b.img) + '" alt="' + esc(b.name) + '" title="' + esc(b.name + (b.desc ? ' – ' + b.desc : '')) + '" loading="lazy" referrerpolicy="no-referrer">').join('') + '</div>' : '')
             + (u.clone !== null && u.clone !== undefined ? '<div class="u-kv"><span>Avatar klonen</span><b>' + (u.clone ? 'erlaubt' : 'aus') + '</b></div>' : '')
             + '</div>'
             + (u.avatar_thumb ? '<div class="u-sub"><h5>Avatar</h5><div class="u-avinfo">' + img(u.avatar_thumb, 'u-avthumb', 'Avatar') + '<span class="vx-small">Aktueller Avatar</span></div></div>' : '')
-            + ((u.groups || []).length ? '<div class="u-sub"><h5>Vertretene Gruppe</h5>' + (repG.length ? repG.map(g => '<button type="button" class="u-repg" data-opengroup="' + esc(g.id) + '">' + img(g.icon, 'u-gicon', g.name) + '<span><b>' + esc(g.name) + '</b><small>' + g.members + ' Mitglieder' + (mineG.has(g.id) ? ' · 🤝 gemeinsam' : '') + '</small></span></button>').join('') : '<span class="vx-small">Keine Gruppe vertreten.</span>')
+            + ((u.groups || []).length ? '<div class="u-sub"><h5>Vertretene Gruppe</h5>' + (repG.length ? repG.map(g => '<button type="button" class="u-repg" data-opengroup="' + esc(g.id) + '">' + img(g.icon, 'u-gicon', g.name) + '<span><b>' + esc(g.name) + '</b><small>' + g.members + ' Mitglieder' + (mineG.has(g.id) ? ' · \uE03A gemeinsam' : '') + '</small></span></button>').join('') : '<span class="vx-small">Keine Gruppe vertreten.</span>')
                 + '<button type="button" class="btn btn-sm u-allg" data-ugroups="1">＋ Alle Gruppen (' + u.groups.length + ' · ' + u.groups.filter(g => mineG.has(g.id)).length + ' gemeinsam)</button></div>' : '')
             + (window.NexusP4 ? window.NexusP4.badgeBlock(u) : '')
             + (u.mine ? '<div class="u-sub" data-p4="standing"></div>' : '')
             + '</div>';
         if (l.kind === 'world') {
             h += '<div class="vx-u-loc">' + img(w.thumb, 'vx-u-world', '') + '<div><b><a href="#" data-world="' + esc(l.world) + '">' + esc((w.name) || 'Unbekannte Welt') + '</a></b><small>' + esc(l.label) + (w.author ? ' · von ' + esc(w.author) : '') + (w.capacity ? ' · max. ' + w.capacity : '') + '</small><span class="vx-u-btns">'
-                + (joinable(l) ? '<a class="btn btn-sm btn-gold" href="' + esc(launch(l.location)) + '">▶ Beitreten (Spiel)</a><button type="button" class="btn btn-sm" data-act="invite_self" data-loc="' + esc(l.location) + '">📨 Selbst-Einladung</button>' : '')
-                + '<button type="button" class="btn btn-sm" data-inst="' + esc(l.location) + '">ℹ Instanz</button><button type="button" class="btn btn-sm" data-act="request_invite">🙋 Einladung anfragen</button></span></div></div>';
+                + (joinable(l) ? '<a class="btn btn-sm btn-gold" href="' + esc(launch(l.location)) + '">▶ Beitreten (Spiel)</a><button type="button" class="btn btn-sm" data-act="invite_self" data-loc="' + esc(l.location) + '">\uE008 Selbst-Einladung</button>' : '')
+                + '<button type="button" class="btn btn-sm" data-inst="' + esc(l.location) + '">\uE021 Instanz</button><button type="button" class="btn btn-sm" data-act="request_invite">\uE039 Einladung anfragen</button></span></div></div>';
         } else if (l.kind && l.kind !== 'offline') {
-            h += '<div class="vx-u-loc"><div><b>' + esc(l.label) + '</b><span class="vx-u-btns"><button type="button" class="btn btn-sm" data-act="request_invite">🙋 Einladung anfragen</button></span></div></div>';
+            h += '<div class="vx-u-loc"><div><b>' + esc(l.label) + '</b><span class="vx-u-btns"><button type="button" class="btn btn-sm" data-act="request_invite">\uE039 Einladung anfragen</button></span></div></div>';
         }
         h += '<div class="vx-kpis sm u-kpis"><div><b>' + hm(s.week || 0) + '</b><span>im Spiel (7 Tage)</span></div><div><b>' + hm(s.month || 0) + '</b><span>im Spiel (30 Tage)</span></div>'
             + '<div><b>' + (s.sessions || 0) + '</b><span>Sitzungen (30 Tage)</span></div><div><b>' + (l.kind && l.kind !== 'offline' ? 'jetzt online' : s.last_seen ? esc(ago(s.last_seen)) : '–') + '</b><span>zuletzt gesehen</span></div>'
             + '<div><b>' + (s.friend_since ? esc(new Date(s.friend_since * 1000).toLocaleDateString(nxLoc())) : '–') + '</b><span>Freund seit (aufgezeichnet)</span></div></div>';
-        if (s.together) h += '<div class="vx-together">🤝 <b>Mit dir zusammen:</b> ' + hm(s.together.seconds) + ' in ' + s.together.instances + ' Instanz' + (s.together.instances === 1 ? '' : 'en') + ' (30 Tage) · zuletzt ' + esc(ago(s.together.last)) + ' in <a href="#" data-world="' + esc(s.together.world) + '">' + esc(s.together.world_name) + '</a></div>';
+        if (s.together) h += '<div class="vx-together">\uE03A <b>Mit dir zusammen:</b> ' + hm(s.together.seconds) + ' in ' + s.together.instances + ' Instanz' + (s.together.instances === 1 ? '' : 'en') + ' (30 Tage) · zuletzt ' + esc(ago(s.together.last)) + ' in <a href="#" data-world="' + esc(s.together.world) + '">' + esc(s.together.world_name) + '</a></div>';
         // 8.6: „Wann ist X online?“ links, „Meine Notiz“ rechts daneben (oben im Info-Reiter)
         let heatH = '';
         if (s.heat && s.heat.flat().some(v => v > 0)) {
             const DN = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
-            heatH = '<details class="vx-uheat" open><summary>🕑 Wann ist ' + esc(u.name) + ' online? <small>(30 Tage)</small></summary>' + heatmap(s.heat, 'min')
-                + '<p class="vx-small">⭐ Beste Zeit: ' + (s.best_days || []).map(d => DN[d]).join(' & ') + (s.best_hours && s.best_hours.length ? ', meist um ' + s.best_hours.slice().sort((a, b) => a - b).map(x => x + ' Uhr').join(', ') : '') + '</p>'
-                + (s.buddies && s.buddies.length ? '<p class="vx-small">👯 Oft gleichzeitig online mit: ' + s.buddies.map(b => '<a href="#" data-user="' + esc(b.id) + '" title="' + esc(hm(b.seconds)) + ' gleichzeitig">' + esc(b.name) + '</a>').join(', ') + '</p>' : '') + '</details>';
+            heatH = '<details class="vx-uheat" open><summary>\uE02A Wann ist ' + esc(u.name) + ' online? <small>(30 Tage)</small></summary>' + heatmap(s.heat, 'min')
+                + '<p class="vx-small">\uE02E Beste Zeit: ' + (s.best_days || []).map(d => DN[d]).join(' & ') + (s.best_hours && s.best_hours.length ? ', meist um ' + s.best_hours.slice().sort((a, b) => a - b).map(x => x + ' Uhr').join(', ') : '') + '</p>'
+                + (s.buddies && s.buddies.length ? '<p class="vx-small">\uE03A Oft gleichzeitig online mit: ' + s.buddies.map(b => '<a href="#" data-user="' + esc(b.id) + '" title="' + esc(hm(b.seconds)) + ' gleichzeitig">' + esc(b.name) + '</a>').join(', ') + '</p>' : '') + '</details>';
         }
         h += '<!--u-top2-->';
         if (s.last_world && l.kind !== 'world') h += '<p class="vx-small">Zuletzt gesehen in <a href="#" data-world="' + esc(s.last_world.world) + '">' + esc(s.last_world.world_name || 'Welt') + '</a> (' + esc(s.last_world.access) + ', ' + esc(ago(s.last_world.ts)) + ')</p>';
@@ -877,29 +877,29 @@
         const mine = new Set((loaded.groupList || []).map(g => g.id));
         // 3.8.1: nur die vertretene Gruppe zeigen; alle weiteren im Popup (gemeinsame Gruppen oben)
         if (u.groups && u.groups.length) {
-            const gpill = g => '<button type="button" class="vx-pill' + (g.rep ? ' rep' : '') + (mine.has(g.id) ? ' mutual' : '') + '" data-opengroup="' + esc(g.id) + '" title="' + g.members + ' Mitglieder' + (mine.has(g.id) ? ' · du bist auch Mitglied' : '') + '">' + (g.rep ? '★ ' : '') + (mine.has(g.id) ? '🤝 ' : '') + esc(g.name) + '</button>';
+            const gpill = g => '<button type="button" class="vx-pill' + (g.rep ? ' rep' : '') + (mine.has(g.id) ? ' mutual' : '') + '" data-opengroup="' + esc(g.id) + '" title="' + g.members + ' Mitglieder' + (mine.has(g.id) ? ' · du bist auch Mitglied' : '') + '">' + (g.rep ? '★ ' : '') + (mine.has(g.id) ? '\uE03A ' : '') + esc(g.name) + '</button>';
             const rep = u.groups.filter(g => g.rep), shared = u.groups.filter(g => mine.has(g.id)), rest = u.groups.filter(g => !g.rep);
             void rep; void rest;   // 3.8.3: vertretene Gruppe steht jetzt in der Profilkarte links
             u._gpop = '<div class="u-gpop-box"><div class="u-gpop-head"><b>Gruppen von ' + esc(u.name) + '</b><button type="button" class="nc-x" data-ugclose="1">✕</button></div>'
                 + '<input type="search" class="u-gpop-q" placeholder="Gruppe suchen …">'
-                + '<h4>🤝 Gemeinsame Gruppen <small>' + shared.length + '</small></h4><div class="vx-u-groups">' + (shared.length ? shared.sort((a, b) => b.rep - a.rep).map(gpill).join('') : '<span class="vx-small">Keine gemeinsamen Gruppen.</span>') + '</div>'
+                + '<h4>\uE03A Gemeinsame Gruppen <small>' + shared.length + '</small></h4><div class="vx-u-groups">' + (shared.length ? shared.sort((a, b) => b.rep - a.rep).map(gpill).join('') : '<span class="vx-small">Keine gemeinsamen Gruppen.</span>') + '</div>'
                 + '<h4>Weitere Gruppen <small>' + (u.groups.length - shared.length) + '</small></h4><div class="vx-u-groups">' + u.groups.filter(g => !mine.has(g.id)).sort((a, b) => (b.rep - a.rep) || String(a.name).localeCompare(String(b.name))).map(gpill).join('') + '</div></div>';
         }
-        h += '<div id="uModSec"><h4>🛡️ Gruppen-Moderation <span class="vx-umod-n vx-pill"></span> <small>(Gruppen, in denen du mindestens kicken darfst – zum Bearbeiten aufklappen)</small></h4><div id="uMod" class="vx-umods" data-user="' + esc(u.id) + '" data-name="' + esc(u.name) + '"><div class="vx-loading">Prüfe deine Gruppen …</div></div></div>';
+        h += '<div id="uModSec"><h4>\uE029 Gruppen-Moderation <span class="vx-umod-n vx-pill"></span> <small>(Gruppen, in denen du mindestens kicken darfst – zum Bearbeiten aufklappen)</small></h4><div id="uMod" class="vx-umods" data-user="' + esc(u.id) + '" data-name="' + esc(u.name) + '"><div class="vx-loading">Prüfe deine Gruppen …</div></div></div>';
         h += '<dl class="vx-u-facts">' + (u.joined ? '<dt>Dabei seit</dt><dd>' + esc(isoDate(u.joined)) + '</dd>' : '') + (u.last_login ? '<dt>Letzter Login</dt><dd>' + esc(isoDT(u.last_login)) + '</dd>' : '')
             + (u.last_activity ? '<dt>Zuletzt aktiv</dt><dd>' + esc(isoDT(u.last_activity)) + '</dd>' : '') + '<dt>VRChat-ID</dt><dd><code class="vx-id">' + esc(u.id) + '</code> <button type="button" class="vx-copy" data-copy="' + esc(u.id) + '" title="Kopieren">⧉</button></dd></dl>';
         const noteH = '<h4>Meine Notiz <small>(nur für dich)</small></h4><form class="vx-note-form"><textarea name="note" rows="5" maxlength="4000" placeholder="z. B. kennengelernt auf der EF, mag Kaffee …">' + esc(u.note) + '</textarea>'
-            + '<label class="vx-auto"><input type="checkbox" name="favorite" value="1"' + (u.favorite ? ' checked' : '') + '> ⭐ Favorit (oben in der Liste, eigene Benachrichtigungen)</label>'
-            + '<label class="vx-auto"><input type="checkbox" name="watch" value="1"' + (u.watch ? ' checked' : '') + '> 🔔 Benachrichtigen, sobald online (auch wenn Benachrichtigungen sonst aus sind)</label>'
+            + '<label class="vx-auto"><input type="checkbox" name="favorite" value="1"' + (u.favorite ? ' checked' : '') + '> \uE02E Favorit (oben in der Liste, eigene Benachrichtigungen)</label>'
+            + '<label class="vx-auto"><input type="checkbox" name="watch" value="1"' + (u.watch ? ' checked' : '') + '> \uE030 Benachrichtigen, sobald online (auch wenn Benachrichtigungen sonst aus sind)</label>'
             + '<label class="field">Eigene Listen (mit Komma trennen)</label><input type="text" name="lists" maxlength="200" value="' + esc(u.lists || '') + '" placeholder="z. B. Stammtisch, Discord, EF-Gruppe" list="listNames">'
             + '<datalist id="listNames">' + [...new Set(state.friends.flatMap(f => f.lists || []))].map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>'
             + '<label class="vx-auto"><input type="checkbox" name="remote" value="1"> auch als VRChat-Notiz speichern (max. 256 Zeichen)</label><button class="btn btn-sm btn-gold">Speichern</button></form>';
         h = h.replace('<!--u-top2-->', () => '<div class="u-top2">' + heatH + '<div class="u-note">' + noteH + '</div></div>');   // Funktion: kein $-Ersatz aus Nutzertext
         h += '</div><div><h4>Verlauf</h4><div class="vx-u-feed" id="uFeed">Lade …</div>' + (window.NexusWarn ? '<div id="uWarn"></div>' : '') + '</div></div>';
         h += '<div class="vx-u-actions"><a class="btn btn-sm" href="https://vrchat.com/home/user/' + encodeURIComponent(u.id) + '" target="_blank" rel="noopener noreferrer">↗ vrchat.com</a>'
-            + (myLoc && u.is_friend ? '<button type="button" class="btn btn-sm btn-gold" data-act="invite" title="In deine aktuelle Instanz einladen">📨 Zu mir einladen</button>' : '')
+            + (myLoc && u.is_friend ? '<button type="button" class="btn btn-sm btn-gold" data-act="invite" title="In deine aktuelle Instanz einladen">\uE008 Zu mir einladen</button>' : '')
             + (u.is_friend && !u.mine && window.NexusP4 ? window.NexusP4.boopButton(u) : '')
-            + ((u.mine || (state.me && state.me.id && String(state.me.id).toLowerCase() === String(u.id).toLowerCase())) ? '' : ''+ '<button type="button" class="btn btn-sm" data-mod="mute">🔇 Stummschalten</button><button type="button" class="btn btn-sm" data-mod="hideAvatar">🙈 Avatar ausblenden</button><button type="button" class="btn btn-sm btn-danger" data-mod="block">⛔ Blockieren</button>')
+            + ((u.mine || (state.me && state.me.id && String(state.me.id).toLowerCase() === String(u.id).toLowerCase())) ? '' : ''+ '<button type="button" class="btn btn-sm" data-mod="mute">\uE04A Stummschalten</button><button type="button" class="btn btn-sm" data-mod="hideAvatar">\uE033 Avatar ausblenden</button><button type="button" class="btn btn-sm btn-danger" data-mod="block">\uE024 Blockieren</button>')
             + ((u.mine || (state.me && state.me.id && String(state.me.id).toLowerCase() === String(u.id).toLowerCase())) ? '' : (u.is_friend ? '<button type="button" class="btn btn-sm btn-danger" data-act="unfriend">Freundschaft beenden</button>' : '<button type="button" class="btn btn-sm btn-gold" data-act="friend_request">＋ Freundschaftsanfrage</button>')) + '</div>';
         const body = $('#userBody');
         body.innerHTML = h; body.classList.add('u-prof');
@@ -955,8 +955,8 @@
 
     // ---------- Welten & Instanzen ----------
     const worldCard = w => '<button type="button" class="vx-card" data-world="' + esc(w.id) + '">' + img(w.thumb, 'vx-card-img', w.name) + '<span class="vx-card-body"><b>' + esc(w.name) + '</b><small>'
-        + esc(w.author ? 'von ' + w.author : '') + '</small><span class="vx-card-meta">' + (w.friends ? '<span title="Freunde dort">👥 ' + w.friends + '</span>' : '') + (w.occupants ? '<span title="Gerade drin">🟢 ' + num(w.occupants) + '</span>' : '')
-        + (w.favorites ? '<span title="Favoriten">⭐ ' + num(w.favorites) + '</span>' : '') + (w.capacity ? '<span title="Kapazität">👤 ' + w.capacity + '</span>' : '') + (w.status && w.status !== 'public' ? '<span>' + esc(w.status) + '</span>' : '') + '</span></span></button>';
+        + esc(w.author ? 'von ' + w.author : '') + '</small><span class="vx-card-meta">' + (w.friends ? '<span title="Freunde dort">\uE03A ' + w.friends + '</span>' : '') + (w.occupants ? '<span title="Gerade drin">\uE100 ' + num(w.occupants) + '</span>' : '')
+        + (w.favorites ? '<span title="Favoriten">\uE02E ' + num(w.favorites) + '</span>' : '') + (w.capacity ? '<span title="Kapazität">\uE039 ' + w.capacity + '</span>' : '') + (w.status && w.status !== 'public' ? '<span>' + esc(w.status) + '</span>' : '') + '</span></span></button>';
     let worldKind = 'mine';
     function loadWorlds(kind, q) {
         if (kind === 'roulette') { roulette(); return; }
@@ -965,18 +965,18 @@
         $$('#worldKinds .chip').forEach(c => c.classList.toggle('on', c.dataset.kind === kind));
         const box = $('#worldsBox');
         const instCard = (loc, name, sub, thumb, extra) => '<div class="vx-inst-card">' + img(thumb, 'vx-inst-img', '') + '<div><b><a href="#" data-inst="' + esc(loc) + '">' + esc(name) + '</a></b><small>' + esc(sub) + '</small><span class="vx-u-btns">'
-            + '<a class="btn btn-sm btn-gold" href="' + esc(launch(loc)) + '">▶</a><button type="button" class="btn btn-sm" data-self="' + esc(loc) + '" title="Selbst-Einladung">📨</button><button type="button" class="btn btn-sm" data-link="' + esc(loc) + '" title="Link kopieren">🔗</button>' + (extra || '') + '</span></div></div>';
+            + '<a class="btn btn-sm btn-gold" href="' + esc(launch(loc)) + '">▶</a><button type="button" class="btn btn-sm" data-self="' + esc(loc) + '" title="Selbst-Einladung">\uE008</button><button type="button" class="btn btn-sm" data-link="' + esc(loc) + '" title="Link kopieren">\uE013</button>' + (extra || '') + '</span></div></div>';
         if (kind === 'bookmarks') {
             box.innerHTML = bookmarks.length ? '<div class="vx-inst vx-wide">' + bookmarks.map(b => { const l = parseRef(b.location) ? b.location : ''; const wl = (state.friends.find(f => f.loc && f.loc.world === l.split(':')[0]) || {}).loc || {};
                 return instCard(b.location, b.name, 'gemerkt ' + ago(b.ts), wl.world_thumb, '<button type="button" class="btn btn-sm btn-danger" data-bm="' + esc(b.location) + '" title="Aus der Merkliste">✕</button>'); }).join('') + '</div>'
-                : '<div class="vx-empty">Noch nichts gemerkt – im Instanz-Dialog auf „🔖 Merken“ klicken.</div>';
+                : '<div class="vx-empty">Noch nichts gemerkt – im Instanz-Dialog auf „\uE015 Merken“ klicken.</div>';
             return;
         }
         if (kind === 'recentinst') {
             loading(box, 'Lade deine letzten Instanzen …');
             api('recent_instances').then(d => {
                 box.innerHTML = d.items.length ? '<div class="vx-inst vx-wide">' + d.items.map(i => instCard(i.location, i.world_name, i.loc.access + ' · ' + i.loc.region + ' · ' + ago(i.ts) + (i.visits > 1 ? ' · ' + i.visits + '×' : ''), i.thumb,
-                    '<button type="button" class="btn btn-sm" data-bm="' + esc(i.location) + '" data-name="' + esc(i.world_name + ' #' + i.loc.name) + '" title="Merken">🔖</button>')).join('') + '</div>'
+                    '<button type="button" class="btn btn-sm" data-bm="' + esc(i.location) + '" data-name="' + esc(i.world_name + ' #' + i.loc.name) + '" title="Merken">\uE015</button>')).join('') + '</div>'
                     : '<div class="vx-empty">Noch keine eigenen Orte aufgezeichnet – das passiert, während du im Spiel bist und diese Seite offen ist.</div>';
             }).catch(fail(box));
             return;
@@ -1026,13 +1026,13 @@
         h += '<div class="vx-u-cols"><div>' + (w.desc_html ? '<h4>Beschreibung</h4><div class="fmt vx-u-bio">' + w.desc_html + '</div>' : '') + facts
             + (friendsHere.length ? '<h4>Freunde hier</h4><div>' + friendsHere.map(f => '<a href="#" class="vx-pill" data-user="' + esc(f.id) + '">' + esc(f.name) + ' · ' + esc(f.loc.access) + '</a>').join('') + '</div>' : '')
             + '<h4>Öffentliche Instanzen</h4>' + (w.instances.length ? '<div class="vx-members">' + w.instances.map(i => '<div class="vx-member"><span>#' + esc(i.loc.name) + '</span><small>' + esc(i.loc.access + ' · ' + i.loc.region) + ' · ' + i.users + ' Personen</small><span class="vx-m-acts">'
-                + '<a class="btn btn-sm btn-gold" href="' + esc(launch(i.loc.location)) + '">▶</a><button type="button" class="btn btn-sm" data-self="' + esc(i.loc.location) + '">📨</button><button type="button" class="btn btn-sm" data-inst="' + esc(i.loc.location) + '">ℹ</button></span></div>').join('') + '</div>' : '<div class="vx-empty">Keine öffentlichen Instanzen offen.</div>')
+                + '<a class="btn btn-sm btn-gold" href="' + esc(launch(i.loc.location)) + '">▶</a><button type="button" class="btn btn-sm" data-self="' + esc(i.loc.location) + '">\uE008</button><button type="button" class="btn btn-sm" data-inst="' + esc(i.loc.location) + '">\uE021</button></span></div>').join('') + '</div>' : '<div class="vx-empty">Keine öffentlichen Instanzen offen.</div>')
             + '</div><div><h4>Neue Instanz erstellen</h4><form class="vx-newinst" id="newInst">'
             + '<label class="field">Art</label><select name="type"><option value="friends+">Friends+</option><option value="friends">Friends</option><option value="invite+">Invite+</option><option value="invite">Invite</option><option value="public">Public</option>' + (groups.length ? '<option value="group">Gruppe</option>' : '') + '</select>'
             + '<div class="vx-ni-group" hidden><label class="field">Gruppe</label><select name="group">' + groups.map(g => '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>').join('') + '</select>'
             + '<label class="field">Zugang</label><select name="access"><option value="members">Nur Mitglieder</option><option value="plus">Group+ (mit Freunden)</option><option value="public">Öffentlich</option></select>'
             + '<label class="field">Mit Event verknüpfen</label><select name="calendar_entry" aria-label="Mit Kalender-Event verknüpfen"><option value="">– kein Event –</option></select></div>'
-            + '<label class="field">Region</label><select name="region"><option value="eu">🇪🇺 Europa</option><option value="us">🇺🇸 USA West</option><option value="use">🇺🇸 USA Ost</option><option value="jp">🇯🇵 Japan</option></select>'
+            + '<label class="field">Region</label><select name="region"><option value="eu">Europa</option><option value="us">USA West</option><option value="use">USA Ost</option><option value="jp">Japan</option></select>'
             + '<label class="vx-auto"><input type="checkbox" name="invite_me" checked> mir sofort eine Einladung schicken</label><button class="btn btn-gold" style="margin-top:10px">＋ Instanz erstellen</button>'
             + (groups.length ? '' : '<p class="vx-small">Für Gruppen-Instanzen einmal den Reiter „Gruppen“ öffnen.</p>') + '</form></div></div>';
         $('#userBody').classList.remove('u-prof'); $('#userBody').innerHTML = h;
@@ -1061,9 +1061,9 @@
         const t = s => (window.t ? window.t(s) : s);
         if (!sn || !sn.players || !sn.players.length) return '';
         const dur = sec => sec >= 3600 ? Math.floor(sec / 3600) + ' h ' + Math.round(sec % 3600 / 60) + ' min' : Math.max(1, Math.round(sec / 60)) + ' min';
-        return '<details class="vx-seen"' + (sn.players.length <= 40 ? ' open' : '') + '><summary><h4>👥 ' + esc(t('Wer war hier')) + ' · ' + sn.players.length + '</h4><small>'
+        return '<details class="vx-seen"' + (sn.players.length <= 40 ? ' open' : '') + '><summary><h4>\uE03A ' + esc(t('Wer war hier')) + ' · ' + sn.players.length + '</h4><small>'
             + esc(t('laut deinem Spiel-Log')) + ' · ' + sn.visits + '× ' + esc(t('dort')) + (sn.last ? ' · ' + esc(t('zuletzt')) + ' ' + new Date(sn.last * 1000).toLocaleString() : '') + '</small></summary><div class="vx-seen-list">'
-            + sn.players.map(p => '<div class="vx-seen-p' + (p.friend ? ' fr' : '') + '">' + (p.id ? '<a href="#" data-user="' + esc(p.id) + '">' + (p.friend ? '⭐ ' : '') + esc(p.name) + '</a>' : '<span>' + (p.friend ? '⭐ ' : '') + esc(p.name) + '</span>')
+            + sn.players.map(p => '<div class="vx-seen-p' + (p.friend ? ' fr' : '') + '">' + (p.id ? '<a href="#" data-user="' + esc(p.id) + '">' + (p.friend ? '\uE02E ' : '') + esc(p.name) + '</a>' : '<span>' + (p.friend ? '\uE02E ' : '') + esc(p.name) + '</span>')
                 + '<small>' + dur(p.seconds) + (p.visits > 1 ? ' · ' + p.visits + '×' : '') + '</small></div>').join('') + '</div></details>';
     }
     function openInstance(loc) {
@@ -1073,17 +1073,17 @@
             remember('instance', i.location, (l.access || 'Instanz') + ' #' + (l.name || ''));
             const pct = i.capacity ? Math.min(100, Math.round(i.users / i.capacity * 100)) : 0;
             $('#userBody').classList.remove('u-prof'); $('#userBody').innerHTML = '<h2>Instanz #' + esc(l.name || '') + '</h2><div class="vx-u-sub">' + esc(l.access) + ' · ' + esc(l.region) + (i.name ? ' · ' + esc(i.name) : '') + ' · <a href="#" data-world="' + esc(l.world) + '">Welt ansehen</a></div>'
-                + '<div class="vx-kpis sm"><div><b>' + i.users + ' / ' + (i.capacity || '?') + '</b><span>Personen</span></div><div><b>' + i.pc + '</b><span>💻 PC</span></div><div><b>' + i.quest + '</b><span>📱 Quest</span></div>'
-                + (i.ios ? '<div><b>' + i.ios + '</b><span>🍏 iOS</span></div>' : '') + (i.queue ? '<div><b>' + i.queue + '</b><span>in der Warteschlange</span></div>' : '') + '</div>'
+                + '<div class="vx-kpis sm"><div><b>' + i.users + ' / ' + (i.capacity || '?') + '</b><span>Personen</span></div><div><b>' + i.pc + '</b><span>\uE05A PC</span></div><div><b>' + i.quest + '</b><span>\uE05B Quest</span></div>'
+                + (i.ios ? '<div><b>' + i.ios + '</b><span>\uE05B iOS</span></div>' : '') + (i.queue ? '<div><b>' + i.queue + '</b><span>in der Warteschlange</span></div>' : '') + '</div>'
                 + '<div class="vx-cap"><div style="width:' + pct + '%"></div></div>' + (i.full ? '<p class="vx-error">Die Instanz ist voll.</p>' : '') + (i.closed ? '<p class="vx-error">Die Instanz wurde geschlossen.</p>' : '')
                 + (i.friends.length ? '<h4>Deine Freunde hier</h4><div class="vx-members">' + i.friends.map(f => '<div class="vx-member">' + img(f.image, 'vx-av sm', f.name) + '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a></div>').join('') + '</div>' : '')
                 + seenList(i.seen)
-                + '<div class="vx-u-actions">' + (joinable(l) ? '<a class="btn btn-sm btn-gold" href="' + esc(launch(i.location)) + '">▶ Beitreten (Spiel)</a><button type="button" class="btn btn-sm" data-self="' + esc(i.location) + '">📨 Selbst-Einladung</button>' : '')
-                + ((i.full || (i.capacity && i.users >= i.capacity)) && !i.closed && joinable(l) && state.me.location !== i.location ? '<button type="button" class="btn btn-sm" data-iq="' + esc(i.location) + '">⏳ In Warteschlange</button>' : '')
-                + '<button type="button" class="btn btn-sm" data-copy="' + esc(i.location) + '">⧉ Instanz-ID</button><button type="button" class="btn btn-sm" data-link="' + esc(i.location) + '">🔗 Einladungslink</button>'
-                + '<button type="button" class="btn btn-sm" data-bm="' + esc(i.location) + '" data-name="' + esc((i.name || l.access) + ' #' + (l.name || '')) + '">🔖 Merken</button>'
-                + (state.me.location === i.location ? '<button type="button" class="btn btn-sm" data-party="' + esc(i.location) + '">👥 Freunde einladen</button>' : '')
-                + (window.VRCX.discord ? '<button type="button" class="btn btn-sm" data-share="' + esc(i.location) + '">📣 In Discord teilen</button>' : '') + '</div>';
+                + '<div class="vx-u-actions">' + (joinable(l) ? '<a class="btn btn-sm btn-gold" href="' + esc(launch(i.location)) + '">▶ Beitreten (Spiel)</a><button type="button" class="btn btn-sm" data-self="' + esc(i.location) + '">\uE008 Selbst-Einladung</button>' : '')
+                + ((i.full || (i.capacity && i.users >= i.capacity)) && !i.closed && joinable(l) && state.me.location !== i.location ? '<button type="button" class="btn btn-sm" data-iq="' + esc(i.location) + '">\uE02B In Warteschlange</button>' : '')
+                + '<button type="button" class="btn btn-sm" data-copy="' + esc(i.location) + '">⧉ Instanz-ID</button><button type="button" class="btn btn-sm" data-link="' + esc(i.location) + '">\uE013 Einladungslink</button>'
+                + '<button type="button" class="btn btn-sm" data-bm="' + esc(i.location) + '" data-name="' + esc((i.name || l.access) + ' #' + (l.name || '')) + '">\uE015 Merken</button>'
+                + (state.me.location === i.location ? '<button type="button" class="btn btn-sm" data-party="' + esc(i.location) + '">\uE03A Freunde einladen</button>' : '')
+                + (window.VRCX.discord ? '<button type="button" class="btn btn-sm" data-share="' + esc(i.location) + '">\uE030 In Discord teilen</button>' : '') + '</div>';
             if (window.NexusInstX) window.NexusInstX.instance(i);   // 9.9.4: Freunde hier, Platz für dich, Hype Train, Ankündigung, Moderation
         }).catch(fail($('#userBody')));
     }
@@ -1109,7 +1109,7 @@
             avatarList = [];
             if (['group', 'updated'].includes($('#avatarSort').value)) $('#avatarSort').value = 'vrchat';
             if (!avProviders) api('avatar_providers').then(d => { avProviders = d.providers; avCanEdit = d.can_edit; fillProviders(); }).catch(x => toast(x.message, true));
-            box.innerHTML = '<div class="vx-empty">🔎 Durchsucht öffentliche Avatare über eine Avatar-Datenbank (z. B. avtrdb). Gefundene Avatare kannst du direkt anziehen oder favorisieren.</div>';
+            box.innerHTML = '<div class="vx-empty">\uE004 Durchsucht öffentliche Avatare über eine Avatar-Datenbank (z. B. avtrdb). Gefundene Avatare kannst du direkt anziehen oder favorisieren.</div>';
             $('#avatarCount').textContent = '';
             $('#avDbForm [name=q]').focus();
             return;
@@ -1129,7 +1129,7 @@
         loading(box, 'Suche bei ' + ($('#avDbProv').selectedOptions[0] || {}).textContent + ' …');
         // Zuerst direkt aus dem Browser (deine eigene Verbindung – manche Datenbanken sperren Webhosting-Server), sonst über den Server
         avDbBrowser(avProviders[f.provider.value], f.q.value).catch(be => api('avatar_db', { q: f.q.value, provider: f.provider.value })
-            .catch(se => { throw new Error('Direkt aus dem Browser: ' + (be.message === 'Failed to fetch' ? 'blockiert oder nicht erreichbar' : be.message) + ' · Über den Server: ' + se.message + ' – die Datenbank lässt deinen Webserver offenbar nicht zu; probier es später noch einmal oder trage über ⚙ einen anderen Provider ein.'); })).then(d => {
+            .catch(se => { throw new Error('Direkt aus dem Browser: ' + (be.message === 'Failed to fetch' ? 'blockiert oder nicht erreichbar' : be.message) + ' · Über den Server: ' + se.message + ' – die Datenbank lässt deinen Webserver offenbar nicht zu; probier es später noch einmal oder trage über \uE03B einen anderen Provider ein.'); })).then(d => {
             avatarList = d.avatars.map((a, i) => Object.assign(a, { _i: i }));
             if (!avatarList.length) { box.innerHTML = '<div class="vx-empty">Nichts gefunden – anderen Suchbegriff versuchen.</div>'; $('#avatarCount').textContent = '0 Treffer'; return; }
             renderAvatars();
@@ -1213,7 +1213,7 @@
         const rows = ['PC', 'Quest'].map(pf => {
             const c = {}; let n = 0;
             rated.forEach(([, p]) => { if (p[pf]) { c[p[pf]] = (c[p[pf]] || 0) + 1; n++; } });
-            return '<tr><th scope="row">' + (pf === 'PC' ? '💻 PC' : '📱 Quest') + '</th>' + RATES.map(r => '<td class="' + (c[r] ? 'has avc-' + r.toLowerCase() : '') + '">' + (c[r] || 0) + '</td>').join('') + '<td>' + n + '</td></tr>';
+            return '<tr><th scope="row">' + (pf === 'PC' ? '\uE05A PC' : '\uE05B Quest') + '</th>' + RATES.map(r => '<td class="' + (c[r] ? 'has avc-' + r.toLowerCase() : '') + '">' + (c[r] || 0) + '</td>').join('') + '<td>' + n + '</td></tr>';
         }).join('');
         const warn = [];
         const cnt = (pf, ...rs) => rated.filter(([, p]) => rs.includes(p[pf])).length;
@@ -1227,7 +1227,7 @@
         if (noQ) warn.push('<li class="info"><b>' + noQ + '</b> <span>Avatare gibt es nur für PC – Quest-Besucher sehen dich dort nur als Ersatz-Avatar.</span></li>');
         const cur = rated.find(([a]) => a.current);
         if (cur && ['Poor', 'VeryPoor'].some(r => Object.values(cur[1]).includes(r))) warn.push('<li class="warn"><span>Dein aktueller Avatar</span> <b class="avname">' + esc(cur[0].name) + '</b> <span>hat eine schlechte Bewertung – wähle für volle Instanzen einen leichteren.</span></li>');
-        box.innerHTML = '<h3 id="avPerfH">⚡ Leistungs-Check</h3><p class="vx-small">Bewertung, die VRChat jedem Avatar je Plattform gibt – gezählt über die angezeigte Liste.</p>'
+        box.innerHTML = '<h3 id="avPerfH">\uE065 Leistungs-Check</h3><p class="vx-small">Bewertung, die VRChat jedem Avatar je Plattform gibt – gezählt über die angezeigte Liste.</p>'
             + '<div class="avperf-tw"><table class="avperf-t"><thead><tr><th scope="col">Plattform</th>' + RATES.map(r => '<th scope="col">' + esc(RATE_DE[r]) + '</th>').join('') + '<th scope="col">bewertet</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
             + (warn.length ? '<ul class="avperf-w">' + warn.join('') + '</ul>' : '<p class="vx-small avperf-ok">✓ Keine auffälligen Bewertungen in dieser Liste.</p>')
             + '<details class="avperf-d"><summary>Was bedeuten die Stufen?</summary><dl>' + RATES.map(r => '<dt>' + ratePill('', r).replace('<em></em>', '') + '</dt><dd>' + esc(RATE_TXT[r]) + '</dd>').join('')
@@ -1236,12 +1236,12 @@
     /** Leistungs-Bewertung im Avatar-Fenster: je Plattform Stufe + Erklärung + was die API sonst noch liefert */
     function avPerfDetail(a) {
         const p = avPerfOf(a), d = a.perf_detail || {};
-        const rows = PF_KEYS.filter(k => p[k] || d[k]).map(k => '<tr><th scope="row">' + (k === 'PC' ? '💻 PC' : k === 'Quest' ? '📱 Quest' : '🍏 iOS') + '</th><td>' + (p[k] ? ratePill('', p[k]).replace('<em></em>', '') : '<span class="vx-small">Nicht bewertet</span>') + '</td><td class="vx-small">'
+        const rows = PF_KEYS.filter(k => p[k] || d[k]).map(k => '<tr><th scope="row">' + (k === 'PC' ? '\uE05A PC' : k === 'Quest' ? '\uE05B Quest' : '\uE05B iOS') + '</th><td>' + (p[k] ? ratePill('', p[k]).replace('<em></em>', '') : '<span class="vx-small">Nicht bewertet</span>') + '</td><td class="vx-small">'
             + (p[k] ? esc(RATE_TXT[p[k]]) : '') + (d[k] && d[k].unity ? '<br>Unity ' + esc(d[k].unity) + (d[k].updated ? ' · ' + esc(isoDate(d[k].updated)) : '') : '') + '</td></tr>').join('');
         if (!rows) return '<h4>Leistung</h4><p class="vx-small">VRChat liefert für diesen Avatar keine Bewertung (oft bei fremden oder privaten Avataren).</p>';
         const bad = PF_KEYS.filter(k => ['Poor', 'VeryPoor'].includes(p[k]));
-        return '<h4>⚡ Leistungs-Check</h4><table class="avperf-t avperf-1"><tbody>' + rows + '</tbody></table>'
-            + (bad.length ? '<p class="avperf-w-1">⚠ Schlechte Bewertung – viele Besucher blenden solche Avatare aus.</p>' : '')
+        return '<h4>\uE065 Leistungs-Check</h4><table class="avperf-t avperf-1"><tbody>' + rows + '</tbody></table>'
+            + (bad.length ? '<p class="avperf-w-1">\uE01E Schlechte Bewertung – viele Besucher blenden solche Avatare aus.</p>' : '')
             + '<p class="vx-small">Mehr als die Stufe liefert die VRChat-API nicht (keine Dreiecks- oder Materialzahlen).</p>';
     }
     let avUserLoaded = false;
@@ -1252,7 +1252,7 @@
     function avEditorOpen(id, name, adult) {
         const a = avatarList.find(x => x.id === id) || { id, name: name || id, adult: !!adult };
         const u = avUserOf(a);
-        openModal('<h2>🏷️ Tags &amp; Notiz</h2><div class="vx-u-sub">' + esc(a.name) + '</div>'
+        openModal('<h2>\uE050 Tags &amp; Notiz</h2><div class="vx-u-sub">' + esc(a.name) + '</div>'
             + '<form class="avedit" id="avEditForm"><label>Tags <small>mit Komma trennen, höchstens 12</small><input name="tags" maxlength="400" value="' + esc(u.tags.join(', ')) + '" list="avTagList" autocomplete="off"></label>'
             + '<datalist id="avTagList">' + [...new Set(Object.values(avUser).flatMap(x => x.tags))].map(t => '<option value="' + esc(t) + '">').join('') + '</datalist>'
             + '<label>Private Notiz <small>bleibt nur auf diesem Gerät</small><textarea name="note" rows="5" maxlength="2000">' + esc(u.note) + '</textarea></label>'
@@ -1276,10 +1276,10 @@
             + '<small>' + esc(a.author ? 'von ' + a.author : '') + (a.status ? ' · ' + esc(a.status) : '') + (a.updated ? ' · ' + esc(isoDate(a.updated)) : '') + '</small><span class="vx-card-meta">' + a.platforms.map(p => '<span>' + esc(p) + '</span>').join('') + '</span>'
             + (pfs.length ? '<span class="vx-card-meta avp-row">' + pfs.map(k => ratePill(k, pf[k])).join('') + '</span>' : '')
             + (u.tags.length ? '<span class="vx-card-meta avt-row">' + u.tags.map(tagChip).join('') + '</span>' : '')
-            + (u.note ? '<span class="avnote" title="' + esc(u.note) + '">📝 ' + esc(u.note) + '</span>' : '')
+            + (u.note ? '<span class="avnote" title="' + esc(u.note) + '">\uE002 ' + esc(u.note) + '</span>' : '')
             + '<span class="vx-card-acts">' + (a.current ? '' : '<button type="button" class="btn btn-sm btn-gold" data-avatar="' + esc(a.id) + '">Anziehen</button>')
-            + '<button type="button" class="btn btn-sm" data-avedit="' + esc(a.id) + '" title="Eigene Tags und private Notiz bearbeiten" aria-label="Tags und Notiz bearbeiten">🏷️</button>'
-            + (avatarKind === 'search' ? '<button type="button" class="btn btn-sm" data-avfav="' + esc(a.id) + '" title="Zu den VRChat-Favoriten">⭐</button>' + (a.author_id ? '<button type="button" class="btn btn-sm" data-avauthor="' + esc(a.author_id) + '" title="Weitere Avatare dieses Autors suchen">👤</button>' : '') : '')
+            + '<button type="button" class="btn btn-sm" data-avedit="' + esc(a.id) + '" title="Eigene Tags und private Notiz bearbeiten" aria-label="Tags und Notiz bearbeiten">\uE050</button>'
+            + (avatarKind === 'search' ? '<button type="button" class="btn btn-sm" data-avfav="' + esc(a.id) + '" title="Zu den VRChat-Favoriten">\uE02E</button>' + (a.author_id ? '<button type="button" class="btn btn-sm" data-avauthor="' + esc(a.author_id) + '" title="Weitere Avatare dieses Autors suchen">\uE039</button>' : '') : '')
             + (avatarKind === 'favorites' ? '<select class="vx-avgrp" data-avmove="' + esc(a.id) + '" data-favid="' + esc(a.fav_id || '') + '" title="In Favoritengruppe verschieben">' + groups.map(g => '<option value="' + esc(g) + '"' + (g === a.fav_group ? ' selected' : '') + '>' + esc(groupName(g)) + '</option>').join('') + '</select>' : '')
             + '</span></span></div>';
     }
@@ -1301,7 +1301,7 @@
         if (sort === 'group' && avatarKind === 'favorites') {
             const g = {};
             list.forEach(a => { (g[a.fav_group] = g[a.fav_group] || []).push(a); });
-            $('#avatarsBox').innerHTML = Object.keys(g).sort().map(k => '<div class="vx-avsec"><h3>⭐ ' + esc(groupName(k)) + ' <small>' + g[k].length + '</small></h3><div class="' + gc + '">' + g[k].map(avatarCard).join('') + '</div></div>').join('');
+            $('#avatarsBox').innerHTML = Object.keys(g).sort().map(k => '<div class="vx-avsec"><h3>\uE02E ' + esc(groupName(k)) + ' <small>' + g[k].length + '</small></h3><div class="' + gc + '">' + g[k].map(avatarCard).join('') + '</div></div>').join('');
         } else $('#avatarsBox').innerHTML = '<div class="' + gc + '">' + list.map(avatarCard).join('') + '</div>';
         $('#avatarCount').textContent = list.length + ' von ' + avatarList.length;
     }
@@ -1330,7 +1330,7 @@
         const card = $('[data-avatar-open="' + CSS.escape(a.id) + '"]');
         if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.add('vx-pick'); setTimeout(() => card.classList.remove('vx-pick'), 2500); }
         setTimeout(async () => {
-            if (!(await UI.confirmAsk('🎲 Zufalls-Avatar: „' + a.name + '“' + (a.author ? ' von ' + a.author : '') + ' anziehen?'))) return;
+            if (!(await UI.confirmAsk('\uE06F Zufalls-Avatar: „' + a.name + '“' + (a.author ? ' von ' + a.author : '') + ' anziehen?'))) return;
             api('avatar_select', { id: a.id }).then(d => { toast(d.msg); avatarList.forEach(x => { x.current = x.id === a.id; }); renderAvatars(); load(false); }).catch(x => toast(x.message, true));
         }, 450);
     });
@@ -1349,9 +1349,9 @@
     });
 
     // ---------- Verlauf ----------
-    const FEED = { online: ['🟢', 'ist ins Spiel gekommen'], offline: ['⚫', 'ist offline gegangen'], active: ['💻', 'ist auf Website / App aktiv'], gps: ['🌐', 'ist gewechselt nach'],
-                   status: ['💬', 'hat den Status geändert'], avatar: ['🎭', 'hat den Avatar gewechselt'], name: ['🏷️', 'hat sich umbenannt'], bio: ['📄', 'hat die Bio geändert'],
-                   friend_add: ['🤝', 'ist jetzt dein Freund'], friend_remove: ['💔', 'ist nicht mehr in deiner Freundesliste'], trust: ['🛡️', 'hat eine neue Vertrauensstufe'], self: ['🧭', 'warst du in'] };
+    const FEED = { online: ['\uE100', 'ist ins Spiel gekommen'], offline: ['\uE104', 'ist offline gegangen'], active: ['\uE05A', 'ist auf Website / App aktiv'], gps: ['\uE03D', 'ist gewechselt nach'],
+                   status: ['\uE03F', 'hat den Status geändert'], avatar: ['\uE06E', 'hat den Avatar gewechselt'], name: ['\uE050', 'hat sich umbenannt'], bio: ['\uE044', 'hat die Bio geändert'],
+                   friend_add: ['\uE03A', 'ist jetzt dein Freund'], friend_remove: ['\uE02F', 'ist nicht mehr in deiner Freundesliste'], trust: ['\uE029', 'hat eine neue Vertrauensstufe'], self: ['\uE04E', 'warst du in'] };
     const locTxt = l => !l ? '' : l.kind === 'world' ? '<a href="#" data-world="' + esc(l.world) + '"><b>' + esc(l.world_name || 'Welt') + '</b></a> <small>' + esc(l.access) + ' · ' + esc(l.region) + '</small>' : esc(l.label || '');
     function feedRow(it) {
         const [ic, txt] = FEED[it.type] || ['•', it.type];
@@ -1418,9 +1418,9 @@
         const lim = Date.now() - 30 * 86400000;
         const list = state.friends.filter(f => f.state === 'offline' && f.last_login && new Date(f.last_login).getTime() < lim)
             .sort((a, b) => new Date(a.last_login) - new Date(b.last_login)).slice(0, 25);
-        return '<div class="panel" data-card="lange-offline"><div class="panel-title">💤 Lange nicht online <small>(über 30 Tage)</small></div>' + (list.length ? '<div class="vx-members">' + list.map(f => '<div class="vx-member">' + img(f.image, 'vx-av sm', f.name)
+        return '<div class="panel" data-card="lange-offline"><div class="panel-title">\uE068 Lange nicht online <small>(über 30 Tage)</small></div>' + (list.length ? '<div class="vx-members">' + list.map(f => '<div class="vx-member">' + img(f.image, 'vx-av sm', f.name)
             + '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a><small>zuletzt ' + esc(isoDate(f.last_login)) + ' · ' + Math.floor((Date.now() - new Date(f.last_login)) / 86400000) + ' Tage</small></div>').join('') + '</div>'
-            : '<div class="vx-empty">Alle deine Freunde waren in den letzten 30 Tagen online. 🎉</div>') + '</div>';
+            : '<div class="vx-empty">Alle deine Freunde waren in den letzten 30 Tagen online. \uE071</div>') + '</div>';
     }
     function loadStats() {
         const box = $('#statsBox');
@@ -1436,16 +1436,16 @@
                 + '<div><b>' + (s.recording_since ? esc(new Date(s.recording_since * 1000).toLocaleDateString(nxLoc())) : '–') + '</b><span>Aufzeichnung seit</span></div></div>'
                 + '<div class="vx-cols">'
                 + '<div class="panel sz-xl" data-card="online-7-tage"><div class="panel-title">Freunde online – letzte 7 Tage</div>' + lineChart(s.history) + '</div>'
-                + '<div class="panel sz-xl" id="tlPanel" data-card="zeitleiste"><div class="panel-title">📊 Zeitleiste – wer war wann online? <span class="chips" id="tlDays"><button type="button" class="chip on" data-day="0">Heute</button><button type="button" class="chip" data-day="1">Gestern</button><button type="button" class="chip" data-day="2">Vorgestern</button></span></div><div id="tlBox"><div class="vx-loading">Lade …</div></div></div>'
-                + '<div class="panel" data-card="meiste-spielzeit"><div class="panel-title">🏆 Meiste Spielzeit (30 Tage)</div>' + (s.play.length ? bars(s.play.map(p => Object.assign(p, { _v: hm(p.seconds) })), p => p.seconds, p => '<a href="#" data-user="' + esc(p.id) + '">' + esc(p.name) + '</a>') : '<div class="vx-empty">Noch keine Daten.</div>') + '</div>'
-                + '<div class="panel" data-card="beliebteste-welten"><div class="panel-title">🌐 Beliebteste Welten deiner Freunde</div>' + (s.worlds.length ? bars(s.worlds, w => w.count, w => '<a href="#" data-world="' + esc(w.id) + '">' + esc(w.name) + '</a>') : '<div class="vx-empty">Noch keine Daten.</div>') + '</div>'
-                + '<div class="panel" data-card="heatmap"><div class="panel-title">🕐 Wann kommen deine Freunde online?</div>' + heatmap(s.heat) + '</div>'
-                + '<div class="panel" data-card="vertrauensstufen"><div class="panel-title">🛡️ Vertrauensstufen</div>' + bars(s.trust, x => x.count, x => '<span style="color:' + esc(x.color) + '">' + esc(x.name) + '</span>', x => x.color) + '</div>'
-                + '<div class="panel" data-card="plattformen"><div class="panel-title">💻 Plattformen (zuletzt)</div>' + bars(Object.entries(s.platform).map(([k, v]) => ({ k, v })), x => x.v, x => esc(x.k)) + '</div>'
+                + '<div class="panel sz-xl" id="tlPanel" data-card="zeitleiste"><div class="panel-title">\uE054 Zeitleiste – wer war wann online? <span class="chips" id="tlDays"><button type="button" class="chip on" data-day="0">Heute</button><button type="button" class="chip" data-day="1">Gestern</button><button type="button" class="chip" data-day="2">Vorgestern</button></span></div><div id="tlBox"><div class="vx-loading">Lade …</div></div></div>'
+                + '<div class="panel" data-card="meiste-spielzeit"><div class="panel-title">\uE063 Meiste Spielzeit (30 Tage)</div>' + (s.play.length ? bars(s.play.map(p => Object.assign(p, { _v: hm(p.seconds) })), p => p.seconds, p => '<a href="#" data-user="' + esc(p.id) + '">' + esc(p.name) + '</a>') : '<div class="vx-empty">Noch keine Daten.</div>') + '</div>'
+                + '<div class="panel" data-card="beliebteste-welten"><div class="panel-title">\uE03D Beliebteste Welten deiner Freunde</div>' + (s.worlds.length ? bars(s.worlds, w => w.count, w => '<a href="#" data-world="' + esc(w.id) + '">' + esc(w.name) + '</a>') : '<div class="vx-empty">Noch keine Daten.</div>') + '</div>'
+                + '<div class="panel" data-card="heatmap"><div class="panel-title">\uE02A Wann kommen deine Freunde online?</div>' + heatmap(s.heat) + '</div>'
+                + '<div class="panel" data-card="vertrauensstufen"><div class="panel-title">\uE029 Vertrauensstufen</div>' + bars(s.trust, x => x.count, x => '<span style="color:' + esc(x.color) + '">' + esc(x.name) + '</span>', x => x.color) + '</div>'
+                + '<div class="panel" data-card="plattformen"><div class="panel-title">\uE05A Plattformen (zuletzt)</div>' + bars(Object.entries(s.platform).map(([k, v]) => ({ k, v })), x => x.v, x => esc(x.k)) + '</div>'
                 + inactivePanel()
-                + '<div class="panel" data-card="zusammen-mit"><div class="panel-title">🤝 Zuletzt zusammen mit <small>(gleiche Instanz, 30 Tage)</small></div><div id="encBox"><div class="vx-loading">Lade …</div></div></div>'
+                + '<div class="panel" data-card="zusammen-mit"><div class="panel-title">\uE03A Zuletzt zusammen mit <small>(gleiche Instanz, 30 Tage)</small></div><div id="encBox"><div class="vx-loading">Lade …</div></div></div>'
                 + anniversaryPanel()
-                + '<div class="panel" data-card="meistbesuchte-welten"><div class="panel-title">🧭 Deine meistbesuchten Welten</div>' + (s.my_worlds.length ? bars(s.my_worlds, w => w.count, w => '<a href="#" data-world="' + esc(w.id) + '">' + esc(w.name) + '</a>') : '<div class="vx-empty">Wird aufgezeichnet, sobald du im Spiel bist und diese Seite offen ist.</div>') + '</div>'
+                + '<div class="panel" data-card="meistbesuchte-welten"><div class="panel-title">\uE04E Deine meistbesuchten Welten</div>' + (s.my_worlds.length ? bars(s.my_worlds, w => w.count, w => '<a href="#" data-world="' + esc(w.id) + '">' + esc(w.name) + '</a>') : '<div class="vx-empty">Wird aufgezeichnet, sobald du im Spiel bist und diese Seite offen ist.</div>') + '</div>'
                 + '</div>';
             loadTimeline(0); loadEncounters();
         }).catch(fail(box));
@@ -1486,15 +1486,15 @@
         });
         list.sort((a, b) => a.days - b.days);
         const newest = state.friends.filter(f => f.friend_since > 0 && Date.now() / 1000 - f.friend_since < 30 * 86400).sort((a, b) => b.friend_since - a.friend_since).slice(0, 12);
-        return '<div class="panel" data-card="jahrestage"><div class="panel-title">🎂 Freundschafts-Jahrestage <small>(nächste 30 Tage)</small></div>'
-            + (list.length ? '<div class="vx-members">' + list.map(x => '<div class="vx-member">' + img(x.f.image, 'vx-av sm', x.f.name) + '<a href="#" data-user="' + esc(x.f.id) + '">' + esc(x.f.name) + '</a><small>' + (x.days === 0 ? '🎉 <b>heute</b>' : 'in ' + x.days + ' Tag' + (x.days === 1 ? '' : 'en')) + ' · ' + x.years + ' Jahr' + (x.years === 1 ? '' : 'e') + ' befreundet</small></div>').join('') + '</div>'
+        return '<div class="panel" data-card="jahrestage"><div class="panel-title">\uE062 Freundschafts-Jahrestage <small>(nächste 30 Tage)</small></div>'
+            + (list.length ? '<div class="vx-members">' + list.map(x => '<div class="vx-member">' + img(x.f.image, 'vx-av sm', x.f.name) + '<a href="#" data-user="' + esc(x.f.id) + '">' + esc(x.f.name) + '</a><small>' + (x.days === 0 ? '\uE071 <b>heute</b>' : 'in ' + x.days + ' Tag' + (x.days === 1 ? '' : 'en')) + ' · ' + x.years + ' Jahr' + (x.years === 1 ? '' : 'e') + ' befreundet</small></div>').join('') + '</div>'
                 : '<div class="vx-empty">Keine Jahrestage in den nächsten 30 Tagen' + (state.friends.some(f => f.friend_since > 0) ? '.' : ' – Freundschaften werden ab Beginn der Aufzeichnung gezählt.') + '</div>')
-            + (newest.length ? '<h4 class="vx-sub">🆕 Neueste Freunde</h4><div class="vx-members">' + newest.map(f => '<div class="vx-member">' + img(f.image, 'vx-av sm', f.name) + '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a><small>seit ' + esc(new Date(f.friend_since * 1000).toLocaleDateString(nxLoc())) + '</small></div>').join('') + '</div>' : '')
+            + (newest.length ? '<h4 class="vx-sub">\uE071 Neueste Freunde</h4><div class="vx-members">' + newest.map(f => '<div class="vx-member">' + img(f.image, 'vx-av sm', f.name) + '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a><small>seit ' + esc(new Date(f.friend_since * 1000).toLocaleDateString(nxLoc())) + '</small></div>').join('') + '</div>' : '')
             + '</div>';
     }
 
     // ---------- Favoriten (wie VRCX): VRChat-Gruppen, lokale Gruppen, Verlauf ----------
-    const FAVK = { friend: ['👥', 'Freunde'], world: ['🌐', 'Welten'], avatar: ['🎭', 'Avatare'] };
+    const FAVK = { friend: ['\uE03A', 'Freunde'], world: ['\uE03D', 'Welten'], avatar: ['\uE06E', 'Avatare'] };
     const fv = Object.assign({ kind: 'friend', sel: null, cols: 'auto', q: '' }, store.get('favPrefs', {}), { q: '' });
     let favData = null, favEdit = false, favChecked = new Set();
     const favSave = () => store.set('favPrefs', { kind: fv.kind, sel: fv.sel, cols: fv.cols });
@@ -1550,7 +1550,7 @@
             + '<input type="search" id="favQ" placeholder="Filtern …" value="' + esc(fv.q) + '"><select id="favCols" title="Spalten">' + ['auto', '1', '2', '3', '4', '5'].map(c => '<option value="' + c + '"' + (fv.cols === c ? ' selected' : '') + '>' + (c === 'auto' ? 'Spalten: auto' : c + ' Spalten') + '</option>').join('') + '</select>'
             + (l.history ? '' : '<label class="vx-auto vx-editsw"><input type="checkbox" id="favEditSw"' + (favEdit ? ' checked' : '') + '> Bearbeiten</label>') + '</div>'
             + (favEdit && !l.history ? '<div class="vx-fbulk"><span>' + favChecked.size + ' ausgewählt</span><select id="favBulkTo"><option value="">Verschieben nach …</option>' + moveOptions(l.key) + '</select><button type="button" class="btn btn-sm btn-danger" id="favBulkDel">Entfernen</button><button type="button" class="btn btn-sm" id="favBulkAll">Alle wählen</button></div>' : '')
-            + (list.length ? '<div class="vx-fgrid ' + fv.kind + '"' + cols + '>' + list.map((x, i) => favCard(x, i)).join('') + '</div>' : '<div class="vx-empty">' + (q ? 'Nichts gefunden – anderen Suchbegriff versuchen.' : 'Diese Liste ist leer.' + (fv.kind !== 'friend' && l.local ? ' Im ' + (fv.kind === 'world' ? 'Welt' : 'Avatar') + '-Dialog unter „⭐ Merken in“ hinzufügen.' : '')) + '</div>');
+            + (list.length ? '<div class="vx-fgrid ' + fv.kind + '"' + cols + '>' + list.map((x, i) => favCard(x, i)).join('') + '</div>' : '<div class="vx-empty">' + (q ? 'Nichts gefunden – anderen Suchbegriff versuchen.' : 'Diese Liste ist leer.' + (fv.kind !== 'friend' && l.local ? ' Im ' + (fv.kind === 'world' ? 'Welt' : 'Avatar') + '-Dialog unter „\uE02E Merken in“ hinzufügen.' : '')) + '</div>');
         main._list = list;
         const fq = $('#favQ');
         fq.addEventListener('input', () => { fv.q = fq.value; const p = fq.selectionStart; renderFavMain(); const n = $('#favQ'); n.focus(); n.setSelectionRange(p, p); });
@@ -1567,14 +1567,14 @@
         return '<div class="vx-fcard' + (fv.kind === 'friend' && (!x.state || x.state === 'offline') ? ' off' : '') + '" data-fi="' + i + '" tabindex="0">'
             + (favEdit ? '<input type="checkbox" class="vx-fchk" data-fchk="' + esc(x.id) + '"' + (favChecked.has(x.id) ? ' checked' : '') + '>' : '')
             + '<span class="vx-fimg">' + img(vrcImg(x.image), fv.kind === 'friend' ? 'vx-av' : 'vx-fthumb', x.name) + dot + '</span>'
-            + '<span class="vx-ftxt"><b' + (x.color ? ' style="color:' + esc(x.color) + '"' : '') + '>' + esc(x.name || x.id) + (x.locked ? ' 🔒' : '') + '</b><small>' + esc(x.sub || '') + '</small></span>'
+            + '<span class="vx-ftxt"><b' + (x.color ? ' style="color:' + esc(x.color) + '"' : '') + '>' + esc(x.name || x.id) + (x.locked ? ' \uE026' : '') + '</b><small>' + esc(x.sub || '') + '</small></span>'
             + '<button type="button" class="vx-fmenu" data-fmenu="' + i + '" title="Optionen">⋯</button></div>';
     }
     const vrcImg = u => u || '';
     function moveOptions(exclude) {
         const d = favData;
-        return '<optgroup label="VRChat-Favoriten">' + d.groups.filter(g => 'r:' + g.name !== exclude).map(g => '<option value="remote:' + esc(g.name) + '">♥ ' + esc(g.display) + ' (' + g.count + '/' + d.limit + ')</option>').join('') + '</optgroup>'
-            + '<optgroup label="Lokal">' + d.local_groups.filter(g => 'l:' + g.name !== exclude).map(g => '<option value="local:' + esc(g.name) + '">📌 ' + esc(g.name) + '</option>').join('') + '</optgroup>';
+        return '<optgroup label="VRChat-Favoriten">' + d.groups.filter(g => 'r:' + g.name !== exclude).map(g => '<option value="remote:' + esc(g.name) + '">\uE02F ' + esc(g.display) + ' (' + g.count + '/' + d.limit + ')</option>').join('') + '</optgroup>'
+            + '<optgroup label="Lokal">' + d.local_groups.filter(g => 'l:' + g.name !== exclude).map(g => '<option value="local:' + esc(g.name) + '">\uE04E ' + esc(g.name) + '</option>').join('') + '</optgroup>';
     }
     function favMove(x, target) {
         const from = fv.sel || '';
@@ -1616,10 +1616,10 @@
     }
     const openFavItem = x => fv.kind === 'friend' ? openUser(x.id) : fv.kind === 'world' ? openWorld(x.id) : openAvatar(x.id);
     function favEntryMenu(btn, x) {
-        const d = favData, from = fv.sel || '', items = [{ label: '🔎 Öffnen', fn: () => openFavItem(x) }, { label: '⧉ ID kopieren', fn: () => copy(x.id) }, '-', { head: from === 'h' ? 'Merken in …' : 'Verschieben nach …' }];
-        d.groups.filter(g => 'r:' + g.name !== from).forEach(g => items.push({ label: '♥ ' + g.display + ' (' + g.count + '/' + d.limit + ')', fn: () => (from === 'h' ? api('fav_set', { kind: fv.kind, id: x.id, target: 'remote:' + g.name }) : favMove(x, 'remote:' + g.name)).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)) }));
-        d.local_groups.filter(g => 'l:' + g.name !== from).forEach(g => items.push({ label: '📌 ' + g.name, fn: () => (from === 'h' ? api('fav_set', { kind: fv.kind, id: x.id, target: 'local:' + g.name, name: x.name, image: x.image, sub: x.sub }) : favMove(x, 'local:' + g.name)).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)) }));
-        if (from !== 'h') items.push('-', { label: '🗑 Entfernen', bad: true, fn: () => favDel(x).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)) });
+        const d = favData, from = fv.sel || '', items = [{ label: '\uE004 Öffnen', fn: () => openFavItem(x) }, { label: '⧉ ID kopieren', fn: () => copy(x.id) }, '-', { head: from === 'h' ? 'Merken in …' : 'Verschieben nach …' }];
+        d.groups.filter(g => 'r:' + g.name !== from).forEach(g => items.push({ label: '\uE02F ' + g.display + ' (' + g.count + '/' + d.limit + ')', fn: () => (from === 'h' ? api('fav_set', { kind: fv.kind, id: x.id, target: 'remote:' + g.name }) : favMove(x, 'remote:' + g.name)).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)) }));
+        d.local_groups.filter(g => 'l:' + g.name !== from).forEach(g => items.push({ label: '\uE04E ' + g.name, fn: () => (from === 'h' ? api('fav_set', { kind: fv.kind, id: x.id, target: 'local:' + g.name, name: x.name, image: x.image, sub: x.sub }) : favMove(x, 'local:' + g.name)).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)) }));
+        if (from !== 'h') items.push('-', { label: '\uE001 Entfernen', bad: true, fn: () => favDel(x).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)) });
         popMenu(btn, items);
     }
     function favGroupMenu(btn, key) {
@@ -1630,8 +1630,8 @@
             { head: 'Sichtbarkeit' }, ...['private', 'friends', 'public'].map(v => ({ label: (l.vis === v ? '● ' : '○ ') + VIS[v], fn: () => api('fav_group_rename', { kind: fv.kind, group: l.remote.name, visibility: v }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)) }))]);
         if (l.local) popMenu(btn, [
             { label: '✎ Umbenennen', fn: async () => { const n = (await UI.ask('Neuer Name:', { value: l.title })); if (n && n !== l.title) api('local_group', { kind: fv.kind, op: 'rename', old: l.title, name: n }).then(r => { toast(r.msg); fv.sel = 'l:' + n; loadFavs(); }).catch(e => toast(e.message, true)); } },
-            { label: '🗑 Gruppe löschen', bad: true, fn: async () => { if ((await UI.confirmAsk('Lokale Gruppe „' + l.title + '“ mit ' + l.count + ' Einträgen löschen?'))) api('local_group', { kind: fv.kind, op: 'delete', old: l.title }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)); } }]);
-        if (l.history) popMenu(btn, [{ label: '🗑 Verlauf leeren', bad: true, fn: async () => { if ((await UI.confirmAsk('Verlauf leeren?'))) api('history_clear', { kind: fv.kind }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)); } }]);
+            { label: '\uE001 Gruppe löschen', bad: true, fn: async () => { if ((await UI.confirmAsk('Lokale Gruppe „' + l.title + '“ mit ' + l.count + ' Einträgen löschen?'))) api('local_group', { kind: fv.kind, op: 'delete', old: l.title }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)); } }]);
+        if (l.history) popMenu(btn, [{ label: '\uE001 Verlauf leeren', bad: true, fn: async () => { if ((await UI.confirmAsk('Verlauf leeren?'))) api('history_clear', { kind: fv.kind }).then(r => { toast(r.msg); loadFavs(); }).catch(e => toast(e.message, true)); } }]);
     }
     const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Kopiert.')).catch(async () => (await UI.ask('Kopieren:', { value: t })));
     $('#favKinds').addEventListener('click', e => { const b = e.target.closest('[data-fk]'); if (b) loadFavs(b.dataset.fk); });
@@ -1659,12 +1659,12 @@
         if (!head) return;
         const box = document.createElement('div');
         box.className = 'vx-favpick';
-        box.innerHTML = '<span class="vx-small">⭐ Lade Favoriten …</span>';
+        box.innerHTML = '<span class="vx-small">\uE02E Lade Favoriten …</span>';
         head.insertAdjacentElement('afterend', box);
         api('fav_status', { kind, id }).then(d => {
             const cur = d.current;
-            const remote = kind === 'friend' && !isFriend ? '' : '<label>♥ VRChat-Favorit <select data-fpremote><option value="">– keiner –</option>' + d.groups.map(g => '<option value="' + esc(g.name) + '"' + (cur && cur.group === g.name ? ' selected' : '') + '>' + esc(g.display) + '</option>').join('') + '</select></label>';
-            box.innerHTML = remote + '<span class="vx-fplocal">📌 Lokal: ' + d.local_groups.map(g => '<button type="button" class="vx-fpchip' + (d.local.includes(g.name) ? ' on' : '') + '" data-fplocal="' + esc(g.name) + '">' + (d.local.includes(g.name) ? '✓ ' : '＋ ') + esc(g.name) + '</button>').join('') + '<button type="button" class="vx-fpchip new" data-fpnew>＋ neue Gruppe</button></span>';
+            const remote = kind === 'friend' && !isFriend ? '' : '<label>\uE02F VRChat-Favorit <select data-fpremote><option value="">– keiner –</option>' + d.groups.map(g => '<option value="' + esc(g.name) + '"' + (cur && cur.group === g.name ? ' selected' : '') + '>' + esc(g.display) + '</option>').join('') + '</select></label>';
+            box.innerHTML = remote + '<span class="vx-fplocal">\uE04E Lokal: ' + d.local_groups.map(g => '<button type="button" class="vx-fpchip' + (d.local.includes(g.name) ? ' on' : '') + '" data-fplocal="' + esc(g.name) + '">' + (d.local.includes(g.name) ? '✓ ' : '＋ ') + esc(g.name) + '</button>').join('') + '<button type="button" class="vx-fpchip new" data-fpnew>＋ neue Gruppe</button></span>';
             if (window.NexusNsfwCol) window.NexusNsfwCol.picker(kind, id, meta, box.querySelector('.vx-fplocal'));   // NSFW 3.1
             const sel = box.querySelector('[data-fpremote]');
             if (sel) sel.addEventListener('change', () => {
@@ -1679,7 +1679,7 @@
                 }
                 if (e.target.closest('[data-fpnew]')) { const n = (await UI.ask('Name der neuen lokalen Gruppe:')); if (n) api('fav_set', Object.assign({ kind, id, target: 'local:' + n.trim() }, meta)).then(r => { toast(r.msg); box.remove(); favPicker(kind, id, meta, isFriend); }).catch(x => toast(x.message, true)); }
             });
-        }).catch(x => { box.innerHTML = '<span class="vx-small">⭐ ' + esc(x.message) + '</span>'; });
+        }).catch(x => { box.innerHTML = '<span class="vx-small">\uE02E ' + esc(x.message) + '</span>'; });
     }
 
     // ---------- Gruppen ----------
@@ -1692,7 +1692,7 @@
             loaded.groups = true;
             loaded.groupList = d.groups;
             renderGroups();
-        }).catch(x => { $('#groupsBox').innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
+        }).catch(x => { $('#groupsBox').innerHTML = '<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'; });
     }
     function renderGroups() {
         const all = loaded.groupList || [];
@@ -1700,12 +1700,12 @@
         const sorter = (a, b) => gPrefs.sort === 'members' ? b.members - a.members : gPrefs.sort === 'short' ? String(a.short).localeCompare(String(b.short), 'de') : a.name.localeCompare(b.name, 'de');
         const list = all.filter(g => !q || (g.name + ' ' + g.short).toLowerCase().includes(q));
         const tile = g => '<button type="button" class="vx-gtile' + (g.mod ? ' mod' : '') + '" data-group="' + esc(g.id) + '">' + (pic(g.banner) ? '<span class="vx-gtile-ban" style="background-image:url(\'' + esc(pic(g.banner).replace(/['"()\\\s]/g, encodeURIComponent)) + '\')"></span>' : '<span class="vx-gtile-ban none"></span>')
-            + img(g.icon, 'vx-g-icon', '') + '<b>' + esc(g.name) + '</b><small>' + esc(g.short) + ' · 👥 ' + Number(g.members).toLocaleString(nxLoc()) + '</small>'
-            + '<span class="vx-grow-b">' + (g.owner ? '<span class="vx-pill" style="--pc:#f3c262">👑 Besitzer</span>' : g.mod ? '<span class="vx-pill" style="--pc:#50fa7b">🛡️ Mod</span>' : g.staff ? '<span class="vx-pill" style="--pc:#8be9fd" title="Moderationsrechte ohne Kick">🔧 Teilrechte</span>' : '') + (g.rep ? '<span class="vx-pill rep">★</span>' : '') + '</span></button>';
+            + img(g.icon, 'vx-g-icon', '') + '<b>' + esc(g.name) + '</b><small>' + esc(g.short) + ' · \uE03A ' + Number(g.members).toLocaleString(nxLoc()) + '</small>'
+            + '<span class="vx-grow-b">' + (g.owner ? '<span class="vx-pill" style="--pc:#f3c262">\uE064 Besitzer</span>' : g.mod ? '<span class="vx-pill" style="--pc:#50fa7b">\uE029 Mod</span>' : g.staff ? '<span class="vx-pill" style="--pc:#8be9fd" title="Moderationsrechte ohne Kick">\uE03C Teilrechte</span>' : '') + (g.rep ? '<span class="vx-pill rep">★</span>' : '') + '</span></button>';
         const row = g => gPrefs.view === 'grid' ? tile(g) : '<button type="button" class="vx-grow' + (g.mod ? ' mod' : '') + '" data-group="' + esc(g.id) + '">' + img(g.icon, 'vx-g-icon', '')
             + '<span class="vx-grow-n"><b>' + esc(g.name) + '</b><small>' + esc(g.short) + '</small></span>'
-            + '<span class="vx-grow-b">' + (g.owner ? '<span class="vx-pill" style="--pc:#f3c262">👑 Besitzer</span>' : g.mod ? '<span class="vx-pill" style="--pc:#50fa7b" title="' + esc(g.perms.join(', ')) + '">🛡️ Mod</span>' : g.staff ? '<span class="vx-pill" style="--pc:#8be9fd" title="' + esc(g.perms.join(', ')) + '">🔧 Teilrechte</span>' : '')
-            + (g.rep ? '<span class="vx-pill rep">★</span>' : '') + '</span><span class="vx-grow-m">👥 ' + Number(g.members).toLocaleString(nxLoc()) + '</span><span class="vx-grow-c">›</span></button>';
+            + '<span class="vx-grow-b">' + (g.owner ? '<span class="vx-pill" style="--pc:#f3c262">\uE064 Besitzer</span>' : g.mod ? '<span class="vx-pill" style="--pc:#50fa7b" title="' + esc(g.perms.join(', ')) + '">\uE029 Mod</span>' : g.staff ? '<span class="vx-pill" style="--pc:#8be9fd" title="' + esc(g.perms.join(', ')) + '">\uE03C Teilrechte</span>' : '')
+            + (g.rep ? '<span class="vx-pill rep">★</span>' : '') + '</span><span class="vx-grow-m">\uE03A ' + Number(g.members).toLocaleString(nxLoc()) + '</span><span class="vx-grow-c">›</span></button>';
         const sec = (key, title, items) => items.length ? '<div class="vx-gstack' + (gPrefs.closed[key] ? ' closed' : '') + '" data-gsec="' + key + '"><button type="button" class="vx-gstack-h">' + title + ' <small>' + items.length + '</small></button><div class="vx-gstack-b' + (gPrefs.view === 'grid' ? ' grid' : '') + '"' + (gPrefs.view === 'grid' && gPrefs.cols !== 'auto' ? ' style="grid-template-columns:repeat(' + (+gPrefs.cols) + ',minmax(0,1fr))"' : '') + '>' + items.map(row).join('') + '</div></div>' : '';
         const owned = list.filter(g => g.owner).sort(sorter), mod = list.filter(g => g.mod && !g.owner).sort(sorter), rest = list.filter(g => !g.mod).sort(sorter);
         $('#groupsBox').innerHTML = '<div class="vx-tools vx-gtools"><input type="search" id="gFilter" placeholder="Gruppen filtern …" value="' + esc(gPrefs.q) + '" aria-label="Gruppen filtern">'
@@ -1713,7 +1713,7 @@
             + (gPrefs.view === 'grid' ? '<select id="gCols" aria-label="Spalten">' + ['auto', '2', '3', '4', '5', '6'].map(c => '<option value="' + c + '"' + (gPrefs.cols === c ? ' selected' : '') + '>' + (c === 'auto' ? 'Spalten: auto' : c + ' Spalten') + '</option>').join('') + '</select>' : '')
             + '<select id="gSort" aria-label="Sortierung"><option value="name">Name A–Z</option><option value="members">Meiste Mitglieder</option><option value="short">Kürzel</option></select>'
             + '<span class="vx-small">' + all.length + ' Gruppen · ' + all.filter(g => g.mod).length + ' mit Kick-Rechten</span></div>'
-            + (all.length ? sec('own', '👑 Eigene Gruppen', owned) + sec('mod', '🛡️ Gruppen, die du moderierst (mit Kick-Rechten)', mod) + sec('rest', '👥 Weitere Gruppen', rest) || '<div class="vx-empty">Keine Treffer.</div>' : '<div class="vx-empty">Du bist in keiner Gruppe.</div>');
+            + (all.length ? sec('own', '\uE064 Eigene Gruppen', owned) + sec('mod', '\uE029 Gruppen, die du moderierst (mit Kick-Rechten)', mod) + sec('rest', '\uE03A Weitere Gruppen', rest) || '<div class="vx-empty">Keine Treffer.</div>' : '<div class="vx-empty">Du bist in keiner Gruppe.</div>');
         $('#gSort').value = gPrefs.sort;
         const f = $('#gFilter');
         f.addEventListener('input', () => { gPrefs.q = f.value; store.set('groupPrefs', gPrefs); const pos = f.selectionStart; renderGroups(); const nf = $('#gFilter'); nf.focus(); nf.setSelectionRange(pos, pos); });
@@ -1741,16 +1741,16 @@
             group = d.group;
             const g = group;
             remember('group', g.id, g.name);
-            const tabs = [['info', 'ℹ Info'], ['friends', '🤝 Freunde'], ['posts', '📢 Beiträge'], ['members', '👥 Mitglieder'], ['instances', '🌐 Instanzen']];
-            if (g.member && can(g, 'group-invites-manage')) tabs.push(['requests', '📥 Anfragen'], ['invite', '✉ Einladen']);
-            if (g.member && can(g, 'group-bans-manage')) tabs.push(['bans', '🚫 Banns']);
-            if (g.member && can(g, 'group-audit-view')) tabs.push(['audit', '📋 Protokoll']);
-            if (g.galleries) tabs.push(['galleries', '🖼 Galerien']);   // 9.9.4
+            const tabs = [['info', '\uE021 Info'], ['friends', '\uE03A Freunde'], ['posts', '\uE030 Beiträge'], ['members', '\uE03A Mitglieder'], ['instances', '\uE03D Instanzen']];
+            if (g.member && can(g, 'group-invites-manage')) tabs.push(['requests', '\uE041 Anfragen'], ['invite', '\uE040 Einladen']);
+            if (g.member && can(g, 'group-bans-manage')) tabs.push(['bans', '\uE025 Banns']);
+            if (g.member && can(g, 'group-audit-view')) tabs.push(['audit', '\uE005 Protokoll']);
+            if (g.galleries) tabs.push(['galleries', '\uE045 Galerien']);   // 9.9.4
             box.innerHTML = '<div class="panel vx-gd">' + (pic(g.banner) ? '<div class="vx-gd-banner" style="background-image:url(\'' + esc(pic(g.banner).replace(/['"()\\\s]/g, encodeURIComponent)) + '\')"></div>' : '')
                 + '<div class="vx-gd-head">' + img(g.icon, 'vx-g-icon lg', '') + '<div><h2>' + esc(g.name) + ((g.chips || []).map(c => ' <span class="vx-pill p4-chip p4-' + esc(c.kind) + '">' + esc(c.label) + '</span>').join('')) + '</h2><small>' + esc(g.short) + ' · ' + g.members + ' Mitglieder' + (g.online ? ' · ' + g.online + ' online' : '') + ' · ' + esc(g.privacy) + ' · Beitritt: ' + esc(g.join_state || '–') + '</small></div>'
                 + '<span class="vx-u-btns">' + (g.member ? '<button type="button" class="btn btn-sm" id="gRep">' + (g.rep ? '★ Repräsentation entfernen' : '☆ Repräsentieren') + '</button>' + (g.owner ? '' : '<button type="button" class="btn btn-sm btn-danger" id="gLeave">Verlassen</button>')
-                    : '<button type="button" class="btn btn-sm btn-gold" id="gJoin">＋ Beitreten</button>') + '<button type="button" class="btn btn-sm" id="gCopy" title="Link kopieren">⧉</button>' + (window.VRCX.discord ? '<button type="button" class="btn btn-sm" id="gShare" title="In Discord teilen">📣</button>' : '')
-                    + (g.member ? '<button type="button" class="btn btn-sm" id="gCsv" title="Mitgliederliste als CSV">⬇ CSV</button>' : '')
+                    : '<button type="button" class="btn btn-sm btn-gold" id="gJoin">＋ Beitreten</button>') + '<button type="button" class="btn btn-sm" id="gCopy" title="Link kopieren">⧉</button>' + (window.VRCX.discord ? '<button type="button" class="btn btn-sm" id="gShare" title="In Discord teilen">\uE030</button>' : '')
+                    + (g.member ? '<button type="button" class="btn btn-sm" id="gCsv" title="Mitgliederliste als CSV">\uE006 CSV</button>' : '')
                     + '<a class="btn btn-sm" href="https://vrchat.com/home/group/' + encodeURIComponent(g.id) + '" target="_blank" rel="noopener noreferrer" title="Auf vrchat.com öffnen">↗</a></span></div>'
                 + '<div class="vx-gd-tabs">' + tabs.map((t, i) => '<button type="button" class="chip' + (i ? '' : ' on') + '" data-gt="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><div id="gPane"></div></div>';
             const act = (b, a, data, reload) => b && b.addEventListener('click', async () => { if (a === 'group_leave' && !(await UI.confirmAsk('Gruppe „' + g.name + '“ wirklich verlassen?'))) return; api(a, Object.assign({ id: g.id }, data)).then(r => { toast(r.msg); openGroup(g.id); if (reload) loadGroups(); }).catch(x => toast(x.message, true)); });
@@ -1764,7 +1764,7 @@
                 const rows = [];
                 try {
                     for (let off = 0; off < 2000; off += 50) {
-                        b.textContent = '⏳ ' + rows.length;
+                        b.textContent = '\uE02B ' + rows.length;
                         const d = await api('group_members', { id: g.id, offset: off });
                         rows.push(...d.items);
                         if (d.items.length < 50) break;
@@ -1777,15 +1777,15 @@
                     a.click();
                     toast(rows.length + ' Mitglieder exportiert.');
                 } catch (x) { toast(x.message, true); }
-                b.disabled = false; b.textContent = '⬇ CSV';
+                b.disabled = false; b.textContent = '\uE006 CSV';
             });
             box.querySelector('.vx-gd-tabs').addEventListener('click', e => { const b = e.target.closest('[data-gt]'); if (!b) return; $$('.vx-gd-tabs .chip').forEach(x => x.classList.toggle('on', x === b)); groupPane(b.dataset.gt); });
             if (window.NexusInstX) window.NexusInstX.group(g);
             groupPane('info');
-            api('group_friends', { id: g.id }).then(d => { group.friendsData = d; const t = $('.vx-gd-tabs [data-gt=friends]'); if (t) t.innerHTML = '🤝 Freunde <b class="vx-badge sm">' + d.friends.length + '</b>'; }).catch(() => {});
+            api('group_friends', { id: g.id }).then(d => { group.friendsData = d; const t = $('.vx-gd-tabs [data-gt=friends]'); if (t) t.innerHTML = '\uE03A Freunde <b class="vx-badge sm">' + d.friends.length + '</b>'; }).catch(() => {});
             if (window.NexusApp && window.NexusApp.groupExtra) window.NexusApp.groupExtra(g, () => openGroup(g.id));
             gModal.scrollTop = 0;
-        }).catch(x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
+        }).catch(x => { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'; });
     }
     const roleName = id => ((group.roles || []).find(r => r.id === id) || {}).name || '';
     const memberRow = (m, actions) => '<div class="vx-member">' + img(m.image, 'vx-av sm', m.name) + '<a href="#" data-user="' + esc(m.id) + '">' + esc(m.name) + '</a>'
@@ -1803,8 +1803,8 @@
         }
         if (name === 'invite') {
             const friends = (state ? state.friends : []).slice().sort((a, b) => a.name.localeCompare(b.name, 'de'));
-            pane.innerHTML = '<form class="vx-tools" id="gInvite"><select name="user" required><option value="">Freund auswählen …</option>' + friends.map(f => '<option value="' + esc(f.id) + '">' + esc(f.name) + (f.state !== 'offline' ? ' 🟢' : '') + '</option>').join('')
-                + '</select><button class="btn btn-gold">✉ Einladen</button></form><p class="vx-small">Die Person bekommt eine Gruppen-Einladung in VRChat.</p>';
+            pane.innerHTML = '<form class="vx-tools" id="gInvite"><select name="user" required><option value="">Freund auswählen …</option>' + friends.map(f => '<option value="' + esc(f.id) + '">' + esc(f.name) + (f.state !== 'offline' ? ' \uE100' : '') + '</option>').join('')
+                + '</select><button class="btn btn-gold">\uE040 Einladen</button></form><p class="vx-small">Die Person bekommt eine Gruppen-Einladung in VRChat.</p>';
             $('#gInvite').addEventListener('submit', e => { e.preventDefault(); api('group_invite', { id: g.id, user: e.target.user.value }).then(r => toast(r.msg)).catch(x => toast(x.message, true)); });
             return;
         }
@@ -1814,7 +1814,7 @@
             api('group_posts', { id: g.id }).then(d => {
                 const mayPost = g.member && can(g, 'group-announcement-manage');
                 pane.innerHTML = (mayPost ? '<form class="vx-post-form" id="gPost"><input type="text" name="title" maxlength="120" placeholder="Titel" required><textarea name="text" rows="4" maxlength="2000" placeholder="Text des Beitrags …" required></textarea>'
-                    + '<div class="vx-tools"><select name="visibility"><option value="group">Nur für Mitglieder</option><option value="public">Öffentlich</option></select><label class="vx-auto"><input type="checkbox" name="notify"> Mitglieder benachrichtigen</label><button class="btn btn-gold">📢 Veröffentlichen</button></div></form>' : '')
+                    + '<div class="vx-tools"><select name="visibility"><option value="group">Nur für Mitglieder</option><option value="public">Öffentlich</option></select><label class="vx-auto"><input type="checkbox" name="notify"> Mitglieder benachrichtigen</label><button class="btn btn-gold">\uE030 Veröffentlichen</button></div></form>' : '')
                     + (d.items.length ? d.items.map(p => '<article class="vx-post"><header><b>' + esc(p.title) + '</b><small>' + esc(isoDT(p.created)) + ' · ' + esc(p.visibility) + '</small>'
                         + (mayPost ? '<button type="button" class="btn btn-sm btn-danger" data-gact="post_delete" data-post="' + esc(p.id) + '" data-user="" data-name="' + esc(p.title) + '">Löschen</button>' : '') + '</header>'
                         + (pic(p.image) ? img(p.image, 'vx-post-img', '') : '') + '<div class="fmt">' + p.html + '</div></article>').join('') : '<div class="vx-empty">Noch keine Beiträge.</div>');
@@ -1828,7 +1828,7 @@
                 const fr = d.friends;
                 pane.innerHTML = '<p class="vx-small">' + (d.complete ? 'Alle deine Freunde in dieser Gruppe' : 'Geprüft: ' + d.checked + ' von ' + d.total + ' Freunden (Online & Favoriten zuerst – die Gruppe ist zu groß für eine vollständige Liste)') + '.</p>'
                     + (fr.length ? '<div class="vx-mchips">' + fr.map(m => '<button type="button" class="vx-mchip" data-user="' + esc(m.id) + '">' + img(m.image, 'vx-av xs', m.name) + statusDot(m.state === 'offline' ? 'offline' : m.status) + esc(m.name)
-                        + (m.rep ? ' <span class="vx-pill rep">★</span>' : '') + (m.world ? ' <small>🌐 ' + esc(m.world) + '</small>' : '') + '</button>').join('') + '</div>' : '<div class="vx-empty">Keine deiner Freunde ist in dieser Gruppe.</div>');
+                        + (m.rep ? ' <span class="vx-pill rep">★</span>' : '') + (m.world ? ' <small>\uE03D ' + esc(m.world) + '</small>' : '') + '</button>').join('') + '</div>' : '<div class="vx-empty">Keine deiner Freunde ist in dieser Gruppe.</div>');
             };
             if (g.friendsData) show(g.friendsData);
             else { loading(pane, 'Suche deine Freunde in der Gruppe …'); api('group_friends', { id: g.id }).then(d => { g.friendsData = d; show(d); }).catch(fail(pane)); }
@@ -1837,14 +1837,14 @@
         if (name === 'instances') {
             api('group_instances', { id: g.id }).then(d => {
                 pane.innerHTML = d.items.length ? '<div class="vx-inst">' + d.items.map(i => '<div class="vx-inst-card">' + img(i.thumb, 'vx-inst-img', '') + '<div><b><a href="#" data-world="' + esc(i.loc.world || '') + '">' + esc(i.world) + '</a></b><small>' + esc(i.loc.label || '') + ' · ' + i.users + (i.capacity ? '/' + i.capacity : '') + ' Personen</small>'
-                    + '<span class="vx-u-btns"><a class="btn btn-sm btn-gold" href="' + esc(launch(i.loc.location || '')) + '">▶ Beitreten</a><button type="button" class="btn btn-sm" data-self="' + esc(i.loc.location || '') + '">📨 Selbst-Einladung</button><button type="button" class="btn btn-sm" data-inst="' + esc(i.loc.location || '') + '">ℹ</button></span></div></div>').join('') + '</div>'
+                    + '<span class="vx-u-btns"><a class="btn btn-sm btn-gold" href="' + esc(launch(i.loc.location || '')) + '">▶ Beitreten</a><button type="button" class="btn btn-sm" data-self="' + esc(i.loc.location || '') + '">\uE008 Selbst-Einladung</button><button type="button" class="btn btn-sm" data-inst="' + esc(i.loc.location || '') + '">\uE021</button></span></div></div>').join('') + '</div>'
                     : '<div class="vx-empty">Gerade keine offenen Gruppen-Instanzen.</div>';
             }).catch(fail(pane));
             return;
         }
         if (name === 'audit') {
             api('group_audit', { id: g.id }).then(d => {
-                pane.innerHTML = d.items.length ? '<div class="vx-feed">' + d.items.map(l => '<div class="vx-feed-row"><time>' + esc(new Date(l.ts).toLocaleString(nxLoc(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</time><span class="vx-feed-ic">📋</span><span class="vx-feed-txt"><b>' + esc(l.actor) + '</b> ' + esc(l.desc || l.type) + ' <small class="muted">' + esc(l.type) + '</small></span></div>').join('') + '</div>'
+                pane.innerHTML = d.items.length ? '<div class="vx-feed">' + d.items.map(l => '<div class="vx-feed-row"><time>' + esc(new Date(l.ts).toLocaleString(nxLoc(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</time><span class="vx-feed-ic">\uE005</span><span class="vx-feed-txt"><b>' + esc(l.actor) + '</b> ' + esc(l.desc || l.type) + ' <small class="muted">' + esc(l.type) + '</small></span></div>').join('') + '</div>'
                     : '<div class="vx-empty">Keine Einträge.</div>';
             }).catch(fail(pane));
             return;
@@ -1852,7 +1852,7 @@
         const act = { members: 'group_members', requests: 'group_requests', bans: 'group_bans' }[name];
         api(act, { id: g.id, offset: offset || 0 }).then(d => {
             const roleSel = m => can(g, 'group-roles-assign') && g.roles.length ? '<select class="vx-rolesel" data-user="' + esc(m.id) + '" aria-label="Rolle vergeben"><option value="">＋ Rolle</option>' + g.roles.filter(r => !(m.roles || []).includes(r.id)).map(r => '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>').join('') + '</select>' : '';
-            const actions = m => name === 'requests' ? btn('accept', '✓ Aufnehmen', 'btn-gold', m) + btn('reject', '✕ Ablehnen', '', m) + btn('block', '⛔ Ablehnen + sperren', 'btn-danger', m)
+            const actions = m => name === 'requests' ? btn('accept', '✓ Aufnehmen', 'btn-gold', m) + btn('reject', '✕ Ablehnen', '', m) + btn('block', '\uE024 Ablehnen + sperren', 'btn-danger', m)
                 : name === 'bans' ? btn('unban', 'Bann aufheben', '', m)
                 : roleSel(m) + (g.member && can(g, 'group-members-remove') ? btn('kick', 'Entfernen', '', m) : '') + (g.member && can(g, 'group-bans-manage') ? btn('ban', 'Bannen', 'btn-danger', m) : '');
             let h = d.items.length ? d.items.map(m => memberRow(m, actions)).join('') : '<div class="vx-empty">' + ({ members: 'Keine Mitglieder sichtbar.', requests: 'Keine offenen Beitrittsanfragen.', bans: 'Niemand gebannt.' }[name]) + '</div>';
@@ -1898,16 +1898,16 @@
             const sel = $('#nfType'), cur = sel.value;
             sel.innerHTML = '<option value="">Alle Arten</option>' + Object.entries(d.types).map(([t, n]) => '<option value="' + esc(t) + '">' + esc((d.labels[t] || ['•', t]).join(' ')) + ' (' + n + ')</option>').join('');
             sel.value = cur;
-            const warn = (d.warn || []).map(w => '<div class="vx-error">⚠ ' + esc(w) + '</div>').join('');
+            const warn = (d.warn || []).map(w => '<div class="vx-error">\uE01E ' + esc(w) + '</div>').join('');
             box.innerHTML = warn + (d.items.length ? '<div class="nf-table"><div class="nf-row nf-head"><span>Zeit</span><span>Art</span><span>Von</span><span>Gruppe</span><span></span><span>Nachricht</span><span>Aktionen</span></div>'
                 + d.items.map(n => {
                     const lab = d.labels[n.type] || ['•', n.type];
                     const acts = [];
                     if (n.active && n.src === 'v1' && n.type === 'friendRequest') acts.push('<button type="button" class="nf-a ok" data-nop="accept" title="Annehmen">✓</button>');
-                    if (n.active && n.src === 'v1' && n.type === 'requestInvite' && state && state.me.location) acts.push('<button type="button" class="nf-a ok" data-ninvite="' + esc(n.sender_id) + '" title="Einladen">📨</button>');
+                    if (n.active && n.src === 'v1' && n.type === 'requestInvite' && state && state.me.location) acts.push('<button type="button" class="nf-a ok" data-ninvite="' + esc(n.sender_id) + '" title="Einladen">\uE008</button>');
                     if (n.active) n.responses.forEach(r => { if (r.type !== 'delete') acts.push('<button type="button" class="nf-a' + (r.type === 'accept' ? ' ok' : r.type === 'block' || r.type === 'decline' ? ' bad' : '') + '" data-nop="respond" data-rtype="' + esc(r.type) + '" title="' + esc(r.text || d.resp_labels[r.type]) + '">' + esc((d.resp_labels[r.type] || r.type).split(' ')[0]) + '</button>'); });
-                    if (n.active && !n.seen) acts.push('<button type="button" class="nf-a" data-nop="see" title="Als gelesen markieren">👁</button>');
-                    acts.push(n.active ? '<button type="button" class="nf-a" data-nop="delete" title="Bei VRChat entfernen">🗑</button>' : '<button type="button" class="nf-a" data-nop="forget" title="Aus dem Verlauf löschen">✕</button>');
+                    if (n.active && !n.seen) acts.push('<button type="button" class="nf-a" data-nop="see" title="Als gelesen markieren">\uE032</button>');
+                    acts.push(n.active ? '<button type="button" class="nf-a" data-nop="delete" title="Bei VRChat entfernen">\uE001</button>' : '<button type="button" class="nf-a" data-nop="forget" title="Aus dem Verlauf löschen">✕</button>');
                     const msg = (n.title && n.message.indexOf(n.title) < 0 ? '<b>' + esc(n.title) + '</b> ' : '') + esc(n.message);
                     return '<div class="nf-row' + (n.seen ? '' : ' unseen') + (n.active ? '' : ' gone') + '" data-nid="' + esc(n.id) + '">'
                         + '<span class="mono small">' + ago2(n.created) + '</span>'
@@ -1917,8 +1917,8 @@
                         + '<span>' + (n.image ? img(n.image, 'nf-img', '') : '') + '</span>'
                         + '<span class="nf-msg" title="' + esc(n.message) + '">' + msg + '</span>'
                         + '<span class="nf-acts">' + acts.join('') + '</span></div>';
-                }).join('') + '</div>' : '<div class="vx-empty">' + (nfView === 'open' ? 'Keine offenen Benachrichtigungen. 🎉' : 'Noch nichts im Verlauf.') + '</div>');
-            $('[data-tab=notifs]').innerHTML = '<span>🔔</span><em>Benachrichtigungen</em>' + (d.unseen ? ' <b class="vx-badge">' + d.unseen + '</b>' : '');
+                }).join('') + '</div>' : '<div class="vx-empty">' + (nfView === 'open' ? 'Keine offenen Benachrichtigungen. \uE071' : 'Noch nichts im Verlauf.') + '</div>');
+            $('[data-tab=notifs]').innerHTML = '<span>\uE030</span><em>Benachrichtigungen</em>' + (d.unseen ? ' <b class="vx-badge">' + d.unseen + '</b>' : '');
         }).catch(fail(box));
     }
     const NF_EXTRA = ['news', 'reports'];
@@ -1961,11 +1961,11 @@
     // ---------- Shop ----------
     const credits = n => '<span class="sh-cr">◈ ' + num(n) + '</span>';
     const LT = { subscription: 'Abo', permanent: 'Dauerhaft', instant: 'Sofort', duration: 'Zeitlich' };
-    const listingCard = l => '<div class="sh-card' + (l.active ? '' : ' off') + '">' + (l.image ? img(l.image, 'sh-img', '') : fileImg(l.image_id, 'sh-img') || '<span class="sh-img vx-noimg">🛒</span>')
+    const listingCard = l => '<div class="sh-card' + (l.active ? '' : ' off') + '">' + (l.image ? img(l.image, 'sh-img', '') : fileImg(l.image_id, 'sh-img') || '<span class="sh-img vx-noimg">\uE060</span>')
         + '<div class="sh-body"><b>' + esc(l.name) + '</b>' + (l.subtitle ? '<small>' + esc(l.subtitle) + '</small>' : '')
         + '<div class="sh-meta">' + credits(l.price) + (l.vrcplus_price !== null && l.vrcplus_price !== l.price ? ' <span class="sh-plus" title="Preis mit VRC+">VRC+ ' + num(l.vrcplus_price) + '</span>' : '')
         + ' · ' + esc(LT[l.type] || l.type) + (l.duration ? ' · ' + esc(l.duration + ' ' + l.duration_type) : '') + (l.kinds.length ? ' · ' + esc(l.kinds.join(', ')) : '') + '</div>'
-        + '<div class="sh-meta">' + (l.seller_id ? 'von <a href="#" data-user="' + esc(l.seller_id) + '">' + esc(l.seller) + '</a>' : esc(l.seller)) + (l.group ? ' · 🛡 ' + esc(l.group) : '') + (l.sold ? ' · ' + num(l.sold) + '× verkauft' : '') + (l.by_vrc ? ' · VRChat' : '') + '</div>'
+        + '<div class="sh-meta">' + (l.seller_id ? 'von <a href="#" data-user="' + esc(l.seller_id) + '">' + esc(l.seller) + '</a>' : esc(l.seller)) + (l.group ? ' · \uE029 ' + esc(l.group) : '') + (l.sold ? ' · ' + num(l.sold) + '× verkauft' : '') + (l.by_vrc ? ' · VRChat' : '') + '</div>'
         + (l.desc ? '<p class="sh-desc">' + esc(l.desc) + '</p>' : '') + '</div></div>';
     // VRChat-Store-Ansicht: Banner-Regale + Artikelkarten (Kaufen bewusst nur in VRChat / auf der Website)
     const ITEM = { portal: 'Portal', prop: 'Prop', bundle: 'Bundle', accessory: 'Accessoire', accessories: 'Accessoire', loadingscreen: 'Ladebildschirm', loading_screen: 'Ladebildschirm', emoji: 'Emoji', sticker: 'Sticker',
@@ -1993,18 +1993,18 @@
         if (!box) return;
         const { items, shops } = savedData;
         box.innerHTML = items.length || shops.length ? '<div class="st-head"><h3>★ Gemerkt</h3><span class="vx-small">' + items.length + ' Artikel · ' + shops.length + ' Shops</span></div>'
-            + (shops.length ? '<div class="st-shops">' + shops.map(x => '<span class="st-shopchip"><button type="button" class="chip" data-stshop="' + esc(x.target) + '">🛒 ' + esc(x.title) + '</button><button type="button" class="st-x" data-stunshop="' + esc(x.target) + '" title="Nicht mehr merken">✕</button></span>').join('') + '</div>' : '')
+            + (shops.length ? '<div class="st-shops">' + shops.map(x => '<span class="st-shopchip"><button type="button" class="chip" data-stshop="' + esc(x.target) + '">\uE060 ' + esc(x.title) + '</button><button type="button" class="st-x" data-stunshop="' + esc(x.target) + '" title="Nicht mehr merken">✕</button></span>').join('') + '</div>' : '')
             + (items.length ? '<div class="st-grid">' + items.map(storeCard).join('') + '</div>' : '') : '';
     }
     function openShop(target) {
         openModal('<div class="vx-loading">Lade Angebote …</div>');
         return api('shop_browse', { target }).then(d => {
             const fav = savedIds.shops.has(d.target);
-            shopPopup = '<div class="st-pop" data-sttarget="' + esc(d.target || '') + '" data-sttitle="' + esc(d.title) + '"><h2>🛒 ' + esc(d.title) + (d.seller ? ' <small class="vx-small">von ' + esc(d.seller) + '</small>' : '')
+            shopPopup = '<div class="st-pop" data-sttarget="' + esc(d.target || '') + '" data-sttitle="' + esc(d.title) + '"><h2>\uE060 ' + esc(d.title) + (d.seller ? ' <small class="vx-small">von ' + esc(d.seller) + '</small>' : '')
                 + (d.target ? ' <button type="button" class="btn btn-sm st-favshop' + (fav ? ' btn-gold' : '') + '" data-stsaveshop>' + (fav ? '★ Gemerkt' : '☆ Shop merken') + '</button>' : '') + '</h2>'
                 + (d.shelves.some(s => s.listings.length) ? d.shelves.filter(s => s.listings.length).map(sh => storeShelf(Object.assign({}, sh, { listings: sh.listings.map(l => Object.assign({ shop: d.title }, l)) }))).join('') : '<div class="vx-empty">Keine Angebote gefunden.</div>') + '</div>';
             openModal(shopPopup);
-        }).catch(x => openModal('<div class="vx-error">⚠ ' + esc(x.message) + '</div>'));
+        }).catch(x => openModal('<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'));
     }
     function toggleSave(kind, data, btn) {
         if (btn) btn.disabled = true;
@@ -2020,8 +2020,8 @@
         storeIdx[l.id] = l;
         const left = leftTxt(l.ends), plus = l.vrcplus_price !== null && l.vrcplus_price !== l.price;
         const fav = savedIds.items.has(l.id);
-        return '<div class="st-card' + (l.active === false ? ' off' : '') + '"><button type="button" class="st-fav' + (fav ? ' on' : '') + '" data-stfav="' + esc(l.id) + '" title="' + (fav ? 'Nicht mehr merken' : 'Merken') + '">' + (fav ? '★' : '☆') + '</button><button type="button" class="st-pic" data-stl="' + esc(l.id) + '" title="Details">' + (l.image ? img(l.image, 'st-img', '') : fileImg(l.image_id, 'st-img') || '<span class="st-img vx-noimg">🛒</span>')
-            + (left ? '<span class="st-left">⏱ ' + esc(left) + '</span>' : '') + '</button>'
+        return '<div class="st-card' + (l.active === false ? ' off' : '') + '"><button type="button" class="st-fav' + (fav ? ' on' : '') + '" data-stfav="' + esc(l.id) + '" title="' + (fav ? 'Nicht mehr merken' : 'Merken') + '">' + (fav ? '★' : '☆') + '</button><button type="button" class="st-pic" data-stl="' + esc(l.id) + '" title="Details">' + (l.image ? img(l.image, 'st-img', '') : fileImg(l.image_id, 'st-img') || '<span class="st-img vx-noimg">\uE060</span>')
+            + (left ? '<span class="st-left">\uE02A ' + esc(left) + '</span>' : '') + '</button>'
             + '<div class="st-info"><b data-no-i18n title="' + esc(l.name) + '">' + esc(l.name) + '</b><small>' + esc(itemLabel(l)) + '</small>'
             + '<div class="st-price">' + credits(l.price) + (plus ? ' <span class="st-plus">· ' + num(l.vrcplus_price) + ' mit VRC+</span>' : '') + '</div>'
             + '<a class="btn btn-sm btn-gold st-buy" href="' + esc(buyUrl(l)) + '" target="_blank" rel="noopener noreferrer" title="Kaufen geht nur in VRChat oder auf der VRChat-Website">Kaufen ↗</a></div></div>';
@@ -2053,7 +2053,7 @@
         const shelves = (d.shelves || []).map(s => Object.assign({}, s, { listings: storeFilter(s.listings, q, sort) })).filter(s => s.listings.length);
         const total = (d.shelves || []).reduce((n, s) => n + s.listings.length, 0);
         const head = $('#stHead');
-        if (!head) box.innerHTML = '<div class="st-head" id="stHead"><h3>🏬 ' + esc(d.found ? d.title || 'VRChat-Store' : 'VRChat-Store') + '</h3><button type="button" class="btn btn-sm" id="storeReload" title="Neu laden">⟳</button>'
+        if (!head) box.innerHTML = '<div class="st-head" id="stHead"><h3>\uE03E ' + esc(d.found ? d.title || 'VRChat-Store' : 'VRChat-Store') + '</h3><button type="button" class="btn btn-sm" id="storeReload" title="Neu laden">⟳</button>'
             + (total ? '<input type="search" id="stQ" placeholder="Im Store suchen …"><select id="stSort">' + Object.entries(ST_SORT).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select>' : '')
             + '<a class="nc-link" href="' + STORE_WEB + '" target="_blank" rel="noopener noreferrer">Store auf vrchat.com ↗</a></div><div id="stBody"></div>';
         $('#stBody').innerHTML = shelves.length ? shelves.map(storeShelf).join('')
@@ -2078,7 +2078,7 @@
         if (!l) return;
         const left = leftTxt(l.ends), fromPop = !!p.closest('.st-pop');
         openModal((fromPop ? '<button type="button" class="btn btn-sm" data-stback>← Zurück zum Shop</button>' : '') + (l.image ? img(l.image, 'vx-zoom', '') : fileImg(l.image_id, 'vx-zoom')) + '<h2>' + esc(l.name) + '</h2>' + (l.subtitle ? '<p class="vx-small">' + esc(l.subtitle) + '</p>' : '')
-            + '<p>' + credits(l.price) + (l.vrcplus_price !== null && l.vrcplus_price !== l.price ? ' · <span class="st-plus">' + num(l.vrcplus_price) + ' mit VRC+</span>' : '') + ' · ' + esc(itemLabel(l)) + (left ? ' · ⏱ ' + esc(left) : '') + '</p>'
+            + '<p>' + credits(l.price) + (l.vrcplus_price !== null && l.vrcplus_price !== l.price ? ' · <span class="st-plus">' + num(l.vrcplus_price) + ' mit VRC+</span>' : '') + ' · ' + esc(itemLabel(l)) + (left ? ' · \uE02A ' + esc(left) : '') + '</p>'
             + (l.desc ? '<p class="sh-desc" style="max-height:none">' + esc(l.desc) + '</p>' : '')
             + '<p class="vx-small">' + (l.seller ? 'von ' + (l.seller_id ? '<a href="#" data-user="' + esc(l.seller_id) + '">' + esc(l.seller) + '</a>' : esc(l.seller)) : '') + (l.by_vrc ? ' · VRChat' : '') + (l.sold ? ' · ' + num(l.sold) + '× verkauft' : '') + '</p>'
             + '<p><a class="btn btn-sm btn-gold" href="' + esc(buyUrl(l)) + '" target="_blank" rel="noopener noreferrer">Kaufen ↗</a> <span class="vx-small">Kaufen geht bewusst nur in VRChat oder auf der VRChat-Website.</span></p>');
@@ -2091,20 +2091,20 @@
             const active = d.subs.filter(s => s.active);
             box.innerHTML = '<div class="sh-kpis">'
                 + '<div class="sh-kpi"><span>◈</span><b>' + (d.balance === null ? '–' : num(d.balance)) + '</b><small>VRChat Credits</small></div>'
-                + '<div class="sh-kpi"><span>💎</span><b>' + (active.length ? 'aktiv' : 'kein Abo') + '</b><small>' + (active.length ? esc(active.map(s => s.name).join(', ')) + (active[0].expires ? ' · bis ' + esc(isoDate(active[0].expires)) : '') : 'VRC+') + '</small></div>'
-                + '<div class="sh-kpi"><span>🎟️</span><b>' + num(d.licenses) + '</b><small>aktive Lizenzen</small></div>'
-                + '<div class="sh-kpi"><span>🧾</span><b>' + num(d.purchases.length) + '</b><small>Käufe</small></div>'
-                + '<div class="sh-kpi"><span>🏷️</span><b>' + num(d.listings.length) + '</b><small>eigene Angebote</small></div></div>'
-                + (d.errors.length ? '<div class="vx-note small">ℹ Nicht verfügbar: ' + esc(d.errors.join(' · ')) + '</div>' : '')
+                + '<div class="sh-kpi"><span>\uE064</span><b>' + (active.length ? 'aktiv' : 'kein Abo') + '</b><small>' + (active.length ? esc(active.map(s => s.name).join(', ')) + (active[0].expires ? ' · bis ' + esc(isoDate(active[0].expires)) : '') : 'VRC+') + '</small></div>'
+                + '<div class="sh-kpi"><span>\uE071</span><b>' + num(d.licenses) + '</b><small>aktive Lizenzen</small></div>'
+                + '<div class="sh-kpi"><span>\uE044</span><b>' + num(d.purchases.length) + '</b><small>Käufe</small></div>'
+                + '<div class="sh-kpi"><span>\uE050</span><b>' + num(d.listings.length) + '</b><small>eigene Angebote</small></div></div>'
+                + (d.errors.length ? '<div class="vx-note small">\uE021 Nicht verfügbar: ' + esc(d.errors.join(' · ')) + '</div>' : '')
                 + '<p class="muted small">Kaufen geht bewusst nur im <a href="https://vrchat.com/home/marketplace" target="_blank" rel="noopener noreferrer">VRChat-Marktplatz</a> – hier kannst du alles in Ruhe ansehen.</p>'
                 + '<div id="shopSaved"></div><div id="shopStore"></div>'
-                + (d.subs.length ? '<div class="vx-sec" data-card="abos"><h3>💎 Abos</h3><div class="sh-list">' + d.subs.map(s => '<div class="sh-row"><b>' + esc(s.name) + '</b><span>' + (s.active ? '🟢 aktiv' : '⚪ ' + esc(s.status || 'beendet')) + '</span><span class="muted small">'
+                + (d.subs.length ? '<div class="vx-sec" data-card="abos"><h3>\uE064 Abos</h3><div class="sh-list">' + d.subs.map(s => '<div class="sh-row"><b>' + esc(s.name) + '</b><span>' + (s.active ? '\uE100 aktiv' : '\uE105 ' + esc(s.status || 'beendet')) + '</span><span class="muted small">'
                     + esc([({ year: 'jährlich', month: 'monatlich' })[s.period] || s.period, s.store, s.gift ? 'Geschenk' : '', s.starts ? 'seit ' + isoDate(s.starts) : '', s.expires ? 'bis ' + isoDate(s.expires) : ''].filter(Boolean).join(' · ')) + '</span></div>').join('') + '</div></div>' : '')
-                + '<div class="vx-sec" data-card="kaeufe"><h3>🧾 Meine Käufe</h3>' + (d.purchases.length ? '<div class="sh-list">' + d.purchases.map(p => '<div class="sh-row">' + (fileImg(p.image_id, 'sh-thumb') || '<span class="sh-thumb vx-noimg">🛒</span>')
+                + '<div class="vx-sec" data-card="kaeufe"><h3>\uE044 Meine Käufe</h3>' + (d.purchases.length ? '<div class="sh-list">' + d.purchases.map(p => '<div class="sh-row">' + (fileImg(p.image_id, 'sh-thumb') || '<span class="sh-thumb vx-noimg">\uE060</span>')
                     + '<b>' + esc(p.name) + (p.subtitle ? ' <small>' + esc(p.subtitle) + '</small>' : '') + '</b><span>' + credits(p.price) + '</span><span class="muted small">' + esc(isoDate(p.date))
-                    + (p.seller ? ' · von <a href="#" data-user="' + esc(p.seller_id) + '">' + esc(p.seller) + '</a>' : '') + (p.gift ? ' · 🎁 ' + esc(p.receiver ? 'an ' + p.receiver : 'Geschenk') : '')
+                    + (p.seller ? ' · von <a href="#" data-user="' + esc(p.seller_id) + '">' + esc(p.seller) + '</a>' : '') + (p.gift ? ' · \uE062 ' + esc(p.receiver ? 'an ' + p.receiver : 'Geschenk') : '')
                     + (p.end ? ' · bis ' + esc(isoDate(p.end)) : '') + (p.recurs ? ' · verlängert sich' : '') + (p.active ? '' : ' · abgelaufen') + '</span></div>').join('') + '</div>' : '<div class="vx-empty">Noch nichts gekauft.</div>') + '</div>'
-                + (d.listings.length ? '<div class="vx-sec" data-card="angebote"><h3>🏷️ Meine Angebote</h3><div class="sh-grid">' + d.listings.map(listingCard).join('') + '</div></div>' : '');
+                + (d.listings.length ? '<div class="vx-sec" data-card="angebote"><h3>\uE050 Meine Angebote</h3><div class="sh-grid">' + d.listings.map(listingCard).join('') + '</div></div>' : '');
             renderSaved(); loadSaved().then(loadStore);
         }).catch(fail(box));
     }
@@ -2134,12 +2134,12 @@
             const hv = d.heat.flat().filter(v => v !== null), hmax = Math.max(1, ...hv), hmin = hv.length ? Math.min(...hv) : 0;
             const fr = d.friends || { n: 0, online: 0 };
             box.innerHTML = '<div class="sh-kpis">'
-                + '<div class="sh-kpi big"><span>🌍</span><b>' + (d.now === null ? '–' : num(d.now)) + '</b><small>gerade in VRChat' + (diff !== null ? ' · <span class="' + (diff >= 0 ? 'up' : 'down') + '">' + (diff >= 0 ? '▲ +' : '▼ ') + diff + ' % zu gestern</span>' : '') + '</small></div>'
-                + '<div class="sh-kpi"><span>📈</span><b>' + (d.max === null ? '–' : num(d.max)) + '</b><small>Spitze (' + (gDays === 1 ? '24 Std.' : gDays + ' Tage') + ')</small></div>'
-                + '<div class="sh-kpi"><span>📉</span><b>' + (d.min === null ? '–' : num(d.min)) + '</b><small>Tiefstwert</small></div>'
+                + '<div class="sh-kpi big"><span>\uE03D</span><b>' + (d.now === null ? '–' : num(d.now)) + '</b><small>gerade in VRChat' + (diff !== null ? ' · <span class="' + (diff >= 0 ? 'up' : 'down') + '">' + (diff >= 0 ? '▲ +' : '▼ ') + diff + ' % zu gestern</span>' : '') + '</small></div>'
+                + '<div class="sh-kpi"><span>\uE055</span><b>' + (d.max === null ? '–' : num(d.max)) + '</b><small>Spitze (' + (gDays === 1 ? '24 Std.' : gDays + ' Tage') + ')</small></div>'
+                + '<div class="sh-kpi"><span>\uE055</span><b>' + (d.min === null ? '–' : num(d.min)) + '</b><small>Tiefstwert</small></div>'
                 + '<div class="sh-kpi"><span>⌀</span><b>' + (d.avg === null ? '–' : num(d.avg)) + '</b><small>Durchschnitt</small></div>'
-                + '<div class="sh-kpi"><span>🏆</span><b>' + (d.record ? num(d.record.online) : '–') + '</b><small>Rekord' + (d.record ? ' · ' + ago2(d.record.ts) : '') + '</small></div>'
-                + '<div class="sh-kpi"><span>👥</span><b>' + num(fr.online) + ' / ' + num(fr.n) + '</b><small>deiner Freund*innen im Spiel</small></div></div>'
+                + '<div class="sh-kpi"><span>\uE063</span><b>' + (d.record ? num(d.record.online) : '–') + '</b><small>Rekord' + (d.record ? ' · ' + ago2(d.record.ts) : '') + '</small></div>'
+                + '<div class="sh-kpi"><span>\uE03A</span><b>' + num(fr.online) + ' / ' + num(fr.n) + '</b><small>deiner Freund*innen im Spiel</small></div></div>'
                 + '<div class="vx-sec" data-card="spieler-online"><h3>Spieler online <span class="chips gl-days">' + [[1, '24 Std.'], [7, '7 Tage'], [30, '30 Tage'], [365, '1 Jahr']].map(([v, l]) => '<button type="button" class="chip' + (v === gDays ? ' on' : '') + '" data-gdays="' + v + '">' + l + '</button>').join('') + '</span></h3>'
                 + (path ? '<svg class="gl-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><path d="' + path + ' L' + W + ' ' + H + ' L0 ' + H + ' Z" class="gl-area"/><path d="' + path + '" class="gl-line"/></svg>'
                     + '<div class="gl-axis"><span>' + ago2(d.series[0][0]) + '</span><span>' + d.samples + ' Messpunkte</span><span>' + ago2(d.series[d.series.length - 1][0]) + '</span></div>'
@@ -2149,19 +2149,19 @@
                     + Array.from({ length: 24 }, (_, h) => '<span class="gl-h">' + (h % 3 ? '' : h) + '</span>').join('')
                     + d.heat.map((row, i) => '<span class="gl-d">' + days[i] + '</span>' + row.map((v, h) => '<i title="' + days[i] + ' ' + h + ' Uhr: ' + (v === null ? 'keine Daten' : num(v)) + '" style="opacity:' + (v === null ? 0.06 : (0.15 + 0.85 * (v - hmin) / Math.max(1, hmax - hmin)).toFixed(2)) + '"></i>').join('')).join('')
                     + '</div></div>' : '')
-                + '<div class="vx-sec" data-card="beliebte-welten"><h3>🔥 Gerade beliebte Welten</h3><div id="hotWorlds">' + (hotHtml || '') + '</div></div>';
+                + '<div class="vx-sec" data-card="beliebte-welten"><h3>\uE066 Gerade beliebte Welten</h3><div id="hotWorlds">' + (hotHtml || '') + '</div></div>';
         }).catch(fail(box));
         if (!loaded.hot) api('hot_worlds').then(d => {
             loaded.hot = true;
             const hw = $('#hotWorlds');
-            hotHtml = d.worlds.length ? '<div class="gl-worlds">' + d.worlds.map((w, i) => '<a href="#" class="gl-w" data-world="' + esc(w.id) + '">' + img(w.thumb, 'gl-wimg', '') + '<span class="gl-rank">' + (i + 1) + '</span><b>' + esc(w.name) + '</b><small>👥 ' + num(w.occupants) + ' · ⭐ ' + num(w.favorites) + ' · von ' + esc(w.author) + '</small></a>').join('') + '</div>' : '<div class="vx-empty">Keine Daten.</div>';
+            hotHtml = d.worlds.length ? '<div class="gl-worlds">' + d.worlds.map((w, i) => '<a href="#" class="gl-w" data-world="' + esc(w.id) + '">' + img(w.thumb, 'gl-wimg', '') + '<span class="gl-rank">' + (i + 1) + '</span><b>' + esc(w.name) + '</b><small>\uE03A ' + num(w.occupants) + ' · \uE02E ' + num(w.favorites) + ' · von ' + esc(w.author) + '</small></a>').join('') + '</div>' : '<div class="vx-empty">Keine Daten.</div>';
             if (hw) hw.innerHTML = hotHtml;
         }).catch(fail($('#hotWorlds') || box));
     }
     $('#globalBox').addEventListener('click', e => { const b = e.target.closest('[data-gdays]'); if (b) { gDays = +b.dataset.gdays; loadGlobal(); } });
 
     // ---------- Moderation ----------
-    const MT = { block: '⛔ Blockiert', mute: '🔇 Stummgeschaltet', unmute: '🔊 Immer hören', hideAvatar: '🙈 Avatar ausgeblendet', showAvatar: '👁 Avatar immer zeigen', interactOff: '✋ Interaktion aus', interactOn: '🤝 Interaktion an', muteChat: '💬 Chat stumm' };
+    const MT = { block: '\uE024 Blockiert', mute: '\uE04A Stummgeschaltet', unmute: '\uE049 Immer hören', hideAvatar: '\uE033 Avatar ausgeblendet', showAvatar: '\uE032 Avatar immer zeigen', interactOff: '\uE024 Interaktion aus', interactOn: '\uE03A Interaktion an', muteChat: '\uE03F Chat stumm' };
     function loadModeration() {
         const box = $('#modBox');
         loading(box);
@@ -2206,7 +2206,7 @@
         }
         api('search', { q }).then(d => {
             box.innerHTML = d.users.length ? '<div class="vx-grid">' + d.users.map(u => '<div class="vx-friend" data-user="' + esc(u.id) + '" tabindex="0" role="button">' + img(u.image, 'vx-av', u.name)
-                + '<span class="vx-f-main"><span class="vx-f-name">' + statusDot(u.status) + '<b style="color:' + esc(tcol(u)) + '">' + esc(u.name) + '</b>' + (u.is_friend ? ' 🤝' : '') + '</span><span class="vx-f-sd">' + esc(u.trust[0]) + (u.status_desc ? ' · ' + esc(u.status_desc) : '') + '</span></span></div>').join('') + '</div>'
+                + '<span class="vx-f-main"><span class="vx-f-name">' + statusDot(u.status) + '<b style="color:' + esc(tcol(u)) + '">' + esc(u.name) + '</b>' + (u.is_friend ? ' \uE03A' : '') + '</span><span class="vx-f-sd">' + esc(u.trust[0]) + (u.status_desc ? ' · ' + esc(u.status_desc) : '') + '</span></span></div>').join('') + '</div>'
                 : '<div class="vx-empty">Niemanden gefunden.</div>';
         }).catch(fail(box));
     });
@@ -2291,9 +2291,9 @@
         api('user_mutuals', { id: u.id }).then(d => {
             const fr = d.friends || [], gr = d.groups || [];
             const chip = m => '<button type="button" class="vx-mchip" data-user="' + esc(m.id) + '">' + img(m.image, 'vx-av xs', m.name) + statusDot(m.state === 'offline' ? 'offline' : (m.status || 'offline')) + esc(m.name) + '</button>';
-            box.innerHTML = '<div class="vx-small">👥 <b>' + fr.length + '</b> gemeinsame Freunde' + (d.friends_error ? ' <span class="muted">(' + esc(d.friends_error) + ')</span>' : '') + '</div>'
+            box.innerHTML = '<div class="vx-small">\uE03A <b>' + fr.length + '</b> gemeinsame Freunde' + (d.friends_error ? ' <span class="muted">(' + esc(d.friends_error) + ')</span>' : '') + '</div>'
                 + (fr.length ? '<div class="vx-mchips">' + fr.slice(0, 40).map(chip).join('') + (fr.length > 40 ? '<span class="vx-small">… und ' + (fr.length - 40) + ' weitere</span>' : '') + '</div>' : '')
-                + '<div class="vx-small" style="margin-top:6px">🛡️ <b>' + gr.length + '</b> gemeinsame Gruppen</div>'
+                + '<div class="vx-small" style="margin-top:6px">\uE029 <b>' + gr.length + '</b> gemeinsame Gruppen</div>'
                 + (gr.length ? '<div class="vx-mchips">' + gr.map(g => '<button type="button" class="vx-mchip" data-opengroup="' + esc(g.id) + '">' + img(g.icon, 'vx-av xs', g.name) + esc(g.name) + (g.members ? ' <small>' + g.members + '</small>' : '') + '</button>').join('') + '</div>' : '');
         }).catch(x => { box.innerHTML = '<div class="vx-small muted">' + esc(x.message) + '</div>'; });
     }
@@ -2309,22 +2309,22 @@
             const cur = d.groups.some(g => g.id === box.dataset.cur) ? box.dataset.cur : ((d.groups.find(g => g.member) || d.groups[0]).id);
             box.dataset.cur = cur;
             // 9.5.3: EIN Bedienelement – die Karte zeigt die gewählte Gruppe (Bild, Name, Mitglied seit); aufgeklappt stehen oben die anderen Gruppen zur Wahl und darunter die Moderations-Aktionen (kein zusätzliches Auswahlfeld mehr)
-            const sw = d.groups.length > 1 ? '<div class="vx-umod-sw" role="group" aria-label="Gruppe wählen">' + d.groups.map(g2 => '<button type="button" class="vx-umod-opt" data-umodsel="' + esc(g2.id) + '" aria-pressed="' + (g2.id === cur ? 'true' : 'false') + '">' + img(g2.icon, 'vx-g-icon xs', '') + '<span>' + esc(g2.name) + '</span>' + (g2.member ? '<i title="Mitglied">✅</i>' : '') + '</button>').join('') + '</div>' : '';
+            const sw = d.groups.length > 1 ? '<div class="vx-umod-sw" role="group" aria-label="Gruppe wählen">' + d.groups.map(g2 => '<button type="button" class="vx-umod-opt" data-umodsel="' + esc(g2.id) + '" aria-pressed="' + (g2.id === cur ? 'true' : 'false') + '">' + img(g2.icon, 'vx-g-icon xs', '') + '<span>' + esc(g2.name) + '</span>' + (g2.member ? '<i title="Mitglied">\uE01F</i>' : '') + '</button>').join('') + '</div>' : '';
             box.innerHTML = d.groups.map(g => {
                 const m = g.member, roleName = id => (g.roles.find(r => r.id === id) || {}).name || '';
                 const b = (act, label, cls, extra) => '<button type="button" class="btn btn-sm ' + (cls || '') + '" data-umod="' + act + '" data-g="' + esc(g.id) + '"' + (extra || '') + '>' + label + '</button>';
                 const rn = m ? m.roles.map(roleName).filter(Boolean) : [];
                 return '<details class="vx-umod" data-g="' + esc(g.id) + '"' + (open.has(g.id) ? ' open' : '') + (g.id === cur ? '' : ' hidden') + '><summary>' + img(g.icon, 'vx-g-icon sm', '') + '<span class="vx-umod-t"><b>' + esc(g.name) + '</b><small>'
-                    + (m ? '✅ Mitglied seit ' + esc(isoDate(m.joined)) + (m.rep ? ' · ★' : '') : '— kein Mitglied') + (rn.length ? ' · 🎭 ' + esc(rn.slice(0, 3).join(', ')) + (rn.length > 3 ? ' +' + (rn.length - 3) : '') : '') + '</small></span><span class="vx-umod-c" aria-hidden="true">▾</span></summary><div class="vx-umod-b">' + sw
+                    + (m ? '\uE01F Mitglied seit ' + esc(isoDate(m.joined)) + (m.rep ? ' · ★' : '') : '— kein Mitglied') + (rn.length ? ' · \uE06E ' + esc(rn.slice(0, 3).join(', ')) + (rn.length > 3 ? ' +' + (rn.length - 3) : '') : '') + '</small></span><span class="vx-umod-c" aria-hidden="true">▾</span></summary><div class="vx-umod-b">' + sw
                     + (m && m.roles.length ? '<div>' + m.roles.filter(roleName).map(r => '<span class="vx-pill vx-role">' + esc(roleName(r)) + (gcan(g, 'group-roles-assign') ? '<button type="button" data-umod="unrole" data-g="' + esc(g.id) + '" data-role="' + esc(r) + '" title="Rolle entziehen">×</button>' : '') + '</span>').join('') + '</div>' : '')
                     + '<span class="vx-u-btns">'
                     + (m && gcan(g, 'group-roles-assign') && g.roles.length ? '<select class="vx-rolesel" data-umodrole="' + esc(g.id) + '"><option value="">＋ Rolle</option>' + g.roles.filter(r => !m.roles.includes(r.id)).map(r => '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>').join('') + '</select>' : '')
-                    + (!m && gcan(g, 'group-invites-manage') ? b('invite', '✉ Einladen', 'btn-gold') : '')
-                    + (m && (gcan(g, 'group-members-remove') || gcan(g, 'group-members-manage')) ? b('kick', '👢 Entfernen') : '')
-                    + (gcan(g, 'group-bans-manage') ? b('ban', '🔨 Bannen', 'btn-danger') + b('unban', 'Bann aufheben') : '')
+                    + (!m && gcan(g, 'group-invites-manage') ? b('invite', '\uE040 Einladen', 'btn-gold') : '')
+                    + (m && (gcan(g, 'group-members-remove') || gcan(g, 'group-members-manage')) ? b('kick', '\uE01C Entfernen') : '')
+                    + (gcan(g, 'group-bans-manage') ? b('ban', '\uE03C Bannen', 'btn-danger') + b('unban', 'Bann aufheben') : '')
                     + '<button type="button" class="btn btn-sm" data-opengroup="' + esc(g.id) + '">Gruppe öffnen</button></span></div></details>';
             }).join('');
-        }).catch(x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
+        }).catch(x => { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'; });
     }
     document.addEventListener('click', e => {
         const o = e.target.closest && e.target.closest('[data-umodsel]'); if (!o) return;
@@ -2356,8 +2356,8 @@
     // ---------- VRChat-Kalender ----------
     // 9.9.4: Entdecken (discover/featured/search), nächstes Event je Gruppe, Bearbeiten, Serie, Sprachen/Tags/Bild, Event ↔ Instanz.
     // Orientierung an VRCX (Gruppenkalender: Entdecken, Folgen) nur als Idee – kein Code übernommen, eigene Umsetzung.
-    const CAT = { hangout: '💬 Treffen', gaming: '🎮 Gaming', music: '🎵 Musik', dance: '💃 Tanz', performance: '🎭 Auftritt', arts: '🎨 Kunst', education: '📚 Bildung', exploration: '🧭 Erkunden',
-                  film_media: '🎬 Film & Medien', avatars: '🦊 Avatare', wellness: '🧘 Wohlfühlen', roleplaying: '🐉 Rollenspiel', other: '📦 Sonstiges' };
+    const CAT = { hangout: '\uE03F Treffen', gaming: '\uE05C Gaming', music: '\uE048 Musik', dance: '\uE039 Tanz', performance: '\uE06E Auftritt', arts: '\uE06A Kunst', education: '\uE051 Bildung', exploration: '\uE04E Erkunden',
+                  film_media: '\uE047 Film & Medien', avatars: '\uE06D Avatare', wellness: '\uE039 Wohlfühlen', roleplaying: '\uE06D Rollenspiel', other: '\uE05F Sonstiges' };
     const CAL_PF = { standalonewindows: 'PC', android: 'Quest', ios: 'iOS' };
     let calData = null, calMode = 'mine', calDisc = { kind: 'discover', items: [], cursor: '', next: 0, more: false, q: '' };
     const calLangName = c => (calData && calData.langs && calData.langs[c]) || c;
@@ -2365,31 +2365,31 @@
     const localInput = s => { const d = new Date(s * 1000), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); };
     const RECF = { daily: 'täglich', weekly: 'wöchentlich', monthly: 'monatlich', yearly: 'jährlich' };
     function recText(e) {
-        if (e.kind === 'occurrence') return '🔁 Teil einer Serie';
+        if (e.kind === 'occurrence') return '\uE00D Teil einer Serie';
         if (e.kind !== 'series') return '';
         const r = e.rec;
-        return '🔁 Serie' + (r ? ' (' + (r.interval > 1 ? 'alle ' + r.interval + ' · ' : '') + (RECF[r.frequency] || r.frequency) + (r.days && r.days.length ? ' ' + r.days.join('/') : '') + ')' : '');
+        return '\uE00D Serie' + (r ? ' (' + (r.interval > 1 ? 'alle ' + r.interval + ' · ' : '') + (RECF[r.frequency] || r.frequency) + (r.days && r.days.length ? ' ' + r.days.join('/') : '') + ')' : '');
     }
     function calCard(e, o) {
         const now = Date.now() / 1000, live = e.start <= now && e.end > now;
-        const pills = (e.featured ? '<span class="vx-pill" style="--pc:#ffd24a">⭐ hervorgehoben</span>' : '') + (live ? '<span class="vx-pill" style="--pc:#50fa7b">läuft gerade</span>' : '')
+        const pills = (e.featured ? '<span class="vx-pill" style="--pc:#ffd24a">\uE02E hervorgehoben</span>' : '') + (live ? '<span class="vx-pill" style="--pc:#50fa7b">läuft gerade</span>' : '')
             + (e.tags || []).map(t => '<span class="vx-pill">#' + esc(t) + '</span>').join('');
-        return '<div class="vx-cal' + (e.following ? ' fav' : '') + (live ? ' live' : '') + '">' + (e.image ? img(e.image, 'vx-cal-img', '') : '<span class="vx-cal-img vx-noimg">📅</span>')
+        return '<div class="vx-cal' + (e.following ? ' fav' : '') + (live ? ' live' : '') + '">' + (e.image ? img(e.image, 'vx-cal-img', '') : '<span class="vx-cal-img vx-noimg">\uE04D</span>')
             + '<div class="vx-cal-main"><b>' + esc(e.title) + '</b>' + (pills ? '<span>' + pills + '</span>' : '')
-            + '<small>🕐 ' + esc(hhmm(e.start)) + '–' + esc(hhmm(e.end)) + (o.discover ? ' · ' + esc(new Date(e.start * 1000).toLocaleDateString(nxLoc(), { weekday: 'short', day: '2-digit', month: '2-digit' })) : '')
+            + '<small>\uE02A ' + esc(hhmm(e.start)) + '–' + esc(hhmm(e.end)) + (o.discover ? ' · ' + esc(new Date(e.start * 1000).toLocaleDateString(nxLoc(), { weekday: 'short', day: '2-digit', month: '2-digit' })) : '')
             + ' · ' + (e.owner_icon ? '<img class="vx-cal-ico" src="' + esc(e.owner_icon) + '" alt="" loading="lazy">' : '') + '<a href="#" data-opengroup="' + esc(e.group) + '">' + esc(e.owner || e.group_name || 'Gruppe') + '</a> · ' + esc(CAT[e.category] || e.category || '')
-            + (e.access === 'public' ? ' · 🌍 öffentlich' : ' · 🔒 Gruppe') + '</small>'
-            + '<small>⭐ ' + e.interested + (e.friends ? ' · 👥 ' + e.friends + ' Freunde' : '') + (e.linked ? ' · 🔗 ' + e.linked + ' Instanz' + (e.linked === 1 ? '' : 'en') : '')
-            + (e.platforms.length ? ' · ' + e.platforms.map(p => CAL_PF[p] || p).join('/') : '') + (e.languages.length ? ' · 🗣 ' + e.languages.map(calLangName).map(esc).join(', ') : '')
-            + (recText(e) ? ' · ' + esc(recText(e)) : '') + (e.draft ? ' · 📝 Entwurf' : '') + '</small>'
+            + (e.access === 'public' ? ' · \uE03D öffentlich' : ' · \uE026 Gruppe') + '</small>'
+            + '<small>\uE02E ' + e.interested + (e.friends ? ' · \uE03A ' + e.friends + ' Freunde' : '') + (e.linked ? ' · \uE013 ' + e.linked + ' Instanz' + (e.linked === 1 ? '' : 'en') : '')
+            + (e.platforms.length ? ' · ' + e.platforms.map(p => CAL_PF[p] || p).join('/') : '') + (e.languages.length ? ' · \uE03F ' + e.languages.map(calLangName).map(esc).join(', ') : '')
+            + (recText(e) ? ' · ' + esc(recText(e)) : '') + (e.draft ? ' · \uE002 Entwurf' : '') + '</small>'
             + (e.html ? '<details><summary>Beschreibung</summary><div class="fmt">' + e.html + '</div></details>' : '') + '</div>'
             + '<span class="vx-m-acts"><button type="button" class="btn btn-sm' + (e.following ? ' btn-gold' : '') + '" data-calfollow="' + esc(e.id) + '" data-g="' + esc(e.group) + '" data-on="' + (e.following ? '' : '1') + '">' + (e.following ? '★ Interessiert' : '☆ Interessiert') + '</button>'
-            + '<button type="button" class="btn btn-sm" data-caljoin="' + esc(e.id) + '" data-g="' + esc(e.group) + '" title="Verknüpfte Instanz oder offene Gruppen-Instanzen anzeigen">' + (e.linked ? '🚪 Beitreten' : '🚪 Instanzen') + '</button>'
+            + '<button type="button" class="btn btn-sm" data-caljoin="' + esc(e.id) + '" data-g="' + esc(e.group) + '" title="Verknüpfte Instanz oder offene Gruppen-Instanzen anzeigen">' + (e.linked ? '\uE01C Beitreten' : '\uE01C Instanzen') + '</button>'
             + '<a class="btn btn-sm" href="https://vrchat.com/home/group/' + encodeURIComponent(e.group) + '/calendar/' + encodeURIComponent(e.id) + '" target="_blank" rel="noopener noreferrer" title="Auf vrchat.com öffnen">↗</a>'
-            + '<a class="btn btn-sm" href="nexus.php?ics_event=' + encodeURIComponent(e.group + '/' + e.id) + '" title="Als .ics-Datei (VRChat)">⬇ .ics</a>'
+            + '<a class="btn btn-sm" href="nexus.php?ics_event=' + encodeURIComponent(e.group + '/' + e.id) + '" title="Als .ics-Datei (VRChat)">\uE006 .ics</a>'
             + '<button type="button" class="btn btn-sm" data-calreload="' + esc(e.id) + '" data-g="' + esc(e.group) + '" title="Dieses Event neu laden">⟳</button>'
-            + (o.canEdit ? '<button type="button" class="btn btn-sm" data-caledit="' + esc(e.id) + '" title="Event bearbeiten">✏</button>' : '')
-            + (o.canEdit ? '<button type="button" class="btn btn-sm btn-danger" data-caldel="' + esc(e.id) + '" data-g="' + esc(e.group) + '" title="Event löschen">🗑</button>' : '') + '</span></div>';
+            + (o.canEdit ? '<button type="button" class="btn btn-sm" data-caledit="' + esc(e.id) + '" title="Event bearbeiten">\uE002</button>' : '')
+            + (o.canEdit ? '<button type="button" class="btn btn-sm btn-danger" data-caldel="' + esc(e.id) + '" data-g="' + esc(e.group) + '" title="Event löschen">\uE001</button>' : '') + '</span></div>';
     }
     const calAll = () => (calData ? calData.events : []).concat(calDisc.items);
     function loadCalendar(refresh) {
@@ -2397,15 +2397,15 @@
         if (!calData || refresh) loading(box, 'Lade VRChat-Kalender …');
         api('calendar', { refresh: refresh ? 1 : '' }).then(d => {
             calData = d;
-            $('#calInfo').innerHTML = (d.error ? '<span class="bad">⚠ ' + esc(d.error) + '</span> · ' : '') + d.events.length + ' Events · abgerufen ' + (d.refreshed ? esc(ago(d.refreshed)) : 'noch nie');
+            $('#calInfo').innerHTML = (d.error ? '<span class="bad">\uE01E ' + esc(d.error) + '</span> · ' : '') + d.events.length + ' Events · abgerufen ' + (d.refreshed ? esc(ago(d.refreshed)) : 'noch nie');
             const gs = [...new Map(d.events.map(e => [e.group, e.group_name])).entries()];
             const sel = $('#calGroup'), keep = sel.value;
             sel.innerHTML = '<option value="">Alle Gruppen</option>' + gs.map(([id, n]) => '<option value="' + esc(id) + '">' + esc(n || id) + '</option>').join('');
             sel.value = keep;
-            if (d.app) $('#calSync').innerHTML = '<p class="vx-small">📅 Alle Events als Kalender-Datei für Outlook / Google / Handy:</p><a class="btn btn-sm" href="nexus.php?ics=1">⬇ Als .ics speichern</a>';
+            if (d.app) $('#calSync').innerHTML = '<p class="vx-small">\uE04D Alle Events als Kalender-Datei für Outlook / Google / Handy:</p><a class="btn btn-sm" href="nexus.php?ics=1">\uE006 Als .ics speichern</a>';
             else {
-            $('#calSync').innerHTML = (d.can_link ? '<label class="vx-auto"><input type="checkbox" id="calLink"' + (d.linked ? ' checked' : '') + '> 🔄 Mit dem Dashboard-Kalender synchronisieren (privat, aktualisiert sich automatisch)</label>' : '<p class="vx-small">Für die Kalender-Verbindung fehlt dir das Recht „Kalender bearbeiten“.</p>')
-                    + '<p class="vx-small">📱 Abo-Link für Handy / Outlook / Google-Kalender:</p><div class="vx-icsrow"><code>' + esc(d.ics) + '</code><button type="button" class="btn btn-sm" data-copy="' + esc(d.ics) + '">⧉</button><button type="button" class="btn btn-sm btn-danger" id="icsReset" title="Neuen geheimen Link erzeugen">↻</button></div>';
+            $('#calSync').innerHTML = (d.can_link ? '<label class="vx-auto"><input type="checkbox" id="calLink"' + (d.linked ? ' checked' : '') + '> \uE00D Mit dem Dashboard-Kalender synchronisieren (privat, aktualisiert sich automatisch)</label>' : '<p class="vx-small">Für die Kalender-Verbindung fehlt dir das Recht „Kalender bearbeiten“.</p>')
+                    + '<p class="vx-small">\uE05B Abo-Link für Handy / Outlook / Google-Kalender:</p><div class="vx-icsrow"><code>' + esc(d.ics) + '</code><button type="button" class="btn btn-sm" data-copy="' + esc(d.ics) + '">⧉</button><button type="button" class="btn btn-sm btn-danger" id="icsReset" title="Neuen geheimen Link erzeugen">↻</button></div>';
                 const cl = $('#calLink');
                 if (cl) cl.addEventListener('change', () => api('calendar_link', { on: cl.checked ? 1 : '' }).then(r => toast(r.msg)).catch(x => { toast(x.message, true); cl.checked = !cl.checked; }));
                 $('#icsReset').addEventListener('click', async () => { if ((await UI.confirmAsk('Neuen Abo-Link erzeugen? Der alte funktioniert dann nicht mehr.'))) api('ics_reset').then(r => { toast(r.msg); loadCalendar(false); }).catch(x => toast(x.message, true)); });
@@ -2468,7 +2468,7 @@
         api(k === 'discover' ? 'cal_discover' : k === 'featured' ? 'cal_featured' : 'cal_search', args).then(d => {
             calDisc.items = calDisc.items.concat(d.items || []); calDisc.cursor = d.cursor || ''; calDisc.next = d.next || 0; calDisc.more = !!d.more; calDisc.note = d.unavailable ? d.msg : '';
             renderDisc();
-        }).catch(x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; }).finally(() => { $('#calDiscMore').disabled = false; });
+        }).catch(x => { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'; }).finally(() => { $('#calDiscMore').disabled = false; });
     }
     $('#calDiscForm').addEventListener('submit', e => { e.preventDefault(); discoverRun(true, 'discover'); });
     $('#calFeatured').addEventListener('click', () => discoverRun(true, 'featured'));
@@ -2523,7 +2523,7 @@
         if (e.rec) { f.rec_freq.value = e.rec.frequency || 'weekly'; f.rec_interval.value = e.rec.interval || 1; if (e.rec.timezone) f.rec_tz.value = e.rec.timezone; $$('input[name=rd]', f).forEach(c => { c.checked = (e.rec.days || []).includes(c.value); });
             const en = e.rec.end; f.rec_end.value = en && en.type ? en.type : 'none'; if (en && en.date) f.rec_end_date.value = String(en.date).slice(0, 16); if (en && en.count) f.rec_count.value = en.count; }
         calRecShow(); calRoles(e.group, e.roles || []);
-        $('#calFormTitle').textContent = '✏ Event bearbeiten'; $('#calFormGo').textContent = 'Änderungen speichern'; $('#calFormCancel').hidden = false;
+        $('#calFormTitle').textContent = '\uE002 Event bearbeiten'; $('#calFormGo').textContent = 'Änderungen speichern'; $('#calFormCancel').hidden = false;
         setCalMode('mine'); f.scrollIntoView({ block: 'nearest' }); f.title.focus();
     }
     calForm().group.addEventListener('change', () => { if (!calFormEditing()) calRoles(calForm().group.value, []); });
@@ -2538,7 +2538,7 @@
     });
     $('#calImgClear').addEventListener('click', () => calImage(''));
     $('#calImgPick').addEventListener('click', () => {
-        openModal('<h3>🖼 Bild aus der Galerie</h3><div id="calPick" class="vx-calpick"></div>');
+        openModal('<h3>\uE045 Bild aus der Galerie</h3><div id="calPick" class="vx-calpick"></div>');
         loading($('#calPick'), 'Lade Galerie …');
         api('cal_photos').then(d => { $('#calPick').innerHTML = d.items.length ? d.items.map(p => '<button type="button" data-calpick="' + esc(p.id) + '" aria-label="Dieses Bild wählen"><img src="' + esc(p.img) + '" alt="" loading="lazy"></button>').join('') : '<div class="vx-empty">Deine Galerie ist leer.</div>'; }).catch(fail($('#calPick')));
     });
@@ -2562,7 +2562,7 @@
     function calInstances(d, e) {
         const rows = d.items.map(i => '<div class="vx-member"><span>' + esc(i.world || i.loc.world_name || 'Instanz') + ' <small>#' + esc(i.loc.name || '') + '</small></span><small>' + i.users + (i.capacity ? '/' + i.capacity : '') + ' Personen</small><span class="vx-m-acts">'
             + '<a class="btn btn-sm btn-gold" href="' + esc(launch(i.loc.location)) + '">▶ Beitreten</a></span></div>').join('');
-        openModal('<h3>🚪 ' + esc(e ? e.title : 'Event') + '</h3>' + (d.linked ? '<p class="vx-small">🔗 Mit diesem Event verknüpfte Instanz(en):</p>' : '<p class="vx-small">Keine mit dem Event verknüpfte Instanz bekannt – hier die offenen Instanzen der Gruppe:</p>')
+        openModal('<h3>\uE01C ' + esc(e ? e.title : 'Event') + '</h3>' + (d.linked ? '<p class="vx-small">\uE013 Mit diesem Event verknüpfte Instanz(en):</p>' : '<p class="vx-small">Keine mit dem Event verknüpfte Instanz bekannt – hier die offenen Instanzen der Gruppe:</p>')
             + (rows ? '<div class="vx-members">' + rows + '</div>' : '<div class="vx-empty">Gerade ist keine Instanz der Gruppe offen.</div>'));
     }
     const calClick = async e => {
@@ -2581,7 +2581,7 @@
 
     // ---------- Galerie: Fotos, Icons, Emojis, Sticker, Prints, Inventar ----------
     let galData = null, galKind = 'photos', invItems = [], invTotal = 0;
-    const GAL = { photos: '📷 Fotos', icons: '🙂 Icons', emojis: '😺 Emojis', stickers: '🏷️ Sticker', prints: '🖨️ Prints', inventory: '🎒 Inventar' };
+    const GAL = { photos: '\uE046 Fotos', icons: '\uE06E Icons', emojis: '\uE06D Emojis', stickers: '\uE050 Sticker', prints: '\uE06A Prints', inventory: '\uE05F Inventar' };
     function loadGallery(refresh) {
         loaded.gallery = true;
         if (!galData || refresh) loading($('#galBox'), 'Lade Galerie …');
@@ -2598,14 +2598,14 @@
         const box = $('#galBox');
         if (galKind === 'inventory') { if (!invItems.length) loadInventory(false); else renderInventory(); return; }
         const list = galData.gallery[galKind];
-        if (!Array.isArray(list)) { box.innerHTML = '<div class="vx-error">⚠ ' + esc(list && list.error || 'Nicht verfügbar') + '</div>'; return; }
+        if (!Array.isArray(list)) { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(list && list.error || 'Nicht verfügbar') + '</div>'; return; }
         if (!list.length) { box.innerHTML = '<div class="vx-empty">Hier ist noch nichts.</div>'; return; }
         box.innerHTML = '<div class="vx-gal' + (galKind === 'emojis' || galKind === 'stickers' || galKind === 'icons' ? ' sm' : '') + '">' + list.map(f => galKind === 'prints'
             ? '<figure class="vx-gitem"><img src="' + esc(f.img) + '" alt="" loading="lazy" data-zoom="' + esc(f.img) + '"><figcaption><b>' + esc(f.note || 'Print') + '</b><small>' + (f.world_id ? '<a href="#" data-world="' + esc(f.world_id) + '">' + esc(f.world) + '</a> · ' : esc(f.world) + ' · ') + esc(isoDT(f.created)) + '</small></figcaption>'
-                + '<span class="vx-gacts"><button type="button" data-setbg="' + esc(f.img) + '" title="Als App-Hintergrund">🖼</button><button type="button" class="bad" data-gdel="' + esc(f.id) + '" data-print="1" title="Löschen">🗑</button></span></figure>'
-            : '<figure class="vx-gitem"><img src="' + esc(f.img) + '" alt="" loading="lazy" data-zoom="' + esc(f.img) + '">' + (f.anim ? '<figcaption><small>✨ ' + esc(f.anim) + '</small></figcaption>' : '')
-                + '<span class="vx-gacts">' + (galKind === 'photos' ? '<button type="button" data-setbg="' + esc(f.img) + '" title="Als App-Hintergrund">🖼</button>' : '') + (galKind === 'icons' ? '<button type="button" data-seticon="' + esc(f.id) + '" data-v="' + f.v + '" title="Als Profil-Icon verwenden">👤</button>' : '')
-                + '<button type="button" data-copy="' + esc(f.id) + '" title="Datei-ID kopieren">⧉</button><button type="button" class="bad" data-gdel="' + esc(f.id) + '" title="Löschen">🗑</button></span></figure>').join('') + '</div>';
+                + '<span class="vx-gacts"><button type="button" data-setbg="' + esc(f.img) + '" title="Als App-Hintergrund">\uE045</button><button type="button" class="bad" data-gdel="' + esc(f.id) + '" data-print="1" title="Löschen">\uE001</button></span></figure>'
+            : '<figure class="vx-gitem"><img src="' + esc(f.img) + '" alt="" loading="lazy" data-zoom="' + esc(f.img) + '">' + (f.anim ? '<figcaption><small>\uE071 ' + esc(f.anim) + '</small></figcaption>' : '')
+                + '<span class="vx-gacts">' + (galKind === 'photos' ? '<button type="button" data-setbg="' + esc(f.img) + '" title="Als App-Hintergrund">\uE045</button>' : '') + (galKind === 'icons' ? '<button type="button" data-seticon="' + esc(f.id) + '" data-v="' + f.v + '" title="Als Profil-Icon verwenden">\uE039</button>' : '')
+                + '<button type="button" data-copy="' + esc(f.id) + '" title="Datei-ID kopieren">⧉</button><button type="button" class="bad" data-gdel="' + esc(f.id) + '" title="Löschen">\uE001</button></span></figure>').join('') + '</div>';
     }
     function loadInventory(more) {
         const box = $('#galBox');
@@ -2617,7 +2617,7 @@
         const t = ($('#invType') || {}).value || '';
         const list = invItems.filter(i => !t || i.type === t);
         $('#galBox').innerHTML = '<div class="vx-tools"><select id="invType"><option value="">Alle Arten (' + invItems.length + ')</option>' + types.map(x => '<option value="' + esc(x) + '"' + (x === t ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>'
-            + (list.length ? '<div class="vx-gal sm">' + list.map(i => '<figure class="vx-gitem' + (i.archived ? ' arch' : '') + '">' + (i.img ? '<img src="' + esc(i.img) + '" alt="" loading="lazy" data-zoom="' + esc(i.img) + '">' : '<span class="vx-noimg vx-ginv">🎁</span>')
+            + (list.length ? '<div class="vx-gal sm">' + list.map(i => '<figure class="vx-gitem' + (i.archived ? ' arch' : '') + '">' + (i.img ? '<img src="' + esc(i.img) + '" alt="" loading="lazy" data-zoom="' + esc(i.img) + '">' : '<span class="vx-noimg vx-ginv">\uE062</span>')
                 + '<figcaption><b>' + esc(i.name) + '</b><small>' + esc(i.type) + (i.created ? ' · ' + esc(isoDate(i.created)) : '') + '</small></figcaption></figure>').join('') + '</div>' : '<div class="vx-empty">Inventar ist leer.</div>')
             + (invItems.length < invTotal ? '<button type="button" class="btn btn-sm" id="invMore">Weitere laden (' + (invTotal - invItems.length) + ')</button>' : '');
         $('#invType').addEventListener('change', renderInventory);
@@ -2639,7 +2639,7 @@
         body.append('act', 'file_upload'); body.append('kind', galKind);
         const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Lädt hoch …';
         fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body }).then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); toast(d.msg); f.reset(); loadGallery(true); })
-            .catch(x => toast(x.message, true)).finally(() => { b.disabled = false; b.textContent = '⬆ Hochladen'; });
+            .catch(x => toast(x.message, true)).finally(() => { b.disabled = false; b.textContent = '\uE007 Hochladen'; });
     });
 
     // ---------- Info-Push (VRChat-Neuigkeiten) – Ansicht in den Benachrichtigungen ----------
@@ -2667,9 +2667,9 @@
         $('#newsKinds').innerHTML = Object.entries(NEWS).filter(([k]) => cnt(k) || k !== 'other').map(([k, l]) => '<button type="button" class="' + (k === newsKind ? 'on' : '') + '" data-nk="' + k + '">' + l + ' <small>(' + cnt(k) + ')</small>' + (fresh(k) ? ' <b class="ip-dot" title="neu">' + fresh(k) + '</b>' : '') + '</button>').join('');
         const list = newsData.filter(i => i.kind === newsKind);
         $('#newsBox').innerHTML = list.length ? '<div class="ip-list">' + list.map(i => '<div class="ip-row" data-news="' + esc(i.id) + '"><button type="button" class="ip-head" aria-expanded="false">'
-            + '<span class="ip-chev">›</span>' + (i.img ? '<img class="ip-thumb" src="' + esc(pic(i.img)) + '" alt="" loading="lazy">' : '<span class="ip-thumb vx-noimg">📰</span>')
+            + '<span class="ip-chev">›</span>' + (i.img ? '<img class="ip-thumb" src="' + esc(pic(i.img)) + '" alt="" loading="lazy">' : '<span class="ip-thumb vx-noimg">\uE044</span>')
             + '<span class="ip-txt"><b>' + (isNew(i) ? '<span class="ip-new">NEU</span> ' : '') + esc(i.title) + '</b><small>' + esc(i.desc) + '</small></span><time>' + esc(dOnly(i.date)) + '</time></button><div class="ip-body" hidden></div></div>').join('') + '</div>'
-            : '<div class="vx-empty">Nichts in dieser Kategorie.' + (!newsData.length && newsTried.length ? '<br><small class="mono" data-no-i18n>VRChat: ' + esc(newsTried.map(t => t.q + ' → ' + (t.err ? '⚠ ' + t.err : t.n)).join(' · ')) + '</small>' : '') + '</div>';
+            : '<div class="vx-empty">Nichts in dieser Kategorie.' + (!newsData.length && newsTried.length ? '<br><small class="mono" data-no-i18n>VRChat: ' + esc(newsTried.map(t => t.q + ' → ' + (t.err ? '\uE01E ' + t.err : t.n)).join(' · ')) + '</small>' : '') + '</div>';
     }
     $('#newsRefresh').addEventListener('click', loadNews);
     $('#newsKinds').addEventListener('click', e => { const c = e.target.closest('[data-nk]'); if (c) { newsKind = c.dataset.nk; renderNews(); } });
@@ -2714,7 +2714,7 @@
                 + '<small>' + esc([repWord(r.category), repWord(r.reason)].filter(Boolean).join(' · ')) + '</small>'
                 + (r.description ? '<span class="rep-desc" data-no-i18n>' + esc(r.description) + '</span>' : '') + '</span>'
                 + '<span class="rep-side"><time>' + esc(dOnly(r.created)) + '</time>' + (r.status ? '<span class="vx-small">' + esc(repWord(r.status)) + '</span>' : '')
-                + '<button type="button" class="nf-a" data-repdel="' + esc(r.id) + '" title="Meldung zurückziehen">🗑</button></span></div></div>';
+                + '<button type="button" class="nf-a" data-repdel="' + esc(r.id) + '" title="Meldung zurückziehen">\uE001</button></span></div></div>';
         }).join('') + '</div>' : '<div class="vx-empty">' + (repData.length ? 'Keine Meldungen dieser Art.' : 'Du hast keine Meldungen eingereicht.') + '</div>';
     }
     $('#repType').addEventListener('change', renderReports);
@@ -2770,7 +2770,7 @@
         if (e.target.closest('input, textarea, [contenteditable]')) return;
         const text = (e.clipboardData || window.clipboardData).getData('text');
         const ref = parseRef(text);
-        if (ref) { e.preventDefault(); toast('📋 ' + ref.label + ' erkannt – wird geöffnet …'); openRef(ref); }
+        if (ref) { e.preventDefault(); toast('\uE005 ' + ref.label + ' erkannt – wird geöffnet …'); openRef(ref); }
         else if (text.trim()) openPalette(text.trim());
     });
     // Button „Zwischenablage“
@@ -2789,7 +2789,7 @@
         $$('.vx-offer').forEach(x => x.remove());
         const d = document.createElement('div');
         d.className = 'vx-offer';
-        d.innerHTML = '📋 In der Zwischenablage: <b>' + esc(ref.label) + '</b> <code>' + esc(ref.id.length > 46 ? ref.id.slice(0, 46) + '…' : ref.id) + '</code> <button type="button" class="btn btn-sm btn-gold">Öffnen</button><button type="button" class="vx-x" aria-label="Schließen">×</button>';
+        d.innerHTML = '\uE005 In der Zwischenablage: <b>' + esc(ref.label) + '</b> <code>' + esc(ref.id.length > 46 ? ref.id.slice(0, 46) + '…' : ref.id) + '</code> <button type="button" class="btn btn-sm btn-gold">Öffnen</button><button type="button" class="vx-x" aria-label="Schließen">×</button>';
         d.querySelector('.btn').onclick = () => { d.remove(); openRef(ref); };
         d.querySelector('.vx-x').onclick = () => d.remove();
         document.body.append(d);
@@ -2811,15 +2811,15 @@
     let palItems = [], palSel = 0;
     const ACTIONS = [
         ['⟳', 'Jetzt aktualisieren', () => load(true, true)],
-        ['🎲', 'Welt-Roulette (zufällige Welt)', () => roulette()],
-        ['👥', 'Freunde in meine Instanz einladen', () => partyInvite()],
-        ['🟦', 'Status: Komm vorbei', () => quickStatus('join me')], ['🟩', 'Status: Online', () => quickStatus('active')],
-        ['🟧', 'Status: Frag mich', () => quickStatus('ask me')], ['🟥', 'Status: Beschäftigt', () => quickStatus('busy')],
-        ['📋', 'Zwischenablage prüfen', () => readClipboard(false)],
+        ['\uE06F', 'Welt-Roulette (zufällige Welt)', () => roulette()],
+        ['\uE03A', 'Freunde in meine Instanz einladen', () => partyInvite()],
+        ['\uE02C', 'Status: Komm vorbei', () => quickStatus('join me')], ['\uE02C', 'Status: Online', () => quickStatus('active')],
+        ['\uE02C', 'Status: Frag mich', () => quickStatus('ask me')], ['\uE02C', 'Status: Beschäftigt', () => quickStatus('busy')],
+        ['\uE005', 'Zwischenablage prüfen', () => readClipboard(false)],
         // 6.3: Schnellaktionen
-        ['💤', 'Schlafmodus an/aus', () => palAct('sleep')], ['🔄', 'Chatbox-Rotator an/aus', () => palAct('rotator')], ['🔇', 'Stummschalten (VRChat)', () => palAct('mute')],
-        ['🧹', 'Chatbox leeren', () => palAct('chatbox_clear')], ['🪟', 'Mini-Modus ein/aus', () => palAct('mini')], ['⚙', 'Einstellungen öffnen', () => tab('settings')],
-        ...TABS.map(t => ['➡', 'Reiter: ' + $('[data-tab=' + t + ']').textContent.trim(), () => tab(t)]),
+        ['\uE068', 'Schlafmodus an/aus', () => palAct('sleep')], ['\uE00D', 'Chatbox-Rotator an/aus', () => palAct('rotator')], ['\uE04A', 'Stummschalten (VRChat)', () => palAct('mute')],
+        ['\uE001', 'Chatbox leeren', () => palAct('chatbox_clear')], ['\uE05A', 'Mini-Modus ein/aus', () => palAct('mini')], ['\uE03B', 'Einstellungen öffnen', () => tab('settings')],
+        ...TABS.map(t => ['\uE00F', 'Reiter: ' + $('[data-tab=' + t + ']').textContent.trim(), () => tab(t)]),
     ];
     function palAct(k) { api('ctools_hotkey', { key: 'keys.' + k }).then(r => toast((r && r.msg) || '✓')).catch(e => toast(e.message, true)); }
     let palSet = null;   // 6.3: Einstellungen durchsuchen
@@ -2837,22 +2837,22 @@
     function renderPalette() {
         const q = $('#palInput').value.trim(), ql = q.toLowerCase(), ref = parseRef(q);
         palItems = [];
-        if (ref) palItems.push({ ic: '📋', label: ref.label + ' öffnen', sub: ref.id, run: () => openRef(ref) });
-        if (!q) recent.slice(0, 8).forEach(r => palItems.push({ ic: '🕘', label: r.name, sub: { user: 'Benutzer', world: 'Welt', avatar: 'Avatar', group: 'Gruppe', instance: 'Instanz' }[r.type] + ' · zuletzt angesehen', run: () => openRef(r) }));
+        if (ref) palItems.push({ ic: '\uE005', label: ref.label + ' öffnen', sub: ref.id, run: () => openRef(ref) });
+        if (!q) recent.slice(0, 8).forEach(r => palItems.push({ ic: '\uE02A', label: r.name, sub: { user: 'Benutzer', world: 'Welt', avatar: 'Avatar', group: 'Gruppe', instance: 'Instanz' }[r.type] + ' · zuletzt angesehen', run: () => openRef(r) }));
         if (q && !ref) {
             (state ? state.friends : []).filter(f => f.name.toLowerCase().includes(ql)).slice(0, 6)
-                .forEach(f => palItems.push({ ic: f.state === 'online' ? '🟢' : f.state === 'active' ? '💻' : '⚫', label: f.name, sub: f.state === 'online' && f.loc ? (f.loc.world_name || f.loc.label) : 'Freund', run: () => openUser(f.id) }));
+                .forEach(f => palItems.push({ ic: f.state === 'online' ? '\uE100' : f.state === 'active' ? '\uE05A' : '\uE104', label: f.name, sub: f.state === 'online' && f.loc ? (f.loc.world_name || f.loc.label) : 'Freund', run: () => openUser(f.id) }));
             ACTIONS.filter(a => a[1].toLowerCase().includes(ql)).slice(0, 5).forEach(a => palItems.push({ ic: a[0], label: a[1], run: a[2] }));
             if (palSet && palSet.then && q.length >= 2) palSet.then(l => { const hit = l.filter(f => (f.label + ' ' + f.section).toLowerCase().includes(ql)).slice(0, 6);
                 if (!hit.length || pal.hidden || $('#palInput').value.trim().toLowerCase() !== ql || $('#palList').dataset.setq === ql) return;
                 $('#palList').dataset.setq = ql;
-                hit.forEach(f => palItems.push({ ic: '⚙', label: f.label, sub: f.tabName + ' › ' + f.section, run: () => openSetting(f) }));
-                $('#palList').insertAdjacentHTML('beforeend', hit.map((f, j) => '<button type="button" class="vx-pal-item" data-i="' + (palItems.length - hit.length + j) + '" role="option"><span>⚙</span><b>' + esc(f.label) + '</b><small>' + esc(f.tabName + ' › ' + f.section) + '</small></button>').join(''));
+                hit.forEach(f => palItems.push({ ic: '\uE03B', label: f.label, sub: f.tabName + ' › ' + f.section, run: () => openSetting(f) }));
+                $('#palList').insertAdjacentHTML('beforeend', hit.map((f, j) => '<button type="button" class="vx-pal-item" data-i="' + (palItems.length - hit.length + j) + '" role="option"><span>\uE03B</span><b>' + esc(f.label) + '</b><small>' + esc(f.tabName + ' › ' + f.section) + '</small></button>').join(''));
                 const em = $('#palList .vx-empty'); if (em) em.remove(); });
             if (q.length >= 2) {
-                palItems.push({ ic: '🔍', label: 'Benutzer suchen: „' + q + '“', run: () => { tab('search'); setSearch('users', q); } });
-                palItems.push({ ic: '🌐', label: 'Welten suchen: „' + q + '“', run: () => { tab('search'); setSearch('worlds', q); } });
-                palItems.push({ ic: '🛡️', label: 'Gruppen suchen: „' + q + '“', run: () => { tab('search'); setSearch('groups', q); } });
+                palItems.push({ ic: '\uE004', label: 'Benutzer suchen: „' + q + '“', run: () => { tab('search'); setSearch('users', q); } });
+                palItems.push({ ic: '\uE03D', label: 'Welten suchen: „' + q + '“', run: () => { tab('search'); setSearch('worlds', q); } });
+                palItems.push({ ic: '\uE029', label: 'Gruppen suchen: „' + q + '“', run: () => { tab('search'); setSearch('groups', q); } });
             }
         }
         if (!q) ACTIONS.slice(0, 8).forEach(a => palItems.push({ ic: a[0], label: a[1], run: a[2] }));
@@ -2895,7 +2895,7 @@
             $('#userBody').classList.remove('u-prof'); $('#userBody').innerHTML = (pic(a.image) ? '<div class="vx-w-hero" style="background-image:url(\'' + esc(pic(a.image).replace(/['"()\\\s]/g, encodeURIComponent)) + '\')"></div>' : '')
                 + '<div class="vx-w-head"><div><h2>' + esc(a.name) + (a.current ? ' <span class="vx-pill rep">trägst du</span>' : '') + '</h2><div class="vx-u-sub">von <a href="#" data-user="' + esc(a.author_id) + '">' + esc(a.author) + '</a> · ' + esc(a.status) + (a.version ? ' · Version ' + a.version : '') + '</div>'
                 + '<div class="vx-u-tags">' + a.platforms.map(p => '<span class="vx-pill">' + esc(p) + '</span>').join('') + a.performance.map(p => '<span class="vx-pill" style="--pc:#ffb86c">' + esc(p) + '</span>').join('') + a.tags.slice(0, 8).map(t => '<span class="vx-pill" style="--pc:#bd93f9">#' + esc(t) + '</span>').join('') + '</div></div>'
-                + '<span class="vx-u-btns">' + (a.current ? '' : '<button type="button" class="btn btn-sm btn-gold" id="avSel">🎭 Anziehen</button>') + '<button type="button" class="btn btn-sm" id="avTagEdit">🏷️ Tags &amp; Notiz</button><button type="button" class="btn btn-sm" id="avFav">☆ Favorisieren</button><button type="button" class="btn btn-sm" id="avUnfav">Favorit entfernen</button>'
+                + '<span class="vx-u-btns">' + (a.current ? '' : '<button type="button" class="btn btn-sm btn-gold" id="avSel">\uE06E Anziehen</button>') + '<button type="button" class="btn btn-sm" id="avTagEdit">\uE050 Tags &amp; Notiz</button><button type="button" class="btn btn-sm" id="avFav">☆ Favorisieren</button><button type="button" class="btn btn-sm" id="avUnfav">Favorit entfernen</button>'
                 + '<a class="btn btn-sm" href="https://vrchat.com/home/avatar/' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener noreferrer">↗ vrchat.com</a></span></div>'
                 + avPerfDetail(a)
                 + (a.mine ? '<div class="u-sub" data-p4="impostor" data-id="' + esc(a.id) + '"></div>' : '')
@@ -2921,18 +2921,18 @@
         const i = bookmarks.findIndex(b => b.location === loc);
         if (i >= 0) bookmarks.splice(i, 1); else bookmarks.unshift({ location: loc, name: name || 'Instanz', ts: Math.round(now()) });
         store.set('bookmarks', bookmarks.slice(0, 40));
-        toast(i >= 0 ? 'Aus der Merkliste entfernt.' : '🔖 Instanz gemerkt – unter Welten → Gemerkt.');
+        toast(i >= 0 ? 'Aus der Merkliste entfernt.' : '\uE015 Instanz gemerkt – unter Welten → Gemerkt.');
     }
     const launchUrl = loc => { const [w, ...r] = loc.split(':'); return 'https://vrchat.com/home/launch?worldId=' + encodeURIComponent(w) + '&instanceId=' + encodeURIComponent(r.join(':')); };
     document.addEventListener('click', async e => {
         const b = e.target.closest('[data-bm]');
         if (b) { e.preventDefault(); bookmarkToggle(b.dataset.bm, b.dataset.name); if (worldKind === 'bookmarks') loadWorlds('bookmarks'); return; }
         const l = e.target.closest('[data-link]');
-        if (l) { e.preventDefault(); const u = launchUrl(l.dataset.link); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('🔗 Einladungslink kopiert – zum Teilen einfügen.')).catch(async () => (await UI.ask('Link kopieren:', { value: u }))); return; }
+        if (l) { e.preventDefault(); const u = launchUrl(l.dataset.link); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('\uE013 Einladungslink kopiert – zum Teilen einfügen.')).catch(async () => (await UI.ask('Link kopieren:', { value: u }))); return; }
         const s = e.target.closest('[data-share]');
         if (s) {
             e.preventDefault();
-            const text = (await UI.ask('Text zur Einladung in Discord (optional):', { value: 'Kommt vorbei! 🐾' }));
+            const text = (await UI.ask('Text zur Einladung in Discord (optional):', { value: 'Kommt vorbei! \uE06D' }));
             if (text === null) return;
             api('discord_share', { location: s.dataset.share, text }).then(r => toast(r.msg)).catch(x => toast(x.message, true));
             return;
@@ -2944,11 +2944,11 @@
         loc = loc || state.me.location;
         if (!loc) return toast('Du bist gerade in keiner Instanz – erst ins Spiel gehen.', true);
         const fr = state.friends.filter(f => f.state !== 'offline').sort((a, b) => (b.favorite - a.favorite) || a.name.localeCompare(b.name, 'de'));
-        openModal('<h2>👥 Freunde einladen</h2><p class="vx-small">Wähle, wer eine Einladung in deine Instanz bekommen soll (max. 25).</p>'
-            + '<div class="vx-tools"><button type="button" class="btn btn-sm" id="pAll">Alle online</button><button type="button" class="btn btn-sm" id="pFav">⭐ Favoriten</button><button type="button" class="btn btn-sm" id="pNone">Keine</button></div>'
+        openModal('<h2>\uE03A Freunde einladen</h2><p class="vx-small">Wähle, wer eine Einladung in deine Instanz bekommen soll (max. 25).</p>'
+            + '<div class="vx-tools"><button type="button" class="btn btn-sm" id="pAll">Alle online</button><button type="button" class="btn btn-sm" id="pFav">\uE02E Favoriten</button><button type="button" class="btn btn-sm" id="pNone">Keine</button></div>'
             + '<div class="vx-party">' + (fr.length ? fr.map(f => '<label class="vx-party-item"><input type="checkbox" value="' + esc(f.id) + '"' + (f.favorite ? ' data-fav="1"' : '') + '> ' + statusDot(f.status) + esc(f.name)
                 + (f.state === 'online' && f.loc && f.loc.kind === 'world' ? ' <small>' + esc(f.loc.world_name || '') + '</small>' : '') + '</label>').join('') : '<div class="vx-empty">Gerade ist niemand online.</div>') + '</div>'
-            + '<div class="vx-u-actions"><button type="button" class="btn btn-gold" id="pGo">📨 Einladungen senden</button></div>');
+            + '<div class="vx-u-actions"><button type="button" class="btn btn-gold" id="pGo">\uE008 Einladungen senden</button></div>');
         const boxes = () => $$('.vx-party input');
         $('#pAll').onclick = () => boxes().forEach(b => { b.checked = true; });
         $('#pFav').onclick = () => boxes().forEach(b => { b.checked = !!b.dataset.fav; });
@@ -2984,12 +2984,12 @@
         const pool = open.length ? open : on;
         if (!pool.length) return toast('Gerade ist niemand im Spiel.', true);
         const f = pool[Math.floor(Math.random() * pool.length)];
-        toast('🎲 ' + f.name + (f.loc && f.loc.world_name ? ' in ' + f.loc.world_name : ''));
+        toast('\uE06F ' + f.name + (f.loc && f.loc.world_name ? ' in ' + f.loc.world_name : ''));
         openUser(f.id);
     });
     function roulette() {
         tab('worlds');
-        loading($('#worldsBox'), '🎲 Würfle eine Welt …');
+        loading($('#worldsBox'), '\uE06F Würfle eine Welt …');
         Promise.all([api('worlds', { kind: 'favorites' }).catch(() => ({ worlds: [] })), api('worlds', { kind: 'active' }).catch(() => ({ worlds: [] }))]).then(([a, b]) => {
             const all = a.worlds.concat(b.worlds).filter((w, i, l) => l.findIndex(x => x.id === w.id) === i);
             loadWorlds(['search', 'roulette'].includes(worldKind) ? 'mine' : worldKind);
@@ -2997,10 +2997,10 @@
             let w;
             do { w = all[Math.floor(Math.random() * all.length)]; } while (all.length > 1 && w.id === roulette.last);
             roulette.last = w.id;
-            toast('🎲 ' + w.name);
+            toast('\uE06F ' + w.name);
             openWorld(w.id);
             // Knopf „nochmal würfeln“ ins Welten-Fenster, sobald es geladen ist
-            const add = (n = 0) => { const h = $('#userBody .vx-w-head h2'); if (h && !$('#userBody .vx-reroll')) h.insertAdjacentHTML('afterend', '<button type="button" class="btn btn-sm btn-gold vx-reroll" title="Taste W">🎲 Nochmal würfeln</button>'); else if (!h && n < 30) setTimeout(() => add(n + 1), 200); };
+            const add = (n = 0) => { const h = $('#userBody .vx-w-head h2'); if (h && !$('#userBody .vx-reroll')) h.insertAdjacentHTML('afterend', '<button type="button" class="btn btn-sm btn-gold vx-reroll" title="Taste W">\uE06F Nochmal würfeln</button>'); else if (!h && n < 30) setTimeout(() => add(n + 1), 200); };
             add();
         });
     }

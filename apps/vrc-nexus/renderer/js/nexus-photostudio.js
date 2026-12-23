@@ -40,7 +40,7 @@
     }
     const pct = r => Math.round(Math.min(1, r.kind === 'path' ? (r.duration ? r.t / r.duration : 0) : (r.count ? r.done / r.count : 0)) * 100);
     const runBtns = (label) => '<div class="nc-row"><button type="button" class="btn btn-gold" data-ps="play" data-ps-run="start">▶ ' + esc(T(label)) + '</button>'
-        + '<button type="button" class="btn" data-ps="stop" data-ps-run="stop" hidden>⏹ ' + esc(T('Stopp')) + '</button></div>';
+        + '<button type="button" class="btn" data-ps="stop" data-ps-run="stop" hidden>\uE036 ' + esc(T('Stopp')) + '</button></div>';
 
     // ================================================================ 🎬 Kamera-Fahrten
     let cur = store.get('psDraft', null) || { name: '', ease: 'ease', rate: 20, loop: false, keys: [] };
@@ -52,7 +52,7 @@
             + '<label class="ps-f ps-pose"><span>' + esc(T('Pose (X Y Z, Drehung X Y Z)')) + '</span><input type="text" data-pk="pose" data-i="' + i + '" value="' + esc(poseText(k.pose)) + '" spellcheck="false" aria-label="' + esc(T('Pose')) + ' #' + (i + 1) + '"></label>'
             + '<label class="ps-f"><span>' + esc(T('Zoom')) + '</span>' + num('zoom', 'Zoom', 1, 20, 150) + '</label>'
             + '<label class="ps-f"><span>' + esc(T('Fokus')) + '</span>' + num('focus', 'Fokus', 0.05, 0, 10) + '</label>'
-            + '<label class="ps-chk"><input type="checkbox" data-pk="shot" data-i="' + i + '"' + (k.shot ? ' checked' : '') + '> 📸 ' + esc(T('Foto')) + '</label>'
+            + '<label class="ps-chk"><input type="checkbox" data-pk="shot" data-i="' + i + '"' + (k.shot ? ' checked' : '') + '> \uE046 ' + esc(T('Foto')) + '</label>'
             + '<span class="ps-kb"><button type="button" class="btn btn-sm" data-ps="kgrab" data-i="' + i + '" title="' + esc(T('Aktuelle Kamera-Pose übernehmen')) + '" aria-label="' + esc(T('Aktuelle Kamera-Pose übernehmen')) + '">◎</button>'
             + '<button type="button" class="btn btn-sm" data-ps="kgo" data-i="' + i + '" title="' + esc(T('Kamera hierhin setzen')) + '" aria-label="' + esc(T('Kamera hierhin setzen')) + '">➜</button>'
             + '<button type="button" class="btn btn-sm" data-ps="kdel" data-i="' + i + '" title="' + esc(T('Punkt entfernen')) + '" aria-label="' + esc(T('Punkt entfernen')) + '">✕</button></span></div>';
@@ -69,7 +69,7 @@
             + '<label class="small"><span>' + esc(T('Übergang')) + '</span><select data-ps-set="ease">' + opt([['linear', T('Linear')], ['ease', T('Weich (langsam an und aus)')], ['smooth', T('Glatte Kurve durch alle Punkte')]], p.ease) + '</select></label>'
             + '<label class="small"><span>' + esc(T('Senderate')) + ': <b data-ps-o="rate">' + p.rate + ' Hz</b></span><input type="range" min="' + C.MIN_HZ + '" max="' + C.MAX_HZ + '" step="1" value="' + p.rate + '" data-ps-set="rate"></label>'
             + '<label class="ps-chk small"><input type="checkbox" data-ps-set="loop"' + (p.loop ? ' checked' : '') + '> ' + esc(T('Endlos wiederholen')) + '</label></div>'
-            + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ps="psave">💾 ' + esc(T('Fahrt speichern')) + '</button></div>'
+            + '<div class="nc-row"><button type="button" class="btn btn-sm" data-ps="psave">\uE000 ' + esc(T('Fahrt speichern')) + '</button></div>'
             + '<p class="small muted">' + esc(T('Die VRChat-Kamera muss offen sein (Foto- oder Drohnen-Modus). Für weiche Fahrten in VRChat „Weiche Bewegung“ ausschalten. Panik und Privat-Modus stoppen sofort.')) + '</p>';
         const prev = '<div class="ps-plots"><figure><figcaption class="small muted">' + esc(T('Von oben (X/Z)')) + '</figcaption><svg class="ps-plot" data-ps-plot="top" viewBox="0 0 300 200" role="img" aria-label="' + esc(T('Weg von oben')) + '"></svg></figure>'
             + '<figure><figcaption class="small muted">' + esc(T('Von der Seite (X/Y)')) + '</figcaption><svg class="ps-plot" data-ps-plot="side" viewBox="0 0 300 200" role="img" aria-label="' + esc(T('Weg von der Seite')) + '"></svg></figure></div>'
@@ -78,7 +78,7 @@
             + '<button type="button" class="btn btn-sm" data-ps="pload" data-n="' + esc(x.name) + '">' + esc(T('Bearbeiten')) + '</button><button type="button" class="btn btn-sm" data-ps="pplay" data-n="' + esc(x.name) + '" aria-label="' + esc(T('Abspielen')) + ': ' + esc(x.name) + '">▶</button>'
             + '<button type="button" class="btn btn-sm" data-ps="pdel" data-n="' + esc(x.name) + '" aria-label="' + esc(T('Löschen')) + ': ' + esc(x.name) + '">✕</button></div>').join('') + '</div>'
             : '<div class="nc-empty">' + esc(T('Noch keine gespeicherten Fahrten.')) + '</div>';
-        box.innerHTML = '<div class="nc-grid">' + card('📍 ' + esc(T('Punkte')), keys, 'xl') + card('▶ ' + esc(T('Ablauf')), run, 'm') + card('🗺 ' + esc(T('Vorschau')), prev, 'm') + card('💾 ' + esc(T('Gespeicherte Fahrten')), saved, 'xl') + '</div>';
+        box.innerHTML = '<div class="nc-grid">' + card('\uE04E ' + esc(T('Punkte')), keys, 'xl') + card('▶ ' + esc(T('Ablauf')), run, 'm') + card('\uE03D ' + esc(T('Vorschau')), prev, 'm') + card('\uE000 ' + esc(T('Gespeicherte Fahrten')), saved, 'xl') + '</div>';
         status(); drawPreview();
     }
     /** SVG-Weg: Abtastung + Punkte, gleicher Maßstab für beide Achsen */
@@ -125,9 +125,9 @@
         if (k === 'knew') { const last = cur.keys[cur.keys.length - 1]; cur.keys.push(last ? Object.assign({}, last, { t: Number(last.t) + 2, pose: last.pose.slice(), shot: false }) : { t: 0, pose: [0, 1.5, 0, 0, 0, 0] }); saveDraft(); return viewPath(); }
         if (k === 'kdel') { cur.keys.splice(i, 1); saveDraft(); return viewPath(); }
         if (k === 'kgrab') return load().then(() => { const p = needPose(); if (p) { cur.keys[i].pose = p; saveDraft(); viewPath(); } });
-        if (k === 'kgo') return api('cam_cmd', { cmd: 'Pose', value: JSON.stringify(cur.keys[i].pose) }).then(r => toast('📷 ' + T(r.msg))).catch(e => toast(e.message, true));
+        if (k === 'kgo') return api('cam_cmd', { cmd: 'Pose', value: JSON.stringify(cur.keys[i].pose) }).then(r => toast('\uE046 ' + T(r.msg))).catch(e => toast(e.message, true));
         if (k === 'clear') { if (cur.keys.length && (await UI.confirmAsk(T('Alle Punkte dieser Fahrt löschen?')))) { cur.keys = []; saveDraft(); viewPath(); } return; }
-        if (k === 'psave') return api('ps_path_save', { path: JSON.stringify(cur) }).then(r => { st = r; toast('💾 ' + T(r.msg)); viewPath(); }).catch(e => toast(e.message, true));
+        if (k === 'psave') return api('ps_path_save', { path: JSON.stringify(cur) }).then(r => { st = r; toast('\uE000 ' + T(r.msg)); viewPath(); }).catch(e => toast(e.message, true));
         if (k === 'pload') { const x = st.paths.find(p => p.name === b.dataset.n); if (x) { cur = JSON.parse(JSON.stringify(x)); saveDraft(); viewPath(); } return; }
         if (k === 'pdel') { if ((await UI.confirmAsk(T('Fahrt löschen?') + ' ' + b.dataset.n))) api('ps_path_delete', { name: b.dataset.n }).then(r => { st = r; viewPath(); }).catch(e => toast(e.message, true)); return; }
         if (k === 'pplay' || k === 'play') {
@@ -159,7 +159,7 @@
             + '<p class="small muted">' + esc(T('Beim Umkreisen liegt das Motiv in der eingestellten Entfernung vor der Kamera; die Kamera dreht sich mit und schaut immer darauf.')) + '</p>';
         const prev = '<div class="ps-plots"><figure><figcaption class="small muted">' + esc(T('Zeitleiste')) + '</figcaption><svg class="ps-plot ps-wide" data-pb-plot="time" viewBox="0 0 300 80" role="img" aria-label="' + esc(T('Zeitleiste der Fotos')) + '"></svg></figure>'
             + '<figure><figcaption class="small muted">' + esc(T('Kamera-Stellungen von oben')) + '</figcaption><svg class="ps-plot" data-pb-plot="top" viewBox="0 0 300 200" role="img" aria-label="' + esc(T('Kamera-Stellungen von oben')) + '"></svg></figure></div><p class="small muted" data-pb-info></p>';
-        box.innerHTML = '<div class="nc-grid">' + card('🎞 ' + esc(T('Muster')), pat, 'm') + card('🎥 ' + esc(T('Kamera je Foto')), mv, 'm') + card('🗺 ' + esc(T('Ablauf-Vorschau')), prev, 'xl') + '</div>';
+        box.innerHTML = '<div class="nc-grid">' + card('\uE034 ' + esc(T('Muster')), pat, 'm') + card('\uE047 ' + esc(T('Kamera je Foto')), mv, 'm') + card('\uE03D ' + esc(T('Ablauf-Vorschau')), prev, 'xl') + '</div>';
         status(); drawBurst();
     }
     function burstStart() { const p = C.cleanPose(bo.pose); return { pose: p || (st && st.pose) || null, zoom: st && st.zoom !== null ? st.zoom : 45 }; }
@@ -196,8 +196,8 @@
         const list = shots ? shots.shots.slice(0, 24) : null;
         const pick = (list ? (list.length ? '<div class="ps-pick">' + list.map(s => '<button type="button" class="ps-thumb' + (ed && ed.rel === s.rel ? ' on' : '') + '" data-ps="pick" data-rel="' + esc(s.rel) + '" aria-label="' + esc(T('Bearbeiten')) + ': ' + esc(s.name) + '"><img loading="lazy" alt="" src="nexus.php?shot=' + encodeURIComponent(s.rel) + '&t=1"></button>').join('') + '</div>'
             : '<div class="nc-empty">' + esc(T('Keine Screenshots gefunden – Foto-Ordner unter Einstellungen → Medien prüfen.')) + '</div>') : '<div class="vx-loading">' + esc(T('Lade …')) + '</div>')
-            + '<p class="small muted">' + esc(T('Die neuesten 24 Bilder. Weitere findest du im Screenshot-Manager („🎨 Bearbeiten“).')) + '</p>';
-        if (!ed) { box.innerHTML = '<div class="nc-grid">' + card('🖼 ' + esc(T('Bild wählen')), pick, 'xl') + '</div>'; return; }
+            + '<p class="small muted">' + esc(T('Die neuesten 24 Bilder. Weitere findest du im Screenshot-Manager („\uE06A Bearbeiten“).')) + '</p>';
+        if (!ed) { box.innerHTML = '<div class="nc-grid">' + card('\uE045 ' + esc(T('Bild wählen')), pick, 'xl') + '</div>'; return; }
         const e = ed.edit;
         const canvas = '<div class="ps-stage"><canvas class="ps-canvas" data-ps-canvas tabindex="0" aria-label="' + esc(T('Vorschau. Im Zuschnitt-Modus mit den Pfeiltasten verschieben, mit Umschalt + Pfeiltasten die Größe ändern.')) + '"></canvas></div>'
             + '<p class="small muted"><b>' + esc(ed.name) + '</b> · ' + ed.w + '×' + ed.h + ' · ' + esc(T('Ausgabe')) + ': <span data-ps-out></span></p>'
@@ -205,7 +205,7 @@
         const tools = '<div class="cv-form">' + ADJ_LABEL.map(([k, l, step, unit]) => { const [lo, hi] = C.ADJ[k]; return '<label class="small"><span>' + esc(T(l)) + ': <b data-ps-o="' + k + '">' + fmt(e.adjust[k], 2) + unit + '</b></span><input type="range" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + e.adjust[k] + '" data-pa="' + k + '"></label>'; }).join('')
             + '</div><div class="nc-row"><button type="button" class="btn btn-sm" data-ps="adjreset">' + esc(T('Farben zurücksetzen')) + '</button></div>';
         const crop = '<div class="ps-chips" role="group" aria-label="' + esc(T('Seitenverhältnis')) + '">' + [['free', T('Frei')], ['1:1', '1:1'], ['4:5', '4:5 Instagram'], ['9:16', '9:16 Story'], ['16:9', '16:9'], ['3:2', '3:2']].map(([k, l]) => '<button type="button" class="chip' + (e.aspect === k ? ' on' : '') + '" data-ps="aspect" data-v="' + k + '" aria-pressed="' + (e.aspect === k) + '">' + esc(l) + '</button>').join('') + '</div>'
-            + '<div class="nc-row"><button type="button" class="btn btn-sm' + (ed.cropMode ? ' btn-on' : '') + '" data-ps="cropmode" aria-pressed="' + !!ed.cropMode + '">✂ ' + esc(ed.cropMode ? T('Zuschnitt fertig') : T('Zuschnitt bearbeiten')) + '</button>'
+            + '<div class="nc-row"><button type="button" class="btn btn-sm' + (ed.cropMode ? ' btn-on' : '') + '" data-ps="cropmode" aria-pressed="' + !!ed.cropMode + '">\uE075 ' + esc(ed.cropMode ? T('Zuschnitt fertig') : T('Zuschnitt bearbeiten')) + '</button>'
             + '<button type="button" class="btn btn-sm" data-ps="rotl" aria-label="' + esc(T('Nach links drehen')) + '">⟲ 90°</button><button type="button" class="btn btn-sm" data-ps="rotr" aria-label="' + esc(T('Nach rechts drehen')) + '">⟳ 90°</button>'
             + '<button type="button" class="btn btn-sm" data-ps="flip" aria-pressed="' + e.flip + '">⇋ ' + esc(T('Spiegeln')) + '</button><button type="button" class="btn btn-sm" data-ps="cropreset">' + esc(T('Ganzes Bild')) + '</button></div>';
         const sel = e.overlays[ed.sel];
@@ -222,10 +222,10 @@
         const ex = '<div class="cv-form"><label class="small"><span>' + esc(T('Format')) + '</span><select data-pe="fmt">' + opt([['png', 'PNG'], ['jpeg', 'JPEG']], exportOpts.fmt) + '</select></label>'
             + (exportOpts.fmt === 'jpeg' ? '<label class="small"><span>' + esc(T('Qualität')) + ': <b data-ps-o="quality">' + exportOpts.quality + '</b></span><input type="range" min="60" max="100" step="1" value="' + exportOpts.quality + '" data-pe="quality"></label>' : '')
             + '<label class="ps-chk small cv-wide"><input type="checkbox" data-pe="meta"' + (exportOpts.meta ? ' checked' : '') + (exportOpts.fmt === 'png' ? '' : ' disabled') + '> ' + esc(T('Welt- und Spieler-Infos des Originals übernehmen (nur PNG)')) + '</label></div>'
-            + '<div class="nc-row"><button type="button" class="btn btn-gold" data-ps="export">💾 ' + esc(T('Als neue Datei speichern')) + '</button><button type="button" class="btn btn-sm" data-ps="reset">' + esc(T('Alles zurücksetzen')) + '</button></div>'
+            + '<div class="nc-row"><button type="button" class="btn btn-gold" data-ps="export">\uE000 ' + esc(T('Als neue Datei speichern')) + '</button><button type="button" class="btn btn-sm" data-ps="reset">' + esc(T('Alles zurücksetzen')) + '</button></div>'
             + '<p class="small muted">' + esc(T('Das Original bleibt unverändert. GPS-, Kamera- und andere Metadaten werden immer entfernt; gespeichert wird im Unterordner „VRC Nexus Studio“ deines Foto-Ordners.')) + '</p><p class="small" data-ps-saved></p>';
-        box.innerHTML = '<div class="nc-grid">' + card('🖼 ' + esc(T('Vorschau')), canvas, 'xl') + card('🎚 ' + esc(T('Farbe & Licht')), tools, 'm')
-            + card('✂ ' + esc(T('Zuschnitt & Drehen')), crop, 'm') + card('🔤 ' + esc(T('Text & Sticker')), ov, 'm') + card('💾 ' + esc(T('Speichern')), ex, 'm') + card('🖼 ' + esc(T('Anderes Bild')), pick, 'xl') + '</div>';
+        box.innerHTML = '<div class="nc-grid">' + card('\uE045 ' + esc(T('Vorschau')), canvas, 'xl') + card('\uE03B ' + esc(T('Farbe & Licht')), tools, 'm')
+            + card('\uE075 ' + esc(T('Zuschnitt & Drehen')), crop, 'm') + card('\uE002 ' + esc(T('Text & Sticker')), ov, 'm') + card('\uE000 ' + esc(T('Speichern')), ex, 'm') + card('\uE045 ' + esc(T('Anderes Bild')), pick, 'xl') + '</div>';
         bindCanvas(); draw();
     }
     function openImage(rel) {
@@ -345,15 +345,15 @@
         })).catch(() => local());
     }
     function doExport(b) {
-        b.disabled = true; const old = b.textContent; b.textContent = '⏳ ' + T('Wird gespeichert …');
+        b.disabled = true; const old = b.textContent; b.textContent = '\uE02B ' + T('Wird gespeichert …');
         const type = exportOpts.fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
         return renderFull(type, exportOpts.quality / 100).then(blob => {
             const fd = new FormData(); fd.append('act', 'ps_export'); fd.append('src', ed.rel); fd.append('meta', exportOpts.meta && exportOpts.fmt === 'png' ? '1' : ''); fd.append('file', blob, 'studio.' + (exportOpts.fmt === 'jpeg' ? 'jpg' : 'png'));
             return fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body: fd }).then(r => r.json().then(d => { if (!r.ok || d.error) throw new Error(d.error || 'Fehler ' + r.status); return d; }));
         }).then(d => {
-            toast('💾 ' + T('Gespeichert als neue Datei:') + ' ' + d.file);
+            toast('\uE000 ' + T('Gespeichert als neue Datei:') + ' ' + d.file);
             const s = box.querySelector('[data-ps-saved]');
-            if (s) { s.innerHTML = '✔ ' + esc(d.file) + ' <button type="button" class="btn btn-sm" data-ps-open="' + esc(d.rel) + '">📂 ' + esc(T('Im Ordner zeigen')) + '</button>'; }
+            if (s) { s.innerHTML = '\uE00C ' + esc(d.file) + ' <button type="button" class="btn btn-sm" data-ps-open="' + esc(d.rel) + '">\uE043 ' + esc(T('Im Ordner zeigen')) + '</button>'; }
         }).catch(x => toast(x.message, true)).finally(() => { b.disabled = false; b.textContent = old; });
     }
 
@@ -366,10 +366,10 @@
                 const o = e.target.closest('[data-ps-open]');
                 if (o) return api('tools_shot_open', { rel: o.dataset.psOpen, folder: '1' }).catch(x => toast(x.message, true));
                 const b = e.target.closest('[data-ps]'); if (!b) return;
-                if (b.dataset.ps === 'stop') return api('ps_stop').then(r => { st = r; toast('⏹ ' + T(r.msg)); status(); }).catch(x => toast(x.message, true));
+                if (b.dataset.ps === 'stop') return api('ps_stop').then(r => { st = r; toast('\uE036 ' + T(r.msg)); status(); }).catch(x => toast(x.message, true));
                 if (sub === 'path') return clickPath(b);
                 if (sub === 'burst') {
-                    if (b.dataset.ps === 'play') { const p = C.cleanPose(bo.pose); return api('ps_burst', Object.assign({}, C.cleanBurst(bo), { list: String(bo.list), pose: p ? JSON.stringify(p) : '' })).then(r => { st = r; toast('🎞 ' + T(r.msg)); status(); poll(); }).catch(x => toast(x.message, true)); }
+                    if (b.dataset.ps === 'play') { const p = C.cleanPose(bo.pose); return api('ps_burst', Object.assign({}, C.cleanBurst(bo), { list: String(bo.list), pose: p ? JSON.stringify(p) : '' })).then(r => { st = r; toast('\uE034 ' + T(r.msg)); status(); poll(); }).catch(x => toast(x.message, true)); }
                     return;
                 }
                 if (sub === 'edit') return clickEdit(b);

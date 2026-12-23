@@ -20,4 +20,4 @@ keywords: einstellungen oberfläche theme sprache schrift zoom barrierefreiheit 
 Unter „Oberfläche“ findest du Schriftgröße, mehr Zeilenabstand, höheren Kontrast, einen kräftigen Fokusrahmen, Alt+Ziffern für das Menü, unterstrichene Links, reduzierte Bewegung, Gamepad-Steuerung und einen Deck-Modus mit großen Zielen. Die App folgt außerdem den Systemwünschen für weniger Bewegung und mehr Kontrast.
 
 ## Layout
-Mit **🧩 Layout** oben stellst du die Kachelgröße (S, M, L, XL) jeder Seite ein. „Zurücksetzen“ stellt den Standard wieder her.
+Mit ** Layout** oben stellst du die Kachelgröße (S, M, L, XL) jeder Seite ein. „Zurücksetzen“ stellt den Standard wieder her.

@@ -244,17 +244,17 @@ class SettingSync {
                     const d = this.dirty(); for (const k of Object.keys(d)) if (int(d[k]) <= now) delete d[k];
                     this.app.db.setSetting(this.key + '_dirty', JSON.stringify(d));
                 };
-                const cmsg = conflicts.length ? ' ⚠ ' + conflicts.length + ' Konflikt(e) – siehe Liste.' : '';
+                const cmsg = conflicts.length ? ' \uE01E ' + conflicts.length + ' Konflikt(e) – siehe Liste.' : '';
                 if (int(remote.rev) > 0 && fmt === 2 && hash(doc) === hash(theirs)) {   // gleicher Stand wie oben → nichts hochzuladen
                     done(int(remote.rev));
-                    return { pulled, pushed: false, rev: st.rev, new_conflicts: conflicts.length, msg: (pulled ? '⬇ ' + pulled + ' Einstellung(en) von „' + str(remote.device) + '“ übernommen.' : '✔ Alles ist abgeglichen.') + cmsg };
+                    return { pulled, pushed: false, rev: st.rev, new_conflicts: conflicts.length, msg: (pulled ? '\uE006 ' + pulled + ' Einstellung(en) von „' + str(remote.device) + '“ übernommen.' : '\uE00C Alles ist abgeglichen.') + cmsg };
                 }
                 const data = await this.seal({ v: 2, at: now, device, entries: doc }, pass, salt);
                 if (data.length > MAX_B64) throw new UserError('Zu viele Einstellungen für den Abgleich (höchstens ~500 KB).');
                 try {
                     const r = await link.req('POST', 'sync_put', { base: int(remote.rev), device, data });
                     done(int(r.rev)); st.pushed = (st.pushed || 0) + 1; this.save(st);
-                    return { pulled, pushed: true, rev: st.rev, new_conflicts: conflicts.length, msg: (pulled ? '⬇ ' + pulled + ' übernommen, ' : '') + '⬆ Stand hochgeladen.' + cmsg };
+                    return { pulled, pushed: true, rev: st.rev, new_conflicts: conflicts.length, msg: (pulled ? '\uE006 ' + pulled + ' übernommen, ' : '') + '\uE007 Stand hochgeladen.' + cmsg };
                 } catch (e) { if (!/409/.test(e.message)) throw e; }   // jemand war schneller → neu holen und zusammenführen
             }
             throw new UserError('Abgleich gerade nicht möglich (viele gleichzeitige Änderungen) – gleich noch einmal.');
@@ -291,7 +291,7 @@ class SettingSync {
     }
     stop() { clearInterval(this.timer); clearTimeout(this.first); this.timer = null; this.first = null; }
     label(k) {
-        if (k === HUB) return '🔞 ***';
+        if (k === HUB) return '18+ ***';
         if (k.startsWith('x:')) return { comfort_cfg: 'Komfort', coach_cfg: 'Pausen-Coach', smarthome_cfg: 'Smart-Home' }[k.slice(2)] || k.slice(2);
         try { const f = this.app.settings.schema().fields.find(x => x.key === k.slice(2)); return f ? f.label : k.slice(2); } catch (e) { return k.slice(2); }
     }
@@ -308,7 +308,7 @@ class SettingSync {
                 const st = this.state(); st.on = input.on === '1' || input.on === true;
                 if (input.every !== undefined && EVERY_OPTS.includes(int(input.every))) st.every = int(input.every);
                 this.save(st);
-                if (st.on) { try { const r = await this.sync(); return Object.assign(this.status(), r); } catch (e) { return Object.assign(this.status(), { msg: '⚠ ' + e.message }); } }
+                if (st.on) { try { const r = await this.sync(); return Object.assign(this.status(), r); } catch (e) { return Object.assign(this.status(), { msg: '\uE01E ' + e.message }); } }
                 return Object.assign(this.status(), { msg: 'Abgleich aus.' });
             }
             case 'sync_every': { const e = int(input.every); if (!EVERY_OPTS.includes(e)) throw new UserError('Ungültiger Abstand.'); const st = this.state(); st.every = e; this.save(st); return Object.assign(this.status(), { msg: 'Gespeichert.' }); }

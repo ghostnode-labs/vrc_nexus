@@ -96,9 +96,9 @@ class Wearables {
         if (!this.allowed()) throw new UserError('Wearables gibt es mit Spielzeug-Freigabe.');
         const toys = () => (this.app.toys ? this.app.toys.status() : {});
         switch (act) {
-            case 'wear_cfg': this.saveCfg(input); return Object.assign(toys(), { msg: this.cfg().on ? '🦺 Wearables an.' : 'Wearables aus.' });
+            case 'wear_cfg': this.saveCfg(input); return Object.assign(toys(), { msg: this.cfg().on ? '\uE029 Wearables an.' : 'Wearables aus.' });
             case 'wear_connect': this.close(); this.connect(); return Object.assign(toys(), { msg: 'Verbinde mit dem bHaptics Player …' });
-            case 'wear_test': await this.test(); return Object.assign(toys(), { msg: '🦺 Test gesendet.' });
+            case 'wear_test': await this.test(); return Object.assign(toys(), { msg: '\uE029 Test gesendet.' });
         }
         throw new UserError('Unbekannte Aktion.');
     }

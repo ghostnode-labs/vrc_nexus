@@ -11,6 +11,7 @@ const path = require('path');
 const { spawn, execFile } = require('child_process');
 const { openDatabase } = require('./backend/db');
 const { NexusApp, handleWebRequest } = require('./backend/app');
+const Z = require('./backend/zeichen');
 const AW = require('./backend/adminweb');   // 9.0: 👑 Admin → 🌐 Webseite (eingebettet, nur Besitzer)
 const SERVERS = require('./backend/servers');
 const UPDSIG = require('./backend/updsig');   // 9.4: Update-Signaturen
@@ -168,7 +169,7 @@ const crypt = {
 };
 
 function notify(title, body, silent) {
-    if (Notification.isSupported()) new Notification({ title, body, silent: !!silent, icon: path.join(RENDERER, 'icon.png') }).show();
+    if (Notification.isSupported()) new Notification({ title: Z.klar(title), body: Z.klar(body), silent: !!silent, icon: path.join(RENDERER, 'icon.png') }).show();
 }
 
 /** Hilfsfunktionen für backend/tools.js */
@@ -184,7 +185,7 @@ const host = {
     // 9.0: eingebettete Webseiten-Admin-Ansicht (<webview>, gehärtet in hardenAdminWeb); 9.4: nur wenn das Hauptfenster
     // für den Besitzer mit <webview> erstellt wurde (sonst „Im Browser öffnen“; nach dem ersten Besitzer-Login einmal neu starten)
     get adminWeb() { return webviewOn; },
-    copy: text => { try { return Promise.resolve(clipboard.writeText(String(text || ''))).catch(() => {}); } catch (e) { return Promise.resolve(); } },   // Electron ≥ 44: writeText gibt ein Promise zurück
+    copy: text => { try { return Promise.resolve(clipboard.writeText(Z.klar(String(text || '')))).catch(() => {}); } catch (e) { return Promise.resolve(); } },   // Electron ≥ 44: writeText gibt ein Promise zurück
     vrFps: () => (vr && vr.fps && Date.now() - vr.fps.at < 5000 ? vr.fps : null),
     // 7.3.4: Leistungsmessung – alle Prozesse von VRC Nexus; VRChat zum Vergleich (tasklist, ohne Konsolenfenster)
     appMetrics: () => app.getAppMetrics(),
@@ -197,7 +198,7 @@ const host = {
         try { if (nexus && nexus.db) nexus.db.save(); } catch (e) { /* weiter */ }
         fs.cpSync(app.getPath('userData'), STICK_DIR, { recursive: true, filter: s => !/[\\/](Cache|Code Cache|GPUCache|Crashpad|DawnCache|DawnGraphiteCache|DawnWebGPUCache)([\\/]|$)/.test(s) });
         setTimeout(() => { quitting = true; app.relaunch(); app.exit(0); }, 1500);
-        return { msg: '📦 Daten kopiert – VRC Nexus startet gleich neu und nutzt ab jetzt nur noch den Stick. Die alte Kopie auf diesem PC kannst du danach selbst löschen.' };
+        return { msg: 'Daten kopiert – VRC Nexus startet gleich neu und nutzt ab jetzt nur noch den Stick. Die alte Kopie auf diesem PC kannst du danach selbst löschen.' };
     },
     execFile: (cmd, args, ms) => new Promise((res, rej) => execFile(cmd, args, { timeout: ms || 3000, windowsHide: true }, (e, out) => (e ? rej(e) : res(out)))),
     setLoginItem: on => { if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: on, args: ['--minimized'] }); },
@@ -442,11 +443,11 @@ function trayMenu() {
     return Menu.buildFromTemplate([
         { label: 'VRC Nexus öffnen', click: () => { win.show(); win.focus(); } },
         { type: 'separator' },
-        { label: '🪟 Mini-Modus', click: () => host.miniToggle() },
-        { label: '👥 Spielerliste', click: () => host.showTab('players') },
-        { label: '🧰 Werkzeuge', click: () => host.showTab('tools') },
+        { label: 'Mini-Modus', click: () => host.miniToggle() },
+        { label: 'Spielerliste', click: () => host.showTab('players') },
+        { label: 'Werkzeuge', click: () => host.showTab('tools') },
         { label: '▶ VRChat starten', click: () => nexus && nexus.tools.launch('').catch(e => notify('VRC Nexus', e.message)) },
-        { label: '⬆ Nach Updates suchen', click: () => nexus && nexus.updater.check().then(st => notify('VRC Nexus', st.available ? 'Version ' + st.version + ' ist verfügbar – Einstellungen → System → Jetzt aktualisieren.' : 'Du hast die neueste Version (' + st.current + ').')).catch(e => notify('VRC Nexus', e.message)) },
+        { label: 'Nach Updates suchen', click: () => nexus && nexus.updater.check().then(st => notify('VRC Nexus', st.available ? 'Version ' + st.version + ' ist verfügbar – Einstellungen → System → Jetzt aktualisieren.' : 'Du hast die neueste Version (' + st.current + ').')).catch(e => notify('VRC Nexus', e.message)) },
         { type: 'separator' },
         { label: 'Mit Windows starten', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
           click: m => { nexus.settings.save({ 'sys.autostart': m.checked }); } },

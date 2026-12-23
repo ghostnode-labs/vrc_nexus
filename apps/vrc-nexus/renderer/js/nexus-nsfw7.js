@@ -35,56 +35,56 @@
         if (!x) return '<p class="muted">' + esc(T('Lädt …')) + '</p>';
         if (x.error) return '<p class="muted">' + esc(x.error) + '</p>';
         const c = x.cfg, dev = x.devices, pats = x.patterns;
-        let h = '<p class="small muted ns-wide">🛡 ' + esc(T('Alles im Labor kann die Stärke nur senken – Not-Aus, Panik, Safeword und Ampel Rot haben immer Vorrang.')) + '</p>';
+        let h = '<p class="small muted ns-wide">\uE029 ' + esc(T('Alles im Labor kann die Stärke nur senken – Not-Aus, Panik, Safeword und Ampel Rot haben immer Vorrang.')) + '</p>';
         // ❤ Puls-Deckel
         const hc = c.hrcap;
-        h += sec('❤ ' + esc(T('Puls-Deckel')), '<label class="check small"><input type="checkbox" data-x7c="hrcap.on"' + (hc.on ? ' checked' : '') + '> ' + esc(T('Ab einem Puls die Höchststärke sanft senken')) + '</label>'
+        h += sec('\uE02F ' + esc(T('Puls-Deckel')), '<label class="check small"><input type="checkbox" data-x7c="hrcap.on"' + (hc.on ? ' checked' : '') + '> ' + esc(T('Ab einem Puls die Höchststärke sanft senken')) + '</label>'
             + '<div class="nc-row"><span class="small">' + esc(T('ab')) + '</span><input type="number" min="70" max="200" value="' + hc.soft + '" data-x7c="hrcap.soft" style="width:70px"><span class="small">bpm · ' + esc(T('bis')) + '</span>'
             + '<input type="number" min="80" max="220" value="' + hc.hard + '" data-x7c="hrcap.hard" style="width:70px"><span class="small">bpm ' + esc(T('auf')) + '</span><input type="number" min="0" max="90" value="' + hc.floor + '" data-x7c="hrcap.floor" style="width:60px"><span class="small">%</span></div>'
-            + '<p class="small">' + (x.hr.bpm ? '💓 ' + x.hr.bpm + ' bpm → ' + Math.round(x.hr.factor * 100) + ' %' : esc(T('Kein Puls verbunden.'))) + '</p>');
+            + '<p class="small">' + (x.hr.bpm ? '\uE02F ' + x.hr.bpm + ' bpm → ' + Math.round(x.hr.factor * 100) + ' %' : esc(T('Kein Puls verbunden.'))) + '</p>');
         // 🌅 Sanft an & aus
         const f = x.fade;
-        h += sec('🌅 ' + esc(T('Sanft an & aus')), '<label class="check small"><input type="checkbox" data-x7c="soft.on"' + (c.soft.on ? ' checked' : '') + '> ' + esc(T('Sanftanlauf nach einer Ruhepause')) + '</label>'
+        h += sec('\uE045 ' + esc(T('Sanft an & aus')), '<label class="check small"><input type="checkbox" data-x7c="soft.on"' + (c.soft.on ? ' checked' : '') + '> ' + esc(T('Sanftanlauf nach einer Ruhepause')) + '</label>'
             + '<div class="nc-row"><span class="small">' + esc(T('Anlauf')) + '</span><input type="number" min="3" max="120" value="' + c.soft.secs + '" data-x7c="soft.secs" style="width:64px"><span class="small">s · ' + esc(T('Ruhepause ab')) + '</span>'
             + '<input type="number" min="5" max="600" value="' + c.soft.idle_s + '" data-x7c="soft.idle_s" style="width:64px"><span class="small">s</span></div>'
-            + '<hr style="opacity:.15;width:100%"><b class="small">⏲ ' + esc(T('Ausklingen-Timer')) + '</b>'
-            + (f ? '<p class="small">' + (f.fading ? '🌅 ' + esc(T('klingt aus')) + ' · ' + f.factor + ' %' : '⏳ ' + esc(T('noch')) + ' ' + Math.floor(f.left / 60) + ':' + String(f.left % 60).padStart(2, '0')) + '</p>' + btn('fade_stop', '✕ ' + esc(T('Timer aus')))
+            + '<hr style="opacity:.15;width:100%"><b class="small">\uE02A ' + esc(T('Ausklingen-Timer')) + '</b>'
+            + (f ? '<p class="small">' + (f.fading ? '\uE045 ' + esc(T('klingt aus')) + ' · ' + f.factor + ' %' : '\uE02B ' + esc(T('noch')) + ' ' + Math.floor(f.left / 60) + ':' + String(f.left % 60).padStart(2, '0')) + '</p>' + btn('fade_stop', '✕ ' + esc(T('Timer aus')))
                 : '<div class="nc-row"><select id="x7Min">' + [5, 10, 15, 20, 30, 45, 60, 90].map(m => '<option value="' + m + '"' + (m === 20 ? ' selected' : '') + '>' + m + ' min</option>').join('') + '</select>'
                 + '<span class="small">' + esc(T('Ausklingen')) + '</span><select id="x7Fade">' + [15, 30, 60, 120].map(s => '<option value="' + s + '"' + (s === 30 ? ' selected' : '') + '>' + s + ' s</option>').join('') + '</select>'
-                + btn('fade', '▶ ' + esc(T('Starten')), 'btn-gold') + btn('fade_now', '🌅 ' + esc(T('Jetzt ausklingen'))) + '</div>'));
+                + btn('fade', '▶ ' + esc(T('Starten')), 'btn-gold') + btn('fade_now', '\uE045 ' + esc(T('Jetzt ausklingen'))) + '</div>'));
         // 👥 Gruppen
         const gl = x.groups.length ? x.groups.map(g => '<div class="nc-mrow' + (g.on ? '' : ' off') + '"><b>' + esc(g.name) + ' <span class="small muted">' + g.present + '/' + g.devices.length + '</span></b>'
             + '<span class="small">' + esc(T('Anteil')) + '</span><input type="range" min="0" max="100" step="5" value="' + g.level + '" data-x7g="level" data-id="' + esc(g.id) + '" style="width:90px" title="' + g.level + ' %">'
             + '<input type="range" min="0" max="100" step="5" value="0" data-x7g="set" data-id="' + esc(g.id) + '" style="width:90px" title="' + esc(T('Stärke setzen')) + '"' + (g.present ? '' : ' disabled') + '>'
-            + btn('g_mute', g.on ? '🔇' : '🔊', '', ' data-id="' + esc(g.id) + '" data-mute="' + (g.on ? '1' : '0') + '" title="' + esc(g.on ? T('stumm') : T('wieder an')) + '"')
-            + btn('g_stop', '⏹', '', ' data-id="' + esc(g.id) + '" title="' + esc(T('Gruppe stoppen')) + '"') + '<button type="button" class="nc-x" data-x7="g_del" data-id="' + esc(g.id) + '" title="' + esc(T('Entfernen')) + '">✕</button></div>').join('')
+            + btn('g_mute', g.on ? '\uE04A' : '\uE049', '', ' data-id="' + esc(g.id) + '" data-mute="' + (g.on ? '1' : '0') + '" title="' + esc(g.on ? T('stumm') : T('wieder an')) + '"')
+            + btn('g_stop', '\uE036', '', ' data-id="' + esc(g.id) + '" title="' + esc(T('Gruppe stoppen')) + '"') + '<button type="button" class="nc-x" data-x7="g_del" data-id="' + esc(g.id) + '" title="' + esc(T('Entfernen')) + '">✕</button></div>').join('')
             : '<p class="small muted">' + esc(T('Noch keine Gruppen.')) + '</p>';
-        h += sec('👥 ' + esc(T('Spielzeug-Gruppen')), gl + (dev.length ? '<div class="nc-row"><input type="text" id="x7GName" maxlength="30" placeholder="' + esc(T('Name der Gruppe')) + '" style="width:150px">'
+        h += sec('\uE03A ' + esc(T('Spielzeug-Gruppen')), gl + (dev.length ? '<div class="nc-row"><input type="text" id="x7GName" maxlength="30" placeholder="' + esc(T('Name der Gruppe')) + '" style="width:150px">'
             + dev.map(d => '<label class="check small"><input type="checkbox" data-x7dev="' + esc(d.name) + '"> ' + esc(d.name) + '</label>').join('') + btn('g_add', '＋ ' + esc(T('Gruppe')), 'btn-gold') + '</div>'
             : '<p class="small muted">' + esc(T('Geräte verbinden, um Gruppen anzulegen.')) + '</p>'));
         // 📈 Zeitleiste
         const tls = c.timelines, cur = tls.find(z => z.id === tlSel);
         if (cur && !tlText) { tlText = tlToText(cur); tlName = cur.name; tlLoop = cur.loop; }
         const pts = tlParse(tlText).sort((a, b) => a.t - b.t);
-        h += sec('📈 ' + esc(T('Zeitleisten-Muster')), '<div class="nc-row"><select id="x7Tl" data-x7s="tl">' + '<option value="">＋ ' + esc(T('Neue Zeitleiste')) + '</option>' + tls.map(z => '<option value="' + esc(z.id) + '"' + (z.id === tlSel ? ' selected' : '') + '>' + esc(z.name) + '</option>').join('') + '</select>'
+        h += sec('\uE055 ' + esc(T('Zeitleisten-Muster')), '<div class="nc-row"><select id="x7Tl" data-x7s="tl">' + '<option value="">＋ ' + esc(T('Neue Zeitleiste')) + '</option>' + tls.map(z => '<option value="' + esc(z.id) + '"' + (z.id === tlSel ? ' selected' : '') + '>' + esc(z.name) + '</option>').join('') + '</select>'
             + '<input type="text" id="x7TlName" maxlength="30" value="' + esc(tlName) + '" placeholder="' + esc(T('Name')) + '" style="flex:1"></div>'
             + svg(pts, 480, 110) + '<p class="small muted">' + esc(T('In die Fläche tippen fügt einen Punkt hinzu. Format: Zeit:Stärke[:Übergang] – Übergang linear, Stufe oder weich.')) + '</p>'
             + '<textarea id="x7TlText" rows="2" data-x7s="tltext" placeholder="0:0 5:80:weich 10:20 15:0">' + esc(tlText) + '</textarea>'
-            + '<div class="nc-row"><label class="check small"><input type="checkbox" id="x7TlLoop"' + (tlLoop ? ' checked' : '') + '> 🔁 ' + esc(T('wiederholen')) + '</label><span style="flex:1"></span>'
-            + (cur ? btn('tl_play', '▶ ' + esc(T('Abspielen'))) + btn('tl_del', '🗑', '', ' title="' + esc(T('Löschen')) + '"') : '') + btn('tl_clear', esc(T('Leeren'))) + btn('tl_save', '💾 ' + esc(T('Speichern')), 'btn-gold') + '</div>', 'ns-wide');
+            + '<div class="nc-row"><label class="check small"><input type="checkbox" id="x7TlLoop"' + (tlLoop ? ' checked' : '') + '> \uE00D ' + esc(T('wiederholen')) + '</label><span style="flex:1"></span>'
+            + (cur ? btn('tl_play', '▶ ' + esc(T('Abspielen'))) + btn('tl_del', '\uE001', '', ' title="' + esc(T('Löschen')) + '"') : '') + btn('tl_clear', esc(T('Leeren'))) + btn('tl_save', '\uE000 ' + esc(T('Speichern')), 'btn-gold') + '</div>', 'ns-wide');
         // 🧬 Mixer
         const opt = sel => pats.map(p => '<option value="' + esc(p.id) + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
-        h += sec('🧬 ' + esc(T('Muster-Mixer')), (c.mixes.length ? c.mixes.map(m => '<div class="nc-mrow"><b>' + esc(m.name) + '</b><span class="small muted">' + esc((pats.find(p => p.id === m.a) || { name: m.a }).name) + ' ' + esc(T(MODES[m.mode])) + ' ' + esc((pats.find(p => p.id === m.b) || { name: m.b }).name) + '</span>'
+        h += sec('\uE059 ' + esc(T('Muster-Mixer')), (c.mixes.length ? c.mixes.map(m => '<div class="nc-mrow"><b>' + esc(m.name) + '</b><span class="small muted">' + esc((pats.find(p => p.id === m.a) || { name: m.a }).name) + ' ' + esc(T(MODES[m.mode])) + ' ' + esc((pats.find(p => p.id === m.b) || { name: m.b }).name) + '</span>'
                 + btn('mx_play', '▶', '', ' data-id="' + esc(m.id) + '" title="' + esc(T('Abspielen')) + '"') + '<button type="button" class="nc-x" data-x7="mx_del" data-id="' + esc(m.id) + '" title="' + esc(T('Entfernen')) + '">✕</button></div>').join('') : '<p class="small muted">' + esc(T('Zwei Muster zu einem neuen verbinden.')) + '</p>')
             + '<div class="nc-row"><input type="text" id="x7MName" maxlength="30" placeholder="' + esc(T('Name')) + '" style="width:130px"><select id="x7MA">' + opt('welle') + '</select><select id="x7MMode">' + Object.entries(MODES).map(([k, l]) => '<option value="' + k + '">' + esc(T(l)) + '</option>').join('') + '</select>'
             + '<select id="x7MB">' + opt('puls') + '</select>' + btn('mx_add', '＋ ' + esc(T('Mix')), 'btn-gold') + '</div>');
         // 📊 Statistik
         const s = x.stats;
-        h += sec('📊 ' + esc(T('Private Statistik')), '<label class="check small"><input type="checkbox" data-x7c="stats.on"' + (c.stats.on ? ' checked' : '') + '> ' + esc(T('Sitzungen aufzeichnen (nur auf diesem Gerät, verschlüsselt)')) + '</label>'
+        h += sec('\uE054 ' + esc(T('Private Statistik')), '<label class="check small"><input type="checkbox" data-x7c="stats.on"' + (c.stats.on ? ' checked' : '') + '> ' + esc(T('Sitzungen aufzeichnen (nur auf diesem Gerät, verschlüsselt)')) + '</label>'
             + '<div class="nc-row"><span class="small">' + esc(T('Löschen nach')) + '</span><input type="number" min="1" max="365" value="' + c.stats.keep_days + '" data-x7c="stats.keep_days" style="width:64px"><span class="small">' + esc(T('Tagen')) + '</span>' + (x.recording ? '<span class="small ok">● ' + esc(T('zeichnet auf')) + '</span>' : '') + '</div>'
-            + (s ? '<div class="perf-grid"><div class="perf-tile"><span>🗓</span><b>' + s.sessions + '</b><small>' + esc(T('Sitzungen (30 Tage)')) + '</small></div><div class="perf-tile"><span>⏱</span><b>' + s.minutes + ' min</b><small>Ø ' + s.avg_min + ' · max ' + s.longest + '</small></div>'
-                + '<div class="perf-tile"><span>📈</span><b>' + s.avg_peak + ' %</b><small>' + esc(T('Ø Spitze')) + '</small></div><div class="perf-tile"><span>💥</span><b>' + s.climaxes + '</b><small>' + esc(T('Höhepunkte')) + '</small></div></div>'
-                + (s.stored ? btn('st_clear', '🗑 ' + esc(T('Statistik löschen'))) : '') : ''));
+            + (s ? '<div class="perf-grid"><div class="perf-tile"><span>\uE04D</span><b>' + s.sessions + '</b><small>' + esc(T('Sitzungen (30 Tage)')) + '</small></div><div class="perf-tile"><span>\uE02A</span><b>' + s.minutes + ' min</b><small>Ø ' + s.avg_min + ' · max ' + s.longest + '</small></div>'
+                + '<div class="perf-tile"><span>\uE055</span><b>' + s.avg_peak + ' %</b><small>' + esc(T('Ø Spitze')) + '</small></div><div class="perf-tile"><span>\uE065</span><b>' + s.climaxes + '</b><small>' + esc(T('Höhepunkte')) + '</small></div></div>'
+                + (s.stored ? btn('st_clear', '\uE001 ' + esc(T('Statistik löschen'))) : '') : ''));
         return h;
     }
     function onClick(e, render) {

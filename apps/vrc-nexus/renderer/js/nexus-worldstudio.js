@@ -21,7 +21,7 @@
     const card = (cls, title, inner, attrs) => '<section class="panel ' + cls + '" data-card="' + esc(attrs || title) + '"><h3>' + title + '</h3>' + inner + '</section>';
     let view = UI.store.get('wsView', 'stats'), days = UI.store.get('wsDays', 30), world = '';
     let inv = [], editing = 0, statsFor = 0, sampled = false;
-    const err = e => '<div class="vx-error">⚠ ' + esc(e.message || String(e)) + '</div>';
+    const err = e => '<div class="vx-error">\uE01E ' + esc(e.message || String(e)) + '</div>';
 
     // ---------- Statistik ----------
     function bars(list, key, unit) {
@@ -42,22 +42,22 @@
     }
     function renderStats(d) {
         const t = d.totals, many = d.worlds.length > 1;
-        const kp = [['🌍', num(t.worlds), 'Welten'], ['👣', num(t.visits), 'Besuche'], ['⭐', num(t.favorites), 'Favoriten'], ['👥', num(t.occupants), 'gerade drin'], ['📈', sgn(t.v7), 'Besuche in 7 Tagen'], ['💛', sgn(t.f7), 'Favoriten in 7 Tagen']];
-        let h = '<div class="rc-hero"><h2>🌍 ' + esc(T('Meine Welten – Statistik')) + '</h2><div class="rc-kpis">' + kp.map(k => '<div><span>' + k[0] + '</span><b>' + esc(k[1]) + '</b><small>' + esc(T(k[2])) + '</small></div>').join('') + '</div>'
+        const kp = [['\uE03D', num(t.worlds), 'Welten'], ['\uE04E', num(t.visits), 'Besuche'], ['\uE02E', num(t.favorites), 'Favoriten'], ['\uE03A', num(t.occupants), 'gerade drin'], ['\uE055', sgn(t.v7), 'Besuche in 7 Tagen'], ['\uE02F', sgn(t.f7), 'Favoriten in 7 Tagen']];
+        let h = '<div class="rc-hero"><h2>\uE03D ' + esc(T('Meine Welten – Statistik')) + '</h2><div class="rc-kpis">' + kp.map(k => '<div><span>' + k[0] + '</span><b>' + esc(k[1]) + '</b><small>' + esc(T(k[2])) + '</small></div>').join('') + '</div>'
             + '<p class="ws-note">' + esc(T('Gemessen alle 30 Minuten, solange Nexus läuft')) + ' · ' + esc(T('letzte Messung')) + ': ' + (d.last ? esc(dt(d.last)) : '–') + ' · ' + esc(T('Messwerte')) + ': ' + num(d.sample_count) + '</p></div>';
         const sel = world ? d.worlds.find(w => w.id === world) : null;
         h += '<div class="rc-grid">';
-        h += card('sz-m', '👣 ' + esc(T('Besuche pro Tag')) + (sel ? ' · ' + esc(sel.name) : ''), bars(d.trend, 'v', 'Besuche pro Tag'), 'ws-besuche');
-        h += card('sz-m', '⭐ ' + esc(T('Favoriten pro Tag')) + (sel ? ' · ' + esc(sel.name) : ''), bars(d.trend, 'f', 'Favoriten pro Tag'), 'ws-favoriten');
-        const pk = d.peaks.length ? '<p class="ws-peaks">🔥 ' + esc(T('Spitzenzeiten')) + ': ' + d.peaks.map(p => '<b>' + esc(wd(p.day)) + ' ' + p.hour + '–' + ((p.hour + 1) % 24) + ' ' + esc(T('Uhr')) + '</b> (Ø ' + String(p.avg).replace('.', ',') + ')').join(' · ') + '</p>'
+        h += card('sz-m', '\uE04E ' + esc(T('Besuche pro Tag')) + (sel ? ' · ' + esc(sel.name) : ''), bars(d.trend, 'v', 'Besuche pro Tag'), 'ws-besuche');
+        h += card('sz-m', '\uE02E ' + esc(T('Favoriten pro Tag')) + (sel ? ' · ' + esc(sel.name) : ''), bars(d.trend, 'f', 'Favoriten pro Tag'), 'ws-favoriten');
+        const pk = d.peaks.length ? '<p class="ws-peaks">\uE066 ' + esc(T('Spitzenzeiten')) + ': ' + d.peaks.map(p => '<b>' + esc(wd(p.day)) + ' ' + p.hour + '–' + ((p.hour + 1) % 24) + ' ' + esc(T('Uhr')) + '</b> (Ø ' + String(p.avg).replace('.', ',') + ')').join(' · ') + '</p>'
             : '<p class="ws-note">' + esc(T('Noch keine Spitzenzeiten – dafür braucht es ein paar Messungen mit Spielern in der Welt.')) + '</p>';
-        h += card('sz-xl', '🕒 ' + esc(T('Spitzenzeiten')) + (sel ? ' · ' + esc(sel.name) : ''), pk + heat(d), 'ws-spitzen');
+        h += card('sz-xl', '\uE02A ' + esc(T('Spitzenzeiten')) + (sel ? ' · ' + esc(sel.name) : ''), pk + heat(d), 'ws-spitzen');
         const mv = Math.max(1, ...d.worlds.map(w => w.visits));
-        h += card('sz-xl', '⚖ ' + esc(T('Vergleich deiner Welten')) + (many ? '' : ''), (many || world ? '<p class="ws-note">' + esc(T('Auf eine Welt tippen, um Diagramme und Spitzenzeiten nur für sie zu zeigen.')) + (world ? ' <button type="button" class="btn btn-sm" data-ws-world="">' + esc(T('Alle Welten')) + '</button>' : '') + '</p>' : '')
+        h += card('sz-xl', '\uE051 ' + esc(T('Vergleich deiner Welten')) + (many ? '' : ''), (many || world ? '<p class="ws-note">' + esc(T('Auf eine Welt tippen, um Diagramme und Spitzenzeiten nur für sie zu zeigen.')) + (world ? ' <button type="button" class="btn btn-sm" data-ws-world="">' + esc(T('Alle Welten')) + '</button>' : '') + '</p>' : '')
             + d.worlds.map(w => '<div class="ws-w' + (w.id === world ? ' on' : '') + '"><div class="ws-wh"><button type="button" class="ws-wn" data-ws-world="' + esc(w.id) + '" aria-pressed="' + (w.id === world) + '">' + esc(w.name) + '</button><span class="vx-pill">' + esc(w.status) + '</span>'
                 + '<a href="#" class="nc-link" data-world="' + esc(w.id) + '">↗</a></div><div class="ws-hb" aria-hidden="true"><i style="width:' + Math.max(2, w.visits / mv * 100) + '%"></i></div>'
-                + '<div class="ws-m"><span>👣 <b>' + num(w.visits) + '</b></span><span>' + esc(T('7 Tage')) + ' ' + (w.d7 ? sgn(w.d7.v) : '–') + '</span><span>⭐ <b>' + num(w.favorites) + '</b></span><span>' + esc(T('7 Tage')) + ' ' + (w.d7 ? sgn(w.d7.f) : '–') + '</span>'
-                + '<span>💛 ' + String(w.fav_rate).replace('.', ',') + ' %</span><span>👥 ' + w.occupants + (w.capacity ? ' / ' + w.capacity : '') + '</span><span>' + esc(T('Höchststand')) + ' ' + w.peak_occupants + '</span><span>🔥 ' + w.heat + ' · ' + esc(T('Beliebtheit')) + ' ' + w.popularity + '</span></div></div>').join('')
+                + '<div class="ws-m"><span>\uE04E <b>' + num(w.visits) + '</b></span><span>' + esc(T('7 Tage')) + ' ' + (w.d7 ? sgn(w.d7.v) : '–') + '</span><span>\uE02E <b>' + num(w.favorites) + '</b></span><span>' + esc(T('7 Tage')) + ' ' + (w.d7 ? sgn(w.d7.f) : '–') + '</span>'
+                + '<span>\uE02F ' + String(w.fav_rate).replace('.', ',') + ' %</span><span>\uE03A ' + w.occupants + (w.capacity ? ' / ' + w.capacity : '') + '</span><span>' + esc(T('Höchststand')) + ' ' + w.peak_occupants + '</span><span>\uE066 ' + w.heat + ' · ' + esc(T('Beliebtheit')) + ' ' + w.popularity + '</span></div></div>').join('')
             + (d.worlds.length ? '' : '<p class="ws-note">' + esc(T('Keine eigenen Welten gefunden.')) + '</p>'), 'ws-vergleich');
         return h + '</div>';
     }
@@ -99,15 +99,15 @@
     function planRow(p, past) {
         return '<div class="ws-p"><div class="ws-ph"><b>' + esc(p.title) + '</b><span class="vx-pill">' + esc(p.state === 'running' ? T('läuft') : past ? T('vorbei') : T('geplant')) + '</span></div>'
             + '<div class="ws-note">' + esc(dt(p.starts)) + ' · ' + esc(hm(p.minutes * 60)) + ' · ' + esc(p.world_name) + ' · ' + esc((ACCESS.find(a => a[0] === p.access) || [0, p.access])[1]) + ' · ' + p.invites.length + ' ' + esc(T('eingeladen')) + '</div>'
-            + '<div class="ws-row">' + (past ? '<button type="button" class="btn btn-sm" data-ws-stats="' + p.id + '">📊 ' + esc(T('Auswertung')) + '</button>' : '<button type="button" class="btn btn-sm" data-ws-start="' + p.id + '" title="' + esc(T('Instanz erstellen und die Liste einladen')) + '">▶ ' + esc(T('Starten & einladen')) + '</button>')
-            + '<button type="button" class="btn btn-sm" data-ws-edit="' + p.id + '">✎ ' + esc(T('Ändern')) + '</button><button type="button" class="btn btn-sm btn-danger" data-ws-del="' + p.id + '" aria-label="' + esc(T('Löschen')) + '">🗑</button></div></div>';
+            + '<div class="ws-row">' + (past ? '<button type="button" class="btn btn-sm" data-ws-stats="' + p.id + '">\uE054 ' + esc(T('Auswertung')) + '</button>' : '<button type="button" class="btn btn-sm" data-ws-start="' + p.id + '" title="' + esc(T('Instanz erstellen und die Liste einladen')) + '">▶ ' + esc(T('Starten & einladen')) + '</button>')
+            + '<button type="button" class="btn btn-sm" data-ws-edit="' + p.id + '">✎ ' + esc(T('Ändern')) + '</button><button type="button" class="btn btn-sm btn-danger" data-ws-del="' + p.id + '" aria-label="' + esc(T('Löschen')) + '">\uE001</button></div></div>';
     }
     function renderStatsOfPlan(s) {
         const p = s.plan;
         if (!s.logged) return '<p class="ws-note">' + esc(T('Im Spiel-Log gibt es zu diesem Treffen keinen Besuch – die Auswertung braucht, dass du selbst dabei warst.')) + '</p>';
-        return '<div class="rc-kpis ws-k">' + [['👥', s.count, 'Gäste'], ['✅', s.invited_came + ' / ' + p.invites.length, 'Eingeladene gekommen'], ['⏱', hm(s.avg_seconds), 'Ø Aufenthalt'], ['📈', s.peak, 'Höchststand'], ['🕒', hm(s.my_seconds), 'du warst da']]
+        return '<div class="rc-kpis ws-k">' + [['\uE03A', s.count, 'Gäste'], ['\uE01F', s.invited_came + ' / ' + p.invites.length, 'Eingeladene gekommen'], ['\uE02A', hm(s.avg_seconds), 'Ø Aufenthalt'], ['\uE055', s.peak, 'Höchststand'], ['\uE02A', hm(s.my_seconds), 'du warst da']]
             .map(k => '<div><span>' + k[0] + '</span><b>' + esc(String(k[1])) + '</b><small>' + esc(T(k[2])) + '</small></div>').join('') + '</div>'
-            + (s.people.length ? '<div class="ws-list">' + s.people.map(x => '<div class="rc-row"' + (x.id ? ' data-user="' + esc(x.id) + '"' : '') + '>' + (x.invited ? '✉ ' : '') + (x.friend ? '💛 ' : '') + esc(x.name) + '<span>' + esc(hm(x.seconds)) + '</span></div>').join('') + '</div>' : '<p class="ws-note">' + esc(T('Niemand sonst war im Log.')) + '</p>')
+            + (s.people.length ? '<div class="ws-list">' + s.people.map(x => '<div class="rc-row"' + (x.id ? ' data-user="' + esc(x.id) + '"' : '') + '>' + (x.invited ? '\uE040 ' : '') + (x.friend ? '\uE02F ' : '') + esc(x.name) + '<span>' + esc(hm(x.seconds)) + '</span></div>').join('') + '</div>' : '<p class="ws-note">' + esc(T('Niemand sonst war im Log.')) + '</p>')
             + (s.missing.length ? '<p class="ws-note">' + esc(T('Eingeladen, aber nicht gekommen')) + ': ' + s.missing.map(m => esc(m.name || m.id)).join(', ') + '</p>' : '');
     }
     let planData = null;
@@ -117,9 +117,9 @@
             if (!d.worlds.length && !sampled) { sampled = true; return api('ws_sample').then(() => loadPlans(body)); }
             const ed = editing ? d.upcoming.concat(d.past).find(p => p.id === editing) : null;
             body.innerHTML = '<div class="rc-grid">'
-                + card('sz-l', '🗓 ' + esc(editing ? T('Treffen ändern') : T('Neues Treffen')), planForm(d, ed), 'ws-formular')
-                + card('sz-m', '📅 ' + esc(T('Geplant')), d.upcoming.length ? d.upcoming.map(p => planRow(p, false)).join('') : '<p class="ws-note">' + esc(T('Keine geplanten Treffen.')) + '</p>', 'ws-geplant')
-                + card('sz-m', '🏁 ' + esc(T('Vergangene Treffen')), d.past.length ? d.past.map(p => planRow(p, true)).join('') : '<p class="ws-note">' + esc(T('Noch keine vergangenen Treffen.')) + '</p>', 'ws-vergangen')
+                + card('sz-l', '\uE04D ' + esc(editing ? T('Treffen ändern') : T('Neues Treffen')), planForm(d, ed), 'ws-formular')
+                + card('sz-m', '\uE04D ' + esc(T('Geplant')), d.upcoming.length ? d.upcoming.map(p => planRow(p, false)).join('') : '<p class="ws-note">' + esc(T('Keine geplanten Treffen.')) + '</p>', 'ws-geplant')
+                + card('sz-m', '\uE04F ' + esc(T('Vergangene Treffen')), d.past.length ? d.past.map(p => planRow(p, true)).join('') : '<p class="ws-note">' + esc(T('Noch keine vergangenen Treffen.')) + '</p>', 'ws-vergangen')
                 + (statsFor ? '<section class="panel sz-xl" data-card="ws-auswertung" id="wsPlanStats"><div class="vx-loading">…</div></section>' : '') + '</div>';
             if (statsFor) showPlanStats(statsFor);
         }).catch(e => { body.innerHTML = err(e); });
@@ -128,12 +128,12 @@
         statsFor = id;
         const el = box.querySelector('#wsPlanStats');
         if (!el) { load(); return; }
-        api('ws_plan_stats', { id }).then(s => { el.innerHTML = '<h3>📊 ' + esc(s.plan.title) + ' · ' + esc(dt(s.plan.starts)) + '</h3>' + renderStatsOfPlan(s); el.scrollIntoView({ block: 'nearest' }); }).catch(e => { el.innerHTML = err(e); });
+        api('ws_plan_stats', { id }).then(s => { el.innerHTML = '<h3>\uE054 ' + esc(s.plan.title) + ' · ' + esc(dt(s.plan.starts)) + '</h3>' + renderStatsOfPlan(s); el.scrollIntoView({ block: 'nearest' }); }).catch(e => { el.innerHTML = err(e); });
     }
 
     // ---------- Rahmen ----------
     function load() {
-        box.innerHTML = '<div class="nx-row rc-bar"><span class="chips">' + [['stats', '📊 Statistik'], ['plan', '🗓 Planer']].map(v => '<button type="button" class="chip' + (view === v[0] ? ' on' : '') + '" data-ws-view="' + v[0] + '">' + esc(T(v[1])) + '</button>').join('') + '</span>'
+        box.innerHTML = '<div class="nx-row rc-bar"><span class="chips">' + [['stats', '\uE054 Statistik'], ['plan', '\uE04D Planer']].map(v => '<button type="button" class="chip' + (view === v[0] ? ' on' : '') + '" data-ws-view="' + v[0] + '">' + esc(T(v[1])) + '</button>').join('') + '</span>'
             + (view === 'stats' ? '<span class="chips">' + [14, 30, 90, 365].map(n => '<button type="button" class="chip' + (days === n ? ' on' : '') + '" data-ws-days="' + n + '">' + n + ' ' + esc(T('Tage')) + '</button>').join('') + '</span><button type="button" class="btn btn-gold" data-ws-sample="1">⟳ ' + esc(T('Jetzt messen')) + '</button>' : '') + '</div><div id="wsBody"><div class="vx-loading">…</div></div>';
         const body = box.querySelector('#wsBody');
         if (view === 'stats') loadStats(body); else loadPlans(body);

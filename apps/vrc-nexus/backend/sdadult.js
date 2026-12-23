@@ -36,8 +36,8 @@ class SdAdult {
     /** Darf dieser Schlüssel (resolve() aus clienttools) 🔞-Aktionen? → { ok, why, text } */
     gate(who) {
         if (!who) return { ok: false, why: 'key', text: 'Falscher Zugangsschlüssel.' };
-        if (who.scope !== 'all') return { ok: false, why: 'scope', text: 'Dieser App-Schlüssel hat nicht die Stufe „🔓 Alles“ – nimm den Zugangsschlüssel aus Werkzeuge → Stream Deck.' };
-        if (!this.allowed()) return { ok: false, why: 'right', text: 'In VRC Nexus ist „🔞 Stream Deck“ nicht erlaubt (Werkzeuge → Stream Deck).' };
+        if (who.scope !== 'all') return { ok: false, why: 'scope', text: 'Dieser App-Schlüssel hat nicht die Stufe „\uE027 Alles“ – nimm den Zugangsschlüssel aus Werkzeuge → Stream Deck.' };
+        if (!this.allowed()) return { ok: false, why: 'right', text: 'In VRC Nexus ist „18+ Stream Deck“ nicht erlaubt (Werkzeuge → Stream Deck).' };
         const u = this.unlocked();
         if (!u.ok) return { ok: false, why: 'nsfw', text: '18+ ist in VRC Nexus nicht freigeschaltet' + (u.reason ? ' – ' + u.reason : '.') };
         const hg = this.app.nsfwhub ? this.app.nsfwhub.gate('streamdeck') : { ok: true };   // 9.4: gemeinsame Grenzen, Einverständnis, nie im Privat-Modus
@@ -73,7 +73,7 @@ class SdAdult {
         if (!OPS.includes(op)) throw new UserError('Unbekannte Aktion.');
         if (!who) throw new UserError('Falscher Zugangsschlüssel.');
         const g = this.gate(who);
-        if (!g.ok && !this.isSafe(op, d)) { const e = new UserError('🔒 ' + g.text); e.locked = true; throw e; }
+        if (!g.ok && !this.isSafe(op, d)) { const e = new UserError('\uE026 ' + g.text); e.locked = true; throw e; }
         const app = this.app, post = (act, x) => app.post(Object.assign({ act }, x || {}), {});
         const t = app.toys;
         const needToys = () => { if (!t) throw new UserError('Spielzeug gibt es nur in der Windows-App.'); return t; };
@@ -82,18 +82,18 @@ class SdAdult {
             case 'panic':
                 if (g.ok || this.unlocked().ok) return Object.assign({ ok: true }, await post('nsfw_panic_full'));
                 if (t) await t.stopAll().catch(() => {});
-                return { ok: true, msg: '🚨 18+ ist schon aus – Spielzeug gestoppt.' };
-            case 'stop': { needToys(); if (t.scenes) t.scenes.stop(true); await t.stopAll(); return { ok: true, msg: '⏹ Alles gestoppt.' }; }
+                return { ok: true, msg: '\uE01E 18+ ist schon aus – Spielzeug gestoppt.' };
+            case 'stop': { needToys(); if (t.scenes) t.scenes.stop(true); await t.stopAll(); return { ok: true, msg: '\uE036 Alles gestoppt.' }; }
             case 'safeword':
                 if (this.unlocked().ok) return Object.assign({ ok: true }, await post('nsfwx_safeword', { source: 'Stream Deck' }));
                 if (t) { if (t.scenes) t.scenes.stop(true); await t.stopAll().catch(() => {}); await t.setConsent('red').catch(() => {}); }
-                return { ok: true, msg: '🛑 Safeword – alles gestoppt.' };
+                return { ok: true, msg: '\uE024 Safeword – alles gestoppt.' };
             case 'consent': {
                 let light = str(d.light);
                 if (light === 'next') light = LIGHTS[(LIGHTS.indexOf(t ? t.consent : 'green') + 1) % 3];
                 if (!LIGHTS.includes(light)) throw new UserError('Ampel: green, yellow, red oder next.');
-                if (light === 'red' && !g.ok) { needToys(); await t.setConsent('red'); return { ok: true, consent: 'red', msg: '🔴 Rot – alles gestoppt' }; }
-                if (!g.ok) { const e = new UserError('🔒 ' + g.text); e.locked = true; throw e; }   // „next“ landete nicht auf Rot
+                if (light === 'red' && !g.ok) { needToys(); await t.setConsent('red'); return { ok: true, consent: 'red', msg: '\uE103 Rot – alles gestoppt' }; }
+                if (!g.ok) { const e = new UserError('\uE026 ' + g.text); e.locked = true; throw e; }   // „next“ landete nicht auf Rot
                 const r = await post('toys_consent', { light });
                 return { ok: true, consent: light, msg: r.msg };
             }
@@ -102,7 +102,7 @@ class SdAdult {
                 const lv = clamp01(Number(d.level) / 100);
                 if (!Number.isFinite(lv)) throw new UserError('Stärke 0–100.');
                 await post('toys_set', { device: 'all', level: lv });
-                return { ok: true, level: Math.round(lv * 100), msg: '🎚 ' + Math.round(lv * 100) + ' %' };
+                return { ok: true, level: Math.round(lv * 100), msg: '\uE03B ' + Math.round(lv * 100) + ' %' };
             }
             case 'level_step': {
                 const devs = needToys().status().devices || [];
@@ -110,16 +110,16 @@ class SdAdult {
                 const step = Math.max(-100, Math.min(100, Number(d.step) || 0));
                 const lv = Math.max(0, Math.min(100, Math.round(cur + step)));
                 await post('toys_set', { device: 'all', level: lv / 100 });
-                return { ok: true, level: lv, msg: '🎚 ' + lv + ' %' };
+                return { ok: true, level: lv, msg: '\uE03B ' + lv + ' %' };
             }
             case 'pattern': {
                 const id = cut(str(d.id), 60);
                 if (!id) throw new UserError('Kein Muster gewählt.');
-                if (str(d.toggle) === '1' && t && t.pat && t.pat.id === id) { const r = await post('toys_pattern_stop'); return { ok: true, running: false, msg: r.msg || '⏹ Muster aus' }; }
+                if (str(d.toggle) === '1' && t && t.pat && t.pat.id === id) { const r = await post('toys_pattern_stop'); return { ok: true, running: false, msg: r.msg || '\uE036 Muster aus' }; }
                 const r = await post('toys_pattern', { id, strength: Math.max(5, Math.min(100, int(d.strength) || 60)), speed: Math.max(0.25, Math.min(3, Number(d.speed) || 1)), seconds: Math.max(0, Math.min(3600, int(d.seconds))) });
                 return { ok: true, running: true, msg: r.msg };
             }
-            case 'pattern_stop': { const r = await post('toys_pattern_stop'); return { ok: true, msg: r.msg || '⏹ Muster aus' }; }
+            case 'pattern_stop': { const r = await post('toys_pattern_stop'); return { ok: true, msg: r.msg || '\uE036 Muster aus' }; }
             case 'surprise': { const r = await post('toys_surprise'); return { ok: true, msg: r.msg }; }
             case 'private': { const want = onOff(d.on); const r = await post('nsfw_private', want === undefined ? {} : { on: want ? '1' : '0' }); return { ok: true, value: !!r.private, msg: r.msg }; }
             case 'follow': {
@@ -128,7 +128,7 @@ class SdAdult {
                 let want = onOff(d.on);
                 if (want === undefined) want = !devs.some(x => x.src_mode && x.src_mode !== 'off');
                 for (const x of devs) await post('toys_follow', { name: x.name, mode: want ? 'simple' : 'off' });
-                return { ok: true, value: want, msg: want ? '🎭 Folgt deinem Avatar (' + devs.length + ')' : '⚪ Avatar-Steuerung aus' };
+                return { ok: true, value: want, msg: want ? '\uE06E Folgt deinem Avatar (' + devs.length + ')' : '\uE105 Avatar-Steuerung aus' };
             }
             case 'scene': {
                 if (str(d.id)) { const r = await post('toys_scenes_play', { id: cut(str(d.id), 40) }); return { ok: true, msg: r.msg }; }
@@ -145,7 +145,7 @@ class SdAdult {
     async action(act, input) {
         switch (act) {
             case 'sdadult_get': return this.ui();
-            case 'sdadult_set': { const on = input.on === true || input.on === '1' || input.on === 1; return Object.assign(this.setAllowed(on), { msg: on ? '🔞 Stream Deck erlaubt.' : '🔞 Stream Deck nicht mehr erlaubt.' }); }
+            case 'sdadult_set': { const on = input.on === true || input.on === '1' || input.on === 1; return Object.assign(this.setAllowed(on), { msg: on ? '18+ Stream Deck erlaubt.' : '18+ Stream Deck nicht mehr erlaubt.' }); }
         }
         throw new UserError('Unbekannte Aktion.');
     }

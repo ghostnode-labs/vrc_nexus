@@ -65,7 +65,7 @@ class Safety {
     async share(to, withNotes) {
         if (!UID.test(str(to))) throw new UserError('Empfänger: VRChat-ID (usr_…).');
         const care = this.app.nsfwcare, t = care && care.load ? (care.load().trust || []).find(x => str(x.id).toLowerCase() === str(to).toLowerCase()) : null;
-        if (!t) throw new UserError('Teilen nur mit Personen auf deiner Vertrauensliste (🤝).');
+        if (!t) throw new UserError('Teilen nur mit Personen auf deiner Vertrauensliste (\uE03A).');
         if (!this.app.chat) throw new UserError('Chat nicht verfügbar.');
         await this.app.chat.send(to, '🛡 Nexus-Sperrliste zum Übernehmen (🔞 → 🛡 Sicherheit → 📥): ' + this.exportCode(withNotes));
         return t.name || to;
@@ -94,7 +94,7 @@ class Safety {
         let sw = null; try { sw = a.nsfwsafe && a.nsfwsafe.cfg ? (a.nsfwsafe.cfg().safeword || null) : null; } catch (e) { sw = null; }
         add('safeword', sw && (sw.word || sw.param), 'Safeword eingerichtet', 'Wort, Geste oder Taste festlegen – ein Ablauf für alle Wege.', 'safe');
         let nc = null; try { nc = a.nsfw.cfg(); } catch (e) { nc = null; }
-        add('panic', nc && (nc.panic_toys || nc.panic_private || nc.panic_avatar), 'Panik-Knopf stoppt Spielzeug / sicherer Avatar', 'Unter 🔞 → Einstellungen festlegen, was Panik alles tut.', 'nsfw');
+        add('panic', nc && (nc.panic_toys || nc.panic_private || nc.panic_avatar), 'Panik-Knopf stoppt Spielzeug / sicherer Avatar', 'Unter 18+ → Einstellungen festlegen, was Panik alles tut.', 'nsfw');
         let tc = null; try { tc = a.toys ? a.toys.cfg() : null; } catch (e) { tc = null; }
         add('breaks', tc && tc.autopause && tc.autopause.on, 'Automatische Pausen', 'Nach X Minuten am Stück oder ab einem Puls kurz pausieren.', 'toys');
         let wc = null; try { wc = a.watch ? a.watch.cfg() : null; } catch (e) { wc = null; }
@@ -112,11 +112,11 @@ class Safety {
         const st = extra => Object.assign(this.state(), extra || {});
         switch (act) {
             case 'safety_state': return st();
-            case 'safety_block': { const e = this.add(input, ''); return st({ msg: '🛡 ' + (e.name || e.id) + ' gesperrt.' }); }
+            case 'safety_block': { const e = this.add(input, ''); return st({ msg: '\uE029 ' + (e.name || e.id) + ' gesperrt.' }); }
             case 'safety_unblock': this.remove(input.id); return st({ msg: 'Entfernt.' });
             case 'safety_export': return st({ code: this.exportCode(input.notes === '1' || input.notes === true) });
-            case 'safety_import': { const n = this.importCode(input.code, input.from); return st({ msg: '📥 ' + n + ' Einträge übernommen.' }); }
-            case 'safety_share': { const who = await this.share(str(input.to), input.notes === '1' || input.notes === true); return st({ msg: '📤 Sperrliste an ' + who + ' geschickt (Ende-zu-Ende verschlüsselt).' }); }
+            case 'safety_import': { const n = this.importCode(input.code, input.from); return st({ msg: '\uE041 ' + n + ' Einträge übernommen.' }); }
+            case 'safety_share': { const who = await this.share(str(input.to), input.notes === '1' || input.notes === true); return st({ msg: '\uE007 Sperrliste an ' + who + ' geschickt (Ende-zu-Ende verschlüsselt).' }); }
         }
         throw new UserError('Unbekannte Aktion.');
     }

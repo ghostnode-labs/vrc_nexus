@@ -238,7 +238,7 @@ class OscTools {
         switch (act) {
             case 'cbx_get': return this.cbx();
             case 'cbx_preview': { const t = this.fill(input.text); return { text: t, len: Array.from(t).length }; }
-            case 'cbx_send': await this.send(input.text, input.sound); return Object.assign(this.cbx(), { msg: '💬 gesendet' });
+            case 'cbx_send': await this.send(input.text, input.sound); return Object.assign(this.cbx(), { msg: '\uE03F gesendet' });
             case 'cbx_quick_save': this.quickSave(input.text, input.label); return Object.assign(this.cbx(), { msg: 'Schnelltext gespeichert.' });
             case 'cbx_quick_del': this.quickDel(input.id); return this.cbx();
             case 'cbx_hist_clear': this.store('cbx_hist', []); return this.cbx();
@@ -253,7 +253,7 @@ class OscTools {
             case 'osct_scene_save': this.sceneSave(input.name, input.only); return Object.assign(this.status(), { msg: 'Szene gespeichert.' });
             case 'osct_scene_apply': { const r = await this.sceneApply(input.id); return Object.assign(this.status(), { msg: r.n + ' Parameter gesetzt' + (r.other ? ' (Szene stammt von einem anderen Avatar)' : '') + '.' }); }
             case 'osct_scene_del': this.sceneDel(input.id); return this.status();
-            case 'osct_rec_start': this.recStart(input.name, input.max); return Object.assign(this.status(), { msg: '⏺ Aufnahme läuft …' });
+            case 'osct_rec_start': this.recStart(input.name, input.max); return Object.assign(this.status(), { msg: '\uE037 Aufnahme läuft …' });
             case 'osct_rec_stop': { const r = await this.recStop(); return Object.assign(this.status(), { msg: 'Aufnahme gespeichert: ' + r.n + ' Änderungen in ' + r.dur + ' s.' }); }
             case 'osct_rec_play': this.recPlay(input.id, input.speed); return Object.assign(this.status(), { msg: '▶ Wiedergabe läuft …' });
             case 'osct_rec_stopplay': this.stopPlay(); return this.status();

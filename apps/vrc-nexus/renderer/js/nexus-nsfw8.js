@@ -50,7 +50,7 @@
         steigerung: (L, lo, hi, n) => { const o = []; for (let i = 0; i < n; i++) { const s = L * i / n, top = lo + (hi - lo) * (i + 1) / n; o.push({ t: s, v: lo, s: 'ease' }, { t: s + L / n * 0.6, v: top, s: 'ease' }); } o.push({ t: L, v: lo, s: 'lin' }); return o; },
         zufall: (L, lo, hi, n) => Array.from({ length: n + 2 }, (_, i) => ({ t: L * i / (n + 1), v: i === 0 || i === n + 1 ? lo : lo + Math.random() * (hi - lo), s: Math.random() < 0.5 ? 'ease' : 'lin' })),
     };
-    const GEN_L = { welle: '🌊 Welle', rampe: '📈 Rampe', treppe: '🪜 Treppe', herz: '💓 Herzschlag', steigerung: '⛰ Steigerung', zufall: '🎲 Zufall' };
+    const GEN_L = { welle: '\uE069 Welle', rampe: '\uE055 Rampe', treppe: '\uE054 Treppe', herz: '\uE02F Herzschlag', steigerung: '\uE055 Steigerung', zufall: '\uE06F Zufall' };
     function svgEd() {
         const D = dur(), X = t => PAD + t / D * (W - PAD * 2), Y = v => H - PAD - v / 100 * (H - PAD * 2);
         let g = '';
@@ -67,43 +67,43 @@
     }
     function toyHtml() {
         const tls = (lab && lab.cfg && lab.cfg.timelines) || [], p = ed.pts[ed.sel] || ed.pts[0];
-        return '<div class="nc-card ns-wide x8-ed" id="x8Toy"><h4>🎛 ' + esc(T('Toy-Editor')) + ' <small class="muted">' + esc(T('Muster zeichnen – Punkte ziehen, Klick = neuer Punkt, Doppelklick = löschen')) + '</small></h4>'
+        return '<div class="nc-card ns-wide x8-ed" id="x8Toy"><h4>\uE03B ' + esc(T('Toy-Editor')) + ' <small class="muted">' + esc(T('Muster zeichnen – Punkte ziehen, Klick = neuer Punkt, Doppelklick = löschen')) + '</small></h4>'
             + '<div class="nc-row"><select data-x8c="load"><option value="">＋ ' + esc(T('Neues Muster')) + '</option>' + tls.map(z => '<option value="' + esc(z.id) + '"' + (z.id === ed.id ? ' selected' : '') + '>' + esc(z.name) + '</option>').join('') + '</select>'
             + '<input type="text" data-x8c="name" maxlength="30" value="' + esc(ed.name) + '" placeholder="' + esc(T('Name des Musters')) + '" style="flex:1">'
-            + '<label class="check small"><input type="checkbox" data-x8c="loop"' + (ed.loop ? ' checked' : '') + '> 🔁 ' + esc(T('wiederholen')) + '</label>'
+            + '<label class="check small"><input type="checkbox" data-x8c="loop"' + (ed.loop ? ' checked' : '') + '> \uE00D ' + esc(T('wiederholen')) + '</label>'
             + '<label class="check small"><input type="checkbox" data-x8c="snap"' + (ed.snap ? ' checked' : '') + '> ' + esc(T('am Raster einrasten')) + '</label></div>'
             + '<div class="x8-canvas">' + svgEd() + '</div>' + beatHtml()
             + '<div class="nc-row x8-pt-row"><b class="small">' + esc(T('Punkt')) + ' ' + (ed.sel + 1) + '/' + ed.pts.length + '</b>'
-            + '<label class="small">⏱ <input type="number" step="0.5" min="0" max="600" data-x8c="pt_t" value="' + p.t + '" style="width:72px"> s</label>'
-            + '<label class="small">💪 <input type="number" step="5" min="0" max="100" data-x8c="pt_v" value="' + p.v + '" style="width:64px"> %</label>'
+            + '<label class="small">\uE02A <input type="number" step="0.5" min="0" max="600" data-x8c="pt_t" value="' + p.t + '" style="width:72px"> s</label>'
+            + '<label class="small">\uE065 <input type="number" step="5" min="0" max="100" data-x8c="pt_v" value="' + p.v + '" style="width:64px"> %</label>'
             + '<select data-x8c="pt_s">' + SHAPES.map(([k, l]) => '<option value="' + k + '"' + (p.s === k ? ' selected' : '') + '>' + esc(T(l)) + '</option>').join('') + '</select>'
-            + '<button type="button" class="btn btn-sm" data-x8="pt_del" title="' + esc(T('Punkt löschen')) + '">🗑</button><span style="flex:1"></span>'
+            + '<button type="button" class="btn btn-sm" data-x8="pt_del" title="' + esc(T('Punkt löschen')) + '">\uE001</button><span style="flex:1"></span>'
             + '<button type="button" class="btn btn-sm" data-x8="undo"' + (undo.length ? '' : ' disabled') + '>↶ ' + esc(T('Rückgängig')) + '</button></div>'
-            + '<details class="x8-fold"><summary>✨ ' + esc(T('Generatoren & Werkzeuge')) + '</summary>'
+            + '<details class="x8-fold"><summary>\uE071 ' + esc(T('Generatoren & Werkzeuge')) + '</summary>'
             + '<div class="nc-row"><span class="small">' + esc(T('Länge')) + '</span><input type="number" id="x8GL" min="2" max="600" value="16" style="width:64px"><span class="small">s · ' + esc(T('von')) + '</span><input type="number" id="x8GLo" min="0" max="100" value="10" style="width:56px">'
             + '<span class="small">' + esc(T('bis')) + '</span><input type="number" id="x8GHi" min="0" max="100" value="90" style="width:56px"><span class="small">%  ×</span><input type="number" id="x8GN" min="1" max="12" value="4" style="width:52px"></div>'
             + '<div class="nc-row">' + Object.entries(GEN_L).map(([k, l]) => '<button type="button" class="chip" data-x8="gen" data-g="' + k + '">' + esc(T(l)) + '</button>').join('') + '</div>'
             + '<div class="nc-row"><button type="button" class="chip" data-x8="tool" data-k="mirror">⇄ ' + esc(T('spiegeln')) + '</button><button type="button" class="chip" data-x8="tool" data-k="invert">⇅ ' + esc(T('umkehren')) + '</button>'
-            + '<button type="button" class="chip" data-x8="tool" data-k="slow">🐢 ' + esc(T('langsamer')) + '</button><button type="button" class="chip" data-x8="tool" data-k="fast">🐇 ' + esc(T('schneller')) + '</button>'
+            + '<button type="button" class="chip" data-x8="tool" data-k="slow">\uE06D ' + esc(T('langsamer')) + '</button><button type="button" class="chip" data-x8="tool" data-k="fast">\uE06D ' + esc(T('schneller')) + '</button>'
             + '<button type="button" class="chip" data-x8="tool" data-k="soft">− ' + esc(T('schwächer')) + '</button><button type="button" class="chip" data-x8="tool" data-k="hard">＋ ' + esc(T('stärker')) + '</button>'
-            + '<button type="button" class="chip" data-x8="tool" data-k="double">⧉ ' + esc(T('verdoppeln')) + '</button><button type="button" class="chip" data-x8="tool" data-k="smooth">〰 ' + esc(T('alles weich')) + '</button></div></details>'
+            + '<button type="button" class="chip" data-x8="tool" data-k="double">⧉ ' + esc(T('verdoppeln')) + '</button><button type="button" class="chip" data-x8="tool" data-k="smooth">\uE055 ' + esc(T('alles weich')) + '</button></div></details>'
             + '<div class="nc-row"><span class="small muted">' + ed.pts.length + '/60 ' + esc(T('Punkte')) + ' · ' + Math.round(dur() * 10) / 10 + ' s' + (ed.dirty ? ' · ' + esc(T('nicht gespeichert')) : '') + '</span><span style="flex:1"></span>'
             + '<button type="button" class="btn btn-sm" data-x8="test">▶ ' + esc(T('Am Spielzeug testen')) + '</button>'
-            + (window.NexusKreativ ? '<button type="button" class="btn btn-sm" data-x8="virt" title="' + esc(T('Im Test-Modus: nur das virtuelle Spielzeug, echte Geräte bekommen keine Befehle')) + '">🧪 ' + esc(T('Virtuell testen')) + '</button>' : '')
-            + '<button type="button" class="btn btn-sm" data-x8="stop">⏹ ' + esc(T('Stopp')) + '</button>'
-            + (ed.id ? '<button type="button" class="btn btn-sm" data-x8="del">🗑 ' + esc(T('Löschen')) + '</button>' : '')
-            + '<button type="button" class="btn btn-sm btn-gold" data-x8="save">💾 ' + esc(T('Speichern')) + '</button></div></div>';
+            + (window.NexusKreativ ? '<button type="button" class="btn btn-sm" data-x8="virt" title="' + esc(T('Im Test-Modus: nur das virtuelle Spielzeug, echte Geräte bekommen keine Befehle')) + '">\uE06B ' + esc(T('Virtuell testen')) + '</button>' : '')
+            + '<button type="button" class="btn btn-sm" data-x8="stop">\uE036 ' + esc(T('Stopp')) + '</button>'
+            + (ed.id ? '<button type="button" class="btn btn-sm" data-x8="del">\uE001 ' + esc(T('Löschen')) + '</button>' : '')
+            + '<button type="button" class="btn btn-sm btn-gold" data-x8="save">\uE000 ' + esc(T('Speichern')) + '</button></div></div>';
     }
     function beatHtml() {
         if (!KC) return '';
-        return '<details class="x8-fold"' + (beat.on ? ' open' : '') + '><summary>🎵 ' + esc(T('Am Musik-Takt ausrichten')) + (beat.on ? ' · ' + beat.bpm + ' BPM' : '') + '</summary>'
+        return '<details class="x8-fold"' + (beat.on ? ' open' : '') + '><summary>\uE048 ' + esc(T('Am Musik-Takt ausrichten')) + (beat.on ? ' · ' + beat.bpm + ' BPM' : '') + '</summary>'
             + '<div class="nc-row"><label class="check small"><input type="checkbox" data-x8b="on"' + (beat.on ? ' checked' : '') + '> ' + esc(T('am Takt einrasten')) + '</label>'
             + '<label class="small">BPM <input type="number" min="30" max="300" step="0.1" data-x8b="bpm" value="' + beat.bpm + '" style="width:76px"></label>'
-            + '<button type="button" class="btn btn-sm" data-x8="tap" title="' + esc(T('Im Takt mehrmals tippen')) + '">👆 ' + esc(T('Tippen')) + '</button>'
+            + '<button type="button" class="btn btn-sm" data-x8="tap" title="' + esc(T('Im Takt mehrmals tippen')) + '">\uE010 ' + esc(T('Tippen')) + '</button>'
             + '<label class="small">' + esc(T('Versatz')) + ' <input type="number" min="0" max="5" step="0.01" data-x8b="off" value="' + beat.off + '" style="width:72px"> s</label>'
             + '<select data-x8b="div" aria-label="' + esc(T('Unterteilung')) + '">' + [[1, '♩ ' + T('Schläge')], [2, '♪ ' + T('Halbe Schläge')], [4, '♬ ' + T('Viertel-Schläge')]].map(([k, l]) => '<option value="' + k + '"' + (+beat.div === k ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></div>'
             + '<div class="nc-row"><button type="button" class="btn btn-sm" data-x8="beat_all">⇥ ' + esc(T('Alle Punkte auf den Takt ziehen')) + '</button>'
-            + '<label class="btn btn-sm">🎧 ' + esc(T('Takt aus Audiodatei')) + '<input type="file" accept="audio/*" data-x8f="audio" hidden></label>'
+            + '<label class="btn btn-sm">\uE04C ' + esc(T('Takt aus Audiodatei')) + '<input type="file" accept="audio/*" data-x8f="audio" hidden></label>'
             + '<span class="small muted" aria-live="polite">' + esc(beatMsg || T('Die Datei bleibt auf diesem PC – sie wird nur hier ausgewertet.')) + '</span></div></details>';
     }
     /** 🎧 Takt aus einer lokalen Datei: Tiefen (Tiefpass 150 Hz) → Energie → Einsätze (Takt-Detektor der Musik-Visualisierung) → Tempo */
@@ -147,7 +147,7 @@
         const cfgX = Object.assign({}, LX_DEF, (t && t.cfg && t.cfg.lustx) || {}), c = lx || JSON.parse(JSON.stringify(cfgX)), L = (t && t.lust) || {};
         lx = c;
         const num = (k, lo, hi, step, unit, label) => '<label class="x8-num"><span>' + esc(T(label)) + '</span><input type="number" min="' + lo + '" max="' + hi + '" step="' + step + '" value="' + c[k] + '" data-x8l="' + k + '"><small>' + unit + '</small></label>';
-        return '<div class="nc-card ns-wide x8-ed" id="x8Lust"><h4>💗 ' + esc(T('Lust-Editor')) + ' <small class="muted">' + esc(T('Wie die Lust steigt, abklingt und was bei jeder Stufe passiert')) + '</small></h4>'
+        return '<div class="nc-card ns-wide x8-ed" id="x8Lust"><h4>\uE02F ' + esc(T('Lust-Editor')) + ' <small class="muted">' + esc(T('Wie die Lust steigt, abklingt und was bei jeder Stufe passiert')) + '</small></h4>'
             + '<div class="x8-lnow"><b>' + (L.v || 0) + ' %</b>' + (L.stage ? '<span class="vx-pill">' + esc((L.stage.emoji || '') + ' ' + L.stage.name) + '</span>' : '') + (L.ext ? '<span class="small muted">' + esc(T('kommt gerade vom Avatar (PCS)')) + '</span>' : '') + '</div>'
             + '<div class="x8-nums">' + num('rise_s', 20, 1800, 10, 's', 'Bis zum Höhepunkt bei voller Stärke') + num('fall_s', 20, 3600, 10, 's', 'Abklingen von 100 auf 0') + num('restart', 0, 90, 5, '%', 'Neustart nach dem Höhepunkt')
             + num('cool_s', 5, 600, 5, 's', 'Pause zwischen Höhepunkten') + num('min_out', 0, 50, 1, '%', 'Zählt ab Spielzeug-Stärke') + '</div>'
@@ -159,14 +159,14 @@
                 + '<input type="text" maxlength="24" value="' + esc(s.name) + '" data-x8s="name" data-i="' + i + '" style="width:120px" placeholder="' + esc(T('Name')) + '">'
                 + '<input type="text" maxlength="144" value="' + esc(s.chat) + '" data-x8s="chat" data-i="' + i + '" style="flex:1;min-width:140px" placeholder="' + esc(T('Chatbox-Text (leer = nichts)')) + '">'
                 + '<input type="text" maxlength="80" value="' + esc(s.param) + '" data-x8s="param" data-i="' + i + '" style="width:130px" placeholder="' + esc(T('Avatar-Parameter')) + '">'
-                + '<label class="small" title="' + esc(T('Höchststärke in dieser Stufe')) + '">💪≤<input type="number" min="5" max="100" step="5" value="' + s.cap + '" data-x8s="cap" data-i="' + i + '" style="width:58px">%</label>'
-                + '<label class="check small"><input type="checkbox" data-x8s="notify" data-i="' + i + '"' + (s.notify ? ' checked' : '') + '> 🔔</label>'
+                + '<label class="small" title="' + esc(T('Höchststärke in dieser Stufe')) + '">\uE065≤<input type="number" min="5" max="100" step="5" value="' + s.cap + '" data-x8s="cap" data-i="' + i + '" style="width:58px">%</label>'
+                + '<label class="check small"><input type="checkbox" data-x8s="notify" data-i="' + i + '"' + (s.notify ? ' checked' : '') + '> \uE030</label>'
                 + '<button type="button" class="nc-x" data-x8="st_del" data-i="' + i + '" title="' + esc(T('Entfernen')) + '">✕</button></div>').join('') + '</div>'
                 : '<p class="small muted">' + esc(T('Noch keine Stufen – z. B. „warm“ ab 30 %, „heiß“ ab 60 %, „kurz davor“ ab 85 %.')) + '</p>')
             + '<div class="nc-row"><button type="button" class="btn btn-sm" data-x8="st_add"' + (c.stages.length >= 8 ? ' disabled' : '') + '>＋ ' + esc(T('Stufe')) + '</button>'
-            + (c.stages.length ? '' : '<button type="button" class="btn btn-sm" data-x8="st_tpl">✨ ' + esc(T('Vorschlag einsetzen')) + '</button>')
+            + (c.stages.length ? '' : '<button type="button" class="btn btn-sm" data-x8="st_tpl">\uE071 ' + esc(T('Vorschlag einsetzen')) + '</button>')
             + '<span style="flex:1"></span><span class="small muted">' + esc(T('Chatbox und Parameter nie im Privat-Modus. Höchststärke kann nur senken.')) + '</span>'
-            + '<button type="button" class="btn btn-sm" data-x8="lx_reset">' + esc(T('Standard')) + '</button><button type="button" class="btn btn-sm btn-gold" data-x8="lx_save">💾 ' + esc(T('Speichern')) + '</button></div></div>';
+            + '<button type="button" class="btn btn-sm" data-x8="lx_reset">' + esc(T('Standard')) + '</button><button type="button" class="btn btn-sm btn-gold" data-x8="lx_save">\uE000 ' + esc(T('Speichern')) + '</button></div></div>';
     }
     function html(t, render) {
         rerender = render;
@@ -299,7 +299,7 @@
         const el = e.target; rerender = render;
         const c = el.dataset.x8c;
         if (el.dataset.x8b) { const k = el.dataset.x8b; if (k === 'on') beat.on = el.checked; else if (k === 'div') beat.div = +el.value || 1; else if (k === 'bpm') beat.bpm = KC ? KC.clampBpm(el.value) : 120; else beat.off = Math.max(0, Math.min(5, Number(el.value) || 0)); beatSave(); redrawSvg(); return true; }
-        if (el.dataset.x8f === 'audio' && el.files && el.files[0]) { beatMsg = T('Werte aus …'); render(); detectBeat(el.files[0]).then(r => { beat = Object.assign(beat, { bpm: r.bpm, off: r.off, on: true }); beatSave(); beatMsg = '🎵 ' + r.bpm + ' BPM (' + Math.round(r.conf * 100) + ' %)'; render(); }).catch(x => { beatMsg = ''; fail(x); render(); }); return true; }
+        if (el.dataset.x8f === 'audio' && el.files && el.files[0]) { beatMsg = T('Werte aus …'); render(); detectBeat(el.files[0]).then(r => { beat = Object.assign(beat, { bpm: r.bpm, off: r.off, on: true }); beatSave(); beatMsg = '\uE048 ' + r.bpm + ' BPM (' + Math.round(r.conf * 100) + ' %)'; render(); }).catch(x => { beatMsg = ''; fail(x); render(); }); return true; }
         if (c) {
             const p = ed.pts[ed.sel];
             if (c === 'load') {

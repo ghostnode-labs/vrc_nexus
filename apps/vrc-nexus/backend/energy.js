@@ -36,7 +36,7 @@ class Energy {
     async action(act, input) {
         switch (act) {
             case 'energy_status': return this.status();
-            case 'energy_cfg': this.saveCfg(input); return Object.assign(this.status(), { msg: '🔋 Gespeichert.' });
+            case 'energy_cfg': this.saveCfg(input); return Object.assign(this.status(), { msg: '\uE073 Gespeichert.' });
         }
         throw new UserError('Unbekannte Aktion.');
     }

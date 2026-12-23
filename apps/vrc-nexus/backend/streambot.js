@@ -509,7 +509,7 @@ class StreamBot {
                 if (cd('tts', 10)) return say('⏳ Kurz warten …');
                 acc.p -= t.cost; this.savePoints();
                 if (this.app.tools.host.speak) this.app.tools.host.speak(m.name + ' sagt: ' + text);
-                this.event('reward', m.platform, m.name, '🔊 ' + text);
+                this.event('reward', m.platform, m.name, '\uE049 ' + text);
                 return;
             }
         }
@@ -547,7 +547,7 @@ class StreamBot {
         const vars = Object.assign({ user, menge: '', monate: '', betrag: '', bonus: '' }, data);
         const m = { platform, name: user };
         if (e.response) this.reply(platform, this.fill(e.response, m, acc, vars));
-        this.runScript(e.script, vars).catch(err => this.event('system', platform, '', '⚠ Ereignis-Aktion „' + label + '“: ' + err.message));
+        this.runScript(e.script, vars).catch(err => this.event('system', platform, '', '\uE01E Ereignis-Aktion „' + label + '“: ' + err.message));
     }
     /** 7.2: Ziel automatisch hochzählen (Abos zählen Geschenk-Menge, Bits die Anzahl) */
     goalAuto(kind, data) {
@@ -576,7 +576,7 @@ class StreamBot {
         const names = [...g.entries.values()];
         const w = names[Math.floor(Math.random() * names.length)];
         g.entries.delete(lc(w));
-        this.event('reward', 'twitch', w, '🎉 gewinnt die Verlosung');
+        this.event('reward', 'twitch', w, '\uE071 gewinnt die Verlosung');
         return w;
     }
     pollStart(q, options) { this.poll = { q: str(q).slice(0, 120), options: options.map(o => str(o).slice(0, 60)), votes: new Map(), started: Date.now() }; this.extPush().catch(() => {}); }
@@ -745,7 +745,7 @@ class StreamBot {
                 this.writeCfg(c); this.extPush().catch(() => {});
                 return Object.assign(this.status(), { msg: 'Ziel gespeichert.' });
             }
-            case 'stream_goal_step': c.goal.cur = Math.max(0, int(c.goal.cur) + (int(input.add) || 1)); this.writeCfg(c); return Object.assign(this.status(), { msg: '🎯 ' + c.goal.cur + ' / ' + c.goal.max });
+            case 'stream_goal_step': c.goal.cur = Math.max(0, int(c.goal.cur) + (int(input.add) || 1)); this.writeCfg(c); return Object.assign(this.status(), { msg: '\uE070 ' + c.goal.cur + ' / ' + c.goal.max });
             case 'stream_bar_save': {
                 const infos = str(input.infos).split('\n').map(x => cut(clean(x), 120)).filter(Boolean).slice(0, 10);
                 c.bar.infos = infos; this.writeCfg(c);
@@ -757,7 +757,7 @@ class StreamBot {
                 if (input.discord !== undefined) { const u = str(input.discord).trim(); if (u && !/^https:\/\/(discord\.gg|discord\.com\/invite)\/[\w-]{2,40}$/.test(u)) throw new UserError('Discord-Link bitte als https://discord.gg/…'); c.ext.discord = u; }
                 if (input.key !== undefined) this.setKey('ext', input.key);
                 this.writeCfg(c); this.apply();
-                return Object.assign(this.status(), { msg: c.ext.on ? '🟣 Twitch-Panel: wird jede 15 s aktualisiert.' : 'Twitch-Panel aus.' });
+                return Object.assign(this.status(), { msg: c.ext.on ? '\uE106 Twitch-Panel: wird jede 15 s aktualisiert.' : 'Twitch-Panel aus.' });
             }
             case 'stream_ext_preview': return { state: this.extSnapshot() };
             case 'stream_poll': {

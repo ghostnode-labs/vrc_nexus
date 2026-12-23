@@ -17,7 +17,7 @@
         const c = (st && st.cfg) || {};
         let stream;
         try { stream = await openMic(c); }
-        catch (e) { toast('⚠ Kein Mikrofon: ' + e.message, true); return; }
+        catch (e) { toast('\uE01E Kein Mikrofon: ' + e.message, true); return; }
         // whisper.cpp braucht 16 kHz – manche Geräte/Treiber lehnen das ab → Standardrate nehmen und beim Speichern umrechnen
         let ctx;
         try { ctx = new AudioContext({ sampleRate: 16000 }); } catch (e) { ctx = new AudioContext(); }
@@ -53,11 +53,11 @@
         try { r.proc.disconnect(); r.gain.disconnect(); r.src.disconnect(); r.stream.getTracks().forEach(t => t.stop()); await r.ctx.close(); } catch (e) { /* egal */ }
         api('speech_state', { recording: '', cancel: r.voiced ? '' : '1' }).catch(() => {});
         render();
-        if (!r.voiced) { toast('🎙 Nichts gehört.'); return; }
+        if (!r.voiced) { toast('\uE04B Nichts gehört.'); return; }
         const wav = encodeWav(resample(r.chunks, r.ctx.sampleRate || 16000, 16000), 16000);
         const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(new Blob([wav], { type: 'audio/wav' })); });
-        toast('⏳ Erkenne Sprache …');
-        api('speech_transcribe', { audio: b64, via: 'ptt' }).then(d => { toast(d.msg); if (d.tab && window.NexusUI) NexusUI.tab(d.tab); refresh(); loadHist(); }).catch(e => { toast('⚠ ' + e.message, true); refresh(); });
+        toast('\uE02B Erkenne Sprache …');
+        api('speech_transcribe', { audio: b64, via: 'ptt' }).then(d => { toast(d.msg); if (d.tab && window.NexusUI) NexusUI.tab(d.tab); refresh(); loadHist(); }).catch(e => { toast('\uE01E ' + e.message, true); refresh(); });
     }
     /** gewähltes Mikrofon öffnen – fehlt es (abgesteckt, neue ID), per Name suchen, sonst Standard */
     async function openMic(c) {
@@ -84,7 +84,7 @@
         if (testing || rec) return;
         const c = Object.assign({}, (st && st.cfg) || {}, formMic());
         let stream;
-        try { stream = await openMic(c); } catch (e) { toast('⚠ ' + e.message, true); return; }
+        try { stream = await openMic(c); } catch (e) { toast('\uE01E ' + e.message, true); return; }
         const ctx = new AudioContext();
         const src = ctx.createMediaStreamSource(stream), g = ctx.createGain(), an = ctx.createAnalyser();
         g.gain.value = (Number(c.gain) || 100) / 100;
@@ -96,7 +96,7 @@
             const rms = Math.sqrt(s / buf.length), m = document.getElementById('spTest');
             if (m) { m.style.width = Math.min(100, Math.round(rms * 600)) + '%'; m.classList.toggle('hit', rms > (Number(c.threshold) || 2) / 100); }
         }, 60);
-        testMsg = '🎙 sprich jetzt … (' + ((stream.getAudioTracks()[0] || {}).label || 'Mikrofon') + ')';
+        testMsg = '\uE04B sprich jetzt … (' + ((stream.getAudioTracks()[0] || {}).label || 'Mikrofon') + ')';
         const lab = document.getElementById('spTestLbl');
         if (lab) lab.textContent = testMsg;
         setTimeout(() => { clearInterval(testing); testing = null; stream.getTracks().forEach(t => t.stop()); ctx.close(); testMsg = 'Test beendet – grün = wird als Sprache erkannt.'; const l = document.getElementById('spTestLbl'); if (l) l.textContent = testMsg; }, 4000);
@@ -145,7 +145,7 @@
     async function listenStart(c) {
         if (lis) return;
         let stream;
-        try { stream = await openMic(c); } catch (e) { toast('⚠ Kein Mikrofon: ' + e.message, true); return; }
+        try { stream = await openMic(c); } catch (e) { toast('\uE01E Kein Mikrofon: ' + e.message, true); return; }
         let ctx;
         try { ctx = new AudioContext({ sampleRate: 16000 }); } catch (e) { ctx = new AudioContext(); }
         const src = ctx.createMediaStreamSource(stream), gain = ctx.createGain(), proc = ctx.createScriptProcessor(2048, 1, 1);
@@ -197,7 +197,7 @@
         const wav = encodeWav(resample(chunks, rate, 16000), 16000);
         queue = queue.then(async () => {
             const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(new Blob([wav], { type: 'audio/wav' })); });
-            try { const d = await api('speech_transcribe', { audio: b64, via }); if (d.text) toast(d.msg); if (d.tab && window.NexusUI) NexusUI.tab(d.tab); } catch (e) { toast('⚠ ' + e.message, true); }
+            try { const d = await api('speech_transcribe', { audio: b64, via }); if (d.text) toast(d.msg); if (d.tab && window.NexusUI) NexusUI.tab(d.tab); } catch (e) { toast('\uE01E ' + e.message, true); }
             refresh(); loadHist();
         });
     }
@@ -225,15 +225,15 @@
     let hist = null, histQ = '';
     function loadHist() { return api('speech_log', { q: histQ }).then(d => { hist = d; renderHist(); }).catch(() => {}); }
     function fmtT(t) { const d = new Date(t), loc = window.nxLoc ? nxLoc() : 'de-DE'; return d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
-    const FLAG = { de: '🇩🇪', en: '🇬🇧', fr: '🇫🇷', es: '🇪🇸', ja: '🇯🇵', nl: '🇳🇱', pl: '🇵🇱', it: '🇮🇹', ru: '🇷🇺', tr: '🇹🇷', ko: '🇰🇷', zh: '🇨🇳', pt: '🇵🇹', uk: '🇺🇦', sv: '🇸🇪', da: '🇩🇰', no: '🇳🇴', fi: '🇫🇮', cs: '🇨🇿', hu: '🇭🇺', ro: '🇷🇴', el: '🇬🇷', id: '🇮🇩', ar: '🇸🇦', th: '🇹🇭', vi: '🇻🇳', hi: '🇮🇳' };
+    const FLAG = { de: '', en: '', fr: '', es: '', ja: '', nl: '', pl: '', it: '', ru: '', tr: '', ko: '', zh: '', pt: '', uk: '', sv: '', da: '', no: '', fi: '', cs: '', hu: '', ro: '', el: '', id: '', ar: '', th: '', vi: '', hi: '' };
     window.NexusFlag = l => FLAG[l] || (l ? String(l).toUpperCase() : '');
     function renderHist() {
         const el = document.getElementById('spHist');
         if (!el || !hist) return;
         el.innerHTML = hist.items.length ? hist.items.map(e => '<div class="sp-h" data-i="' + e.i + '"><div class="sp-h-top"><span class="muted small">' + esc(fmtT(e.t)) + '</span>'
-            + '<span class="sp-h-tag">' + (e.via === 'voice' ? '👂' : '🎙') + ' ' + esc(e.engine || '') + (e.ms ? ' · ' + (e.ms / 1000).toFixed(1) + ' s' : '') + (e.test ? ' · Test' : '') + '</span>'
-            + '<span class="sp-h-btns"><button type="button" data-hs="text" title="Original erneut senden">↻</button>' + (e.sent ? '<button type="button" data-hs="sent" title="Übersetzung erneut senden">↻🌐</button>' : '') + '<button type="button" data-hc="1" title="kopieren">📋</button><button type="button" data-hd="1" title="löschen">✕</button></span></div>'
-            + '<div class="sp-h-text">' + (e.lang ? '<span class="sp-flag" title="' + esc(e.lang) + (e.prob ? ' · ' + Math.round(e.prob * 100) + ' %' : '') + '">' + esc(window.NexusFlag(e.lang)) + '</span> ' : '') + '„' + esc(e.text) + '“</div>' + (e.sent ? '<div class="sp-h-tr">🌐 ' + esc(e.target || '') + ': ' + esc(e.sent) + '</div>' : '') + '</div>').join('')
+            + '<span class="sp-h-tag">' + (e.via === 'voice' ? '\uE04C' : '\uE04B') + ' ' + esc(e.engine || '') + (e.ms ? ' · ' + (e.ms / 1000).toFixed(1) + ' s' : '') + (e.test ? ' · Test' : '') + '</span>'
+            + '<span class="sp-h-btns"><button type="button" data-hs="text" title="Original erneut senden">↻</button>' + (e.sent ? '<button type="button" data-hs="sent" title="Übersetzung erneut senden">↻\uE03D</button>' : '') + '<button type="button" data-hc="1" title="kopieren">\uE005</button><button type="button" data-hd="1" title="löschen">✕</button></span></div>'
+            + '<div class="sp-h-text">' + (e.lang ? '<span class="sp-flag" title="' + esc(e.lang) + (e.prob ? ' · ' + Math.round(e.prob * 100) + ' %' : '') + '">' + esc(window.NexusFlag(e.lang)) + '</span> ' : '') + '„' + esc(e.text) + '“</div>' + (e.sent ? '<div class="sp-h-tr">\uE03D ' + esc(e.target || '') + ': ' + esc(e.sent) + '</div>' : '') + '</div>').join('')
             : '<div class="muted small">' + (histQ ? 'Keine Treffer.' : 'Noch nichts erkannt.') + '</div>';
         const n = document.getElementById('spHistN'); if (n) n.textContent = hist.total;
     }
@@ -244,43 +244,43 @@
     function render() {
         const b = box();
         if (!b || !st) return;
-        if (b.contains(document.activeElement) && document.activeElement.matches('input, select')) { const btn = document.getElementById('spRec'); if (btn) btn.textContent = rec ? '⏹ Stopp' : '🎙 Sprechen'; return; }
+        if (b.contains(document.activeElement) && document.activeElement.matches('input, select')) { const btn = document.getElementById('spRec'); if (btn) btn.textContent = rec ? '\uE036 Stopp' : '\uE04B Sprechen'; return; }
         const c = st.cfg, dl = st.download;
         const opt = (o, cur) => Object.entries(o).map(([k, v]) => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(Array.isArray(v) ? v[0] + ' (' + v[1] + ' MB)' : v) + '</option>').join('');
         b.innerHTML = '<div class="nc-grid">'
-            + '<div class="nc-card"><h4>🎙 Sprechen</h4>'
-            + '<div class="sp-mode"><button type="button" data-mode="ptt" class="' + (c.mode !== 'voice' ? 'on' : '') + '">🎙 Taste / Knopf</button><button type="button" data-mode="voice" class="' + (c.mode === 'voice' ? 'on' : '') + '">👂 Sprachaktivierung</button></div>'
-            + (c.mode === 'voice' && c.enabled ? '<p class="small sp-listen">' + (lis ? (lis.seg ? '🔴 nimmt auf …' : voiceGate(c) ? '⏸ wartet – ' + esc(voiceGate(c)) : '👂 hört zu – einfach lossprechen') : st.ready ? '⏳ Mikrofon wird geöffnet …' : '') + (lis ? ' <button type="button" class="nc-link" id="spPause">' + (paused ? '▶ fortsetzen' : '⏸ pausieren') + '</button>' : '') + '</p>' : '')
-            + '<div class="nc-row"><button type="button" class="btn ' + (rec ? 'btn-gold' : '') + '" id="spRec"' + (st.ready && c.enabled ? '' : ' disabled') + '>' + (rec ? '⏹ Stopp' : '🎙 Sprechen') + '</button>'
+            + '<div class="nc-card"><h4>\uE04B Sprechen</h4>'
+            + '<div class="sp-mode"><button type="button" data-mode="ptt" class="' + (c.mode !== 'voice' ? 'on' : '') + '">\uE04B Taste / Knopf</button><button type="button" data-mode="voice" class="' + (c.mode === 'voice' ? 'on' : '') + '">\uE04C Sprachaktivierung</button></div>'
+            + (c.mode === 'voice' && c.enabled ? '<p class="small sp-listen">' + (lis ? (lis.seg ? '\uE103 nimmt auf …' : voiceGate(c) ? '\uE035 wartet – ' + esc(voiceGate(c)) : '\uE04C hört zu – einfach lossprechen') : st.ready ? '\uE02B Mikrofon wird geöffnet …' : '') + (lis ? ' <button type="button" class="nc-link" id="spPause">' + (paused ? '▶ fortsetzen' : '\uE035 pausieren') + '</button>' : '') + '</p>' : '')
+            + '<div class="nc-row"><button type="button" class="btn ' + (rec ? 'btn-gold' : '') + '" id="spRec"' + (st.ready && c.enabled ? '' : ' disabled') + '>' + (rec ? '\uE036 Stopp' : '\uE04B Sprechen') + '</button>'
             + '<div class="sp-meter"><i id="spMeter"></i></div></div>'
-            + '<p class="small">' + (!c.enabled ? '⚠ Erst unten einschalten.' : !st.ready ? '⚠ ' + (c.engine === 'openai' ? 'OpenAI-Schlüssel fehlt.' : 'whisper.cpp oder Modell fehlt.') : '✔ Bereit · ' + esc(st.engine_label) + (c.hotkey ? ' · Taste <b>' + esc(c.hotkey) + '</b>' : '')) + (st.busy ? ' · ⏳ erkenne …' : '') + '</p>'
-            + (st.last ? '<div class="hm-pre">„' + esc(st.last) + '“</div>' : '') + (st.error ? '<p class="small bad">⚠ ' + esc(st.error) + '</p>' : '')
+            + '<p class="small">' + (!c.enabled ? '\uE01E Erst unten einschalten.' : !st.ready ? '\uE01E ' + (c.engine === 'openai' ? 'OpenAI-Schlüssel fehlt.' : 'whisper.cpp oder Modell fehlt.') : '\uE00C Bereit · ' + esc(st.engine_label) + (c.hotkey ? ' · Taste <b>' + esc(c.hotkey) + '</b>' : '')) + (st.busy ? ' · \uE02B erkenne …' : '') + '</p>'
+            + (st.last ? '<div class="hm-pre">„' + esc(st.last) + '“</div>' : '') + (st.error ? '<p class="small bad">\uE01E ' + esc(st.error) + '</p>' : '')
             + '<p class="muted small">Auch per Stream-Deck-Taste „Spracheingabe“, im SteamVR-Overlay und auf der Startseite.</p></div>'
-            + '<div class="nc-card sp-histcard"><h4>📜 Verlauf <small class="muted" id="spHistN"></small></h4><div class="nc-row"><input type="search" id="spHistQ" placeholder="Verlauf durchsuchen" value="' + esc(histQ) + '" style="flex:1"><button type="button" class="btn btn-sm" id="spHistClr">🗑 leeren</button></div><div class="sp-hist" id="spHist"></div></div>'
-            + '<form class="nc-card" id="spCfg"><h4>⚙ Einstellungen</h4>'
+            + '<div class="nc-card sp-histcard"><h4>\uE044 Verlauf <small class="muted" id="spHistN"></small></h4><div class="nc-row"><input type="search" id="spHistQ" placeholder="Verlauf durchsuchen" value="' + esc(histQ) + '" style="flex:1"><button type="button" class="btn btn-sm" id="spHistClr">\uE001 leeren</button></div><div class="sp-hist" id="spHist"></div></div>'
+            + '<form class="nc-card" id="spCfg"><h4>\uE03B Einstellungen</h4>'
             + '<label class="check"><input type="checkbox" name="enabled"' + (c.enabled ? ' checked' : '') + '> Spracheingabe an</label>'
             + '<div class="nc-row"><span class="small">Erkennung</span><select name="engine"><option value="local"' + (c.engine === 'local' ? ' selected' : '') + '>Lokal – whisper.cpp (offline, kostenlos)</option><option value="openai"' + (c.engine === 'openai' ? ' selected' : '') + '>OpenAI Whisper (eigener Schlüssel)</option></select></div>'
             + '<div class="nc-row"><span class="small">Modell</span><select name="model">' + opt(st.models, c.model) + '</select><span class="small">Sprache</span><select name="lang">' + opt(st.langs, c.lang) + '</select></div>'
-            + '<div class="nc-row"><span class="small">🎤 Mikrofon</span>' + (mics ? '<select name="mic" style="flex:1"><option value="" data-label="">wie in den Audio-Einstellungen</option>' + mics.map(m => '<option value="' + esc(m.id) + '" data-label="' + esc(m.label) + '"' + (m.id === c.mic || (!mics.some(x => x.id === c.mic) && m.label === c.mic_label) ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') + '</select>' : '<button type="button" class="btn btn-sm" id="spMics">Mikrofone anzeigen</button>' + (c.mic_label ? ' <span class="small">gewählt: ' + esc(c.mic_label) + '</span>' : '')) + '</div>'
+            + '<div class="nc-row"><span class="small">\uE04B Mikrofon</span>' + (mics ? '<select name="mic" style="flex:1"><option value="" data-label="">wie in den Audio-Einstellungen</option>' + mics.map(m => '<option value="' + esc(m.id) + '" data-label="' + esc(m.label) + '"' + (m.id === c.mic || (!mics.some(x => x.id === c.mic) && m.label === c.mic_label) ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') + '</select>' : '<button type="button" class="btn btn-sm" id="spMics">Mikrofone anzeigen</button>' + (c.mic_label ? ' <span class="small">gewählt: ' + esc(c.mic_label) + '</span>' : '')) + '</div>'
             + '<div class="nc-row"><span class="small">Verstärkung</span><input type="range" name="gain" min="25" max="400" step="5" value="' + (c.gain || 100) + '" style="flex:1" data-rangeout="pct"><span class="small">' + (c.gain || 100) + ' %</span>'
             + '<span class="small">Empfindlichkeit</span><input type="range" name="threshold" min="1" max="20" value="' + (c.threshold || 2) + '" style="width:110px" title="niedriger = reagiert schon auf leise Sprache"></div>'
-            + '<div class="nc-row"><button type="button" class="btn btn-sm" id="spTestBtn">🔊 Mikro testen</button><div class="sp-meter"><i id="spTest"></i></div><span class="small" id="spTestLbl">' + esc(testMsg) + '</span></div>'
+            + '<div class="nc-row"><button type="button" class="btn btn-sm" id="spTestBtn">\uE049 Mikro testen</button><div class="sp-meter"><i id="spTest"></i></div><span class="small" id="spTestLbl">' + esc(testMsg) + '</span></div>'
             + '<div class="nc-row"><span class="small">Tastenkürzel</span><input type="text" name="hotkey" value="' + esc(c.hotkey) + '" placeholder="z. B. Alt+V" style="width:110px"><span class="small">Vorsatz</span><input type="text" name="prefix" value="' + esc(c.prefix) + '" style="width:60px"></div>'
             + '<div class="nc-row"><label class="check small"><input type="checkbox" name="vad"' + (c.vad ? ' checked' : '') + '> automatisch stoppen nach</label><input type="number" name="silence" value="' + c.silence + '" min="0.4" max="5" step="0.1" style="width:60px"><span class="small">s Stille · max.</span><input type="number" name="max" value="' + c.max + '" min="3" max="120" style="width:60px"><span class="small">s</span></div>'
-            + '<div class="nc-row"><span class="small">👂 Sprachaktivierung:</span><span class="small">mind.</span><input type="number" name="voice_min" value="' + (c.voice_min || 0.5) + '" min="0.2" max="3" step="0.1" style="width:60px"><span class="small">s Sprache</span>'
+            + '<div class="nc-row"><span class="small">\uE04C Sprachaktivierung:</span><span class="small">mind.</span><input type="number" name="voice_min" value="' + (c.voice_min || 0.5) + '" min="0.2" max="3" step="0.1" style="width:60px"><span class="small">s Sprache</span>'
             + '<label class="check small"><input type="checkbox" name="voice_mute_only"' + (c.voice_mute_only ? ' checked' : '') + '> nur wenn ich in VRChat stumm bin</label><label class="check small"><input type="checkbox" name="voice_game_only"' + (c.voice_game_only ? ' checked' : '') + '> nur wenn VRChat läuft</label></div>'
             + '<div class="nc-row"><label class="check small"><input type="checkbox" name="log"' + (c.log ? ' checked' : '') + '> Verlauf speichern</label><label class="check small"><input type="checkbox" name="cmd_only"' + (c.cmd_only ? ' checked' : '') + '> bei Sprachbefehl nichts in die Chatbox</label></div>'
             + '<div class="nc-row"><label class="check small"><input type="checkbox" name="typing"' + (c.typing ? ' checked' : '') + '> „tippt …“ beim Sprechen</label><label class="check small"><input type="checkbox" name="sound"' + (c.sound ? ' checked' : '') + '> Ton</label></div>'
             + '<div class="nc-row"><label class="check small"><input type="checkbox" name="translate"' + (c.translate ? ' checked' : '') + '> übersetzen nach</label><input type="text" name="target" value="' + esc(c.target) + '" style="width:70px" title="z. B. EN-US, JA, FR">'
             + '<label class="check small"><input type="checkbox" name="whisper_en"' + (c.whisper_en ? ' checked' : '') + '> Whisper übersetzt selbst ins Englische</label></div>'
             + '<div class="nc-row"><span class="small">Threads</span><input type="number" name="threads" value="' + c.threads + '" min="1" max="32" style="width:60px"><span class="small">eigene whisper-cli.exe</span><input type="text" name="bin" value="' + esc(c.bin) + '" placeholder="leer = automatisch" style="flex:1"></div>'
-            + '<button class="btn btn-sm btn-gold">💾 Speichern</button></form>'
-            + '<div class="nc-card"><h4>📦 Dateien</h4>'
-            + (dl ? '<p>⏬ Lade ' + esc(dl.what) + ' … ' + (dl.total ? Math.round(dl.got / dl.total * 100) + ' % (' + Math.round(dl.got / 1048576) + ' / ' + Math.round(dl.total / 1048576) + ' MB)' : Math.round(dl.got / 1048576) + ' MB') + '</p>' : '')
-            + '<div class="nc-row"><b class="small">whisper.cpp:</b> <span class="small mono">' + (st.bin ? esc(st.bin) : 'nicht installiert') + '</span>' + (st.windows ? '<button type="button" class="btn btn-sm" data-sp="bin">' + (st.bin ? '↻ neu laden' : '⬇ Programm laden') + '</button>' : '') + '</div>'
-            + Object.entries(st.models).map(([k, v]) => '<div class="nc-row"><span class="small">' + esc(v[0]) + ' · ' + v[1] + ' MB</span>' + (st.have[k] ? '<span class="nc-badge ok">vorhanden</span><button type="button" class="nc-x" data-spdel="' + k + '" title="löschen">✕</button>' : '<button type="button" class="btn btn-sm" data-sp="' + k + '">⬇ laden</button>') + '</div>').join('')
+            + '<button class="btn btn-sm btn-gold">\uE000 Speichern</button></form>'
+            + '<div class="nc-card"><h4>\uE05F Dateien</h4>'
+            + (dl ? '<p>\uE011 Lade ' + esc(dl.what) + ' … ' + (dl.total ? Math.round(dl.got / dl.total * 100) + ' % (' + Math.round(dl.got / 1048576) + ' / ' + Math.round(dl.total / 1048576) + ' MB)' : Math.round(dl.got / 1048576) + ' MB') + '</p>' : '')
+            + '<div class="nc-row"><b class="small">whisper.cpp:</b> <span class="small mono">' + (st.bin ? esc(st.bin) : 'nicht installiert') + '</span>' + (st.windows ? '<button type="button" class="btn btn-sm" data-sp="bin">' + (st.bin ? '↻ neu laden' : '\uE006 Programm laden') + '</button>' : '') + '</div>'
+            + Object.entries(st.models).map(([k, v]) => '<div class="nc-row"><span class="small">' + esc(v[0]) + ' · ' + v[1] + ' MB</span>' + (st.have[k] ? '<span class="nc-badge ok">vorhanden</span><button type="button" class="nc-x" data-spdel="' + k + '" title="löschen">✕</button>' : '<button type="button" class="btn btn-sm" data-sp="' + k + '">\uE006 laden</button>') + '</div>').join('')
             + '<p class="muted small">Tiny/Base sind schnell, Small/Medium genauer (brauchen mehr CPU). Modelle von huggingface.co/ggerganov/whisper.cpp, Programm von github.com/ggml-org/whisper.cpp.</p>'
-            + '<h4 style="margin-top:10px">🔑 OpenAI-Schlüssel</h4><form class="nc-row" id="spKey"><input type="password" name="key" placeholder="' + (st.has_key ? '•••••• gespeichert' : 'sk-…') + '" style="flex:1" autocomplete="off"><button class="btn btn-sm">Speichern</button>' + (st.has_key ? '<button type="button" class="btn btn-sm" id="spKeyDel">Entfernen</button>' : '') + '</form></div>'
+            + '<h4 style="margin-top:10px">\uE028 OpenAI-Schlüssel</h4><form class="nc-row" id="spKey"><input type="password" name="key" placeholder="' + (st.has_key ? '•••••• gespeichert' : 'sk-…') + '" style="flex:1" autocomplete="off"><button class="btn btn-sm">Speichern</button>' + (st.has_key ? '<button type="button" class="btn btn-sm" id="spKeyDel">Entfernen</button>' : '') + '</form></div>'
             + cmdCard() + vcCard()
             + '</div>';
         renderHist();
@@ -292,14 +292,14 @@
     function vcCard() {
         if (!vc) return '';
         const c = vc.cfg;
-        return '<form class="nc-card" id="vcCfg"><h4>🗣 ' + esc(T('App-Sprachbefehle')) + '</h4>'
+        return '<form class="nc-card" id="vcCfg"><h4>\uE03F ' + esc(T('App-Sprachbefehle')) + '</h4>'
             + '<p class="small muted">' + esc(T('Sag das Weckwort und dann den Befehl – z. B. „Nexus Panik“ oder „Nexus öffne Freunde“. Läuft über die Spracherkennung oben (lokal offline mit whisper.cpp), nichts davon geht in die Chatbox.')) + '</p>'
             + '<div class="nc-row"><label class="check"><input type="checkbox" name="on"' + (c.on ? ' checked' : '') + '> ' + esc(T('App-Sprachbefehle an')) + '</label>'
             + '<span class="small">' + esc(T('Weckwort')) + '</span><input type="text" name="wake" value="' + esc(c.wake) + '" style="width:110px" maxlength="30"></div>'
             + '<div class="nc-row"><label class="check small"><input type="checkbox" name="panic_any"' + (c.panic_any ? ' checked' : '') + '> ' + esc(T('„Panik“ auch ohne Weckwort (kurzer Satz)')) + '</label>'
-            + '<button class="btn btn-sm btn-gold">💾 ' + esc(T('Speichern')) + '</button></div>'
+            + '<button class="btn btn-sm btn-gold">\uE000 ' + esc(T('Speichern')) + '</button></div>'
             + '<table class="vc-list"><tbody>' + vc.commands.map(x => '<tr><td>' + esc(T(x.label)) + '</td><td class="small mono">' + x.say.map(s => esc(c.wake + ' ' + s.replace(' *', ' …'))).join('<br>') + '</td></tr>').join('') + '</tbody></table>'
-            + '<div class="nc-row"><input type="text" id="vcTry" placeholder="' + esc(T('Satz zum Ausprobieren (löst nichts aus)')) + '" style="flex:1"><button type="button" class="btn btn-sm" id="vcTryBtn">🧪 ' + esc(T('Prüfen')) + '</button></div>'
+            + '<div class="nc-row"><input type="text" id="vcTry" placeholder="' + esc(T('Satz zum Ausprobieren (löst nichts aus)')) + '" style="flex:1"><button type="button" class="btn btn-sm" id="vcTryBtn">\uE06B ' + esc(T('Prüfen')) + '</button></div>'
             + (vc.last ? '<p class="small">' + esc(T('Zuletzt')) + ': „' + esc(vc.last.text) + '“ → ' + esc(vc.last.msg) + '</p>' : '')
             + '</form>';
     }
@@ -307,19 +307,19 @@
         if (e.target.id !== 'vcCfg') return;
         e.preventDefault();
         const f = e.target;
-        api('vcmd_cfg', { on: f.on.checked ? '1' : '0', panic_any: f.panic_any.checked ? '1' : '0', wake: f.wake.value }).then(d => { vc = d; toast(T(d.msg)); render(); }).catch(x => toast('⚠ ' + x.message, true));
+        api('vcmd_cfg', { on: f.on.checked ? '1' : '0', panic_any: f.panic_any.checked ? '1' : '0', wake: f.wake.value }).then(d => { vc = d; toast(T(d.msg)); render(); }).catch(x => toast('\uE01E ' + x.message, true));
     });
     document.addEventListener('click', e => {
         if (!e.target.closest('#vcTryBtn')) return;
         const i = document.getElementById('vcTry');
-        api('vcmd_try', { text: i.value }).then(d => toast(d.msg)).catch(x => toast('⚠ ' + x.message, true));
+        api('vcmd_try', { text: i.value }).then(d => toast(d.msg)).catch(x => toast('\uE01E ' + x.message, true));
     });
     // ---------- Sprachbefehle: Satz sagen → Avatar-Parameter ----------
     let cmdList = null, cmdDel = false;
     function loadCmds() { return api('speech_cmds').then(d => { cmdList = d.items; render(); }).catch(() => {}); }
     function cmdCard() {
         const l = cmdList || [];
-        return '<div class="nc-card sp-cmdcard"><h4>⚡ Sprachbefehle <small class="muted">' + l.length + '</small></h4>'
+        return '<div class="nc-card sp-cmdcard"><h4>\uE065 Sprachbefehle <small class="muted">' + l.length + '</small></h4>'
             + '<p class="muted small">Sagst du einen dieser Sätze, schickt die App den Avatar-Parameter (statt den Text in die Chatbox, wenn unten so eingestellt). Erkennung nutzt die Spracheingabe oben.</p>'
             + '<form class="sp-cmdform" id="spCmdAdd"><label><span class="small">Gesprochener Satz</span><input name="phrase" placeholder="z. B. Ohren hoch" maxlength="80" required></label>'
             + '<label><span class="small">Parameter-Adresse</span><input name="addr" value="/avatar/parameters/" required></label>'
@@ -327,14 +327,14 @@
             + '<label><span class="small">Wert</span><input name="value" value="true" style="width:80px" title="Bool: true / false / toggle · Int: 0–255 · Float: −1 bis 1"></label><button class="btn btn-sm btn-gold">＋ Hinzufügen</button></form>'
             + '<div class="sp-cmdlist">' + (l.length ? l.map((c, i) => '<div class="sp-cmd" data-ci="' + i + '"' + (cmdDel ? ' title="Doppelklick = löschen"' : '') + '><b>„' + esc(c.phrase) + '“</b><span class="mono small">' + esc(c.addr) + '</span><span class="small">' + esc(c.type) + ' = ' + esc(c.value)
                 + '</span><button type="button" class="btn btn-sm" data-ct="' + i + '" title="Jetzt senden">▶</button><button type="button" class="nc-x" data-cx="' + i + '" title="Löschen">✕</button></div>').join('') : '<div class="muted small">Noch keine Sprachbefehle.</div>') + '</div>'
-            + '<div class="nc-row"><label class="btn btn-sm">⬆ Importieren<input type="file" accept=".json" id="spCmdImp" hidden></label><button type="button" class="btn btn-sm" id="spCmdExp"' + (l.length ? '' : ' disabled') + '>⬇ Exportieren</button>'
+            + '<div class="nc-row"><label class="btn btn-sm">\uE007 Importieren<input type="file" accept=".json" id="spCmdImp" hidden></label><button type="button" class="btn btn-sm" id="spCmdExp"' + (l.length ? '' : ' disabled') + '>\uE006 Exportieren</button>'
             + '<label class="check small"><input type="checkbox" id="spCmdDelMode"' + (cmdDel ? ' checked' : '') + '> Löschen per Doppelklick &amp; „Alle löschen“</label>'
             + (cmdDel && l.length ? '<button type="button" class="btn btn-sm btn-danger" id="spCmdClr">Alle löschen</button>' : '') + '</div></div>';
     }
     document.addEventListener('click', async e => {
         if (!box() || !box().contains(e.target)) return;
         const t = e.target.closest('[data-ct]');
-        if (t) return api('speech_cmd_test', { i: t.dataset.ct }).then(d => toast(d.msg)).catch(x => toast('⚠ ' + x.message, true));
+        if (t) return api('speech_cmd_test', { i: t.dataset.ct }).then(d => toast(d.msg)).catch(x => toast('\uE01E ' + x.message, true));
         const x = e.target.closest('[data-cx]');
         if (x) return api('speech_cmd_del', { i: x.dataset.cx }).then(d => { cmdList = d.items; render(); });
         if (e.target.closest('#spCmdExp')) {
@@ -352,37 +352,37 @@
     });
     document.addEventListener('change', e => {
         if (e.target.id === 'spCmdDelMode') { cmdDel = e.target.checked; render(); }
-        if (e.target.id === 'spCmdImp' && e.target.files[0]) e.target.files[0].text().then(t => api('speech_cmd_import', { data: t })).then(d => { cmdList = d.items; toast(d.msg); render(); }).catch(x => toast('⚠ ' + x.message, true));
+        if (e.target.id === 'spCmdImp' && e.target.files[0]) e.target.files[0].text().then(t => api('speech_cmd_import', { data: t })).then(d => { cmdList = d.items; toast(d.msg); render(); }).catch(x => toast('\uE01E ' + x.message, true));
         if (e.target.form && e.target.form.id === 'spCmdAdd' && e.target.name === 'type') { const v = e.target.form.value; v.value = e.target.value === 'bool' ? 'true' : e.target.value === 'int' ? '1' : '0.5'; }
     });
     document.addEventListener('submit', e => {
         if (e.target.id !== 'spCmdAdd') return;
         e.preventDefault();
         const f = e.target;
-        api('speech_cmd_add', { phrase: f.phrase.value, addr: f.addr.value, type: f.type.value, value: f.value.value }).then(d => { cmdList = d.items; toast(d.msg); document.activeElement.blur(); render(); }).catch(x => toast('⚠ ' + x.message, true));
+        api('speech_cmd_add', { phrase: f.phrase.value, addr: f.addr.value, type: f.type.value, value: f.value.value }).then(d => { cmdList = d.items; toast(d.msg); document.activeElement.blur(); render(); }).catch(x => toast('\uE01E ' + x.message, true));
     });
     document.addEventListener('click', async e => {
         if (!box() || !box().contains(e.target)) return;
         if (e.target.closest('#spRec')) return cmd('toggle');
         const md = e.target.closest('[data-mode]');
-        if (md) return api('speech_cfg', { mode: md.dataset.mode }).then(x => { st = x; syncListen(); render(); toast(md.dataset.mode === 'voice' ? '👂 Sprachaktivierung an' : '🎙 Taste / Knopf'); }).catch(err => toast('⚠ ' + err.message, true));
+        if (md) return api('speech_cfg', { mode: md.dataset.mode }).then(x => { st = x; syncListen(); render(); toast(md.dataset.mode === 'voice' ? '\uE04C Sprachaktivierung an' : '\uE04B Taste / Knopf'); }).catch(err => toast('\uE01E ' + err.message, true));
         if (e.target.closest('#spPause')) { paused = !paused; return render(); }
         if (e.target.closest('#spHistClr')) { if ((await UI.confirmAsk('Den ganzen Sprach-Verlauf löschen?'))) api('speech_log_clear').then(d => { toast(d.msg); loadHist(); }); return; }
         const h = e.target.closest('.sp-h');
         if (h) {
             const i = h.dataset.i, b = e.target.closest('button');
             if (!b) return;
-            if (b.dataset.hs) return api('speech_log_send', { i, which: b.dataset.hs }).then(d => toast(d.msg)).catch(err => toast('⚠ ' + err.message, true));
+            if (b.dataset.hs) return api('speech_log_send', { i, which: b.dataset.hs }).then(d => toast(d.msg)).catch(err => toast('\uE01E ' + err.message, true));
             if (b.dataset.hd) return api('speech_log_delete', { i }).then(() => loadHist());
-            if (b.dataset.hc) { const it = hist.items.find(x => String(x.i) === i); navigator.clipboard.writeText(it.sent ? it.text + '\n' + it.sent : it.text).then(() => toast('📋 Kopiert')).catch(() => {}); }
+            if (b.dataset.hc) { const it = hist.items.find(x => String(x.i) === i); navigator.clipboard.writeText(it.sent ? it.text + '\n' + it.sent : it.text).then(() => toast('\uE005 Kopiert')).catch(() => {}); }
         }
         if (e.target.closest('#spMics')) return loadMics();
         if (e.target.closest('#spTestBtn')) return micTest();
         const d = e.target.closest('[data-sp]');
-        if (d) return api('speech_install', { what: d.dataset.sp }).then(x => { st = x; toast(x.msg); render(); }).catch(err => toast('⚠ ' + err.message, true));
+        if (d) return api('speech_install', { what: d.dataset.sp }).then(x => { st = x; toast(x.msg); render(); }).catch(err => toast('\uE01E ' + err.message, true));
         const x = e.target.closest('[data-spdel]');
-        if (x && (await UI.confirmAsk('Modell löschen?'))) return api('speech_model_delete', { model: x.dataset.spdel }).then(s => { st = s; render(); }).catch(err => toast('⚠ ' + err.message, true));
-        if (e.target.closest('#spKeyDel')) api('speech_key', { key: '' }).then(s => { st = s; toast(s.msg); render(); }).catch(err => toast('⚠ ' + err.message, true));
+        if (x && (await UI.confirmAsk('Modell löschen?'))) return api('speech_model_delete', { model: x.dataset.spdel }).then(s => { st = s; render(); }).catch(err => toast('\uE01E ' + err.message, true));
+        if (e.target.closest('#spKeyDel')) api('speech_key', { key: '' }).then(s => { st = s; toast(s.msg); render(); }).catch(err => toast('\uE01E ' + err.message, true));
     });
     document.addEventListener('submit', e => {
         const f = e.target;
@@ -391,9 +391,9 @@
             const data = {};
             for (const el of f.elements) if (el.name) data[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value;
             if (f.mic) data.mic_label = f.mic.selectedOptions[0] ? f.mic.selectedOptions[0].dataset.label || '' : '';
-            api('speech_cfg', data).then(s => { st = s; toast(s.msg); document.activeElement.blur(); render(); poll(); }).catch(err => toast('⚠ ' + err.message, true));
+            api('speech_cfg', data).then(s => { st = s; toast(s.msg); document.activeElement.blur(); render(); poll(); }).catch(err => toast('\uE01E ' + err.message, true));
         }
-        if (f.id === 'spKey') { e.preventDefault(); api('speech_key', { key: f.key.value }).then(s => { st = s; toast(s.msg); render(); }).catch(err => toast('⚠ ' + err.message, true)); }
+        if (f.id === 'spKey') { e.preventDefault(); api('speech_key', { key: f.key.value }).then(s => { st = s; toast(s.msg); render(); }).catch(err => toast('\uE01E ' + err.message, true)); }
     });
 
     document.addEventListener('input', e => { if (e.target.id === 'spHistQ') { histQ = e.target.value; clearTimeout(e.target._t); e.target._t = setTimeout(loadHist, 250); } });

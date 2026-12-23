@@ -10,44 +10,44 @@
     const esc = UI.esc;
     const T = s => (typeof window.t === 'function' ? window.t(s) : s);
     const loc = () => (typeof window.nxLoc === 'function' ? window.nxLoc() : undefined);
-    const KIND = { friends: ['👥', 'Freunde'], club: ['🏠', 'Club'], event: ['🎉', 'Event-Foto-Wand'] };
+    const KIND = { friends: ['\uE03A', 'Freunde'], club: ['\uE03E', 'Club'], event: ['\uE071', 'Event-Foto-Wand'] };
     const mb = b => (b / 1048576).toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' MB';
     const date = s => new Date(s * 1000).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' });
     const S = { list: null, cur: 0, view: null, targets: null, busy: false };
-    const E2E = '🔒 ' + T('Ende-zu-Ende verschlüsselt: Bilder werden in der App verschlüsselt, die Webseite speichert nur Chiffretext, Größe und Zeit. Ort und Kamera-Daten (EXIF/GPS) entfernt die App vor dem Hochladen.');
+    const E2E = '\uE026 ' + T('Ende-zu-Ende verschlüsselt: Bilder werden in der App verschlüsselt, die Webseite speichert nur Chiffretext, Größe und Zeit. Ort und Kamera-Daten (EXIF/GPS) entfernt die App vor dem Hochladen.');
 
     function listHtml() {
         const d = S.list, q = d.quota, pct = Math.min(100, Math.round(q.used / Math.max(1, q.limit) * 100));
         const t = S.targets || { clubs: [], events: [] };
         return '<div class="rc-grid">'
-            + '<section class="panel sz-xl" data-card="alben-kopf"><h2>📸 ' + esc(T('Foto-Alben')) + '</h2><p class="muted small">' + esc(E2E) + '</p>'
+            + '<section class="panel sz-xl" data-card="alben-kopf"><h2>\uE046 ' + esc(T('Foto-Alben')) + '</h2><p class="muted small">' + esc(E2E) + '</p>'
             + '<div class="al-quota"><span>' + esc(T('Speicher')) + ': ' + esc(mb(q.used)) + ' / ' + esc(mb(q.limit)) + '</span><progress max="100" value="' + pct + '" aria-label="' + esc(T('Speicher belegt')) + '">' + pct + ' %</progress></div>'
             + '<details class="al-new"><summary class="btn btn-gold">＋ ' + esc(T('Neues Album')) + '</summary><form id="alNew" class="al-form">'
             + '<label>' + esc(T('Name')) + '<input name="name" maxlength="80" placeholder="' + esc(T('z. B. Sommer-Treffen')) + '"></label>'
-            + '<label>' + esc(T('Art')) + '<select name="kind"><option value="friends">👥 ' + esc(T('Freunde (du lädst ein)')) + '</option>'
-            + (t.clubs.length ? '<option value="club">🏠 ' + esc(T('Club (alle Club-Mitglieder)')) + '</option>' : '') + (t.events.length ? '<option value="event">🎉 ' + esc(T('Event-Foto-Wand (Zusagen, 30 Tage nach dem Event offen)')) + '</option>' : '') + '</select></label>'
+            + '<label>' + esc(T('Art')) + '<select name="kind"><option value="friends">\uE03A ' + esc(T('Freunde (du lädst ein)')) + '</option>'
+            + (t.clubs.length ? '<option value="club">\uE03E ' + esc(T('Club (alle Club-Mitglieder)')) + '</option>' : '') + (t.events.length ? '<option value="event">\uE071 ' + esc(T('Event-Foto-Wand (Zusagen, 30 Tage nach dem Event offen)')) + '</option>' : '') + '</select></label>'
             + (t.clubs.length ? '<label data-alfor="club">' + esc(T('Club')) + '<select name="club">' + t.clubs.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') + '</select></label>' : '')
             + (t.events.length ? '<label data-alfor="event">' + esc(T('Event')) + '<select name="event">' + t.events.map(e => '<option value="' + e.id + '">' + esc(e.title + ' · ' + e.club + ' · ' + date(e.starts)) + '</option>').join('') + '</select></label>' : '')
             + '<label data-alfor="friends">' + esc(T('Mitglieder (VRChat-IDs, mit Komma oder Zeile getrennt)')) + '<textarea name="members" rows="2" placeholder="usr_…"></textarea></label>'
             + '<button class="btn btn-gold">' + esc(T('Anlegen')) + '</button></form></details></section>'
-            + ((d.invites || []).length ? '<section class="panel sz-xl" data-card="alben-einladungen"><h3>✉ ' + esc(T('Einladungen')) + '</h3><p class="small muted">' + esc(T('Erst wenn du annimmst, bekommst du die Schlüssel und siehst die Bilder.')) + '</p><ul class="al-mem">'
+            + ((d.invites || []).length ? '<section class="panel sz-xl" data-card="alben-einladungen"><h3>\uE040 ' + esc(T('Einladungen')) + '</h3><p class="small muted">' + esc(T('Erst wenn du annimmst, bekommst du die Schlüssel und siehst die Bilder.')) + '</p><ul class="al-mem">'
                 + d.invites.map(x => '<li><b>' + esc(x.name) + '</b> <small class="muted">' + esc(T('von')) + ' ' + esc(x.owner_name || x.owner) + '</small> <button type="button" class="btn btn-sm btn-gold" data-alacc="' + x.id + '">' + esc(T('Annehmen')) + '</button><button type="button" class="btn btn-sm" data-aldec="' + x.id + '">' + esc(T('Ablehnen')) + '</button></li>').join('') + '</ul></section>' : '')
             + (d.albums.length ? d.albums.map(a => '<section class="panel sz-m al-card" data-card="album-' + a.id + '"><h3>' + esc(KIND[a.kind][0] + ' ' + a.name) + '</h3>'
                 + '<p class="small muted">' + esc(T(KIND[a.kind][1])) + (a.club ? ' · ' + esc(a.club.name) : '') + ' · ' + a.members + ' ' + esc(T('Mitglieder')) + ' · ' + a.photos + ' ' + esc(T('Bilder')) + (a.mine ? ' · ' + esc(T('dein Album')) : a.lead ? ' · ' + esc(T('Leitung')) : '') + '</p>'
                 + (a.kind === 'event' && a.open_until ? '<p class="small">' + esc(a.upload ? T('Offen zum Hochladen bis') + ' ' + date(a.open_until) : a.why) + '</p>' : '')
                 + '<button type="button" class="btn" data-alopen="' + a.id + '">' + esc(T('Öffnen')) + '</button></section>').join('')
                 : '<section class="panel sz-xl"><p class="nc-empty">' + esc(T('Noch keine Alben. Lege eins an und lade Freunde ein – oder öffne die Foto-Wand eines Club-Events.')) + '</p></section>')
-            + (S.mod ? '<section class="panel sz-m" data-card="alben-moderation"><h3>🛡 ' + esc(T('Gemeldete Album-Bilder')) + '</h3><p class="small muted">' + esc(T('Für die Community-Moderation: offene Meldungen aus allen Alben. Bilder siehst du erst nach einem Klick und nur mit gültigem Verified 18+.')) + '</p><button type="button" class="btn btn-sm" data-almod>' + esc(T('Meldungen ansehen')) + '</button><div id="alModReps"></div></section>' : '')
+            + (S.mod ? '<section class="panel sz-m" data-card="alben-moderation"><h3>\uE029 ' + esc(T('Gemeldete Album-Bilder')) + '</h3><p class="small muted">' + esc(T('Für die Community-Moderation: offene Meldungen aus allen Alben. Bilder siehst du erst nach einem Klick und nur mit gültigem Verified 18+.')) + '</p><button type="button" class="btn btn-sm" data-almod>' + esc(T('Meldungen ansehen')) + '</button><div id="alModReps"></div></section>' : '')
             + '</div>';
     }
     function photoHtml(p, v) {
         const a = v.album, mine = p.author === v.me, name = (v.members.find(m => m.vrc_id === p.author) || {}).name || p.author.slice(0, 12);
-        if (p.pending) return '<figure class="al-ph al-pending"><div class="al-img" aria-hidden="true">🔑</div><figcaption class="small">' + esc(T('Schlüssel wird bei der Autorin/dem Autor angefragt …')) + '<br><span class="muted">' + esc(name) + ' · ' + esc(date(p.created)) + '</span></figcaption></figure>';
-        if (p.broken) return '<figure class="al-ph"><div class="al-img" aria-hidden="true">⚠</div><figcaption class="small">' + esc(p.broken) + '</figcaption></figure>';
+        if (p.pending) return '<figure class="al-ph al-pending"><div class="al-img" aria-hidden="true">\uE028</div><figcaption class="small">' + esc(T('Schlüssel wird bei der Autorin/dem Autor angefragt …')) + '<br><span class="muted">' + esc(name) + ' · ' + esc(date(p.created)) + '</span></figcaption></figure>';
+        if (p.broken) return '<figure class="al-ph"><div class="al-img" aria-hidden="true">\uE01E</div><figcaption class="small">' + esc(p.broken) + '</figcaption></figure>';
         const src = 'nexus.php?alimg=' + a.id + ':' + p.id;
         return '<figure class="al-ph"><a class="al-img" href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="' + esc(p.cap || T('Album-Bild')) + '" loading="lazy"></a>'
             + '<figcaption class="small">' + (p.cap ? '<b>' + esc(p.cap) + '</b><br>' : '') + '<span class="muted">' + esc(name) + ' · ' + esc(date(p.created)) + '</span> '
-            + (p.verified ? '<span title="' + esc(T('Signatur des Geräts bestätigt')) + '">✔</span>' : '<span title="' + esc(T('Signatur nicht prüfbar')) + '">⚠ ' + esc(T('nicht bestätigt')) + '</span>') + '</figcaption>'
+            + (p.verified ? '<span title="' + esc(T('Signatur des Geräts bestätigt')) + '">\uE00C</span>' : '<span title="' + esc(T('Signatur nicht prüfbar')) + '">\uE01E ' + esc(T('nicht bestätigt')) + '</span>') + '</figcaption>'
             + '<div class="nx-row">' + (mine || a.lead ? '<button type="button" class="btn btn-sm" data-aldel="' + p.id + '">' + esc(T('Löschen')) + '</button>' : '')
             + (!mine ? '<button type="button" class="btn btn-sm" data-alrep="' + p.id + '">' + esc(T('Melden')) + '</button>' : '') + '</div></figure>';
     }
@@ -56,20 +56,20 @@
         return '<div class="rc-grid">'
             + '<section class="panel sz-xl" data-card="album-kopf"><div class="nx-row al-head"><button type="button" class="btn btn-sm" data-alback>◀ ' + esc(T('Alle Alben')) + '</button>'
             + '<h2>' + esc(KIND[a.kind][0] + ' ' + a.name) + '</h2></div><p class="muted small">' + esc(E2E) + '</p>'
-            + (a.kind === 'event' ? '<p class="small">' + esc(a.upload ? T('Foto-Wand offen bis') + ' ' + date(a.open_until) + ' – ' + T('die Event-Leitung moderiert.') : a.why) + '</p><p class="small muted">ℹ ' + esc(T('Bei öffentlichen Events bekommt jede Person mit Zusage Zugriff auf die Foto-Wand.')) + '</p>' : '')
-            + (v.new_members && v.new_members.length ? '<p class="small al-new-mem" role="status">👋 ' + esc(T('Neu im Album:')) + ' ' + esc(v.new_members.join(', ')) + '</p>' : '')
-            + (v.new_devices && v.new_devices.length ? '<p class="small al-new-mem" role="status">📱 ' + esc(T('Neues Gerät bei:')) + ' ' + esc(v.new_devices.join(', ')) + '</p>' : '')
+            + (a.kind === 'event' ? '<p class="small">' + esc(a.upload ? T('Foto-Wand offen bis') + ' ' + date(a.open_until) + ' – ' + T('die Event-Leitung moderiert.') : a.why) + '</p><p class="small muted">\uE021 ' + esc(T('Bei öffentlichen Events bekommt jede Person mit Zusage Zugriff auf die Foto-Wand.')) + '</p>' : '')
+            + (v.new_members && v.new_members.length ? '<p class="small al-new-mem" role="status">\uE039 ' + esc(T('Neu im Album:')) + ' ' + esc(v.new_members.join(', ')) + '</p>' : '')
+            + (v.new_devices && v.new_devices.length ? '<p class="small al-new-mem" role="status">\uE05B ' + esc(T('Neues Gerät bei:')) + ' ' + esc(v.new_devices.join(', ')) + '</p>' : '')
             + (a.upload ? '<form id="alUp" class="al-form al-up"><label>' + esc(T('Bild (PNG, JPEG oder WebP)')) + '<input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label>'
-                + '<label>' + esc(T('Bildunterschrift (optional, wird mitverschlüsselt)')) + '<input name="caption" maxlength="500"></label><button class="btn btn-gold"' + (S.busy ? ' disabled' : '') + '>🔒 ' + esc(T('Verschlüsseln & hochladen')) + '</button></form>' : '')
-            + (v.asked && v.asked.length ? '<p class="small" role="status">🔑 ' + esc(T('Fehlende Schlüssel angefragt – Bilder erscheinen, sobald die Autor:innen online waren.')) + '</p>' : '')
+                + '<label>' + esc(T('Bildunterschrift (optional, wird mitverschlüsselt)')) + '<input name="caption" maxlength="500"></label><button class="btn btn-gold"' + (S.busy ? ' disabled' : '') + '>\uE026 ' + esc(T('Verschlüsseln & hochladen')) + '</button></form>' : '')
+            + (v.asked && v.asked.length ? '<p class="small" role="status">\uE028 ' + esc(T('Fehlende Schlüssel angefragt – Bilder erscheinen, sobald die Autor:innen online waren.')) + '</p>' : '')
             + '</section>'
             + '<section class="panel sz-xl" data-card="album-bilder"><h3>' + esc(T('Bilder')) + ' <small class="muted">' + v.items.length + '</small></h3>'
             + (v.items.length ? '<div class="al-grid">' + v.items.map(p => photoHtml(p, v)).join('') + '</div>' : '<p class="nc-empty">' + esc(T('Noch keine Bilder.')) + '</p>')
             + (v.more ? '<button type="button" class="btn btn-sm" data-almore>' + esc(T('Ältere laden')) + '</button>' : '') + '</section>'
             + '<section class="panel sz-m" data-card="album-mitglieder"><h3>' + esc(T('Mitglieder')) + ' <small class="muted">' + v.members.length + '</small></h3><ul class="al-mem">'
-            + v.members.map(m => '<li><a href="#" data-user="' + esc(m.vrc_id) + '">' + esc(m.name || m.vrc_id) + '</a>' + (m.vrc_id === a.owner ? ' <small>👑</small>' : '') + (m.devices ? '' : ' <small class="muted">' + esc(T('(ohne Privat-Chat – sieht Bilder erst später)')) + '</small>')
+            + v.members.map(m => '<li><a href="#" data-user="' + esc(m.vrc_id) + '">' + esc(m.name || m.vrc_id) + '</a>' + (m.vrc_id === a.owner ? ' <small>\uE064</small>' : '') + (m.devices ? '' : ' <small class="muted">' + esc(T('(ohne Privat-Chat – sieht Bilder erst später)')) + '</small>')
                 + (a.kind === 'friends' && a.mine && m.vrc_id !== a.owner ? ' <button type="button" class="btn btn-sm" data-alrm="' + esc(m.vrc_id) + '">' + esc(T('Entfernen')) + '</button>' : '') + '</li>').join('') + '</ul>'
-            + ((v.pending || []).length ? '<p class="small muted">✉ ' + esc(T('Eingeladen, noch nicht angenommen:')) + ' ' + esc(v.pending.join(', ')) + '</p>' : '')
+            + ((v.pending || []).length ? '<p class="small muted">\uE040 ' + esc(T('Eingeladen, noch nicht angenommen:')) + ' ' + esc(v.pending.join(', ')) + '</p>' : '')
             + (a.kind === 'friends' && a.mine ? '<form id="alInv" class="nx-row"><input name="vrc_id" placeholder="usr_…" aria-label="' + esc(T('VRChat-ID einladen')) + '"><button class="btn btn-sm">' + esc(T('Einladen')) + '</button></form>' : '')
             + '<p class="small muted">' + esc(T('Wer entfernt wird, kann neue Bilder nicht mehr entschlüsseln – das nächste Bild bekommt automatisch einen neuen Schlüssel.')) + '</p></section>'
             + '<section class="panel sz-m" data-card="album-verwalten"><h3>' + esc(T('Verwalten')) + '</h3><div class="nx-row">'
@@ -82,7 +82,7 @@
         S.cur = 0; S.view = null;
         if (S.mod === undefined) { S.mod = false; UI.api('comm_me').then(m => { S.mod = !!m.mod; if (S.mod && !S.cur && S.list) render(); }).catch(() => {}); }
         return Promise.all([UI.api('al_list'), UI.api('al_targets').catch(() => ({ clubs: [], events: [] }))]).then(([l, t]) => { S.list = l; S.targets = t; render(); })
-            .catch(e => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; });
+            .catch(e => { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(e.message) + '</div>'; });
     }
     /** Neues bleibt sichtbar, solange das Album offen ist (die App meldet es nur einmal) */
     const keepNews = (v, id) => { if (S.view && S.view.album.id === id) for (const k of ['new_members', 'new_devices']) v[k] = [...new Set([...(S.view[k] || []), ...(v[k] || [])])]; };
@@ -153,7 +153,7 @@
         if (f.id === 'alUp') {
             const file = f.file.files && f.file.files[0]; if (!file || S.busy) return;
             const id = S.cur, caption = f.caption.value;
-            S.busy = true; UI.toast('🔒 ' + T('Bild wird bereinigt, verschlüsselt und hochgeladen …'));
+            S.busy = true; UI.toast('\uE026 ' + T('Bild wird bereinigt, verschlüsselt und hochgeladen …'));
             // zuerst richtig herum drehen – die Angabe dazu steckt in den Metadaten, die gleich entfernt werden
             window.NexusImgOrient.upright(file).catch(() => { throw new Error(T('Das Bild ließ sich nicht richtig herum drehen – nichts hochgeladen.')); })
                 .then(img => { const body = new FormData(); body.append('act', 'al_upload'); body.append('album', String(id)); body.append('caption', caption); body.append('file', img, file.name); return fetch('nexus.php', { method: 'POST', credentials: 'same-origin', body }); })

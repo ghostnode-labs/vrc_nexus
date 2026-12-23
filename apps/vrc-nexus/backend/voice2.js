@@ -32,7 +32,7 @@ const MSG = {
     channels: 'Die Kanalliste der Sprachräume ist nicht erhältlich',
     notConnected: 'Nicht mit den Sprachräumen verbunden.',
     noChannel: 'Diesen Kanal gibt es nicht.',
-    adult: '🔞 Dieser Kanal ist nur im NSFW-Modus (Verified 18+ und Freischaltung) zugänglich.',
+    adult: '18+ Dieser Kanal ist nur im NSFW-Modus (Verified 18+ und Freischaltung) zugänglich.',
     panicMute: 'Voice stumm',
     panicLeft: '18+-Sprachkanal verlassen',
     panicOff: 'Voice getrennt',

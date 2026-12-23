@@ -5,6 +5,7 @@
  * blockierte Gruppen, Einladungsnachrichten, Meldungen, Exporte, Benachrichtigungen (Windows, XSOverlay, Chatbox, Webhook),
  * Discord Rich Presence und die lokale Schnittstelle fürs Stream Deck.
  */
+const Z = require('./zeichen');   // eigene Zeichen (Schrift der Oberfläche) – alles, was die App verlässt, bleibt reiner Text
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -21,11 +22,11 @@ const { LocalApi } = require('./localapi');
 /** 9.9: Lautstärken, die ein Stream-Deck-Drehregler ändern darf (Kurzname → Einstellung) */
 const VOL_KEYS = { out: 'audio.volume', mon: 'dance.audio.mon_volume', out2: 'dance.audio.out_volume', voice: 'dance.audio.voice_volume' };
 
-const LANG = { eng: '🇬🇧 Englisch', deu: '🇩🇪 Deutsch', fra: '🇫🇷 Französisch', spa: '🇪🇸 Spanisch', por: '🇵🇹 Portugiesisch', ita: '🇮🇹 Italienisch', nld: '🇳🇱 Niederländisch',
-    pol: '🇵🇱 Polnisch', rus: '🇷🇺 Russisch', ukr: '🇺🇦 Ukrainisch', ces: '🇨🇿 Tschechisch', swe: '🇸🇪 Schwedisch', nor: '🇳🇴 Norwegisch', dan: '🇩🇰 Dänisch', fin: '🇫🇮 Finnisch',
-    hun: '🇭🇺 Ungarisch', ron: '🇷🇴 Rumänisch', tur: '🇹🇷 Türkisch', ara: '🇸🇦 Arabisch', heb: '🇮🇱 Hebräisch', jpn: '🇯🇵 Japanisch', kor: '🇰🇷 Koreanisch', zho: '🇨🇳 Chinesisch',
-    tha: '🇹🇭 Thai', vie: '🇻🇳 Vietnamesisch', ind: '🇮🇩 Indonesisch', msa: '🇲🇾 Malaiisch', fil: '🇵🇭 Filipino', ell: '🇬🇷 Griechisch', ase: '🤟 ASL', bfi: '🤟 BSL',
-    dse: '🤟 NGT', fsl: '🤟 LSF', jsl: '🤟 JSL', kvk: '🤟 KSL', gsg: '🤟 DGS' };
+const LANG = { eng: 'Englisch', deu: 'Deutsch', fra: 'Französisch', spa: 'Spanisch', por: 'Portugiesisch', ita: 'Italienisch', nld: 'Niederländisch',
+    pol: 'Polnisch', rus: 'Russisch', ukr: 'Ukrainisch', ces: 'Tschechisch', swe: 'Schwedisch', nor: 'Norwegisch', dan: 'Dänisch', fin: 'Finnisch',
+    hun: 'Ungarisch', ron: 'Rumänisch', tur: 'Türkisch', ara: 'Arabisch', heb: 'Hebräisch', jpn: 'Japanisch', kor: 'Koreanisch', zho: 'Chinesisch',
+    tha: 'Thai', vie: 'Vietnamesisch', ind: 'Indonesisch', msa: 'Malaiisch', fil: 'Filipino', ell: 'Griechisch', ase: '\uE039 ASL', bfi: '\uE039 BSL',
+    dse: '\uE039 NGT', fsl: '\uE039 LSF', jsl: '\uE039 JSL', kvk: '\uE039 KSL', gsg: '\uE039 DGS' };
 const AUTO_DEF = { start_status: '', start_desc: '', quit_status: '', quit_desc: '', alone: false, alone_status: 'join me', company_status: 'ask me', company_min: 1,
     invite: 'off', invite_joinme_only: true, invite_msg: '', private_busy: false };
 const LAUNCH_DEF = { mode: 'steam', exe: '', no_vr: false, profile: 0, fps: 0, width: 0, height: 0, fullscreen: '', debug_gui: false, sdk_logs: false, watch_worlds: false, watch_avatars: false, osc: '', extra: '' };
@@ -251,6 +252,7 @@ class Tools {
     }
     /** Eine Meldung über alle eingeschalteten Wege; webhookKind: 'join' | 'vrc' | 'world' | '' */
     alert(title, body, webhookKind = '', meta = null) {
+        title = Z.klar(title); body = Z.klar(body);
         const s = this.settings.all();
         this.log.unshift({ ts: now(), title, body });
         this.log = this.log.slice(0, 50);
@@ -274,6 +276,7 @@ class Tools {
         this.udp.send(Buffer.from(JSON.stringify(msg)), s['vr.xs_port'], '127.0.0.1', () => {});
     }
     webhook(text) {
+        text = Z.klar(text);
         const url = this.settings.get('int.webhook');
         if (!url) return;
         fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'VRC Nexus', content: cut(text, 1900), allowed_mentions: { parse: [] } }), signal: AbortSignal.timeout(10000) })
@@ -690,18 +693,18 @@ class Tools {
         const langs = tags.filter(t => t.startsWith('language_')).map(t => LANG[t.slice(9)] || t.slice(9));
         const icons = [];
         const wl = p.id && this.app.warn ? this.app.warn.badges()[p.id.toLowerCase()] : null;
-        if (wl) icons.push(['warn', '⚠', 'Warnliste: ' + wl.label + ' (' + wl.count + ' Meldungen)']);
-        if (p.id === meId) icons.push(['me', '🫵', 'Du']);
-        if (p.id && p.id === ownerId) icons.push(['owner', '👑', 'Instanz-Besitzer']);
-        if (f) icons.push(['friend', '🤝', 'Freund']);
-        if (f && (f.favorite || f.fav_group)) icons.push(['fav', '⭐', 'Favorit']);
-        if (tags.includes('system_supporter')) icons.push(['vrcplus', '➕', 'VRChat+']);
-        if (u && str(u.ageVerificationStatus) === '18+') icons.push(['age', '🔞', 'Altersverifiziert (18+)']);
-        else if (u && u.ageVerified) icons.push(['agev', '🪪', 'Altersverifiziert']);
-        if (tags.includes('system_early_adopter')) icons.push(['early', '🌱', 'Early Adopter']);
-        if (tags.some(t => t.startsWith('admin_')) || (u && u.developerType && u.developerType !== 'none')) icons.push(['team', '🛠', 'VRChat-Team']);
-        if (tags.includes('system_probable_troll') || tags.includes('system_troll')) icons.push(['troll', '⚠', 'Als Störenfried markiert']);
-        if (u && u.isFriend === false && u.friendRequestStatus === 'outgoing') icons.push(['req', '📨', 'Freundschaftsanfrage gesendet']);
+        if (wl) icons.push(['warn', '\uE01E', 'Warnliste: ' + wl.label + ' (' + wl.count + ' Meldungen)']);
+        if (p.id === meId) icons.push(['me', '\uE039', 'Du']);
+        if (p.id && p.id === ownerId) icons.push(['owner', '\uE064', 'Instanz-Besitzer']);
+        if (f) icons.push(['friend', '\uE03A', 'Freund']);
+        if (f && (f.favorite || f.fav_group)) icons.push(['fav', '\uE02E', 'Favorit']);
+        if (tags.includes('system_supporter')) icons.push(['vrcplus', '\uE009', 'VRChat+']);
+        if (u && str(u.ageVerificationStatus) === '18+') icons.push(['age', '18+', 'Altersverifiziert (18+)']);
+        else if (u && u.ageVerified) icons.push(['agev', '\uE039', 'Altersverifiziert']);
+        if (tags.includes('system_early_adopter')) icons.push(['early', '\uE06D', 'Early Adopter']);
+        if (tags.some(t => t.startsWith('admin_')) || (u && u.developerType && u.developerType !== 'none')) icons.push(['team', '\uE03C', 'VRChat-Team']);
+        if (tags.includes('system_probable_troll') || tags.includes('system_troll')) icons.push(['troll', '\uE01E', 'Als Störenfried markiert']);
+        if (u && u.isFriend === false && u.friendRequestStatus === 'outgoing') icons.push(['req', '\uE008', 'Freundschaftsanfrage gesendet']);
         return { id: p.id, name: p.name, since: int(p.since), image: u ? U.userImage(u) : f ? f.image : '', trust: u ? U.trust(tags) : f ? f.trust : ['?', '#7b8794'],
             status: u ? str(u.status) : f ? f.status : '', status_desc: u ? str(u.statusDescription) : f ? f.status_desc : '', icons,
             platform: U.VRC_PLATFORM[str(u && u.last_platform)] || (u ? str(u.last_platform) : ''), langs, links: arr(u && u.bioLinks).filter(l => /^https?:\/\//.test(str(l))).slice(0, 3),
@@ -1268,7 +1271,7 @@ class Tools {
             case 'auto': {   // 6.1: Automatik-Regel auslösen oder an/aus
                 if (!this.app.auto) throw new UserError('Automatik fehlt.');
                 const key = str(d.id || d.name);
-                if (str(d.cmd) === 'toggle') { const r = this.app.auto.find(key); if (!r) throw new UserError('Regel nicht gefunden.'); this.app.auto.toggle(r.id); return { ok: true, value: !r.on, msg: (r.on ? '⏸ ' : '▶ ') + r.name + (r.on ? ' aus' : ' an') }; }
+                if (str(d.cmd) === 'toggle') { const r = this.app.auto.find(key); if (!r) throw new UserError('Regel nicht gefunden.'); this.app.auto.toggle(r.id); return { ok: true, value: !r.on, msg: (r.on ? '\uE035 ' : '▶ ') + r.name + (r.on ? ' aus' : ' an') }; }
                 return Object.assign({ ok: true }, await this.app.auto.runRule(key));
             }
             // 6.4: Stream Deck 2.0
@@ -1284,7 +1287,7 @@ class Tools {
                     if (w) await new Promise(r => setTimeout(r, w * 1000));
                     out.push(Object.assign({ action: a }, await this.apiAction(a, Object.assign({}, s, { action: undefined, wait: undefined }))));
                 }
-                return { ok: true, steps: out.length, msg: '⚡ ' + out.length + ' Schritte' };
+                return { ok: true, steps: out.length, msg: '\uE065 ' + out.length + ' Schritte' };
             }
             case 'worldkey': {   // Welt-Taste: je nach aktueller Welt ein anderes Makro („Welt-Teil = Makro“, eine Zeile je Regel, „* = …“ sonst)
                 const world = str(g.state.worldName).toLowerCase(), rules = str(d.map).split(/\r?\n|;/).map(l => l.split('=')).filter(x => x.length >= 2).map(([k, ...v]) => [k.trim().toLowerCase(), v.join('=').trim()]);
@@ -1363,7 +1366,7 @@ class Tools {
             case 'studio_scene': { if (!this.app.studio) throw new UserError('Das Stream-Studio gibt es nur in der Windows-App.'); return await this.app.studio.apply(d.id); }   // 9.3 Nexus-Szene (Stream Deck)
             case 'studio_next': { if (!this.app.studio) throw new UserError('Das Stream-Studio gibt es nur in der Windows-App.'); return await this.app.studio.next(); }   // 9.3 Tastenkürzel
             case 'clip': if (!this.app.clips) throw new UserError('Der Clip-Rückblick gibt es nur in der Windows-App.'); return await this.app.clips.trigger({ secs: d.secs });   // 9.3
-            case 'musicviz': { if (!this.app.musicviz) throw new UserError('Die Musik-Visualisierung gibt es nur in der Windows-App.'); const r = await this.app.musicviz.action('mv_toggle', {}); return { ok: true, value: r.cfg.on, msg: r.cfg.on ? '🎵 Visualisierung an' : '🎵 Visualisierung aus' }; }   // 9.3
+            case 'musicviz': { if (!this.app.musicviz) throw new UserError('Die Musik-Visualisierung gibt es nur in der Windows-App.'); const r = await this.app.musicviz.action('mv_toggle', {}); return { ok: true, value: r.cfg.on, msg: r.cfg.on ? '\uE048 Visualisierung an' : '\uE048 Visualisierung aus' }; }   // 9.3
             case 'speech': if (!this.app.speech) throw new UserError('Spracheingabe ist nicht verfügbar.'); return Object.assign({ ok: true }, await this.app.speech.ptt(str(d.op || 'toggle')));
             // ---- seit 2.3: Medien, Schnelltexte, Szenen, Aufnahme, Chatbox-Module, Vorlesen ----
             case 'media': {

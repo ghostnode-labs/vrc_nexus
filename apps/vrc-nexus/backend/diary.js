@@ -127,7 +127,7 @@ class Diary {
     async action(act, input) {
         switch (act) {
             case 'diary_day': return this.day(str(input.day) || dayOf());
-            case 'diary_save': return Object.assign(this.save(str(input.day) || dayOf(), input), { msg: '📔 Gespeichert.' });
+            case 'diary_save': return Object.assign(this.save(str(input.day) || dayOf(), input), { msg: '\uE044 Gespeichert.' });
             case 'diary_month': return this.month(input.month);
             case 'diary_text': return { text: this.text(str(input.day) || dayOf()) };
         }

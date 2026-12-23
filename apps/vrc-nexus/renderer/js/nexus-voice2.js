@@ -9,8 +9,8 @@
     if (!UI || !box) return;
     const { api, esc } = UI;
     const T = s => (typeof window.t === 'function' ? window.t(s) : s);
-    const fail = e => UI.toast('⚠ ' + (e && e.message || e), true);
-    const KIND_ICON = { club: '🏠', group: '👥', public: '🌐', adult: '🔞' };
+    const fail = e => UI.toast('\uE01E ' + (e && e.message || e), true);
+    const KIND_ICON = { club: '\uE03E', group: '\uE03A', public: '\uE03D', adult: '18+' };
     const GUEST = 'Sprachräume gibt es nur mit einem GhostNode-Konto. Bitte zuerst in den Einstellungen bei GhostNode anmelden.';
     const MAX_ROWS = 300;   // Anzeigegrenze (Server-Eingaben sind nicht vertrauenswürdig)
 
@@ -55,27 +55,27 @@
     function controlsCard(s) {
         const live = ['connecting', 'authenticating', 'ready', 'reconnecting'].includes(s.state);
         let h = '<p class="v2-state" role="status"><span class="v2-dot' + (s.connected ? ' on' : '') + '" aria-hidden="true"></span>' + esc(T(stateText(s.state))) + (s.connected && s.host ? ' · <span class="v2-host" data-no-i18n>' + esc(s.host) + '</span>' : '') + '</p>';
-        if (s.error) h += '<p class="small warn">⚠ ' + esc(s.error) + '</p>';
-        if (loadErr) h += '<p class="small warn">⚠ ' + esc(loadErr) + '</p>';
-        if (audioErr) h += '<p class="small warn">🎙 ' + esc(audioErr) + '</p>';
-        if (s.panic_closed) h += '<p class="small warn">🛑 ' + esc(T('Voice wurde wegen Panik getrennt. Verbinde dich erst wieder, wenn du bereit bist.')) + '</p>';
+        if (s.error) h += '<p class="small warn">\uE01E ' + esc(s.error) + '</p>';
+        if (loadErr) h += '<p class="small warn">\uE01E ' + esc(loadErr) + '</p>';
+        if (audioErr) h += '<p class="small warn">\uE04B ' + esc(audioErr) + '</p>';
+        if (s.panic_closed) h += '<p class="small warn">\uE024 ' + esc(T('Voice wurde wegen Panik getrennt. Verbinde dich erst wieder, wenn du bereit bist.')) + '</p>';
         if (!s.account) {
             h += '<p class="small">' + esc(T(GUEST)) + '</p>'
                 + '<div class="nc-row">' + btn('btn-gold', 'data-v2a="account"', '◈ ' + esc(T('GhostNode-Konto verbinden'))) + '</div>';
-            return card('🎙 ' + esc(T('Verbindung')), h, 's');
+            return card('\uE04B ' + esc(T('Verbindung')), h, 's');
         }
-        h += '<div class="nc-row">' + (live ? btn('btn-gold', 'data-v2a="disconnect"', '⏹ ' + esc(T('Trennen'))) : btn('btn-gold', 'data-v2a="connect"', '🎙 ' + esc(T('Verbinden')))) + '</div>';
+        h += '<div class="nc-row">' + (live ? btn('btn-gold', 'data-v2a="disconnect"', '\uE036 ' + esc(T('Trennen'))) : btn('btn-gold', 'data-v2a="connect"', '\uE04B ' + esc(T('Verbinden')))) + '</div>';
         h += '<div class="nc-row">'
-            + btn('', 'data-v2a="mute" aria-pressed="' + !!s.mic_blocked + '"', (s.mic_blocked ? '🔇 ' + esc(T('Mikro ist aus')) : '🎙 ' + esc(T('Mikro ist an'))))
-            + btn('', 'data-v2a="deaf" aria-pressed="' + !!s.deaf + '"', (s.deaf ? '🔕 ' + esc(T('Taub: an')) : '🔔 ' + esc(T('Taub: aus')))) + '</div>';
-        if (s.mode === 'ptt' && s.connected) h += '<div class="nc-row">' + btn('v2-hold', 'data-v2a="hold"', '🗣 ' + esc(T('Zum Sprechen halten'))) + '</div>';
+            + btn('', 'data-v2a="mute" aria-pressed="' + !!s.mic_blocked + '"', (s.mic_blocked ? '\uE04A ' + esc(T('Mikro ist aus')) : '\uE04B ' + esc(T('Mikro ist an'))))
+            + btn('', 'data-v2a="deaf" aria-pressed="' + !!s.deaf + '"', (s.deaf ? '\uE031 ' + esc(T('Taub: an')) : '\uE030 ' + esc(T('Taub: aus')))) + '</div>';
+        if (s.mode === 'ptt' && s.connected) h += '<div class="nc-row">' + btn('v2-hold', 'data-v2a="hold"', '\uE03F ' + esc(T('Zum Sprechen halten'))) + '</div>';
         h += '<p class="v2-self" role="status" data-v2-self>' + selfText(s) + '</p>';
-        return card('🎙 ' + esc(T('Verbindung')), h, 's');
+        return card('\uE04B ' + esc(T('Verbindung')), h, 's');
     }
     function selfText(s) {
         if (!s) return '';
-        if (selfTalking) return '<b class="v2-tx">🎙 ' + esc(T('sendet')) + '</b>';
-        return '<span class="small muted">' + (s.mic_blocked ? '🔇 ' + esc(T('stumm')) : '🎙 ' + esc(T('bereit'))) + '</span>';
+        if (selfTalking) return '<b class="v2-tx">\uE04B ' + esc(T('sendet')) + '</b>';
+        return '<span class="small muted">' + (s.mic_blocked ? '\uE04A ' + esc(T('stumm')) : '\uE04B ' + esc(T('bereit'))) + '</span>';
     }
     function channelsCard(s, v) {
         let h;
@@ -86,11 +86,11 @@
             const cnt = {}; v.users.forEach(u => { cnt[u.channel_id] = (cnt[u.channel_id] || 0) + 1; });
             h = '<ul class="v2-list" role="list">' + ordered(v.channels).map(({ c, d }) => {
                 const here = s.channel === c.id, n = cnt[c.id] || 0;
-                return '<li class="v2-ch' + (here ? ' here' : '') + '" style="--v2-d:' + d + '"><span class="v2-chn"><span aria-hidden="true">' + (KIND_ICON[c.kind] || '🌐') + '</span> <b>' + esc(c.name) + '</b> <small class="muted">' + n + (c.max_users ? ' / ' + Number(c.max_users) : '') + '</small></span>'
-                    + (here ? '<span class="v2-here">✔ ' + esc(T('hier')) + '</span>' : btn('', 'data-v2a="join" data-ch="' + Number(c.id) + '"' + (c.can_enter ? '' : ' disabled title="' + esc(T('Kein Zutritt')) + '"'), esc(T('Beitreten')))) + '</li>';
+                return '<li class="v2-ch' + (here ? ' here' : '') + '" style="--v2-d:' + d + '"><span class="v2-chn"><span aria-hidden="true">' + (KIND_ICON[c.kind] || '\uE03D') + '</span> <b>' + esc(c.name) + '</b> <small class="muted">' + n + (c.max_users ? ' / ' + Number(c.max_users) : '') + '</small></span>'
+                    + (here ? '<span class="v2-here">\uE00C ' + esc(T('hier')) + '</span>' : btn('', 'data-v2a="join" data-ch="' + Number(c.id) + '"' + (c.can_enter ? '' : ' disabled title="' + esc(T('Kein Zutritt')) + '"'), esc(T('Beitreten')))) + '</li>';
             }).join('') + '</ul>';
         }
-        return card('📡 ' + esc(T('Kanäle')), h, 'm');
+        return card('\uE057 ' + esc(T('Kanäle')), h, 'm');
     }
     function peopleCard(s, v) {
         let h;
@@ -102,16 +102,16 @@
             h = [...by.entries()].filter(([k]) => k !== -1).map(([k, us]) => '<section class="v2-grp" aria-label="' + esc(names.get(k) || '') + '"><h5>' + esc(names.get(k) || '') + '</h5><ul class="v2-list" role="list">' + us.map(userRow).join('') + '</ul></section>').join('');
             if (!h) h = '<p class="small muted">' + esc(T('Niemand in deinen Kanälen.')) + '</p>';
         }
-        return card('👥 ' + esc(T('Personen')), h, 'm');
+        return card('\uE03A ' + esc(T('Personen')), h, 'm');
     }
     function userRow(u) {
-        const icons = (u.self_mute || u.mute ? '<span title="' + esc(T('stumm')) + '" aria-label="' + esc(T('stumm')) + '">🔇</span>' : '') + (u.self_deaf || u.deaf ? '<span title="' + esc(T('taub')) + '" aria-label="' + esc(T('taub')) + '">🔕</span>' : '');
+        const icons = (u.self_mute || u.mute ? '<span title="' + esc(T('stumm')) + '" aria-label="' + esc(T('stumm')) + '">\uE04A</span>' : '') + (u.self_deaf || u.deaf ? '<span title="' + esc(T('taub')) + '" aria-label="' + esc(T('taub')) + '">\uE031</span>' : '');
         const nm = esc(u.name);
         let h = '<li class="v2-u" data-sess="' + Number(u.session) + '"><span class="v2-tk' + (talking.has(u.session) ? ' on' : '') + '" aria-hidden="true"></span><span class="v2-un"><b>' + nm + '</b>' + (u.self ? ' <small class="muted">(' + esc(T('du')) + ')</small>' : '') + ' ' + icons + '</span>';
         if (!u.self) {
             const vol = Math.min(200, Math.max(0, Number(u.volume)));
             h += '<span class="v2-vol"><input type="range" min="0" max="200" step="5" value="' + vol + '" data-v2vol="' + Number(u.session) + '" data-uid="' + esc(u.user_id) + '" aria-label="' + esc(T('Lautstärke von')) + ' ' + nm + '"> <output class="small">' + vol + ' %</output></span>'
-                + btn('', 'data-v2a="lmute" data-sess="' + Number(u.session) + '" data-uid="' + esc(u.user_id) + '" aria-pressed="' + !!u.muted_local + '" aria-label="' + esc(T('Lokal stumm schalten')) + ': ' + nm + '"', u.muted_local ? '🔇' : '🔈');
+                + btn('', 'data-v2a="lmute" data-sess="' + Number(u.session) + '" data-uid="' + esc(u.user_id) + '" aria-pressed="' + !!u.muted_local + '" aria-label="' + esc(T('Lokal stumm schalten')) + ': ' + nm + '"', u.muted_local ? '\uE04A' : '\uE049');
         }
         return h + '</li>';
     }
@@ -119,9 +119,9 @@
         const modes = [['ptt', 'Push-to-talk'], ['vad', 'Sprachaktivierung'], ['open', 'Immer offen']];
         let h = '<div class="v2-set"><span class="small muted" id="v2ModeL">' + esc(T('Sprechmodus')) + '</span>'
             + '<div class="nc-row" role="group" aria-labelledby="v2ModeL">' + modes.map(([k, l]) => '<button type="button" class="chip' + (s.mode === k ? ' on' : '') + '" data-v2a="mode" data-m="' + k + '" aria-pressed="' + (s.mode === k) + '">' + esc(T(l)) + '</button>').join('') + '</div>'
-            + (s.mode === 'open' ? '<p class="small warn">⚠ ' + esc(T('Offen: Dein Mikrofon sendet dauerhaft, solange du nicht stumm bist.')) + '</p>' : '') + '</div>';
+            + (s.mode === 'open' ? '<p class="small warn">\uE01E ' + esc(T('Offen: Dein Mikrofon sendet dauerhaft, solange du nicht stumm bist.')) + '</p>' : '') + '</div>';
         h += '<div class="v2-set"><span class="small muted" id="v2KeyL">' + esc(T('Push-to-talk-Taste')) + '</span><div class="nc-row" aria-labelledby="v2KeyL">'
-            + '<kbd class="v2-key" data-no-i18n>' + esc(capturing ? '…' : keyName(s.ptt_key)) + '</kbd>' + btn('', 'data-v2a="key"', capturing ? esc(T('Taste drücken … (Esc bricht ab)')) : '⌨ ' + esc(T('Taste ändern'))) + '</div>'
+            + '<kbd class="v2-key" data-no-i18n>' + esc(capturing ? '…' : keyName(s.ptt_key)) + '</kbd>' + btn('', 'data-v2a="key"', capturing ? esc(T('Taste drücken … (Esc bricht ab)')) : '\uE05A ' + esc(T('Taste ändern'))) + '</div>'
             + '<p class="small muted">' + esc(T('Die Taste gilt, solange Nexus im Vordergrund ist; Uhr und Stream Deck funktionieren auch sonst.')) + '</p></div>';
         h += '<div class="v2-set"><label class="small muted" for="v2Vad">' + esc(T('Schwelle der Sprachaktivierung')) + '</label>'
             + '<div class="v2-meter" role="meter" aria-label="' + esc(T('Mikrofon-Pegel')) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-v2-meter><i data-v2-fill></i><b data-v2-thr style="left:' + posOf(s.vad_threshold) + '%"></b></div>'
@@ -131,15 +131,15 @@
         h += '<fieldset class="v2-set v2-panic"><legend class="small muted">' + esc(T('Bei Panik')) + '</legend>'
             + [['mute', 'Bei Panik: Mikro stumm + 18+-Kanäle verlassen'], ['disconnect', 'Bei Panik: zusätzlich Sprachverbindung trennen']].map(([k, l]) => '<label class="small"><input type="radio" name="v2panic" value="' + k + '" data-v2a="panic"' + (s.panic_voice === k ? ' checked' : '') + '> ' + esc(T(l)) + (k === 'mute' ? ' <em class="muted">(' + esc(T('Standard')) + ')</em>' : '') + '</label>').join('')
             + '<p class="small muted">' + esc(T('Panik schaltet das Mikro immer sofort stumm und verlässt 18+-Kanäle – diese Wahl kann nur mehr tun, nie weniger.')) + '</p></fieldset>';
-        return card('⚙ ' + esc(T('Einstellungen')), h, 'm');
+        return card('\uE03B ' + esc(T('Einstellungen')), h, 'm');
     }
     function noticeCard() {
-        return card('🔒 ' + esc(T('Verschlüsselung')), '<p class="small">' + esc(T('Verschlüsselt (TLS + OCB-AES), aber nicht Ende-zu-Ende – der Server könnte mithören. Für private Gespräche: 1:1-Anruf (Ende-zu-Ende).')) + '</p>', 's');
+        return card('\uE026 ' + esc(T('Verschlüsselung')), '<p class="small">' + esc(T('Verschlüsselt (TLS + OCB-AES), aber nicht Ende-zu-Ende – der Server könnte mithören. Für private Gespräche: 1:1-Anruf (Ende-zu-Ende).')) + '</p>', 's');
     }
 
     // ---------------------------------------------------------------- Zeichnen
     function render(force) {
-        if (!st) { box.innerHTML = '<div class="nc-grid">' + card('🎙 ' + esc(T('Sprachräume')), '<p class="small muted">' + esc(loadErr || T('Lade …')) + '</p>', 'm') + '</div>'; return; }
+        if (!st) { box.innerHTML = '<div class="nc-grid">' + card('\uE04B ' + esc(T('Sprachräume')), '<p class="small muted">' + esc(loadErr || T('Lade …')) + '</p>', 'm') + '</div>'; return; }
         const v = shown(st);
         const key = JSON.stringify([st.account, st.state, st.connected, st.error, st.adult_allowed, st.panic_voice, st.panic_closed, st.mode, st.ptt_key, st.vad_threshold, st.udp, st.mic_blocked, st.deaf, st.host, st.channel,
             v.channels.map(c => [c.id, c.parent, c.name, c.kind, c.can_enter, c.max_users, c.position]), v.users.map(u => [u.session, u.name, u.user_id, u.channel_id, u.self, u.mute, u.deaf, u.self_mute, u.self_deaf, u.volume, u.muted_local]), capturing, loadErr, audioErr, [...talking].sort().join(',')]);

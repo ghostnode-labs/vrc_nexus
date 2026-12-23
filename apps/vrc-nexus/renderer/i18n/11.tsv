@@ -16,7 +16,7 @@ auch wenn schon online	even if already online	même si déjà en ligne	すでに
 wie hier	same as here	comme ici	ここと同じ
 Noch keine Zeitzonen eingetragen.	No time zones entered yet.	Aucun fuseau horaire saisi pour l’instant.	タイムゾーンはまだ登録されていません。
 Ortszeit von Freunden	Friends’ local time	Heure locale des amis	フレンドの現地時刻
-Trag ein, wo deine Freunde wohnen – dann siehst du, wie spät es dort gerade ist. 🌙 = dort ist Nacht.	Enter where your friends live – then you can see what time it is there. 🌙 = it is night there.	Indique où vivent tes amis – tu verras l’heure qu’il est chez eux. 🌙 = il fait nuit là-bas.	フレンドの住んでいる場所を登録すると、現地の時刻がわかります。🌙 = 現地は夜です。
+Trag ein, wo deine Freunde wohnen – dann siehst du, wie spät es dort gerade ist. = dort ist Nacht.	Enter where your friends live – then you can see what time it is there. = it is night there.	Indique où vivent tes amis – tu verras l’heure qu’il est chez eux. = il fait nuit là-bas.	フレンドの住んでいる場所を登録すると、現地の時刻がわかります。 = 現地は夜です。
 Jetzt bei deinen Freunden	Right now at your friends’	En ce moment chez tes amis	今のフレンドの時刻
 Neue Notiz	New note	Nouvelle note	新しいメモ
 Text … Kästchen: eine Zeile mit „- [ ] “ beginnen	Text … checkbox: start a line with "- [ ] "	Texte … case à cocher : commencer une ligne par « - [ ] »	テキスト … チェックボックス：行を「- [ ] 」で始める
@@ -25,7 +25,7 @@ Kästchen	Checkbox	Case à cocher	チェックボックス
 Notizen durchsuchen …	Search notes …	Rechercher dans les notes …	メモを検索 …
 Notizen	Notes	Notes	メモ
 Geburtstage & Freundschaftstage	Birthdays & friendship days	Anniversaires & jours d’amitié	誕生日とフレンド記念日
-Geburtstage kommen aus deinen Notizen zu Freunden („Geburtstag 24.12.“ oder „🎂 24.12.“), Freundschaftstage aus dem Datum, seit dem ihr befreundet seid.	Birthdays come from your notes on friends ("Geburtstag 24.12." or "🎂 24.12."), friendship days from the date you became friends.	Les anniversaires viennent de tes notes sur les amis (« Geburtstag 24.12. » ou « 🎂 24.12. »), les jours d’amitié de la date depuis laquelle vous êtes amis.	誕生日はフレンドのメモ（「Geburtstag 24.12.」または「🎂 24.12.」）から、フレンド記念日はフレンドになった日付から取得します。
+Geburtstage kommen aus deinen Notizen zu Freunden („Geburtstag 24.12.“ oder „24.12.“), Freundschaftstage aus dem Datum, seit dem ihr befreundet seid.	Birthdays come from your notes on friends ("Geburtstag 24.12." or "24.12."), friendship days from the date you became friends.	Les anniversaires viennent de tes notes sur les amis (« Geburtstag 24.12. » ou « 24.12. »), les jours d’amitié de la date depuis laquelle vous êtes amis.	誕生日はフレンドのメモ（「Geburtstag 24.12.」または「 24.12.」）から、フレンド記念日はフレンドになった日付から取得します。
 Als Kalender (ICS)	As calendar (ICS)	En calendrier (ICS)	カレンダー（ICS）として
 jährlich wiederkehrend – in Google, Outlook oder Apple Kalender importieren	yearly recurring – import into Google, Outlook or Apple Calendar	récurrent chaque année – à importer dans Google, Outlook ou Apple Calendrier	毎年繰り返し – Google、Outlook、Apple カレンダーに読み込めます
 Freunde seit	Friends since	Amis depuis	フレンドになった年

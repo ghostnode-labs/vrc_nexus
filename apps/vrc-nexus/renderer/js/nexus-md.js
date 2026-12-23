@@ -46,10 +46,10 @@
     // ---------- Formatierungsleiste für Eingabefelder (Feed, Antworten, Privat-Chat) ----------
     const T = s => (window.t ? window.t(s) : s);
     const TOOLS = [['b', '𝐁', 'Fett (Strg+B)', '**', '**'], ['i', '𝐼', 'Kursiv (Strg+I)', '*', '*'], ['s', 'S̶', 'Durchgestrichen', '~~', '~~'], ['code', '</>', 'Code', '`', '`'],
-        ['link', '🔗', 'Link', '[', '](https://)'], ['ul', '•', 'Liste', '- ', ''], ['quote', '❝', 'Zitat', '> ', ''], ['spoiler', '▒', 'Spoiler', '||', '||'], ['block', '{ }', 'Code-Block', '```\n', '\n```']];
+        ['link', '\uE013', 'Link', '[', '](https://)'], ['ul', '•', 'Liste', '- ', ''], ['quote', '❝', 'Zitat', '> ', ''], ['spoiler', '▒', 'Spoiler', '||', '||'], ['block', '{ }', 'Code-Block', '```\n', '\n```']];
     function toolbar() {
         return '<div class="md-bar" role="toolbar">' + TOOLS.map(t => '<button type="button" class="md-tb" data-md="' + t[0] + '" title="' + esc(T(t[2])) + '">' + esc(t[1]) + '</button>').join('')
-            + '<button type="button" class="md-tb md-prev-btn" data-md="preview" title="' + esc(T('Vorschau')) + '">👁</button></div>';
+            + '<button type="button" class="md-tb md-prev-btn" data-md="preview" title="' + esc(T('Vorschau')) + '">\uE032</button></div>';
     }
     function areaOf(el) { const f = el.closest('form'); return f && f.querySelector('textarea'); }
     function wrap(ta, k) {

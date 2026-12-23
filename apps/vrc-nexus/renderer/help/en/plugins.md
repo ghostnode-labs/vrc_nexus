@@ -14,7 +14,7 @@ Plugins extend VRC Nexus and use the **.nxp** format. Every plugin runs sandboxe
 ## Plugins 2.0
 Plugins in the new format (badge **✦ Plugins 2.0**) bring more:
 - **Choose permissions one by one:** in the install dialog, untick every permission you do not want to allow. Later you change them on the plugin card.
-- **Settings page:** the plugin's tab has a **⚙ Settings** card. VRC Nexus draws it itself and checks every input; **↺ Defaults** resets everything.
+- **Settings page:** the plugin's tab has a ** Settings** card. VRC Nexus draws it itself and checks every input; **↺ Defaults** resets everything.
 - **Own panel:** some plugins show their own interface. It runs sandboxed and has no access to the app, your account or the internet – it only talks to its plugin.
 - **Watchdog:** a plugin that hangs or floods the app with requests is stopped automatically. You see the reason on the plugin card and in the log.
 

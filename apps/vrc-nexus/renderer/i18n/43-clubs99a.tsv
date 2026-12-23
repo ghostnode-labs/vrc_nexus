@@ -55,8 +55,5 @@ Event im SteamVR-Overlay zeigen	Show event in the SteamVR overlay	Afficher l'év
 Automatisch bei Club-Events	Automatic for club events	Automatique pour les événements du club	クラブイベントで自動
 Wenn ein Club-Event läuft, bei dem du zugesagt hast, startet der Event-Modus von selbst und endet mit dem Event. Platzhalter in der Ansage: {title} {club} {place} {time}.	When a club event you signed up for is running, event mode starts by itself and ends with the event. Placeholders in the announcement: {title} {club} {place} {time}.	Quand un événement du club auquel tu t'es inscrit est en cours, le mode événement démarre seul et se termine avec l'événement. Variables de l'annonce : {title} {club} {place} {time}.	参加登録したクラブイベントが始まると、イベントモードが自動で始まり、イベント終了とともに終わります。告知で使えるプレースホルダー:{title} {club} {place} {time}。
 Event-Modus automatisch starten und beenden	Start and end event mode automatically	Démarrer et terminer le mode événement automatiquement	イベントモードを自動で開始・終了
-💬 Chat	💬 Chat	💬 Chat	💬 チャット
-✅ Planung	✅ Planning	✅ Planification	✅ プランニング
-🎤 Bühne	🎤 Stage	🎤 Scène	🎤 ステージ
-⭐ Punkte	⭐ Points	⭐ Points	⭐ ポイント
-🎯 Ziele	🎯 Goals	🎯 Objectifs	🎯 目標
+Planung	Planning	Planification	プランニング
+Bühne	Stage	Scène	ステージ

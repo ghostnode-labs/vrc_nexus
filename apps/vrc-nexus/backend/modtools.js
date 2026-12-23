@@ -66,8 +66,8 @@ class ModTools {
             if (friends.has(id)) { score += 3; why.push('ist dein Freund'); }
             if (met) { score += 1; why.push(met + '× getroffen'); }
             if ((u.tags || []).includes('system_trust_legend') || (u.tags || []).includes('system_supporter')) score += 0;
-            if (warn.length) { score -= warn.some(w => w.level === 'ban') ? 10 : 4; why.push('⚠ auf deiner Warnliste'); }
-            if ((u.tags || []).some(t => t === 'system_probable_troll' || t === 'system_troll')) { score -= 6; why.push('⚠ von VRChat als Troll markiert'); }
+            if (warn.length) { score -= warn.some(w => w.level === 'ban') ? 10 : 4; why.push('\uE01E auf deiner Warnliste'); }
+            if ((u.tags || []).some(t => t === 'system_probable_troll' || t === 'system_troll')) { score -= 6; why.push('\uE01E von VRChat als Troll markiert'); }
             out.push({ id, name: str(u.displayName || '?'), image: str(u.userIcon || u.currentAvatarThumbnailImageUrl || ''), trust: tr[0], age_days: age, age_verified: str(u.ageVerificationStatus) === '18+',
                 friend: friends.has(id), met, warn, bio: cut(str(u.bio), 300), pronouns: str(u.pronouns), created: str(r.createdAt), score,
                 suggestion: score >= 2 ? 'accept' : score <= -3 ? 'reject' : 'check', why });

@@ -24,18 +24,18 @@
             const w = y.worlds.slice(0, N * 2);
             const photos = m.priv ? [] : y.photos.filter(p => p.rel).slice(0, N * 3);
             return '<div class="mem-year"><b>' + esc(y.ago === 1 ? T('Heute vor einem Jahr') : T('Heute vor') + ' ' + y.ago + ' ' + T('Jahren')) + '</b> <small class="muted">' + esc(new Date(y.day + 'T12:00').toLocaleDateString(loc(), { day: 'numeric', month: 'long', year: 'numeric' })) + (y.playtime ? ' · ' + esc(hm(y.playtime)) : '') + '</small>'
-                + (w.length ? '<ul class="mem-list">' + w.map(x => '<li>🌐 ' + (x.wid ? '<a href="#" data-world="' + esc(x.wid) + '">' + esc(x.name) + '</a>' : esc(x.name)) + (x.friends.length ? ' <span class="muted small">' + esc(T('mit')) + ' ' + x.friends.slice(0, 4).map(f => '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a>').join(', ') + (x.friends.length > 4 ? ' +' + (x.friends.length - 4) : '') + '</span>' : '') + '</li>').join('') + '</ul>' : '')
+                + (w.length ? '<ul class="mem-list">' + w.map(x => '<li>\uE03D ' + (x.wid ? '<a href="#" data-world="' + esc(x.wid) + '">' + esc(x.name) + '</a>' : esc(x.name)) + (x.friends.length ? ' <span class="muted small">' + esc(T('mit')) + ' ' + x.friends.slice(0, 4).map(f => '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a>').join(', ') + (x.friends.length > 4 ? ' +' + (x.friends.length - 4) : '') + '</span>' : '') + '</li>').join('') + '</ul>' : '')
                 + (photos.length ? '<div class="mem-shots">' + photos.map(p => '<a href="nexus.php?shot=' + encodeURIComponent(p.rel) + '" target="_blank" rel="noopener" title="' + esc(p.world || p.title) + '"><img src="nexus.php?shot=' + encodeURIComponent(p.rel) + '&amp;t=1" alt="' + esc(T('Foto') + (p.world ? ' – ' + p.world : '')) + '" loading="lazy"></a>').join('') + '</div>'
-                    : y.photo_count ? '<small class="muted">📷 ' + y.photo_count + ' ' + esc(T('Fotos')) + '</small>' : '')
-                + (y.new_friends.length ? '<small class="mem-nf">🤝 ' + esc(T('Neu befreundet:')) + ' ' + y.new_friends.map(f => '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a>').join(', ') + '</small>' : '')
-                + (y.diary && !m.priv ? '<small class="mem-nf">📔 ' + esc((y.diary.star ? '⭐ ' : '') + (y.diary.mood || '') + ' ' + y.diary.title) + '</small>' : '') + '</div>';
+                    : y.photo_count ? '<small class="muted">\uE046 ' + y.photo_count + ' ' + esc(T('Fotos')) + '</small>' : '')
+                + (y.new_friends.length ? '<small class="mem-nf">\uE03A ' + esc(T('Neu befreundet:')) + ' ' + y.new_friends.map(f => '<a href="#" data-user="' + esc(f.id) + '">' + esc(f.name) + '</a>').join(', ') + '</small>' : '')
+                + (y.diary && !m.priv ? '<small class="mem-nf">\uE044 ' + esc((y.diary.star ? '\uE02E ' : '') + (y.diary.mood || '') + ' ' + y.diary.title) + '</small>' : '') + '</div>';
         }).join('') + '<button type="button" class="nc-link" data-h="tab" data-v="timeline">' + esc(T('Zeitleiste')) + ' →</button>';
     }
     function pointsHtml(p, n, home) {
         if (!p) return empty('…');
         if (!p.on) return empty(T('Treffpunkt-Vorschläge sind ausgeschaltet (Einstellungen → Sozial).'));
         if (!p.items.length) return empty(T('Noch keine Treffpunkte – sie entstehen aus deinen Begegnungen mit Freunden.')) + (p.hidden && !home ? '<button type="button" class="btn btn-sm" data-mpreset>' + esc(T('Ausgeblendete wieder zeigen')) + ' (' + p.hidden + ')</button>' : '');
-        return p.items.slice(0, n).map(x => '<div class="sm-item"><b>🧭 <a href="#" data-world="' + esc(x.wid) + '">' + esc(x.name) + '</a></b><small class="muted">' + esc(hm(x.secs)) + ' · ' + x.n + ' ' + esc(x.n === 1 ? T('Freund') : T('Freunde')) + '</small>'
+        return p.items.slice(0, n).map(x => '<div class="sm-item"><b>\uE04E <a href="#" data-world="' + esc(x.wid) + '">' + esc(x.name) + '</a></b><small class="muted">' + esc(hm(x.secs)) + ' · ' + x.n + ' ' + esc(x.n === 1 ? T('Freund') : T('Freunde')) + '</small>'
             + '<details class="sm-why"><summary>' + esc(T('Warum?')) + '</summary><p class="small">' + esc(x.why) + '</p></details>'
             + (home ? '' : '<div class="nx-row"><button type="button" class="btn btn-sm" data-world="' + esc(x.wid) + '">' + esc(T('Welt öffnen')) + '</button><button type="button" class="btn btn-sm" data-mpdis="' + esc(x.wid) + '" aria-label="' + esc(T('Ausblenden') + ': ' + x.name) + '">' + esc(T('Ausblenden')) + '</button></div>') + '</div>').join('')
             + (home ? '' : '<div class="nx-row sm-foot">' + (p.hidden ? '<button type="button" class="btn btn-sm" data-mpreset>' + esc(T('Ausgeblendete wieder zeigen')) + ' (' + p.hidden + ')</button>' : '') + '<button type="button" class="btn btn-sm" data-mpoff>' + esc(T('Treffpunkte aus')) + '</button></div>');
@@ -45,8 +45,8 @@
     // ---------- Zeitleiste: Treffpunkte ----------
     function mountPoints(el) {
         if (!el) return;
-        const paint = p => { el.innerHTML = '<h3>🧭 ' + esc(T('Treffpunkte')) + '</h3><p class="muted small">' + esc(T('Welten, in denen deine Freunde gern sind – aus deinen eigenen Begegnungen der letzten 90 Tage, nur auf diesem Gerät.')) + '</p>' + pointsHtml(p, 5, false); };
-        const load = () => UI.api('mem_points').then(paint).catch(e => { el.innerHTML = empty('⚠ ' + e.message); });
+        const paint = p => { el.innerHTML = '<h3>\uE04E ' + esc(T('Treffpunkte')) + '</h3><p class="muted small">' + esc(T('Welten, in denen deine Freunde gern sind – aus deinen eigenen Begegnungen der letzten 90 Tage, nur auf diesem Gerät.')) + '</p>' + pointsHtml(p, 5, false); };
+        const load = () => UI.api('mem_points').then(paint).catch(e => { el.innerHTML = empty('\uE01E ' + e.message); });
         if (!el.dataset.mpBound) {
             el.dataset.mpBound = '1';
             el.addEventListener('click', e => {
@@ -83,11 +83,11 @@
     }
     function mountMeet(el) {
         if (!el) return;
-        const paint = () => { el.innerHTML = '<h3>👥 ' + esc(T('Treffen-Zeitachse')) + '</h3><p class="muted small">' + esc(T('Wer, wo, wie lange – aus deinem Spiel-Log, nichts verlässt das Gerät.')) + '</p>' + (S.data ? meetHtml(S.data) : empty('…')); };
+        const paint = () => { el.innerHTML = '<h3>\uE03A ' + esc(T('Treffen-Zeitachse')) + '</h3><p class="muted small">' + esc(T('Wer, wo, wie lange – aus deinem Spiel-Log, nichts verlässt das Gerät.')) + '</p>' + (S.data ? meetHtml(S.data) : empty('…')); };
         const load = () => UI.api('mem_meet', { span: S.span, day: S.day, all: S.all ? '1' : '0', persons: [...S.only].join(',') }).then(d => {
             if (!S.only.size) d.allPersons = d.persons; else if (S.data && S.data.allPersons) d.allPersons = S.data.allPersons;
             S.data = d; S.day = d.day; paint();
-        }).catch(e => { el.innerHTML = empty('⚠ ' + e.message); });
+        }).catch(e => { el.innerHTML = empty('\uE01E ' + e.message); });
         if (!el.dataset.mtBound) {
             el.dataset.mtBound = '1';
             el.addEventListener('click', e => {

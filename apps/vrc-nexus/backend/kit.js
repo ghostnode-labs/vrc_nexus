@@ -318,26 +318,26 @@ class Kit {
             }
             case 'kit_friends': return { friends: this.friendPick() };
             case 'kit_status': return { status: this.statusState(), statuses: STATUSES };
-            case 'kit_status_start': { const s = await this.statusStart(input); return { status: this.statusState(), msg: '⏰ Bis ' + new Date(s.until * 1000).toTimeString().slice(0, 5) + ' – danach geht der Status zurück.' }; }
+            case 'kit_status_start': { const s = await this.statusStart(input); return { status: this.statusState(), msg: '\uE02A Bis ' + new Date(s.until * 1000).toTimeString().slice(0, 5) + ' – danach geht der Status zurück.' }; }
             case 'kit_status_cancel': { const r = yes(input.restore) ? await this.statusRestore(true) : (this.store('status', null), null); return { status: null, msg: r ? '↩ Status zurückgesetzt.' : 'Status-Timer aus.' }; }
             case 'kit_remind_list': return { reminders: this.reminders(), done: arr(this.load('remind_done', [])) };
-            case 'kit_remind_add': return { reminders: this.remindAdd(input), done: arr(this.load('remind_done', [])), msg: '🔔 Erinnerung gespeichert.' };
+            case 'kit_remind_add': return { reminders: this.remindAdd(input), done: arr(this.load('remind_done', [])), msg: '\uE030 Erinnerung gespeichert.' };
             case 'kit_remind_del': { this.store('remind', this.reminders().filter(r => r.id !== str(input.id))); return { reminders: this.reminders(), done: arr(this.load('remind_done', [])) }; }
             case 'kit_tz_list': return { list: this.tzList(), zones: ZONES };
-            case 'kit_tz_set': this.tzSet(input); return { list: this.tzList(), zones: ZONES, msg: '🕐 Gespeichert.' };
+            case 'kit_tz_set': this.tzSet(input); return { list: this.tzList(), zones: ZONES, msg: '\uE02A Gespeichert.' };
             case 'kit_notes': return { notes: this.noteView(input.q) };
-            case 'kit_note_save': { const n = this.noteSave(input); return { note: n, notes: this.noteView(''), msg: '📝 Gespeichert.' }; }
+            case 'kit_note_save': { const n = this.noteSave(input); return { note: n, notes: this.noteView(''), msg: '\uE002 Gespeichert.' }; }
             case 'kit_note_toggle': this.noteToggle(input.id, input.line); return { notes: this.noteView(input.q) };
             case 'kit_note_del': this.store('notes', this.notes().filter(n => n.id !== str(input.id))); return { notes: this.noteView(input.q) };
             case 'kit_calendar': return { events: this.calendarEvents() };
             case 'kit_ics': return { ics: this.ics(), name: 'vrc-nexus-geburtstage.ics' };
             case 'kit_budget': return this.budgetState();
-            case 'kit_budget_cfg': this.budgetSave(input); return Object.assign(this.budgetState(), { msg: '⏳ Gespeichert.' });
+            case 'kit_budget_cfg': this.budgetSave(input); return Object.assign(this.budgetState(), { msg: '\uE02B Gespeichert.' });
             case 'kit_vrcstatus': return Object.assign({ cfg: this.statusCfg() }, await this.vrcStatus(yes(input.force)));
-            case 'kit_vrcstatus_cfg': { const c = { notify: yes(input.notify) }; this.store('vrcstatus', c); return { cfg: c, msg: c.notify ? '🚦 Du bekommst einen Hinweis bei Störungen.' : '🚦 Keine Hinweise.' }; }
+            case 'kit_vrcstatus_cfg': { const c = { notify: yes(input.notify) }; this.store('vrcstatus', c); return { cfg: c, msg: c.notify ? '\uE01E Du bekommst einen Hinweis bei Störungen.' : '\uE01E Keine Hinweise.' }; }
             case 'kit_care': return { list: this.careList() };
-            case 'kit_care_set': this.careSet(input); return { list: this.careList(), msg: '💬 Gespeichert.' };
-            case 'kit_care_done': this.careDone(input.uid); return { list: this.careList(), msg: '✔ Vermerkt.' };
+            case 'kit_care_set': this.careSet(input); return { list: this.careList(), msg: '\uE03F Gespeichert.' };
+            case 'kit_care_done': this.careDone(input.uid); return { list: this.careList(), msg: '\uE00C Vermerkt.' };
         }
         throw new UserError('Unbekannte Aktion.');
     }

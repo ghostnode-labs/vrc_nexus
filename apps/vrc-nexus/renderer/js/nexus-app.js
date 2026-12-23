@@ -5,7 +5,7 @@
     const $ = (s, r) => (r || document).querySelector(s);
     const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
     const { api, toast, esc, img } = UI;
-    const fail = box => x => { box.innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; };
+    const fail = box => x => { box.innerHTML = '<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'; };
     const loading = (box, t) => { box.innerHTML = '<div class="vx-loading">' + esc(t || 'Lade …') + '</div>'; };
     const t2 = ts => ts ? new Date(ts * 1000).toLocaleTimeString(nxLoc(), { hour: '2-digit', minute: '2-digit' }) : '';
     const dt = ts => ts ? new Date(ts * 1000).toLocaleString(nxLoc(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
@@ -17,13 +17,13 @@
     // ======================= Aussehen aus den Einstellungen =======================
     /* Themes: [Name, hell/dunkel, Vorschaufarben] */
     const THEMES = {
-        neon: ['🌃 Neon', 'dark', ['#040609', '#0a1018', '#38d5e6', '#f3c262']],
-        midnight: ['🌌 Mitternacht', 'dark', ['#08050f', '#140d22', '#b794ff', '#ff8fc7']],
-        snow: ['❄️ Schnee', 'light', ['#edf1f7', '#ffffff', '#07688a', '#8a5200']],
-        sakura: ['🌸 Sakura', 'light', ['#fbf0f3', '#fffcfd', '#a31c4e', '#8f420a']],
-        beach: ['🌴 Neon Beach', 'dark', ['#140a24', '#ff4fa3', '#ffae5c', '#3fe0c5']],
-        warm: ['🍂 Warm', 'light', ['#faf9f5', '#e8e6dc', '#d97757', '#6a9bcc']],
-        auto: ['🌗 Automatisch', 'auto', ['#040609', '#38d5e6', '#edf1f7', '#07688a']],
+        neon: ['\uE045 Neon', 'dark', ['#040609', '#0a1018', '#38d5e6', '#f3c262']],
+        midnight: ['\uE045 Mitternacht', 'dark', ['#08050f', '#140d22', '#b794ff', '#ff8fc7']],
+        snow: ['\uE069 Schnee', 'light', ['#edf1f7', '#ffffff', '#07688a', '#8a5200']],
+        sakura: ['\uE06D Sakura', 'light', ['#fbf0f3', '#fffcfd', '#a31c4e', '#8f420a']],
+        beach: ['\uE06D Neon Beach', 'dark', ['#140a24', '#ff4fa3', '#ffae5c', '#3fe0c5']],
+        warm: ['\uE06D Warm', 'light', ['#faf9f5', '#e8e6dc', '#d97757', '#6a9bcc']],
+        auto: ['\uE068 Automatisch', 'auto', ['#040609', '#38d5e6', '#edf1f7', '#07688a']],
     };
     // „Automatisch“: hell/dunkel wie Windows bzw. Android – wechselt mit, wenn das System umschaltet
     const LIGHT = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
@@ -195,8 +195,8 @@
         for (const f of st.friends) {
             let key, title, loc = f.loc || {};
             if (f.state === 'online' && loc.kind === 'world') { key = loc.location; title = loc.world_name || loc.world; }
-            else if (f.state === 'online') { key = s['social.loc_private'] === false ? 'p:' + f.id : 'private'; title = '🔒 Private Welt / unterwegs'; }
-            else if (f.state === 'active' && s['social.loc_active'] !== false) { key = 'active'; title = '💻 Online auf der Website / App'; }
+            else if (f.state === 'online') { key = s['social.loc_private'] === false ? 'p:' + f.id : 'private'; title = '\uE026 Private Welt / unterwegs'; }
+            else if (f.state === 'active' && s['social.loc_active'] !== false) { key = 'active'; title = '\uE05A Online auf der Website / App'; }
             else continue;
             if (!groups.has(key)) groups.set(key, { key, title, loc, people: [] });
             groups.get(key).people.push(f);
@@ -209,9 +209,9 @@
                 + (g.loc.world_thumb ? img(g.loc.world_thumb, 'loc-thumb', '') : '')
                 + '<div style="flex:1;min-width:200px"><b ' + (g.loc.world ? 'data-world="' + esc(g.loc.world) + '"' : '') + '>' + esc(g.title) + '</b>' + (g.loc.location === me ? ' <span class="vx-pill rep">du bist hier</span>' : '')
                 + '<div class="vx-small">' + (g.loc.kind === 'world' ? esc(g.loc.label) : '') + ' · ' + g.people.length + ' Freund' + (g.people.length === 1 ? '' : 'e') + '</div></div>'
-                + (g.loc.kind === 'world' && g.loc.access !== 'Invite' ? '<a class="btn btn-sm btn-gold" href="' + esc(UI.launch(g.loc.location)) + '">▶ Beitreten</a> <button type="button" class="btn btn-sm" data-inst="' + esc(g.loc.location) + '">ℹ Instanz</button>' : '')
+                + (g.loc.kind === 'world' && g.loc.access !== 'Invite' ? '<a class="btn btn-sm btn-gold" href="' + esc(UI.launch(g.loc.location)) + '">▶ Beitreten</a> <button type="button" class="btn btn-sm" data-inst="' + esc(g.loc.location) + '">\uE021 Instanz</button>' : '')
                 + '</div><div class="loc-people">' + g.people.map(f => '<span class="loc-p" data-user="' + esc(f.id) + '">' + img(f.image, 'vx-av', f.name) + UI.statusDot(f.status) + '<b style="color:' + esc(UI.tcol(f)) + '">' + esc(f.name) + '</b>'
-                    + (f.favorite ? ' ⭐' : '') + ' <small class="vx-small">' + esc(UI.dur(f.since)) + '</small></span>').join('') + '</div></div>').join('')
+                    + (f.favorite ? ' \uE02E' : '') + ' <small class="vx-small">' + esc(UI.dur(f.since)) + '</small></span>').join('') + '</div></div>').join('')
                 : '<div class="vx-empty">Gerade ist niemand online.</div>');
         $('#locRefresh').onclick = () => UI.load(true, true).then(renderLocations);
     }
@@ -233,14 +233,14 @@
     function plRow(p, left) {
         return '<tr class="' + (left ? 'pl-left' : '') + (p.icons.some(i => i[0] === 'warn') ? ' pl-warn' : '') + '" data-user="' + esc(p.id) + '">'
             + '<td class="pl-av">' + img(p.image, 'vx-av', '') + '</td>'
-            + '<td title="' + esc(left ? 'gegangen ' + t2(p.left) : 'seit ' + t2(p.since)) + '">' + (left ? '⬅ ' + t2(p.left) : esc(UI.dur(p.since))) + '</td>'
+            + '<td title="' + esc(left ? 'gegangen ' + t2(p.left) : 'seit ' + t2(p.since)) + '">' + (left ? '\uE00E ' + t2(p.left) : esc(UI.dur(p.since))) + '</td>'
             + '<td><span class="pl-name" style="color:' + esc(UI.tcol(p)) + '">' + esc(p.name) + '</span>' + (p.pronouns ? ' <span class="vx-pron">' + esc(p.pronouns) + '</span>' : '') + (!p.id ? ' <span class="vx-small">(ohne ID)</span>' : '') + '</td>'
             + '<td><span style="color:' + esc(UI.tcol(p)) + '">' + esc(p.trust[0] === '?' ? (p.loaded ? '' : '…') : p.trust[0]) + '</span></td>'
             + '<td>' + (p.status ? UI.statusDot(p.status) + ' ' : '') + '<span class="vx-small">' + esc(p.status_desc) + '</span></td>'
             + '<td class="pl-icons">' + p.icons.map(i => '<span title="' + esc(i[2]) + '">' + i[1] + '</span>').join('') + '</td>'
             + '<td>' + esc(p.platform) + '</td>'
             + '<td class="vx-small">' + p.langs.map(esc).join('<br>') + '</td>'
-            + '<td class="pl-links">' + p.links.map(l => '<a href="' + esc(l) + '" target="_blank" rel="noopener" title="' + esc(l) + '">🔗</a>').join('') + '</td>'
+            + '<td class="pl-links">' + p.links.map(l => '<a href="' + esc(l) + '" target="_blank" rel="noopener" title="' + esc(l) + '">\uE013</a>').join('') + '</td>'
             + '<td class="pl-note" title="' + esc(p.note) + '">' + esc(p.note.slice(0, 80)) + '</td>'
             + '<td>' + (p.id ? '<input class="pl-memo" data-memo="' + esc(p.id) + '" value="' + esc(p.memo) + '" placeholder="Memo …" maxlength="4000">' : '') + '</td></tr>';
     }
@@ -249,7 +249,7 @@
         if (!d) return;
         const q = ($('#plQ') || {}).value || '';
         if (!d.running && !d.players.length) {
-            box.innerHTML = '<div class="nx-panel"><h2>👥 Spielerliste</h2><p>VRChat läuft gerade nicht' + (d.logs ? '' : ' – und das Mitlesen der VRChat-Logs ist ausgeschaltet (Spiel &amp; OSC → Einstellungen)') + '.</p>'
+            box.innerHTML = '<div class="nx-panel"><h2>\uE03A Spielerliste</h2><p>VRChat läuft gerade nicht' + (d.logs ? '' : ' – und das Mitlesen der VRChat-Logs ist ausgeschaltet (Spiel &amp; OSC → Einstellungen)') + '.</p>'
                 + '<p class="vx-small">Sobald du in einer Instanz bist, siehst du hier, wer da ist – mit VRChat+, Altersverifizierung, Rang, Plattform, Sprachen, Links, VRChat-Notiz und eigenem Memo.</p></div>';
             return;
         }
@@ -259,20 +259,20 @@
             .sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
         const cnt = id => d.players.filter(p => p.icons.some(i => i[0] === id)).length;
         const focused = document.activeElement && document.activeElement.id === 'plQ';
-        box.innerHTML = '<div class="nx-panel"><div class="pl-head"><h2>🌐 <span ' + (d.world_id ? 'data-world="' + esc(d.world_id) + '" style="cursor:pointer"' : '') + '>' + esc(d.world_name || 'Unbekannte Welt') + '</span></h2>'
+        box.innerHTML = '<div class="nx-panel"><div class="pl-head"><h2>\uE03D <span ' + (d.world_id ? 'data-world="' + esc(d.world_id) + '" style="cursor:pointer"' : '') + '>' + esc(d.world_name || 'Unbekannte Welt') + '</span></h2>'
             + (d.loc ? '<span class="vx-pill">' + esc(d.loc.access) + '</span><span class="vx-pill">' + esc(d.loc.region) + '</span><span class="vx-small">#' + esc(d.loc.name) + '</span>' : '')
             + '<span class="vx-small">seit ' + esc(t2(d.since)) + ' (' + esc(UI.dur(d.since)) + ')</span>'
-            + (d.owner ? '<span class="vx-small">👑 ' + (d.owner.id.startsWith('usr_') ? '<a href="#" data-user="' + esc(d.owner.id) + '">' + esc(d.owner.name || 'Besitzer') + '</a>' : esc(d.owner.name)) + '</span>' : '')
-            + (d.world_id ? '<button type="button" class="btn btn-sm" data-inst="' + esc(d.world_id + ':' + d.instance) + '">ℹ Instanz</button>' : '') + '</div>'
-            + '<div class="nx-row"><b>' + d.players.length + '</b> Spieler · 🤝 ' + cnt('friend') + ' Freunde · ➕ ' + cnt('vrcplus') + ' VRC+ · 🔞 ' + cnt('age') + ' 18+ verifiziert'
+            + (d.owner ? '<span class="vx-small">\uE064 ' + (d.owner.id.startsWith('usr_') ? '<a href="#" data-user="' + esc(d.owner.id) + '">' + esc(d.owner.name || 'Besitzer') + '</a>' : esc(d.owner.name)) + '</span>' : '')
+            + (d.world_id ? '<button type="button" class="btn btn-sm" data-inst="' + esc(d.world_id + ':' + d.instance) + '">\uE021 Instanz</button>' : '') + '</div>'
+            + '<div class="nx-row"><b>' + d.players.length + '</b> Spieler · \uE03A ' + cnt('friend') + ' Freunde · \uE009 ' + cnt('vrcplus') + ' VRC+ · 18+ ' + cnt('age') + ' 18+ verifiziert'
             + (d.queue ? ' · <span class="vx-small">lade ' + d.queue + ' Profile …</span>' : '') + (!d.fetch ? ' · <span class="vx-small">Profile laden ist aus (Einstellungen → Sozial)</span>' : '')
             + '<input type="search" id="plQ" placeholder="Filtern (Name, Memo, Sprache) …" value="' + esc(q) + '" style="margin-left:auto;min-width:220px"></div></div>'
             + '<div class="pl-wrap"><table class="nx-list"><thead><tr><th>Avatar</th><th data-sort="since">Zeit</th><th data-sort="name">Anzeigename</th><th data-sort="rank">Rang</th><th>Status</th><th data-sort="icons">Symbole</th>'
             + '<th data-sort="platform">Plattform</th><th>Sprache</th><th>Bio-Links</th><th>VRChat-Notiz</th><th>Memo</th></tr></thead><tbody>'
             + (rows.map(p => plRow(p, false)).join('') || '<tr><td colspan="11" class="vx-empty">Niemand gefunden.</td></tr>')
-            + (d.left.length ? '<tr><td colspan="11" class="vx-small" style="padding-top:12px">⬅ Haben die Instanz verlassen</td></tr>' + d.left.map(p => plRow(p, true)).join('') : '')
+            + (d.left.length ? '<tr><td colspan="11" class="vx-small" style="padding-top:12px">\uE00E Haben die Instanz verlassen</td></tr>' + d.left.map(p => plRow(p, true)).join('') : '')
             + '</tbody></table></div>'
-            + '<p class="pl-legend">🫵 du · 👑 Instanz-Besitzer · 🤝 Freund · ⭐ Favorit · ➕ VRChat+ · 🔞 altersverifiziert 18+ · 🪪 altersverifiziert · 🌱 Early Adopter · 🛠 VRChat-Team · ⚠ als Störenfried markiert'
+            + '<p class="pl-legend">\uE039 du · \uE064 Instanz-Besitzer · \uE03A Freund · \uE02E Favorit · \uE009 VRChat+ · 18+ altersverifiziert 18+ · \uE039 altersverifiziert · \uE06D Early Adopter · \uE03C VRChat-Team · \uE01E als Störenfried markiert'
             + ' — Memos werden lokal gespeichert (Enter oder Feld verlassen).</p>';
         if (focused) { const i = $('#plQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
     }
@@ -294,7 +294,7 @@
         api('tools_activity', { day }).then(d => {
             const span = d.to - d.from;
             const total = d.segments.reduce((n, s) => n + s.end - s.start, 0);
-            box.innerHTML = '<div class="nx-panel"><h2>📈 Instanz-Aktivität</h2><div class="nx-row"><input type="date" id="actDay" value="' + esc(d.day) + '">'
+            box.innerHTML = '<div class="nx-panel"><h2>\uE055 Instanz-Aktivität</h2><div class="nx-row"><input type="date" id="actDay" value="' + esc(d.day) + '">'
                 + '<select id="actDays"><option value="">Tage mit Aktivität …</option>' + d.days.map(x => '<option>' + esc(x) + '</option>').join('') + '</select>'
                 + '<span class="vx-small">' + d.segments.length + ' Instanzen · ' + UI.hm(total) + ' im Spiel</span></div>'
                 + '<div class="act-tl">' + d.segments.map(s => '<div class="act-seg" title="' + esc(s.world_name + ' · ' + t2(s.start) + '–' + t2(s.end) + ' · bis zu ' + s.max + ' Spieler') + '" data-seg="' + d.segments.indexOf(s) + '" style="left:'
@@ -323,7 +323,7 @@
     function drawNetwork(d) {
         const box = $('#netBox');
         if (!$('#netCanvas')) {
-            box.innerHTML = '<div class="nx-panel"><h2>🕸 Gemeinsame Freunde</h2><div class="nx-row"><span id="netInfo" class="vx-small"></span><button type="button" class="btn btn-sm btn-gold" id="netStart">⟳ Netz aufbauen / aktualisieren</button>'
+            box.innerHTML = '<div class="nx-panel"><h2>\uE013 Gemeinsame Freunde</h2><div class="nx-row"><span id="netInfo" class="vx-small"></span><button type="button" class="btn btn-sm btn-gold" id="netStart">⟳ Netz aufbauen / aktualisieren</button>'
                 + '<input type="search" id="netQ" placeholder="Freund suchen …"></div><p class="vx-small">Fragt für jeden Freund bei VRChat ab, welche deiner Freunde er auch kennt (langsam, etwa 1–2 Freunde pro Sekunde; Ergebnisse werden gespeichert). Linien = kennen sich. Ziehen zum Verschieben, Mausrad zum Zoomen, Klick öffnet das Profil.</p>'
                 + '<div style="position:relative"><canvas id="netCanvas"></canvas><div class="net-info" id="netTip" hidden></div></div></div>';
             $('#netStart').onclick = () => loadNetwork(true);
@@ -402,38 +402,38 @@
 
     // ======================= Werkzeuge =======================
     const TOOLS = [
-        ['Bilder', [['shots', '📷', 'Screenshot-Manager', 'Screenshots ansehen, Welt & Mitspieler anzeigen und eintragen'], ['inventory', '🎒', 'Inventar', 'Bilder, Emojis, Sticker und Inventar (Galerie)'],
-            ['cv:clips', '🎬', 'Clip-Rückblick', 'Die letzten Minuten von VRChat auf Knopfdruck als Video speichern (nur im Arbeitsspeicher, aus bis du startest)']]],
-        ['Foto-Studio', [['ps:path', '🎬', 'Kamera-Fahrten', 'Kamera-Punkte setzen, weich dazwischen fahren, Vorschau von oben und von der Seite'],
-            ['ps:burst', '🎞', 'Serienbilder', 'Fotos nach Muster, auf Wunsch mit Umkreisen, Zoom oder Heben je Foto'],
-            ['ps:edit', '🎨', 'Bildbearbeitung', 'Zuschneiden (auch 4:5, 1:1, 9:16), Licht und Farbe, Text und Sticker – als neue Datei ohne Metadaten']]],
-        ['Alltag', [['tp:all', '📚', 'Vorlagen-Sammlung', 'Fertige Vorlagen für Chatbox, Overlays und Tasten – eigene speichern, als JSON teilen'], ['kit:status', '⏰', 'Status-Timer', 'Status für eine Weile setzen, danach automatisch zurück'], ['kit:remind', '🔔', 'Online-Erinnerung', 'Erinnert dich an etwas, sobald ein Freund online kommt'],
-            ['kit:tz', '🕐', 'Ortszeit von Freunden', 'Wie spät ist es gerade bei deinen Freunden?'], ['kit:notes', '📝', 'Notizblock', 'Notizen und Checklisten, nur auf diesem Gerät'],
-            ['kit:calendar', '📆', 'Geburtstags-Kalender', 'Geburtstage und Freundschaftstage als Kalender (ICS)'], ['kit:budget', '⏳', 'Spielzeit-Budget', 'Tages- und Wochenbudget mit freundlichem Hinweis'],
-            ['kit:vrcstatus', '🚦', 'VRChat-Serverstatus', 'Störungen bei VRChat auf einen Blick'], ['kit:care', '💬', 'Kontakt-Pflege', 'Erinnert dich, dich bei wichtigen Menschen zu melden'],
-            ['tab:diary', '📔', 'Tagebuch & Pausen', 'Tagebuch zu deinen Sessions und Pausen-Erinnerungen'], ['tab:year', '🎉', 'Mein VRChat-Jahr', 'Dein Jahresrückblick: Spielzeit, Welten, Freunde, Heatmap und Teilen-Karte – nur aus lokalen Daten'], ['tab:timeline', '🗓', 'Zeitleiste', 'Treffen, Fotos, Chats, Events und Highlights an einem Ort – nur lokal'], ['iq:queue', '⏳', 'Instanz-Warteschlange', 'Tritt per Selbst-Einladung bei, sobald in einer vollen Instanz ein Platz frei wird']]],
-        ['VR & Extras', [['t9:steamvr', '🥽', 'SteamVR', 'Geräte & Akkus, Controller wiederfinden, Render-Auflösung, Spielbereich'],
-            ['t9:vrprofiles', '📐', 'Spielbereich & Auflösung je Welt', 'Spielbereich-Profile speichern und anwenden, Render-Auflösung automatisch je Welt'],
-            ['t9:trackers', '📍', 'Tracker & Kalibrierung', 'Tracker-Übersicht mit Zuordnung, Finden und Kalibrier-Hilfe'], ['t9:timer', '⏱', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
-            ['t9:fonts', '🔤', 'Schrift-Generator', 'Besondere Unicode-Schriften für Chatbox, Status und Bio'],
-            ['cv:viz', '🎵', 'Musik-Visualisierung', 'Musik als Bewegung auf Avatar-Parametern: Tiefen, Mitten, Höhen und Takt per OSC'],
-            ['dn:studio', '💃', 'Tanz-Studio', 'Tanzdatei (.vmd) und Musik abspielen: Hüfte, Beine und Ellbogen als OSC-Tracker an VRChat (nur VR), Musik auch auf ein virtuelles Mikrofon'],
-            ['hm:hand', '✋', 'VR-Handmenü', 'Nexus-Begleiter: alle Hauptfunktionen mit großen Knöpfen – in VR an der Hand, hier als Vorschau']]],
-        ['Creator', [['cs:studio', '🛠', 'Creator-Studio', 'Avatar-Parameter, Expressions-Menü und OSC-Funktionen planen, prüfen und live am Avatar testen']]],
-        ['Verknüpfungen', [['f:photos', '🖼', 'VRChat-Fotos', 'Öffnet deinen VRChat-Fotoordner'], ['f:steam', '🎞', 'Steam-Screenshots', 'Öffnet deinen Steam-Screenshot-Ordner für VRChat'],
-            ['f:nexus', '📁', 'VRC-Nexus-Daten', 'Öffnet den Datenordner dieser App'], ['f:vrchat', '📂', 'VRChat-Daten', 'Öffnet den VRChat-Datenordner (LocalLow)'],
-            ['f:logs', '📜', 'VRChat-Logs', 'Öffnet den Ordner mit den VRChat-Logdateien'], ['f:crashes', '💥', 'Absturzberichte', 'Öffnet den Ordner mit VRChat-Crash-Dumps']]],
-        ['Gruppe', [['calendar', '📅', 'Kalender', 'Gruppen-Events'], ['tab:mod', '🛡', 'Mod-Zentrale (Gruppen)', 'Beitrittsanfragen, Warnliste, geplante Beiträge und Export für deine Gruppen'],
-            ['tab:warn', '⚠', 'Warnliste', 'Gemeinsame Warnliste: Crasher, Ripper und Trolle melden und ansehen'], ['blocked', '⛔', 'Blockierte Gruppen', 'Blockierte Gruppen ansehen und freigeben'],
-            ['ginvites', '✉', 'Gruppen-Einladungen', 'Offene Gruppen-Einladungen annehmen, ablehnen oder blockieren']]],
-        ['Systemwerkzeuge', [['fam:profiles', '👪', 'Familie & Profile', 'Mehrere Personen an einem PC: eigene Profile mit PIN, Kinder-/Jugendprofil ohne 18+, Gast-Rechte'], ['tab:perf', '📈', 'Leistung & Diagnose', 'FPS, Speicher und Netz im Blick, Probleme finden'], ['config', '⚙', 'VRChat-Konfiguration', 'config.json bearbeiten (Cache, Kamera, Fotos …)'], ['launch', '🚀', 'Startoptionen', 'VRChat mit eigenen Startoptionen starten'],
-            ['registry', '🗄', 'VRChat-Registry-Sicherung', 'Einstellungen von VRChat sichern und wiederherstellen'], ['auto', '🤖', 'Auto-Status & Einladungen', 'Status automatisch ändern, Einladungs-Anfragen automatisch beantworten']]],
-        ['Geräte', [['tab:smarthome', '💡', 'Smart-Home & Energie', 'Licht und Geräte zu Welt, Puls oder Panik, Energiesparen'], ['watch', '📡', 'Geräte', 'Uhr, Handy und Laptop im Heimnetz koppeln: Puls vom Handgelenk, Fernbedienung, Notfall-Knöpfe, Abgleich, Design der Uhr'], ['pc', '🖥', 'Mit PC verbinden', 'Handy mit VRC Nexus am PC koppeln: Chatbox, Presets, Makros, Notfall-Knöpfe']]],
-        ['Marktplatz', [['shop', '🛒', 'VRChat-Store', 'Shops von Creators ansehen'], ['purchases', '🧾', 'Kaufverlauf', 'Deine Käufe im Store und Marktplatz']]],
-        ['Sonstiges', [['messages', '✏', 'Einladungsnachrichten', 'Texte für Einladungen und Antworten bearbeiten'], ['reports', '🚩', 'Meine Meldungen', 'Eingereichte Meldungen ansehen und löschen'],
-            ['news', '📢', 'Info-Push', 'Ankündigungen von VRChat'], ['streamdeck', '🎛', 'Stream Deck', 'Plugin einrichten: Status, Chatbox, OSC per Tastendruck']]],
-        ['Export', [['discord', '💬', 'Discord-Namen', 'Discord-Namen deiner VRChat-Freunde finden'], ['memos', '📝', 'Memos exportieren', 'Memos als VRChat-Notizen speichern oder als CSV'],
-            ['x:friends', '📋', 'Freundesliste exportieren', 'Freundesliste als CSV'], ['x:avatars', '🎭', 'Eigene Avatare exportieren', 'Deine Avatare als CSV']]],
+        ['Bilder', [['shots', '\uE046', 'Screenshot-Manager', 'Screenshots ansehen, Welt & Mitspieler anzeigen und eintragen'], ['inventory', '\uE05F', 'Inventar', 'Bilder, Emojis, Sticker und Inventar (Galerie)'],
+            ['cv:clips', '\uE047', 'Clip-Rückblick', 'Die letzten Minuten von VRChat auf Knopfdruck als Video speichern (nur im Arbeitsspeicher, aus bis du startest)']]],
+        ['Foto-Studio', [['ps:path', '\uE047', 'Kamera-Fahrten', 'Kamera-Punkte setzen, weich dazwischen fahren, Vorschau von oben und von der Seite'],
+            ['ps:burst', '\uE034', 'Serienbilder', 'Fotos nach Muster, auf Wunsch mit Umkreisen, Zoom oder Heben je Foto'],
+            ['ps:edit', '\uE06A', 'Bildbearbeitung', 'Zuschneiden (auch 4:5, 1:1, 9:16), Licht und Farbe, Text und Sticker – als neue Datei ohne Metadaten']]],
+        ['Alltag', [['tp:all', '\uE051', 'Vorlagen-Sammlung', 'Fertige Vorlagen für Chatbox, Overlays und Tasten – eigene speichern, als JSON teilen'], ['kit:status', '\uE02A', 'Status-Timer', 'Status für eine Weile setzen, danach automatisch zurück'], ['kit:remind', '\uE030', 'Online-Erinnerung', 'Erinnert dich an etwas, sobald ein Freund online kommt'],
+            ['kit:tz', '\uE02A', 'Ortszeit von Freunden', 'Wie spät ist es gerade bei deinen Freunden?'], ['kit:notes', '\uE002', 'Notizblock', 'Notizen und Checklisten, nur auf diesem Gerät'],
+            ['kit:calendar', '\uE04D', 'Geburtstags-Kalender', 'Geburtstage und Freundschaftstage als Kalender (ICS)'], ['kit:budget', '\uE02B', 'Spielzeit-Budget', 'Tages- und Wochenbudget mit freundlichem Hinweis'],
+            ['kit:vrcstatus', '\uE01E', 'VRChat-Serverstatus', 'Störungen bei VRChat auf einen Blick'], ['kit:care', '\uE03F', 'Kontakt-Pflege', 'Erinnert dich, dich bei wichtigen Menschen zu melden'],
+            ['tab:diary', '\uE044', 'Tagebuch & Pausen', 'Tagebuch zu deinen Sessions und Pausen-Erinnerungen'], ['tab:year', '\uE071', 'Mein VRChat-Jahr', 'Dein Jahresrückblick: Spielzeit, Welten, Freunde, Heatmap und Teilen-Karte – nur aus lokalen Daten'], ['tab:timeline', '\uE04D', 'Zeitleiste', 'Treffen, Fotos, Chats, Events und Highlights an einem Ort – nur lokal'], ['iq:queue', '\uE02B', 'Instanz-Warteschlange', 'Tritt per Selbst-Einladung bei, sobald in einer vollen Instanz ein Platz frei wird']]],
+        ['VR & Extras', [['t9:steamvr', '\uE05D', 'SteamVR', 'Geräte & Akkus, Controller wiederfinden, Render-Auflösung, Spielbereich'],
+            ['t9:vrprofiles', '\uE002', 'Spielbereich & Auflösung je Welt', 'Spielbereich-Profile speichern und anwenden, Render-Auflösung automatisch je Welt'],
+            ['t9:trackers', '\uE04E', 'Tracker & Kalibrierung', 'Tracker-Übersicht mit Zuordnung, Finden und Kalibrier-Hilfe'], ['t9:timer', '\uE02A', 'Stoppuhr & Timer', 'Countdown auf Wunsch live in der VRChat-Chatbox'],
+            ['t9:fonts', '\uE002', 'Schrift-Generator', 'Besondere Unicode-Schriften für Chatbox, Status und Bio'],
+            ['cv:viz', '\uE048', 'Musik-Visualisierung', 'Musik als Bewegung auf Avatar-Parametern: Tiefen, Mitten, Höhen und Takt per OSC'],
+            ['dn:studio', '\uE039', 'Tanz-Studio', 'Tanzdatei (.vmd) und Musik abspielen: Hüfte, Beine und Ellbogen als OSC-Tracker an VRChat (nur VR), Musik auch auf ein virtuelles Mikrofon'],
+            ['hm:hand', '\uE024', 'VR-Handmenü', 'Nexus-Begleiter: alle Hauptfunktionen mit großen Knöpfen – in VR an der Hand, hier als Vorschau']]],
+        ['Creator', [['cs:studio', '\uE03C', 'Creator-Studio', 'Avatar-Parameter, Expressions-Menü und OSC-Funktionen planen, prüfen und live am Avatar testen']]],
+        ['Verknüpfungen', [['f:photos', '\uE045', 'VRChat-Fotos', 'Öffnet deinen VRChat-Fotoordner'], ['f:steam', '\uE034', 'Steam-Screenshots', 'Öffnet deinen Steam-Screenshot-Ordner für VRChat'],
+            ['f:nexus', '\uE043', 'VRC-Nexus-Daten', 'Öffnet den Datenordner dieser App'], ['f:vrchat', '\uE043', 'VRChat-Daten', 'Öffnet den VRChat-Datenordner (LocalLow)'],
+            ['f:logs', '\uE044', 'VRChat-Logs', 'Öffnet den Ordner mit den VRChat-Logdateien'], ['f:crashes', '\uE065', 'Absturzberichte', 'Öffnet den Ordner mit VRChat-Crash-Dumps']]],
+        ['Gruppe', [['calendar', '\uE04D', 'Kalender', 'Gruppen-Events'], ['tab:mod', '\uE029', 'Mod-Zentrale (Gruppen)', 'Beitrittsanfragen, Warnliste, geplante Beiträge und Export für deine Gruppen'],
+            ['tab:warn', '\uE01E', 'Warnliste', 'Gemeinsame Warnliste: Crasher, Ripper und Trolle melden und ansehen'], ['blocked', '\uE024', 'Blockierte Gruppen', 'Blockierte Gruppen ansehen und freigeben'],
+            ['ginvites', '\uE040', 'Gruppen-Einladungen', 'Offene Gruppen-Einladungen annehmen, ablehnen oder blockieren']]],
+        ['Systemwerkzeuge', [['fam:profiles', '\uE03A', 'Familie & Profile', 'Mehrere Personen an einem PC: eigene Profile mit PIN, Kinder-/Jugendprofil ohne 18+, Gast-Rechte'], ['tab:perf', '\uE055', 'Leistung & Diagnose', 'FPS, Speicher und Netz im Blick, Probleme finden'], ['config', '\uE03B', 'VRChat-Konfiguration', 'config.json bearbeiten (Cache, Kamera, Fotos …)'], ['launch', '\uE065', 'Startoptionen', 'VRChat mit eigenen Startoptionen starten'],
+            ['registry', '\uE056', 'VRChat-Registry-Sicherung', 'Einstellungen von VRChat sichern und wiederherstellen'], ['auto', '\uE06E', 'Auto-Status & Einladungen', 'Status automatisch ändern, Einladungs-Anfragen automatisch beantworten']]],
+        ['Geräte', [['tab:smarthome', '\uE06B', 'Smart-Home & Energie', 'Licht und Geräte zu Welt, Puls oder Panik, Energiesparen'], ['watch', '\uE057', 'Geräte', 'Uhr, Handy und Laptop im Heimnetz koppeln: Puls vom Handgelenk, Fernbedienung, Notfall-Knöpfe, Abgleich, Design der Uhr'], ['pc', '\uE05A', 'Mit PC verbinden', 'Handy mit VRC Nexus am PC koppeln: Chatbox, Presets, Makros, Notfall-Knöpfe']]],
+        ['Marktplatz', [['shop', '\uE060', 'VRChat-Store', 'Shops von Creators ansehen'], ['purchases', '\uE044', 'Kaufverlauf', 'Deine Käufe im Store und Marktplatz']]],
+        ['Sonstiges', [['messages', '\uE002', 'Einladungsnachrichten', 'Texte für Einladungen und Antworten bearbeiten'], ['reports', '\uE04E', 'Meine Meldungen', 'Eingereichte Meldungen ansehen und löschen'],
+            ['news', '\uE030', 'Info-Push', 'Ankündigungen von VRChat'], ['streamdeck', '\uE03B', 'Stream Deck', 'Plugin einrichten: Status, Chatbox, OSC per Tastendruck']]],
+        ['Export', [['discord', '\uE03F', 'Discord-Namen', 'Discord-Namen deiner VRChat-Freunde finden'], ['memos', '\uE002', 'Memos exportieren', 'Memos als VRChat-Notizen speichern oder als CSV'],
+            ['x:friends', '\uE005', 'Freundesliste exportieren', 'Freundesliste als CSV'], ['x:avatars', '\uE06E', 'Eigene Avatare exportieren', 'Deine Avatare als CSV']]],
     ];
     // Auf Android: nur, was ohne PC funktioniert
     const PC_ONLY = new Set(['tp:all', 'tab:smarthome', 'ps:path', 'ps:burst', 'ps:edit', 'cv:clips', 'cv:viz', 'dn:studio', 't9:steamvr', 't9:vrprofiles', 't9:trackers', 'watch', 'shots', 'f:photos', 'f:steam', 'f:nexus', 'f:vrchat', 'f:logs', 'f:crashes', 'config', 'launch', 'registry', 'auto', 'streamdeck']);
@@ -467,36 +467,36 @@
         curTool = id;
         if (id.startsWith('tab:')) { curTool = ''; return UI.tab(id.slice(4)); }   // 9.3: frühere Unter-Reiter der Werkzeuge
         if (id.startsWith('f:')) return run('tools_folder', { which: id.slice(2) }).catch(() => {});
-        if (id.startsWith('t9:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusTools9) window.NexusTools9.render(id.slice(3), b); return; }   // 9.0
-        if (id.startsWith('cv:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); const m = id === 'cv:viz' ? window.NexusMusicViz : window.NexusClips; if (m) m.render(id.slice(3), b); return; }   // 9.3 Clip-Rückblick, Musik-Visualisierung
-        if (id.startsWith('cs:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusCreator) window.NexusCreator.render(id.slice(3), b); return; }   // 9.3 Creator-Studio
-        if (id === 'dn:studio') { const b = toolView('💃 Tanz-Studio'); if (window.NexusDance) window.NexusDance.render('studio', b); return; }   // 9.5.1 Tanz-Studio
-        if (id.startsWith('ps:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusPhotoStudio) window.NexusPhotoStudio.render(id.slice(3), b); return; }   // 9.3 Foto-Studio
-        if (id.startsWith('iq:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusQueue) window.NexusQueue.render(id.slice(3), b); return; }   // 9.0 Instanz-Warteschlange
-        if (id === 'tp:all') { const b = toolView('📚 Vorlagen-Sammlung'); if (window.NexusTemplates) window.NexusTemplates.render(b); return; }   // 9.9
-        if (id === 'fam:profiles') { const b = toolView('👪 Familie & Profile'); if (window.NexusFamily) window.NexusFamily.render(b); return; }   // 9.4 Familien-Profile
-        if (id === 'hm:hand') { const b = toolView('✋ VR-Handmenü'); if (window.NexusHandMenu) window.NexusHandMenu.mount(b, { vr: false }); return; }   // 9.4 Nexus-Begleiter (Desktop-Vorschau)
-        if (id.startsWith('kit:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '🧰')); if (window.NexusKit) window.NexusKit.render(id.slice(4), b); return; }   // 8.2 Alltag
+        if (id.startsWith('t9:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '\uE03C')); if (window.NexusTools9) window.NexusTools9.render(id.slice(3), b); return; }   // 9.0
+        if (id.startsWith('cv:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '\uE03C')); const m = id === 'cv:viz' ? window.NexusMusicViz : window.NexusClips; if (m) m.render(id.slice(3), b); return; }   // 9.3 Clip-Rückblick, Musik-Visualisierung
+        if (id.startsWith('cs:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '\uE03C')); if (window.NexusCreator) window.NexusCreator.render(id.slice(3), b); return; }   // 9.3 Creator-Studio
+        if (id === 'dn:studio') { const b = toolView('\uE039 Tanz-Studio'); if (window.NexusDance) window.NexusDance.render('studio', b); return; }   // 9.5.1 Tanz-Studio
+        if (id.startsWith('ps:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '\uE03C')); if (window.NexusPhotoStudio) window.NexusPhotoStudio.render(id.slice(3), b); return; }   // 9.3 Foto-Studio
+        if (id.startsWith('iq:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '\uE03C')); if (window.NexusQueue) window.NexusQueue.render(id.slice(3), b); return; }   // 9.0 Instanz-Warteschlange
+        if (id === 'tp:all') { const b = toolView('\uE051 Vorlagen-Sammlung'); if (window.NexusTemplates) window.NexusTemplates.render(b); return; }   // 9.9
+        if (id === 'fam:profiles') { const b = toolView('\uE03A Familie & Profile'); if (window.NexusFamily) window.NexusFamily.render(b); return; }   // 9.4 Familien-Profile
+        if (id === 'hm:hand') { const b = toolView('\uE024 VR-Handmenü'); if (window.NexusHandMenu) window.NexusHandMenu.mount(b, { vr: false }); return; }   // 9.4 Nexus-Begleiter (Desktop-Vorschau)
+        if (id.startsWith('kit:')) { const k = TOOLS.flatMap(x => x[1]).find(x => x[0] === id); const b = toolView((k ? k[1] + ' ' + k[2] : '\uE03C')); if (window.NexusKit) window.NexusKit.render(id.slice(4), b); return; }   // 8.2 Alltag
         if (id === 'x:friends') { dl('nexus.php?export=friends'); return; }
         if (id === 'x:avatars') { toast('Avatare werden abgefragt …'); dl('nexus.php?tools_export=avatars'); return; }
         const jump = { inventory: ['gallery', 'inventory'], calendar: ['calendar'], shop: ['shop'], purchases: ['shop'], news: ['notifs', 'news'], reports: ['notifs', 'reports'] }[id];
         if (jump) { UI.tab(jump[0], jump[1]); if (id === 'purchases') setTimeout(() => { const p = $('#shopBox .sh-purch, #shopBox table'); if (p) p.scrollIntoView({ behavior: 'smooth' }); }, 1200); return; }
         ({ shots: toolShots, blocked: () => toolGroups('blocked'), ginvites: () => toolGroups('invites'), config: toolConfig, launch: toolLaunch, registry: toolRegistry, auto: toolAuto,
-            pc: () => { if (MOBILE && UI.tab) return UI.tab('remote'); const b = toolView('🖥 Mit PC verbinden'); if (window.NexusPcLink) window.NexusPcLink.render(b); },   // 8.0.8: Handy → PC-Fernbedienung
-            watch: () => { const b = toolView('📡 Geräte'); if (window.NexusWatchUI) window.NexusWatchUI.render(b); },
+            pc: () => { if (MOBILE && UI.tab) return UI.tab('remote'); const b = toolView('\uE05A Mit PC verbinden'); if (window.NexusPcLink) window.NexusPcLink.render(b); },   // 8.0.8: Handy → PC-Fernbedienung
+            watch: () => { const b = toolView('\uE057 Geräte'); if (window.NexusWatchUI) window.NexusWatchUI.render(b); },
             messages: () => toolMessages('message'), streamdeck: toolStreamDeck, discord: toolDiscord, memos: toolMemos })[id]();
     }
 
     // --- Screenshot-Manager ---
     function toolShots(q) {
-        const body = toolView('📷 Screenshot-Manager');
+        const body = toolView('\uE046 Screenshot-Manager');
         api('tools_shots', { q: q || '' }).then(d => {
-            body.innerHTML = '<div class="nx-row"><span class="nx-mono">' + esc(d.dir) + '</span><button type="button" class="btn btn-sm" data-act="folder">📂 Ordner öffnen</button>'
+            body.innerHTML = '<div class="nx-row"><span class="nx-mono">' + esc(d.dir) + '</span><button type="button" class="btn btn-sm" data-act="folder">\uE043 Ordner öffnen</button>'
                 + '<form id="shotQ" class="vx-inline" style="margin-left:auto"><input type="search" name="q" value="' + esc(q || '') + '" placeholder="Welt, Spieler, Dateiname …"><button class="btn btn-sm">Suchen</button></form></div>'
-                + (!d.exists ? '<div class="vx-error">⚠ Ordner nicht gefunden – in den Einstellungen → Medien anpassen.</div>' : '')
-                + '<p class="vx-small">' + d.shots.length + ' von ' + d.total + ' Bildern. Mit „📌“ markierte haben Welt-/Spieler-Infos.</p>'
+                + (!d.exists ? '<div class="vx-error">\uE01E Ordner nicht gefunden – in den Einstellungen → Medien anpassen.</div>' : '')
+                + '<p class="vx-small">' + d.shots.length + ' von ' + d.total + ' Bildern. Mit „\uE04E“ markierte haben Welt-/Spieler-Infos.</p>'
                 + '<div class="shot-grid">' + d.shots.map(s => '<div class="shot" data-shot="' + esc(s.rel) + '"><img loading="lazy" src="nexus.php?shot=' + encodeURIComponent(s.rel) + '&t=1" alt="">'
-                    + '<div>' + (s.has_meta ? '📌 ' : '') + '<b>' + esc(s.world || s.name) + '</b><small>' + esc(dt(s.ts)) + ' · ' + size(s.size) + (s.players ? ' · 👥 ' + s.players : '') + '</small></div></div>').join('') + '</div>';
+                    + '<div>' + (s.has_meta ? '\uE04E ' : '') + '<b>' + esc(s.world || s.name) + '</b><small>' + esc(dt(s.ts)) + ' · ' + size(s.size) + (s.players ? ' · \uE03A ' + s.players : '') + '</small></div></div>').join('') + '</div>';
             $('#shotQ').onsubmit = e => { e.preventDefault(); toolShots(e.target.q.value); };
             body.querySelector('[data-act=folder]').onclick = () => run('tools_folder', { which: 'photos' }).catch(() => {});
             body.querySelector('.shot-grid').onclick = e => { const s = e.target.closest('[data-shot]'); if (s) shotDetail(s.dataset.shot); };
@@ -508,13 +508,13 @@
             const m = d.meta || { players: [], raw: {} };
             const html = () => '<img class="shot-big" src="nexus.php?shot=' + encodeURIComponent(rel) + '" alt=""><h3 style="margin:0">' + esc(d.name) + '</h3>'
                 + '<p class="vx-small">' + (m.width ? m.width + '×' + m.height + ' · ' : '') + (m.source ? 'Infos von: ' + esc(m.source) : 'Keine Welt-Infos gespeichert') + (m.created ? ' · ' + esc(m.created) : '') + '</p>'
-                + (m.world ? '<p>🌐 ' + (m.world_id ? '<a href="#" data-world="' + esc(m.world_id) + '">' + esc(m.world) + '</a>' : esc(m.world)) + (m.instance ? ' <span class="nx-mono">' + esc(m.instance) + '</span>' : '') + '</p>' : '')
-                + (m.author ? '<p>📷 ' + esc(m.author) + '</p>' : '')
-                + (m.players.length ? '<p>👥 ' + m.players.map(p => p.id ? '<a href="#" data-user="' + esc(p.id) + '">' + esc(p.name) + '</a>' : esc(p.name)).join(', ') + '</p>' : '')
+                + (m.world ? '<p>\uE03D ' + (m.world_id ? '<a href="#" data-world="' + esc(m.world_id) + '">' + esc(m.world) + '</a>' : esc(m.world)) + (m.instance ? ' <span class="nx-mono">' + esc(m.instance) + '</span>' : '') + '</p>' : '')
+                + (m.author ? '<p>\uE046 ' + esc(m.author) + '</p>' : '')
+                + (m.players.length ? '<p>\uE03A ' + m.players.map(p => p.id ? '<a href="#" data-user="' + esc(p.id) + '">' + esc(p.name) + '</a>' : esc(p.name)).join(', ') + '</p>' : '')
                 + (Object.keys(m.raw || {}).length ? '<details><summary class="vx-small">Weitere Daten</summary><pre class="nx-mono">' + esc(JSON.stringify(m.raw, null, 2)) + '</pre></details>' : '')
-                + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-s="open">🖼 Öffnen</button><button type="button" class="btn btn-sm" data-s="folder">📂 Im Ordner zeigen</button>'
-                + (window.NexusPhotoStudio ? '<button type="button" class="btn btn-sm" data-s="edit">🎨 Bearbeiten</button>' : '')
-                + (/\.png$/i.test(rel) ? '<button type="button" class="btn btn-sm" data-s="meta" title="Schreibt die aktuelle Welt und die Spieler, die gerade da sind, ins Bild">📌 Aktuelle Welt &amp; Spieler eintragen</button>' : '') + '</div>';
+                + '<div class="nx-row"><button type="button" class="btn btn-sm btn-gold" data-s="open">\uE045 Öffnen</button><button type="button" class="btn btn-sm" data-s="folder">\uE043 Im Ordner zeigen</button>'
+                + (window.NexusPhotoStudio ? '<button type="button" class="btn btn-sm" data-s="edit">\uE06A Bearbeiten</button>' : '')
+                + (/\.png$/i.test(rel) ? '<button type="button" class="btn btn-sm" data-s="meta" title="Schreibt die aktuelle Welt und die Spieler, die gerade da sind, ins Bild">\uE04E Aktuelle Welt &amp; Spieler eintragen</button>' : '') + '</div>';
             const ub = $('#userBody');
             ub.innerHTML = html();
             ub.onclick = async e => {
@@ -524,16 +524,16 @@
                 if (b.dataset.s === 'meta') { if ((await UI.confirmAsk('Die aktuelle Welt und Mitspieler in dieses Bild schreiben?'))) run('tools_shot_meta', { rel }, r => { m.source = r.meta.source; Object.assign(m, r.meta); ub.innerHTML = html(); }).catch(() => {}); }
                 else run('tools_shot_open', { rel, folder: b.dataset.s === 'folder' ? 1 : '' }).catch(() => {});
             };
-        }).catch(x => { $('#userBody').innerHTML = '<div class="vx-error">⚠ ' + esc(x.message) + '</div>'; });
+        }).catch(x => { $('#userBody').innerHTML = '<div class="vx-error">\uE01E ' + esc(x.message) + '</div>'; });
     }
 
     // --- Gruppen ---
     function toolGroups(kind) {
-        const body = toolView(kind === 'blocked' ? '⛔ Blockierte Gruppen' : '✉ Gruppen-Einladungen');
+        const body = toolView(kind === 'blocked' ? '\uE024 Blockierte Gruppen' : '\uE040 Gruppen-Einladungen');
         api(kind === 'blocked' ? 'tools_group_blocked' : 'tools_group_invites').then(d => {
             body.innerHTML = d.groups.length ? '<table class="nx-list"><tbody>' + d.groups.map(g => '<tr><td style="width:56px">' + img(g.icon, 'vx-av', '') + '</td><td><b>' + esc(g.name) + '</b><div class="vx-small">' + esc(g.short) + ' · ' + g.members + ' Mitglieder</div></td><td style="text-align:right">'
                 + (kind === 'blocked' ? '<button type="button" class="btn btn-sm" data-g="unblock" data-id="' + esc(g.id) + '">Freigeben</button>'
-                    : '<button type="button" class="btn btn-sm btn-gold" data-g="accept" data-id="' + esc(g.id) + '">✔ Beitreten</button> <button type="button" class="btn btn-sm" data-g="decline" data-id="' + esc(g.id) + '">✖ Ablehnen</button> <button type="button" class="btn btn-sm btn-danger" data-g="block" data-id="' + esc(g.id) + '">⛔ Blockieren</button>')
+                    : '<button type="button" class="btn btn-sm btn-gold" data-g="accept" data-id="' + esc(g.id) + '">\uE00C Beitreten</button> <button type="button" class="btn btn-sm" data-g="decline" data-id="' + esc(g.id) + '">\uE00B Ablehnen</button> <button type="button" class="btn btn-sm btn-danger" data-g="block" data-id="' + esc(g.id) + '">\uE024 Blockieren</button>')
                 + '</td></tr>').join('') + '</tbody></table>' : '<div class="vx-empty">' + (kind === 'blocked' ? 'Du hast keine Gruppen blockiert.' : 'Keine offenen Gruppen-Einladungen.') + '</div>';
             body.onclick = async e => { const b = e.target.closest('[data-g]'); if (b && (b.dataset.g !== 'block' || (await UI.confirmAsk('Gruppe blockieren?')))) run('tools_group_act', { kind: b.dataset.g, id: b.dataset.id }, () => toolGroups(kind)).catch(() => {}); };
         }).catch(fail(body));
@@ -541,13 +541,13 @@
 
     // --- config.json ---
     function toolConfig() {
-        const body = toolView('⚙ VRChat-Konfiguration (config.json)');
+        const body = toolView('\uE03B VRChat-Konfiguration (config.json)');
         api('tools_config').then(d => {
             body.innerHTML = '<p class="vx-small">Datei: <span class="nx-mono">' + esc(d.file) + '</span> ' + (d.exists ? '' : '(noch nicht vorhanden – wird angelegt)') + '. Änderungen wirken beim nächsten Start von VRChat. Vorher wird config.json.bak angelegt.</p>'
                 + '<form class="nx-form" id="cfgForm">' + d.fields.map(([k, type, label, hint]) => '<div>' + (type === 'bool'
                     ? '<label class="vx-auto"><input type="checkbox" name="' + k + '" value="1"' + (d.data[k] ? ' checked' : '') + '> ' + esc(label) + '</label><input type="hidden" name="' + k + '" value="">'
                     : '<label class="field">' + esc(label) + '</label><input type="' + (type === 'number' ? 'number' : 'text') + '" step="any" name="' + k + '" value="' + esc(d.data[k] ?? '') + '">') + (hint ? '<div class="nx-hint">' + esc(hint) + '</div>' : '') + '</div>').join('')
-                + '<div class="nx-wide"><button class="btn btn-gold">💾 Speichern</button></div></form>'
+                + '<div class="nx-wide"><button class="btn btn-gold">\uE000 Speichern</button></div></form>'
                 + '<details style="margin-top:12px"><summary class="vx-small">Aktueller Inhalt</summary><pre class="nx-mono">' + esc(JSON.stringify(d.data, null, 2)) + '</pre></details>';
             $('#cfgForm').onsubmit = e => {
                 e.preventDefault();
@@ -560,7 +560,7 @@
 
     // --- Startoptionen ---
     function toolLaunch() {
-        const body = toolView('🚀 Startoptionen');
+        const body = toolView('\uE065 Startoptionen');
         api('tools_overview').then(o => {
             const c = o.launch, ch = k => c[k] ? ' checked' : '';
             body.innerHTML = '<form class="nx-form" id="lnForm">'
@@ -576,7 +576,7 @@
                 + '<div><label class="field">OSC (--osc=Eingang:IP:Ausgang)</label><input type="text" name="osc" value="' + esc(c.osc) + '" placeholder="9000:127.0.0.1:9001"></div>'
                 + '<div class="nx-wide"><label class="field">Weitere Optionen</label><input type="text" name="extra" value="' + esc(c.extra) + '" placeholder="z. B. --affinity=FFFF"></div>'
                 + '<div class="nx-wide"><div class="nx-hint">Ergibt: <span class="nx-mono" id="lnArgs">' + esc(o.launch_args || '(keine)') + '</span></div></div>'
-                + '<div class="nx-wide nx-row"><button class="btn">💾 Speichern</button><button type="button" class="btn btn-gold" id="lnGo">▶ VRChat jetzt starten</button></div></form>';
+                + '<div class="nx-wide nx-row"><button class="btn">\uE000 Speichern</button><button type="button" class="btn btn-gold" id="lnGo">▶ VRChat jetzt starten</button></div></form>';
             const form = $('#lnForm');
             const data = () => Object.fromEntries(new FormData(form));
             form.onsubmit = e => { e.preventDefault(); run('tools_launch_save', data(), r => { $('#lnArgs').textContent = r.args || '(keine)'; }).catch(() => {}); };
@@ -586,14 +586,14 @@
 
     // --- Registry ---
     function toolRegistry() {
-        const body = toolView('🗄 VRChat-Registry-Sicherung');
+        const body = toolView('\uE056 VRChat-Registry-Sicherung');
         api('tools_reg_list').then(d => {
             body.innerHTML = '<p class="vx-small">VRChat speichert viele Einstellungen (Grafik, Audio, Komfort, Avatar-Einstellungen, Kamera …) in der Windows-Registry unter <span class="nx-mono">HKCU\\Software\\VRChat\\VRChat</span>. '
                 + 'Hier kannst du sie als .reg-Datei sichern und später zurückspielen (z. B. nach einer Neuinstallation). Vor jedem Wiederherstellen wird automatisch eine Sicherung angelegt.</p>'
-                + (!d.windows ? '<div class="vx-error">⚠ Das geht nur unter Windows.</div>' : '')
-                + '<div class="nx-row"><input type="text" id="regLabel" placeholder="Bezeichnung (optional)" maxlength="30"><button type="button" class="btn btn-gold" id="regNew">💾 Jetzt sichern</button><button type="button" class="btn btn-sm" id="regDir">📂 Ordner</button></div>'
+                + (!d.windows ? '<div class="vx-error">\uE01E Das geht nur unter Windows.</div>' : '')
+                + '<div class="nx-row"><input type="text" id="regLabel" placeholder="Bezeichnung (optional)" maxlength="30"><button type="button" class="btn btn-gold" id="regNew">\uE000 Jetzt sichern</button><button type="button" class="btn btn-sm" id="regDir">\uE043 Ordner</button></div>'
                 + (d.list.length ? '<table class="nx-list"><thead><tr><th>Sicherung</th><th>Datum</th><th>Größe</th><th></th></tr></thead><tbody>' + d.list.map(r => '<tr><td class="nx-mono">' + esc(r.name) + '</td><td>' + dt(r.ts) + '</td><td>' + size(r.size)
-                    + '</td><td style="text-align:right"><button type="button" class="btn btn-sm" data-r="restore" data-n="' + esc(r.name) + '">↩ Wiederherstellen</button> <button type="button" class="btn btn-sm btn-danger" data-r="delete" data-n="' + esc(r.name) + '">🗑</button></td></tr>').join('') + '</tbody></table>'
+                    + '</td><td style="text-align:right"><button type="button" class="btn btn-sm" data-r="restore" data-n="' + esc(r.name) + '">↩ Wiederherstellen</button> <button type="button" class="btn btn-sm btn-danger" data-r="delete" data-n="' + esc(r.name) + '">\uE001</button></td></tr>').join('') + '</tbody></table>'
                     : '<div class="vx-empty">Noch keine Sicherung.</div>');
             $('#regNew').onclick = () => run('tools_reg_backup', { label: $('#regLabel').value }, toolRegistry).catch(() => {});
             $('#regDir').onclick = () => run('tools_folder', { which: 'registry' }).catch(() => {});
@@ -607,10 +607,10 @@
 
     // --- Auto-Status ---
     function toolAuto() {
-        const body = toolView('🤖 Auto-Status & Einladungen');
+        const body = toolView('\uE06E Auto-Status & Einladungen');
         api('tools_overview').then(o => {
             const a = o.auto;
-            const st = (name, v, none) => '<select name="' + name + '">' + (none ? '<option value="">– nichts ändern –</option>' : '') + [['join me', '🔵 Join Me'], ['active', '🟢 Online'], ['ask me', '🟠 Ask Me'], ['busy', '🔴 Beschäftigt']]
+            const st = (name, v, none) => '<select name="' + name + '">' + (none ? '<option value="">– nichts ändern –</option>' : '') + [['join me', '\uE107 Join Me'], ['active', '\uE100 Online'], ['ask me', '\uE102 Ask Me'], ['busy', '\uE103 Beschäftigt']]
                 .map(([k, l]) => '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
             body.innerHTML = '<p class="vx-small">Funktioniert, solange VRC Nexus läuft (auch im Infobereich) und die VRChat-Logs mitgelesen werden. Status-Änderungen höchstens alle 20 Sekunden.</p><form class="nx-form" id="autoForm">'
                 + '<div><label class="field">Wenn VRChat startet → Status</label>' + st('start_status', a.start_status, true) + '<input type="text" name="start_desc" maxlength="32" value="' + esc(a.start_desc) + '" placeholder="Statustext (optional)" style="margin-top:4px"></div>'
@@ -619,10 +619,10 @@
                 + '<div><label class="field">Allein in der Instanz</label>' + st('alone_status', a.alone_status) + '</div>'
                 + '<div><label class="field">Mit anderen (ab … Spielern)</label><div class="nx-row" style="margin:0">' + st('company_status', a.company_status) + '<input type="number" name="company_min" min="1" max="80" value="' + a.company_min + '" style="width:70px"></div></div>'
                 + '<div class="nx-wide"><label class="vx-auto"><input type="checkbox" name="private_busy" value="1"' + (a.private_busy ? ' checked' : '') + '> In Invite-Instanzen immer „Beschäftigt“</label></div>'
-                + '<div><label class="field">Einladungs-Anfragen automatisch beantworten</label><select name="invite"><option value="off">aus</option><option value="favorites"' + (a.invite === 'favorites' ? ' selected' : '') + '>nur ⭐ Favoriten einladen</option><option value="friends"' + (a.invite === 'friends' ? ' selected' : '') + '>alle Freunde einladen</option></select>'
+                + '<div><label class="field">Einladungs-Anfragen automatisch beantworten</label><select name="invite"><option value="off">aus</option><option value="favorites"' + (a.invite === 'favorites' ? ' selected' : '') + '>nur \uE02E Favoriten einladen</option><option value="friends"' + (a.invite === 'friends' ? ' selected' : '') + '>alle Freunde einladen</option></select>'
                 + '<div class="nx-hint">Wird alle 2 Minuten geprüft; lädt in deine aktuelle Instanz ein.</div></div>'
                 + '<div><label class="vx-auto"><input type="checkbox" name="invite_joinme_only" value="1"' + (a.invite_joinme_only ? ' checked' : '') + '> … nur wenn mein Status „Join Me“ ist</label></div>'
-                + '<div class="nx-wide"><button class="btn btn-gold">💾 Speichern</button></div></form>';
+                + '<div class="nx-wide"><button class="btn btn-gold">\uE000 Speichern</button></div></form>';
             $('#autoForm').onsubmit = e => {
                 e.preventDefault();
                 const f = e.target, data = Object.fromEntries(new FormData(f));
@@ -634,12 +634,12 @@
 
     // --- Einladungsnachrichten ---
     function toolMessages(type) {
-        const body = toolView('✏ Einladungsnachrichten');
+        const body = toolView('\uE002 Einladungsnachrichten');
         api('tools_messages', { type }).then(d => {
             body.innerHTML = '<div class="chips" style="margin-bottom:10px">' + Object.entries(d.types).map(([k, l]) => '<button type="button" class="chip' + (k === type ? ' on' : '') + '" data-mt="' + k + '">' + esc(l) + '</button>').join('') + '</div>'
                 + '<p class="vx-small">12 Plätze pro Art. Nach dem Ändern ist ein Platz 60 Minuten gesperrt (VRChat).</p><table class="nx-list"><tbody>'
                 + d.messages.map(m => '<tr><td style="width:40px">#' + m.slot + '</td><td><input type="text" maxlength="64" value="' + esc(m.message) + '" data-slot="' + m.slot + '" style="width:100%"' + (m.cooldown || !m.can ? ' disabled' : '') + '></td><td style="width:170px">'
-                    + (m.cooldown ? '<span class="vx-small">🔒 noch ' + m.cooldown + ' min</span>' : '<button type="button" class="btn btn-sm" data-save="' + m.slot + '">💾 Speichern</button>') + '</td></tr>').join('') + '</tbody></table>';
+                    + (m.cooldown ? '<span class="vx-small">\uE026 noch ' + m.cooldown + ' min</span>' : '<button type="button" class="btn btn-sm" data-save="' + m.slot + '">\uE000 Speichern</button>') + '</td></tr>').join('') + '</tbody></table>';
             body.onclick = e => {
                 const c = e.target.closest('[data-mt]'); if (c) return toolMessages(c.dataset.mt);
                 const s = e.target.closest('[data-save]');
@@ -650,50 +650,50 @@
 
     // --- Exporte ---
     function toolDiscord() {
-        const body = toolView('💬 Discord-Namen deiner Freunde');
+        const body = toolView('\uE03F Discord-Namen deiner Freunde');
         api('tools_discord_names').then(d => {
             body.innerHTML = '<p class="vx-small">Gesucht wird in Bio und Profil-Links (Freunde, deren Profil schon geladen wurde, z. B. über die Spielerliste oder das Profil-Fenster). Es wird nichts an Discord gesendet.</p>'
-                + '<div class="nx-row"><a class="btn btn-sm" href="nexus.php?tools_export=discord">⬇ CSV</a><span class="vx-small">' + d.rows.length + ' gefunden</span></div>'
+                + '<div class="nx-row"><a class="btn btn-sm" href="nexus.php?tools_export=discord">\uE006 CSV</a><span class="vx-small">' + d.rows.length + ' gefunden</span></div>'
                 + (d.rows.length ? '<table class="nx-list"><thead><tr><th>VRChat</th><th>Discord</th></tr></thead><tbody>' + d.rows.map(r => '<tr><td><a href="#" data-user="' + esc(r.id) + '">' + esc(r.name) + '</a></td><td>'
                     + (/^https:/.test(r.discord) ? '<a href="' + esc(r.discord) + '" target="_blank" rel="noopener">' + esc(r.discord) + '</a>' : esc(r.discord)) + '</td></tr>').join('') + '</tbody></table>' : '<div class="vx-empty">Nichts gefunden.</div>');
         }).catch(fail(body));
     }
     function toolMemos() {
-        const body = toolView('📝 Memos exportieren');
+        const body = toolView('\uE002 Memos exportieren');
         body.innerHTML = '<p>Deine Memos (Notizen in VRC Nexus) lassen sich als CSV sichern oder als <b>VRChat-Notiz</b> ins Profil übertragen (sichtbar nur für dich, max. 256 Zeichen, langsam: etwa 1 pro Sekunde).</p>'
-            + '<div class="nx-row"><a class="btn" href="nexus.php?tools_export=memos">⬇ Als CSV</a><button type="button" class="btn btn-gold" id="memoVrc">☁ Als VRChat-Notizen speichern</button>'
+            + '<div class="nx-row"><a class="btn" href="nexus.php?tools_export=memos">\uE006 Als CSV</a><button type="button" class="btn btn-gold" id="memoVrc">\uE058 Als VRChat-Notizen speichern</button>'
             + '<label class="vx-auto"><input type="checkbox" id="memoOw"> vorhandene VRChat-Notizen überschreiben</label></div>';
         $('#memoVrc').onclick = async e => { if (!(await UI.confirmAsk('Alle Memos zu VRChat übertragen?'))) return; e.target.disabled = true; toast('Übertrage … das kann dauern.'); run('tools_memos_to_vrc', { overwrite: $('#memoOw').checked ? 1 : '' }).finally(() => { e.target.disabled = false; }).catch(() => {}); };
     }
 
     // --- Stream Deck ---
     function toolStreamDeck() {
-        const body = toolView('🎛 Stream Deck');
+        const body = toolView('\uE03B Stream Deck');
         api('tools_settings').then(d => {
             const s = d.settings;
-            body.innerHTML = '<div class="nc-grid"><div class="nc-card sz-m" data-card="plugin-einrichten"><h4>🎛 Plugin einrichten</h4><div class="nx-row"><button type="button" class="btn btn-gold" id="sdInstall">⬇ Plugin in Stream Deck installieren</button><span class="vx-small">(öffnet VRC-Nexus.streamDeckPlugin mit der Stream-Deck-App)</span></div>'
+            body.innerHTML = '<div class="nc-grid"><div class="nc-card sz-m" data-card="plugin-einrichten"><h4>\uE03B Plugin einrichten</h4><div class="nx-row"><button type="button" class="btn btn-gold" id="sdInstall">\uE006 Plugin in Stream Deck installieren</button><span class="vx-small">(öffnet VRC-Nexus.streamDeckPlugin mit der Stream-Deck-App)</span></div>'
                 + '<ol class="vx-small" style="line-height:1.8"><li>Oben auf „Plugin installieren“ klicken (oder die Datei <b>VRC-Nexus.streamDeckPlugin</b> aus dem Download doppelklicken) und in der Stream-Deck-App bestätigen.</li>'
                 + '<li>Hier die lokale Schnittstelle einschalten.</li><li>In der Stream-Deck-App eine VRC-Nexus-Aktion auf eine Taste ziehen und Port + Zugangsschlüssel eintragen (einmal reicht, gilt für alle Tasten).</li></ol>'
-                + '</div><div class="nc-card sz-m" data-card="schnittstelle"><h4>🔌 Lokale Schnittstelle</h4>'
+                + '</div><div class="nc-card sz-m" data-card="schnittstelle"><h4>\uE065 Lokale Schnittstelle</h4>'
                 + '<div class="set-row"><div><b>Lokale Schnittstelle</b><div class="nx-hint">Status: ' + esc(d.status.api) + '</div></div><label class="switch"><input type="checkbox" id="sdOn"' + (s['int.api'] ? ' checked' : '') + '><i></i></label></div>'
                 + '<div class="set-row"><div><b>Port</b></div><input type="number" id="sdPort" value="' + s['int.api_port'] + '"></div>'
                 + '<div class="set-row"><div><b>Zugangsschlüssel</b><div class="nx-hint">Nicht weitergeben – damit kann man deinen Status ändern und Chatbox-Nachrichten senden.</div></div><div class="nx-row" style="margin:0"><input type="text" readonly value="' + esc(s['int.api_token']) + '" id="sdTok" style="flex:1">'
-                + '<button type="button" class="btn btn-sm" id="sdCopy">📋</button><button type="button" class="btn btn-sm" id="sdNew" title="Neuen Schlüssel erzeugen">♻</button></div></div>'
+                + '<button type="button" class="btn btn-sm" id="sdCopy">\uE005</button><button type="button" class="btn btn-sm" id="sdNew" title="Neuen Schlüssel erzeugen">\uE00D</button></div></div>'
                 + '<div class="set-row"><div><b>' + esc(T('Client-API (WebSocket)')) + '</b><div class="nx-hint">' + esc(T('Für eigene Skripte, Bots und Overlays: Befehle senden und Live-Ereignisse (Welt, Puls, Freunde …) empfangen. Nur vom eigenen PC erreichbar.')) + '</div></div><div class="nx-row" style="margin:0"><code style="flex:1">ws://127.0.0.1:' + esc(s['int.api_port']) + '/ws</code><button type="button" class="btn btn-sm" id="sdDocs">' + esc(T('Doku')) + ' ↗</button></div></div>'
-                + (d.status.sd_adult && d.status.sd_adult.visible ? '<div class="set-row"><div><b>🔞 ' + esc(T('Stream Deck (zweites Plugin)')) + '</b><div class="nx-hint">' + esc(T('Erlaubt dem Plugin „VRC Nexus 🔞“ von der Webseite die 18+-Tasten (gleicher Zugangsschlüssel). Panik, Stopp, Safeword und Ampel-Rot gehen immer. Wirkt nur, solange 18+ freigeschaltet ist.')) + '</div></div><label class="switch"><input type="checkbox" id="sdAdult"' + (d.status.sd_adult.on ? ' checked' : '') + '><i></i></label></div>' : '')
-                + '</div><div class="nc-card sz-m" data-card="app-schluessel"><h4>🔑 ' + esc(T('App-Schlüssel mit Rechten')) + '</h4><p class="nx-hint">' + esc(T('Für Skripte, Bots und Overlays: jede App bekommt einen eigenen Schlüssel mit genau den Rechten, die sie braucht – jederzeit einzeln sperrbar. Der Hauptschlüssel oben darf alles.')) + '</p><div id="sdApps"></div>'
+                + (d.status.sd_adult && d.status.sd_adult.visible ? '<div class="set-row"><div><b>18+ ' + esc(T('Stream Deck (zweites Plugin)')) + '</b><div class="nx-hint">' + esc(T('Erlaubt dem Plugin „VRC Nexus 18+“ von der Webseite die 18+-Tasten (gleicher Zugangsschlüssel). Panik, Stopp, Safeword und Ampel-Rot gehen immer. Wirkt nur, solange 18+ freigeschaltet ist.')) + '</div></div><label class="switch"><input type="checkbox" id="sdAdult"' + (d.status.sd_adult.on ? ' checked' : '') + '><i></i></label></div>' : '')
+                + '</div><div class="nc-card sz-m" data-card="app-schluessel"><h4>\uE028 ' + esc(T('App-Schlüssel mit Rechten')) + '</h4><p class="nx-hint">' + esc(T('Für Skripte, Bots und Overlays: jede App bekommt einen eigenen Schlüssel mit genau den Rechten, die sie braucht – jederzeit einzeln sperrbar. Der Hauptschlüssel oben darf alles.')) + '</p><div id="sdApps"></div>'
                 + '</div><div class="nc-card sz-l" data-card="aktionen"><h4>Aktionen im Plugin</h4><ul class="vx-small sd-list" style="line-height:1.7">'
-                + [['🟢', 'Status setzen', 'Join Me / Online / Ask Me / Beschäftigt, mit Text – leuchtet, wenn aktiv'], ['💬', 'Chatbox-Nachricht', 'eigener Text oder gespeicherte OSC-Vorlage'],
-                    ['⚡', 'Schnelltext', 'gespeicherten Schnelltext senden – oder die letzte Nachricht erneut'], ['🎚', 'Avatar-Parameter', 'umschalten, halten oder setzen (zeigt den Zustand)'],
-                    ['🎬', 'Parameter-Szene', 'gespeicherte Szene mit einem Druck setzen'], ['⏺', 'Aufnahme', 'Parameter aufnehmen oder eine Aufnahme abspielen'],
-                    ['🎮', 'OSC-Eingabe', 'Springen, Stummschalten, Quick-Menü …'], ['🔄', 'Chatbox-Rotator', 'an/aus'], ['🧩', 'Chatbox-Module', 'alle oder ein einzelnes Modul an/aus'],
-                    ['🎵', 'Medien', '⏯ ⏭ ⏮ für das, was Windows abspielt – zeigt den Titel'], ['🔊', 'Vorlesen', 'Text über die Sprachausgabe sprechen'], ['🎙', 'Spracheingabe', 'drücken bzw. halten → Chatbox'],
-                    ['ℹ️', 'Info-Anzeige', 'beliebige Platzhalter auf der Taste, z. B. {zeit}, {ping}, {akku}, {countdown_rest}'],
-                    ['❤️', 'Puls', 'zeigt deinen Puls live auf der Taste'], ['💤', 'Schlafmodus', 'an/aus, optional mit Wecker – leuchtet, solange du schläfst'],
-                    ['👕', 'Avatar-Preset', 'gespeichertes Outfit des getragenen Avatars laden'], ['⚠', 'Warnliste', 'leuchtet rot, wenn jemand von der Warnliste in der Instanz ist'], ['⌚', 'Uhr finden', 'Nexus Watch vibrieren lassen'],
-                    ['👥', 'Freunde online / Spieler in der Instanz', 'Live-Anzeige'], ['🧑', 'Freund', 'Profilbild mit Statusring – kurz: beitreten, halten: einladen'],
-                    ['🔔', 'Benachrichtigungen', 'Zähler'], ['📷', 'Kamera', 'Foto, Timer, Serie, Vorlage, Zoom'], ['⚡', 'Makro', 'OSC-Makro ausführen'], ['🎭', 'Avatar wechseln', 'zeigt das Avatarbild auf der Taste'], ['➕', 'Instanz erstellen + einladen', 'neue Instanz (aktuelle oder feste Welt) und Einladung an dich'],
-                    ['🥽', 'SteamVR-Overlay', 'ein/aus'], ['▶', 'VRChat starten / Instanz neu betreten', ''], ['🧭', 'VRC Nexus öffnen', 'beliebige Seite'], ['🎛', 'Drehregler (Stream Deck +)', 'Parameter, Kamera-Zoom/Belichtung'], ['📟', 'Infoleiste (Stream Deck Neo)', 'Welt, Spieler, Puls, Freunde online – oder eigene Platzhalter (ab Stream-Deck-App 7.6)']]
+                + [['\uE100', 'Status setzen', 'Join Me / Online / Ask Me / Beschäftigt, mit Text – leuchtet, wenn aktiv'], ['\uE03F', 'Chatbox-Nachricht', 'eigener Text oder gespeicherte OSC-Vorlage'],
+                    ['\uE065', 'Schnelltext', 'gespeicherten Schnelltext senden – oder die letzte Nachricht erneut'], ['\uE03B', 'Avatar-Parameter', 'umschalten, halten oder setzen (zeigt den Zustand)'],
+                    ['\uE047', 'Parameter-Szene', 'gespeicherte Szene mit einem Druck setzen'], ['\uE037', 'Aufnahme', 'Parameter aufnehmen oder eine Aufnahme abspielen'],
+                    ['\uE05C', 'OSC-Eingabe', 'Springen, Stummschalten, Quick-Menü …'], ['\uE00D', 'Chatbox-Rotator', 'an/aus'], ['\uE05E', 'Chatbox-Module', 'alle oder ein einzelnes Modul an/aus'],
+                    ['\uE048', 'Medien', '\uE034 \uE038 \uE074 für das, was Windows abspielt – zeigt den Titel'], ['\uE049', 'Vorlesen', 'Text über die Sprachausgabe sprechen'], ['\uE04B', 'Spracheingabe', 'drücken bzw. halten → Chatbox'],
+                    ['\uE021', 'Info-Anzeige', 'beliebige Platzhalter auf der Taste, z. B. {zeit}, {ping}, {akku}, {countdown_rest}'],
+                    ['\uE02F', 'Puls', 'zeigt deinen Puls live auf der Taste'], ['\uE068', 'Schlafmodus', 'an/aus, optional mit Wecker – leuchtet, solange du schläfst'],
+                    ['\uE06A', 'Avatar-Preset', 'gespeichertes Outfit des getragenen Avatars laden'], ['\uE01E', 'Warnliste', 'leuchtet rot, wenn jemand von der Warnliste in der Instanz ist'], ['\uE02A', 'Uhr finden', 'Nexus Watch vibrieren lassen'],
+                    ['\uE03A', 'Freunde online / Spieler in der Instanz', 'Live-Anzeige'], ['\uE039', 'Freund', 'Profilbild mit Statusring – kurz: beitreten, halten: einladen'],
+                    ['\uE030', 'Benachrichtigungen', 'Zähler'], ['\uE046', 'Kamera', 'Foto, Timer, Serie, Vorlage, Zoom'], ['\uE065', 'Makro', 'OSC-Makro ausführen'], ['\uE06E', 'Avatar wechseln', 'zeigt das Avatarbild auf der Taste'], ['\uE009', 'Instanz erstellen + einladen', 'neue Instanz (aktuelle oder feste Welt) und Einladung an dich'],
+                    ['\uE05D', 'SteamVR-Overlay', 'ein/aus'], ['▶', 'VRChat starten / Instanz neu betreten', ''], ['\uE04E', 'VRC Nexus öffnen', 'beliebige Seite'], ['\uE03B', 'Drehregler (Stream Deck +)', 'Parameter, Kamera-Zoom/Belichtung'], ['\uE05B', 'Infoleiste (Stream Deck Neo)', 'Welt, Spieler, Puls, Freunde online – oder eigene Platzhalter (ab Stream-Deck-App 7.6)']]
                     .map(([i, n, d]) => '<li>' + i + ' <b>' + n + '</b>' + (d ? ' – ' + d : '') + '</li>').join('') + '</ul></div></div>';
             const save = () => run('tools_settings_save', { data: JSON.stringify({ 'int.api': $('#sdOn').checked, 'int.api_port': $('#sdPort').value }) }, () => setTimeout(toolStreamDeck, 400)).catch(() => {});
             if ($('#sdDocs')) $('#sdDocs').onclick = () => window.open('https://ghostnode-labs.dev/api.php#client', '_blank', 'noopener');
@@ -718,13 +718,13 @@
             case 'color': return '<input type="color" data-k="' + k + '" value="' + esc(v) + '">';
             case 'range': return '<span class="set-range"><input type="range" data-k="' + k + '" value="' + esc(v) + '" min="' + f.opts[0] + '" max="' + f.opts[1] + '"><output>' + esc(v) + '</output></span>';
             case 'bgimg': { const u = bgUrl(v); return '<div class="set-bg">' + (u ? '<span class="set-bgprev" style="background-image:url(&quot;' + esc(u) + '&quot;)"></span>' : '<span class="set-bgprev none">–</span>')
-                + '<div class="set-bgbtns"><button type="button" class="btn btn-sm" data-act="bg:gal">🖼 Eigene &amp; Galerie</button><label class="btn btn-sm">📁 Datei …<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" id="bgFile" hidden></label>'
-                + '<button type="button" class="btn btn-sm" data-act="bg:url">🔗 Adresse</button>' + (u ? '<button type="button" class="btn btn-sm btn-danger" data-act="bg:off">✕ Entfernen</button>' : '') + '</div></div>'; }
-            case 'fontfile': return '<div class="set-bgbtns"><label class="btn btn-sm">📁 ' + esc(T('Schrift-Datei …')) + '<input type="file" accept=".ttf,.otf,.woff,.woff2,font/*" id="fontFile" hidden></label>'
+                + '<div class="set-bgbtns"><button type="button" class="btn btn-sm" data-act="bg:gal">\uE045 Eigene &amp; Galerie</button><label class="btn btn-sm">\uE043 Datei …<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" id="bgFile" hidden></label>'
+                + '<button type="button" class="btn btn-sm" data-act="bg:url">\uE013 Adresse</button>' + (u ? '<button type="button" class="btn btn-sm btn-danger" data-act="bg:off">✕ Entfernen</button>' : '') + '</div></div>'; }
+            case 'fontfile': return '<div class="set-bgbtns"><label class="btn btn-sm">\uE043 ' + esc(T('Schrift-Datei …')) + '<input type="file" accept=".ttf,.otf,.woff,.woff2,font/*" id="fontFile" hidden></label>'
                 + (v ? '<span class="vx-small" style="font-family:NexusCustom">Aa Bb 123 · ' + esc(T('eigene Schrift aktiv')) + '</span><button type="button" class="btn btn-sm btn-danger" data-act="font:off">✕ ' + esc(T('Entfernen')) + '</button>' : '') + '</div>';
             case 'time': return '<input type="time" data-k="' + k + '" value="' + esc(v) + '">';
             case 'textarea': return '<textarea data-k="' + k + '" rows="5" style="width:100%">' + esc(v) + '</textarea>';
-            case 'secret': return '<div class="nx-row" style="margin:0"><input type="text" readonly value="' + esc(v) + '" style="flex:1"><button type="button" class="btn btn-sm" data-act="token">♻ Neu</button></div>';
+            case 'secret': return '<div class="nx-row" style="margin:0"><input type="text" readonly value="' + esc(v) + '" style="flex:1"><button type="button" class="btn btn-sm" data-act="token">\uE00D Neu</button></div>';
             default: return '<input type="text" data-k="' + k + '" value="' + esc(v) + '" placeholder="' + esc(f.def) + '">';
         }
     }
@@ -736,15 +736,15 @@
         const ready = r.has_pass && r.linked, src = { sync: T('eigenes Abgleich-Passwort'), backup: T('Sicherungs-Passwort der Cloud-Sicherung') }[r.pass_source] || '';
         const conf = r.conflicts || [];
         box.innerHTML = '<p class="nx-hint">' + esc(T('Gleicht deine Einstellungen zwischen PC, Laptop und Handy ab – Ende-zu-Ende-verschlüsselt über deine Dashboard-Verbindung; der Server sieht nur unlesbare Daten. Geheimnisse, Tokens, Server-Adressen, Webhooks und gerätespezifische Werte (Ordner, Ports) bleiben auf jedem Gerät; der Energie-Modus auch. Je Einstellung gewinnt die jüngste Änderung.')) + '</p>'
-            + (!r.linked ? '<p class="nx-hint">⚠ ' + esc(T('Erst die Dashboard-Verbindung einrichten (Einstellungen → Verbindung).')) + '</p>' : '')
+            + (!r.linked ? '<p class="nx-hint">\uE01E ' + esc(T('Erst die Dashboard-Verbindung einrichten (Einstellungen → Verbindung).')) + '</p>' : '')
             + '<form class="nx-row" id="syncPassF"><input type="password" id="syncPass" autocomplete="new-password" minlength="10" placeholder="' + esc(r.pass_source === 'sync' ? T('Abgleich-Passwort ändern …') : T('Abgleich-Passwort (mind. 10 Zeichen)')) + '" aria-label="' + esc(T('Abgleich-Passwort')) + '" style="flex:1">'
-            + '<button class="btn btn-sm">🔑 ' + esc(T('Speichern')) + '</button>' + (r.pass_source === 'sync' ? '<button type="button" class="btn btn-sm" id="syncPassDel">' + esc(T('Entfernen')) + '</button>' : '') + '</form>'
-            + '<p class="vx-small">' + (src ? '🔐 ' + esc(T('Verschlüsselt mit')) + ': ' + esc(src) + ' · ' + esc(T('auf allen Geräten das gleiche eintragen')) : '⚠ ' + esc(T('Noch kein Passwort – lege ein Abgleich-Passwort fest (oder ein Sicherungs-Passwort in der Cloud-Sicherung).'))) + '</p>'
+            + '<button class="btn btn-sm">\uE028 ' + esc(T('Speichern')) + '</button>' + (r.pass_source === 'sync' ? '<button type="button" class="btn btn-sm" id="syncPassDel">' + esc(T('Entfernen')) + '</button>' : '') + '</form>'
+            + '<p class="vx-small">' + (src ? '\uE026 ' + esc(T('Verschlüsselt mit')) + ': ' + esc(src) + ' · ' + esc(T('auf allen Geräten das gleiche eintragen')) : '\uE01E ' + esc(T('Noch kein Passwort – lege ein Abgleich-Passwort fest (oder ein Sicherungs-Passwort in der Cloud-Sicherung).'))) + '</p>'
             + '<div class="nx-row"><label class="check"><input type="checkbox" id="syncOn"' + (r.on ? ' checked' : '') + (ready ? '' : ' disabled') + '> ' + esc(T('Automatisch abgleichen (beim Start und regelmäßig)')) + '</label>'
             + '<label>' + esc(T('Intervall')) + ' <select id="syncEvery">' + (r.every_opts || [5, 10, 30, 60]).map(m => '<option value="' + m + '"' + (m === r.every ? ' selected' : '') + '>' + m + ' min</option>').join('') + '</select></label>'
-            + '<button type="button" class="btn btn-sm btn-gold" id="syncNow"' + (ready ? '' : ' disabled') + '>🔄 ' + esc(T('Jetzt abgleichen')) + '</button></div>'
-            + '<p class="vx-small">' + esc(T('Dieses Gerät')) + ': <b>' + esc(r.device) + '</b>' + (r.last ? ' · ' + esc(T('zuletzt')) + ' ' + esc(UI.ago(r.last / 1000)) : '') + (r.rev ? ' · ' + esc(T('Stand')) + ' #' + r.rev : '') + (r.applied ? ' · ⬇ ' + r.applied : '') + (r.pushed ? ' · ⬆ ' + r.pushed : '') + (r.err ? ' · ⚠ ' + esc(r.err) : '') + '</p>'
-            + (conf.length ? '<details class="sync-conf"><summary>⚠ ' + esc(T('Konflikte')) + ' (' + conf.length + ')</summary><p class="vx-small">' + esc(T('Diese Einstellungen wurden hier und auf einem anderen Gerät geändert. Die jüngere Änderung hat gewonnen.')) + '</p><ul>'
+            + '<button type="button" class="btn btn-sm btn-gold" id="syncNow"' + (ready ? '' : ' disabled') + '>\uE00D ' + esc(T('Jetzt abgleichen')) + '</button></div>'
+            + '<p class="vx-small">' + esc(T('Dieses Gerät')) + ': <b>' + esc(r.device) + '</b>' + (r.last ? ' · ' + esc(T('zuletzt')) + ' ' + esc(UI.ago(r.last / 1000)) : '') + (r.rev ? ' · ' + esc(T('Stand')) + ' #' + r.rev : '') + (r.applied ? ' · \uE006 ' + r.applied : '') + (r.pushed ? ' · \uE007 ' + r.pushed : '') + (r.err ? ' · \uE01E ' + esc(r.err) : '') + '</p>'
+            + (conf.length ? '<details class="sync-conf"><summary>\uE01E ' + esc(T('Konflikte')) + ' (' + conf.length + ')</summary><p class="vx-small">' + esc(T('Diese Einstellungen wurden hier und auf einem anderen Gerät geändert. Die jüngere Änderung hat gewonnen.')) + '</p><ul>'
                 + conf.map(c => '<li><b>' + esc(T(c.label)) + '</b> <span class="vx-small">' + esc(UI.ago(c.at / 1000)) + (c.device ? ' · ' + esc(c.device) : '') + '</span><br>'
                     + esc(T('hier')) + ': <code>' + esc(c.mine) + '</code> · ' + esc(T('dort')) + ': <code>' + esc(c.theirs) + '</code> → ' + (c.won === 'mine' ? esc(T('hier gewonnen')) : esc(T('dort gewonnen')))
                     + (c.won === 'theirs' ? ' <button type="button" class="btn btn-sm" data-keep="' + esc(c.key) + '">' + esc(T('Meine behalten')) + '</button>' : '') + '</li>').join('')
@@ -764,12 +764,12 @@
         if (!r) return api('lsync_status').then(lanCard).catch(() => { box.innerHTML = ''; });
         const peers = r.hub.peers || [];
         box.innerHTML = '<p class="nx-hint">' + esc(T('Gleicht die Einstellungen zwischen zwei PCs direkt im WLAN ab – ohne Server, ohne Konto. Ein PC ist die Zentrale (Geräte-Verbindung an unter Werkzeuge → Geräte), der andere koppelt sich mit Adresse und 6-stelligem Code. Verschlüsselt mit deinem Sicherungs-Passwort.')) + '</p>'
-            + (r.role === 'peer' ? '<p>🔗 ' + esc(T('Gekoppelt mit')) + ' <b>' + esc(r.pc || r.host) + '</b> <span class="vx-small">(' + esc(r.host) + ')</span> <button type="button" class="btn btn-sm" id="lanUnpair">' + esc(T('Lösen')) + '</button></p>'
-                : r.role === 'hub' ? '<p>🏠 ' + esc(T('Dieser PC ist die Zentrale')) + (peers.length ? ' · ' + esc(T('gekoppelt')) + ': ' + peers.map(p => esc(p.name)).join(', ') : ' · ' + esc(T('noch kein anderer PC gekoppelt'))) + '</p>' : '')
-            + (r.role !== 'peer' ? '<div class="nx-row"><input type="text" id="lanAddr" placeholder="' + esc(T('Adresse des anderen PCs, z. B. 192.168.2.10')) + '" style="flex:1"><input type="text" id="lanPin" placeholder="123456" maxlength="7" style="width:90px" inputmode="numeric"><button type="button" class="btn btn-sm" id="lanPair">🔗 ' + esc(T('Koppeln')) + '</button></div>' : '')
-            + (!r.has_pass ? '<p class="nx-hint">⚠ ' + esc(T('Erst ein Sicherungs-Passwort festlegen (Cloud-Sicherung) – auf allen Geräten das gleiche.')) + '</p>' : '')
-            + (r.role !== 'off' ? '<div class="nx-row"><label class="check"><input type="checkbox" id="lanOn"' + (r.on ? ' checked' : '') + (r.has_pass ? '' : ' disabled') + '> ' + esc(T('Automatisch abgleichen (alle 10 Minuten)')) + '</label><button type="button" class="btn btn-sm" id="lanNow"' + (r.has_pass ? '' : ' disabled') + '>🔄 ' + esc(T('Jetzt abgleichen')) + '</button></div>'
-                + '<p class="vx-small">' + (r.last ? esc(T('zuletzt')) + ' ' + esc(UI.ago(r.last / 1000)) : '') + (r.rev ? ' · ' + esc(T('Stand')) + ' #' + r.rev : '') + (r.err ? ' · ⚠ ' + esc(r.err) : '') + '</p>' : '');
+            + (r.role === 'peer' ? '<p>\uE013 ' + esc(T('Gekoppelt mit')) + ' <b>' + esc(r.pc || r.host) + '</b> <span class="vx-small">(' + esc(r.host) + ')</span> <button type="button" class="btn btn-sm" id="lanUnpair">' + esc(T('Lösen')) + '</button></p>'
+                : r.role === 'hub' ? '<p>\uE03E ' + esc(T('Dieser PC ist die Zentrale')) + (peers.length ? ' · ' + esc(T('gekoppelt')) + ': ' + peers.map(p => esc(p.name)).join(', ') : ' · ' + esc(T('noch kein anderer PC gekoppelt'))) + '</p>' : '')
+            + (r.role !== 'peer' ? '<div class="nx-row"><input type="text" id="lanAddr" placeholder="' + esc(T('Adresse des anderen PCs, z. B. 192.168.2.10')) + '" style="flex:1"><input type="text" id="lanPin" placeholder="123456" maxlength="7" style="width:90px" inputmode="numeric"><button type="button" class="btn btn-sm" id="lanPair">\uE013 ' + esc(T('Koppeln')) + '</button></div>' : '')
+            + (!r.has_pass ? '<p class="nx-hint">\uE01E ' + esc(T('Erst ein Sicherungs-Passwort festlegen (Cloud-Sicherung) – auf allen Geräten das gleiche.')) + '</p>' : '')
+            + (r.role !== 'off' ? '<div class="nx-row"><label class="check"><input type="checkbox" id="lanOn"' + (r.on ? ' checked' : '') + (r.has_pass ? '' : ' disabled') + '> ' + esc(T('Automatisch abgleichen (alle 10 Minuten)')) + '</label><button type="button" class="btn btn-sm" id="lanNow"' + (r.has_pass ? '' : ' disabled') + '>\uE00D ' + esc(T('Jetzt abgleichen')) + '</button></div>'
+                + '<p class="vx-small">' + (r.last ? esc(T('zuletzt')) + ' ' + esc(UI.ago(r.last / 1000)) : '') + (r.rev ? ' · ' + esc(T('Stand')) + ' #' + r.rev : '') + (r.err ? ' · \uE01E ' + esc(r.err) : '') + '</p>' : '');
         const done = x => { if (x.msg) toast(x.msg); lanCard(x); }, bad = x => toast(x.message, true);
         const b = id => document.getElementById(id);
         if (b('lanPair')) b('lanPair').onclick = () => api('lsync_pair', { addr: b('lanAddr').value, pin: b('lanPin').value }).then(done).catch(bad);
@@ -783,8 +783,8 @@
         api('portable_state').then(p => {
             if (!p.portable) { sec.hidden = true; return; }
             sec.hidden = false;
-            box.innerHTML = p.on_stick ? '<p>✅ ' + esc(T('Alle Daten liegen auf dem Stick')) + ': <code>' + esc(p.dir) + '</code></p>'
-                : '<p class="nx-hint">' + esc(T('Du nutzt die portable Version. Auf Wunsch liegen alle Daten (Konto, Einstellungen, Datenbank) neben der .exe – dann nimmst du VRC Nexus komplett auf dem Stick mit.')) + '</p><button type="button" class="btn btn-sm btn-gold" id="portMove">📦 ' + esc(T('Daten auf den Stick verschieben')) + '</button>';
+            box.innerHTML = p.on_stick ? '<p>\uE01F ' + esc(T('Alle Daten liegen auf dem Stick')) + ': <code>' + esc(p.dir) + '</code></p>'
+                : '<p class="nx-hint">' + esc(T('Du nutzt die portable Version. Auf Wunsch liegen alle Daten (Konto, Einstellungen, Datenbank) neben der .exe – dann nimmst du VRC Nexus komplett auf dem Stick mit.')) + '</p><button type="button" class="btn btn-sm btn-gold" id="portMove">\uE05F ' + esc(T('Daten auf den Stick verschieben')) + '</button>';
             const b = $('#portMove'); if (b) b.onclick = async () => (await UI.confirmAsk(T('Daten jetzt neben die portable Datei kopieren und neu starten?'))) && api('portable_move').then(x => toast(x.msg)).catch(x => toast(x.message, true));
         }).catch(() => { sec.hidden = true; });
     }
@@ -796,8 +796,8 @@
         api('ctools_perf').then(p => {
             const tile = (i, l, v, warn) => '<div class="perf-tile' + (warn ? ' warn' : '') + '"><span>' + i + '</span><b>' + esc(String(v)) + '</b><small>' + esc(T(l)) + '</small></div>';
             const up = p.uptime_s > 3600 ? Math.floor(p.uptime_s / 3600) + ' h ' + Math.floor(p.uptime_s % 3600 / 60) + ' min' : Math.floor(p.uptime_s / 60) + ' min';
-            box.innerHTML = tile('🧠', 'Arbeitsspeicher', p.mem_mb + ' MB', p.mem_mb > 900) + tile('⚙', 'CPU (Hintergrund)', p.cpu === null ? '…' : p.cpu + ' %', p.cpu > 25)
-                + tile('⏱', 'Verzögerung', p.lag_ms + ' ms', p.lag_ms > 200) + tile('🗄', 'Datenbank', p.db_kb > 1024 ? (p.db_kb / 1024).toFixed(1) + ' MB' : p.db_kb + ' KB') + tile('🔌', 'API-Verbindungen', p.conns) + tile('🕒', 'Läuft seit', up);
+            box.innerHTML = tile('\uE06B', 'Arbeitsspeicher', p.mem_mb + ' MB', p.mem_mb > 900) + tile('\uE03B', 'CPU (Hintergrund)', p.cpu === null ? '…' : p.cpu + ' %', p.cpu > 25)
+                + tile('\uE02A', 'Verzögerung', p.lag_ms + ' ms', p.lag_ms > 200) + tile('\uE056', 'Datenbank', p.db_kb > 1024 ? (p.db_kb / 1024).toFixed(1) + ' MB' : p.db_kb + ' KB') + tile('\uE065', 'API-Verbindungen', p.conns) + tile('\uE02A', 'Läuft seit', up);
             if (box.isConnected) perfT = setTimeout(perfCard, 3000);
         }).catch(() => { box.innerHTML = ''; });
     }
@@ -806,7 +806,7 @@
         const box = $('#sdApps'); if (!box) return;
         api('ctools_apps').then(d => {
             const opt = cur => Object.entries(d.scopes).map(([k, v]) => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(T(v[0])) + '</option>').join('');
-            box.innerHTML = (fresh ? '<div class="nx-row lic-new"><code style="flex:1;word-break:break-all">' + esc(fresh) + '</code><button type="button" class="btn btn-sm" data-ak="copy" data-k="' + esc(fresh) + '">📋</button></div><p class="nx-hint">⚠ ' + esc(T('Nur jetzt sichtbar – gespeichert wird nur eine Prüfsumme.')) + '</p>' : '')
+            box.innerHTML = (fresh ? '<div class="nx-row lic-new"><code style="flex:1;word-break:break-all">' + esc(fresh) + '</code><button type="button" class="btn btn-sm" data-ak="copy" data-k="' + esc(fresh) + '">\uE005</button></div><p class="nx-hint">\uE01E ' + esc(T('Nur jetzt sichtbar – gespeichert wird nur eine Prüfsumme.')) + '</p>' : '')
                 + (d.apps.length ? d.apps.map(a => '<div class="nx-row"><b style="flex:1">' + esc(a.name) + '</b><select data-ak="scope" data-id="' + esc(a.id) + '">' + opt(a.scope) + '</select><span class="vx-small">' + (a.last ? esc(T('zuletzt')) + ' ' + new Date(a.last).toLocaleString(nxLoc()) : esc(T('noch nie benutzt'))) + '</span><button type="button" class="btn btn-sm btn-danger" data-ak="revoke" data-id="' + esc(a.id) + '">' + esc(T('Sperren')) + '</button></div>').join('') : '<p class="vx-small">' + esc(T('Noch keine App-Schlüssel.')) + '</p>')
                 + '<form class="nx-row" id="sdAppNew"><input type="text" name="name" maxlength="40" placeholder="' + esc(T('Name der App, z. B. Mein Overlay')) + '" style="flex:1"><select name="scope">' + opt('read') + '</select><button class="btn btn-sm btn-gold">＋ ' + esc(T('Schlüssel erzeugen')) + '</button></form>'
                 + '<details class="vx-small"><summary>' + esc(T('Was darf welche Stufe?')) + '</summary><ul>' + Object.values(d.scopes).map(v => '<li><b>' + esc(T(v[0])) + '</b> – ' + esc(T(v[1])) + '</li>').join('') + '</ul></details>';
@@ -824,25 +824,25 @@
         const l = d.license;
         if (!l || !l.has) {   // 8.4: noch kein Schlüssel – vergebene Tags kommen trotzdem automatisch, hier auch per Knopf
             if (!l) { box.innerHTML = ''; return; }
-            box.innerHTML = '<div class="nx-row"><button type="button" class="btn btn-sm" id="licFetch">🏷 ' + esc(T('Tags abrufen')) + '</button><button type="button" class="btn btn-sm" data-lic2="load">🔑 ' + esc(T('Meine Schlüssel & Geräte')) + '</button><span class="nx-hint">' + esc(T('Von der Besitzerin vergebene Tags kommen automatisch über deine GhostID – du musst nichts eintippen.')) + (l.auto && l.auto.err ? ' ⚠ ' + esc(l.auto.err) : '') + '</span></div><div id="lic2Box"></div>';
+            box.innerHTML = '<div class="nx-row"><button type="button" class="btn btn-sm" id="licFetch">\uE050 ' + esc(T('Tags abrufen')) + '</button><button type="button" class="btn btn-sm" data-lic2="load">\uE028 ' + esc(T('Meine Schlüssel & Geräte')) + '</button><span class="nx-hint">' + esc(T('Von der Besitzerin vergebene Tags kommen automatisch über deine GhostID – du musst nichts eintippen.')) + (l.auto && l.auto.err ? ' \uE01E ' + esc(l.auto.err) : '') + '</span></div><div id="lic2Box"></div>';
             const bf = $('#licFetch');
             if (bf) bf.onclick = () => { bf.disabled = true; api('lic_fetch').then(x => { toast(x.msg); licCard({ license: x.license }); if (window.NexusNsfw) window.NexusNsfw.refresh(); }).catch(x => { toast(x.message, true); bf.disabled = false; }); };
             return;
         }
-        const ST = { ok: ['✔', T('gültig'), 'ok'], expiring: ['⏳', T('läuft bald ab'), 'warn'], expired: ['⌛', T('abgelaufen'), 'bad'], revoked: ['⛔', T('gesperrt'), 'bad'], invalid: ['⚠', T('ungültig'), 'bad'] }[l.status] || ['', l.status, ''];
+        const ST = { ok: ['\uE00C', T('gültig'), 'ok'], expiring: ['\uE02B', T('läuft bald ab'), 'warn'], expired: ['\uE02B', T('abgelaufen'), 'bad'], revoked: ['\uE024', T('gesperrt'), 'bad'], invalid: ['\uE01E', T('ungültig'), 'bad'] }[l.status] || ['', l.status, ''];
         const dt = ts => ts ? new Date(ts * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE') : '';
-        box.innerHTML = '<div class="lic-card lic-' + ST[2] + '"><div class="lic-head"><b>🔑 ' + esc(T('Deine Lizenz')) + '</b><span class="lic-st">' + ST[0] + ' ' + esc(ST[1]) + '</span></div>'
+        box.innerHTML = '<div class="lic-card lic-' + ST[2] + '"><div class="lic-head"><b>\uE028 ' + esc(T('Deine Lizenz')) + '</b><span class="lic-st">' + ST[0] + ' ' + esc(ST[1]) + '</span></div>'
             + '<div class="lic-roles">' + (window.NexusTags ? (l.owner ? window.NexusTags.chips(['owner'].concat(l.roles || [])) : window.NexusTags.chips(l.tags && l.tags.length ? l.tags : l.roles))
-                : (l.role_names || []).map(n => '<span class="vx-pill">' + esc(n) + '</span>').join('') + (l.owner ? '<span class="vx-pill" style="--pc:#f3c262">👑 ' + esc(T('Besitzerin')) + '</span>' : '')) + '</div>'
+                : (l.role_names || []).map(n => '<span class="vx-pill">' + esc(n) + '</span>').join('') + (l.owner ? '<span class="vx-pill" style="--pc:#f3c262">\uE064 ' + esc(T('Besitzerin')) + '</span>' : '')) + '</div>'
             + (!l.owner && (l.tags || []).some(k => window.NexusTags && window.NexusTags.META[k] && window.NexusTags.META[k][3] === 'look') ? '<p class="nx-hint">' + esc(T('Optische Tags sind Abzeichen – sie geben keine Rechte.')) + '</p>' : '')
             + (l.owner ? '' : '<dl class="lic-facts">' + (l.exp ? '<dt>' + esc(T('Gültig bis')) + '</dt><dd>' + esc(dt(l.exp)) + (l.days_left !== null && l.status !== 'expired' ? ' · ' + esc(T('noch')) + ' ' + l.days_left + ' ' + esc(T('Tage')) : '') + '</dd>' : '<dt>' + esc(T('Gültig bis')) + '</dt><dd>∞ ' + esc(T('unbegrenzt')) + '</dd>')
                 + (l.iat ? '<dt>' + esc(T('Ausgestellt')) + '</dt><dd>' + esc(dt(l.iat)) + '</dd>' : '') + (l.note ? '<dt>' + esc(T('Notiz')) + '</dt><dd>' + esc(l.note) + '</dd>' : '')
                 + '<dt>' + esc(T('Schlüssel-ID')) + '</dt><dd><code>' + esc(l.id || '–') + '</code></dd>'
-                + '<dt>' + esc(T('Online geprüft')) + '</dt><dd>' + (l.online && l.online.at ? (l.online.valid ? '✔ ' : '⚠ ') + esc(new Date(l.online.at).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE')) + (l.online.reason ? ' – ' + esc(l.online.reason) : '') : esc(T('noch nie'))) + '</dd></dl>')
-            + (l.reason ? '<p class="nx-hint">⚠ ' + esc(l.reason) + '</p>' : '')
-            + (l.owner ? '' : '<div class="nx-row"><button type="button" class="btn btn-sm" id="licCheck">🌐 ' + esc(T('Online prüfen')) + '</button><button type="button" class="btn btn-sm" id="licFetch">🏷 ' + esc(T('Tags abrufen')) + '</button>'
-                + '<button type="button" class="btn btn-sm" data-lic2="load">🔑 ' + esc(T('Meine Schlüssel & Geräte')) + '</button>'
-                + (l.auto && l.auto.err ? '<span class="nx-hint">⚠ ' + esc(l.auto.err) + '</span>' : l.auto && l.auto.at ? '<span class="nx-hint">' + esc(T('Tags zuletzt abgerufen')) + ' ' + esc(new Date(l.auto.at).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE')) + '</span>' : '') + (l.status === 'expiring' || l.status === 'expired' ? '<span class="nx-hint">' + esc(T('Zum Verlängern bei der Besitzerin melden – du bekommst einen neuen Schlüssel.')) + '</span>' : '') + '</div><div id="lic2Box"></div>') + '</div>';
+                + '<dt>' + esc(T('Online geprüft')) + '</dt><dd>' + (l.online && l.online.at ? (l.online.valid ? '\uE00C ' : '\uE01E ') + esc(new Date(l.online.at).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE')) + (l.online.reason ? ' – ' + esc(l.online.reason) : '') : esc(T('noch nie'))) + '</dd></dl>')
+            + (l.reason ? '<p class="nx-hint">\uE01E ' + esc(l.reason) + '</p>' : '')
+            + (l.owner ? '' : '<div class="nx-row"><button type="button" class="btn btn-sm" id="licCheck">\uE03D ' + esc(T('Online prüfen')) + '</button><button type="button" class="btn btn-sm" id="licFetch">\uE050 ' + esc(T('Tags abrufen')) + '</button>'
+                + '<button type="button" class="btn btn-sm" data-lic2="load">\uE028 ' + esc(T('Meine Schlüssel & Geräte')) + '</button>'
+                + (l.auto && l.auto.err ? '<span class="nx-hint">\uE01E ' + esc(l.auto.err) + '</span>' : l.auto && l.auto.at ? '<span class="nx-hint">' + esc(T('Tags zuletzt abgerufen')) + ' ' + esc(new Date(l.auto.at).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE')) + '</span>' : '') + (l.status === 'expiring' || l.status === 'expired' ? '<span class="nx-hint">' + esc(T('Zum Verlängern bei der Besitzerin melden – du bekommst einen neuen Schlüssel.')) + '</span>' : '') + '</div><div id="lic2Box"></div>') + '</div>';
         const bf = $('#licFetch');
         if (bf) bf.onclick = () => { bf.disabled = true; api('lic_fetch').then(x => { toast(x.msg); licCard({ license: x.license }); if (window.NexusNsfw) window.NexusNsfw.refresh(); }).catch(x => { toast(x.message, true); bf.disabled = false; }); };
         const b = $('#licCheck');
@@ -852,12 +852,12 @@
     function lic2Render(d) {
         const box = $('#lic2Box');
         if (!box) return;
-        const ST = { valid: '✔ ' + T('gültig'), expiring: '⏳ ' + T('läuft bald ab'), expired: '⌛ ' + T('abgelaufen'), revoked: '⛔ ' + T('gesperrt') };
+        const ST = { valid: '\uE00C ' + T('gültig'), expiring: '\uE02B ' + T('läuft bald ab'), expired: '\uE02B ' + T('abgelaufen'), revoked: '\uE024 ' + T('gesperrt') };
         const dt = ts => ts ? new Date(ts * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE') : '';
         const tags = k => window.NexusTags ? window.NexusTags.chips(k.tags) : k.tags.map(x => '<span class="vx-pill">' + esc(x) + '</span>').join('');
         box.innerHTML = '<div class="lic2">' + (d.keys.length ? d.keys.map(k => '<div class="lic2-key"><div class="nx-row"><span class="lic2-tags">' + tags(k) + '</span><span class="nx-hint">' + esc(ST[k.status] || k.status)
                 + ' · ' + (k.exp ? esc(T('Gültig bis')) + ' ' + esc(dt(k.exp)) : '∞ ' + esc(T('unbegrenzt'))) + ' · <code>' + esc(k.id) + '</code>' + (k.transfer_pending ? ' · ' + esc(T('Übertragung wartet auf Bestätigung')) : '') + '</span></div>'
-                + (k.devices.length ? '<ul class="lic2-dev">' + k.devices.map(v => '<li><span>💻 ' + esc(v.name) + (v.version ? ' <small>v' + esc(v.version) + '</small>' : '') + ' <small class="nx-hint">' + (v.removed ? esc(v.removed_by === 'revoked' ? T('durch die Sperre entzogen') : T('entfernt')) : esc(T('zuletzt geprüft')) + ' ' + esc(dt(v.last_seen))) + '</small></span>'
+                + (k.devices.length ? '<ul class="lic2-dev">' + k.devices.map(v => '<li><span>\uE05A ' + esc(v.name) + (v.version ? ' <small>v' + esc(v.version) + '</small>' : '') + ' <small class="nx-hint">' + (v.removed ? esc(v.removed_by === 'revoked' ? T('durch die Sperre entzogen') : T('entfernt')) : esc(T('zuletzt geprüft')) + ' ' + esc(dt(v.last_seen))) + '</small></span>'
                     + (!v.removed ? '<button type="button" class="btn btn-sm" data-lic2="dev" data-kid="' + esc(k.id) + '" data-dev="' + v.id + '" data-on="0">✕ ' + esc(T('Entfernen')) + '</button>'
                         : (k.status === 'valid' || k.status === 'expiring') ? '<button type="button" class="btn btn-sm" data-lic2="dev" data-kid="' + esc(k.id) + '" data-dev="' + v.id + '" data-on="1">↺ ' + esc(T('Wieder zulassen')) + '</button>' : '') + '</li>').join('') + '</ul>'
                     : '<p class="nx-hint">' + esc(T('Noch kein Gerät gemeldet.')) + '</p>') + '</div>').join('')
@@ -877,7 +877,7 @@
         const box = $('#lic2Box');
         b.disabled = true;
         const done = () => { b.disabled = false; };
-        if (b.dataset.lic2 === 'load') api('lic_my').then(d => { lic2Render(d); done(); }).catch(x => { if (box) box.innerHTML = '<p class="nx-hint">⚠ ' + esc(x.message === 'Erst das Nexus-Konto verbinden (Mit GhostNode verbinden).' ? T('Erst die GhostID verbinden (Mit GhostNode verbinden).') : x.message) + '</p>'; done(); });
+        if (b.dataset.lic2 === 'load') api('lic_my').then(d => { lic2Render(d); done(); }).catch(x => { if (box) box.innerHTML = '<p class="nx-hint">\uE01E ' + esc(x.message === 'Erst das Nexus-Konto verbinden (Mit GhostNode verbinden).' ? T('Erst die GhostID verbinden (Mit GhostNode verbinden).') : x.message) + '</p>'; done(); });
         if (b.dataset.lic2 === 'dev') api('lic_dev', { kid: b.dataset.kid, dev: b.dataset.dev, on: b.dataset.on }).then(d => { toast(d.msg); lic2Render(d); }).catch(x => { toast(x.message, true); done(); });
     });
     /** fertige Adressen für OBS (Browser-Quelle) */
@@ -888,14 +888,14 @@
         api('backup_status').then(d => {
             const c = d.cfg, mb = n => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
             box.innerHTML = (msg ? '<p class="nx-hint">' + esc(msg) + '</p>' : '')
-                + (!d.linked ? '<p class="nx-hint">⚠ Erst oben die Dashboard-Verbindung einrichten (Adresse + Geräte-Token).</p>' : '')
+                + (!d.linked ? '<p class="nx-hint">\uE01E Erst oben die Dashboard-Verbindung einrichten (Adresse + Geräte-Token).</p>' : '')
                 + '<p class="nx-hint">Sichert die App-Daten (Spiel-Log, Notizen, Makros, Automatik, Sammlungen, Punkte, Einstellungen …) <b>verschlüsselt</b> in dein Dashboard. Ohne dein Sicherungs-Passwort kann niemand sie öffnen – auch der Server nicht.</p>'
                 + '<form class="nx-row" id="bkPass"><input type="password" name="pass" placeholder="' + (d.has_pass ? '•••••••• gespeichert – neu eingeben zum Ändern' : 'Sicherungs-Passwort (mind. 8 Zeichen)') + '" autocomplete="new-password" style="flex:1"><button class="btn btn-sm">Passwort speichern</button></form>'
                 + '<form class="nx-row" id="bkCfg"><label class="check small"><input type="checkbox" name="auto"' + (c.auto ? ' checked' : '') + '> automatisch einmal am Tag</label><label class="check small"><input type="checkbox" name="plugins"' + (c.plugins !== false ? ' checked' : '') + '> Plugin-Daten mitsichern (ohne Zugangsdaten)</label><label class="small">behalten: <input type="number" name="keep" value="' + c.keep + '" min="1" max="20" style="width:60px"></label><button class="btn btn-sm">Speichern</button></form>'
-                + '<div class="nx-row"><button type="button" class="btn btn-gold" data-bk="now"' + (d.has_pass && d.linked && !d.busy ? '' : ' disabled') + '>☁ Jetzt sichern</button>'
-                + '<span class="nx-hint">' + (d.busy ? '⏳ ' + (d.busy.kind === 'upload' ? 'lädt hoch' : 'lädt herunter') + ' … ' + (d.busy.total ? Math.round(d.busy.done / d.busy.total * 100) + ' %' : '') : c.last ? 'zuletzt gesichert ' + UI.ago(c.last) : 'noch nie gesichert') + (c.last_error ? ' · ⚠ ' + esc(c.last_error) : '') + '</span></div>'
-                + (d.error ? '<p class="nx-hint">⚠ ' + esc(d.error) + '</p>' : '')
-                + (d.plugin_restore ? '<p class="nx-hint">🧩 Plugin-Daten aus der Sicherung: ' + (d.plugin_restore.applied.length ? esc(d.plugin_restore.applied.join(', ')) + ' eingespielt' : 'nichts eingespielt') + (d.plugin_restore.skipped.length ? ' · übersprungen: ' + esc(d.plugin_restore.skipped.map(x => x.id + ' (' + x.why + ')').join(', ')) : '') + '</p>' : '')
+                + '<div class="nx-row"><button type="button" class="btn btn-gold" data-bk="now"' + (d.has_pass && d.linked && !d.busy ? '' : ' disabled') + '>\uE058 Jetzt sichern</button>'
+                + '<span class="nx-hint">' + (d.busy ? '\uE02B ' + (d.busy.kind === 'upload' ? 'lädt hoch' : 'lädt herunter') + ' … ' + (d.busy.total ? Math.round(d.busy.done / d.busy.total * 100) + ' %' : '') : c.last ? 'zuletzt gesichert ' + UI.ago(c.last) : 'noch nie gesichert') + (c.last_error ? ' · \uE01E ' + esc(c.last_error) : '') + '</span></div>'
+                + (d.error ? '<p class="nx-hint">\uE01E ' + esc(d.error) + '</p>' : '')
+                + (d.plugin_restore ? '<p class="nx-hint">\uE05E Plugin-Daten aus der Sicherung: ' + (d.plugin_restore.applied.length ? esc(d.plugin_restore.applied.join(', ')) + ' eingespielt' : 'nichts eingespielt') + (d.plugin_restore.skipped.length ? ' · übersprungen: ' + esc(d.plugin_restore.skipped.map(x => x.id + ' (' + x.why + ')').join(', ')) : '') + '</p>' : '')
                 + (d.backups && d.backups.length ? '<table class="ol-tab"><tbody>' + d.backups.map(b => '<tr><td>' + esc(UI.isoDT(b.created * 1000)) + '</td><td>' + mb(b.size) + '</td><td class="small">' + esc(b.device) + ' · ' + esc(b.version) + (b.note ? ' · ' + esc(b.note) : '') + '</td>'
                     + '<td><button type="button" class="btn btn-sm" data-bk="restore" data-id="' + esc(b.id) + '">↩ Wiederherstellen</button><button type="button" class="nc-x" data-bk="del" data-id="' + esc(b.id) + '">✕</button></td></tr>').join('') + '</tbody></table>' : (d.linked ? '<p class="nx-hint">Noch keine Sicherungen im Dashboard.</p>' : ''));
             if (d.busy) setTimeout(() => backupPanel(), 1000);
@@ -904,8 +904,8 @@
     document.addEventListener('submit', e => {
         if (e.target.id !== 'nsUnlock') return;
         e.preventDefault();
-        api('nsfw_unlock', { token: e.target.token.value }).then(d => { toast(d.msg); e.target.reset(); const m = $('#nsUnlockMsg'); if (m) m.textContent = d.access.key ? '✔ ' + (d.access.roles || []).join(', ') : ''; if (window.NexusNsfw) window.NexusNsfw.refresh(); })
-            .catch(x => { toast(x.message, true); const m = $('#nsUnlockMsg'); if (m) m.textContent = '⚠ ' + x.message; });
+        api('nsfw_unlock', { token: e.target.token.value }).then(d => { toast(d.msg); e.target.reset(); const m = $('#nsUnlockMsg'); if (m) m.textContent = d.access.key ? '\uE00C ' + (d.access.roles || []).join(', ') : ''; if (window.NexusNsfw) window.NexusNsfw.refresh(); })
+            .catch(x => { toast(x.message, true); const m = $('#nsUnlockMsg'); if (m) m.textContent = '\uE01E ' + x.message; });
     });
     document.addEventListener('click', e => { if (e.target.id === 'nsLock') api('nsfw_unlock', { token: '' }).then(d => { toast(d.msg); if (window.NexusNsfw) window.NexusNsfw.refresh(); }); });
     document.addEventListener('submit', e => {
@@ -924,8 +924,8 @@
         const base = 'http://127.0.0.1:' + (s['int.api_port'] || 17865) + '/', tok = encodeURIComponent(s['int.api_token'] || '');
         const row = (label, url, hint) => '<div class="set-row"><div><b>' + label + '</b><div class="nx-hint">' + hint + '</div></div><div class="nx-row" style="margin:0;flex-wrap:nowrap"><input type="text" readonly value="' + esc(url) + '" style="width:340px" data-selectall>'
             + '<button type="button" class="btn btn-sm" data-copy="' + esc(url) + '">⧉</button><a class="btn btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener">Test ↗</a></div></div>';
-        return '<div class="set-sec"><h3>📺 OBS / Streamlabs – Adressen für „Browser“-Quellen</h3>'
-            + (s['int.obs'] ? '' : '<p class="nx-hint">⚠ Erst oben „Browser-Quelle für OBS/Streamlabs“ einschalten.</p>')
+        return '<div class="set-sec"><h3>\uE047 OBS / Streamlabs – Adressen für „Browser“-Quellen</h3>'
+            + (s['int.obs'] ? '' : '<p class="nx-hint">\uE01E Erst oben „Browser-Quelle für OBS/Streamlabs“ einschalten.</p>')
             + row('Info-Leiste', base + 'obs?token=' + tok, 'Welt, Spieler, Zeit, Musik, Chatbox. Größe z. B. 900 × 220, Hintergrund transparent.')
             + row('Stream-Chat', base + 'chat?token=' + tok, 'Twitch/YouTube-Chat + Punkte-Einlösungen (Stream-Bot). z. B. 420 × 600.')
             + row('Stream-Leiste oben', base + 'bar?token=' + tok, 'Welt, Laufband mit Unterstützern und Infos, Puls, Song, Ziel und Umfrage. Größe 1920 × 260, ganz oben über den Stream legen (&amp;pos=bottom für unten).')
@@ -953,7 +953,7 @@
         if (!audMeter) return;
         clearInterval(audMeter.t); try { audMeter.stream.getTracks().forEach(t => t.stop()); audMeter.ctx.close(); } catch (e) { /* egal */ }
         audMeter = null;
-        const b = $('#audMeterBtn'); if (b) b.textContent = '🎙 ' + T('Pegel testen');
+        const b = $('#audMeterBtn'); if (b) b.textContent = '\uE04B ' + T('Pegel testen');
         const bar = $('#audBar'); if (bar) { bar.firstElementChild.style.width = '0'; bar.setAttribute('aria-valuenow', '0'); }
     }
     async function audioCard() {
@@ -971,11 +971,11 @@
                     + (!hit && (id || label) ? '<option value="' + esc(id) + '" data-label="' + esc(label) + '" selected>' + esc((label || T('gespeichertes Gerät')) + ' (' + T('nicht verbunden') + ')') + '</option>' : '') + '</select>';
             };
             const row = (label, hint, inner) => '<div class="set-row"><div><b>' + esc(label) + '</b>' + (hint ? '<div class="nx-hint">' + esc(hint) + '</div>' : '') + '</div>' + inner + '</div>';
-            box.innerHTML = (MOBILE ? '' : row('🎙 ' + T('Mikrofon'), T('Für Sprache → Text, Anrufe, Sprachräume und Musik-Visualisierung. Eine eigene Wahl in der jeweiligen Funktion hat Vorrang.'), sel(mics, s['audio.mic_id'], s['audio.mic_label'], 'mic')))
-                + (canOut ? row('🔈 ' + T('Ausgabegerät'), T('Für Sprachausgabe, Anrufe, Sprachräume und Testton.'), sel(outs, s['audio.out_id'], s['audio.out_label'], 'out')) : '')
-                + row('🎙 ' + T('Pegel testen'), T('Zeigt live, was das Mikrofon hört – endet, sobald du die Seite verlässt.'),
-                    '<div class="nx-row" style="margin:0;flex-wrap:nowrap"><button type="button" class="btn btn-sm" id="audMeterBtn">🎙 ' + esc(T('Pegel testen')) + '</button><div class="aud-bar" id="audBar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="' + esc(T('Mikrofon-Pegel')) + '"><i></i></div></div>')
-                + row('🔔 ' + T('Testton'), T('Spielt kurz drei Töne mit der eingestellten Lautstärke auf dem Ausgabegerät.'), '<button type="button" class="btn btn-sm" id="audTone">🔔 ' + esc(T('Testton abspielen')) + '</button>');
+            box.innerHTML = (MOBILE ? '' : row('\uE04B ' + T('Mikrofon'), T('Für Sprache → Text, Anrufe, Sprachräume und Musik-Visualisierung. Eine eigene Wahl in der jeweiligen Funktion hat Vorrang.'), sel(mics, s['audio.mic_id'], s['audio.mic_label'], 'mic')))
+                + (canOut ? row('\uE049 ' + T('Ausgabegerät'), T('Für Sprachausgabe, Anrufe, Sprachräume und Testton.'), sel(outs, s['audio.out_id'], s['audio.out_label'], 'out')) : '')
+                + row('\uE04B ' + T('Pegel testen'), T('Zeigt live, was das Mikrofon hört – endet, sobald du die Seite verlässt.'),
+                    '<div class="nx-row" style="margin:0;flex-wrap:nowrap"><button type="button" class="btn btn-sm" id="audMeterBtn">\uE04B ' + esc(T('Pegel testen')) + '</button><div class="aud-bar" id="audBar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="' + esc(T('Mikrofon-Pegel')) + '"><i></i></div></div>')
+                + row('\uE030 ' + T('Testton'), T('Spielt kurz drei Töne mit der eingestellten Lautstärke auf dem Ausgabegerät.'), '<button type="button" class="btn btn-sm" id="audTone">\uE030 ' + esc(T('Testton abspielen')) + '</button>');
         };
         draw([], []);
         const [mics, outs] = await Promise.all([MOBILE ? [] : NA.devices('audioinput', true), canOut ? NA.devices('audiooutput', false) : []]);
@@ -988,7 +988,7 @@
             saveSet(el.dataset.aud === 'mic' ? { 'audio.mic_id': id, 'audio.mic_label': label } : { 'audio.out_id': id, 'audio.out_label': label }, true).then(() => { NA.changed(); toast('Gespeichert.'); });
         };
         box.onclick = async e => {
-            if (e.target.closest('#audTone')) { try { await NA.testTone(); } catch (x) { toast('⚠ ' + x.message, true); } return; }
+            if (e.target.closest('#audTone')) { try { await NA.testTone(); } catch (x) { toast('\uE01E ' + x.message, true); } return; }
             if (!e.target.closest('#audMeterBtn')) return;
             if (audMeter) return audioMeterStop();
             try {
@@ -1004,8 +1004,8 @@
                     bar.firstElementChild.style.width = pct + '%'; bar.setAttribute('aria-valuenow', String(pct));
                 }, 80);
                 audMeter = { stream, ctx, t };
-                $('#audMeterBtn').textContent = '⏹ ' + T('Stopp');
-            } catch (x) { toast('⚠ ' + T('Mikrofon nicht verfügbar') + ' (' + (x.name || x.message) + ')', true); }
+                $('#audMeterBtn').textContent = '\uE036 ' + T('Stopp');
+            } catch (x) { toast('\uE01E ' + T('Mikrofon nicht verfügbar') + ' (' + (x.name || x.message) + ')', true); }
         };
     }
     function renderSettings() {
@@ -1019,31 +1019,31 @@
         const fields = d.schema.fields.filter(f => f.tab === setTab && visible(f));
         const secs = [...new Set(fields.map(f => f.section))];
         const extra = {
-            audio: '<div class="set-sec"><h3>🎛 ' + esc(T('Geräte & Test')) + '</h3><div id="audBox"></div></div>',   // 9.3
-            system: '<div class="set-sec"><h3>🔄 ' + esc(T('Einstellungs-Abgleich')) + '</h3><div id="syncBox"></div></div><div class="set-sec" id="portSec" hidden><h3>📦 ' + esc(T('Portable vom Stick')) + '</h3><div id="portBox"></div></div>' + (MOBILE ? '' : '<div class="set-sec"><h3>🏠 ' + esc(T('Heimnetz-Abgleich (ohne Cloud)')) + '</h3><div id="lanBox"></div></div>')
-                + '<div class="set-sec"><h3>Aktionen</h3><div class="nx-row"><button type="button" class="btn btn-sm" data-act="backup">💾 Datenbank jetzt sichern</button><button type="button" class="btn btn-sm" data-act="f:backups">📂 Sicherungen</button>'
-                + '<button type="button" class="btn btn-sm" data-act="f:nexus">📂 Datenordner</button></div></div>',
-            ui: '<div class="set-sec"><h3>🎨 ' + esc(T('Eigene Themes & Marktplatz')) + '</h3><div id="thBox"></div></div>'   // 8.0.5
-                + '<div class="set-sec"><h3>🌍 ' + esc(T('Community-Übersetzungen')) + '</h3><div id="i18cBox"></div></div>'   // 9.2
-                + (MOBILE ? '<div class="set-sec"><h3>🔄 ' + esc(T('Einstellungs-Abgleich')) + '</h3><div id="syncBox"></div></div>' : ''),   // 9.2: Abgleich auch auf dem Handy
+            audio: '<div class="set-sec"><h3>\uE03B ' + esc(T('Geräte & Test')) + '</h3><div id="audBox"></div></div>',   // 9.3
+            system: '<div class="set-sec"><h3>\uE00D ' + esc(T('Einstellungs-Abgleich')) + '</h3><div id="syncBox"></div></div><div class="set-sec" id="portSec" hidden><h3>\uE05F ' + esc(T('Portable vom Stick')) + '</h3><div id="portBox"></div></div>' + (MOBILE ? '' : '<div class="set-sec"><h3>\uE03E ' + esc(T('Heimnetz-Abgleich (ohne Cloud)')) + '</h3><div id="lanBox"></div></div>')
+                + '<div class="set-sec"><h3>Aktionen</h3><div class="nx-row"><button type="button" class="btn btn-sm" data-act="backup">\uE000 Datenbank jetzt sichern</button><button type="button" class="btn btn-sm" data-act="f:backups">\uE043 Sicherungen</button>'
+                + '<button type="button" class="btn btn-sm" data-act="f:nexus">\uE043 Datenordner</button></div></div>',
+            ui: '<div class="set-sec"><h3>\uE06A ' + esc(T('Eigene Themes & Marktplatz')) + '</h3><div id="thBox"></div></div>'   // 8.0.5
+                + '<div class="set-sec"><h3>\uE03D ' + esc(T('Community-Übersetzungen')) + '</h3><div id="i18cBox"></div></div>'   // 9.2
+                + (MOBILE ? '<div class="set-sec"><h3>\uE00D ' + esc(T('Einstellungs-Abgleich')) + '</h3><div id="syncBox"></div></div>' : ''),   // 9.2: Abgleich auch auf dem Handy
             link: '<div class="set-sec"><h3>Geräte-Token</h3><div id="linkBox"><div class="vx-loading">Lade …</div></div></div>',
-            notify: '<div class="set-sec"><h3>Test</h3><button type="button" class="btn btn-sm" data-act="test">🔔 Test-Benachrichtigung (alle eingeschalteten Wege)</button></div>',
+            notify: '<div class="set-sec"><h3>Test</h3><button type="button" class="btn btn-sm" data-act="test">\uE030 Test-Benachrichtigung (alle eingeschalteten Wege)</button></div>',
             int: '<div class="set-sec"><h3>Status</h3><p class="vx-small">Lokale Schnittstelle: ' + esc(d.status.api) + ' · Discord: ' + esc(d.status.rpc) + '</p></div>',
-            adv: '<div class="set-sec"><h3>🪪 GhostID &amp; 🔞 NSFW</h3><div id="acctBox"></div></div>'
-                + '<div class="set-sec"><h3>🔑 Freischalt-Schlüssel (Supporter / Moderator)</h3><p class="nx-hint">Rollen wie 💖 Supporter oder 🛡 Moderator – den Schlüssel bekommst du von der Besitzerin. Er gilt nur für dein VRChat-Konto. NSFW wird darüber nicht freigeschaltet.</p>'
-                + '<form class="nx-row" id="nsUnlock"><input type="password" name="token" placeholder="NXK1.…" autocomplete="off" style="flex:1"><button class="btn btn-sm btn-gold">🔓 Freischalten</button><button type="button" class="btn btn-sm" id="nsLock">Entfernen</button></form><div class="nx-hint" id="nsUnlockMsg"></div><div id="licCard"></div></div>'
-                + '<div class="set-sec"><h3>📈 ' + esc(T('Leistung')) + '</h3><div id="perfCard" class="perf-grid"></div></div>'
-                + '<div class="set-sec"><h3>Daten &amp; Wartung</h3><div class="nx-row"><button type="button" class="btn btn-sm" data-act="cache">🧹 Profil-Zwischenspeicher leeren</button><button type="button" class="btn btn-sm" data-act="vacuum">🗜 Datenbank optimieren</button>'
-                + '<a class="btn btn-sm" href="nexus.php?tools_export=settings">⬇ Einstellungen exportieren</a><label class="btn btn-sm">⬆ Importieren<input type="file" accept=".json" id="setImport" hidden></label>'
+            adv: '<div class="set-sec"><h3>\uE039 GhostID &amp; 18+ NSFW</h3><div id="acctBox"></div></div>'
+                + '<div class="set-sec"><h3>\uE028 Freischalt-Schlüssel (Supporter / Moderator)</h3><p class="nx-hint">Rollen wie \uE02F Supporter oder \uE029 Moderator – den Schlüssel bekommst du von der Besitzerin. Er gilt nur für dein VRChat-Konto. NSFW wird darüber nicht freigeschaltet.</p>'
+                + '<form class="nx-row" id="nsUnlock"><input type="password" name="token" placeholder="NXK1.…" autocomplete="off" style="flex:1"><button class="btn btn-sm btn-gold">\uE027 Freischalten</button><button type="button" class="btn btn-sm" id="nsLock">Entfernen</button></form><div class="nx-hint" id="nsUnlockMsg"></div><div id="licCard"></div></div>'
+                + '<div class="set-sec"><h3>\uE055 ' + esc(T('Leistung')) + '</h3><div id="perfCard" class="perf-grid"></div></div>'
+                + '<div class="set-sec"><h3>Daten &amp; Wartung</h3><div class="nx-row"><button type="button" class="btn btn-sm" data-act="cache">\uE001 Profil-Zwischenspeicher leeren</button><button type="button" class="btn btn-sm" data-act="vacuum">\uE056 Datenbank optimieren</button>'
+                + '<a class="btn btn-sm" href="nexus.php?tools_export=settings">\uE006 Einstellungen exportieren</a><label class="btn btn-sm">\uE007 Importieren<input type="file" accept=".json" id="setImport" hidden></label>'
                 + '<button type="button" class="btn btn-sm btn-danger" data-act="reset">↺ Alles zurücksetzen</button></div></div>',
         }[setTab] || '';
-        box.innerHTML = '<div class="nx-panel"><h2>⚙ Einstellungen</h2><div class="set-tabs" id="setTabs">' + Object.entries(d.schema.tabs).filter(([k]) => tabsShown.includes(k)).map(([k, l]) => '<button type="button" data-st="' + k + '" class="' + (k === setTab ? 'on' : '') + '">' + esc(l) + '</button>').join('') + '</div>'
+        box.innerHTML = '<div class="nx-panel"><h2>\uE03B Einstellungen</h2><div class="set-tabs" id="setTabs">' + Object.entries(d.schema.tabs).filter(([k]) => tabsShown.includes(k)).map(([k, l]) => '<button type="button" data-st="' + k + '" class="' + (k === setTab ? 'on' : '') + '">' + esc(l) + '</button>').join('') + '</div>'
             + (setTab === 'tr' ? '<div id="trPanel"></div>' : '') + (setTab === 'tr' ? [] : secs).map(sec => '<div class="set-sec"><h3>' + esc(sec) + '</h3>' + fields.filter(f => f.section === sec).map(f => '<div class="set-row"><div><b>' + esc(f.label) + '</b>' + (f.hint ? '<div class="nx-hint">' + esc(f.hint) + '</div>' : '') + '</div>' + field(f, d.settings[f.key]) + '</div>').join('') + '</div>').join('')
-            + (setTab === 'link' && !MOBILE ? '<div class="set-sec"><h3>☁ Cloud-Sicherung ins Dashboard</h3><div id="bkBox"><div class="vx-loading">…</div></div></div>' : '')
+            + (setTab === 'link' && !MOBILE ? '<div class="set-sec"><h3>\uE058 Cloud-Sicherung ins Dashboard</h3><div id="bkBox"><div class="vx-loading">…</div></div></div>' : '')
             + (setTab === 'int' && !MOBILE ? obsHtml(d.settings) : '')
-            + (setTab === 'vr' && !MOBILE ? '<div class="set-sec"><h3>🎮 VRChat-Logs &amp; OSC-Verbindung</h3><div id="setGameCfg"><div class="vx-loading">Lade …</div></div></div>' : '')
+            + (setTab === 'vr' && !MOBILE ? '<div class="set-sec"><h3>\uE05C VRChat-Logs &amp; OSC-Verbindung</h3><div id="setGameCfg"><div class="vx-loading">Lade …</div></div></div>' : '')
             + (setTab === 'about' ? '<div class="set-sec"><div id="aboutBox"><div class="vx-loading">Lade …</div></div></div>' : '')
-            + (setTab === 'system' ? '<div class="set-sec"><h3>🔗 Verbindung &amp; Daten</h3><div id="setConn"></div></div><div class="set-sec"><h3>🗄 Datenbank</h3><div id="dbBox"><div class="vx-loading">…</div></div></div>' : '')
+            + (setTab === 'system' ? '<div class="set-sec"><h3>\uE013 Verbindung &amp; Daten</h3><div id="setConn"></div></div><div class="set-sec"><h3>\uE056 Datenbank</h3><div id="dbBox"><div class="vx-loading">…</div></div></div>' : '')
             + (MOBILE ? (['adv', 'link', 'ui'].includes(setTab) ? extra : '') : extra) + '<p class="vx-small">Änderungen werden sofort gespeichert.</p></div>';
         if (setTab === 'audio') audioCard();   // 9.3
         else audioMeterStop();
@@ -1069,9 +1069,9 @@
         box.innerHTML = '<p class="vx-small">Dateigröße: <b>' + (d.size ? mb(d.size) : '–') + '</b></p>'
             + '<table class="nx-list"><thead><tr><th>Bereich</th><th>Einträge</th><th>Ältester</th><th>Behalten</th></tr></thead><tbody>'
             + d.tables.map(t => '<tr><td>' + esc(t.label) + '</td><td class="mono">' + t.rows.toLocaleString(nxLoc()) + '</td><td>' + (t.since ? esc(new Date(t.since * 1000).toLocaleDateString(nxLoc())) : '–') + '</td><td>' + esc(keep(t.keep)) + '</td></tr>').join('')
-            + '</tbody></table><div class="nx-row" style="margin-top:8px"><button type="button" class="btn btn-sm" data-act="cleanup">🧹 Jetzt aufräumen</button><span class="vx-small">Zeiträume oben unter „Aufräumen“ einstellen – „für immer“ löscht nichts. Läuft sonst automatisch einmal am Tag.</span></div>';
+            + '</tbody></table><div class="nx-row" style="margin-top:8px"><button type="button" class="btn btn-sm" data-act="cleanup">\uE001 Jetzt aufräumen</button><span class="vx-small">Zeiträume oben unter „Aufräumen“ einstellen – „für immer“ löscht nichts. Läuft sonst automatisch einmal am Tag.</span></div>';
     }
-    function dbPanel() { api('tools_dbinfo').then(dbRender).catch(e => { const b = $('#dbBox'); if (b) b.innerHTML = '<div class="vx-error">⚠ ' + esc(e.message) + '</div>'; }); }
+    function dbPanel() { api('tools_dbinfo').then(dbRender).catch(e => { const b = $('#dbBox'); if (b) b.innerHTML = '<div class="vx-error">\uE01E ' + esc(e.message) + '</div>'; }); }
     // Reiter oben in der Leiste (Menü links) – gleiche Wirkung wie in der Seite
     // 9.3: Reiter-Leiste kann oben (#subNav) oder im Untermenü links (#sideSub) stehen → am Dokument lauschen
     document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#setTabs [data-st]'); if (t) { setTab = t.dataset.st; UI.store.set('setTab', setTab); renderSettings(); } });
@@ -1103,9 +1103,9 @@
     function bgPicker() {
         const box = document.createElement('div');
         box.className = 'nx-bgpick';
-        box.innerHTML = '<div class="nx-bgpick-in"><div class="nx-row" style="justify-content:space-between;margin:0 0 10px"><b>🖼 Hintergrund wählen</b><button type="button" class="nc-x" data-bgx>✕</button></div>'
-            + '<h4 class="bgp-h">✨ Eigene</h4><div class="vx-gal">' + BUILTIN_BG.map(([k, n]) => '<figure class="vx-gitem" data-bgpick="builtin:' + k + '" title="Als Hintergrund verwenden"><img src="img/bg/' + k + '.svg" alt=""><figcaption><small>' + esc(n) + '</small></figcaption></figure>').join('') + '</div>'
-            + '<h4 class="bgp-h">📸 Aus deiner VRChat-Galerie</h4><div class="nx-bgpick-list"><div class="vx-loading">Lade Galerie …</div></div></div>';
+        box.innerHTML = '<div class="nx-bgpick-in"><div class="nx-row" style="justify-content:space-between;margin:0 0 10px"><b>\uE045 Hintergrund wählen</b><button type="button" class="nc-x" data-bgx>✕</button></div>'
+            + '<h4 class="bgp-h">\uE071 Eigene</h4><div class="vx-gal">' + BUILTIN_BG.map(([k, n]) => '<figure class="vx-gitem" data-bgpick="builtin:' + k + '" title="Als Hintergrund verwenden"><img src="img/bg/' + k + '.svg" alt=""><figcaption><small>' + esc(n) + '</small></figcaption></figure>').join('') + '</div>'
+            + '<h4 class="bgp-h">\uE046 Aus deiner VRChat-Galerie</h4><div class="nx-bgpick-list"><div class="vx-loading">Lade Galerie …</div></div></div>';
         document.body.appendChild(box);
         const close = () => box.remove();
         box.addEventListener('click', e => {
@@ -1201,7 +1201,7 @@
     const shareItems = (url, name, id) => [{ icon: '⧉', label: 'Link kopieren', fn: () => copy(url, 'Link') }, { icon: '⧉', label: 'Name kopieren', fn: () => copy(name, 'Name') }, { icon: '⧉', label: 'ID kopieren', fn: () => copy(id, 'ID') }];
     const instRows = list => list.length ? '<table class="nx-list"><thead><tr><th>Welt</th><th>Zugang</th><th>Region</th><th>Zuerst</th><th>Zuletzt</th><th></th></tr></thead><tbody>' + list.map(i => '<tr><td><a href="#" data-world="' + esc(i.world_id) + '">' + esc(i.world_name || i.world_id) + '</a></td><td>'
         + esc(i.access) + '</td><td>' + esc(i.region) + '</td><td>' + dt(i.first) + '</td><td>' + dt(i.last) + '</td><td>' + (i.access !== 'Invite' ? '<a class="btn btn-sm" href="' + esc(UI.launch(i.location)) + '" title="Beitreten">▶</a>' : '')
-        + ' <button type="button" class="btn btn-sm" data-inst="' + esc(i.location) + '">ℹ</button></td></tr>').join('') + '</tbody></table>'
+        + ' <button type="button" class="btn btn-sm" data-inst="' + esc(i.location) + '">\uE021</button></td></tr>').join('') + '</tbody></table>'
         : '<div class="vx-empty">Keine früheren Instanzen im Spiel-Log (wird nur aufgezeichnet, solange VRC Nexus die VRChat-Logs mitliest).</div>';
 
     // ======================= JSON-Ansicht =======================
@@ -1225,17 +1225,17 @@
         row.className = 'w-comm';
         info.prepend(row);
         const draw = (d) => {
-            row.innerHTML = '<span class="w-comm-t">🫂 ' + esc(T('Community')) + '</span>'
-                + '<button type="button" class="btn btn-sm" data-wc="feed">📰 ' + esc(T('Im Feed teilen')) + '</button>'
-                + (d && d.nsfw ? '<button type="button" class="btn btn-sm" data-wc="nsfw">🔞 ' + esc(T('Im NSFW-Feed teilen')) + '</button>' : '')
-                + (!MOBILE ? '<button type="button" class="btn btn-sm" data-wc="chat">💬 ' + esc(T('Per Chat senden')) + '</button>' : '')
-                + '<button type="button" class="btn btn-sm" data-wc="link">🔗 ' + esc(T('Link kopieren')) + '</button>';
+            row.innerHTML = '<span class="w-comm-t">\uE03A ' + esc(T('Community')) + '</span>'
+                + '<button type="button" class="btn btn-sm" data-wc="feed">\uE044 ' + esc(T('Im Feed teilen')) + '</button>'
+                + (d && d.nsfw ? '<button type="button" class="btn btn-sm" data-wc="nsfw">18+ ' + esc(T('Im NSFW-Feed teilen')) + '</button>' : '')
+                + (!MOBILE ? '<button type="button" class="btn btn-sm" data-wc="chat">\uE03F ' + esc(T('Per Chat senden')) + '</button>' : '')
+                + '<button type="button" class="btn btn-sm" data-wc="link">\uE013 ' + esc(T('Link kopieren')) + '</button>';
         };
         draw(null);
         const share = async rating => {
             const note = (await UI.ask(T('Kommentar zum Teilen (optional, Markdown möglich):'), { value: '' }));
             if (note === null) return;
-            api('comm_post', { text: (note.trim() ? note.trim() + '\n\n' : '') + '🌍 **' + name + '**\n' + url, rating }).then(() => toast(T('Geteilt.'))).catch(e => toast('⚠ ' + e.message, true));
+            api('comm_post', { text: (note.trim() ? note.trim() + '\n\n' : '') + '\uE03D **' + name + '**\n' + url, rating }).then(() => toast(T('Geteilt.'))).catch(e => toast('\uE01E ' + e.message, true));
         };
         row.addEventListener('click', e => {
             const b = e.target.closest('[data-wc]'); if (!b) return;
@@ -1245,15 +1245,15 @@
             if (k === 'chat') return api('chat_list').then(d => {
                 const list = (d.chats || d.convs || d.items || []).slice(0, 15);
                 if (!list.length) return toast(T('Noch keine Chats – zuerst unter Community → Chat einen Chat beginnen.'), true);
-                UI.popMenu(b, [{ head: T('Senden an …') }].concat(list.map(c => ({ label: '💬 ' + (c.name || c.uid), fn: () => api('chat_send', { uid: c.uid, text: '🌍 **' + name + '**\n' + url }).then(() => toast(T('Gesendet.'))).catch(x => toast('⚠ ' + x.message, true)) }))));
-            }).catch(x => toast('⚠ ' + x.message, true));
+                UI.popMenu(b, [{ head: T('Senden an …') }].concat(list.map(c => ({ label: '\uE03F ' + (c.name || c.uid), fn: () => api('chat_send', { uid: c.uid, text: '🌍 **' + name + '**\n' + url }).then(() => toast(T('Gesendet.'))).catch(x => toast('\uE01E ' + x.message, true)) }))));
+            }).catch(x => toast('\uE01E ' + x.message, true));
         });
         // NSFW-Beschreibungen: Reiter nur für Verified 18+ mit NSFW an (prüft die Webseite)
         api('comm_world', { world: id }).then(d => {
             draw(d);
             if (!d.nsfw || !document.contains(bar)) return;
             const tb = document.createElement('button');
-            tb.type = 'button'; tb.dataset.et = 'nsfwdesc'; tb.className = 'u-tab18'; tb.textContent = '🔞 ' + T('NSFW-Beschreibung') + (d.count ? ' (' + d.count + ')' : '');
+            tb.type = 'button'; tb.dataset.et = 'nsfwdesc'; tb.className = 'u-tab18'; tb.textContent = '18+ ' + T('NSFW-Beschreibung') + (d.count ? ' (' + d.count + ')' : '');
             bar.querySelector('[data-et="info"]').after(tb);
             const pane = document.createElement('div');
             pane.className = 'u-pane w-nsfw'; pane.dataset.up = 'nsfwdesc'; pane.hidden = true;
@@ -1263,10 +1263,10 @@
                 pane.innerHTML = '<p class="nx-hint">' + esc(T('Beschreibungen der Community für Erwachsene (nur sichtbar für Verified 18+ mit NSFW an). Markdown möglich.')) + '</p>'
                     + (x.notes || []).map(n => '<div class="nc-card w-note"><div class="small muted"><a href="#" data-user="' + esc(n.author) + '">' + esc(n.name || n.author) + '</a> · ' + esc(new Date(n.updated * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE')) + '</div><div class="md">' + md(n.text) + '</div></div>').join('')
                     + '<form class="nc-card w-note-form"><h4>✎ ' + esc(T(mine ? 'Meine Beschreibung bearbeiten' : 'Eigene Beschreibung schreiben')) + '</h4><textarea name="text" rows="4" maxlength="2000">' + esc(mine ? mine.text : '') + '</textarea>'
-                    + '<div class="nc-row"><button class="btn btn-sm btn-gold">' + esc(T('Speichern')) + '</button>' + (mine ? '<button type="button" class="btn btn-sm btn-danger" data-wdel="1">🗑 ' + esc(T('Löschen')) + '</button>' : '') + '</div></form>';
+                    + '<div class="nc-row"><button class="btn btn-sm btn-gold">' + esc(T('Speichern')) + '</button>' + (mine ? '<button type="button" class="btn btn-sm btn-danger" data-wdel="1">\uE001 ' + esc(T('Löschen')) + '</button>' : '') + '</div></form>';
             };
             paint(d);
-            const save = text => api('comm_world_note', { world: id, text }).then(x => { paint(x); toast(x.msg || T('Gespeichert.')); tb.textContent = '🔞 ' + T('NSFW-Beschreibung') + (x.count ? ' (' + x.count + ')' : ''); }).catch(er => toast('⚠ ' + er.message, true));
+            const save = text => api('comm_world_note', { world: id, text }).then(x => { paint(x); toast(x.msg || T('Gespeichert.')); tb.textContent = '18+ ' + T('NSFW-Beschreibung') + (x.count ? ' (' + x.count + ')' : ''); }).catch(er => toast('\uE01E ' + er.message, true));
             pane.addEventListener('submit', e => { e.preventDefault(); save(e.target.text.value); });
             pane.addEventListener('click', async e => { if (e.target.closest('[data-wdel]') && (await UI.confirmAsk(T('Eigene Beschreibung löschen?')))) save(''); });
             bar.addEventListener('click', e => {
@@ -1295,7 +1295,7 @@
             loading(json);
             api('tools_raw_json', { kind, id }).then(d => {
                 const raw = JSON.stringify(d.data, null, 2);
-                json.innerHTML = '<div class="nx-row"><button type="button" class="btn btn-sm" data-j="reload" title="Neu laden">⟳</button><button type="button" class="btn btn-sm" data-j="dl" title="Herunterladen">⬇</button>'
+                json.innerHTML = '<div class="nx-row"><button type="button" class="btn btn-sm" data-j="reload" title="Neu laden">⟳</button><button type="button" class="btn btn-sm" data-j="dl" title="Herunterladen">\uE006</button>'
                     + '<button type="button" class="btn btn-sm" data-j="copy">⧉ Kopieren</button><button type="button" class="btn btn-sm" data-j="all">alles aufklappen</button></div><div class="js-view">' + jsonTree({ [kind]: d.data }, undefined, 0) + '</div>';
                 json.onclick = e => {
                     const b = e.target.closest('[data-j]'); if (!b) return;
@@ -1321,8 +1321,8 @@
         const box = document.createElement('div');
         box.className = 'nx-lb';
         box.innerHTML = '<img src="' + esc(src) + '" alt="' + esc(name || '') + '" referrerpolicy="no-referrer"><div class="nx-lb-bar">'
-            + (/^https:\/\//.test(url) ? '<button type="button" class="btn btn-sm" data-lb="web">🌐 ' + esc(T('Im Browser öffnen')) + '</button>' : '')
-            + '<a class="btn btn-sm" href="' + esc(src) + '" download="' + esc((name || 'bild').replace(/[^\w-]+/g, '_')) + '.png">⬇ ' + esc(T('Speichern')) + '</a>'
+            + (/^https:\/\//.test(url) ? '<button type="button" class="btn btn-sm" data-lb="web">\uE03D ' + esc(T('Im Browser öffnen')) + '</button>' : '')
+            + '<a class="btn btn-sm" href="' + esc(src) + '" download="' + esc((name || 'bild').replace(/[^\w-]+/g, '_')) + '.png">\uE006 ' + esc(T('Speichern')) + '</a>'
             + '<button type="button" class="btn btn-sm" data-lb="x">✕</button></div>';
         const close = () => { box.remove(); document.removeEventListener('keydown', key, true); };
         const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
@@ -1333,7 +1333,7 @@
     // ======================= Profil: Reiter + Menü =======================
     /** Bin das ich selbst? (Fix Selbst-Chat: einen Chat mit sich selbst bietet die Oberfläche nicht an – der Server lehnt „an dich selbst“ ab) */
     const isSelf = id => { const me = UI.state && UI.state() && UI.state().me; return !!(me && me.id && id && String(me.id).toLowerCase() === String(id).toLowerCase()); };
-    const U_TABS = [['info', 'Info'], ['chat', '💬 Chat'], ['mutuals', 'Gemeinsame Freunde'], ['groups', 'Gruppen'], ['worlds', 'Welten'], ['favworlds', 'Lieblingswelten'], ['avatars', 'Avatare'], ['activity', 'Aktivität'], ['instances', 'Frühere Instanzen'], ['json', 'JSON']];
+    const U_TABS = [['info', 'Info'], ['chat', '\uE03F Chat'], ['mutuals', 'Gemeinsame Freunde'], ['groups', 'Gruppen'], ['worlds', 'Welten'], ['favworlds', 'Lieblingswelten'], ['avatars', 'Avatare'], ['activity', 'Aktivität'], ['instances', 'Frühere Instanzen'], ['json', 'JSON']];
     function userExtra(u) {
         const body = $('#userBody'), head = body.querySelector('.vx-u-head');
         if (!head || body.querySelector('.u-tabs')) return;
@@ -1362,54 +1362,54 @@
         const clickIn = sel => { const b = body.querySelector(sel); if (b) b.click(); else UI.toast('Gerade nicht möglich.', true); };
         const comm = document.createElement('div');
         comm.className = 'u-comm'; comm.hidden = !window.NexusCommunity;
-        comm.innerHTML = '<b>🫂 ' + esc(T('Nexus Community')) + '</b><span class="u-comm-st vx-small"></span>'
-            + (self ? '' : '<button type="button" class="btn btn-sm" data-uc="chat">💬 ' + esc(T('Nachricht')) + '</button>')
-            + (window.NexusVoice && !self ? '<button type="button" class="btn btn-sm" data-uc="call">📞 ' + esc(T('Anrufen')) + '</button>' : '')
-            + '<button type="button" class="btn btn-sm" data-uc="prof">👤 ' + esc(T('Community-Profil')) + '</button>';
+        comm.innerHTML = '<b>\uE03A ' + esc(T('Nexus Community')) + '</b><span class="u-comm-st vx-small"></span>'
+            + (self ? '' : '<button type="button" class="btn btn-sm" data-uc="chat">\uE03F ' + esc(T('Nachricht')) + '</button>')
+            + (window.NexusVoice && !self ? '<button type="button" class="btn btn-sm" data-uc="call">\uE042 ' + esc(T('Anrufen')) + '</button>' : '')
+            + '<button type="button" class="btn btn-sm" data-uc="prof">\uE039 ' + esc(T('Community-Profil')) + '</button>';
         left.insertBefore(comm, head.nextSibling);
         comm.addEventListener('click', e => { const b = e.target.closest('[data-uc]'); if (!b) return; ({ chat: toChat, call: toCall, prof: toProf })[b.dataset.uc](); });
         more.addEventListener('click', () => menu(more, [
             // 9.2: im eigenen Profil – „Profil bearbeiten“ (Dialog in nexus-profedit.js)
-            ...(window.NexusProfEdit && UI.state && UI.state().me && UI.state().me.id === u.id ? [{ icon: '✏️', label: 'Profil bearbeiten', fn: () => window.NexusProfEdit.open() }, '-'] : []),
+            ...(window.NexusProfEdit && UI.state && UI.state().me && UI.state().me.id === u.id ? [{ icon: '\uE002', label: 'Profil bearbeiten', fn: () => window.NexusProfEdit.open() }, '-'] : []),
             { icon: '⟳', label: 'Aktualisieren', fn: () => UI.openUser(u.id) },
             { icon: '↗', label: 'Teilen', sub: shareItems('https://vrchat.com/home/user/' + u.id, u.name, u.id) },
-            { icon: '📋', label: 'User-ID kopieren', fn: () => UI.copy(u.id) },
-            { icon: '🌐', label: 'Profil auf vrchat.com öffnen', fn: () => window.open('https://vrchat.com/home/user/' + u.id, '_blank', 'noopener') },
-            ...(u.image ? [{ icon: '🖼', label: 'Profilbild groß öffnen', fn: () => bigImage(u.image, u.name) }] : []),   // 3.8.4: in der App statt neues Fenster (das blockiert Electron)
+            { icon: '\uE005', label: 'User-ID kopieren', fn: () => UI.copy(u.id) },
+            { icon: '\uE03D', label: 'Profil auf vrchat.com öffnen', fn: () => window.open('https://vrchat.com/home/user/' + u.id, '_blank', 'noopener') },
+            ...(u.image ? [{ icon: '\uE045', label: 'Profilbild groß öffnen', fn: () => bigImage(u.image, u.name) }] : []),   // 3.8.4: in der App statt neues Fenster (das blockiert Electron)
             '-',
-            ...(self ? [] : [{ icon: '💬', label: 'Nachricht schreiben (Nexus-Chat)', fn: toChat }]),
-            ...(window.NexusVoice && !self ? [{ icon: '📞', label: 'Anrufen (Nexus)', fn: toCall }] : []),
-            { icon: '👤', label: 'Nexus-Community-Profil', fn: toProf },
+            ...(self ? [] : [{ icon: '\uE03F', label: 'Nachricht schreiben (Nexus-Chat)', fn: toChat }]),
+            ...(window.NexusVoice && !self ? [{ icon: '\uE042', label: 'Anrufen (Nexus)', fn: toCall }] : []),
+            { icon: '\uE039', label: 'Nexus-Community-Profil', fn: toProf },
             '-',
-            ...(body.querySelector('[data-act=invite]') ? [{ icon: '📨', label: 'Zu mir einladen', fn: () => clickIn('[data-act=invite]') }] : []),
-            ...(body.querySelector('[data-act=request_invite]') ? [{ icon: '🙋', label: 'Einladung anfragen', fn: () => clickIn('[data-act=request_invite]') }] : []),
-            { icon: '📝', label: 'Notiz bearbeiten', fn: () => { uTab(u, 'info'); const n = body.querySelector('.vx-note-form textarea'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus(); } } },
-            { icon: '🔔', label: 'Benachrichtigen, wenn online', fn: () => { const f = body.querySelector('.vx-note-form'); if (f && f.watch) { f.watch.checked = !f.watch.checked; f.requestSubmit(); } } },
+            ...(body.querySelector('[data-act=invite]') ? [{ icon: '\uE008', label: 'Zu mir einladen', fn: () => clickIn('[data-act=invite]') }] : []),
+            ...(body.querySelector('[data-act=request_invite]') ? [{ icon: '\uE039', label: 'Einladung anfragen', fn: () => clickIn('[data-act=request_invite]') }] : []),
+            { icon: '\uE002', label: 'Notiz bearbeiten', fn: () => { uTab(u, 'info'); const n = body.querySelector('.vx-note-form textarea'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus(); } } },
+            { icon: '\uE030', label: 'Benachrichtigen, wenn online', fn: () => { const f = body.querySelector('.vx-note-form'); if (f && f.watch) { f.watch.checked = !f.watch.checked; f.requestSubmit(); } } },
             '-',
-            { icon: '🕘', label: 'Frühere Instanzen zeigen', fn: () => uTab(u, 'instances') },
-            { icon: '🗺', label: 'Aktivität', fn: () => uTab(u, 'activity') },
+            { icon: '\uE02A', label: 'Frühere Instanzen zeigen', fn: () => uTab(u, 'instances') },
+            { icon: '\uE03D', label: 'Aktivität', fn: () => uTab(u, 'activity') },
             { icon: '{ }', label: 'JSON anzeigen', fn: () => uTab(u, 'json') },
             ...(self ? [] : ['-',   // eigenes Profil: sich selbst stummschalten/ausblenden/blockieren ergibt keinen Sinn
-            { icon: '🔇', label: 'Stummschalten', fn: () => clickIn('[data-mod=mute]') },
-            { icon: '🙈', label: 'Avatar ausblenden', fn: () => clickIn('[data-mod=hideAvatar]') },
-            { icon: '⛔', label: 'Blockieren', bad: true, fn: () => clickIn('[data-mod=block]') }]),
+            { icon: '\uE04A', label: 'Stummschalten', fn: () => clickIn('[data-mod=mute]') },
+            { icon: '\uE033', label: 'Avatar ausblenden', fn: () => clickIn('[data-mod=hideAvatar]') },
+            { icon: '\uE024', label: 'Blockieren', bad: true, fn: () => clickIn('[data-mod=block]') }]),
         ]));
         bar.addEventListener('click', e => { const b = e.target.closest('[data-ut]'); if (b) uTab(u, b.dataset.ut); });
         // 3.1.1: 🔞 18+-Profil aus der Nexus Community – Reiter direkt nach „Info“, nur wenn der Server es für mich freigibt
         if (window.NexusProfile18 && window.VRCX && !window.VRCX.mobile_lite) api('comm_profile', { id: u.id }).then(d => {
             const p = d.profile, P = window.NexusProfile18;
-            const st = comm.querySelector('.u-comm-st'); if (st) st.textContent = p ? '✔ ' + T('ist in der Nexus Community') : T('noch nicht in der Nexus Community'); if (!p) comm.querySelectorAll('[data-uc]').forEach(x => { x.hidden = true; });   // 9.3: ohne Konto keine (zusammengequetschten) toten Knöpfe
+            const st = comm.querySelector('.u-comm-st'); if (st) st.textContent = p ? '\uE00C ' + T('ist in der Nexus Community') : T('noch nicht in der Nexus Community'); if (!p) comm.querySelectorAll('[data-uc]').forEach(x => { x.hidden = true; });   // 9.3: ohne Konto keine (zusammengequetschten) toten Knöpfe
             if (p && document.contains(bar) && !bar.querySelector('[data-ut="nexus"]')) {   // 3.8.3: Reiter „Nexus-Profil“
                 u._np = p;
                 if (p.theme && window.NexusPride && window.NexusPride.list[p.theme]) { const box = $('#userBody'); if (box && !box.querySelector(':scope > .nx-pride')) box.insertAdjacentHTML('afterbegin', window.NexusPride.stripe(p.theme)); }   // 4.0 Pride-Streifen oben im Profil
                 const nb = document.createElement('button');
-                nb.type = 'button'; nb.dataset.ut = 'nexus'; nb.textContent = '🫂 ' + T('GhostProfile');
+                nb.type = 'button'; nb.dataset.ut = 'nexus'; nb.textContent = '\uE03A ' + T('GhostProfile');
                 bar.querySelector('[data-ut="info"]').after(nb);
             }
             if (!p || p.nsfw_facts === undefined || (!P.hasNsfw(p.nsfw_facts) && !p.nsfw_bio) || !document.contains(bar)) return;
             u._p18 = p;
             const b = document.createElement('button');
-            b.type = 'button'; b.dataset.ut = 'p18'; b.className = 'u-tab18'; b.textContent = '🔞 ' + (window.t ? window.t('Ghost18Profil') : 'Ghost18Profil');
+            b.type = 'button'; b.dataset.ut = 'p18'; b.className = 'u-tab18'; b.textContent = '18+ ' + (window.t ? window.t('Ghost18Profil') : 'Ghost18Profil');
             const first = bar.querySelector('[data-ut="info"]');
             first.after(b);
         }).catch(e => {
@@ -1434,9 +1434,9 @@
         if (!pane) { pane = document.createElement('div'); pane.className = 'u-pane'; pane.dataset.up = t; (body.querySelector('.u-right') || body).append(pane); }
         loading(pane);
         const card = (o, attr) => '<button type="button" class="vx-card" ' + attr + '="' + esc(o.id) + '">' + img(o.thumb, 'vx-card-img', o.name) + '<span class="vx-card-body"><b>' + esc(o.name) + '</b><small>'
-            + esc(o.author ? 'von ' + o.author : '') + '</small><span class="vx-card-meta">' + (o.occupants ? '<span>🟢 ' + UI.num(o.occupants) + '</span>' : '') + (o.favorites ? '<span>⭐ ' + UI.num(o.favorites) + '</span>' : '')
+            + esc(o.author ? 'von ' + o.author : '') + '</small><span class="vx-card-meta">' + (o.occupants ? '<span>\uE100 ' + UI.num(o.occupants) + '</span>' : '') + (o.favorites ? '<span>\uE02E ' + UI.num(o.favorites) + '</span>' : '')
             + (o.status && o.status !== 'public' ? '<span>' + esc(o.status) + '</span>' : '') + '</span></span></button>';
-        const err = d => d.error ? '<div class="vx-error">⚠ ' + esc(d.error) + '</div>' : d.restricted ? '<div class="vx-empty">Nur bei deinem eigenen Profil sichtbar (VRChat zeigt Favoriten/Avatare anderer nicht).</div>' : '';
+        const err = d => d.error ? '<div class="vx-error">\uE01E ' + esc(d.error) + '</div>' : d.restricted ? '<div class="vx-empty">Nur bei deinem eigenen Profil sichtbar (VRChat zeigt Favoriten/Avatare anderer nicht).</div>' : '';
         if (t === 'p18') {
             const p = u._p18 || {}, P = window.NexusProfile18;
             pane.innerHTML = '<div class="nc-card cm-p18">' + P.factsView(p.facts) + P.nsfwView(p.nsfw_facts, p.nsfw_bio) + '</div>';
@@ -1448,14 +1448,14 @@
             pane.innerHTML = '<div class="u-np">'
                 + (p.banner ? '<div class="u-np-ban" style="background-image:url(nexus.php?cimg=' + esc(p.banner) + ')"></div>' : '')
                 + (window.NexusPride ? window.NexusPride.stripe(p.theme) : '')   // 4.0
-                + '<div class="nc-card"><h4>🫂 ' + esc(p.name || u.name) + (p.verified18 ? ' <span class="vx-pill" style="--pc:#38d5e6">🪪 18+</span>' : '') + '</h4>'
+                + '<div class="nc-card"><h4>\uE03A ' + esc(p.name || u.name) + (p.verified18 ? ' <span class="vx-pill" style="--pc:#38d5e6">\uE039 18+</span>' : '') + '</h4>'
                 + (p.pronouns ? '<p class="small">' + esc(p.pronouns) + '</p>' : '')
                 + (p.bio ? '<div class="fmt">' + esc(p.bio).replace(/\n/g, '<br>') + '</div>' : '<p class="small muted">' + esc(T('Noch keine Community-Bio.')) + '</p>')
-                + (p.languages ? '<p class="small">🗣 ' + esc(p.languages) + '</p>' : '') + (p.interests ? '<p class="small">✨ ' + esc(p.interests) + '</p>' : '')
+                + (p.languages ? '<p class="small">\uE03F ' + esc(p.languages) + '</p>' : '') + (p.interests ? '<p class="small">\uE071 ' + esc(p.interests) + '</p>' : '')
                 + (links.length ? '<ul class="vx-u-links">' + links.map(x => '<li><a href="' + esc(x) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(x.replace(/^https?:\/\//, '')) + '</a></li>').join('') + '</ul>' : '')
                 + '<p class="small muted">' + (p.joined ? esc(T('Dabei seit')) + ' ' + esc(new Date(p.joined * 1000).toLocaleDateString(window.nxLoc ? nxLoc() : 'de-DE')) + ' · ' : '') + (p.posts || 0) + ' ' + esc(T('Beiträge')) + '</p>'
-                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-uc2="chat">💬 ' + esc(T('Nachricht')) + '</button>' + (window.NexusVoice ? '<button type="button" class="btn btn-sm" data-uc2="call">📞 ' + esc(T('Anrufen')) + '</button>' : '')
-                + '<button type="button" class="btn btn-sm" data-uc2="prof">👤 ' + esc(T('Im Community-Bereich öffnen')) + '</button></div></div>'
+                + '<div class="nc-row"><button type="button" class="btn btn-sm" data-uc2="chat">\uE03F ' + esc(T('Nachricht')) + '</button>' + (window.NexusVoice ? '<button type="button" class="btn btn-sm" data-uc2="call">\uE042 ' + esc(T('Anrufen')) + '</button>' : '')
+                + '<button type="button" class="btn btn-sm" data-uc2="prof">\uE039 ' + esc(T('Im Community-Bereich öffnen')) + '</button></div></div>'
                 + (() => { const fv = P && p.facts ? P.factsView(p.facts) : ''; return fv && fv.replace(/<[^>]*>/g, '').trim() ? '<div class="nc-card">' + fv + '</div>' : ''; })() + '</div>';
             pane.onclick = e => { const b = e.target.closest('[data-uc2]'); if (!b) return; const c = $('#userBody').querySelector('.u-comm [data-uc="' + b.dataset.uc2 + '"]'); if (c) c.click(); };
             return;
@@ -1464,12 +1464,12 @@
             const shared = new Set(u._gshared || []);
             let q = '', sort = UI.store ? UI.store.get('ugSort', 'members') : 'members';
             const tile = g => '<button type="button" class="u-gtile" data-opengroup="' + esc(g.id) + '" data-gname="' + esc(String(g.name).toLowerCase()) + '">' + img(g.icon, 'u-gicon', g.name)
-                + '<span><b>' + (g.rep ? '★ ' : '') + esc(g.name) + '</b><small>' + Number(g.members).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE') + (shared.has(g.id) ? ' · 🤝' : '') + '</small></span></button>';
+                + '<span><b>' + (g.rep ? '★ ' : '') + esc(g.name) + '</b><small>' + Number(g.members).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE') + (shared.has(g.id) ? ' · \uE03A' : '') + '</small></span></button>';
             const paint = () => {
                 const gs = (u.groups || []).filter(g => !q || String(g.name).toLowerCase().includes(q));
                 const cmp = sort === 'name' ? (a, b) => String(a.name).localeCompare(String(b.name)) : (a, b) => (b.members - a.members);
                 const sh = gs.filter(g => shared.has(g.id) || g.rep).sort((a, b) => (b.rep - a.rep) || cmp(a, b)), rest = gs.filter(g => !shared.has(g.id) && !g.rep).sort(cmp);
-                $('.u-gres', pane).innerHTML = (sh.length ? '<h4>🤝 ' + esc(T('Vertreten & gemeinsam')) + ' <small>' + sh.length + '</small></h4><div class="u-ggrid">' + sh.map(tile).join('') + '</div>' : '')
+                $('.u-gres', pane).innerHTML = (sh.length ? '<h4>\uE03A ' + esc(T('Vertreten & gemeinsam')) + ' <small>' + sh.length + '</small></h4><div class="u-ggrid">' + sh.map(tile).join('') + '</div>' : '')
                     + '<h4>' + esc(T('Gruppen')) + ' <small>' + rest.length + '</small></h4><div class="u-ggrid">' + (rest.length ? rest.map(tile).join('') : '<span class="vx-small">–</span>') + '</div>';
             };
             pane.innerHTML = (u.groups || []).length ? '<div class="nc-row u-gbar"><b>' + esc(T('Gesamt')) + ' ' + u.groups.length + '</b><input type="search" class="u-gq" placeholder="' + esc(T('Gruppen suchen')) + '" style="flex:1">'
@@ -1484,7 +1484,7 @@
         if (t === 'json') {
             api('tools_user_json', { id: u.id }).then(d => {
                 const raw = JSON.stringify(d.user, null, 2);
-                pane.innerHTML = '<div class="nx-row"><button type="button" class="btn btn-sm" data-j="reload" title="Neu laden">⟳</button><button type="button" class="btn btn-sm" data-j="dl" title="Herunterladen">⬇</button>'
+                pane.innerHTML = '<div class="nx-row"><button type="button" class="btn btn-sm" data-j="reload" title="Neu laden">⟳</button><button type="button" class="btn btn-sm" data-j="dl" title="Herunterladen">\uE006</button>'
                     + '<button type="button" class="btn btn-sm" data-j="copy">⧉ Kopieren</button><button type="button" class="btn btn-sm" data-j="all">alles aufklappen</button></div><div class="js-view">' + jsonTree({ user: d.user }, undefined, 0) + '</div>';
                 pane.onclick = e => {
                     const b = e.target.closest('[data-j]'); if (!b) return;
@@ -1524,18 +1524,18 @@
         const url = g.short ? 'https://vrc.group/' + g.short : 'https://vrchat.com/home/group/' + g.id;
         more.addEventListener('click', () => menu(more, [
             // 9.2: im eigenen Profil – „Profil bearbeiten“ (Dialog in nexus-profedit.js)
-            ...(window.NexusProfEdit && UI.state && UI.state().me && UI.state().me.id === u.id ? [{ icon: '✏️', label: 'Profil bearbeiten', fn: () => window.NexusProfEdit.open() }, '-'] : []),
+            ...(window.NexusProfEdit && UI.state && UI.state().me && UI.state().me.id === u.id ? [{ icon: '\uE002', label: 'Profil bearbeiten', fn: () => window.NexusProfEdit.open() }, '-'] : []),
             { icon: '⟳', label: 'Aktualisieren', fn: reload },
             { icon: '↗', label: 'Teilen', sub: shareItems(url, g.name, g.id) },
             '-',
-            { icon: '🕘', label: 'Frühere Instanzen zeigen', fn: () => {
+            { icon: '\uE02A', label: 'Frühere Instanzen zeigen', fn: () => {
                 const pane = $('#gPane');
                 $$('.vx-gd-tabs .chip').forEach(x => x.classList.remove('on'));
                 loading(pane);
-                api('tools_group_instances', { id: g.id }).then(d => { pane.innerHTML = '<h3>🕘 Frühere Instanzen dieser Gruppe</h3>' + instRows(d.instances); }).catch(fail(pane));
+                api('tools_group_instances', { id: g.id }).then(d => { pane.innerHTML = '<h3>\uE02A Frühere Instanzen dieser Gruppe</h3>' + instRows(d.instances); }).catch(fail(pane));
             } },
             '-',
-            { icon: '⛔', label: 'Gruppe blockieren', bad: true, fn: async () => { if ((await UI.confirmAsk('Gruppe „' + g.name + '“ blockieren? Sie kann dich dann nicht mehr einladen.'))) run('tools_group_act', { kind: 'block', id: g.id }).catch(() => {}); } },
+            { icon: '\uE024', label: 'Gruppe blockieren', bad: true, fn: async () => { if ((await UI.confirmAsk('Gruppe „' + g.name + '“ blockieren? Sie kann dich dann nicht mehr einladen.'))) run('tools_group_act', { kind: 'block', id: g.id }).catch(() => {}); } },
         ]));
     }
     $('#groupDetail') && $('#groupDetail').addEventListener('click', e => { const i = e.target.closest('#gPane [data-inst]'); if (i) UI.openInstance(i.dataset.inst); const w = e.target.closest('#gPane [data-world]'); if (w) { e.preventDefault(); UI.openWorld(w.dataset.world); } });
@@ -1546,13 +1546,13 @@
         if (!box) return;
         api('tools_link_status').then(d => {
             box.innerHTML = '<p class="vx-small">' + (MOBILE ? 'Mit dem Dashboard kannst du vom Handy aus die Chatbox und Avatar-Parameter an deinem PC steuern (dort muss VRC Nexus mit Dashboard-Verbindung laufen) und Memos abgleichen.'
-                    : 'Verbindet diese App mit deinem GHOST-NODE-Dashboard: Spiel-Log und Live-Status erscheinen dort unter Nexus → 🖥️ Client, Chatbox-Befehle aus dem Dashboard (oder vom Handy) werden hier ausgeführt, Memos werden abgeglichen.') + '</p>'
+                    : 'Verbindet diese App mit deinem GHOST-NODE-Dashboard: Spiel-Log und Live-Status erscheinen dort unter Nexus → \uE05A Client, Chatbox-Befehle aus dem Dashboard (oder vom Handy) werden hier ausgeführt, Memos werden abgeglichen.') + '</p>'
                 + '<div class="set-row"><div><b>Status</b><div class="nx-hint">' + (d.at ? 'zuletzt ' + UI.ago(d.at) : '') + (d.sent ? ' · ' + d.sent + ' Ereignisse hochgeladen' : '') + (d.received ? ' · ' + d.received + ' Befehle ausgeführt' : '') + '</div></div>'
-                + '<div class="' + (d.ok ? 'nx-ok' : 'vx-small') + '">' + (d.ok ? '✔ ' : '') + esc(d.msg) + (d.user ? ' · ' + esc(d.user) + ' (' + esc(d.device) + ')' : '') + '</div></div>'
-                + '<div class="set-row"><div><b>Geräte-Token</b><div class="nx-hint">Im Dashboard: Nexus → 🖥️ Client → Geräte → „Gerät hinzufügen“. Wird verschlüsselt gespeichert.</div></div>'
+                + '<div class="' + (d.ok ? 'nx-ok' : 'vx-small') + '">' + (d.ok ? '\uE00C ' : '') + esc(d.msg) + (d.user ? ' · ' + esc(d.user) + ' (' + esc(d.device) + ')' : '') + '</div></div>'
+                + '<div class="set-row"><div><b>Geräte-Token</b><div class="nx-hint">Im Dashboard: Nexus → \uE05A Client → Geräte → „Gerät hinzufügen“. Wird verschlüsselt gespeichert.</div></div>'
                 + '<div class="nx-row" style="margin:0"><input type="password" id="linkTok" placeholder="' + (d.token ? esc(d.token) : 'gnx_…') + '" autocomplete="off" style="flex:1"><button type="button" class="btn btn-sm btn-gold" data-l="save">Speichern</button>'
                 + (d.token ? '<button type="button" class="btn btn-sm btn-danger" data-l="del">Entfernen</button>' : '') + '</div></div>'
-                + '<div class="nx-row"><button type="button" class="btn btn-sm" data-l="test">🔌 Verbindung testen</button>' + (MOBILE ? '' : '<button type="button" class="btn btn-sm" data-l="sync">⟳ Jetzt abgleichen</button>') + '</div>';
+                + '<div class="nx-row"><button type="button" class="btn btn-sm" data-l="test">\uE065 Verbindung testen</button>' + (MOBILE ? '' : '<button type="button" class="btn btn-sm" data-l="sync">⟳ Jetzt abgleichen</button>') + '</div>';
             box.onclick = e => {
                 const b = e.target.closest('[data-l]');
                 if (!b) return;
@@ -1565,28 +1565,28 @@
     }
 
     // ======================= PC-Fernbedienung (Android → Dashboard → PC) =======================
-    const INPUTS = [['Jump', '⤴ Springen'], ['Voice', '🎙 Mikro'], ['QuickMenuToggleLeft', '☰ Quick-Menü'], ['Run', '🏃 Rennen'], ['PanicButton', '🛑 Panik']];
+    const INPUTS = [['Jump', '\uE010 Springen'], ['Voice', '\uE04B Mikro'], ['QuickMenuToggleLeft', '☰ Quick-Menü'], ['Run', '\uE039 Rennen'], ['PanicButton', '\uE024 Panik']];
     let remKeep = null;
     function loadRemote() {
         const box = $('#remBox');
         if (MOBILE && window.NexusPcLink) {   // 8.0.8: Handy → PC direkt im Heimnetz (Kopplung mit Code), ohne Dashboard
-            box.innerHTML = '<div class="nx-panel"><h2>🎮 ' + esc(T('PC-Fernbedienung')) + '</h2><div id="remPc"></div></div>'; window.NexusPcLink.render($('#remPc'));
+            box.innerHTML = '<div class="nx-panel"><h2>\uE05C ' + esc(T('PC-Fernbedienung')) + '</h2><div id="remPc"></div></div>'; window.NexusPcLink.render($('#remPc'));
             return;
         }
         api('tools_remote_state').then(d => {
             const st = d.state || {}, fresh = st && st.fresh;
             const params = Object.entries(st.params || {}).filter(([, v]) => typeof v === 'boolean').slice(0, 24);
             const keep = remKeep || { text: '', translate: false };
-            box.innerHTML = '<div class="nx-panel"><h2>🎮 PC-Fernbedienung</h2>'
-                + (!d.state ? '<p>Noch kein PC verbunden. Am PC in VRC Nexus: Einstellungen → 🔗 Dashboard → Token eintragen und „Mit dem Dashboard verbinden“ einschalten.</p>'
+            box.innerHTML = '<div class="nx-panel"><h2>\uE05C PC-Fernbedienung</h2>'
+                + (!d.state ? '<p>Noch kein PC verbunden. Am PC in VRC Nexus: Einstellungen → \uE013 Dashboard → Token eintragen und „Mit dem Dashboard verbinden“ einschalten.</p>'
                     : '<p>' + (fresh ? '<span class="nx-ok">● PC online</span>' : '<span class="nx-bad">● PC nicht erreichbar</span> (zuletzt ' + UI.ago(st.updated) + ')') + ' · '
-                    + (st.running ? '🌐 <b>' + esc(st.world_name || '–') + '</b> · 👥 ' + (st.players || []).length + ' Spieler' : 'VRChat läuft nicht') + (st.osc ? ' · OSC aktiv' : '') + '</p>')
-                + '<form id="remChat" class="nx-form"><div class="nx-wide"><label class="field">💬 Chatbox</label><textarea name="text" rows="3" placeholder="Text für die Chatbox am PC – /n = neue Zeile">' + esc(keep.text) + '</textarea></div>'
-                + '<div class="nx-wide nx-row"><label class="vx-auto"><input type="checkbox" name="translate"' + (keep.translate ? ' checked' : '') + '> 🌐 übersetzen</label><label class="vx-auto"><input type="checkbox" name="split" checked> lange aufteilen</label>'
-                + '<label class="vx-auto"><input type="checkbox" name="sound"> Ton</label><button class="btn btn-gold">Senden</button><button type="button" class="btn btn-sm" data-r="clear">🧹 Leeren</button></div></form>'
+                    + (st.running ? '\uE03D <b>' + esc(st.world_name || '–') + '</b> · \uE03A ' + (st.players || []).length + ' Spieler' : 'VRChat läuft nicht') + (st.osc ? ' · OSC aktiv' : '') + '</p>')
+                + '<form id="remChat" class="nx-form"><div class="nx-wide"><label class="field">\uE03F Chatbox</label><textarea name="text" rows="3" placeholder="Text für die Chatbox am PC – /n = neue Zeile">' + esc(keep.text) + '</textarea></div>'
+                + '<div class="nx-wide nx-row"><label class="vx-auto"><input type="checkbox" name="translate"' + (keep.translate ? ' checked' : '') + '> \uE03D übersetzen</label><label class="vx-auto"><input type="checkbox" name="split" checked> lange aufteilen</label>'
+                + '<label class="vx-auto"><input type="checkbox" name="sound"> Ton</label><button class="btn btn-gold">Senden</button><button type="button" class="btn btn-sm" data-r="clear">\uE001 Leeren</button></div></form>'
                 + '<h3>Eingaben</h3><div class="nx-row">' + INPUTS.map(([k, l]) => '<button type="button" class="btn btn-sm" data-in="' + k + '">' + l + '</button>').join('')
-                + '<button type="button" class="btn btn-sm" data-ty="1">⌨ tippt …</button><button type="button" class="btn btn-sm" data-ty="0">⌨ aus</button></div>'
-                + (params.length ? '<h3>Avatar-Parameter</h3><div class="nx-row">' + params.map(([k, v]) => '<button type="button" class="chip' + (v ? ' on' : '') + '" data-p="' + esc(k) + '" data-v="' + (v ? 0 : 1) + '">' + (v ? '✔ ' : '') + esc(k) + '</button>').join('') + '</div>' : '')
+                + '<button type="button" class="btn btn-sm" data-ty="1">\uE05A tippt …</button><button type="button" class="btn btn-sm" data-ty="0">\uE05A aus</button></div>'
+                + (params.length ? '<h3>Avatar-Parameter</h3><div class="nx-row">' + params.map(([k, v]) => '<button type="button" class="chip' + (v ? ' on' : '') + '" data-p="' + esc(k) + '" data-v="' + (v ? 0 : 1) + '">' + (v ? '\uE00C ' : '') + esc(k) + '</button>').join('') + '</div>' : '')
                 + ((d.presets || []).length ? '<h3>Schnellknöpfe</h3><div class="nx-row">' + d.presets.map(p => '<button type="button" class="btn btn-sm" data-pre="' + p.id + '">' + esc(p.label) + '</button>').join('') + '</div>' : '')
                 + '<h3>Zuletzt</h3><div class="vx-small">' + (d.osc || []).slice(0, 8).map(o => esc(UI.clock(o.created)) + ' ' + esc(o.kind) + ' ' + esc((o.payload && (o.payload.text || o.payload.name)) || '') + ' – ' + esc(o.status)).join('<br>') + '</div></div>';
             const f = $('#remChat');
@@ -1607,7 +1607,7 @@
                 else return toast('Schnellknöpfe bitte im Dashboard benutzen.');
                 run('tools_remote_send', d2, () => setTimeout(loadRemote, 1500)).catch(() => {});
             };
-        }).catch(x => { box.innerHTML = '<div class="nx-panel"><h2>🎮 PC-Fernbedienung</h2><div class="vx-error">⚠ ' + esc(x.message) + '</div><p class="vx-small">Einstellungen → 🔗 Dashboard: Adresse und Geräte-Token eintragen, Verbindung einschalten.</p></div>'; });
+        }).catch(x => { box.innerHTML = '<div class="nx-panel"><h2>\uE05C PC-Fernbedienung</h2><div class="vx-error">\uE01E ' + esc(x.message) + '</div><p class="vx-small">Einstellungen → \uE013 Dashboard: Adresse und Geräte-Token eintragen, Verbindung einschalten.</p></div>'; });
     }
 
     // ======================= Updates =======================
@@ -1618,29 +1618,29 @@
     function progHtml(d) {
         const p = d.prog;
         if (!p || (!d.busy && p.phase !== 'error')) return '';
-        if (p.phase === 'error') return '<div class="upd-prog err"><b>⚠ Update fehlgeschlagen:</b> ' + esc(p.error) + (MOBILE ? '<br><span class="vx-small">Der Download wurde stattdessen im Browser geöffnet.</span>' : '') + '</div>';
+        if (p.phase === 'error') return '<div class="upd-prog err"><b>\uE01E Update fehlgeschlagen:</b> ' + esc(p.error) + (MOBILE ? '<br><span class="vx-small">Der Download wurde stattdessen im Browser geöffnet.</span>' : '') + '</div>';
         const inst = p.phase === 'install';
         const pct = inst ? 100 : p.pct;
         return '<div class="upd-prog' + (inst ? ' inst' : '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="100"' + (pct !== null ? ' aria-valuenow="' + Math.round(pct) + '"' : '') + '>'
             + '<div class="upd-bar-track"><i style="width:' + (pct === null ? 100 : pct) + '%"' + (pct === null ? ' class="indet"' : '') + '></i></div>'
-            + '<div class="upd-prog-txt"><b>' + (inst ? (MOBILE ? '📲 Installation wird geöffnet …' : '⚙ Wird installiert – VRC Nexus startet gleich neu …') : '⬇ Lade VRC Nexus ' + esc(UI.ver(d.version)) + ' …') + '</b>'
+            + '<div class="upd-prog-txt"><b>' + (inst ? (MOBILE ? '\uE05B Installation wird geöffnet …' : '\uE03B Wird installiert – VRC Nexus startet gleich neu …') : '\uE006 Lade VRC Nexus ' + esc(UI.ver(d.version)) + ' …') + '</b>'
             + (inst ? '' : '<span>' + (pct !== null ? Math.floor(pct) + ' % · ' : '') + mb(p.got) + (p.total ? ' von ' + mb(p.total) : '') + (p.speed ? ' · ' + mb(p.speed) + '/s' : '') + (p.eta !== null && p.eta !== undefined ? ' · noch ' + secs(p.eta) : '') + '</span>') + '</div></div>';
     }
     function updateHtml(d, full) {
         const plat = d.platform === 'android' ? 'Android' : 'Windows';
         const box = $('#updBox');
         if (box && box.classList.contains('ab-upd'))   // kompakt im Kopf von „Über“: nur Update-Hinweis + Knopf
-            return (d.available ? '<div class="upd-new"><b>⬆ Version ' + esc(UI.ver(d.version)) + ' ist verfügbar</b>' + (d.published ? ' <span class="vx-small">vom ' + esc(UI.isoDT(d.published)) + '</span>' : '') + progHtml(d)
-                + '<div class="nx-row"><button type="button" class="btn btn-gold" data-upd="install"' + (d.busy ? ' disabled' : '') + '>' + (d.busy ? '⏳ läuft …' : d.platform === 'android' ? '⬇ Update laden & installieren' : '⬆ Jetzt aktualisieren') + '</button></div></div>' : '')
-                + '<button type="button" class="btn btn-sm" data-upd="check"' + (d.busy ? ' disabled' : '') + '>🔎 Nach Updates suchen</button>';
+            return (d.available ? '<div class="upd-new"><b>\uE007 Version ' + esc(UI.ver(d.version)) + ' ist verfügbar</b>' + (d.published ? ' <span class="vx-small">vom ' + esc(UI.isoDT(d.published)) + '</span>' : '') + progHtml(d)
+                + '<div class="nx-row"><button type="button" class="btn btn-gold" data-upd="install"' + (d.busy ? ' disabled' : '') + '>' + (d.busy ? '\uE02B läuft …' : d.platform === 'android' ? '\uE006 Update laden & installieren' : '\uE007 Jetzt aktualisieren') + '</button></div></div>' : '')
+                + '<button type="button" class="btn btn-sm" data-upd="check"' + (d.busy ? ' disabled' : '') + '>\uE004 Nach Updates suchen</button>';
         return '<div class="set-row"><div><b>Installiert</b><div class="nx-hint">' + plat + (d.checked ? ' · zuletzt geprüft ' + UI.ago(d.checked) : '') + '</div></div><div>VRC Nexus <b>' + esc(UI.ver(d.current)) + '</b></div></div>'
-            + (d.available ? '<div class="upd-new"><b>⬆ Version ' + esc(UI.ver(d.version)) + ' ist verfügbar</b>' + (d.published ? ' <span class="vx-small">vom ' + esc(UI.isoDT(d.published)) + '</span>' : '')
+            + (d.available ? '<div class="upd-new"><b>\uE007 Version ' + esc(UI.ver(d.version)) + ' ist verfügbar</b>' + (d.published ? ' <span class="vx-small">vom ' + esc(UI.isoDT(d.published)) + '</span>' : '')
                 + (full && d.notes ? '<details><summary class="vx-small">Was ist neu?</summary><div class="vx-small upd-notes">' + md(d.notes) + '</div></details>' : '')
                 + progHtml(d)
-                + '<div class="nx-row"><button type="button" class="btn btn-gold" data-upd="install"' + (d.busy ? ' disabled' : '') + '>' + (d.busy ? '⏳ läuft …' : d.platform === 'android' ? '⬇ Update laden & installieren' : '⬆ Jetzt aktualisieren') + '</button>'
+                + '<div class="nx-row"><button type="button" class="btn btn-gold" data-upd="install"' + (d.busy ? ' disabled' : '') + '>' + (d.busy ? '\uE02B läuft …' : d.platform === 'android' ? '\uE006 Update laden & installieren' : '\uE007 Jetzt aktualisieren') + '</button>'
                 + (d.page ? '<a class="btn btn-sm" href="' + esc(d.page) + '" target="_blank" rel="noopener">Release ansehen</a>' : '') + '</div></div>'
-                : '<p class="vx-small">' + (d.version ? '✔ Das ist die neueste Version.' : 'Noch nicht geprüft.') + '</p>')
-            + '<div class="nx-row"><button type="button" class="btn btn-sm" data-upd="check"' + (d.busy ? ' disabled' : '') + '>🔎 Nach Updates suchen</button></div>';
+                : '<p class="vx-small">' + (d.version ? '\uE00C Das ist die neueste Version.' : 'Noch nicht geprüft.') + '</p>')
+            + '<div class="nx-row"><button type="button" class="btn btn-sm" data-upd="check"' + (d.busy ? ' disabled' : '') + '>\uE004 Nach Updates suchen</button></div>';
     }
     window.addEventListener('nexus-about', () => updatePanel());
     function updatePanel() {
@@ -1678,8 +1678,8 @@
         if (!d || (!d.available && !d.busy) || (UI.store.get('updLater', '') === d.version && !running)) { if (bar) bar.parentNode.removeChild(bar); return; }
         if (!bar) { bar = document.createElement('div'); bar.id = 'updBar'; bar.className = 'upd-bar'; const t = $('#tabs'); t.parentNode.insertBefore(bar, t.nextSibling); }
         bar.classList.toggle('running', !!d.busy);
-        bar.innerHTML = '<div class="upd-bar-row">⬆ <b>VRC Nexus ' + esc(d.version) + '</b>' + (d.busy ? ' wird aktualisiert' : ' ist verfügbar (du hast ' + esc(UI.ver(d.current)) + ').')
-            + (d.busy ? '' : '<button type="button" class="btn btn-sm btn-gold" data-upd="install">' + (MOBILE ? '⬇ Laden & installieren' : 'Jetzt aktualisieren') + '</button>'
+        bar.innerHTML = '<div class="upd-bar-row">\uE007 <b>VRC Nexus ' + esc(d.version) + '</b>' + (d.busy ? ' wird aktualisiert' : ' ist verfügbar (du hast ' + esc(UI.ver(d.current)) + ').')
+            + (d.busy ? '' : '<button type="button" class="btn btn-sm btn-gold" data-upd="install">' + (MOBILE ? '\uE006 Laden & installieren' : 'Jetzt aktualisieren') + '</button>'
                 + '<button type="button" class="btn btn-sm" data-upd="news">Was ist neu?</button><button type="button" class="btn btn-sm" data-upd="later" data-v="' + esc(d.version) + '">Später</button>') + '</div>'
             + progHtml(d);
         if (d.busy && !updPoll) updWatch();

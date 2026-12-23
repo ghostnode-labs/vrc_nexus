@@ -17,7 +17,7 @@ const OVERLAYS = [
     ['subs', 'Live-Untertitel', '/subs', 'Untertitel (und lokale Übersetzung) der Spracherkennung (z. B. 1280 × 200)'],
 ];
 const IDS = OVERLAYS.map(o => o[0]);
-const ALERTS = [['sub', 'Abo', '⭐'], ['resub', 'Abo-Verlängerung', '🔁'], ['subgift', 'Geschenk-Abo', '🎁'], ['raid', 'Raid', '🚀'], ['bits', 'Bits', '💎'], ['superchat', 'Super Chat', '💰'], ['member', 'Mitglied', '🏅'], ['first', 'Erster im Chat', '🥇']];
+const ALERTS = [['sub', 'Abo', '\uE02E'], ['resub', 'Abo-Verlängerung', '\uE00D'], ['subgift', 'Geschenk-Abo', '\uE062'], ['raid', 'Raid', '\uE065'], ['bits', 'Bits', '\uE064'], ['superchat', 'Super Chat', '\uE061'], ['member', 'Mitglied', '\uE063'], ['first', 'Erster im Chat', '\uE063']];
 const MAX_PRESETS = 30;
 
 class Studio {
@@ -72,18 +72,18 @@ class Studio {
         if (!p) throw new UserError('Szene nicht gefunden.');
         const done = [];
         if (p.obs_scene) {
-            try { if (!this.app.obs) throw new UserError('OBS gibt es nur in der Windows-App.'); await this.app.obs.scene(p.obs_scene, true); done.push('🎬 ' + p.obs_scene); }
-            catch (e) { done.push('⚠ OBS: ' + e.message); }
+            try { if (!this.app.obs) throw new UserError('OBS gibt es nur in der Windows-App.'); await this.app.obs.scene(p.obs_scene, true); done.push('\uE047 ' + p.obs_scene); }
+            catch (e) { done.push('\uE01E OBS: ' + e.message); }
         }
         if (p.chatbox) {
-            try { await this.app.game.oscSend('chatbox', { text: p.chatbox, sound: '' }); done.push('💬 Chatbox'); }
-            catch (e) { done.push('⚠ Chatbox: ' + e.message); }
+            try { await this.app.game.oscSend('chatbox', { text: p.chatbox, sound: '' }); done.push('\uE03F Chatbox'); }
+            catch (e) { done.push('\uE01E Chatbox: ' + e.message); }
         }
-        if (p.timers !== 'keep' && this.app.stream) { this.app.stream.setTimers(p.timers === 'on'); done.push('⏰ Timer ' + (p.timers === 'on' ? 'an' : 'aus')); }
+        if (p.timers !== 'keep' && this.app.stream) { this.app.stream.setTimers(p.timers === 'on'); done.push('\uE02A Timer ' + (p.timers === 'on' ? 'an' : 'aus')); }
         const ov = Object.keys(p.overlays || {});
-        if (ov.length) { const n = this.cfg(); for (const i of ov) n.overlays[i] = p.overlays[i]; n.cur = p.id; this.write(n); done.push('📺 Overlays'); }
+        if (ov.length) { const n = this.cfg(); for (const i of ov) n.overlays[i] = p.overlays[i]; n.cur = p.id; this.write(n); done.push('\uE047 Overlays'); }
         else { const n = this.cfg(); n.cur = p.id; this.write(n); }
-        return { ok: true, msg: '🎞 ' + p.name + ': ' + (done.join(' · ') || 'gespeichert'), cur: p.id };
+        return { ok: true, msg: '\uE034 ' + p.name + ': ' + (done.join(' · ') || 'gespeichert'), cur: p.id };
     }
     async next() {
         const l = this.cfg().presets; if (!l.length) throw new UserError('Noch keine Nexus-Szenen gespeichert.');
@@ -102,7 +102,7 @@ class Studio {
     async action(act, input) {
         switch (act) {
             case 'studio_get': return this.status();
-            case 'studio_scene': { if (input.id) return await this.apply(input.id); await this.scene(input.scene); return Object.assign(this.status(), { msg: '🎬 ' + str(input.scene) }); }
+            case 'studio_scene': { if (input.id) return await this.apply(input.id); await this.scene(input.scene); return Object.assign(this.status(), { msg: '\uE047 ' + str(input.scene) }); }
             case 'studio_next': return await this.next();
             case 'studio_overlay': this.setOverlay(str(input.id), input.on === true || input.on === '1'); return Object.assign(this.status(), { msg: 'Gespeichert.' });
             case 'studio_preset_save': {

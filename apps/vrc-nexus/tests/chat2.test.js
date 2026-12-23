@@ -28,7 +28,7 @@ module.exports = test => {
         const src = rd('js/i18n-dict.js'), d = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
         for (const js of [chat, side]) for (const m of js.matchAll(/\bT\('((?:[^'\\]|\\.)*)'\)/g)) { const k = m[1].replace(/\\'/g, "'"); for (const l of ['en', 'fr', 'ja']) assert.ok(d[l][k], l + ': ' + k); }
         assert.ok(/data-fstab="chat"/.test(side) && /Zuletzt im Chat/.test(side), 'rechte Leiste: Reiter „Zuletzt im Chat“');
-        assert.ok(/\['chat', '💬 Chat'\]/.test(app) && /mountPane/.test(app), 'Profilfenster: Reiter „💬 Chat“');
+        assert.ok(/\['chat', '\\uE03F Chat'\]/.test(app) && /mountPane/.test(app), 'Profilfenster: Reiter „💬 Chat“');
         assert.ok(/openWith/.test(chat) && /window\.NexusChat = \{[^}]*openWith/.test(chat), 'NexusChat.openWith vorhanden');
         assert.ok(/openUser\(id, 'chat'\)/.test(chat), 'Person → Profilfenster auf Chat');
         assert.ok(!/chatHtml|chatOpen|chat\.open/.test(com), 'alte Chat-Oberfläche aus der Community-Seite entfernt');

@@ -104,7 +104,7 @@ class CloudBackup {
         if (zip) fs.writeFileSync(file + '.restore-plugins', zip);
         else { try { fs.unlinkSync(file + '.restore-plugins'); } catch (e) { /* keine alten */ } }
         fs.writeFileSync(file + '.restore', db);
-        return { msg: 'Sicherung geprüft ✔ – sie wird beim nächsten Start von VRC Nexus eingespielt' + (zip ? ' (mit Plugin-Daten)' : '') + '. Jetzt VRC Nexus beenden (Infobereich → Beenden) und neu starten.', plugins: !!zip };
+        return { msg: 'Sicherung geprüft \uE00C – sie wird beim nächsten Start von VRC Nexus eingespielt' + (zip ? ' (mit Plugin-Daten)' : '') + '. Jetzt VRC Nexus beenden (Infobereich → Beenden) und neu starten.', plugins: !!zip };
     }
     async remove(id) { const d = await this.link.req('POST', 'backup_delete', { id: str(id) }); return d.backups || []; }
 

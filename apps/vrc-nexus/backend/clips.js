@@ -117,7 +117,7 @@ class Clips {
         try { fs.mkdirSync(dir, { recursive: true }); const tmp = file + '.part'; fs.writeFileSync(tmp, f.buffer); fs.renameSync(tmp, file); }
         catch (e) { throw new UserError('Der Clip konnte nicht gespeichert werden: ' + e.message); }
         this.last = { name, bytes: f.buffer.length, secs, at: Math.floor(Date.now() / 1000), short: input.short === '1' || input.short === true };
-        const msg = '🎬 Clip gespeichert: ' + name + (this.last.short ? ' (kürzer als gewünscht – mehr war noch nicht im Puffer)' : '');
+        const msg = '\uE047 Clip gespeichert: ' + name + (this.last.short ? ' (kürzer als gewünscht – mehr war noch nicht im Puffer)' : '');
         if (this.cfg().notify && this.app.tools && this.app.tools.alert) { try { this.app.tools.alert('🎬 Clip gespeichert', name); } catch (e) { /* egal */ } }
         return { ok: true, msg, file: name, dir, bytes: f.buffer.length, last: this.last };
     }
@@ -130,7 +130,7 @@ class Clips {
         const secs = SAVE_SECS.includes(int(input.secs)) ? int(input.secs) : c.secs;
         const r = await this.host.clipCmd('save', secs);
         if (!r || r.ok === false) throw new UserError((r && r.error) || 'Der Rückblick läuft nicht – bitte im Fenster „Starten“.');
-        return { ok: true, msg: r.msg || '🎬 Clip gespeichert' };
+        return { ok: true, msg: r.msg || '\uE047 Clip gespeichert' };
     }
     /** vom Fenster: Zustand der Aufnahme (für Anzeige, Stream Deck und Prüfung) */
     setReport(input) {

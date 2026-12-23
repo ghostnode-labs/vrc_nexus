@@ -25,7 +25,7 @@
         const keys = Object.keys(ind.items);
         ind.el.hidden = !keys.length;
         ind.el.innerHTML = keys.map(k => { const i = ind.items[k]; return '<div class="cv-pill"><span class="cv-dot" aria-hidden="true"></span><button type="button" class="cv-pl" data-cv-open="' + esc(i.tool) + '">' + esc(i.text) + '</button>'
-            + '<button type="button" class="btn btn-sm" data-cv-stop="' + esc(k) + '">⏹ ' + esc(T('Stopp')) + '</button></div>'; }).join('');
+            + '<button type="button" class="btn btn-sm" data-cv-stop="' + esc(k) + '">\uE036 ' + esc(T('Stopp')) + '</button></div>'; }).join('');
     }
     window.NexusCapInd = { set(key, item) { if (item) ind.items[key] = item; else delete ind.items[key]; drawInd(); } };
 
@@ -50,7 +50,7 @@
     });
     function drawState(s) {
         s = s || engine.status();
-        window.NexusCapInd.set('clips', s.running ? { tool: 'cv:clips', text: '🎬 ' + T('Clip-Rückblick läuft') + ' · ' + clock(s.secs) + ' · ' + fmtBytes(s.bytes), stop: () => stop() } : null);
+        window.NexusCapInd.set('clips', s.running ? { tool: 'cv:clips', text: '\uE047 ' + T('Clip-Rückblick läuft') + ' · ' + clock(s.secs) + ' · ' + fmtBytes(s.bytes), stop: () => stop() } : null);
         if (box && box.isConnected) {
             const e = box.querySelector('[data-cv-live]'); if (e) e.textContent = s.running ? clock(s.secs) + ' · ' + fmtBytes(s.bytes) : '–';
         }
@@ -79,28 +79,28 @@
         if (!box) return;
         const c = cfg(), s = engine.status(), plan = Core.planBuffer(c), avail = st ? st.avail : true;
         const running = s.running;
-        const status = (blocked || (st && st.blocked) ? '<p class="cv-warn" role="alert">⏸ ' + esc(T('Gesperrt: Panik oder Privat-Modus – es wird nichts aufgenommen, bis du Entwarnung gibst.')) + '</p>' : '')
+        const status = (blocked || (st && st.blocked) ? '<p class="cv-warn" role="alert">\uE035 ' + esc(T('Gesperrt: Panik oder Privat-Modus – es wird nichts aufgenommen, bis du Entwarnung gibst.')) + '</p>' : '')
             + (!avail ? '<p class="small muted">' + esc(T('Die Aufnahme gibt es nur in der Windows-App.')) + '</p>' : '')
             + '<p class="cv-state ' + (running ? 'on' : '') + '"><span class="cv-dot" aria-hidden="true"></span> <b>' + esc(running ? T('Aufnahme läuft') : T('Aus')) + '</b> · <span data-cv-live>' + (running ? clock(s.secs) + ' · ' + fmtBytes(s.bytes) : '–') + '</span></p>'
             + '<p class="small muted">' + esc(T('Der Rückblick bleibt aus, bis du ihn startest – auch nach einem Neustart der App. Die Aufnahme liegt nur im Arbeitsspeicher und wird nie hochgeladen. Bei Panik und im Privat-Modus wird sie sofort verworfen.')) + '</p>'
-            + '<div class="nc-row">' + (running ? '<button type="button" class="btn" data-cv="stop">⏹ ' + esc(T('Rückblick stoppen')) + '</button>' : '<button type="button" class="btn btn-gold" data-cv="start"' + (avail && !blocked ? '' : ' disabled') + '>● ' + esc(T('Rückblick starten')) + '</button>') + '</div>'
+            + '<div class="nc-row">' + (running ? '<button type="button" class="btn" data-cv="stop">\uE036 ' + esc(T('Rückblick stoppen')) + '</button>' : '<button type="button" class="btn btn-gold" data-cv="start"' + (avail && !blocked ? '' : ' disabled') + '>● ' + esc(T('Rückblick starten')) + '</button>') + '</div>'
             + '<div class="nc-row"><label class="small">' + esc(T('Letzte')) + ' <select data-cv-secs>' + optList(Core.SAVE_SECS.filter(x => x <= c.minutes * 60).map(x => [x, x >= 60 ? (x / 60) + ' ' + T('Min.') : x + ' ' + T('Sek.')]), c.secs) + '</select></label>'
-            + '<button type="button" class="btn" data-cv="save"' + (running ? '' : ' disabled') + '>🎬 ' + esc(T('Jetzt speichern')) + '</button></div>'
+            + '<button type="button" class="btn" data-cv="save"' + (running ? '' : ' disabled') + '>\uE047 ' + esc(T('Jetzt speichern')) + '</button></div>'
             + '<p class="small muted">' + esc(T('Auch per Tastenkürzel (Einstellungen → System → Tastenkürzel) und Stream Deck.')) + ' ' + esc(T('Der Clip ist mindestens so lang wie gewünscht, ist weniger im Puffer, wird er kürzer.')) + '</p>';
         const setCard = '<div class="cv-form"><label class="small"><span>' + esc(T('Zeitfenster')) + '</span><select data-cv-set="minutes"' + (running ? ' disabled' : '') + '>' + optList([1, 2, 3, 4, 5].map(x => [x, x + ' ' + T('Min.')]), c.minutes) + '</select></label>'
             + '<label class="small"><span>' + esc(T('Quelle')) + '</span><select data-cv-set="source"' + (running ? ' disabled' : '') + '><option value="window"' + (c.source === 'window' && !c.screen ? ' selected' : '') + '>' + esc(T('VRChat-Fenster')) + '</option><option value="screen"' + (c.source === 'screen' && !c.screen ? ' selected' : '') + '>' + esc(T('Hauptbildschirm')) + '</option>'
-            + sources.map(x => '<option value="id:' + esc(x.id) + '"' + (c.screen === x.id ? ' selected' : '') + '>' + esc((x.kind === 'screen' ? '🖥 ' : '🪟 ') + x.name) + '</option>').join('') + '</select></label>'
+            + sources.map(x => '<option value="id:' + esc(x.id) + '"' + (c.screen === x.id ? ' selected' : '') + '>' + esc((x.kind === 'screen' ? '\uE05A ' : '\uE05A ') + x.name) + '</option>').join('') + '</select></label>'
             + '<label class="small"><span>' + esc(T('Qualität')) + '</span><select data-cv-set="bitrate"' + (running ? ' disabled' : '') + '>' + optList([[1500, T('sparsam')], [2500, T('normal')], [4000, T('hoch')]], c.bitrate) + '</select></label>'
             + '<label class="small"><span>' + esc(T('Speichergrenze (MB)')) + '</span><input type="number" min="100" max="1000" step="50" data-cv-set="mem_mb" value="' + c.mem_mb + '"' + (running ? ' disabled' : '') + '></label>'
             + '<label class="small cv-wide"><span>' + esc(T('Zielordner')) + '</span><input type="text" data-cv-set="dir" value="' + esc(c.dir) + '" placeholder="' + esc(st ? st.dir : '') + '"></label></div>'
             + '<label class="check small"><input type="checkbox" data-cv-set="audio"' + (c.audio ? ' checked' : '') + (running ? ' disabled' : '') + '> ' + esc(T('Systemton mit aufnehmen (standardmäßig aus)')) + '</label>'
             + '<label class="check small"><input type="checkbox" data-cv-set="notify"' + (c.notify ? ' checked' : '') + '> ' + esc(T('Meldung nach dem Speichern')) + '</label>'
             + (plan.ok ? '<p class="small muted">' + esc(T('Höchstens etwa')) + ' ' + fmtBytes(plan.worstBytes) + ' ' + esc(T('im Arbeitsspeicher')) + (plan.limited ? ' · ' + esc(T('Qualität wird wegen der Speichergrenze verringert')) : '') + '.</p>' : '<p class="cv-warn">' + esc(T(plan.reason)) + '</p>')
-            + '<div class="nc-row"><button type="button" class="btn btn-sm" data-cv="sources">⟳ ' + esc(T('Fenster und Bildschirme neu einlesen')) + '</button><button type="button" class="btn btn-sm" data-cv="folder">📁 ' + esc(T('Ordner öffnen')) + '</button></div>';
+            + '<div class="nc-row"><button type="button" class="btn btn-sm" data-cv="sources">⟳ ' + esc(T('Fenster und Bildschirme neu einlesen')) + '</button><button type="button" class="btn btn-sm" data-cv="folder">\uE043 ' + esc(T('Ordner öffnen')) + '</button></div>';
         const files = (st && st.files) || [];
         const list = files.length ? '<div class="cv-files">' + files.map(f => '<div class="nc-mrow"><b data-no-i18n>' + esc(f.name) + '</b><span class="small muted">' + fmtBytes(f.bytes) + '</span><span class="small muted">' + esc(new Date(f.at * 1000).toLocaleString()) + '</span></div>').join('') + '</div>'
             : '<div class="nc-empty">' + esc(T('Noch keine Clips gespeichert.')) + '</div>';
-        box.innerHTML = '<div class="nc-grid">' + card('🎬 ' + esc(T('Clip-Rückblick')), status, 'm') + card('⚙ ' + esc(T('Einstellungen')), setCard, 'm') + card('🗂 ' + esc(T('Letzte Clips')), list + '<p class="small muted">' + esc(T('Ordner')) + ': <span data-no-i18n>' + esc(st ? st.dir : '') + '</span></p>', 'xl') + '</div>';
+        box.innerHTML = '<div class="nc-grid">' + card('\uE047 ' + esc(T('Clip-Rückblick')), status, 'm') + card('\uE03B ' + esc(T('Einstellungen')), setCard, 'm') + card('\uE043 ' + esc(T('Letzte Clips')), list + '<p class="small muted">' + esc(T('Ordner')) + ': <span data-no-i18n>' + esc(st ? st.dir : '') + '</span></p>', 'xl') + '</div>';
     }
     const load = () => api('clip_get').then(r => { st = r; blocked = !!r.blocked; if (r.cfg.on && !engine.running) return api('clip_set', { on: '0' }).then(x => { st = x; }); }).catch(e => toast(e.message, true));
     const refreshFiles = () => api('clip_get').then(r => { st = r; if (box && box.isConnected && !box.contains(document.activeElement)) view(); }).catch(() => {});
@@ -125,7 +125,7 @@
                 const k = b.dataset.cv;
                 if (k === 'start') { b.disabled = true; start().then(() => { view(); toast('● ' + T('Rückblick läuft.')); }).catch(x => { toast(x.message, true); view(); }); }
                 if (k === 'stop') stop();
-                if (k === 'save') { b.disabled = true; saveNow(Number((box.querySelector('[data-cv-secs]') || {}).value) || cfg().secs).then(r => { toast(r.ok ? r.msg : '⚠ ' + r.error, !r.ok); view(); }); }
+                if (k === 'save') { b.disabled = true; saveNow(Number((box.querySelector('[data-cv-secs]') || {}).value) || cfg().secs).then(r => { toast(r.ok ? r.msg : '\uE01E ' + r.error, !r.ok); view(); }); }
                 if (k === 'sources') readSources().then(view);
                 if (k === 'folder') api('clip_open').catch(x => toast(x.message, true));
             });

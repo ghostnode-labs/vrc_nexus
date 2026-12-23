@@ -1,4 +1,4 @@
-// 9.9 📸 Foto-Alben (Ende-zu-Ende), Erinnerungen, Treffen-Zeitachse, Treffpunkte
+// 9.9 Foto-Alben (Ende-zu-Ende), Erinnerungen, Treffen-Zeitachse, Treffpunkte
 Ende-zu-Ende verschlüsselt: Bilder werden in der App verschlüsselt, die Webseite speichert nur Chiffretext, Größe und Zeit. Ort und Kamera-Daten (EXIF/GPS) entfernt die App vor dem Hochladen.	End-to-end encrypted: pictures are encrypted in the app, the website only stores ciphertext, size and time. The app removes location and camera data (EXIF/GPS) before uploading.	Chiffré de bout en bout : les images sont chiffrées dans l’application, le site ne stocke que le texte chiffré, la taille et l’heure. L’application supprime la position et les données de l’appareil (EXIF/GPS) avant l’envoi.	エンドツーエンド暗号化：画像はアプリ内で暗号化され、ウェブサイトには暗号文・サイズ・日時のみが保存されます。位置情報やカメラ情報（EXIF/GPS）はアップロード前にアプリが削除します。
 Foto-Alben	Photo albums	Albums photo	フォトアルバム
 Speicher belegt	Storage used	Stockage utilisé	使用中の容量
@@ -57,8 +57,6 @@ alle zeigen	show all	tout afficher	すべて表示
 In diesem Zeitraum keine Begegnungen im Spiel-Log.	No encounters in the game log for this period.	Aucune rencontre dans le journal de jeu pour cette période.	この期間のゲームログに出会いはありません。
 Treffen-Zeitachse	Meetup timeline	Chronologie des rencontres	出会いのタイムライン
 Wer, wo, wie lange – aus deinem Spiel-Log, nichts verlässt das Gerät.	Who, where, how long – from your game log, nothing leaves the device.	Qui, où, combien de temps – d’après ton journal de jeu, rien ne quitte l’appareil.	誰と、どこで、どれくらい – ゲームログから算出し、端末の外には出ません。
-📅 Heute vor einem Jahr	📅 A year ago today	📅 Il y a un an aujourd’hui	📅 1年前の今日
-🧭 Treffpunkte	🧭 Meeting spots	🧭 Lieux de rencontre	🧭 集合場所
 Welten, Freunde und Fotos von diesem Tag in früheren Jahren (lokal)	Worlds, friends and photos from this day in past years (local)	Mondes, amis et photos de ce jour les années précédentes (local)	過去の同じ日のワールド・フレンド・写真（ローカル）
 Welten, in denen deine Freunde gern sind (lokal)	Worlds your friends like to hang out in (local)	Mondes où tes amis aiment aller (local)	フレンドがよくいるワールド（ローカル）
 Event-Foto-Wand	Event photo wall	Mur photo de l’événement	イベントフォトウォール

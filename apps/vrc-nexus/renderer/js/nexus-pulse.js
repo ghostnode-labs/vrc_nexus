@@ -6,17 +6,17 @@
     const esc = UI.esc, api = UI.api, toast = (m, bad) => UI.toast(m, bad);
     const T = s => (window.t ? window.t(s) : s);
     let box = null, st = null, view = { src: 'vrchat', kind: 'all', sort: 'hot' }, items = [], favs = null, loading = false, err = '';
-    const SRC = [['vrchat', '🟦 VRChat'], ['reddit', '👽 r/VRChat'], ['erp', '🔞 r/VRchatERP'], ['fav', '★ Favoriten']];
+    const SRC = [['vrchat', '\uE02C VRChat'], ['reddit', '\uE06E r/VRChat'], ['erp', '18+ r/VRchatERP'], ['fav', '★ Favoriten']];
     const KIND = [['all', 'Alle'], ['news', 'Offizielle News'], ['patch', 'Patchnotes'], ['dev', 'Developer-Updates'], ['security', 'Sicherheit'], ['creator', 'Creator-Economy']];
     const SORT = [['hot', 'Beliebt'], ['new', 'Neueste'], ['top', 'Top der Woche']];
-    const KLABEL = { news: '📢 News', patch: '🛠 Patchnotes', dev: '🧪 Dev-Update', security: '🔐 Sicherheit', creator: '💰 Creator', reddit: '👽 Reddit', erp: '🔞 18+' };
+    const KLABEL = { news: '\uE030 News', patch: '\uE03C Patchnotes', dev: '\uE06B Dev-Update', security: '\uE026 Sicherheit', creator: '\uE061 Creator', reddit: '\uE06E Reddit', erp: '18+' };
     const when = ts => ts ? new Date(ts * 1000).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     const chips = (list, cur, key) => list.map(([k, l]) => '<button type="button" class="chip' + (cur === k ? ' on' : '') + '" data-pv="' + key + '" data-v="' + k + '">' + esc(T(l)) + '</button>').join('');
 
-    const SRCICON = { vrchat: '🟦', reddit: '👽', erp: '🔞' };
+    const SRCICON = { vrchat: '\uE02C', reddit: '\uE06E', erp: '18+' };
     // Bild oben mit festem 16:9-Rahmen (Höhe ändert sich beim Laden nicht); ohne Bild oder bei Fehler: neutraler Platzhalter mit Quellen-Symbol
     function card(x) {
-        const blur = x.src === 'erp' ? ' pl-blur' : '', ic = SRCICON[x.src] || '📰';
+        const blur = x.src === 'erp' ? ' pl-blur' : '', ic = SRCICON[x.src] || '\uE044';
         const ph = '<span class="pl-ph" aria-hidden="true">' + ic + '</span>';
         return '<article class="pl-item" data-id="' + esc(x.id) + '">'
             + (x.img ? '<a class="pl-img' + blur + '" href="#" data-pz="' + esc(x.id) + '" aria-label="' + esc(T('Bild vergrößern') + ': ' + x.title) + '">' + ph + '<img src="' + esc(x.img) + '" alt="' + esc(x.title) + '" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>'
@@ -25,7 +25,7 @@
             + '<h4><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a></h4>'
             + (x.text ? '<p class="pl-text">' + esc(x.text) + '</p>' : '')
             + '<div class="pl-act"><button type="button" class="btn btn-sm' + (x.fav ? ' btn-gold' : '') + '" data-pf="' + esc(x.id) + '">' + (x.fav ? '★ ' + esc(T('Gemerkt')) : '☆ ' + esc(T('Merken'))) + '</button>'
-            + (x.comments ? '<button type="button" class="btn btn-sm" data-pc="' + esc(x.id) + '">💬 ' + esc(T('Kommentare')) + '</button>' : '')
+            + (x.comments ? '<button type="button" class="btn btn-sm" data-pc="' + esc(x.id) + '">\uE03F ' + esc(T('Kommentare')) + '</button>' : '')
             + '<a class="btn btn-sm" href="' + esc(x.url) + '" target="_blank" rel="noopener">↗ ' + esc(T(x.src === 'vrchat' ? 'Original öffnen' : 'Auf Reddit öffnen')) + '</a></div>'
             + '<div class="pl-comments" hidden></div></div></article>';
     }
@@ -33,7 +33,7 @@
         if (!box) return;
         if (!st) { box.innerHTML = '<div class="vx-loading">' + esc(T('Lade …')) + '</div>'; return; }
         if (!st.on) {
-            box.innerHTML = '<div class="nc-card pl-optin"><h4>📡 Nexus Pulse</h4><p>' + esc(T('News & Discovery: offizielle VRChat-News, Patchnotes, Developer-Updates, Sicherheitsmeldungen und Creator-Economy sowie neue und beliebte Beiträge aus r/VRChat – mit Kommentaren, Vorschaubildern und Favoriten.')) + '</p>'
+            box.innerHTML = '<div class="nc-card pl-optin"><h4>\uE057 Nexus Pulse</h4><p>' + esc(T('News & Discovery: offizielle VRChat-News, Patchnotes, Developer-Updates, Sicherheitsmeldungen und Creator-Economy sowie neue und beliebte Beiträge aus r/VRChat – mit Kommentaren, Vorschaubildern und Favoriten.')) + '</p>'
                 + '<p class="vx-small">' + esc(T('Online-Dienst: VRC Nexus ruft dafür öffentliche Feeds von Steam (VRChat-Ankündigungen) und Reddit ab. Ohne Anmeldung, es werden keine Daten von dir gesendet. Standardmäßig aus.')) + '</p>'
                 + '<button type="button" class="btn btn-gold" data-pon="1">' + esc(T('Einschalten')) + '</button></div>';
             return;

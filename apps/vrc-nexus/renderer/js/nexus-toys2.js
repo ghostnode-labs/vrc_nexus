@@ -12,26 +12,26 @@
 
     // ---------- Quellenarten ----------
     const TYPES = {
-        plugs: { icon: '🍆', name: 'SPS-Plugs', desc: 'Penis-Zonen deines Avatars', grp: 'Avatar', zone: true },
-        sockets: { icon: '🍑', name: 'SPS-Sockets', desc: 'Öffnungen deines Avatars', grp: 'Avatar', zone: true },
-        touch: { icon: '✋', name: 'SPS-Touch-Zonen', desc: 'Berührungs-Zonen (Brust, Po, Ohren …)', grp: 'Avatar', zone: true },
-        param: { icon: '🎚', name: 'Eigener Parameter', desc: 'beliebiger Avatar-Parameter (0–1)', grp: 'Avatar' },
-        pcs: { icon: '🫦', name: 'PCS', desc: 'Penetration Contact System (Tiefe, Tempo, Lust)', grp: 'Körper & Puls' },
-        heart: { icon: '💓', name: 'Puls', desc: 'Herzfrequenz (HypeRate & Co.)', grp: 'Körper & Puls' },
-        voice: { icon: '🎙', name: 'Stimme', desc: 'Lautstärke am Mikrofon', grp: 'Körper & Puls' },
-        lust: { icon: '💗', name: 'Lust-Meter', desc: 'steigt mit der Zeit und Stärke', grp: 'Körper & Puls' },
-        constant: { icon: '♾', name: 'Konstant', desc: 'gleichbleibende Grundstärke', grp: 'Sonstiges' },
+        plugs: { icon: '\uE065', name: 'SPS-Plugs', desc: 'Penis-Zonen deines Avatars', grp: 'Avatar', zone: true },
+        sockets: { icon: '\uE02F', name: 'SPS-Sockets', desc: 'Öffnungen deines Avatars', grp: 'Avatar', zone: true },
+        touch: { icon: '\uE024', name: 'SPS-Touch-Zonen', desc: 'Berührungs-Zonen (Brust, Po, Ohren …)', grp: 'Avatar', zone: true },
+        param: { icon: '\uE03B', name: 'Eigener Parameter', desc: 'beliebiger Avatar-Parameter (0–1)', grp: 'Avatar' },
+        pcs: { icon: '\uE02F', name: 'PCS', desc: 'Penetration Contact System (Tiefe, Tempo, Lust)', grp: 'Körper & Puls' },
+        heart: { icon: '\uE02F', name: 'Puls', desc: 'Herzfrequenz (HypeRate & Co.)', grp: 'Körper & Puls' },
+        voice: { icon: '\uE04B', name: 'Stimme', desc: 'Lautstärke am Mikrofon', grp: 'Körper & Puls' },
+        lust: { icon: '\uE02F', name: 'Lust-Meter', desc: 'steigt mit der Zeit und Stärke', grp: 'Körper & Puls' },
+        constant: { icon: '\uE013', name: 'Konstant', desc: 'gleichbleibende Grundstärke', grp: 'Sonstiges' },
     };
     const SYS = { sps: 'SPS', ogb: 'OGB', tps: 'TPS', vfh: 'VFH' };
     /** „berührt von“ je Zonen-Art (Schlüssel wie im Backend) */
     const BY = {
-        plugs: [['pen_others', '🍑 fremde Sockets'], ['touch_others', '✋ fremde Hände'], ['frot_others', '🍆 fremde Plugs'], ['pen_self', '🍑 meine Sockets'], ['touch_self', '✋ meine Hände']],
-        sockets: [['pen_others', '🍆 fremde Plugs'], ['touch_others', '✋ fremde Hände'], ['frot_others', '🍑 fremde Sockets'], ['pen_self', '🍆 meine Plugs'], ['touch_self', '✋ meine Hände']],
-        touch: [['touch_others', '✋ fremde Hände'], ['touch_self', '✋ meine Hände']],
+        plugs: [['pen_others', '\uE02F fremde Sockets'], ['touch_others', '\uE024 fremde Hände'], ['frot_others', '\uE065 fremde Plugs'], ['pen_self', '\uE02F meine Sockets'], ['touch_self', '\uE024 meine Hände']],
+        sockets: [['pen_others', '\uE065 fremde Plugs'], ['touch_others', '\uE024 fremde Hände'], ['frot_others', '\uE02F fremde Sockets'], ['pen_self', '\uE065 meine Plugs'], ['touch_self', '\uE024 meine Hände']],
+        touch: [['touch_others', '\uE024 fremde Hände'], ['touch_self', '\uE024 meine Hände']],
     };
     const SRC_DEF = { pen_others: true, touch_others: true, frot_others: true, pen_self: false, touch_self: false, frot_self: false };
-    const MODES = [['depth', '📏 Tiefe', 'je tiefer bzw. näher, desto stärker'], ['motion', '🌊 Bewegung', 'nur Bewegung zählt – je schneller, desto stärker'], ['mix', '✨ Beides', 'das Stärkere von Tiefe und Bewegung']];
-    const TYPE_ICON = { Vibrate: '〰 Vibration', Oscillate: '↔ Oszillation', Rotate: '🔄 Rotation', Constrict: '🫸 Enge', Inflate: '🎈 Aufpumpen', Position: '📍 Position' };
+    const MODES = [['depth', '\uE002 Tiefe', 'je tiefer bzw. näher, desto stärker'], ['motion', '\uE069 Bewegung', 'nur Bewegung zählt – je schneller, desto stärker'], ['mix', '\uE071 Beides', 'das Stärkere von Tiefe und Bewegung']];
+    const TYPE_ICON = { Vibrate: '\uE055 Vibration', Oscillate: '↔ Oszillation', Rotate: '\uE00D Rotation', Constrict: '\uE00F Enge', Inflate: '\uE009 Aufpumpen', Position: '\uE04E Position' };
     const MUT = { scale: 'Skalieren', dead: 'Totzone', motion: 'Bewegung' };
     const LDEF = { mode: 'depth', lo: 0, hi: 100, idle: 0, curve: 1, smooth: 0, sens: 1 };
 
@@ -63,57 +63,57 @@
     function headHtml(t) {
         const c = t.cfg, n = t.devices.length, on = t.connected;
         const sub = on ? (t.server && t.server.name ? esc(t.server.name) + ' · ' : '') + (n ? n + ' ' + esc(T(n === 1 ? 'Gerät' : 'Geräte')) : esc(T('noch kein Gerät'))) : esc(T('nicht verbunden'));
-        let h = '<div class="t2-hrow"><div class="t2-conn ' + (on ? 'on' : t.state === 'verbindet …' ? 'wait' : 'off') + '"><i class="t2-led"></i><div><b>' + esc(T(on ? 'Intiface verbunden' : t.state === 'verbindet …' ? 'verbindet …' : 'Intiface aus')) + '</b><span class="small muted" data-live="sub">' + sub + (t.scanning ? ' · 🔎 ' + esc(T('sucht …')) : '') + '</span></div></div>'
-            + '<div class="t2-hbtns"><button type="button" class="btn btn-sm ' + (on ? '' : 'btn-gold') + '" data-ns="' + (on ? 'tdisc' : 'tconn') + '">' + (on ? esc(T('Trennen')) : '🔌 ' + esc(T('Verbinden'))) + '</button>'
-            + '<button type="button" class="btn btn-sm" data-ns="tscan"' + (on ? '' : ' disabled') + '>🔎 ' + esc(T('Geräte suchen')) + '</button></div>'
-            + '<button type="button" class="t2-stop" data-ns="tstop" title="' + esc(T('Stoppt sofort alle Geräte, Muster, Szenen und schaltet die Avatar-Steuerung aus.')) + '">⏹ ' + esc(T('ALLES STOPPEN')) + '</button></div>';
-        if (t.error) h += '<p class="t2-err small">⚠ ' + esc(t.error) + '</p>';
-        if (t.consent && t.consent !== 'green') h += '<p class="t2-banner ' + t.consent + ' small">' + (t.consent === 'red' ? '🔴 ' + esc(T('Ampel rot – alles gestoppt, bis du sie unter „Lust & PCS“ wieder auf Grün stellst.')) : '🟡 ' + esc(T('Ampel gelb – Stärke gedämpft.'))) + '</p>';
-        if (t.paused) h += '<p class="t2-banner yellow small">⏸ ' + esc(t.paused.msg || T('Pause')) + ' · ' + t.paused.left + ' s</p>';
-        h += '<div class="t2-hrow2"><label class="t2-max">💪 ' + esc(T('Höchststärke')) + help('Deckelt jede Quelle, jedes Muster und jede Fernsteuerung.') + rng('data-nk="max"', c.max, 5, 100, 1, ' %') + '</label>'
-            + '<label class="t2-idle small">⏱ ' + esc(T('Aus nach')) + ' <input type="number" min="0" max="60" value="' + c.idle_stop + '" data-nk="idle_stop"> ' + esc(T('s ohne Signal')) + help('Kommen so lange keine Avatar-Werte mehr an (VRChat hängt, Avatar gewechselt), wird die Quelle als still gewertet.') + '</label>'
-            + swi('data-nk="links_on"', c.links_on, '<b>🎭 ' + esc(T('Avatar-Steuerung')) + '</b>', 'Hauptschalter für alle Avatar-Quellen. ALLES STOPPEN und Panik schalten ihn aus – danach bewusst wieder einschalten.') + '</div>'
-            + '<details class="t2-more"><summary>🔌 ' + esc(T('Verbindung')) + ' <span class="muted small">' + esc(c.url) + '</span></summary>'
+        let h = '<div class="t2-hrow"><div class="t2-conn ' + (on ? 'on' : t.state === 'verbindet …' ? 'wait' : 'off') + '"><i class="t2-led"></i><div><b>' + esc(T(on ? 'Intiface verbunden' : t.state === 'verbindet …' ? 'verbindet …' : 'Intiface aus')) + '</b><span class="small muted" data-live="sub">' + sub + (t.scanning ? ' · \uE004 ' + esc(T('sucht …')) : '') + '</span></div></div>'
+            + '<div class="t2-hbtns"><button type="button" class="btn btn-sm ' + (on ? '' : 'btn-gold') + '" data-ns="' + (on ? 'tdisc' : 'tconn') + '">' + (on ? esc(T('Trennen')) : '\uE065 ' + esc(T('Verbinden'))) + '</button>'
+            + '<button type="button" class="btn btn-sm" data-ns="tscan"' + (on ? '' : ' disabled') + '>\uE004 ' + esc(T('Geräte suchen')) + '</button></div>'
+            + '<button type="button" class="t2-stop" data-ns="tstop" title="' + esc(T('Stoppt sofort alle Geräte, Muster, Szenen und schaltet die Avatar-Steuerung aus.')) + '">\uE036 ' + esc(T('ALLES STOPPEN')) + '</button></div>';
+        if (t.error) h += '<p class="t2-err small">\uE01E ' + esc(t.error) + '</p>';
+        if (t.consent && t.consent !== 'green') h += '<p class="t2-banner ' + t.consent + ' small">' + (t.consent === 'red' ? '\uE103 ' + esc(T('Ampel rot – alles gestoppt, bis du sie unter „Lust & PCS“ wieder auf Grün stellst.')) : '\uE101 ' + esc(T('Ampel gelb – Stärke gedämpft.'))) + '</p>';
+        if (t.paused) h += '<p class="t2-banner yellow small">\uE035 ' + esc(t.paused.msg || T('Pause')) + ' · ' + t.paused.left + ' s</p>';
+        h += '<div class="t2-hrow2"><label class="t2-max">\uE065 ' + esc(T('Höchststärke')) + help('Deckelt jede Quelle, jedes Muster und jede Fernsteuerung.') + rng('data-nk="max"', c.max, 5, 100, 1, ' %') + '</label>'
+            + '<label class="t2-idle small">\uE02A ' + esc(T('Aus nach')) + ' <input type="number" min="0" max="60" value="' + c.idle_stop + '" data-nk="idle_stop"> ' + esc(T('s ohne Signal')) + help('Kommen so lange keine Avatar-Werte mehr an (VRChat hängt, Avatar gewechselt), wird die Quelle als still gewertet.') + '</label>'
+            + swi('data-nk="links_on"', c.links_on, '<b>\uE06E ' + esc(T('Avatar-Steuerung')) + '</b>', 'Hauptschalter für alle Avatar-Quellen. ALLES STOPPEN und Panik schalten ihn aus – danach bewusst wieder einschalten.') + '</div>'
+            + '<details class="t2-more"><summary>\uE065 ' + esc(T('Verbindung')) + ' <span class="muted small">' + esc(c.url) + '</span></summary>'
             + '<div class="nc-row"><input type="text" id="nsUrl" value="' + esc(c.url) + '" style="flex:1" aria-label="' + esc(T('Adresse von Intiface')) + '">' + help('Läuft Intiface auf diesem PC: ws://127.0.0.1:12345. Auf dem Handy: in Intiface „Listen on all network interfaces“ einschalten und ws://<Handy-IP>:12345 eintragen.') + '</div>'
             + (window.NexusNsfw2 && window.NexusNsfw2.connHtml ? window.NexusNsfw2.connHtml(t) : '')
-            + (t.server && t.server.name ? '<p class="muted small">🖥 ' + esc(t.server.name) + ' · ' + esc(T('Protokoll')) + ' v' + (t.server.version || 3) + (t.server.ping ? ' · Ping ' + t.server.ping + ' ms' : '') + '</p>' : '')
+            + (t.server && t.server.name ? '<p class="muted small">\uE05A ' + esc(t.server.name) + ' · ' + esc(T('Protokoll')) + ' v' + (t.server.version || 3) + (t.server.ping ? ' · Ping ' + t.server.ping + ' ms' : '') + '</p>' : '')
             + '</details>';
-        return card('🎮 ' + esc(T('Spielzeug')) + ' <span class="muted small">Intiface / Buttplug.io</span>', h, 't2-head');
+        return card('\uE05C ' + esc(T('Spielzeug')) + ' <span class="muted small">Intiface / Buttplug.io</span>', h, 't2-head');
     }
 
     // ---------- Geräte ----------
     function caps(d) {
         const ty = [...new Set(d.scalars.map(s => s.type))];
-        return ty.map(x => '<span class="vx-pill">' + esc(T(TYPE_ICON[x] || x)) + '</span>').join('') + (d.linear ? '<span class="vx-pill">↕ ' + esc(T('Stroker')) + '</span>' : '') + (d.rotate ? '<span class="vx-pill">🔄 ' + esc(T('Rotation')) + '</span>' : '');
+        return ty.map(x => '<span class="vx-pill">' + esc(T(TYPE_ICON[x] || x)) + '</span>').join('') + (d.linear ? '<span class="vx-pill">↕ ' + esc(T('Stroker')) + '</span>' : '') + (d.rotate ? '<span class="vx-pill">\uE00D ' + esc(T('Rotation')) + '</span>' : '');
     }
-    const batt = (d, warn) => d.battery !== null && d.battery !== undefined ? '<span class="vx-pill t2-bat' + (d.battery <= (warn || 0) ? ' bad' : '') + '" data-live-bat="' + d.index + '">🔋 ' + d.battery + ' %</span>' : '';
+    const batt = (d, warn) => d.battery !== null && d.battery !== undefined ? '<span class="vx-pill t2-bat' + (d.battery <= (warn || 0) ? ' bad' : '') + '" data-live-bat="' + d.index + '">\uE073 ' + d.battery + ' %</span>' : '';
     function devHtml(d, t, di) {
         const c = t.cfg, dc = d.cfg, mode = d.src_mode || 'off', info = (t.link_info || {})[d.name], isOpen = openDev[d.name] !== false;
         let h = '<div class="t2-dev' + (d.on ? '' : ' muted') + '" data-t2dev="' + esc(d.name) + '"><div class="t2-dtop">'
             + '<button type="button" class="t2-dname" data-t2="dopen" data-d="' + di + '" aria-expanded="' + isOpen + '"><b>' + esc(d.label) + '</b>' + (d.alias ? '<span class="muted small">' + esc(d.name) + '</span>' : '') + '</button>'
             + '<span class="t2-caps">' + caps(d) + batt(d, c.battery_warn) + '</span>'
             + '<span class="t2-meter" title="' + esc(T('aktuelle Ausgabe')) + '">' + bar(d.out, 'data-live-out="' + d.index + '"', 'big') + '<b data-live-outn="' + d.index + '">' + d.out + ' %</b></span>'
-            + '<span class="t2-dbtns"><button type="button" class="btn btn-sm" data-t2="tap" data-dev="' + d.index + '" title="' + esc(T('Test: kurzer Puls – welches Gerät ist das?')) + '">👆 ' + esc(T('Test')) + '</button>'
-            + '<button type="button" class="btn btn-sm' + (d.on ? '' : ' btn-gold') + '" data-t2="mute" data-d="' + di + '" title="' + esc(T(d.on ? 'Stummschalten – Gerät bekommt nichts mehr' : 'Stummschaltung aufheben')) + '">' + (d.on ? '🔈' : '🔇 ' + esc(T('stumm'))) + '</button>'
-            + '<button type="button" class="btn btn-sm" data-t2="stopdev" data-dev="' + d.index + '" title="' + esc(T('Nur dieses Gerät stoppen')) + '">⏹</button></span></div>';
+            + '<span class="t2-dbtns"><button type="button" class="btn btn-sm" data-t2="tap" data-dev="' + d.index + '" title="' + esc(T('Test: kurzer Puls – welches Gerät ist das?')) + '">\uE010 ' + esc(T('Test')) + '</button>'
+            + '<button type="button" class="btn btn-sm' + (d.on ? '' : ' btn-gold') + '" data-t2="mute" data-d="' + di + '" title="' + esc(T(d.on ? 'Stummschalten – Gerät bekommt nichts mehr' : 'Stummschaltung aufheben')) + '">' + (d.on ? '\uE049' : '\uE04A ' + esc(T('stumm'))) + '</button>'
+            + '<button type="button" class="btn btn-sm" data-t2="stopdev" data-dev="' + d.index + '" title="' + esc(T('Nur dieses Gerät stoppen')) + '">\uE036</button></span></div>';
         if (!isOpen) return h + '</div>';
-        h += '<div class="t2-modes">' + seg('data-t2="mode" data-d="' + di + '"', mode, [['off', '⚪ Aus', 'Avatar steuert dieses Gerät nicht (Muster, Regler & Fernsteuerung gehen weiter)'], ['simple', '🎭 Folgt meinem Avatar', 'Einfach: alle Zonen deines Avatars, passende Einstellungen per Vorlage'], ['expert', '🛠 Experte', 'Quellen einzeln wählen und fein einstellen']])
-            + (mode !== 'off' && !c.links_on ? '<span class="t2-warn small">⚠ ' + esc(T('Avatar-Steuerung ist aus')) + ' <button type="button" class="nc-link" data-t2="linkson">' + esc(T('einschalten')) + '</button></span>' : '') + '</div>';
+        h += '<div class="t2-modes">' + seg('data-t2="mode" data-d="' + di + '"', mode, [['off', '\uE105 Aus', 'Avatar steuert dieses Gerät nicht (Muster, Regler & Fernsteuerung gehen weiter)'], ['simple', '\uE06E Folgt meinem Avatar', 'Einfach: alle Zonen deines Avatars, passende Einstellungen per Vorlage'], ['expert', '\uE03C Experte', 'Quellen einzeln wählen und fein einstellen']])
+            + (mode !== 'off' && !c.links_on ? '<span class="t2-warn small">\uE01E ' + esc(T('Avatar-Steuerung ist aus')) + ' <button type="button" class="nc-link" data-t2="linkson">' + esc(T('einschalten')) + '</button></span>' : '') + '</div>';
         if (mode === 'simple') {
             h += '<div class="t2-presets">' + (t.presets || []).map(p => '<button type="button" class="t2-preset' + (dc.preset === p.id ? ' on' : '') + '" data-t2="preset" data-d="' + di + '" data-v="' + esc(p.id) + '"><b>' + esc(T(p.name)) + '</b><span class="small">' + esc(T(p.desc)) + '</span></button>').join('') + '</div>'
-                + '<p class="muted small">🎭 ' + esc(T('Folgt automatisch allen Plugs, Sockets und Touch-Zonen deines aktuellen Avatars – nur Berührungen von anderen.')) + (info ? ' · ' + esc(T('gerade')) + ' <b data-live-dev="' + esc(d.name) + '">' + info.lv + ' %</b>' : '') + ' <button type="button" class="nc-link" data-t2="toexpert" data-d="' + di + '">' + esc(T('als Experte anpassen')) + ' →</button></p>';
+                + '<p class="muted small">\uE06E ' + esc(T('Folgt automatisch allen Plugs, Sockets und Touch-Zonen deines aktuellen Avatars – nur Berührungen von anderen.')) + (info ? ' · ' + esc(T('gerade')) + ' <b data-live-dev="' + esc(d.name) + '">' + info.lv + ' %</b>' : '') + ' <button type="button" class="nc-link" data-t2="toexpert" data-d="' + di + '">' + esc(T('als Experte anpassen')) + ' →</button></p>';
         }
         if (mode === 'expert') h += expertHtml(d, t, di, info);
         if (d.linear) h += linHtml(d, di);
-        if (d.rotate) h += '<div class="t2-sub"><span class="small">🔄 ' + esc(T('Drehrichtung')) + '</span>' + seg('data-t2="dv" data-k="rot" data-d="' + di + '"', dc.rot, [['cw', '↻ rechts'], ['ccw', '↺ links'], ['alt', '⇄ wechselnd', 'Richtung wechselt in festem Abstand'], ['move', '⇅ folgt Bewegung', 'rein = rechts, raus = links']]) + (dc.rot === 'alt' ? '<span class="small">' + esc(T('alle')) + ' <input type="number" data-t2="dv" data-k="rot_alt" data-d="' + di + '" value="' + dc.rot_alt + '" min="1" max="120" style="width:60px"> s</span>' : '') + '</div>';
-        h += '<details class="t2-fine"' + (fine[d.name] ? ' open' : '') + ' data-t2fine="' + esc(d.name) + '"><summary class="small">⚙ ' + esc(T('Feineinstellungen')) + ' <span class="muted">' + esc(T('Name, Min/Max, Kurve, Motoren, Reaktionszeit')) + '</span></summary>'
+        if (d.rotate) h += '<div class="t2-sub"><span class="small">\uE00D ' + esc(T('Drehrichtung')) + '</span>' + seg('data-t2="dv" data-k="rot" data-d="' + di + '"', dc.rot, [['cw', '↻ rechts'], ['ccw', '↺ links'], ['alt', '⇄ wechselnd', 'Richtung wechselt in festem Abstand'], ['move', '⇅ folgt Bewegung', 'rein = rechts, raus = links']]) + (dc.rot === 'alt' ? '<span class="small">' + esc(T('alle')) + ' <input type="number" data-t2="dv" data-k="rot_alt" data-d="' + di + '" value="' + dc.rot_alt + '" min="1" max="120" style="width:60px"> s</span>' : '') + '</div>';
+        h += '<details class="t2-fine"' + (fine[d.name] ? ' open' : '') + ' data-t2fine="' + esc(d.name) + '"><summary class="small">\uE03B ' + esc(T('Feineinstellungen')) + ' <span class="muted">' + esc(T('Name, Min/Max, Kurve, Motoren, Reaktionszeit')) + '</span></summary>'
             + (fine[d.name] && window.NexusNsfw2 && window.NexusNsfw2.devBody ? window.NexusNsfw2.devBody(d, t) : '') + '</details>';
         return h + '</div>';
     }
     function linHtml(d, di) {
         const dc = d.cfg, follow = dc.lin_mode === 'follow';
         return '<div class="t2-sub t2-lin"><span class="small">↕ ' + esc(T('Stroker')) + help('„Folgt der Tiefe“: der Stroker fährt so tief, wie gerade eingedrungen wird (Positionsbefehle). „Stärke = Tempo“: je stärker, desto schneller pumpt er – gut für Muster.') + '</span>'
-            + seg('data-t2="dv" data-k="lin_mode" data-d="' + di + '"', dc.lin_mode, [['follow', '📏 folgt der Tiefe'], ['tempo', '⏩ Stärke = Tempo']])
+            + seg('data-t2="dv" data-k="lin_mode" data-d="' + di + '"', dc.lin_mode, [['follow', '\uE002 folgt der Tiefe'], ['tempo', '\uE038 Stärke = Tempo']])
             + '<span class="t2-linpos" title="' + esc(T('aktuelle Position')) + '"><i data-live-lin="' + d.index + '" style="left:' + (d.lin_pos === null || d.lin_pos === undefined ? dc.lin_max : d.lin_pos) + '%"></i></span></div>'
             + '<div class="t2-grid"><label class="small">' + esc(T('Grenzen unten / oben')) + dual('data-t2="dvd" data-d="' + di + '"', 'lin_min', dc.lin_min, 'lin_max', dc.lin_max, 0, 100, ' %') + '</label>'
             + (follow ? '<label class="small"><span class="t2-lt">' + esc(T('Höchsttempo')) + help('So viele volle Hübe pro Sekunde höchstens – schont Gerät und Haut. Höchststärke und Ampel bremsen zusätzlich.') + '</span>' + rng('data-t2="dv" data-k="lin_speed" data-d="' + di + '"', dc.lin_speed, 0.5, 5, 0.1, ' /s') + '</label>'
@@ -126,10 +126,10 @@
         if (ty.zone) {
             const who = (BY[l.type] || []).filter(([k]) => l.src[k]).length;
             const zones = l.include.length ? l.include.join(', ') : T('alle');
-            return esc(zones) + (l.exclude.length ? ' · ' + esc(T('ohne')) + ' ' + esc(l.exclude.join(', ')) : '') + ' · ' + esc(T((MODES.find(m => m[0] === lv(l).mode) || MODES[0])[1])) + (who ? '' : ' · ⚠ ' + esc(T('niemand gewählt')));
+            return esc(zones) + (l.exclude.length ? ' · ' + esc(T('ohne')) + ' ' + esc(l.exclude.join(', ')) : '') + ' · ' + esc(T((MODES.find(m => m[0] === lv(l).mode) || MODES[0])[1])) + (who ? '' : ' · \uE01E ' + esc(T('niemand gewählt')));
         }
         if (l.type === 'constant') return l.value + ' %';
-        if (l.type === 'param') return l.param ? esc(l.param) : '⚠ ' + esc(T('Parameter fehlt'));
+        if (l.type === 'param') return l.param ? esc(l.param) : '\uE01E ' + esc(T('Parameter fehlt'));
         if (l.type === 'pcs') return l.include.length ? esc(l.include.join(', ')) : esc(T('alle Zonen'));
         return esc(T(ty.desc || ''));
     }
@@ -146,7 +146,7 @@
                 + (op ? linkEdit(l, d, di, li, t) : '') + '</div>';
         }).join('');
         h += '<div class="t2-addrow"><button type="button" class="btn btn-sm" data-t2="addmenu" data-d="' + di + '" aria-haspopup="listbox">＋ ' + esc(T('Quelle hinzufügen')) + '</button>'
-            + '<button type="button" class="nc-link small" data-t2="tplmenu" data-d="' + di + '" aria-haspopup="listbox">📋 ' + esc(T('Vorlage anwenden')) + '</button>'
+            + '<button type="button" class="nc-link small" data-t2="tplmenu" data-d="' + di + '" aria-haspopup="listbox">\uE005 ' + esc(T('Vorlage anwenden')) + '</button>'
             + '<span class="muted small">' + esc(T('Mehrere Quellen: die stärkste zählt (★).')) + '</span></div>';
         return h + '</div>';
     }
@@ -186,24 +186,24 @@
         shown = src.map(s => s.id).join(',');
         const body = src.length ? '<div class="t2-srcs">' + src.map(s => '<div class="t2-src' + (s.live ? ' live' : '') + '" data-live-src="' + esc(s.id) + '"><span class="t2-licon">' + TYPES[s.type].icon + '</span><b>' + esc(s.name) + '</b>'
             + (s.sys ? '<span class="vx-pill">' + esc(SYS[s.sys] || s.sys) + '</span>' : '')
-            + '<span class="t2-sv" title="' + esc(T('von anderen')) + '">👥 ' + bar(s.others, 'data-live-so="' + esc(s.id) + '"') + '</span><span class="t2-sv" title="' + esc(T('von mir selbst')) + '">🙋 ' + bar(s.self, 'data-live-ss="' + esc(s.id) + '"', 'self') + '</span></div>').join('') + '</div>'
+            + '<span class="t2-sv" title="' + esc(T('von anderen')) + '">\uE03A ' + bar(s.others, 'data-live-so="' + esc(s.id) + '"') + '</span><span class="t2-sv" title="' + esc(T('von mir selbst')) + '">\uE039 ' + bar(s.self, 'data-live-ss="' + esc(s.id) + '"', 'self') + '</span></div>').join('') + '</div>'
             : '<p class="muted small">' + esc(T('Noch keine Zonen erkannt. Trage einen Avatar mit SPS (VRCFury), OGB oder TPS, OSC in VRChat an – die Zonen erscheinen dann hier automatisch.')) + '</p>';
-        return card('🎯 ' + esc(T('Zonen deines Avatars')) + ' <span class="muted small">' + esc(T('live')) + '</span>', body
-            + '<p class="small"><button type="button" class="btn btn-sm" data-od="1">🐞 ' + esc(T('Avatar-Debugger öffnen')) + '</button> <span class="muted">' + esc(T('zeigt alle ankommenden Werte')) + '</span></p>', 't2-srccard');
+        return card('\uE070 ' + esc(T('Zonen deines Avatars')) + ' <span class="muted small">' + esc(T('live')) + '</span>', body
+            + '<p class="small"><button type="button" class="btn btn-sm" data-od="1">\uE03C ' + esc(T('Avatar-Debugger öffnen')) + '</button> <span class="muted">' + esc(T('zeigt alle ankommenden Werte')) + '</span></p>', 't2-srccard');
     }
 
     // ---------- Teilen & ältere Wege ----------
     function shareHtml(t) {
         const tc = t.cfg;
-        return card('📤 ' + esc(T('Zuordnung teilen')), '<p class="muted small">' + esc(T('Als Text kopieren und bei dir oder einer anderen Person wieder einfügen – enthält nur Einstellungen.')) + '</p>'
-            + '<div class="nc-row"><button type="button" class="btn btn-sm" data-t2="export">📤 ' + esc(T('Alles exportieren')) + '</button></div>'
+        return card('\uE007 ' + esc(T('Zuordnung teilen')), '<p class="muted small">' + esc(T('Als Text kopieren und bei dir oder einer anderen Person wieder einfügen – enthält nur Einstellungen.')) + '</p>'
+            + '<div class="nc-row"><button type="button" class="btn btn-sm" data-t2="export">\uE007 ' + esc(T('Alles exportieren')) + '</button></div>'
             + (shareCode ? '<div class="nc-row"><input type="text" readonly value="' + esc(shareCode) + '" style="flex:1" aria-label="' + esc(T('Zuordnungs-Code')) + '"><button type="button" class="vx-copy" data-copy="' + esc(shareCode) + '">⧉</button></div>' : '')
-            + '<div class="nc-row"><input type="text" id="t2Import" placeholder="NXTL1.…" style="flex:1" aria-label="' + esc(T('Code einfügen')) + '"><select id="t2ImportTo" aria-label="' + esc(T('für Gerät')) + '"><option value="">' + esc(T('wie im Code')) + '</option>' + t.devices.map(d => '<option value="' + esc(d.name) + '">→ ' + esc(d.label) + '</option>').join('') + '</select><button type="button" class="btn btn-sm" data-t2="import">📥 ' + esc(T('Übernehmen')) + '</button></div>')
-            + card('🗃 ' + esc(T('Ältere Wege')) + ' <span class="muted small">' + esc(T('weiter verfügbar')) + '</span>',
+            + '<div class="nc-row"><input type="text" id="t2Import" placeholder="NXTL1.…" style="flex:1" aria-label="' + esc(T('Code einfügen')) + '"><select id="t2ImportTo" aria-label="' + esc(T('für Gerät')) + '"><option value="">' + esc(T('wie im Code')) + '</option>' + t.devices.map(d => '<option value="' + esc(d.name) + '">→ ' + esc(d.label) + '</option>').join('') + '</select><button type="button" class="btn btn-sm" data-t2="import">\uE041 ' + esc(T('Übernehmen')) + '</button></div>')
+            + card('\uE043 ' + esc(T('Ältere Wege')) + ' <span class="muted small">' + esc(T('weiter verfügbar')) + '</span>',
                 '<details class="ns-edit"><summary class="small">' + esc(T('Einfacher OGB-Modus (alle Geräte gleich)')) + '</summary><label class="check small"><input type="checkbox" data-nk="ogb"' + (tc.ogb ? ' checked' : '') + '> ' + esc(T('OGB-/SPS-Parameter steuern alle Geräte (Nähe = Stärke)')) + '</label><label class="check small"><input type="checkbox" data-nk="ogb_self"' + (tc.ogb_self ? ' checked' : '') + '> ' + esc(T('auch eigene Berührungen (Self)')) + '</label></details>'
                 + '<details class="ns-edit"><summary class="small">' + esc(T('Eigene Regeln (beliebiger Parameter → Stärke)')) + '</summary><label class="check small"><input type="checkbox" data-nk="auto"' + (tc.auto ? ' checked' : '') + '> ' + esc(T('Regeln aktiv')) + '</label>'
-                + '<textarea id="nsRules" rows="3" placeholder="Parameter | Gerät (all oder Nummer) | min | max   – z. B. Tail_Wag | all | 0.1 | 0.8">' + esc((tc.rules || []).map(r => r.param + ' | ' + r.device + ' | ' + r.min + ' | ' + r.max).join('\n')) + '</textarea><button type="button" class="btn btn-sm" data-ns="save_rules">💾 ' + esc(T('Speichern')) + '</button></details>'
-                + '<p class="small">🌊 ' + esc(T('Muster, Überraschung & Statistik findest du unter')) + ' <a href="#" data-nsub="fun">🎲 ' + esc(T('Spielereien')) + '</a>.</p>', 't2-old');
+                + '<textarea id="nsRules" rows="3" placeholder="Parameter | Gerät (all oder Nummer) | min | max   – z. B. Tail_Wag | all | 0.1 | 0.8">' + esc((tc.rules || []).map(r => r.param + ' | ' + r.device + ' | ' + r.min + ' | ' + r.max).join('\n')) + '</textarea><button type="button" class="btn btn-sm" data-ns="save_rules">\uE000 ' + esc(T('Speichern')) + '</button></details>'
+                + '<p class="small">\uE069 ' + esc(T('Muster, Überraschung & Statistik findest du unter')) + ' <a href="#" data-nsub="fun">\uE06F ' + esc(T('Spielereien')) + '</a>.</p>', 't2-old');
     }
 
     function html(t, render) {
@@ -212,9 +212,9 @@
         const devs = t.devices;
         let h = '<div class="t2-root ns-wide">' + headHtml(t);
         const orphan = Object.keys(links || {}).filter(n => !devs.some(d => d.name === n));
-        h += card('🧸 ' + esc(T('Geräte')), devs.length ? devs.map((d, i) => devHtml(d, t, i)).join('')
+        h += card('\uE02F ' + esc(T('Geräte')), devs.length ? devs.map((d, i) => devHtml(d, t, i)).join('')
             : '<p class="muted small">' + esc(T(t.connected ? 'Keine Geräte – „Geräte suchen“ drücken und das Spielzeug einschalten.' : 'Intiface Central starten, dort „Start Server“ drücken und oben verbinden.')) + '</p>')
-            + (orphan.length ? '<p class="muted small t2-orphan">💤 ' + esc(T('Gespeichert, gerade nicht verbunden:')) + ' ' + orphan.map(n => esc(n) + ' <button type="button" class="nc-x" data-t2="orphdel" data-n="' + esc(n) + '" title="' + esc(T('Zuordnung löschen')) + '">✕</button>').join(' · ') + '</p>' : '');
+            + (orphan.length ? '<p class="muted small t2-orphan">\uE068 ' + esc(T('Gespeichert, gerade nicht verbunden:')) + ' ' + orphan.map(n => esc(n) + ' <button type="button" class="nc-x" data-t2="orphdel" data-n="' + esc(n) + '" title="' + esc(T('Zuordnung löschen')) + '">✕</button>').join(' · ') + '</p>' : '');
         h += sourcesHtml(t) + shareHtml(t) + '</div>';
         startLive();
         return h;
@@ -310,7 +310,7 @@
         }
         for (const d of L.devices) {
             setW('[data-live-out="' + d.index + '"]', d.out); setT('[data-live-outn="' + d.index + '"]', d.out + ' %');
-            if (d.battery !== null) setT('[data-live-bat="' + d.index + '"]', '🔋 ' + d.battery + ' %');
+            if (d.battery !== null) setT('[data-live-bat="' + d.index + '"]', '\uE073 ' + d.battery + ' %');
             if (d.lin_pos !== null) q('[data-live-lin="' + d.index + '"]').forEach(el => { el.style.left = d.lin_pos + '%'; });
         }
         for (const s of L.sources || []) { setW('[data-live-so="' + CSS.escape(s.id) + '"]', s.others); setW('[data-live-ss="' + CSS.escape(s.id) + '"]', s.self); setW('[data-live-mo="' + CSS.escape(s.id) + '"]', s.others);

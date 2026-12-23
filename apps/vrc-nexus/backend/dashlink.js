@@ -26,7 +26,7 @@ class DashLink {
     token() { try { return JSON.parse(this.app.vrc.crypt.decrypt(this.db.setting('link_token', '')) || '{}').t || ''; } catch (e) { return ''; } }
     saveToken(t) {
         t = str(t).trim();
-        if (t && !/^gnx_[0-9a-f]{40}$/.test(t)) throw new UserError('Das Geräte-Token hat das falsche Format (gnx_ + 40 Zeichen) – im Dashboard unter Nexus → 🖥️ Client → Geräte erstellen.');
+        if (t && !/^gnx_[0-9a-f]{40}$/.test(t)) throw new UserError('Das Geräte-Token hat das falsche Format (gnx_ + 40 Zeichen) – im Dashboard unter Nexus → \uE05A Client → Geräte erstellen.');
         this.db.setSetting('link_token', t ? this.app.vrc.crypt.encrypt(JSON.stringify({ t })) : '');
         this.status = Object.assign(this.status, { ok: false, msg: t ? 'gespeichert – verbinde …' : 'kein Token' });
         return this.info();
@@ -57,7 +57,7 @@ class DashLink {
     async test() {
         const d = await this.req('GET', 'hello');
         this.status = Object.assign(this.status, { ok: true, msg: 'verbunden', user: str(d.user && d.user.name), device: str(d.device), at: now() });
-        return Object.assign(this.info(), { msg: '✔ Verbunden mit „' + str(d.server && d.server.title) + '“ als ' + str(d.user && d.user.name) + ' (Gerät „' + str(d.device) + '“).' });
+        return Object.assign(this.info(), { msg: '\uE00C Verbunden mit „' + str(d.server && d.server.title) + '“ als ' + str(d.user && d.user.name) + ' (Gerät „' + str(d.device) + '“).' });
     }
 
     start() { this.stop(); this.timer = setInterval(() => (this.app.energy && this.app.energy.skip('dashlink', 3000)) || this.tick().catch(() => {}), 3000); if (this.timer.unref) this.timer.unref(); }

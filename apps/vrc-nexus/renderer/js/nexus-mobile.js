@@ -14,7 +14,7 @@
     body.classList.add('m-ui');
 
     // ---------- Leiste unten ----------
-    const ITEMS = [['home', '🏠', 'Start'], ['friends', '👥', 'Freunde'], ['community', '🫂', 'Community'], ['buttons', '🎛', 'Knöpfe'], ['_menu', '☰', 'Menü']];
+    const ITEMS = [['home', '\uE03E', 'Start'], ['friends', '\uE03A', 'Freunde'], ['community', '\uE03A', 'Community'], ['buttons', '\uE03B', 'Knöpfe'], ['_menu', '☰', 'Menü']];
     const bar = document.createElement('nav');
     bar.className = 'm-bottom';
     bar.innerHTML = ITEMS.map(([t, i, l]) => '<button type="button" data-mb="' + t + '"><span>' + i + '</span><em>' + UI.esc(T(l)) + '</em></button>').join('');
@@ -39,13 +39,13 @@
 
     // ---------- 6.3.2: Menü als App-Raster (quadratische Kacheln, sortiert nach Bereichen) ----------
     const SECTIONS = [
-        ['🏠', 'Allgemein', ['home', 'notifs', 'search', 'feed', 'help', 'assist']],
-        ['👥', 'Freunde', ['friends', 'locations', 'players', 'network', 'netgraph', 'recap', 'moderation']],
-        ['🫂', 'Community', ['community', 'clubs', 'together', 'wiki', 'groups', 'pulse']],
-        ['🎮', 'Spiel & Steuerung', ['client', 'remote', 'buttons', 'osc', 'stream', 'nsfw']],
-        ['🎨', 'Inhalte', ['avatars', 'worlds', 'favs', 'coll', 'global', 'gallery', 'shop']],
-        ['🧰', 'Werkzeuge & Auswertung', ['tools', 'diary', 'year', 'timeline', 'perf', 'warn', 'mod', 'calendar', 'stats', 'activity']],
-        ['⚙', 'System', ['plugins', 'admin']],
+        ['\uE03E', 'Allgemein', ['home', 'notifs', 'search', 'feed', 'help', 'assist']],
+        ['\uE03A', 'Freunde', ['friends', 'locations', 'players', 'network', 'netgraph', 'recap', 'moderation']],
+        ['\uE03A', 'Community', ['community', 'clubs', 'together', 'wiki', 'groups', 'pulse']],
+        ['\uE05C', 'Spiel & Steuerung', ['client', 'remote', 'buttons', 'osc', 'stream', 'nsfw']],
+        ['\uE06A', 'Inhalte', ['avatars', 'worlds', 'favs', 'coll', 'global', 'gallery', 'shop']],
+        ['\uE03C', 'Werkzeuge & Auswertung', ['tools', 'diary', 'year', 'timeline', 'perf', 'warn', 'mod', 'calendar', 'stats', 'activity']],
+        ['\uE03B', 'System', ['plugins', 'admin']],
     ];
     const QUICK = ['settings', 'buttons', 'remote', 'osc', 'notifs', 'search'];   // feste Kacheln oben – ⚙ Einstellungen immer zuerst
     const sheet = document.createElement('div');
@@ -76,14 +76,14 @@
         let h = '';
         const quick = QUICK.map(t => all.find(e => e.tab === t && !e.sub) || all.find(e => e.tab === t)).filter(Boolean).slice(0, 4);
         quick.forEach(e => used.add(e.key));
-        if (quick.length) h += '<section class="m-sec quick"><h4>⭐ ' + UI.esc(T('Schnellzugriff')) + '</h4><div class="m-grid">' + quick.map(tile).join('') + '</div></section>';
+        if (quick.length) h += '<section class="m-sec quick"><h4>\uE02E ' + UI.esc(T('Schnellzugriff')) + '</h4><div class="m-grid">' + quick.map(tile).join('') + '</div></section>';
         for (const [ic, name, tabs] of SECTIONS) {
             const list = all.filter(e => tabs.includes(e.tab) && !used.has(e.key));
             list.forEach(e => used.add(e.key));
             if (list.length) h += '<section class="m-sec"><h4>' + ic + ' ' + UI.esc(T(name)) + '</h4><div class="m-grid">' + list.map(tile).join('') + '</div></section>';
         }
         const rest = all.filter(e => !used.has(e.key));
-        if (rest.length) h += '<section class="m-sec"><h4>➕ ' + UI.esc(T('Mehr')) + '</h4><div class="m-grid">' + rest.map(tile).join('') + '</div></section>';
+        if (rest.length) h += '<section class="m-sec"><h4>\uE009 ' + UI.esc(T('Mehr')) + '</h4><div class="m-grid">' + rest.map(tile).join('') + '</div></section>';
         body2.innerHTML = h;
         // 9.4: Arbeitsbereich-Wahl oben im Menü (nexus-workspace.js)
         if (window.NexusWorkspace) { const ws = document.createElement('div'); ws.className = 'nxw-bar m-ws'; body2.prepend(ws); window.NexusWorkspace.mount(ws); }
@@ -144,7 +144,7 @@
         off.hidden = !down;
         if (!down) return;
         const at = offSt && offSt.last_sync ? ' (' + T('Stand') + ' ' + T(UI.ago(offSt.last_sync)) + ')' : '';
-        off.textContent = '📴 ' + T('Offline – du siehst die zuletzt gespeicherten Daten.') + at + ' · ' + (syncing ? T('gleiche ab …') : T('Tippen zum erneut Versuchen'));
+        off.textContent = '\uE05B ' + T('Offline – du siehst die zuletzt gespeicherten Daten.') + at + ' · ' + (syncing ? T('gleiche ab …') : T('Tippen zum erneut Versuchen'));
     };
     const offPoll = () => UI.api('offline_status', {}).then(d => { const was = offSt && offSt.offline; offSt = d; drawOff(); if (was && !d.offline) offSync(true); }).catch(() => {});
     const offSync = quiet => {
@@ -152,13 +152,13 @@
         syncing = true; drawOff();
         return UI.api('offline_sync', {}).then(d => {
             offSt = d; syncing = false; drawOff();
-            if (d.sync && d.sync.ok) { if (UI.load) UI.load(false); if (!quiet) UI.toast('📶 ' + T('Abgeglichen.')); }
-            else if (!quiet) UI.toast('📴 ' + T('VRChat ist noch nicht erreichbar.'), true);
+            if (d.sync && d.sync.ok) { if (UI.load) UI.load(false); if (!quiet) UI.toast('\uE05B ' + T('Abgeglichen.')); }
+            else if (!quiet) UI.toast('\uE05B ' + T('VRChat ist noch nicht erreichbar.'), true);
         }).catch(() => { syncing = false; drawOff(); });
     };
     off.addEventListener('click', () => offSync(false));
     window.addEventListener('offline', drawOff);
-    window.addEventListener('online', () => { drawOff(); UI.toast('📶 ' + T('Wieder online – gleiche ab …')); offSync(true).then(() => { if (UI.load) UI.load(true, true); }); });
+    window.addEventListener('online', () => { drawOff(); UI.toast('\uE05B ' + T('Wieder online – gleiche ab …')); offSync(true).then(() => { if (UI.load) UI.load(true, true); }); });
     UI.api('offline_status', {}).then(d => { offSt = d; drawOff(); if (d.enabled && d.pending && navigator.onLine !== false) offSync(true); }).catch(() => {});   // Abgleich beim Start, wenn zuletzt offline
     setInterval(() => { if (!document.hidden) offPoll(); }, 20000);
 
@@ -167,7 +167,7 @@
     if (tools) {
         tools.classList.add('m-fold');
         const fb = document.createElement('button');
-        fb.type = 'button'; fb.className = 'btn btn-sm m-filter'; fb.textContent = '⚙ ' + T('Filter');
+        fb.type = 'button'; fb.className = 'btn btn-sm m-filter'; fb.textContent = '\uE03B ' + T('Filter');
         const s = tools.querySelector('#friendSearch');
         if (s) { s.placeholder = T('Freunde suchen …'); s.after(fb); }
         fb.addEventListener('click', () => tools.classList.toggle('m-open'));

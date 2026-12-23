@@ -167,9 +167,9 @@ class Profiles {
         if (!this.unlocked) return LOCKED_OK.test(act) ? '' : 'Dieses Profil ist mit einer PIN geschützt – bitte zuerst entsperren.';
         let p; try { p = this.me(); } catch (e) { return ''; }
         if (p.kids) {
-            if (ADULT.test(act) && !ADULT_OK.test(act)) return '🔞 ist in einem Kinder-/Jugendprofil nicht möglich.';
-            if (act === 'acct_nsfw' && (input.on === '1' || input.on === true)) return '🔞 ist in einem Kinder-/Jugendprofil nicht möglich.';
-            if (/^hm_adult/.test(act)) return '🔞 ist in einem Kinder-/Jugendprofil nicht möglich.';
+            if (ADULT.test(act) && !ADULT_OK.test(act)) return '18+ ist in einem Kinder-/Jugendprofil nicht möglich.';
+            if (act === 'acct_nsfw' && (input.on === '1' || input.on === true)) return '18+ ist in einem Kinder-/Jugendprofil nicht möglich.';
+            if (/^hm_adult/.test(act)) return '18+ ist in einem Kinder-/Jugendprofil nicht möglich.';
         }
         for (const g of p.hide) if (GROUPS[g].re.test(act)) return '„' + GROUPS[g].label + '“ ist in diesem Profil ausgeblendet.';
         if (p.role === 'guest' && GUEST_BLOCK.test(act)) return 'Gäste dürfen das nicht.';
@@ -275,7 +275,7 @@ class Profiles {
         p.fails = 0; p.until = 0;
         save(this.dir, j);
         this.unlocked = true;
-        return Object.assign(this.list(), { msg: '🔒 PIN gespeichert. Dieses Profil startet ab jetzt gesperrt.' });
+        return Object.assign(this.list(), { msg: '\uE026 PIN gespeichert. Dieses Profil startet ab jetzt gesperrt.' });
     }
     async pinClear(input) {
         const j = this.data(), p = j.list.find(x => x.id === j.current);
@@ -311,12 +311,12 @@ class Profiles {
         if (!p.pin) { this.unlocked = true; return Object.assign(this.list(), { msg: '' }); }
         if (!(await this.tryPin(j, p, pin))) throw new UserError('Falsche PIN.');
         this.unlocked = true;
-        return Object.assign(this.list(), { msg: '🔓 Entsperrt.' });
+        return Object.assign(this.list(), { msg: '\uE027 Entsperrt.' });
     }
     lock() {
         if (!this.me().pin) throw new UserError('Erst eine PIN festlegen.');
         this.unlocked = false;
-        return Object.assign(this.list(), { msg: '🔒 Gesperrt.' });
+        return Object.assign(this.list(), { msg: '\uE026 Gesperrt.' });
     }
     async action(act, input) {
         switch (act) {

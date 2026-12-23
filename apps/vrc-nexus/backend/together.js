@@ -114,7 +114,7 @@ class Together {
         if (i >= 0) d.plans[i] = p; else { d.plans.push(p); d.stats.plans++; }
         d.plans = d.plans.filter(x => x.when > now() - 30 * 86400).slice(-MAX_PLANS);
         this.save(d);
-        return { msg: '🗓 Treffen gespeichert.', plans: this.plans() };
+        return { msg: '\uE04D Treffen gespeichert.', plans: this.plans() };
     }
     planDelete(id) { const d = this.load(); d.plans = d.plans.filter(p => p.id !== str(id)); this.save(d); return { msg: 'Treffen gelöscht.', plans: this.plans() }; }
     /** Treffen als Text (zum Teilen im Chat/Discord) */
@@ -189,7 +189,7 @@ class Together {
         this.save(d);
         let sent = true;
         try { await this.chat(this.pollText(d.poll)); } catch (e) { sent = false; }
-        return { msg: sent ? '📊 Umfrage in der Chatbox.' : '📊 Umfrage gestartet (Chatbox gerade nicht erreichbar).', poll: d.poll };
+        return { msg: sent ? '\uE054 Umfrage in der Chatbox.' : '\uE054 Umfrage gestartet (Chatbox gerade nicht erreichbar).', poll: d.poll };
     }
     pollVote(i, delta) {
         const d = this.load();
@@ -242,7 +242,7 @@ class Together {
                 const pool = BINGO.slice(); const card = [];
                 for (let i = 0; i < 9; i++) card.push(pool.splice(this.rnd(pool.length), 1)[0]);
                 card[4] = '⭐ Frei';
-                return { card, msg: '🎱 Neue Bingo-Karte' };
+                return { card, msg: '\uE06F Neue Bingo-Karte' };
             }
             default: throw new UserError('Unbekanntes Spiel.');
         }
@@ -272,7 +272,7 @@ class Together {
         if (input.overlay !== undefined) c.overlay = yes(input.overlay);
         if (input.tpl !== undefined) c.tpl = cut(str(input.tpl).trim() || '🎉 {title}', 120);
         d.auto = c; this.save(d);
-        return { msg: c.on ? '🎉 Automatischer Event-Modus an: startet bei zugesagten Club-Events.' : 'Automatischer Event-Modus aus.', auto: c };
+        return { msg: c.on ? '\uE071 Automatischer Event-Modus an: startet bei zugesagten Club-Events.' : 'Automatischer Event-Modus aus.', auto: c };
     }
     async eventOn(input) {
         const title = cut(str(input.title).trim() || 'Event', 32);
@@ -294,7 +294,7 @@ class Together {
             try { await this.chat(text); done.push('Chatbox'); } catch (e) { /* egal */ }
         }
         if (prevHud !== null) done.push('Overlay');
-        return { msg: '🎉 Event-Modus an' + (done.length ? ' (' + done.join(', ') + ')' : '') + (d.event.mute ? ' – Meldungen nur noch von VIPs.' : '.'), event: d.event };
+        return { msg: '\uE071 Event-Modus an' + (done.length ? ' (' + done.join(', ') + ')' : '') + (d.event.mute ? ' – Meldungen nur noch von VIPs.' : '.'), event: d.event };
     }
     async eventOff() {
         const d = this.load();
@@ -304,7 +304,7 @@ class Together {
         try { if (e.prev_status) await this.app.tools.setStatus(e.prev_status, e.prev_desc || '', 'manual'); } catch (x) { /* egal */ }
         try { if (e.prev_hud === false && this.app.settings) this.app.settings.save({ 'vr.overlay_hud': false }); } catch (x) { /* egal */ }   // 9.9: Overlay wie vorher
         const min = Math.round((now() - e.since) / 60);
-        return { msg: '👋 Event-Modus aus – ' + min + ' min „' + e.title + '“. Status wieder wie vorher.', event: { on: false } };
+        return { msg: '\uE039 Event-Modus aus – ' + min + ' min „' + e.title + '“. Status wieder wie vorher.', event: { on: false } };
     }
 
     /** 9.9: Panik beendet den Event-Modus sofort (Status zurück, Overlay wie vorher) – und startet dasselbe Event nicht wieder von selbst. Wirft nie. */
@@ -327,13 +327,13 @@ class Together {
         try { const r = this.app.insights.recap(3650); hours = Math.floor(r.playtime / 3600); worlds = int(r.worlds_count); people = int(r.people_count); shots = int(r.shots); } catch (e) { /* Handy: keine Spielzeit */ }
         const s = this.load().stats, friends = this.friends().length;
         const def = [
-            ['play10', '⏱', 'Angekommen', '10 Stunden VRChat', hours, 10], ['play100', '🕰', 'Stammgast', '100 Stunden VRChat', hours, 100], ['play1000', '🏛', 'Urgestein', '1000 Stunden VRChat', hours, 1000],
-            ['worlds25', '🌍', 'Weltenbummler', '25 verschiedene Welten', worlds, 25], ['worlds200', '🚀', 'Entdecker', '200 verschiedene Welten', worlds, 200],
-            ['people100', '🤝', 'Gesellig', '100 Leute getroffen', people, 100], ['people1000', '🎪', 'Bekannt wie ein bunter Hund', '1000 Leute getroffen', people, 1000],
-            ['friends50', '💛', 'Freundeskreis', '50 Freunde', friends, 50], ['shots100', '📸', 'Fotograf', '100 Fotos', shots, 100],
-            ['events1', '🎉', 'Erstes Event', 'Event-Modus zum ersten Mal', s.events, 1], ['events25', '🎊', 'Partygänger', '25 Events', s.events, 25],
-            ['plans5', '🗓', 'Organisator', '5 Treffen geplant', s.plans, 5], ['polls10', '📊', 'Demokrat', '10 Umfragen', s.polls, 10],
-            ['games50', '🎲', 'Spielleitung', '50 Mini-Spiele', s.games, 50], ['invites50', '📨', 'Gastgeber', '50 Sammel-Einladungen verschickt', s.invites, 50],
+            ['play10', '\uE02A', 'Angekommen', '10 Stunden VRChat', hours, 10], ['play100', '\uE02A', 'Stammgast', '100 Stunden VRChat', hours, 100], ['play1000', '\uE03E', 'Urgestein', '1000 Stunden VRChat', hours, 1000],
+            ['worlds25', '\uE03D', 'Weltenbummler', '25 verschiedene Welten', worlds, 25], ['worlds200', '\uE065', 'Entdecker', '200 verschiedene Welten', worlds, 200],
+            ['people100', '\uE03A', 'Gesellig', '100 Leute getroffen', people, 100], ['people1000', '\uE071', 'Bekannt wie ein bunter Hund', '1000 Leute getroffen', people, 1000],
+            ['friends50', '\uE02F', 'Freundeskreis', '50 Freunde', friends, 50], ['shots100', '\uE046', 'Fotograf', '100 Fotos', shots, 100],
+            ['events1', '\uE071', 'Erstes Event', 'Event-Modus zum ersten Mal', s.events, 1], ['events25', '\uE071', 'Partygänger', '25 Events', s.events, 25],
+            ['plans5', '\uE04D', 'Organisator', '5 Treffen geplant', s.plans, 5], ['polls10', '\uE054', 'Demokrat', '10 Umfragen', s.polls, 10],
+            ['games50', '\uE06F', 'Spielleitung', '50 Mini-Spiele', s.games, 50], ['invites50', '\uE008', 'Gastgeber', '50 Sammel-Einladungen verschickt', s.invites, 50],
         ];
         const d = def.map(([id, icon, name, desc, v, goal]) => ({ id, icon, name, desc, got: v >= goal, progress: Math.min(1, v / goal), value: Math.min(v, goal), goal }));
         this.badgeCache = { at: Date.now(), d };

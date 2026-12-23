@@ -27,14 +27,14 @@ const PS = require('./pluginsettings');
 
 const ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const PERMS = {
-    chatbox: ['💬', 'Text in die VRChat-Chatbox senden'],
-    osc: ['📡', 'Avatar-Parameter lesen und setzen (OSC)'],
-    notify: ['🔔', 'Windows-Hinweise anzeigen'],
-    game: ['🎮', 'Spiel-Ereignisse sehen (Welt betreten, Spieler kommen/gehen)'],
-    net: ['🌐', 'Ins Internet verbinden'],
-    vrchat: ['🛡', 'VRChat-Gruppe verwalten – nur die genannte(n) Gruppe(n), mit deinem Konto'],   // 3.8
+    chatbox: ['\uE03F', 'Text in die VRChat-Chatbox senden'],
+    osc: ['\uE057', 'Avatar-Parameter lesen und setzen (OSC)'],
+    notify: ['\uE030', 'Windows-Hinweise anzeigen'],
+    game: ['\uE05C', 'Spiel-Ereignisse sehen (Welt betreten, Spieler kommen/gehen)'],
+    net: ['\uE03D', 'Ins Internet verbinden'],
+    vrchat: ['\uE029', 'VRChat-Gruppe verwalten – nur die genannte(n) Gruppe(n), mit deinem Konto'],   // 3.8
     ghostnode: ['◈', 'Dein GhostNode-Konto nutzen (Web-API mit deiner Anmeldung)'],   // 8.1 gemeinsam mit D2 Nexus
-    adult: ['🔞', '18+-Funktionen – nur mit Verified 18+ und Freischaltung, Panik entzieht das Recht'],   // 9.4 Plugins 2.0
+    adult: ['18+', '18+-Funktionen – nur mit Verified 18+ und Freischaltung, Panik entzieht das Recht'],   // 9.4 Plugins 2.0
 };
 /** 9.4: Rechte, die es nur ab Plugin-Format 2 gibt */
 const V2_ONLY = new Set(['adult']);
@@ -542,7 +542,7 @@ class Plugins {
         for (const [id, st] of Object.entries(s)) {
             const r = this.run[id];
             if (r) { clearTimeout(r.toyT); r.panelOut = []; }
-            if ((st.perms || []).includes('adult')) { st.perms = st.perms.filter(p => p !== 'adult'); st.adultRevoked = Date.now(); n++; this.emit(id, 'adult', { allowed: false }); this.addLog(id, 'warn', 'Panik: Recht 🔞 entzogen.'); }
+            if ((st.perms || []).includes('adult')) { st.perms = st.perms.filter(p => p !== 'adult'); st.adultRevoked = Date.now(); n++; this.emit(id, 'adult', { allowed: false }); this.addLog(id, 'warn', 'Panik: Recht 18+ entzogen.'); }
         }
         if (n) this.saveState(s);
         return n;
@@ -625,7 +625,7 @@ class Plugins {
                 const on = input.on === '1';
                 this.app.db.setSetting('plugins_dev', on ? '1' : '');
                 if (!on) for (const [id, st] of Object.entries(this.state())) if (st.dev) await this.stopOne(id);
-                return { items: this.list(), dev: on, msg: on ? '🧪 Entwickler-Test-Modus ist an.' : 'Entwickler-Test-Modus ist aus – Test-Plugins wurden angehalten.' };
+                return { items: this.list(), dev: on, msg: on ? '\uE06B Entwickler-Test-Modus ist an.' : 'Entwickler-Test-Modus ist aus – Test-Plugins wurden angehalten.' };
             }
             case 'plug_dev_inspect': {
                 if (!this.devOn()) throw new UserError('Erst den Entwickler-Test-Modus einschalten.');
@@ -699,7 +699,7 @@ class Plugins {
                 const on = input.on === '1';
                 this.app.db.setSetting('plugins_paused', on ? '1' : '');
                 if (on) await Promise.all(Object.keys(this.run).map(k => this.stopOne(k))); else for (const [id, st] of Object.entries(this.state())) if (st.enabled && !st.dev) await this.startOne(id).catch(() => {});
-                return { items: this.list(), paused: on, msg: on ? '⏸ Alle Plugins pausiert.' : '▶ Plugins laufen wieder.' };
+                return { items: this.list(), paused: on, msg: on ? '\uE035 Alle Plugins pausiert.' : '▶ Plugins laufen wieder.' };
             }
             case 'plug_restart': { const id = str(input.id); await this.stopOne(id); if (this.run[id]) this.run[id].restarts = []; await this.startOne(id); return { items: this.list() }; }
             case 'plug_remove': await this.remove(str(input.id)); return { items: this.list(), msg: 'Plugin entfernt.' };

@@ -25,7 +25,6 @@ hat eine schlechte Bewertung – wähle für volle Instanzen einen leichteren.	h
 ✓ Keine auffälligen Bewertungen in dieser Liste.	✓ No conspicuous ratings in this list.	✓ Aucune note préoccupante dans cette liste.	✓ このリストに目立つ評価はありません。
 Was bedeuten die Stufen?	What do the levels mean?	Que signifient les niveaux ?	評価の意味
 „Nicht bewertet“ heißt: VRChat hat für diese Plattform keine Stufe geliefert (oft gibt es dort keine Version). Die Stufe errechnet VRChat aus dem Aufbau des Avatars; die einzelnen Zahlen dahinter (z. B. Dreiecke, Materialien) liefert die VRChat-API nicht – sie siehst du nur in Unity oder im Spiel.	“Not rated” means VRChat returned no level for this platform (often there is no version there). VRChat calculates the level from the avatar's build; the individual numbers behind it (e.g. triangles, materials) are not provided by the VRChat API – you only see them in Unity or in the game.	« Non noté » signifie que VRChat n'a fourni aucun niveau pour cette plateforme (souvent il n'y a pas de version). VRChat calcule le niveau à partir de la construction de l'avatar ; les chiffres détaillés (p. ex. triangles, matériaux) ne sont pas fournis par l'API – tu ne les vois que dans Unity ou en jeu.	「未評価」は、VRChatがこのプラットフォームの評価を返していないことを意味します（多くはそのバージョンがありません）。評価はアバターの構造からVRChatが算出します。ポリゴン数やマテリアル数などの詳細はAPIでは提供されず、Unityまたはゲーム内でのみ確認できます。
-🏷️ Tags & Notiz	🏷️ Tags & note	🏷️ Tags et note	🏷️ タグとメモ
 Tags & Notiz	Tags & note	Tags et note	タグとメモ
 mit Komma trennen, höchstens 12	separate with commas, at most 12	séparés par des virgules, 12 au maximum	カンマ区切り、最大12個
 Private Notiz	Private note	Note privée	非公開メモ
@@ -33,7 +32,7 @@ bleibt nur auf diesem Gerät	stays on this device only	reste uniquement sur cet 
 Eigene Tags und private Notiz bearbeiten	Edit your own tags and private note	Modifier tes tags et ta note privée	タグと非公開メモを編集
 Tags und Notiz bearbeiten	Edit tags and note	Modifier tags et note	タグとメモを編集
 VRChat liefert für diesen Avatar keine Bewertung (oft bei fremden oder privaten Avataren).	VRChat provides no rating for this avatar (often the case for other people's or private avatars).	VRChat ne fournit aucune note pour cet avatar (souvent le cas pour des avatars d'autres personnes ou privés).	このアバターにはVRChatの評価がありません（他人の非公開アバターなどでよくあります）。
-⚠ Schlechte Bewertung – viele Besucher blenden solche Avatare aus.	⚠ Poor rating – many visitors hide such avatars.	⚠ Mauvaise note – beaucoup de visiteurs masquent ces avatars.	⚠ 評価が低く、多くの訪問者が非表示にします。
+Schlechte Bewertung – viele Besucher blenden solche Avatare aus.	Poor rating – many visitors hide such avatars.	Mauvaise note – beaucoup de visiteurs masquent ces avatars.	評価が低く、多くの訪問者が非表示にします。
 Mehr als die Stufe liefert die VRChat-API nicht (keine Dreiecks- oder Materialzahlen).	The VRChat API provides nothing beyond the level (no triangle or material counts).	L'API VRChat ne fournit rien de plus que le niveau (pas de nombre de triangles ou de matériaux).	VRChat APIが提供するのは評価のみです（ポリゴン数やマテリアル数はありません）。
 Ungültige Avatar-ID.	Invalid avatar ID.	ID d'avatar invalide.	アバターIDが正しくありません。
 Nicht verfügbar.	Not available.	Non disponible.	利用できません。

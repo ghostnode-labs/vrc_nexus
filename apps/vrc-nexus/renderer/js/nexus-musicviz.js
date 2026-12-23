@@ -26,7 +26,7 @@
         },
         send: v => api('mv_push', v),
         onFrame: v => { lastV = v; meter(v); },
-        onStop: why => { window.NexusCapInd.set('viz', null); lastV = { bass: 0, mid: 0, treble: 0, level: 0, beat: 0 }; meter(lastV); if (st && st.cfg.on) api('mv_set', { on: '0' }).then(r => { st = r; if (why) toast('🎵 ' + T(why), true); view(); }).catch(() => {}); },
+        onStop: why => { window.NexusCapInd.set('viz', null); lastV = { bass: 0, mid: 0, treble: 0, level: 0, beat: 0 }; meter(lastV); if (st && st.cfg.on) api('mv_set', { on: '0' }).then(r => { st = r; if (why) toast('\uE048 ' + T(why), true); view(); }).catch(() => {}); },
     });
     function meter(v) {
         if (!box || !box.isConnected) return;
@@ -36,7 +36,7 @@
             m.firstElementChild.style.width = p + '%'; m.setAttribute('aria-valuenow', String(p)); m.nextElementSibling.textContent = p + ' %';
         }
     }
-    function ind() { window.NexusCapInd.set('viz', engine.running ? { tool: 'cv:viz', text: '🎵 ' + T('Musik-Visualisierung läuft'), stop: () => stop() } : null); }
+    function ind() { window.NexusCapInd.set('viz', engine.running ? { tool: 'cv:viz', text: '\uE048 ' + T('Musik-Visualisierung läuft'), stop: () => stop() } : null); }
     async function start() {
         st = await api('mv_set', { on: '1' });
         try { await engine.start(cfg()); } catch (e) { engine.stop(); st = await api('mv_set', { on: '0' }).catch(() => st); throw new Error(/NotAllowed|NotFound|Abort|Security/.test(String(e.name)) || !e.message ? T('Der Ton konnte nicht abgegriffen werden – Mikrofon erlaubt? Läuft Musik?') : T(e.message)); }
@@ -56,10 +56,10 @@
     function view() {
         if (!box) return;
         const c = cfg(), running = engine.running, avail = st ? st.avail : true, blocked = st && st.blocked;
-        const ctl = (blocked ? '<p class="cv-warn" role="alert">⏸ ' + esc(T('Gesperrt: Panik oder Privat-Modus – die Visualisierung startet erst nach der Entwarnung.')) + '</p>' : '')
+        const ctl = (blocked ? '<p class="cv-warn" role="alert">\uE035 ' + esc(T('Gesperrt: Panik oder Privat-Modus – die Visualisierung startet erst nach der Entwarnung.')) + '</p>' : '')
             + (!avail ? '<p class="small muted">' + esc(T('Die Musik-Visualisierung gibt es nur in der Windows-App.')) + '</p>' : '')
             + '<p class="cv-state ' + (running ? 'on' : '') + '"><span class="cv-dot" aria-hidden="true"></span> <b>' + esc(running ? T('Visualisierung läuft') : T('Aus')) + '</b></p>'
-            + '<div class="nc-row">' + (running ? '<button type="button" class="btn" data-mv="stop">⏹ ' + esc(T('Visualisierung stoppen')) + '</button>' : '<button type="button" class="btn btn-gold" data-mv="start"' + (avail && !blocked ? '' : ' disabled') + '>▶ ' + esc(T('Visualisierung starten')) + '</button>') + '</div>'
+            + '<div class="nc-row">' + (running ? '<button type="button" class="btn" data-mv="stop">\uE036 ' + esc(T('Visualisierung stoppen')) + '</button>' : '<button type="button" class="btn btn-gold" data-mv="start"' + (avail && !blocked ? '' : ' disabled') + '>▶ ' + esc(T('Visualisierung starten')) + '</button>') + '</div>'
             + '<div class="cv-form"><label class="small"><span>' + esc(T('Tonquelle')) + '</span><select data-mv-set="source"' + (running ? ' disabled' : '') + '>' + optList([['system', T('Systemton (was der PC abspielt)')], ['mic', T('Mikrofon')]], c.source) + '</select></label>'
             + (c.source === 'mic' ? '<label class="small"><span>' + esc(T('Mikrofon')) + '</span><select data-mv-set="mic"' + (running ? ' disabled' : '') + '><option value="">' + esc(T('wie in den Audio-Einstellungen')) + '</option>' + mics.map(d => '<option value="' + esc(d.deviceId) + '"' + (c.mic === d.deviceId ? ' selected' : '') + '>' + esc(d.label || T('Mikrofon')) + '</option>').join('') + '</select></label>' : '') + '</div>'
             + '<p class="small muted">' + esc(T('Der Ton wird nur ausgewertet – nicht abgespielt, gespeichert oder verschickt. Die Visualisierung bleibt aus, bis du sie startest. Bei Panik und im Privat-Modus endet sie sofort.')) + '</p>';
@@ -71,9 +71,9 @@
             + '<label class="small cv-wide"><span>' + esc(T('Senderate')) + ': <b data-mv-o="rate">' + c.rate + ' Hz</b></span><input type="range" min="1" max="' + Core.MAX_HZ + '" step="1" value="' + c.rate + '" data-mv-set="rate"></label></div>'
             + '<p class="small muted">' + esc(T('Mehr Glättung = ruhigere Bewegung. Die Senderate ist auf 20 Hz begrenzt, damit VRChat nicht überlastet wird.')) + '</p>';
         const map = '<p class="small muted">' + esc(T('Die Werte gehen von 0 bis 1. Zahl-Parameter (int) bekommen 0–255, Schalter (bool) schalten ab 50 %. Die Liste kommt vom aktuell getragenen Avatar; 18+-Parameter bleiben ohne Freischaltung gesperrt.')) + '</p>' + mapRows()
-            + '<div class="nc-row"><button type="button" class="btn btn-sm" data-mv="add">＋ ' + esc(T('Zuordnung')) + '</button><button type="button" class="btn btn-sm" data-mv="savemap">💾 ' + esc(T('Zuordnung speichern')) + '</button><button type="button" class="btn btn-sm" data-mv="reload">⟳ ' + esc(T('Parameter neu einlesen')) + '</button></div>'
+            + '<div class="nc-row"><button type="button" class="btn btn-sm" data-mv="add">＋ ' + esc(T('Zuordnung')) + '</button><button type="button" class="btn btn-sm" data-mv="savemap">\uE000 ' + esc(T('Zuordnung speichern')) + '</button><button type="button" class="btn btn-sm" data-mv="reload">⟳ ' + esc(T('Parameter neu einlesen')) + '</button></div>'
             + ((st && st.params && st.params.length) ? '' : '<p class="small muted">' + esc(T('Keine Parameter erkannt – du kannst Namen auch von Hand eintragen (OSC muss in VRChat an sein).')) + '</p>');
-        box.innerHTML = '<div class="nc-grid">' + card('🎵 ' + esc(T('Musik-Visualisierung')), ctl, 'm') + card('📊 ' + esc(T('Live-Anzeige')), live, 'm') + card('🎚 ' + esc(T('Regler')), tune, 'm') + card('🧩 ' + esc(T('Zuordnung')), map, 'xl') + '</div>';
+        box.innerHTML = '<div class="nc-grid">' + card('\uE048 ' + esc(T('Musik-Visualisierung')), ctl, 'm') + card('\uE054 ' + esc(T('Live-Anzeige')), live, 'm') + card('\uE03B ' + esc(T('Regler')), tune, 'm') + card('\uE05E ' + esc(T('Zuordnung')), map, 'xl') + '</div>';
         edit = false;
     }
     const load = () => api('mv_get').then(r => { st = r; if (!maps.length || !edit) maps = (r.cfg.maps || []).map(m => Object.assign({}, m)); if (r.cfg.on && !engine.running) return api('mv_set', { on: '0' }).then(x => { st = x; }); }).catch(e => toast(e.message, true));
@@ -83,7 +83,7 @@
         return api('mv_set', o).then(r => { st = r; if (engine.running) engine.update(r.cfg); if (again) view(); }).catch(e => { toast(e.message, true); load().then(view); });
     }
     function saveMaps() {
-        return api('mv_set', { maps: JSON.stringify(maps.filter(m => m.param.trim())) }).then(r => { st = r; maps = r.cfg.maps.map(m => Object.assign({}, m)); toast('✔ ' + T('Zuordnung gespeichert.')); view(); }).catch(e => toast(e.message, true));
+        return api('mv_set', { maps: JSON.stringify(maps.filter(m => m.param.trim())) }).then(r => { st = r; maps = r.cfg.maps.map(m => Object.assign({}, m)); toast('\uE00C ' + T('Zuordnung gespeichert.')); view(); }).catch(e => toast(e.message, true));
     }
     function render(_v, el) {
         box = el;

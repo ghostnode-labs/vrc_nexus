@@ -172,7 +172,7 @@ module.exports = test => {
             // Konflikt-Anzeige in den (nicht-18+) Einstellungen verrät nichts
             sb.save(Object.assign(sb.state(), { conflicts: [{ key: HUB, mine: { limits: { max_level: 3 } }, theirs: { x: 1 }, won: 'mine', device: 'x', at: 1 }] }));
             const c = sb.status().conflicts[0];
-            assert.deepStrictEqual([c.label, c.mine, c.theirs], ['🔞 ***', '***', '***']);
+            assert.deepStrictEqual([c.label, c.mine, c.theirs], ['18+ ***', '***', '***']);
             // gesperrtes Gerät nimmt nichts an und löscht nichts
             grant(B.app, false);
             assert.strictEqual(B.hub.applyRemote({ v: 1, limits: { max_level: 1 } }, 'x'), 0);

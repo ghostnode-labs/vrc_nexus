@@ -14,8 +14,8 @@
     const fail = e => toast(e.message, true);
 
     // ======================= 🥽 SteamVR =======================
-    const CLS = { hmd: ['🥽', 'Headset'], controller: ['🎮', 'Controller'], tracker: ['📍', 'Tracker'], base: ['📡', 'Basisstation'], other: ['❔', 'Gerät'] };
-    const batIcon = (b, chg) => chg ? '⚡' : b < 0 ? '' : b <= 10 ? '🪫' : '🔋';
+    const CLS = { hmd: ['\uE05D', 'Headset'], controller: ['\uE05C', 'Controller'], tracker: ['\uE04E', 'Tracker'], base: ['\uE057', 'Basisstation'], other: ['\uE022', 'Gerät'] };
+    const batIcon = (b, chg) => chg ? '\uE065' : b < 0 ? '' : b <= 10 ? '\uE073' : '\uE073';
     async function vSteamVR() {
         let d;
         try { d = await api('svr_state'); } catch (e) { d = { running: false, status: e.message }; }
@@ -26,23 +26,23 @@
             return '<div class="nc-mrow' + (x.on ? '' : ' off') + '"><span class="t9-ic">' + ic + '</span><b>' + esc((x.role === 'left' ? T('Links') + ' · ' : x.role === 'right' ? T('Rechts') + ' · ' : '') + T(nm))
                 + '</b><span class="small muted">' + esc([x.maker, x.model].filter(Boolean).join(' ')) + '</span>'
                 + (b >= 0 ? '<span class="t9-bat ' + cls + '" title="' + esc(T('Akku')) + '"><i style="width:' + Math.max(3, b) + '%"></i><em>' + batIcon(b, x.chg) + ' ' + b + ' %</em></span>' : '<span class="small muted">' + (x.on ? '' : esc(T('getrennt'))) + '</span>')
-                + (x.cls === 'controller' && x.on ? '<button type="button" class="btn btn-sm" data-t9="haptic" data-i="' + x.i + '" title="' + esc(T('Vibrieren lassen, um ihn wiederzufinden')) + '">📳 ' + esc(T('Finden')) + '</button>' : '')
-                + (x.cls === 'tracker' && x.on ? '<button type="button" class="btn btn-sm" data-t9="find" data-i="' + x.i + '" title="' + esc(T('Blinkenden Ring im Headset über dem Tracker zeigen')) + '">🔦 ' + esc(T('Finden')) + '</button>' : '') + '</div>';
+                + (x.cls === 'controller' && x.on ? '<button type="button" class="btn btn-sm" data-t9="haptic" data-i="' + x.i + '" title="' + esc(T('Vibrieren lassen, um ihn wiederzufinden')) + '">\uE05B ' + esc(T('Finden')) + '</button>' : '')
+                + (x.cls === 'tracker' && x.on ? '<button type="button" class="btn btn-sm" data-t9="find" data-i="' + x.i + '" title="' + esc(T('Blinkenden Ring im Headset über dem Tracker zeigen')) + '">\uE06B ' + esc(T('Finden')) + '</button>' : '') + '</div>';
         };
         const order = ['hmd', 'controller', 'tracker', 'base', 'other'];
         const sorted = list.slice().sort((a, b) => order.indexOf(a.cls) - order.indexOf(b.cls) || String(a.role).localeCompare(String(b.role)));
         const low = list.filter(x => x.on && x.bat >= 0 && x.bat <= (d.bat_warn || 20) && !x.chg);
         const ssPct = dv && dv.ss ? Math.round(dv.ss * 100) : 0;
-        let h = card('🥽 ' + esc(T('SteamVR-Geräte')), (d.running ? '' : '<p class="small warn">⚠ ' + esc(T('Der SteamVR-Helfer läuft nicht')) + ' (' + esc(d.status || '') + '). ' + esc(T('SteamVR starten – die Werkzeuge verbinden sich automatisch.')) + '</p>')
+        let h = card('\uE05D ' + esc(T('SteamVR-Geräte')), (d.running ? '' : '<p class="small warn">\uE01E ' + esc(T('Der SteamVR-Helfer läuft nicht')) + ' (' + esc(d.status || '') + '). ' + esc(T('SteamVR starten – die Werkzeuge verbinden sich automatisch.')) + '</p>')
             + (sorted.length ? '<div class="t9-devs">' + sorted.map(devRow).join('') + '</div>' : '<p class="small muted">' + esc(T('Noch keine Geräte gemeldet.')) + '</p>')
             + '<div class="nc-row"><button type="button" class="btn btn-sm" data-t9="refresh">⟳ ' + esc(T('Neu einlesen')) + '</button>' + (dv ? '<span class="small muted">' + esc(T('Stand')) + ' ' + new Date(dv.at).toLocaleTimeString(window.nxLoc ? nxLoc() : 'de-DE') + '</span>' : '') + '</div>', 'l');
-        h += card('🔋 ' + esc(T('Akkus')), low.length ? '<p class="warn">' + low.map(x => esc(T((CLS[x.cls] || CLS.other)[1])) + ' ' + x.bat + ' %').join(' · ') + '</p>' : '<p class="ok">✔ ' + esc(T('Alle Akkus in Ordnung.')) + '</p>'
+        h += card('\uE073 ' + esc(T('Akkus')), low.length ? '<p class="warn">' + low.map(x => esc(T((CLS[x.cls] || CLS.other)[1])) + ' ' + x.bat + ' %').join(' · ') + '</p>' : '<p class="ok">\uE00C ' + esc(T('Alle Akkus in Ordnung.')) + '</p>'
             + '<p class="small muted">' + esc(T('Warnung als Hinweis ab')) + ' ' + (d.bat_warn || 20) + ' % ' + esc(T('und bei 10 % – einstellbar unter Einstellungen → VR.')) + '</p>', 's');
-        h += card('🖥 ' + esc(T('Render-Auflösung')), '<p class="small muted">' + esc(T('Supersampling von SteamVR – höher = schärfer, aber mehr Last. „Automatisch“ lässt SteamVR entscheiden.')) + '</p>'
+        h += card('\uE05A ' + esc(T('Render-Auflösung')), '<p class="small muted">' + esc(T('Supersampling von SteamVR – höher = schärfer, aber mehr Last. „Automatisch“ lässt SteamVR entscheiden.')) + '</p>'
             + (dv ? '<p><b>' + (dv.ss_manual ? ssPct + ' %' : esc(T('automatisch'))) + '</b>' + (dv.render ? ' <span class="small muted">· ' + dv.render[0] + ' × ' + dv.render[1] + ' ' + esc(T('pro Auge')) + '</span>' : '') + '</p>' : '')
             + '<div class="nc-row t9-ss">' + [50, 75, 100, 125, 150, 200].map(v => '<button type="button" class="chip' + (dv && dv.ss_manual && ssPct === v ? ' on' : '') + '" data-t9="ss" data-v="' + v / 100 + '">' + v + ' %</button>').join('')
             + '<button type="button" class="chip' + (dv && !dv.ss_manual ? ' on' : '') + '" data-t9="ss" data-v="auto">' + esc(T('automatisch')) + '</button></div>' + (d.ss_msg ? '<p class="small warn">' + esc(d.ss_msg) + '</p>' : ''), 'm');
-        h += card('📐 ' + esc(T('Spielbereich')), dv && dv.area ? '<p><b>' + dv.area[0] + ' × ' + dv.area[1] + ' m</b> <span class="small muted">(' + Math.round(dv.area[0] * dv.area[1] * 10) / 10 + ' m²)</span></p><p class="small muted">' + esc(T('Größe laut SteamVR-Raumeinrichtung.')) + '</p>' : '<p class="small muted">' + esc(T('Kein Spielbereich eingerichtet (z. B. nur Sitzen/Stehen).')) + '</p>', 's');
+        h += card('\uE002 ' + esc(T('Spielbereich')), dv && dv.area ? '<p><b>' + dv.area[0] + ' × ' + dv.area[1] + ' m</b> <span class="small muted">(' + Math.round(dv.area[0] * dv.area[1] * 10) / 10 + ' m²)</span></p><p class="small muted">' + esc(T('Größe laut SteamVR-Raumeinrichtung.')) + '</p>' : '<p class="small muted">' + esc(T('Kein Spielbereich eingerichtet (z. B. nur Sitzen/Stehen).')) + '</p>', 's');
         set(h);
     }
 
@@ -53,78 +53,78 @@
     const busy = () => { const a = document.activeElement; return !!(box && a && box.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); };
     async function vProfiles() {
         let d;
-        try { d = await api('svr_x_state'); } catch (e) { set(card('⚠', '<p class="small">' + esc(e.message) + '</p>')); return; }
+        try { d = await api('svr_x_state'); } catch (e) { set(card('\uE01E', '<p class="small">' + esc(e.message) + '</p>')); return; }
         const when = t => new Date(t).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE', { dateStyle: 'short', timeStyle: 'short' });
-        const row = p => '<div class="nc-mrow"><span class="t9-ic">📐</span>'
-            + (renameId === p.id ? '<input type="text" id="t9Ren" maxlength="60" value="' + esc(p.name) + '"><button type="button" class="btn btn-sm btn-gold" data-t9="aren" data-id="' + esc(p.id) + '">✔</button><button type="button" class="btn btn-sm" data-t9="arencancel">✕</button>'
+        const row = p => '<div class="nc-mrow"><span class="t9-ic">\uE002</span>'
+            + (renameId === p.id ? '<input type="text" id="t9Ren" maxlength="60" value="' + esc(p.name) + '"><button type="button" class="btn btn-sm btn-gold" data-t9="aren" data-id="' + esc(p.id) + '">\uE00C</button><button type="button" class="btn btn-sm" data-t9="arencancel">✕</button>'
                 : '<b>' + esc(p.name) + '</b><span class="small muted">' + (p.size ? esc(p.size[0].toFixed(2)) + ' × ' + esc(p.size[1].toFixed(2)) + ' m · ' : '') + esc(when(p.at)) + '</span>'
                 + '<button type="button" class="btn btn-sm btn-gold" data-t9="aapply" data-id="' + esc(p.id) + '" data-n="' + esc(p.name) + '">▶ ' + esc(T('Anwenden')) + '</button>'
                 + '<button type="button" class="btn btn-sm" data-t9="arenstart" data-id="' + esc(p.id) + '" title="' + esc(T('Umbenennen')) + '">✎</button>'
-                + '<button type="button" class="btn btn-sm" data-t9="adel" data-id="' + esc(p.id) + '" data-n="' + esc(p.name) + '" title="' + esc(T('Löschen')) + '">🗑</button>') + '</div>';
-        let h = card('📐 ' + esc(T('Spielbereich-Profile')), '<p class="small muted">' + esc(T('Speichert die aktuelle Raumeinrichtung von SteamVR (Nullpunkt, Größe, Begrenzung) – z. B. für verschiedene Zimmer oder Sitz- und Steh-Platz.')) + '</p>'
+                + '<button type="button" class="btn btn-sm" data-t9="adel" data-id="' + esc(p.id) + '" data-n="' + esc(p.name) + '" title="' + esc(T('Löschen')) + '">\uE001</button>') + '</div>';
+        let h = card('\uE002 ' + esc(T('Spielbereich-Profile')), '<p class="small muted">' + esc(T('Speichert die aktuelle Raumeinrichtung von SteamVR (Nullpunkt, Größe, Begrenzung) – z. B. für verschiedene Zimmer oder Sitz- und Steh-Platz.')) + '</p>'
             + (d.backup ? '<div class="nc-row t9-undo"><span class="small">↶ ' + esc(T('Vor dem Anwenden gesichert')) + ' (' + esc(when(d.backup.at)) + ', ' + esc(T('danach')) + ' „' + esc(d.backup.name) + '“)</span><button type="button" class="btn btn-sm btn-gold" data-t9="aundo">↶ ' + esc(T('Rückgängig')) + '</button></div>' : '')
-            + '<div class="nc-row"><input type="text" id="t9AreaName" maxlength="60" placeholder="' + esc(T('Name, z. B. Wohnzimmer')) + '"><button type="button" class="btn btn-gold" data-t9="asave">💾 ' + esc(T('Aktuellen Spielbereich speichern')) + '</button></div>'
+            + '<div class="nc-row"><input type="text" id="t9AreaName" maxlength="60" placeholder="' + esc(T('Name, z. B. Wohnzimmer')) + '"><button type="button" class="btn btn-gold" data-t9="asave">\uE000 ' + esc(T('Aktuellen Spielbereich speichern')) + '</button></div>'
             + (d.profiles.length ? '<div class="t9-devs">' + d.profiles.map(row).join('') + '</div>' : '<p class="small muted">' + esc(T('Noch keine Profile gespeichert.')) + '</p>'), 'l');
-        h += card('🛡 ' + esc(T('Sicher anwenden')), '<ul class="small t9-steps"><li>' + esc(T('Vor jedem Anwenden wird der aktuelle Spielbereich gesichert – „Rückgängig“ stellt ihn wieder her.')) + '</li><li>'
+        h += card('\uE029 ' + esc(T('Sicher anwenden')), '<ul class="small t9-steps"><li>' + esc(T('Vor jedem Anwenden wird der aktuelle Spielbereich gesichert – „Rückgängig“ stellt ihn wieder her.')) + '</li><li>'
             + esc(T('Die Daten werden vor dem Schreiben geprüft; erst danach übernimmt SteamVR sie.')) + '</li><li>' + esc(T('Während die VR-Bewegung verschoben ist, geht weder Speichern noch Anwenden – erst zurücksetzen.')) + '</li><li>'
             + esc(T('Profile passen nur zu denselben Basisstationen bzw. demselben Headset-Tracking.')) + '</li></ul>', 's');
         const ss = d.ss || { on: false, def: 'keep', rules: [] };
         const defSel = '<select id="t9SsDef"><option value="keep"' + (ss.def === 'keep' ? ' selected' : '') + '>' + esc(T('unverändert lassen')) + '</option><option value="auto"' + (ss.def === 'auto' ? ' selected' : '') + '>' + esc(T('automatisch (SteamVR)')) + '</option>'
             + SS_OPTS.map(v => '<option value="' + v / 100 + '"' + (Math.round(Number(ss.def) * 100) === v ? ' selected' : '') + '>' + esc(T('Standard')) + ' ' + v + ' %</option>').join('') + '</select>';
-        const rule = r => '<div class="nc-mrow"><span class="t9-ic">🌐</span><b>' + esc(r.name || r.world) + '</b><span class="small muted" data-no-i18n>' + esc(r.world.slice(0, 13)) + '…</span>'
+        const rule = r => '<div class="nc-mrow"><span class="t9-ic">\uE03D</span><b>' + esc(r.name || r.world) + '</b><span class="small muted" data-no-i18n>' + esc(r.world.slice(0, 13)) + '…</span>'
             + ssSel('data-t9ch="rule" data-w="' + esc(r.world) + '"', r.value, '<option value="auto"' + (r.value === 0 ? ' selected' : '') + '>' + esc(T('automatisch')) + '</option>')
             + '<button type="button" class="btn btn-sm" data-t9="rdel" data-w="' + esc(r.world) + '" title="' + esc(T('Entfernen')) + '">✕</button></div>';
-        h += card('🖥 ' + esc(T('Render-Auflösung je Welt')), '<label class="check"><input type="checkbox" id="t9SsOn"' + (ss.on ? ' checked' : '') + '> ' + esc(T('Beim Weltwechsel automatisch umstellen')) + '</label>'
+        h += card('\uE05A ' + esc(T('Render-Auflösung je Welt')), '<label class="check"><input type="checkbox" id="t9SsOn"' + (ss.on ? ' checked' : '') + '> ' + esc(T('Beim Weltwechsel automatisch umstellen')) + '</label>'
             + '<div class="nc-row"><span class="small">' + esc(T('Welten ohne Regel')) + ':</span>' + defSel + '</div>'
             + (d.world ? '<div class="nc-row"><span class="small">' + esc(T('Aktuelle Welt')) + ': <b>' + esc(d.world.name || d.world.id) + '</b></span>' + ssSel('id="t9SsCur"', 1.5) + '<button type="button" class="btn btn-sm btn-gold" data-t9="rcur">＋ ' + esc(T('Aktuelle Welt hinzufügen')) + '</button></div>'
                 : '<p class="small muted">' + esc(T('Gerade in keiner Welt – Regel per Welt-ID anlegen:')) + '</p>')
             + '<div class="nc-row"><input type="text" id="t9SsWorld" placeholder="wrld_… / ' + esc(T('Welt-Link')) + '" style="flex:1">' + ssSel('id="t9SsVal"', 1) + '<button type="button" class="btn btn-sm" data-t9="radd">＋</button></div>'
             + (ss.rules.length ? '<div class="t9-devs">' + ss.rules.map(rule).join('') + '</div>' : '<p class="small muted">' + esc(T('Noch keine Regeln.')) + '</p>')
-            + (d.ss_last ? '<p class="small muted">' + esc(T('Zuletzt')) + ': ' + esc(d.ss_last.world || '') + ' → ' + (d.ss_last.value === null ? esc(T('unverändert')) : d.ss_last.value ? Math.round(d.ss_last.value * 100) + ' %' : esc(T('automatisch'))) + (d.ss_last.msg ? ' · ⚠ ' + esc(d.ss_last.msg) : '') + '</p>' : ''), 'l');
-        h += card('ℹ ' + esc(T('So funktioniert es')), '<ul class="small t9-steps"><li>' + esc(T('Beim Betreten einer Welt wird ihre Regel gesetzt, sonst der Wert für „Welten ohne Regel“.')) + '</li><li>'
+            + (d.ss_last ? '<p class="small muted">' + esc(T('Zuletzt')) + ': ' + esc(d.ss_last.world || '') + ' → ' + (d.ss_last.value === null ? esc(T('unverändert')) : d.ss_last.value ? Math.round(d.ss_last.value * 100) + ' %' : esc(T('automatisch'))) + (d.ss_last.msg ? ' · \uE01E ' + esc(d.ss_last.msg) : '') + '</p>' : ''), 'l');
+        h += card('\uE021 ' + esc(T('So funktioniert es')), '<ul class="small t9-steps"><li>' + esc(T('Beim Betreten einer Welt wird ihre Regel gesetzt, sonst der Wert für „Welten ohne Regel“.')) + '</li><li>'
             + esc(T('„Unverändert lassen“ behält die gerade eingestellte Auflösung.')) + '</li><li>' + esc(T('Höhere Werte = schärfer, aber mehr Last für die Grafikkarte.')) + '</li></ul>', 's');
         set(h);
     }
 
     // ======================= 📍 Tracker & Kalibrier-Hilfe =======================
-    const TRK = { ok: ['🟢', 'erfasst'], range: ['🟠', 'außer Reichweite'], calib: ['🟠', 'kalibriert …'], rot: ['🟠', 'nur Drehung'], init: ['🟡', 'startet …'], lost: ['🔴', 'kein Tracking'], none: ['⚫', 'getrennt'] };
+    const TRK = { ok: ['\uE100', 'erfasst'], range: ['\uE102', 'außer Reichweite'], calib: ['\uE102', 'kalibriert …'], rot: ['\uE102', 'nur Drehung'], init: ['\uE101', 'startet …'], lost: ['\uE103', 'kein Tracking'], none: ['\uE104', 'getrennt'] };
     const STEPS = ['Alle Tracker einschalten und anlegen (Hüfte, Füße …)', 'In SteamVR prüfen: jeder Tracker hat die richtige Rolle (Einstellungen → Controller → Tracker verwalten)', 'Hier warten, bis alle Tracker grün sind',
         'In VRChat: aufrecht hinstellen, geradeaus schauen, Arme seitlich (T-Pose)', 'Im VRChat-Menü „Kalibrieren“ drücken und die Avatar-Hüfte/Füße an die Tracker bringen', 'Beide Trigger drücken – fertig. Bei Versatz einfach neu kalibrieren.'];
     const done = new Set();
     let blink = { i: -1, until: 0 };
     async function vTrackers() {
         let d;
-        try { d = await api('svr_x_state'); } catch (e) { set(card('⚠', '<p class="small">' + esc(e.message) + '</p>')); return; }
+        try { d = await api('svr_x_state'); } catch (e) { set(card('\uE01E', '<p class="small">' + esc(e.message) + '</p>')); return; }
         const t = d.trackers || { list: [], all_ok: false, lost: 0 }, roles = d.roles || [];
         const row = x => {
             const [ic, st] = TRK[x.trk] || TRK.init, b = x.bat;
-            return '<div class="nc-mrow' + (x.on ? '' : ' off') + (blink.i === x.i && Date.now() < blink.until ? ' t9-blink' : '') + '"><span class="t9-ic">📍</span>'
+            return '<div class="nc-mrow' + (x.on ? '' : ' off') + (blink.i === x.i && Date.now() < blink.until ? ' t9-blink' : '') + '"><span class="t9-ic">\uE04E</span>'
                 + '<select data-t9ch="label" data-k="' + esc(x.key) + '" title="' + esc(T('Eigene Zuordnung (nur in VRC Nexus)')) + '">' + roles.map(r => '<option value="' + esc(r[0]) + '"' + (x.label === r[0] ? ' selected' : '') + '>' + esc(T(r[1])) + '</option>').join('') + '</select>'
                 + '<span class="small muted" data-no-i18n>' + esc(x.serial || '#' + x.i) + '</span>'
                 + '<span class="small">' + esc(T('SteamVR')) + ': ' + (x.svr_label ? esc(T(x.svr_label)) : '<span class="muted">' + esc(x.svr_role ? x.svr_role.replace('TrackerRole_', '') : T('keine Rolle')) + '</span>') + '</span>'
                 + '<span class="small">' + ic + ' ' + esc(T(st)) + '</span>'
                 + (b >= 0 ? '<span class="t9-bat ' + (b <= 10 ? 'bad' : b <= 20 ? 'warn' : 'ok') + '"><i style="width:' + Math.max(3, b) + '%"></i><em>' + batIcon(b, x.chg) + ' ' + b + ' %</em></span>' : '')
-                + (x.on ? '<button type="button" class="btn btn-sm" data-t9="find" data-i="' + x.i + '" title="' + esc(T('Blinkenden Ring im Headset über dem Tracker zeigen')) + '">🔦 ' + esc(T('Finden')) + '</button>' : '') + '</div>';
+                + (x.on ? '<button type="button" class="btn btn-sm" data-t9="find" data-i="' + x.i + '" title="' + esc(T('Blinkenden Ring im Headset über dem Tracker zeigen')) + '">\uE06B ' + esc(T('Finden')) + '</button>' : '') + '</div>';
         };
-        let h = card('📍 ' + esc(T('Tracker-Übersicht')), (t.list.length ? '<div class="t9-devs">' + t.list.map(row).join('') + '</div>' : '<p class="small muted">' + esc(T('Keine Tracker gemeldet (SteamVR läuft? Tracker eingeschaltet?).')) + '</p>')
+        let h = card('\uE04E ' + esc(T('Tracker-Übersicht')), (t.list.length ? '<div class="t9-devs">' + t.list.map(row).join('') + '</div>' : '<p class="small muted">' + esc(T('Keine Tracker gemeldet (SteamVR läuft? Tracker eingeschaltet?).')) + '</p>')
             + '<p class="small muted">' + esc(T('Die Zuordnung ist eine Bezeichnung in VRC Nexus – an den SteamVR-Rollen wird nichts geändert.')) + '</p>'
             + '<div class="nc-row"><button type="button" class="btn btn-sm" data-t9="trefresh">⟳ ' + esc(T('Neu einlesen')) + '</button></div>', 'l');
-        const ok = t.all_ok, live = '<p class="t9-live ' + (ok ? 'ok' : 'warn') + '">' + (ok ? '✔ ' + esc(T('Alle Tracker werden erfasst')) : t.list.length ? '⚠ ' + t.lost + ' ' + esc(T('Tracker ohne Tracking')) : '⚠ ' + esc(T('Keine Tracker gemeldet'))) + '</p>';
-        h += card('📶 ' + esc(T('Tracking')), live + '<p class="small muted">' + t.list.filter(x => x.trk === 'ok').length + ' / ' + t.list.length + ' ' + esc(T('Tracker erfasst')) + ' · ' + esc(T('aktualisiert alle paar Sekunden')) + '</p>', 's');
-        h += card('🧍 ' + esc(T('Kalibrier-Hilfe')), live
+        const ok = t.all_ok, live = '<p class="t9-live ' + (ok ? 'ok' : 'warn') + '">' + (ok ? '\uE00C ' + esc(T('Alle Tracker werden erfasst')) : t.list.length ? '\uE01E ' + t.lost + ' ' + esc(T('Tracker ohne Tracking')) : '\uE01E ' + esc(T('Keine Tracker gemeldet'))) + '</p>';
+        h += card('\uE05B ' + esc(T('Tracking')), live + '<p class="small muted">' + t.list.filter(x => x.trk === 'ok').length + ' / ' + t.list.length + ' ' + esc(T('Tracker erfasst')) + ' · ' + esc(T('aktualisiert alle paar Sekunden')) + '</p>', 's');
+        h += card('\uE039 ' + esc(T('Kalibrier-Hilfe')), live
             + '<ol class="t9-steps">' + STEPS.map((s, i) => '<li><label class="check small"><input type="checkbox" data-t9ch="step" data-s="' + i + '"' + (done.has(i) ? ' checked' : '') + '> ' + esc(T(s)) + '</label></li>').join('') + '</ol>'
             + '<div class="nc-row"><button type="button" class="btn btn-sm" data-t9="sreset">↺ ' + esc(T('Liste zurücksetzen')) + '</button></div>', 'xl');
         set(h);
     }
 
     // ======================= ⏱ Stoppuhr & Timer =======================
-    const tm = { mode: 'timer', secs: 300, left: 0, running: false, end: 0, start: 0, laps: [], chat: false, label: '⏱', lastChat: 0, sw: 0 };
+    const tm = { mode: 'timer', secs: 300, left: 0, running: false, end: 0, start: 0, laps: [], chat: false, label: '\uE02A', lastChat: 0, sw: 0 };
     const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
     function tick() {
         const el = box && box.querySelector('#t9Big'); const now = Date.now();
         if (tm.mode === 'timer' && tm.running) {
             tm.left = (tm.end - now) / 1000;
-            if (tm.left <= 0) { tm.running = false; tm.left = 0; toast('⏰ ' + T('Zeit ist um!')); if (UI.notify) UI.notify('⏰ ' + T('Zeit ist um!'), tm.label); if (tm.chat) sendChat(tm.label + ' ' + T('Zeit ist um!')); }
+            if (tm.left <= 0) { tm.running = false; tm.left = 0; toast('\uE02A ' + T('Zeit ist um!')); if (UI.notify) UI.notify('⏰ ' + T('Zeit ist um!'), tm.label); if (tm.chat) sendChat(tm.label + ' ' + T('Zeit ist um!')); }
             else if (tm.chat && now - tm.lastChat > 5000) { tm.lastChat = now; sendChat(tm.label + ' ' + fmt(tm.left)); }
         }
         if (el) el.textContent = tm.mode === 'timer' ? fmt(tm.running ? tm.left : tm.left || tm.secs) : fmtSw(tm.running ? now - tm.start + tm.sw : tm.sw);
@@ -134,12 +134,12 @@
     const sendChat = text => api('client_osc', { kind: 'chatbox', text, sound: '' }).catch(() => {});
     function vTimer() {
         const big = tm.mode === 'timer' ? fmt(tm.running ? tm.left : tm.left || tm.secs) : fmtSw(tm.sw);
-        set(card('⏱ ' + esc(T('Stoppuhr & Timer')), '<div class="nc-row"><button type="button" class="chip' + (tm.mode === 'timer' ? ' on' : '') + '" data-t9="tmode" data-v="timer">⏳ ' + esc(T('Timer')) + '</button><button type="button" class="chip' + (tm.mode === 'sw' ? ' on' : '') + '" data-t9="tmode" data-v="sw">⏱ ' + esc(T('Stoppuhr')) + '</button></div>'
+        set(card('\uE02A ' + esc(T('Stoppuhr & Timer')), '<div class="nc-row"><button type="button" class="chip' + (tm.mode === 'timer' ? ' on' : '') + '" data-t9="tmode" data-v="timer">\uE02B ' + esc(T('Timer')) + '</button><button type="button" class="chip' + (tm.mode === 'sw' ? ' on' : '') + '" data-t9="tmode" data-v="sw">\uE02A ' + esc(T('Stoppuhr')) + '</button></div>'
             + '<div class="t9-big" id="t9Big">' + big + '</div>'
             + (tm.mode === 'timer' ? '<div class="nc-row">' + [1, 3, 5, 10, 15, 30, 60].map(m => '<button type="button" class="chip" data-t9="tset" data-v="' + m * 60 + '">' + m + ' min</button>').join('') + '<input type="number" id="t9Min" min="1" max="600" placeholder="min" style="width:80px"><button type="button" class="btn btn-sm" data-t9="tset">' + esc(T('Setzen')) + '</button></div>'
-                + '<div class="nc-row"><label class="check small"><input type="checkbox" id="t9Chat"' + (tm.chat ? ' checked' : '') + '> 💬 ' + esc(T('Countdown in der VRChat-Chatbox zeigen (alle 5 s)')) + '</label><input type="text" id="t9Label" maxlength="40" value="' + esc(tm.label) + '" style="width:140px" title="' + esc(T('Text davor')) + '"></div>' : '')
-            + '<div class="nc-row"><button type="button" class="btn btn-gold" data-t9="tgo">' + (tm.running ? '⏸ ' + esc(T('Pause')) : '▶ ' + esc(T('Start'))) + '</button><button type="button" class="btn" data-t9="treset">↺ ' + esc(T('Zurücksetzen')) + '</button>'
-            + (tm.mode === 'sw' ? '<button type="button" class="btn" data-t9="lap">🏁 ' + esc(T('Runde')) + '</button>' : '') + '</div>'
+                + '<div class="nc-row"><label class="check small"><input type="checkbox" id="t9Chat"' + (tm.chat ? ' checked' : '') + '> \uE03F ' + esc(T('Countdown in der VRChat-Chatbox zeigen (alle 5 s)')) + '</label><input type="text" id="t9Label" maxlength="40" value="' + esc(tm.label) + '" style="width:140px" title="' + esc(T('Text davor')) + '"></div>' : '')
+            + '<div class="nc-row"><button type="button" class="btn btn-gold" data-t9="tgo">' + (tm.running ? '\uE035 ' + esc(T('Pause')) : '▶ ' + esc(T('Start'))) + '</button><button type="button" class="btn" data-t9="treset">↺ ' + esc(T('Zurücksetzen')) + '</button>'
+            + (tm.mode === 'sw' ? '<button type="button" class="btn" data-t9="lap">\uE04F ' + esc(T('Runde')) + '</button>' : '') + '</div>'
             + (tm.mode === 'sw' && tm.laps.length ? '<ol class="t9-laps">' + tm.laps.map((l, i) => '<li><b>' + fmtSw(l) + '</b>' + (i ? ' <span class="small muted">+' + fmtSw(l - tm.laps[i - 1]) + '</span>' : '') + '</li>').join('') + '</ol>' : ''), 'm'));
         if (tm.running && !timer) timer = setInterval(tick, 100);
     }
@@ -166,11 +166,11 @@
     }
     let fText = 'VRC Nexus';
     function vFonts() {
-        set(card('🔤 ' + esc(T('Schrift-Generator')), '<p class="small muted">' + esc(T('Text in besonderen Unicode-Schriften – geht in der VRChat-Chatbox, im Status und in Bios. Umlaute und Sonderzeichen bleiben normal.')) + '</p>'
+        set(card('\uE002 ' + esc(T('Schrift-Generator')), '<p class="small muted">' + esc(T('Text in besonderen Unicode-Schriften – geht in der VRChat-Chatbox, im Status und in Bios. Umlaute und Sonderzeichen bleiben normal.')) + '</p>'
             + '<input type="text" id="t9Text" maxlength="120" value="' + esc(fText) + '" placeholder="' + esc(T('Text eingeben …')) + '">'
             + '<div class="t9-fonts" id="t9Fonts">' + fontRows() + '</div>', 'xl'));
     }
-    const fontRows = () => Object.keys(NAMES).map(k => { const o = convert(fText, k); return '<div class="nc-mrow"><span class="small muted t9-fn">' + esc(NAMES[k]) + '</span><b class="t9-fo" data-no-i18n>' + esc(o) + '</b><button type="button" class="btn btn-sm" data-t9="fcopy" data-k="' + k + '">⧉</button><button type="button" class="btn btn-sm" data-t9="fchat" data-k="' + k + '" title="' + esc(T('In die Chatbox senden')) + '">💬</button></div>'; }).join('');
+    const fontRows = () => Object.keys(NAMES).map(k => { const o = convert(fText, k); return '<div class="nc-mrow"><span class="small muted t9-fn">' + esc(NAMES[k]) + '</span><b class="t9-fo" data-no-i18n>' + esc(o) + '</b><button type="button" class="btn btn-sm" data-t9="fcopy" data-k="' + k + '">⧉</button><button type="button" class="btn btn-sm" data-t9="fchat" data-k="' + k + '" title="' + esc(T('In die Chatbox senden')) + '">\uE03F</button></div>'; }).join('');
 
     // ======================= gemeinsam =======================
     const set = h => { if (box) box.innerHTML = '<div class="nc-grid">' + h + '</div>'; };
@@ -184,7 +184,7 @@
             box.addEventListener('input', e => { if (e.target.id === 't9Text') { fText = e.target.value; const f = box.querySelector('#t9Fonts'); if (f) f.innerHTML = fontRows(); } if (e.target.id === 't9Label') tm.label = e.target.value; });
             box.addEventListener('change', onChange);
         }
-        const f = VIEWS[v]; if (f) Promise.resolve(f()).catch(e => set(card('⚠', '<p class="small">' + esc(e.message) + '</p>')));
+        const f = VIEWS[v]; if (f) Promise.resolve(f()).catch(e => set(card('\uE01E', '<p class="small">' + esc(e.message) + '</p>')));
         // regelmäßig auffrischen (Tracker öfter, für die Live-Anzeige) – nicht, während etwas bearbeitet wird
         const every = { steamvr: [vSteamVR, 10000], trackers: [vTrackers, 3000], vrprofiles: [vProfiles, 15000] }[v];
         clearInterval(box._svr);

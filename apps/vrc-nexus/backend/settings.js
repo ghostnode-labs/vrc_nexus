@@ -6,8 +6,8 @@
 const crypto = require('crypto');
 const { str, int, cut, UserError } = require('./util');
 
-const STATUS = [['', '– nichts ändern –'], ['join me', '🔵 Join Me'], ['active', '🟢 Online'], ['ask me', '🟠 Ask Me'], ['busy', '🔴 Beschäftigt']];
-const TABS = { system: '🖥 System', ui: '🎨 Oberfläche', social: '👥 Sozial', notify: '🔔 Benachrichtigungen', vr: '🥽 VR', media: '📷 Medien', audio: '🔊 Audio', tr: '🌐 Übersetzen', link: '🔗 Dashboard', int: '🔌 Integrationen', adv: '🧪 Erweitert', about: 'ℹ️ Über' };
+const STATUS = [['', '– nichts ändern –'], ['join me', '\uE107 Join Me'], ['active', '\uE100 Online'], ['ask me', '\uE102 Ask Me'], ['busy', '\uE103 Beschäftigt']];
+const TABS = { system: '\uE05A System', ui: '\uE06A Oberfläche', social: '\uE03A Sozial', notify: '\uE030 Benachrichtigungen', vr: '\uE05D VR', media: '\uE046 Medien', audio: '\uE049 Audio', tr: '\uE03D Übersetzen', link: '\uE013 Dashboard', int: '\uE065 Integrationen', adv: '\uE06B Erweitert', about: '\uE021 Über' };
 const TR_LANGS = require('./translate').LANGS.map(l => [l[0], l[2]]);
 const START_TABS = [['home', 'Startseite (Widgets)'], ['friends', 'Freundesliste'], ['feed', 'Verlauf'], ['locations', 'Freunde-Orte'], ['players', 'Spielerliste'], ['favs', 'Favoriten'], ['worlds', 'Welten'],
     ['avatars', 'Meine Avatare'], ['notifs', 'Benachrichtigungen'], ['tools', 'Werkzeuge'], ['client', 'Spiel & OSC']];
@@ -59,13 +59,13 @@ const FIELDS = [
     ['dance.audio.echo', 'audio', 'Tanz-Studio', 'select', 'on', 'Eigene Stimme: Echo-Unterdrückung', '', [['on', 'an'], ['off', 'aus']]],
     ['dance.audio.noise', 'audio', 'Tanz-Studio', 'select', 'on', 'Eigene Stimme: Rauschunterdrückung', '', [['on', 'an'], ['off', 'aus']]],
     // ---------- Oberfläche ----------
-    ['ui.lang', 'ui', 'Aussehen', 'select', 'auto', 'Sprache / Language', 'Auch über die Flagge umschaltbar. „Automatisch“ nimmt die Sprache von Windows/Android (sonst Englisch).', [['auto', '🌐 Automatisch (Systemsprache)'], ['de', 'Deutsch'], ['en', 'English'], ['fr', 'Français'], ['ja', '日本語']]],
-    ['ui.theme', 'ui', 'Aussehen', 'select', 'neon', 'Theme', 'Auch über 🎨 unten rechts umschaltbar.', [['neon', '🌃 Neon (dunkel, Standard)'], ['midnight', '🌌 Mitternacht (dunkel)'], ['snow', '❄️ Schnee (hell)'], ['sakura', '🌸 Sakura (hell)'], ['warm', '🍂 Warm (hell, ruhig)'], ['beach', '🌴 Neon Beach (dunkel, Sonnenuntergang)'], ['auto', '🌗 Automatisch (wie Windows/Android)']]],
+    ['ui.lang', 'ui', 'Aussehen', 'select', 'auto', 'Sprache / Language', 'Auch über die Flagge umschaltbar. „Automatisch“ nimmt die Sprache von Windows/Android (sonst Englisch).', [['auto', '\uE03D Automatisch (Systemsprache)'], ['de', 'Deutsch'], ['en', 'English'], ['fr', 'Français'], ['ja', '日本語']]],
+    ['ui.theme', 'ui', 'Aussehen', 'select', 'neon', 'Theme', 'Auch über \uE06A unten rechts umschaltbar.', [['neon', '\uE045 Neon (dunkel, Standard)'], ['midnight', '\uE045 Mitternacht (dunkel)'], ['snow', '\uE069 Schnee (hell)'], ['sakura', '\uE06D Sakura (hell)'], ['warm', '\uE06D Warm (hell, ruhig)'], ['beach', '\uE06D Neon Beach (dunkel, Sonnenuntergang)'], ['auto', '\uE068 Automatisch (wie Windows/Android)']]],
     ['ui.accent', 'ui', 'Aussehen', 'color', '#38d5e6', 'Akzentfarbe', 'Bei #38d5e6 nimmt jedes Theme seine eigene Farbe.'],
     ['ui.zoom', 'ui', 'Aussehen', 'number', 100, 'Zoom (%)', '70–150 %', [70, 150]],
-    ['ui.font', 'ui', 'Schrift & Darstellung', 'select', 'default', 'Schrift', 'Für alle Texte. Unter Android wird eine passende Ersatzschrift genommen.', [['default', 'Standard (GhostNode)'], ['system', 'Segoe UI (Windows)'], ['bahn', 'Bahnschrift (technisch, schmal)'], ['readable', 'Verdana (sehr gut lesbar)'], ['trebuchet', 'Trebuchet (freundlich)'], ['serif', 'Cambria / Georgia (mit Serifen)'], ['mono', 'Cascadia Mono (Monospace)'], ['comic', 'Comic Sans (verspielt)'], ['impact', 'Impact (nur Überschriften, kräftig)'], ['custom', '📁 Eigene Schrift-Datei']]],
+    ['ui.font', 'ui', 'Schrift & Darstellung', 'select', 'default', 'Schrift', 'Für alle Texte. Unter Android wird eine passende Ersatzschrift genommen.', [['default', 'Standard (GhostNode)'], ['system', 'Segoe UI (Windows)'], ['bahn', 'Bahnschrift (technisch, schmal)'], ['readable', 'Verdana (sehr gut lesbar)'], ['trebuchet', 'Trebuchet (freundlich)'], ['serif', 'Cambria / Georgia (mit Serifen)'], ['mono', 'Cascadia Mono (Monospace)'], ['comic', 'Comic Sans (verspielt)'], ['impact', 'Impact (nur Überschriften, kräftig)'], ['custom', '\uE043 Eigene Schrift-Datei']]],
     // 5.5: Oberfläche 2.0
-    ['ui.font_head', 'ui', 'Schrift & Darstellung', 'select', 'same', 'Schrift für Überschriften', 'Menü-Gruppen, Seitentitel und Kartenköpfe.', [['same', 'wie oben']].concat([['default', 'Standard (GhostNode)'], ['system', 'Segoe UI (Windows)'], ['bahn', 'Bahnschrift (technisch, schmal)'], ['readable', 'Verdana (sehr gut lesbar)'], ['trebuchet', 'Trebuchet (freundlich)'], ['serif', 'Cambria / Georgia (mit Serifen)'], ['mono', 'Cascadia Mono (Monospace)'], ['comic', 'Comic Sans (verspielt)'], ['impact', 'Impact (nur Überschriften, kräftig)'], ['custom', '📁 Eigene Schrift-Datei']].slice(1))],
+    ['ui.font_head', 'ui', 'Schrift & Darstellung', 'select', 'same', 'Schrift für Überschriften', 'Menü-Gruppen, Seitentitel und Kartenköpfe.', [['same', 'wie oben']].concat([['default', 'Standard (GhostNode)'], ['system', 'Segoe UI (Windows)'], ['bahn', 'Bahnschrift (technisch, schmal)'], ['readable', 'Verdana (sehr gut lesbar)'], ['trebuchet', 'Trebuchet (freundlich)'], ['serif', 'Cambria / Georgia (mit Serifen)'], ['mono', 'Cascadia Mono (Monospace)'], ['comic', 'Comic Sans (verspielt)'], ['impact', 'Impact (nur Überschriften, kräftig)'], ['custom', '\uE043 Eigene Schrift-Datei']].slice(1))],
     ['ui.font_file', 'ui', 'Schrift & Darstellung', 'fontfile', '', 'Eigene Schrift-Datei', 'TTF, OTF, WOFF oder WOFF2 (max. 3 MB) – bleibt nur auf diesem Gerät.'],
     ['ui.text_size', 'ui', 'Schrift & Darstellung', 'range', 100, 'Textgröße (%)', 'Nur die Schrift – „Zoom“ vergrößert alles.', [85, 160]],
     ['ui.density', 'ui', 'Schrift & Darstellung', 'select', 'normal', 'Abstände', '', [['compact', 'kompakt (mehr auf einen Blick)'], ['normal', 'normal'], ['comfy', 'großzügig (leichter zu treffen)']]],
@@ -152,8 +152,8 @@ const FIELDS = [
     ['notify.mute', 'notify', 'Regeln', 'text', '', 'Nie melden', 'Namen oder Wörter, mit Komma getrennt – Meldungen, die sie enthalten, werden still verworfen.'],
     ['notify.tts', 'notify', 'Allgemein', 'bool', false, 'Benachrichtigungen vorlesen', 'Sprachausgabe von Windows.'],
     ['notify.watch', 'notify', 'Freunde', 'bool', true, 'Beobachtete Freunde kommen online', ''],
-    ['notify.player_join', 'notify', 'Instanz', 'select', 'friends', 'Jemand betritt deine Instanz', '', [['off', 'aus'], ['favorites', 'nur ⭐ Favoriten'], ['friends', 'Freunde'], ['all', 'alle']]],
-    ['notify.player_leave', 'notify', 'Instanz', 'select', 'off', 'Jemand verlässt deine Instanz', '', [['off', 'aus'], ['favorites', 'nur ⭐ Favoriten'], ['friends', 'Freunde'], ['all', 'alle']]],
+    ['notify.player_join', 'notify', 'Instanz', 'select', 'friends', 'Jemand betritt deine Instanz', '', [['off', 'aus'], ['favorites', 'nur \uE02E Favoriten'], ['friends', 'Freunde'], ['all', 'alle']]],
+    ['notify.player_leave', 'notify', 'Instanz', 'select', 'off', 'Jemand verlässt deine Instanz', '', [['off', 'aus'], ['favorites', 'nur \uE02E Favoriten'], ['friends', 'Freunde'], ['all', 'alle']]],
     ['notify.vrc', 'notify', 'VRChat', 'bool', true, 'Neue VRChat-Benachrichtigungen (Einladungen, Anfragen, Freundschaften)', 'Wird alle 2 Minuten geprüft.'],
     ['notify.vrc_invite', 'notify', 'VRChat', 'bool', true, '… Einladungen', ''],
     ['notify.vrc_request', 'notify', 'VRChat', 'bool', true, '… Einladungs-Anfragen', ''],
@@ -170,18 +170,18 @@ const FIELDS = [
     ['vr.chatbox', 'vr', 'Chatbox', 'bool', false, 'Benachrichtigungen auch in die VRChat-Chatbox schreiben', 'Andere Spieler sehen das!'],
     ['vr.chatbox_prefix', 'vr', 'Chatbox', 'text', '🔔', 'Vorangestelltes Zeichen', ''],
     ['vr.only_in_game', 'vr', 'Allgemein', 'bool', true, 'VR-Hinweise nur, wenn VRChat läuft', ''],
-    ['notify.watch_joinme', 'notify', 'Beobachtete Freunde', 'bool', true, 'Melden, wenn ein beobachteter Freund „Join Me“ setzt', 'Beobachten: im Profil das 👁-Symbol.'],
+    ['notify.watch_joinme', 'notify', 'Beobachtete Freunde', 'bool', true, 'Melden, wenn ein beobachteter Freund „Join Me“ setzt', 'Beobachten: im Profil das \uE032-Symbol.'],
     ['notify.watch_public', 'notify', 'Beobachtete Freunde', 'bool', false, 'Melden, wenn ein beobachteter Freund in eine öffentliche Instanz geht', ''],
     ['notify.events', 'notify', 'Erinnerungen', 'bool', true, 'An Gruppen-Events erinnern', 'Aus dem Gruppen-Kalender (Mehr → Gruppen-Kalender).'],
     ['notify.event_minutes', 'notify', 'Erinnerungen', 'number', 15, 'Minuten vorher', '', [1, 240]],
     ['notify.events_followed', 'notify', 'Erinnerungen', 'bool', true, 'Nur an Events erinnern, für die ich mich interessiere', 'Aus: Nexus erinnert an alle Events der Gruppen-Kalender im Zwischenspeicher.'],
-    ['notify.anniversary', 'notify', 'Erinnerungen', 'bool', true, 'Freundschafts-Jahrestage & Geburtstage melden', 'Geburtstage aus der Notiz, z. B. „Geburtstag 24.12.“ oder „🎂 24.12.“.'],
+    ['notify.anniversary', 'notify', 'Erinnerungen', 'bool', true, 'Freundschafts-Jahrestage & Geburtstage melden', 'Geburtstage aus der Notiz, z. B. „Geburtstag 24.12.“ oder „\uE062 24.12.“.'],
     ['int.obs', 'int', 'Stream-Overlay (OBS)', 'bool', false, 'Browser-Quelle für OBS/Streamlabs', 'Fertige Adressen stehen unten auf dieser Seite. Läuft auch ohne die Stream-Deck-Schnittstelle.'],
-    ['osc.log', 'vr', 'OSC-Log', 'bool', true, 'Alles mitschreiben, was über OSC kommt und geht', 'Spiel & OSC → 📜 OSC-Log. Gespeichert im Datenordner unter „osc-log“.'],
+    ['osc.log', 'vr', 'OSC-Log', 'bool', true, 'Alles mitschreiben, was über OSC kommt und geht', 'Spiel & OSC → \uE044 OSC-Log. Gespeichert im Datenordner unter „osc-log“.'],
     ['osc.log_out', 'vr', 'OSC-Log', 'bool', true, 'Auch Gesendetes loggen (Chatbox, Parameter, Kamera …)', ''],
     ['osc.log_days', 'vr', 'OSC-Log', 'number', 14, 'Aufbewahren (Tage)', 'Ältere Tagesdateien werden automatisch gelöscht.', [1, 365]],
     ['osc.log_throttle', 'vr', 'OSC-Log', 'number', 100, 'Dauer-Werte höchstens alle … ms speichern', 'Gilt nur für Bewegung, Kommazahlen und Tracking. 0 = wirklich jede Änderung.', [0, 10000]],
-    ['vr.tools', 'vr', 'SteamVR-Werkzeuge', 'bool', true, 'SteamVR-Werkzeuge (Geräte, Akkus, Render-Auflösung)', 'Startet einen kleinen Helfer, sobald SteamVR läuft – ohne Overlay. Werkzeuge → 🥽 SteamVR.'],
+    ['vr.tools', 'vr', 'SteamVR-Werkzeuge', 'bool', true, 'SteamVR-Werkzeuge (Geräte, Akkus, Render-Auflösung)', 'Startet einen kleinen Helfer, sobald SteamVR läuft – ohne Overlay. Werkzeuge → \uE05D SteamVR.'],
     ['vr.bat_notify', 'vr', 'SteamVR-Werkzeuge', 'bool', true, 'Warnen, wenn ein Controller oder Tracker schwach wird', ''],
     ['vr.bat_warn', 'vr', 'SteamVR-Werkzeuge', 'number', 20, 'Akku-Warnung ab (%)', 'Zweite Warnung bei 10 %. Nach dem Laden wird erneut gewarnt.', [5, 60]],
     ['vr.overlay', 'vr', 'SteamVR-Overlay', 'bool', false, 'SteamVR-Overlay einschalten', 'Startet automatisch, sobald SteamVR läuft: eigener Reiter im SteamVR-Dashboard + optional am Handgelenk.'],
@@ -200,7 +200,7 @@ const FIELDS = [
     ['vr.overlay_front_y', 'vr', 'SteamVR-Overlay', 'number', -10, '„Frei vor mir“: Höhe zur Blickmitte (cm)', 'Negativ = unterhalb der Augen.', [-100, 100]],
     ['vr.overlay_gaze', 'vr', 'SteamVR-Overlay', 'bool', true, 'Nur bedienbar, wenn ich draufschaue', 'Sonst ist das Fenster halb durchsichtig und der Laser geht an VRChat – so bleibt VRChat bedienbar, während das Overlay offen ist.'],
     // 9.4 Nexus-Begleiter: großes Handmenü (renderer/hand.html) an der Hand – öffnet mit der Controller-Taste „Handmenü öffnen“
-    ['vr.handmenu', 'vr', 'SteamVR-Overlay', 'bool', false, 'Nexus-Begleiter: großes Handmenü an der Hand', 'Die Controller-Taste „Handmenü öffnen“ (SteamVR → Controller-Belegung → VRC Nexus) zeigt alle Hauptfunktionen mit großen Knöpfen; nochmal drücken schließt es. Aus: Reiter „✋ Hand“ im Overlay wie bisher. Vorschau am PC: Werkzeuge → ✋ VR-Handmenü.'],
+    ['vr.handmenu', 'vr', 'SteamVR-Overlay', 'bool', false, 'Nexus-Begleiter: großes Handmenü an der Hand', 'Die Controller-Taste „Handmenü öffnen“ (SteamVR → Controller-Belegung → VRC Nexus) zeigt alle Hauptfunktionen mit großen Knöpfen; nochmal drücken schließt es. Aus: Reiter „\uE024 Hand“ im Overlay wie bisher. Vorschau am PC: Werkzeuge → \uE024 VR-Handmenü.'],
     ['vr.handmenu_hand', 'vr', 'SteamVR-Overlay', 'select', 'left', 'Handmenü an der Hand', '', [['left', 'links'], ['right', 'rechts']]],
     ['vr.overlay_hud', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'bool', false, 'Zweites Fenster mit Infos & Untertiteln', 'Nur zum Ablesen (nicht bedienbar). Läuft mit dem SteamVR-Overlay oben.'],
     ['vr.hud_bat', 'vr', 'SteamVR-HUD (Infos & Untertitel)', 'bool', false, 'Akkus von Controllern und Trackern im HUD zeigen', 'Kurze Zeile, schwache Akkus hervorgehoben (Schwelle wie die Akku-Warnung). Braucht die SteamVR-Werkzeuge.'],
@@ -255,7 +255,7 @@ const FIELDS = [
     ['media.photo_dir', 'media', 'Ordner', 'text', '', 'VRChat-Fotoordner', 'leer = Bilder\\VRChat'],
     ['media.steam_dir', 'media', 'Ordner', 'text', '', 'Steam-Screenshot-Ordner', 'leer = automatisch suchen'],
     ['media.meta', 'media', 'Screenshots', 'bool', false, 'Welt & Mitspieler in neue Screenshots schreiben', 'Als PNG-Text „Description“ (lesbar im Screenshot-Manager, kompatibel mit anderen Tools).'],
-    ['media.smtc', 'media', 'Spielt gerade', 'bool', true, 'Windows-Mediensteuerung nutzen', 'Erkennt alles, was Windows im Medien-Popup zeigt (Spotify, Browser/YouTube, Apple Music, TIDAL …) und erlaubt ⏮ ⏯ ⏭. Aus = nur Fenstertitel bekannter Player.'],
+    ['media.smtc', 'media', 'Spielt gerade', 'bool', true, 'Windows-Mediensteuerung nutzen', 'Erkennt alles, was Windows im Medien-Popup zeigt (Spotify, Browser/YouTube, Apple Music, TIDAL …) und erlaubt \uE074 \uE034 \uE038. Aus = nur Fenstertitel bekannter Player.'],
     ['media.copy', 'media', 'Screenshots', 'bool', false, 'Neue Screenshots zusätzlich kopieren', ''],
     ['media.copy_dir', 'media', 'Screenshots', 'text', '', 'Zielordner', 'Unterordner pro Monat werden angelegt.'],
     ['media.copy_by_world', 'media', 'Screenshots', 'bool', false, 'Unterordner nach Welt statt nach Monat', ''],
@@ -269,9 +269,9 @@ const FIELDS = [
     ['tr.chat_target', 'tr', 'Chatbox', 'select', 'EN-US', 'Chatbox übersetzen nach', '', TR_LANGS],
     ['tr.chat_mode', 'tr', 'Chatbox', 'select', 'both', 'Was in die Chatbox kommt', 'Passt beides nicht in 144 Zeichen, wird nur die Übersetzung gesendet.', [['only', 'nur die Übersetzung'], ['both', 'Original / Übersetzung'], ['both_nl', 'Original und Übersetzung in zwei Zeilen']]],
     ['tr.ui_target', 'tr', 'In der App', 'select', 'DE', 'Texte in VRC Nexus übersetzen nach', 'Bio, Status, Gruppen, Beiträge, Benachrichtigungen …', TR_LANGS],
-    ['tr.select_button', 'tr', 'In der App', 'bool', true, '„🌐“-Knopf beim Markieren von Text', 'Text markieren → 🌐 klicken (oder Alt+T).'],
+    ['tr.select_button', 'tr', 'In der App', 'bool', true, '„\uE03D“-Knopf beim Markieren von Text', 'Text markieren → \uE03D klicken (oder Alt+T).'],
     // ---------- Dashboard-Verbindung ----------
-    ['link.enabled', 'link', 'Verbindung', 'bool', false, 'Mit dem GHOST-NODE-Dashboard verbinden', 'Geräte-Token im Dashboard unter Nexus → 🖥️ Client → Geräte erstellen.'],
+    ['link.enabled', 'link', 'Verbindung', 'bool', false, 'Mit dem GHOST-NODE-Dashboard verbinden', 'Geräte-Token im Dashboard unter Nexus → \uE05A Client → Geräte erstellen.'],
     ['link.url', 'link', 'Verbindung', 'text', '', 'Adresse des Dashboards', 'z. B. https://meine-seite.de'],
     ['link.upload', 'link', 'Was geteilt wird', 'bool', true, 'Spiel-Log & Live-Status hochladen', 'Im Dashboard unter Nexus → Client sichtbar (Welt, Mitspieler, Begegnungen).'],
     ['link.remote', 'link', 'Was geteilt wird', 'bool', true, 'Befehle vom Dashboard ausführen', 'Chatbox, Tipp-Anzeige, Avatar-Parameter, Eingaben – auch vom Handy über das Dashboard.'],

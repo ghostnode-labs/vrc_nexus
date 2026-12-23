@@ -5,7 +5,7 @@
     const UI = window.NexusUI;
     if (!UI) return;
     const esc = UI.esc, api = UI.api;
-    const TYPES = { plugs: '🍆 SPS-Plugs', sockets: '🍑 SPS-Sockets', touch: '✋ SPS-Touch-Zonen', constant: '♾ Konstant', param: '🎚 Avatar-Parameter', pcs: '🫦 PCS', heart: '💓 Puls', voice: '🎙 Stimme', lust: '💗 Lust-Meter' };
+    const TYPES = { plugs: '\uE065 SPS-Plugs', sockets: '\uE02F SPS-Sockets', touch: '\uE024 SPS-Touch-Zonen', constant: '\uE013 Konstant', param: '\uE03B Avatar-Parameter', pcs: '\uE02F PCS', heart: '\uE02F Puls', voice: '\uE04B Stimme', lust: '\uE02F Lust-Meter' };
     const WHAT = { plugs: 'Plugs', sockets: 'Sockets', touch: 'Touch-Zonen', pcs: 'PCS-Zonen' };
     const SRC = {
         plugs: [['pen_others', 'fremde SPS-Sockets'], ['touch_others', 'fremde Hände / Füße / Kopf'], ['frot_others', 'fremde SPS-Plugs'], ['pen_self', 'meine SPS-Sockets'], ['touch_self', 'meine Hände / Füße']],

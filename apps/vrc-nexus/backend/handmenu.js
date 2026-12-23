@@ -17,7 +17,7 @@ const ACTIONS = {
     chatbox: ['Chatbox senden', false], chat_clear: ['Chatbox leeren', false], typing: ['Tippt …', false],
     osc_toggle: ['OSC-Schalter', false], preset: ['Avatar-Preset', false], macro: ['Makro', false],
     mic: ['Mikro (VRChat)', false], speech: ['Sprechen (Spracheingabe)', false], photo: ['Foto', false],
-    adult_avatar: ['🔞 Avatar-Paar', true],
+    adult_avatar: ['18+ Avatar-Paar', true],
 };
 
 class HandMenu {
@@ -66,8 +66,8 @@ class HandMenu {
         try { if (a.g18remote && a.g18remote.panic) a.g18remote.panic(); } catch (e) { /* weiter (Ghost18 E6) */ }
         await Promise.all(stops);
         let r = {};
-        try { r = await a.nsfw.panicFull(); } catch (e) { r = { msg: '🚨 Panik (⚠ ' + e.message + ')' }; }
-        return Object.assign({ ok: true, nsfw_off: true }, r, { msg: r.msg || ('🚨 Panik: ' + done.join(' · ')) });
+        try { r = await a.nsfw.panicFull(); } catch (e) { r = { msg: '\uE01E Panik (\uE01E ' + e.message + ')' }; }
+        return Object.assign({ ok: true, nsfw_off: true }, r, { msg: r.msg || ('\uE01E Panik: ' + done.join(' · ')) });
     }
     async run(id, input) {
         const a = this.app;
@@ -76,14 +76,14 @@ class HandMenu {
         switch (id) {
             case 'panic': return this.panic();
             case 'stop': { let danced = false; try { danced = !!(a.dance && a.dance.stop('handmenu')); } catch (e) { /* weiter */ }   // 9.5.1
-                if (!a.toys) return { ok: true, msg: danced ? '⏹ Tanz gestoppt.' : 'Kein Spielzeug verbunden.' }; await a.toys.stopAll().catch(() => {}); return { ok: true, msg: '⏹ Spielzeug gestoppt.' }; }
+                if (!a.toys) return { ok: true, msg: danced ? '\uE036 Tanz gestoppt.' : 'Kein Spielzeug verbunden.' }; await a.toys.stopAll().catch(() => {}); return { ok: true, msg: '\uE036 Spielzeug gestoppt.' }; }
             case 'allclear': return a.nsfw.allClear();
             case 'private': return a.post({ act: 'nsfw_private', on: a.nsfw.private ? '0' : '1' }, {});
             case 'status': { const s = str(input.v); if (!STATUS.includes(s)) throw new UserError('Ungültiger Status.'); return tools('status', { status: s, desc: str(input.desc) }); }
             case 'join': case 'invite': return tools('friend', { id: str(input.uid), op: id === 'invite' ? 'invite' : 'join' });
             case 'rejoin': return tools('rejoin');
-            case 'chatbox': { const t = cut(str(input.text).replace(/[\r\n]+/g, ' ').trim(), 144); if (!t) throw new UserError('Kein Text.'); return Object.assign(await tools('chatbox', { text: t, sound: '1' }), { msg: '💬 ' + t }); }
-            case 'chat_clear': await a.game.osc.chatbox('', false); return { ok: true, msg: '🧹 Chatbox leer.' };
+            case 'chatbox': { const t = cut(str(input.text).replace(/[\r\n]+/g, ' ').trim(), 144); if (!t) throw new UserError('Kein Text.'); return Object.assign(await tools('chatbox', { text: t, sound: '1' }), { msg: '\uE03F ' + t }); }
+            case 'chat_clear': await a.game.osc.chatbox('', false); return { ok: true, msg: '\uE001 Chatbox leer.' };
             case 'typing': return tools('typing', { on: '1' });
             case 'osc_toggle': {   // nur Lieblings-Schalter (bool) des getragenen Avatars, keine 18+-Parameter
                 const name = str(input.name);
@@ -97,7 +97,7 @@ class HandMenu {
             case 'speech': return tools('speech', { op: 'toggle' });
             case 'photo': return tools('camera', { cmd: 'Capture' });
             case 'adult_avatar': {
-                if (!this.adultOk()) throw new UserError('🔞 *** ist gerade nicht freigeschaltet.');
+                if (!this.adultOk()) throw new UserError('18+ *** ist gerade nicht freigeschaltet.');
                 return a.post({ act: 'nsfw_avatar', i: String(int(input.i)) }, {});
             }
         }

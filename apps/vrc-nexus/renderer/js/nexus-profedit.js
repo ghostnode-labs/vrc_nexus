@@ -5,7 +5,7 @@
     const UI = window.NexusUI;
     if (!UI) return;
     const esc = UI.esc, api = UI.api, toast = (m, b) => UI.toast(m, b), T = s => (window.t ? window.t(s) : s);
-    const ST = [['join me', '🔵', 'Join Me'], ['active', '🟢', 'Online'], ['ask me', '🟠', 'Ask Me'], ['busy', '🔴', 'Beschäftigt']];
+    const ST = [['join me', '\uE107', 'Join Me'], ['active', '\uE100', 'Online'], ['ask me', '\uE102', 'Ask Me'], ['busy', '\uE103', 'Beschäftigt']];
     const LANG = { eng: 'English', kor: '한국어', rus: 'Русский', spa: 'Español', por: 'Português', zho: '中文', deu: 'Deutsch', jpn: '日本語', fra: 'Français', swe: 'Svenska', nld: 'Nederlands', pol: 'Polski', dan: 'Dansk', nor: 'Norsk', ita: 'Italiano', tha: 'ไทย', fin: 'Suomi', hun: 'Magyar', ces: 'Čeština', tur: 'Türkçe', ara: 'العربية', ron: 'Română', vie: 'Tiếng Việt', ase: 'ASL', bfi: 'BSL', dse: 'NGT', fsl: 'LSF', kvk: '한국수어' };
     const DECO = { iconFrame: 'Icon-Rahmen', nameplateEffect: 'Namensschild-Effekt', profileEffect: 'Profil-Effekt' };
     let root = null, D = null, S = null, gal = null, picking = '';
@@ -132,7 +132,7 @@
         if (a === 'clear') { S[b.dataset.k] = ''; const k = b.dataset.k; return keep(() => render(), k); }
         if (a === 'pick') {
             showPick(b.dataset.k);
-            if (!gal) api('gallery').then(r => { gal = r.gallery || {}; showPick(picking); }).catch(x => { $('#pePick').innerHTML = '<p class="small">⚠ ' + esc(x.message) + '</p>'; });
+            if (!gal) api('gallery').then(r => { gal = r.gallery || {}; showPick(picking); }).catch(x => { $('#pePick').innerHTML = '<p class="small">\uE01E ' + esc(x.message) + '</p>'; });
             return;
         }
         if (a === 'setimg') { const k = picking; S[k] = b.dataset.v; S._img[k] = (b.querySelector('img') || {}).getAttribute ? (b.querySelector('img') || { getAttribute: () => '' }).getAttribute('src') : ''; return keep(() => render(), k); }
@@ -148,7 +148,7 @@
             toast(T(r.msg)); close();
             try { UI.load(true, true); } catch (e) { /* egal */ }
             const u = UI.openUser; const id = UI.state && UI.state().me && UI.state().me.id; if (u && id && !document.getElementById('userModal').hidden) u(id);
-        } catch (x) { toast('⚠ ' + x.message, true); b.disabled = false; }
+        } catch (x) { toast('\uE01E ' + x.message, true); b.disabled = false; }
     }
     function toS(cur) {
         return { status: cur.status, statusDescription: cur.statusDescription, pronouns: cur.pronouns, bio: cur.bio, bioLinks: cur.bioLinks.slice(), languages: cur.languages.slice(), userIcon: cur.userIcon, profilePicOverride: cur.profilePicOverride, iconFrame: cur.iconFrame, nameplateEffect: cur.nameplateEffect, profileEffect: cur.profileEffect };
@@ -161,7 +161,7 @@
             D = d; S = toS(d.cur); S._img = {};
             // Bilder: gewählte Galerie-Datei zeigt die Vorschau (der Dialog speichert „file_…:Version“; die URL steht erst nach dem Speichern fest)
             render(); const first = $('input, textarea'); if (first) first.focus();
-        }).catch(x => { $body().innerHTML = '<p class="vx-empty">⚠ ' + esc(x.message) + '</p><div class="pe-foot"><button type="button" class="btn" data-pe="cancel">' + esc(T('Schließen')) + '</button></div>'; });
+        }).catch(x => { $body().innerHTML = '<p class="vx-empty">\uE01E ' + esc(x.message) + '</p><div class="pe-foot"><button type="button" class="btn" data-pe="cancel">' + esc(T('Schließen')) + '</button></div>'; });
     }
     window.NexusProfEdit = { open };
 })();

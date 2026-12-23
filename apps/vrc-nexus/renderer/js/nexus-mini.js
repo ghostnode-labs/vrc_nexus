@@ -18,19 +18,19 @@
         const tile = (l, v, cls) => '<div class="tile ' + (cls || '') + '"><small>' + esc(T(l)) + '</small><span title="' + esc(v) + '">' + esc(v) + '</span></div>';
         $('#mInfo').innerHTML = tile('Welt', d.running ? (d.world || '…') : T('VRChat aus'), 'wide')
             + tile('Spieler', d.running ? String(d.players) : '–') + tile('Dort seit', d.running ? dur(d.since) : '–')
-            + tile('Puls', d.bpm ? '♥ ' + d.bpm : '–', 'hr') + tile('Freunde im Spiel', String(d.friends))
-            + (d.music ? tile('Musik', '🎵 ' + d.music, 'wide') : '');
-        $('#mActs').innerHTML = '<button type="button" data-a="rotator" class="' + (d.rotator ? 'on' : '') + '" title="' + esc(T('Chatbox-Rotator an/aus')) + '">🔄</button>'
-            + '<button type="button" data-a="sleep" class="' + (d.sleep ? 'on' : '') + '" title="' + esc(T('Schlafmodus an/aus')) + '">💤</button>'
-            + '<button type="button" data-a="mute" title="' + esc(T('Stummschalten (VRChat)')) + '">🔇</button>'
-            + '<button type="button" data-a="chatbox_clear" title="' + esc(T('Chatbox leeren')) + '">🧹</button>'
-            + (d.nsfw ? '<button type="button" data-a="panic" class="panic" title="' + esc(T('Panik (NSFW ganz aus)')) + '">🚨</button>' : '');
+            + tile('Puls', d.bpm ? '\uE02F ' + d.bpm : '–', 'hr') + tile('Freunde im Spiel', String(d.friends))
+            + (d.music ? tile('Musik', '\uE048 ' + d.music, 'wide') : '');
+        $('#mActs').innerHTML = '<button type="button" data-a="rotator" class="' + (d.rotator ? 'on' : '') + '" title="' + esc(T('Chatbox-Rotator an/aus')) + '">\uE00D</button>'
+            + '<button type="button" data-a="sleep" class="' + (d.sleep ? 'on' : '') + '" title="' + esc(T('Schlafmodus an/aus')) + '">\uE068</button>'
+            + '<button type="button" data-a="mute" title="' + esc(T('Stummschalten (VRChat)')) + '">\uE04A</button>'
+            + '<button type="button" data-a="chatbox_clear" title="' + esc(T('Chatbox leeren')) + '">\uE001</button>'
+            + (d.nsfw ? '<button type="button" data-a="panic" class="panic" title="' + esc(T('Panik (NSFW ganz aus)')) + '">\uE01E</button>' : '');
     }
     function tick() { post('ctools_mini_state').then(render).catch(() => {}).finally(() => setTimeout(tick, 2000)); }
     $('#mActs').addEventListener('click', e => {
         const b = e.target.closest('[data-a]'); if (!b) return;
         // 9.5.2: Panik wirkt sofort – keine Rückfrage (Panik darf nie von einem Dialog aufgehalten werden; Electron zeigt in diesem kleinen Fenster auch kein confirm() brauchbar an)
-        post('ctools_hotkey', { key: 'keys.' + b.dataset.a }).then(r => msg((r && r.msg) || '✓')).catch(x => msg('⚠ ' + x.message));
+        post('ctools_hotkey', { key: 'keys.' + b.dataset.a }).then(r => msg((r && r.msg) || '✓')).catch(x => msg('\uE01E ' + x.message));
     });
     $('#mClose').addEventListener('click', () => post('ctools_mini').catch(() => window.close()));
     $('#mOpen').addEventListener('click', () => post('ctools_hotkey', { key: 'keys.show' }).catch(() => {}));

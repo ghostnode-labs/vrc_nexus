@@ -8,13 +8,13 @@
     const UI = window.NexusUI;
     if (!UI) return;
     const esc = UI.esc, api = UI.api, toast = (m, b) => UI.toast(m, b), T = s => (window.t ? window.t(s) : s);
-    const ROLE = { owner: ['👑', 'Verwalter'], member: ['👤', 'Mitglied'], guest: ['🧳', 'Gast'] };
+    const ROLE = { owner: ['\uE064', 'Verwalter'], member: ['\uE039', 'Mitglied'], guest: ['\uE05F', 'Gast'] };
     /** Werkzeug-Gruppe → Reiter, die ausgeblendet werden */
     const TABS = { chat: ['voice2', 'community:chat'], community: ['community', 'clubs', 'wiki', 'pulse', 'together', 'netgraph'], stream: ['stream', 'studio'], plugins: ['plugins'], remote: ['remote'] };
     const boot = window.VRCX || {};
     const nameOf = p => p.label || p.name || T('Neues Profil (noch nicht angemeldet)');
     const card = (sz, title, body) => '<section class="nc-card sz-' + sz + ' fam-card"><h4>' + title + '</h4>' + body + '</section>';
-    const badges = p => '<span class="fam-badge">' + ROLE[p.role][0] + ' ' + esc(T(ROLE[p.role][1])) + '</span>' + (p.kids ? '<span class="fam-badge fam-kids">🧒 ' + esc(T('Kinder/Jugend')) + '</span>' : '') + (p.pin ? '<span class="fam-badge">🔒 PIN</span>' : '');
+    const badges = p => '<span class="fam-badge">' + ROLE[p.role][0] + ' ' + esc(T(ROLE[p.role][1])) + '</span>' + (p.kids ? '<span class="fam-badge fam-kids">\uE039 ' + esc(T('Kinder/Jugend')) + '</span>' : '') + (p.pin ? '<span class="fam-badge">\uE026 PIN</span>' : '');
 
     // ---------- ausgeblendete Reiter ----------
     function applyHide(hide, kids) {
@@ -42,14 +42,14 @@
         }
         const me = d.items.find(p => p.current) || {};
         const others = d.items.filter(p => !p.current);
-        lock.innerHTML = '<div class="pm-box fam-lockbox"><h3 id="famLockTitle">🔒 ' + esc(T('Profil gesperrt')) + ' – ' + esc(nameOf(me)) + '</h3><div class="nc-grid">'
-            + card('xl', '🚨 ' + esc(T('Notfall')), '<div class="vh-row vh-sos"><button type="button" class="vh-b vh-panic" data-fam="panic">🚨 ' + esc(T('PANIK')) + '<small>' + esc(T('Alles stoppen · Privat-Modus')) + '</small></button></div>')
-            + card('m', '🔢 ' + esc(T('PIN eingeben')), '<form class="fam-pinform" autocomplete="off"><label for="famPin">' + esc(T('PIN')) + '</label>'
+        lock.innerHTML = '<div class="pm-box fam-lockbox"><h3 id="famLockTitle">\uE026 ' + esc(T('Profil gesperrt')) + ' – ' + esc(nameOf(me)) + '</h3><div class="nc-grid">'
+            + card('xl', '\uE01E ' + esc(T('Notfall')), '<div class="vh-row vh-sos"><button type="button" class="vh-b vh-panic" data-fam="panic">\uE01E ' + esc(T('PANIK')) + '<small>' + esc(T('Alles stoppen · Privat-Modus')) + '</small></button></div>')
+            + card('m', '\uE06F ' + esc(T('PIN eingeben')), '<form class="fam-pinform" autocomplete="off"><label for="famPin">' + esc(T('PIN')) + '</label>'
                 + '<input type="password" id="famPin" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" aria-describedby="famPinHint">'
-                + '<div class="fam-pad" role="group" aria-label="' + esc(T('Ziffern')) + '">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔'].map(k => '<button type="button" class="vh-b" data-fam="key" data-k="' + k + '"' + (k === '⌫' ? ' aria-label="' + esc(T('Löschen')) + '"' : k === '✔' ? ' aria-label="' + esc(T('Entsperren')) + '"' : '') + '>' + k + '</button>').join('') + '</div>'
-                + '<p class="small muted" id="famPinHint">' + (me.wait ? '⏳ ' + esc(T('Zu viele falsche Versuche – bitte warten')) + ': ' + me.wait + ' s' : esc(T('Die PIN gilt nur auf diesem PC.'))) + '</p>'
-                + '<button type="submit" class="btn btn-gold">🔓 ' + esc(T('Entsperren')) + '</button></form>')
-            + card('m', '⇄ ' + esc(T('Anderes Profil')), others.length ? '<div class="fam-list">' + others.map(p => '<button type="button" class="vh-b fam-sw" data-fam="switch" data-id="' + esc(p.id) + '">' + (p.kids ? '🧒 ' : '👤 ') + esc(nameOf(p)) + (p.pin ? ' 🔒' : '') + '</button>').join('') + '</div>'
+                + '<div class="fam-pad" role="group" aria-label="' + esc(T('Ziffern')) + '">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '\uE00C'].map(k => '<button type="button" class="vh-b" data-fam="key" data-k="' + k + '"' + (k === '⌫' ? ' aria-label="' + esc(T('Löschen')) + '"' : k === '\uE00C' ? ' aria-label="' + esc(T('Entsperren')) + '"' : '') + '>' + k + '</button>').join('') + '</div>'
+                + '<p class="small muted" id="famPinHint">' + (me.wait ? '\uE02B ' + esc(T('Zu viele falsche Versuche – bitte warten')) + ': ' + me.wait + ' s' : esc(T('Die PIN gilt nur auf diesem PC.'))) + '</p>'
+                + '<button type="submit" class="btn btn-gold">\uE027 ' + esc(T('Entsperren')) + '</button></form>')
+            + card('m', '⇄ ' + esc(T('Anderes Profil')), others.length ? '<div class="fam-list">' + others.map(p => '<button type="button" class="vh-b fam-sw" data-fam="switch" data-id="' + esc(p.id) + '">' + (p.kids ? '\uE039 ' : '\uE039 ') + esc(nameOf(p)) + (p.pin ? ' \uE026' : '') + '</button>').join('') + '</div>'
                 : '<p class="small muted">' + esc(T('Keine weiteren Profile auf diesem PC.')) + '</p>')
             + '</div></div>';
         lock.hidden = false; document.body.style.overflow = 'hidden';
@@ -64,7 +64,7 @@
         const b = e.target.closest('[data-fam]'); if (!b) return;
         const a = b.dataset.fam, i = document.getElementById('famPin');
         if (a === 'panic') api('hm_run', { id: 'panic' }).then(r => toast(r.msg)).catch(x => toast(x.message, true));
-        if (a === 'key' && i) { const k = b.dataset.k; if (k === '⌫') i.value = i.value.slice(0, -1); else if (k === '✔') unlock(); else if (i.value.length < 12) i.value += k; i.focus(); }
+        if (a === 'key' && i) { const k = b.dataset.k; if (k === '⌫') i.value = i.value.slice(0, -1); else if (k === '\uE00C') unlock(); else if (i.value.length < 12) i.value += k; i.focus(); }
         if (a === 'switch') switchTo(b.dataset.id);
     }
     function switchTo(id) {
@@ -77,23 +77,23 @@
     async function render(el) {
         box = el || box; if (!box) return;
         if (!box.dataset.fam) { box.dataset.fam = '1'; box.addEventListener('click', onClick); }
-        try { D = await api('prof_list'); } catch (e) { box.innerHTML = '<div class="nc-grid">' + card('m', '⚠', '<p class="small">' + esc(e.message) + '</p>') + '</div>'; return; }
+        try { D = await api('prof_list'); } catch (e) { box.innerHTML = '<div class="nc-grid">' + card('m', '\uE01E', '<p class="small">' + esc(e.message) + '</p>') + '</div>'; return; }
         const me = D.items.find(p => p.current), owner = D.role === 'owner';
         const c = [];
-        c.push(card('m', '👤 ' + esc(T('Dieses Profil')), '<p><b>' + esc(nameOf(me)) + '</b> ' + badges(me) + '</p>'
+        c.push(card('m', '\uE039 ' + esc(T('Dieses Profil')), '<p><b>' + esc(nameOf(me)) + '</b> ' + badges(me) + '</p>'
             + '<form class="fam-form" data-ff="pin" autocomplete="off">' + (me.pin ? '<label for="famOld">' + esc(T('Bisherige PIN')) + '</label><input type="password" id="famOld" inputmode="numeric" maxlength="12" autocomplete="off">' : '')
             + '<label for="famNew">' + esc(T(me.pin ? 'Neue PIN (4–12 Ziffern)' : 'PIN festlegen (4–12 Ziffern)')) + '</label><input type="password" id="famNew" inputmode="numeric" maxlength="12" autocomplete="new-password">'
             + '<label for="famNew2">' + esc(T('PIN wiederholen')) + '</label><input type="password" id="famNew2" inputmode="numeric" maxlength="12" autocomplete="new-password">'
-            + '<div class="nc-row"><button type="button" class="btn btn-gold" data-fam="pinset">🔒 ' + esc(T(me.pin ? 'PIN ändern' : 'PIN speichern')) + '</button>'
-            + (me.pin ? '<button type="button" class="btn" data-fam="pinclear">' + esc(T('PIN entfernen')) + '</button><button type="button" class="btn" data-fam="lock">🔒 ' + esc(T('Jetzt sperren')) + '</button>' : '') + '</div></form>'
+            + '<div class="nc-row"><button type="button" class="btn btn-gold" data-fam="pinset">\uE026 ' + esc(T(me.pin ? 'PIN ändern' : 'PIN speichern')) + '</button>'
+            + (me.pin ? '<button type="button" class="btn" data-fam="pinclear">' + esc(T('PIN entfernen')) + '</button><button type="button" class="btn" data-fam="lock">\uE026 ' + esc(T('Jetzt sperren')) + '</button>' : '') + '</div></form>'
             + '<p class="small muted">' + esc(T('Die PIN wird nur als sicherer Hash (scrypt mit Salz) auf diesem PC gespeichert – nie im Klartext und nie hochgeladen.')) + '</p>'));
-        c.push(card('l', '👪 ' + esc(T('Profile auf diesem PC')), '<div class="fam-plist">' + D.items.map(p => row(p, owner)).join('') + '</div>'
+        c.push(card('l', '\uE03A ' + esc(T('Profile auf diesem PC')), '<div class="fam-plist">' + D.items.map(p => row(p, owner)).join('') + '</div>'
             + (owner ? '' : '<p class="small muted">' + esc(T('Rollen und Einschränkungen legt ein Verwalter-Profil fest.')) + '</p>')));
         if (D.role !== 'guest' && D.items.length < D.max) c.push(card('m', '＋ ' + esc(T('Neues Profil')), '<form class="fam-form" data-ff="add" autocomplete="off"><label for="famLabel">' + esc(T('Name auf diesem PC')) + '</label><input type="text" id="famLabel" maxlength="30">'
             + '<label for="famKind">' + esc(T('Art')) + '</label><select id="famKind"><option value="">' + esc(T('Erwachsene Person')) + '</option>' + (owner ? '<option value="kids">' + esc(T('Kinder/Jugend (ohne 18+)')) + '</option><option value="guest">' + esc(T('Gast')) + '</option>' : '') + '</select>'
             + '<div class="nc-row"><button type="button" class="btn btn-gold" data-fam="add">＋ ' + esc(T('Profil anlegen')) + '</button></div>'
             + '<p class="small muted">' + esc(T('VRC Nexus startet danach neu und zeigt die VRChat-Anmeldung für das neue Profil.')) + '</p></form>'));
-        c.push(card('m', 'ℹ ' + esc(T('So funktioniert es')), '<ul class="fam-ul"><li>' + esc(T('Jedes Profil hat eigene Daten und Einstellungen (eigene Datenbank).')) + '</li>'
+        c.push(card('m', '\uE021 ' + esc(T('So funktioniert es')), '<ul class="fam-ul"><li>' + esc(T('Jedes Profil hat eigene Daten und Einstellungen (eigene Datenbank).')) + '</li>'
             + '<li>' + esc(T('Verified 18+ und die 18+-Freischaltung gelten nur für die eigene Person – sie werden nie zwischen Profilen geteilt.')) + '</li>'
             + '<li>' + esc(T('Im Kinder-/Jugendprofil ist 18+ unmöglich, auch mit Verified 18+.')) + '</li>'
             + '<li>' + esc(T('Panik und Stopp funktionieren immer – auch im gesperrten Profil.')) + '</li>'
@@ -102,15 +102,15 @@
     }
     function row(p, owner) {
         const ed = owner && editId === p.id;
-        let h = '<div class="fam-row"><div class="fam-who"><b>' + (p.current ? '✔ ' : '') + esc(nameOf(p)) + '</b>' + (p.name && p.label ? '<small class="muted">' + esc(p.name) + '</small>' : '') + '<span>' + badges(p) + '</span></div><div class="nc-row">'
+        let h = '<div class="fam-row"><div class="fam-who"><b>' + (p.current ? '\uE00C ' : '') + esc(nameOf(p)) + '</b>' + (p.name && p.label ? '<small class="muted">' + esc(p.name) + '</small>' : '') + '<span>' + badges(p) + '</span></div><div class="nc-row">'
             + (p.current ? '' : '<button type="button" class="btn btn-sm" data-fam="switch" data-id="' + esc(p.id) + '">⇄ ' + esc(T('Wechseln')) + '</button>')
-            + (owner ? '<button type="button" class="btn btn-sm" data-fam="edit" data-id="' + esc(p.id) + '" aria-expanded="' + ed + '">✏ ' + esc(T('Bearbeiten')) + '</button>' : '')
+            + (owner ? '<button type="button" class="btn btn-sm" data-fam="edit" data-id="' + esc(p.id) + '" aria-expanded="' + ed + '">\uE002 ' + esc(T('Bearbeiten')) + '</button>' : '')
             + (owner && !p.current && p.pin && (p.kids || p.role === 'guest') ? '<button type="button" class="btn btn-sm" data-fam="pinreset" data-id="' + esc(p.id) + '">' + esc(T('PIN zurücksetzen')) + '</button>' : '')
-            + (owner && !p.current && p.id !== 'main' ? '<button type="button" class="btn btn-sm btn-danger" data-fam="remove" data-id="' + esc(p.id) + '">🗑 ' + esc(T('Entfernen')) + '</button>' : '') + '</div></div>';
+            + (owner && !p.current && p.id !== 'main' ? '<button type="button" class="btn btn-sm btn-danger" data-fam="remove" data-id="' + esc(p.id) + '">\uE001 ' + esc(T('Entfernen')) + '</button>' : '') + '</div></div>';
         if (ed) {
             h += '<form class="fam-form fam-edit" data-ff="set" autocomplete="off"><label for="famEL">' + esc(T('Name auf diesem PC')) + '</label><input type="text" id="famEL" maxlength="30" value="' + esc(p.label) + '">'
                 + '<label for="famER">' + esc(T('Rolle')) + '</label><select id="famER">' + Object.keys(ROLE).map(r => '<option value="' + r + '"' + (p.role === r ? ' selected' : '') + '>' + ROLE[r][0] + ' ' + esc(T(ROLE[r][1])) + '</option>').join('') + '</select>'
-                + '<label class="fam-chk"><input type="checkbox" id="famEK"' + (p.kids ? ' checked' : '') + '> 🧒 ' + esc(T('Kinder/Jugend (18+ immer aus)')) + '</label>'
+                + '<label class="fam-chk"><input type="checkbox" id="famEK"' + (p.kids ? ' checked' : '') + '> \uE039 ' + esc(T('Kinder/Jugend (18+ immer aus)')) + '</label>'
                 + '<fieldset class="fam-fs"><legend>' + esc(T('Ausgeblendete Werkzeuge')) + '</legend>' + D.groups.map(g => '<label class="fam-chk"><input type="checkbox" data-fg="' + g.id + '"' + (p.hide.includes(g.id) ? ' checked' : '') + '> ' + esc(T(g.label)) + '</label>').join('') + '</fieldset>'
                 + '<div class="nc-row"><button type="button" class="btn btn-gold" data-fam="save" data-id="' + esc(p.id) + '">' + esc(T('Speichern')) + '</button><button type="button" class="btn" data-fam="edit" data-id="">' + esc(T('Abbrechen')) + '</button></div></form>';
         }

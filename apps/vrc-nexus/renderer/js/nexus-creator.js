@@ -56,9 +56,9 @@
         const sel = '<label class="small cs-wide"><span>' + esc(T('Gespeicherte Pläne')) + '</span><select data-cs="pick">' + (P.id ? '' : '<option value="" selected>' + esc(T('– ungespeicherter Plan –')) + '</option>')
             + plans.map(p => '<option value="' + esc(p.id) + '"' + (p.id === P.id ? ' selected' : '') + '>' + esc(p.name) + ' (' + p.params + ' ' + esc(T('Parameter')) + ')</option>').join('') + '</select></label>';
         return '<div class="cs-form">' + sel + '<label class="small cs-wide"><span>' + esc(T('Name des Plans')) + '</span><input type="text" data-cs-f="name" maxlength="60" value="' + esc(P.name) + '"></label></div>'
-            + '<div class="nc-row cs-row"><button type="button" class="btn btn-gold" data-cs="save">💾 ' + esc(T('Plan speichern')) + '</button>'
+            + '<div class="nc-row cs-row"><button type="button" class="btn btn-gold" data-cs="save">\uE000 ' + esc(T('Plan speichern')) + '</button>'
             + '<button type="button" class="btn btn-sm" data-cs="new">＋ ' + esc(T('Neuer Plan')) + '</button>'
-            + '<button type="button" class="btn btn-sm" data-cs="fromav"' + (MOBILE ? ' disabled' : '') + '>🎭 ' + esc(T('Vom getragenen Avatar')) + '</button>'
+            + '<button type="button" class="btn btn-sm" data-cs="fromav"' + (MOBILE ? ' disabled' : '') + '>\uE06E ' + esc(T('Vom getragenen Avatar')) + '</button>'
             + (P.id ? '<button type="button" class="btn btn-sm" data-cs="del">✕ ' + esc(T('Löschen')) + '</button>' : '') + '</div>'
             + '<p class="small muted" id="csDirty">' + esc(dirty ? T('Ungespeicherte Änderungen.') : P.id ? T('Gespeichert.') : T('Noch nicht gespeichert.')) + '</p>'
             + '<p class="small muted">' + esc(T('Plane hier, was dein Avatar können soll: Parameter mit Budget und Namensprüfung, das Expressions-Menü als Baum, dann live am Avatar testen und nach Unity mitnehmen. Der Plan bleibt auf diesem Gerät.')) + '</p>';
@@ -66,7 +66,7 @@
     function budgetCard() {
         if (!chk) return '<div class="vx-loading">' + esc(T('Lade …')) + '</div>';
         const b = chk.budget, pct = Math.min(100, Math.round(b.used / b.limit * 100)), errs = chk.issues.filter(x => x.level === 'error'), warns = chk.issues.filter(x => x.level === 'warn'), infos = chk.issues.filter(x => x.level === 'info');
-        const item = x => '<li class="cs-is ' + x.level + '"><span aria-hidden="true">' + (x.level === 'error' ? '✕' : x.level === 'warn' ? '⚠' : 'ℹ') + '</span> <span>' + esc(T(MSG[x.code] || x.code))
+        const item = x => '<li class="cs-is ' + x.level + '"><span aria-hidden="true">' + (x.level === 'error' ? '✕' : x.level === 'warn' ? '\uE01E' : '\uE021') + '</span> <span>' + esc(T(MSG[x.code] || x.code))
             + (x.name ? ': <b>' + esc(x.name) + '</b>' : '') + (x.code === 'name_empty' ? ' (' + esc(T('Zeile')) + ' ' + x.n + ')' : '') + (x.code === 'menu_full' ? ' (' + x.n + ' / ' + chk.limits.menu + ')' : '')
             + (/^(budget_)/.test(x.code) ? ' (' + x.n + ' / ' + b.limit + ' ' + esc(T('Bit')) + ')' : '') + (x.path !== '' && /^(ctrl_|menu_|button_)/.test(x.code) ? ' <small class="muted">' + esc(pathLabel(x.path)) + '</small>' : '')
             + '</span></li>';
@@ -96,7 +96,7 @@
     function paramOpts(cur, onlyFloat) {
         const l = P.params.filter(p => p.name && (!onlyFloat || p.type === 'float'));
         const has = l.some(p => p.name === cur);
-        return '<option value="">' + esc(T('– Parameter –')) + '</option>' + (cur && !has ? '<option value="' + esc(cur) + '" selected>⚠ ' + esc(cur) + '</option>' : '')
+        return '<option value="">' + esc(T('– Parameter –')) + '</option>' + (cur && !has ? '<option value="' + esc(cur) + '" selected>\uE01E ' + esc(cur) + '</option>' : '')
             + l.map(p => '<option value="' + esc(p.name) + '"' + (p.name === cur ? ' selected' : '') + '>' + esc(p.name) + ' (' + p.type + ')</option>').join('');
     }
     function ctrlRow(c, path, idx, n) {
@@ -138,7 +138,7 @@
         const names = P.params.filter(p => p.name).map(p => p.name);
         if (!names.includes(sendSel)) sendSel = names[0] || '';
         const sp = P.params.find(p => p.name === sendSel);
-        let h = (live.blocked ? '<p class="cv-warn" role="alert">⏸ ' + esc(T('Gesperrt: Panik oder Privat-Modus – erst nach der Entwarnung wieder senden.')) + '</p>' : '')
+        let h = (live.blocked ? '<p class="cv-warn" role="alert">\uE035 ' + esc(T('Gesperrt: Panik oder Privat-Modus – erst nach der Entwarnung wieder senden.')) + '</p>' : '')
             + '<p class="small"><b>' + esc(live.avatar ? live.avatar.name || live.avatar.id : T('Kein getragener Avatar erkannt.')) + '</b></p>'
             + '<div class="cs-pills">' + st(live.osc, T('OSC')) + st(live.oscquery, T('OSCQuery')) + st(live.file, T('OSC-Datei')) + '</div>'
             + '<div class="nc-row cs-row"><button type="button" class="btn btn-sm" data-cs="live">⟳ ' + esc(T('Mit Avatar vergleichen')) + '</button></div>';
@@ -152,29 +152,29 @@
         h += '<div class="cs-form cs-send"><label class="small"><span>' + esc(T('Parameter senden')) + '</span><select data-cs="ssel">' + (names.length ? names.map(n => '<option value="' + esc(n) + '"' + (n === sendSel ? ' selected' : '') + '>' + esc(n) + '</option>').join('') : '<option value="">' + esc(T('– Parameter –')) + '</option>') + '</select></label>'
             + '<label class="small"><span>' + esc(T('Wert')) + '</span>' + (sp && sp.type === 'bool' ? '<select data-cs="sval">' + opt([['1', T('an')], ['0', T('aus')]], sendVal === '0' ? '0' : '1') + '</select>'
                 : '<input type="number" data-cs="sval" value="' + esc(sendVal) + '"' + (sp && sp.type === 'int' ? ' min="0" max="255" step="1"' : ' min="-1" max="1" step="0.05"') + '>') + '</label></div>'
-            + '<div class="nc-row cs-row"><button type="button" class="btn btn-sm" data-cs="send"' + (names.length && !live.blocked ? '' : ' disabled') + '>📡 ' + esc(T('Senden und zurücklesen')) + '</button></div>';
+            + '<div class="nc-row cs-row"><button type="button" class="btn btn-sm" data-cs="send"' + (names.length && !live.blocked ? '' : ' disabled') + '>\uE057 ' + esc(T('Senden und zurücklesen')) + '</button></div>';
         if (lastSend) h += '<p class="small cs-res" role="status">' + lastSend + '</p>';
         return h + '<p class="small muted">' + esc(T('Gesendet wird über die OSC-Verbindung der App, zurückgelesen über OSC oder OSCQuery. VRChat-eigene Parameter bleiben unberührt, 18+-Parameter nur mit Freischaltung, Panik sperrt sofort.')) + '</p>';
     }
     function shareCard() {
         return '<p class="small muted">' + esc(T('Plan als JSON sichern oder weitergeben. Das Unity-Schnipsel (Format ghostnode-unity-plan, Version 1) nutzt die Feldnamen des VRChat-SDK und ist für die Nexus-Werkzeuge in Unity gedacht.')) + '</p>'
-            + '<div class="nc-row cs-row"><button type="button" class="btn btn-sm" data-cs="exp" data-k="json">⬇ ' + esc(T('Plan-JSON')) + '</button><button type="button" class="btn btn-sm" data-cs="exp" data-k="unity">⬇ ' + esc(T('Unity-Schnipsel')) + '</button>'
+            + '<div class="nc-row cs-row"><button type="button" class="btn btn-sm" data-cs="exp" data-k="json">\uE006 ' + esc(T('Plan-JSON')) + '</button><button type="button" class="btn btn-sm" data-cs="exp" data-k="unity">\uE006 ' + esc(T('Unity-Schnipsel')) + '</button>'
             + '<button type="button" class="btn btn-sm" data-cs="copy" data-k="unity">⧉ ' + esc(T('Unity-Schnipsel kopieren')) + '</button></div>'
             + '<label class="small cs-imp"><span>' + esc(T('Importieren: JSON einfügen')) + '</span><textarea data-cs="impt" rows="3" spellcheck="false" placeholder="{ &quot;format&quot;: &quot;nexus-creator-plan&quot; … }"></textarea></label>'
-            + '<div class="nc-row cs-row"><button type="button" class="btn btn-sm" data-cs="imp">⬆ ' + esc(T('Importieren')) + '</button><label class="btn btn-sm cs-file">📂 ' + esc(T('Datei wählen')) + '<input type="file" accept=".json,application/json" data-cs="impf"></label></div>';
+            + '<div class="nc-row cs-row"><button type="button" class="btn btn-sm" data-cs="imp">\uE007 ' + esc(T('Importieren')) + '</button><label class="btn btn-sm cs-file">\uE043 ' + esc(T('Datei wählen')) + '<input type="file" accept=".json,application/json" data-cs="impf"></label></div>';
     }
     function view() {
         if (!box) return;
-        box.innerHTML = '<div class="nc-grid cs-grid">' + card('csPlan', '🛠 ' + esc(T('Plan')), planCard(), 'm') + card('csBudget', '📊 ' + esc(T('Sync-Budget und Prüfung')), budgetCard(), 'm')
-            + card('csParams', '🎛 ' + esc(T('Parameter')) + ' <span class="muted small">(' + P.params.length + ')</span>', paramsCard(), 'xl') + card('csMenu', '🗂 ' + esc(T('Expressions-Menü')), menuCard(), 'xl')
-            + card('csLive', '🔌 ' + esc(T('Live-Test am Avatar')), liveCard(), 'm') + card('csShare', '📦 ' + esc(T('Austausch')), shareCard(), 'm') + '</div>';
+        box.innerHTML = '<div class="nc-grid cs-grid">' + card('csPlan', '\uE03C ' + esc(T('Plan')), planCard(), 'm') + card('csBudget', '\uE054 ' + esc(T('Sync-Budget und Prüfung')), budgetCard(), 'm')
+            + card('csParams', '\uE03B ' + esc(T('Parameter')) + ' <span class="muted small">(' + P.params.length + ')</span>', paramsCard(), 'xl') + card('csMenu', '\uE043 ' + esc(T('Expressions-Menü')), menuCard(), 'xl')
+            + card('csLive', '\uE065 ' + esc(T('Live-Test am Avatar')), liveCard(), 'm') + card('csShare', '\uE05F ' + esc(T('Austausch')), shareCard(), 'm') + '</div>';
     }
     function redraw(id) {
         const el = box && box.querySelector('#' + id); if (!el) return;
         const f = { csPlan: planCard, csBudget: budgetCard, csParams: paramsCard, csMenu: menuCard, csLive: liveCard, csShare: shareCard }[id];
         const h = el.querySelector('h4'), title = h ? h.outerHTML : '';
         el.innerHTML = title + f();
-        if (id === 'csParams' && h) el.querySelector('h4').innerHTML = '🎛 ' + esc(T('Parameter')) + ' <span class="muted small">(' + P.params.length + ')</span>';
+        if (id === 'csParams' && h) el.querySelector('h4').innerHTML = '\uE03B ' + esc(T('Parameter')) + ' <span class="muted small">(' + P.params.length + ')</span>';
     }
     function touch() {
         if (!dirty) { dirty = true; const d = box && box.querySelector('#csDirty'); if (d) d.textContent = T('Ungespeicherte Änderungen.'); }
@@ -189,7 +189,7 @@
     const download = (text, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
     const fileName = (k) => (P.name || 'plan').replace(/[^\w-]+/g, '_').slice(0, 40) + (k === 'unity' ? '.unity-plan.json' : '.nexus-plan.json');
     function resultLine(r) {
-        const one = x => esc(x.name) + ' = ' + esc(fmtV(x.sent)) + ' → ' + (x.ok === null ? '<span class="muted">' + esc(T('nicht zurückgelesen')) + '</span>' : x.ok ? '<span class="cs-ok">✓ ' + esc(fmtV(x.back)) + '</span>' : '<span class="cs-bad">⚠ ' + esc(fmtV(x.back)) + ' · ' + esc(T('keine Reaktion')) + '</span>');
+        const one = x => esc(x.name) + ' = ' + esc(fmtV(x.sent)) + ' → ' + (x.ok === null ? '<span class="muted">' + esc(T('nicht zurückgelesen')) + '</span>' : x.ok ? '<span class="cs-ok">✓ ' + esc(fmtV(x.back)) + '</span>' : '<span class="cs-bad">\uE01E ' + esc(fmtV(x.back)) + ' · ' + esc(T('keine Reaktion')) + '</span>');
         return r.results ? esc(r.name) + ': ' + r.results.map(one).join(' · ') : one(r) + (r.reset ? ' <span class="muted">(' + esc(T('zurückgesetzt')) + ')</span>' : '');
     }
 
@@ -251,7 +251,7 @@
         if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA' || b.disabled || busy) return;
         const k = b.dataset.cs, pr = b.closest('.cs-prow'), cl = b.closest('.cs-ctl');
         const run = (pr2) => { busy = true; return pr2.catch(fail).then(() => { busy = false; }); };
-        if (k === 'save') return run(api('cs_save', { plan: planJson() }).then(r => { plans = r.plans; P = r.plan; chk = r.check; dirty = false; redraw('csPlan'); redraw('csBudget'); toast('✔ ' + T(r.msg)); }));
+        if (k === 'save') return run(api('cs_save', { plan: planJson() }).then(r => { plans = r.plans; P = r.plan; chk = r.check; dirty = false; redraw('csPlan'); redraw('csBudget'); toast('\uE00C ' + T(r.msg)); }));
         if (k === 'new') { if (dirty && !(await UI.confirmAsk(T('Ungespeicherte Änderungen verwerfen?')))) return; return setPlan(blank(), null, false); }
         if (k === 'fromav') { if (dirty && !(await UI.confirmAsk(T('Ungespeicherte Änderungen verwerfen?')))) return; return run(api('cs_from_avatar').then(r => { setPlan(r.plan, r.check, true); toast(T(r.msg)); })); }
         if (k === 'del') { if (!(await UI.confirmAsk(T('Plan wirklich löschen?')))) return; return run(api('cs_delete', { id: P.id }).then(r => { plans = r.plans; toast(T(r.msg)); setPlan(blank(), null, false); })); }

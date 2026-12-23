@@ -4,7 +4,7 @@ Anmelden	Sign in	Se connecter	サインイン
 Passwort anzeigen	Show password	Afficher le mot de passe	パスワードを表示
 Passwort verbergen	Hide password	Masquer le mot de passe	パスワードを隠す
 Konto merken	Remember account	Mémoriser le compte	アカウントを記憶
-🔐 Das Passwort wird nur verschlüsselt im Schlüsselspeicher des Systems (Windows DPAPI, macOS Schlüsselbund, Linux Secret Service) auf diesem Gerät abgelegt – nie in Sicherungen, Exporten oder in der Cloud. Wer dein Windows-Konto nutzen kann, kann sich damit auch bei VRChat anmelden.	🔐 The password is only stored encrypted in the system key store (Windows DPAPI, macOS Keychain, Linux Secret Service) on this device – never in backups, exports or the cloud. Anyone who can use your Windows account can also sign in to VRChat with it.	🔐 Le mot de passe est uniquement stocké chiffré dans le coffre de clés du système (Windows DPAPI, trousseau macOS, Linux Secret Service) sur cet appareil – jamais dans les sauvegardes, les exports ou le cloud. Toute personne pouvant utiliser ton compte Windows peut aussi se connecter à VRChat avec.	🔐 パスワードはこの端末のシステムのキーストア（Windows DPAPI、macOSキーチェーン、Linux Secret Service）に暗号化して保存されるだけで、バックアップ・エクスポート・クラウドには入りません。あなたのWindowsアカウントを使える人は、それでVRChatにもサインインできます。
+Das Passwort wird nur verschlüsselt im Schlüsselspeicher des Systems (Windows DPAPI, macOS Schlüsselbund, Linux Secret Service) auf diesem Gerät abgelegt – nie in Sicherungen, Exporten oder in der Cloud. Wer dein Windows-Konto nutzen kann, kann sich damit auch bei VRChat anmelden.	The password is only stored encrypted in the system key store (Windows DPAPI, macOS Keychain, Linux Secret Service) on this device – never in backups, exports or the cloud. Anyone who can use your Windows account can also sign in to VRChat with it.	Le mot de passe est uniquement stocké chiffré dans le coffre de clés du système (Windows DPAPI, trousseau macOS, Linux Secret Service) sur cet appareil – jamais dans les sauvegardes, les exports ou le cloud. Toute personne pouvant utiliser ton compte Windows peut aussi se connecter à VRChat avec.	パスワードはこの端末のシステムのキーストア（Windows DPAPI、macOSキーチェーン、Linux Secret Service）に暗号化して保存されるだけで、バックアップ・エクスポート・クラウドには入りません。あなたのWindowsアカウントを使える人は、それでVRChatにもサインインできます。
 ▦ Mit QR-Code anmelden	▦ Sign in with QR code	▦ Se connecter avec un QR code	▦ QRコードでサインイン
 Passwort vergessen?	Forgot password?	Mot de passe oublié ?	パスワードをお忘れですか？
 Registrieren ↗	Sign up ↗	S'inscrire ↗	登録 ↗
@@ -13,8 +13,8 @@ Scanne den Code mit der VRChat-App auf deinem Handy (dort angemeldet) und bestä
 Code:	Code:	Code :	コード：
 Im Browser bestätigen ↗	Confirm in the browser ↗	Confirmer dans le navigateur ↗	ブラウザで承認 ↗
 Zwei-Faktor-Code	Two-factor code	Code à deux facteurs	二要素コード
-✉ Code erneut senden	✉ Resend code	✉ Renvoyer le code	✉ コードを再送信
-🔒 Dein Passwort geht nur direkt an VRChat. Gespeichert wird es nur, wenn du „Passwort speichern“ wählst – dann verschlüsselt im Schlüsselspeicher des Systems. Die Sitzung liegt immer verschlüsselt auf diesem Gerät.	🔒 Your password only goes directly to VRChat. It is stored only if you choose "Save password" – then encrypted in the system key store. The session is always stored encrypted on this device.	🔒 Ton mot de passe va uniquement directement à VRChat. Il n'est enregistré que si tu choisis « Enregistrer le mot de passe » – alors chiffré dans le coffre de clés du système. La session est toujours stockée chiffrée sur cet appareil.	🔒 パスワードはVRChatに直接送られるだけです。「パスワードを保存」を選んだ場合のみ、システムのキーストアに暗号化して保存されます。セッションは常にこの端末に暗号化して保存されます。
+Code erneut senden	Resend code	Renvoyer le code	コードを再送信
+Dein Passwort geht nur direkt an VRChat. Gespeichert wird es nur, wenn du „Passwort speichern“ wählst – dann verschlüsselt im Schlüsselspeicher des Systems. Die Sitzung liegt immer verschlüsselt auf diesem Gerät.	Your password only goes directly to VRChat. It is stored only if you choose "Save password" – then encrypted in the system key store. The session is always stored encrypted on this device.	Ton mot de passe va uniquement directement à VRChat. Il n'est enregistré que si tu choisis « Enregistrer le mot de passe » – alors chiffré dans le coffre de clés du système. La session est toujours stockée chiffrée sur cet appareil.	パスワードはVRChatに直接送られるだけです。「パスワードを保存」を選んだ場合のみ、システムのキーストアに暗号化して保存されます。セッションは常にこの端末に暗号化して保存されます。
 Gespeicherte Konten	Saved accounts	Comptes enregistrés	保存済みアカウント
 Noch keine gespeicherten Konten.	No saved accounts yet.	Aucun compte enregistré pour l'instant.	保存済みアカウントはまだありません。
 Gemerkt werden nur Anzeigename, Bild und die verschlüsselte Sitzung. Wechsel ohne Passwort, solange die Sitzung gültig ist. „Abmelden“ beendet die Sitzung und löscht ein gespeichertes Passwort.	Only the display name, picture and the encrypted session are remembered. Switch without a password as long as the session is valid. "Sign out" ends the session and deletes a saved password.	Seuls le nom affiché, l'image et la session chiffrée sont mémorisés. Change de compte sans mot de passe tant que la session est valide. « Se déconnecter » termine la session et supprime un mot de passe enregistré.	記憶されるのは表示名・画像・暗号化されたセッションだけです。セッションが有効な間はパスワードなしで切り替えられます。「サインアウト」はセッションを終了し、保存されたパスワードを削除します。
@@ -22,19 +22,19 @@ Noch keine gespeicherten Konten. Hake beim Anmelden „Konto merken“ an.	No sa
 Warte auf Bestätigung …	Waiting for confirmation …	En attente de confirmation …	承認を待っています …
 VRChat bittet um etwas Geduld …	VRChat asks for a little patience …	VRChat demande un peu de patience …	VRChatが少し待つよう求めています …
 Der QR-Code ist abgelaufen – bitte neu erzeugen.	The QR code has expired – please create a new one.	Le QR code a expiré – crée-en un nouveau.	QRコードの有効期限が切れました。新しく作成してください。
-🟢 Sitzung gespeichert	🟢 Session saved	🟢 Session enregistrée	🟢 セッション保存済み
-⚪ Anmeldung nötig	⚪ Sign-in needed	⚪ Connexion nécessaire	⚪ サインインが必要
-🟢 Sitzung gespeichert · 🔑 Passwort gespeichert	🟢 Session saved · 🔑 Password saved	🟢 Session enregistrée · 🔑 Mot de passe enregistré	🟢 セッション保存済み · 🔑 パスワード保存済み
-⚪ Anmeldung nötig · 🔑 Passwort gespeichert	⚪ Sign-in needed · 🔑 Password saved	⚪ Connexion nécessaire · 🔑 Mot de passe enregistré	⚪ サインインが必要 · 🔑 パスワード保存済み
+Sitzung gespeichert	Session saved	Session enregistrée	セッション保存済み
+Anmeldung nötig	Sign-in needed	Connexion nécessaire	サインインが必要
+Sitzung gespeichert · Passwort gespeichert	Session saved · Password saved	Session enregistrée · Mot de passe enregistré	セッション保存済み · パスワード保存済み
+Anmeldung nötig · Passwort gespeichert	Sign-in needed · Password saved	Connexion nécessaire · Mot de passe enregistré	サインインが必要 · パスワード保存済み
 Passwort vergessen lassen	Forget password	Oublier le mot de passe	パスワードを削除
 Konto entfernen	Remove account	Retirer le compte	アカウントを削除
 Melde dich automatisch an …	Signing you in automatically …	Connexion automatique …	自動的にサインインしています …
 VRC Nexus startet neu …	VRC Nexus is restarting …	VRC Nexus redémarre …	VRC Nexusを再起動しています …
-🔑 Gespeichertes Passwort gelöscht.	🔑 Saved password deleted.	🔑 Mot de passe enregistré supprimé.	🔑 保存されたパスワードを削除しました。
+Gespeichertes Passwort gelöscht.	Saved password deleted.	Mot de passe enregistré supprimé.	保存されたパスワードを削除しました。
 Gespeichertes Konto entfernt.	Saved account removed.	Compte enregistré retiré.	保存済みアカウントを削除しました。
 Dieses Konto hat ein eigenes Profil – wechsle dorthin …	This account has its own profile – switching there …	Ce compte a son propre profil – changement en cours …	このアカウントには専用のプロファイルがあります。切り替えています …
-✉ Neuer Code ist unterwegs – schau in dein E-Mail-Postfach.	✉ A new code is on its way – check your e-mail inbox.	✉ Un nouveau code arrive – regarde ta boîte mail.	✉ 新しいコードを送信しました。メールの受信箱を確認してください。
-✉ Wenn es zu dieser E-Mail ein VRChat-Konto gibt, kommt gleich eine E-Mail zum Zurücksetzen.	✉ If there is a VRChat account for this e-mail, a reset e-mail is on its way.	✉ S'il existe un compte VRChat pour cet e-mail, un e-mail de réinitialisation arrive.	✉ このメールアドレスのVRChatアカウントがあれば、リセット用のメールが届きます。
+Neuer Code ist unterwegs – schau in dein E-Mail-Postfach.	A new code is on its way – check your e-mail inbox.	Un nouveau code arrive – regarde ta boîte mail.	新しいコードを送信しました。メールの受信箱を確認してください。
+Wenn es zu dieser E-Mail ein VRChat-Konto gibt, kommt gleich eine E-Mail zum Zurücksetzen.	If there is a VRChat account for this e-mail, a reset e-mail is on its way.	S'il existe un compte VRChat pour cet e-mail, un e-mail de réinitialisation arrive.	このメールアドレスのVRChatアカウントがあれば、リセット用のメールが届きます。
 Gib deine E-Mail-Adresse ein – oder setze das Passwort auf vrchat.com zurück.	Enter your e-mail address – or reset the password on vrchat.com.	Saisis ton adresse e-mail – ou réinitialise le mot de passe sur vrchat.com.	メールアドレスを入力するか、vrchat.comでパスワードをリセットしてください。
 Das ging gerade nicht – bitte das Passwort auf vrchat.com zurücksetzen.	That didn't work right now – please reset the password on vrchat.com.	Cela n'a pas fonctionné – réinitialise le mot de passe sur vrchat.com.	今はできませんでした。vrchat.comでパスワードをリセットしてください。
 Das gespeicherte Passwort stimmt nicht mehr und wurde gelöscht. Bitte neu eingeben.	The saved password is no longer correct and was deleted. Please enter it again.	Le mot de passe enregistré n'est plus correct et a été supprimé. Saisis-le à nouveau.	保存されたパスワードが正しくなくなったため削除しました。もう一度入力してください。

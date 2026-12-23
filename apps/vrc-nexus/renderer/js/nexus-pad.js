@@ -63,11 +63,11 @@
         if (dir && !p.buttons[dir]) { if (!prev['s' + dir]) { press(dir); rep['s' + dir] = now + 380; } else if (now > rep['s' + dir]) { press(dir); rep['s' + dir] = now + 110; } prev['s' + dir] = true; }
         for (const k of [12, 13, 14, 15]) if (k !== dir) prev['s' + k] = false;
         // Y (3) 1 s halten = Panik (Sicherheit: auch ohne Maus/Tastatur erreichbar)
-        if (p.buttons[3] && p.buttons[3].pressed) { if (!panicT) panicT = now; else if (now - panicT > 1000 && panicT > 0) { panicT = -1; if (window.NexusUI) NexusUI.api('nsfw_panic_full').then(r => NexusUI.toast((r && r.msg) || '🚨 Panik')).catch(() => {}); } }
+        if (p.buttons[3] && p.buttons[3].pressed) { if (!panicT) panicT = now; else if (now - panicT > 1000 && panicT > 0) { panicT = -1; if (window.NexusUI) NexusUI.api('nsfw_panic_full').then(r => NexusUI.toast((r && r.msg) || '\uE01E Panik')).catch(() => {}); } }
         else panicT = 0;
         raf = requestAnimationFrame(loop);
     }
-    addEventListener('gamepadconnected', () => { if (on && !raf) raf = requestAnimationFrame(loop); if (on && window.NexusUI) NexusUI.toast('🎮 Controller verbunden – Steuerkreuz, A/B, LB/RB'); });
+    addEventListener('gamepadconnected', () => { if (on && !raf) raf = requestAnimationFrame(loop); if (on && window.NexusUI) NexusUI.toast('\uE05C Controller verbunden – Steuerkreuz, A/B, LB/RB'); });
     window.NexusPad = {
         apply(s, info) {
             if (info) deckInfo = info;

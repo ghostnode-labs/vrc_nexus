@@ -64,7 +64,7 @@
     const tempoPct = v => { v = num(v, 100); return v <= 3 ? Math.round(v * 100) : Math.round(v); };
     function ind() {
         if (!window.NexusCapInd) return;
-        window.NexusCapInd.set('dance', playing ? { tool: 'dn:studio', text: '💃 ' + T('Tanz läuft'), stop: () => stopAll('Stopp') } : null);
+        window.NexusCapInd.set('dance', playing ? { tool: 'dn:studio', text: '\uE039 ' + T('Tanz läuft'), stop: () => stopAll('Stopp') } : null);
     }
 
     // ---------- Anfragen ----------
@@ -122,7 +122,7 @@
         playing = false; t0 = 0; tAt = performance.now(); expectUntil = Date.now() + 1500; prevDirty = true; ind();
         api('dance_stop').then(s => { if (s && typeof s === 'object') applyState(s); refresh(); }).catch(() => {});
         refresh();
-        if (why && was) toast('⏹ ' + T(why));
+        if (why && was) toast('\uE036 ' + T(why));
     }
     function seek(t) {
         const d = duration(); t = clamp(num(t, 0), 0, d || 0);
@@ -163,7 +163,7 @@
             cal--;
             if (cal > 0) { refresh(); return; }
             clearInterval(calT); calT = null; cal = null; refresh();
-            api('dance_calibrate').then(r => { toast('✔ ' + T('Kalibriert.')); if (r && r.cfg) cfg = Object.assign({}, cfg, r.cfg, { tempo: tempoPct(r.cfg.tempo) }); view(); }).catch(e => toast(e.message, true));
+            api('dance_calibrate').then(r => { toast('\uE00C ' + T('Kalibriert.')); if (r && r.cfg) cfg = Object.assign({}, cfg, r.cfg, { tempo: tempoPct(r.cfg.tempo) }); view(); }).catch(e => toast(e.message, true));
         }, 1000);
     }
     function cancelCal(silent) { if (!cal) return; clearInterval(calT); calT = null; cal = null; refresh(); if (!silent) toast(T('Kalibrierung abgebrochen.')); }
@@ -186,12 +186,12 @@
             const s = await api('dance_load', { base64: b64, name: file.name });
             await load();
             if (s && s.error) throw new Error(s.error);
-            toast('✔ ' + file.name); prevDirty = true; view();
+            toast('\uE00C ' + file.name); prevDirty = true; view();
         } catch (e) { toast(e.message, true); }
     }
     async function loadMusic(file) {
         const a = A(); if (!file || !a) return;
-        try { stopAll(); await a.load(file); music = { name: file.name }; toast('🎵 ' + file.name); applyAudio(); readAudio(); view(); } catch (e) { music = null; toast(e.message || T('Die Musik konnte nicht geladen werden.'), true); view(); }
+        try { stopAll(); await a.load(file); music = { name: file.name }; toast('\uE048 ' + file.name); applyAudio(); readAudio(); view(); } catch (e) { music = null; toast(e.message || T('Die Musik konnte nicht geladen werden.'), true); view(); }
     }
     // Einstellungen speichert das Musik-Modul selbst (dance.audio.*); hier nur lesen und Änderungen weiterreichen
     function readAudio() {
@@ -218,17 +218,17 @@
 
     function cardFiles() {
         const l = st && st.loaded, a = A();
-        return card('📂 ' + esc(T('Dateien')),
+        return card('\uE043 ' + esc(T('Dateien')),
             '<p class="small muted">' + esc(T('Tanz-Bewegung (.vmd) und Musik bleiben auf diesem Gerät. Die Musikrechte liegen bei dir.')) + '</p>'
-            + '<div class="dn-file"><button type="button" class="btn" data-dn="pick-vmd">💃 ' + esc(T('Tanzdatei laden')) + '</button>'
+            + '<div class="dn-file"><button type="button" class="btn" data-dn="pick-vmd">\uE039 ' + esc(T('Tanzdatei laden')) + '</button>'
             + '<span class="dn-name" data-dn-vmdname>' + (l ? esc(l.name || '') + ' · ' + esc(fmtT(l.duration)) + (l.kind && l.kind !== 'motion' ? ' · ' + esc(T('keine Körper-Bewegung')) : '') : esc(T('Noch keine Datei geladen.'))) + '</span>'
             + '<input type="file" class="dn-hide" accept=".vmd" data-dn-in="vmd" aria-label="' + esc(T('Tanzdatei laden')) + '" tabindex="-1"></div>'
-            + '<div class="dn-file"><button type="button" class="btn" data-dn="pick-music"' + (a ? '' : ' disabled') + '>🎵 ' + esc(T('Musik laden')) + '</button>'
+            + '<div class="dn-file"><button type="button" class="btn" data-dn="pick-music"' + (a ? '' : ' disabled') + '>\uE048 ' + esc(T('Musik laden')) + '</button>'
             + '<span class="dn-name">' + (music ? esc(music.name) + (a && a.duration ? ' · ' + esc(fmtT(a.duration)) : '') : esc(a ? T('Ohne Musik läuft die Bewegung mit eigener Uhr.') : T('Die Musik ist nicht verfügbar.'))) + '</span>'
             + '<input type="file" class="dn-hide" accept="audio/*,.mp3,.ogg,.wav,.m4a" data-dn-in="music" aria-label="' + esc(T('Musik laden')) + '" tabindex="-1"></div>', 'm', 'files');
     }
     function cardPreview() {
-        return card('🕺 ' + esc(T('Vorschau')),
+        return card('\uE039 ' + esc(T('Vorschau')),
             '<div class="dn-view" role="group" aria-label="' + esc(T('Ansicht')) + '">'
             + ['front', 'side'].map(v => '<button type="button" class="chip' + (prevView === v ? ' on' : '') + '" data-dn-view="' + v + '" aria-pressed="' + (prevView === v) + '">' + esc(T(v === 'front' ? 'Von vorne' : 'Von der Seite')) + '</button>').join('') + '</div>'
             + '<div class="dn-stage"><canvas id="dnCanvas" class="dn-canvas" role="img" aria-label="' + esc(T('Vorschau der Strichfigur')) + '"></canvas></div>'
@@ -236,12 +236,12 @@
     }
     function cardTimeline() {
         const d = duration();
-        return card('⏱ ' + esc(T('Zeitleiste')),
+        return card('\uE02A ' + esc(T('Zeitleiste')),
             '<div class="dn-main"><span data-dn-btns></span><span class="dn-time" data-dn-time aria-live="off">0:00.0 / ' + esc(fmtT(d)) + '</span></div>'
             + '<div class="dn-seek">' + rangeIn('data-dn-seek', 0, 0, Math.max(1, Math.round(d * 10) / 10), 0.1, 'Position') + '</div>'
             + '<div class="dn-row">'
             + field('Tempo (%)', numIn('tempo', cfg.tempo, 50, 150, 5, 'Tempo in Prozent')) + (A() && A().tempoHint ? '<p class="small muted">' + esc(T(A().tempoHint)) + '</p>' : '')
-            + '<label class="dn-chk"><input type="checkbox" data-dn-cfg="loop"' + (cfg.loop ? ' checked' : '') + '> 🔁 ' + esc(T('Schleife')) + '</label>'
+            + '<label class="dn-chk"><input type="checkbox" data-dn-cfg="loop"' + (cfg.loop ? ' checked' : '') + '> \uE00D ' + esc(T('Schleife')) + '</label>'
             + field('Abschnitt von (s)', '<input type="number" inputmode="decimal" data-dn-cfg="a" min="0" step="0.1" value="' + esc(cfg.a === null || cfg.a === undefined ? '' : cfg.a) + '" aria-label="' + esc(T('Abschnitt von (s)')) + '">')
             + field('bis (s)', '<input type="number" inputmode="decimal" data-dn-cfg="b" min="0" step="0.1" value="' + esc(cfg.b === null || cfg.b === undefined ? '' : cfg.b) + '" aria-label="' + esc(T('bis (s)')) + '">')
             + '<button type="button" class="btn btn-sm" data-dn="set-a">A ◂ ' + esc(T('jetzt')) + '</button><button type="button" class="btn btn-sm" data-dn="set-b">B ◂ ' + esc(T('jetzt')) + '</button>'
@@ -249,39 +249,39 @@
             + '<p class="small muted">' + esc(T('Leertaste: Start/Pause · Esc: Stopp')) + '</p>', 'xl', 'timeline');
     }
     function cardBody() {
-        return card('🧍 ' + esc(T('Körper & Ausrichtung')),
+        return card('\uE039 ' + esc(T('Körper & Ausrichtung')),
             '<div class="dn-grid">'
             + field('Körpergröße (cm)', numIn('height_cm', cfg.height_cm, 100, 230, 1, 'Körpergröße in Zentimetern'))
             + field('Drehung (°)', numIn('yaw_deg', cfg.yaw_deg, -180, 180, 1, 'Drehung in Grad'))
             + field('Versatz rechts (m)', numIn('offset_x', cfg.offset_x, -3, 3, 0.05, 'Versatz nach rechts in Metern'))
             + field('Versatz vor (m)', numIn('offset_z', cfg.offset_z, -3, 3, 0.05, 'Versatz nach vorne in Metern'))
             + field('Bodenhöhe (m)', numIn('floor_y', cfg.floor_y, -1, 1, 0.01, 'Bodenhöhe in Metern')) + '</div>'
-            + '<label class="dn-chk"><input type="checkbox" data-dn-cfg="mirror"' + (cfg.mirror ? ' checked' : '') + '> 🪞 ' + esc(T('Spiegeln')) + '</label>'
-            + '<div class="dn-cal"><button type="button" class="btn" data-dn="cal" data-dn-cal>🎯 ' + esc(T('Kalibrieren')) + '</button>'
+            + '<label class="dn-chk"><input type="checkbox" data-dn-cfg="mirror"' + (cfg.mirror ? ' checked' : '') + '> \uE032 ' + esc(T('Spiegeln')) + '</label>'
+            + '<div class="dn-cal"><button type="button" class="btn" data-dn="cal" data-dn-cal>\uE070 ' + esc(T('Kalibrieren')) + '</button>'
             + '<span class="small muted" role="status" aria-live="polite" data-dn-calnote>' + esc(T('Stell dich aufrecht hin, Blick nach vorne, dann drück Kalibrieren.')) + '</span></div>', 'm', 'body');
     }
     function cardTrackers() {
-        return card('📍 ' + esc(T('Tracker')),
+        return card('\uE04E ' + esc(T('Tracker')),
             '<p class="small muted">' + esc(T('Kopf und Hände bleiben bei dir – nur diese Körperteile werden gesendet.')) + '</p>'
             + '<div class="dn-trk">' + TRACKERS.map(([k, n]) => '<label class="dn-chk"><input type="checkbox" data-dn-trk="' + k + '"' + (cfg.trackers.includes(k) ? ' checked' : '') + '> ' + esc(T(n)) + '</label>').join('') + '</div>'
             + '<div class="dn-row">' + field('Senderate (Hz)', numIn('rate_hz', cfg.rate_hz, 30, 90, 5, 'Senderate in Hertz')) + '</div>', 's', 'trackers');
     }
     function cardMusic() {
         const a = A();
-        if (!a) return card('🎧 ' + esc(T('Musik & virtuelles Mikro')), '<p class="small muted">' + esc(T('Die Musik-Ausgabe ist nicht verfügbar.')) + '</p>', 'l', 'music');
-        return card('🎧 ' + esc(T('Musik & virtuelles Mikro')),
+        if (!a) return card('\uE04C ' + esc(T('Musik & virtuelles Mikro')), '<p class="small muted">' + esc(T('Die Musik-Ausgabe ist nicht verfügbar.')) + '</p>', 'l', 'music');
+        return card('\uE04C ' + esc(T('Musik & virtuelles Mikro')),
             '<p class="small muted">' + esc(T(a.hints && a.hints.cable || 'Damit andere die Musik hören: ein virtuelles Audiokabel (z. B. VB-CABLE) wählen und in VRChat als Mikrofon einstellen. VRChat-Mikrofone sind auf Sprache getrimmt.')) + ' ' + esc(T(a.hints && a.hints.speech || '')) + '</p>'
             + '<div class="dn-grid">'
             + field('Mithören (%)', rangeIn('data-dn-aud="monitor"', aud.monitor, 0, 100, 1, 'Mithör-Lautstärke'))
             + field('Zweiter Ausgang (Gerät)', '<select data-dn-aud="mic" aria-label="' + esc(T('Zweiter Ausgang (Gerät)')) + '">' + opt([['', T('Aus (kein zweiter Ausgang)')]].concat(outputs.map(o => [o.id, o.label || T('Gerät')])), aud.mic) + '</select>')
             + field('Lautstärke zweiter Ausgang (%)', rangeIn('data-dn-aud="outVol"', aud.micVol, 0, 100, 1, 'Lautstärke des zweiten Ausgangs'))
             + field('Versatz (ms)', rangeIn('data-dn-aud="offset"', aud.offset, -500, 500, 10, 'Versatz in Millisekunden') + '<output data-dn-off>' + esc((aud.offset > 0 ? '+' : '') + aud.offset) + ' ms</output>') + '</div>'
-            + '<div class="dn-row"><label class="dn-chk"><input type="checkbox" data-dn-aud="voice"' + (aud.voice ? ' checked' : '') + '> 🎙 ' + esc(T('Meine Stimme dazumischen')) + '</label>'
+            + '<div class="dn-row"><label class="dn-chk"><input type="checkbox" data-dn-aud="voice"' + (aud.voice ? ' checked' : '') + '> \uE04B ' + esc(T('Meine Stimme dazumischen')) + '</label>'
             + field('Stimme (%)', rangeIn('data-dn-aud="voiceVol"', aud.voiceVol, 0, 100, 1, 'Lautstärke der Stimme')) + '</div>', 'l', 'music');
     }
     function cardMode() {
         const r = (v, label) => '<label class="dn-chk"><input type="radio" name="dn-mode" data-dn-cfg="mode" value="' + v + '"' + (cfg.mode === v ? ' checked' : '') + '> ' + esc(T(label)) + '</label>';
-        return card('🎭 ' + esc(T('Modus')),
+        return card('\uE06E ' + esc(T('Modus')),
             '<div role="radiogroup" aria-label="' + esc(T('Modus')) + '">' + r('trackers', 'Tracker (nur VR)') + r('avatar', 'Avatar-Tanz (ganzer Körper)') + '</div>'
             + (avatar() ? '<div class="dn-grid">'
                 + field('Tanz-Nummer', numIn('avatar_index', cfg.avatar_index, 1, 255, 1, 'Tanz-Nummer'))
@@ -305,39 +305,39 @@
             const note = m.dup_of ? T('doppelt zu') + ' „' + m.dup_of + '“' : !m.used ? T('nie benutzt') : m.clamped ? T('Werte begrenzt') : !m.known ? T('unbekannt – Name bleibt') : '';
             return '<tr' + (m.used ? '' : ' class="muted"') + '><td>' + esc(m.name) + '</td><td>' + esc(m.group ? T({ mouth: 'Mund', eyes: 'Augen', brows: 'Brauen', other: 'Sonstiges' }[m.group] || m.group) : '–') + '</td>'
                 + '<td><input type="text" data-dx-morph="' + i + '" value="' + esc(cur) + '" aria-label="' + esc(T('Ziel-Blendshape für') + ' ' + m.name) + '" placeholder="' + esc(T('weglassen')) + '" maxlength="120"></td>'
-                + '<td class="small">' + (note ? (m.dup_of || m.clamped ? '⚠ ' : '') + esc(note) : '') + '</td></tr>';
+                + '<td class="small">' + (note ? (m.dup_of || m.clamped ? '\uE01E ' : '') + esc(note) : '') + '</td></tr>';
         }).join('');
         return '<div class="dx-tbl"><table><thead><tr><th scope="col">' + esc(T('Morph (VMD)')) + '</th><th scope="col">' + esc(T('Gruppe')) + '</th><th scope="col">' + esc(T('Ziel-Blendshape')) + '</th><th scope="col">' + esc(T('Hinweis')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     }
-    function exWarnings() { return ex.warnings.length ? '<ul class="dn-hints">' + ex.warnings.slice(0, 12).map(w => '<li>⚠ ' + esc(T(w)) + '</li>').join('') + '</ul>' : ''; }
+    function exWarnings() { return ex.warnings.length ? '<ul class="dn-hints">' + ex.warnings.slice(0, 12).map(w => '<li>\uE01E ' + esc(T(w)) + '</li>').join('') + '</ul>' : ''; }
     function cardExport() {
         const l = st && st.loaded;
-        const fileRow = (k, label) => '<div class="dn-file"><button type="button" class="btn" data-dx="pick-' + k + '">' + (k === 'camera' ? '🎥 ' : '🪑 ') + esc(T(label)) + '</button>'
+        const fileRow = (k, label) => '<div class="dn-file"><button type="button" class="btn" data-dx="pick-' + k + '">' + (k === 'camera' ? '\uE047 ' : '\uE039 ') + esc(T(label)) + '</button>'
             + '<span class="dn-name">' + (ex[k] ? esc(ex[k].name) + ' <button type="button" class="btn btn-sm" data-dx="clr-' + k + '" aria-label="' + esc(T('Datei entfernen')) + '">✕</button>' : esc(T('keine'))) + '</span>'
             + '<input type="file" class="dn-hide" accept=".vmd" data-dx-in="' + k + '" aria-label="' + esc(T(label)) + '" tabindex="-1"></div>';
-        return card('📦 ' + esc(T('Export für Unity / MMD-Station')),
+        return card('\uE05F ' + esc(T('Export für Unity / MMD-Station')),
             '<p class="small muted">' + esc(T('Macht aus der Tanzdatei eine Austausch-Datei (.nexusdance.json) für das GhostNode-Unity-Werkzeug: Humanoid-Clip mit Fingern und eingebackener Bein-IK, Gesicht, Kamera und Requisite.')) + '</p>'
             + '<div class="dx-cols"><div>'
-            + '<p class="small"><b>' + esc(T('Tanz')) + ':</b> ' + (l ? esc(l.name || '') : esc(T('Noch keine Datei geladen.'))) + (music ? ' · 🎵 ' + esc(music.name) : '') + '</p>'
+            + '<p class="small"><b>' + esc(T('Tanz')) + ':</b> ' + (l ? esc(l.name || '') : esc(T('Noch keine Datei geladen.'))) + (music ? ' · \uE048 ' + esc(music.name) : '') + '</p>'
             + fileRow('camera', 'Kamera-Datei (.vmd)') + fileRow('prop', 'Requisiten-Datei (.vmd)')
             + '<div class="dn-grid">' + CREDITS.map(([k, label]) => field('Credits: ' + label, txtIn('data-dx-credit="' + k + '"', ex.credits[k], 'Credits: ' + label, k === 'note' ? 'z. B. Nutzungsbedingungen' : 'Name / Link'))).join('') + '</div>'
             + '<div class="dn-trk">' + EX_OPTS.map(([k, label]) => '<label class="dn-chk"><input type="checkbox" data-dx-opt="' + k + '"' + (ex.opts[k] ? ' checked' : '') + '> ' + esc(T(label)) + '</label>').join('') + '</div>'
             + '</div><div>'
             + '<div class="dn-row">' + field('Sprache der Blendshapes', '<select data-dx-lang aria-label="' + esc(T('Sprache der Blendshapes')) + '">' + opt([['jp', T('Japanisch (MMD)')], ['en', T('Englisch')], ['vrc', 'VRChat (vrc.v_…)']], ex.lang) + '</select>', 'dx-lang')
-            + '<button type="button" class="btn btn-sm" data-dx="morphs"' + (l ? '' : ' disabled') + '>🙂 ' + esc(T('Morphs prüfen')) + '</button></div>'
+            + '<button type="button" class="btn btn-sm" data-dx="morphs"' + (l ? '' : ' disabled') + '>\uE06E ' + esc(T('Morphs prüfen')) + '</button></div>'
             + '<label class="dn-f"><span>' + esc(T('Blendshapes des Gesichts (optional, eine pro Zeile)')) + '</span><textarea rows="2" data-dx-blend aria-label="' + esc(T('Blendshapes des Gesichts (optional, eine pro Zeile)')) + '">' + esc(ex.blend) + '</textarea></label>'
             + '<div data-dx-morphs>' + morphTable() + '</div>'
             + '</div></div>'
             + '<div data-dx-warn>' + exWarnings() + '</div>'
-            + '<div class="dn-row"><button type="button" class="btn" data-dx="export"' + (l && !ex.busy ? '' : ' disabled') + '>💾 ' + esc(T('Export speichern …')) + '</button>'
+            + '<div class="dn-row"><button type="button" class="btn" data-dx="export"' + (l && !ex.busy ? '' : ' disabled') + '>\uE000 ' + esc(T('Export speichern …')) + '</button>'
             + '<span class="small muted" role="status" aria-live="polite" data-dx-status></span></div>'
-            + '<details class="dx-path"><summary>📸 ' + esc(T('Kamerafahrt ins Foto-Studio')) + '</summary>'
+            + '<details class="dx-path"><summary>\uE046 ' + esc(T('Kamerafahrt ins Foto-Studio')) + '</summary>'
             + '<p class="small muted">' + esc(T('Die Kamera-Datei wird als Fahrt für die VRChat-Kamera gespeichert (Foto-Studio → Kamera-Fahrten). Ursprung = Stelle in der Welt, an der du tanzt; die Größe kommt aus „Körper & Ausrichtung“.')) + '</p>'
             + '<div class="dn-grid">' + field('Name der Fahrt', txtIn('data-dx-path="name"', ex.path.name, 'Name der Fahrt', 'MMD-Kamera'))
             + [['origin_x', 'Ursprung X (m)'], ['origin_y', 'Ursprung Y (m)'], ['origin_z', 'Ursprung Z (m)'], ['yaw_deg', 'Drehung (°)']].map(([k, label]) => field(label, '<input type="number" inputmode="decimal" step="0.1" data-dx-path="' + k + '" value="' + esc(ex.path[k]) + '" aria-label="' + esc(T(label)) + '">')).join('') + '</div>'
             + '<label class="dn-chk"><input type="checkbox" data-dx-path="split"' + (ex.path.split ? ' checked' : '') + '> ' + esc(T('In Teile aufteilen (je höchstens 60 Punkte)')) + '</label>'
-            + '<div class="dn-row"><button type="button" class="btn" data-dx="campath"' + (ex.camera ? '' : ' disabled') + '>📸 ' + esc(T('Kamerafahrt ins Foto-Studio')) + '</button></div></details>'
-            + '<p class="small muted">⚖ ' + esc(T('Bitte die Nutzungsbedingungen der Motion-, Kamera- und Musik-Autor:innen beachten (viele verbieten Weitergabe oder bestimmte Nutzungen) und die Credits nennen. MMD4Mecanim wird nicht benutzt – VRC Nexus wandelt selbst um.')) + '</p>', 'xl', 'export');
+            + '<div class="dn-row"><button type="button" class="btn" data-dx="campath"' + (ex.camera ? '' : ' disabled') + '>\uE046 ' + esc(T('Kamerafahrt ins Foto-Studio')) + '</button></div></details>'
+            + '<p class="small muted">\uE051 ' + esc(T('Bitte die Nutzungsbedingungen der Motion-, Kamera- und Musik-Autor:innen beachten (viele verbieten Weitergabe oder bestimmte Nutzungen) und die Credits nennen. MMD4Mecanim wird nicht benutzt – VRC Nexus wandelt selbst um.')) + '</p>', 'xl', 'export');
     }
     function exPayload() {
         const o = { credits: JSON.stringify(ex.credits), options: JSON.stringify(Object.assign({ morph_lang: ex.lang }, ex.opts)), morph_overrides: JSON.stringify(ex.overrides), music_name: music ? music.name : '' };
@@ -363,8 +363,8 @@
             ex.warnings = Array.isArray(r.warnings) ? r.warnings : []; exRedraw();
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.text], { type: 'application/json' })); a.download = r.file || 'tanz.nexusdance.json';
             document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-            exStatus('✔ ' + (r.file || '') + ' · ' + Math.max(1, Math.round(num(r.bytes, 0) / 1024)) + ' KB · ' + num(r.bones, 0) + ' ' + T('Knochen') + ' · ' + num(r.morphs, 0) + ' ' + T('Morphs'));
-            toast('💾 ' + T('Export erstellt – Speicherort wählen.'));
+            exStatus('\uE00C ' + (r.file || '') + ' · ' + Math.max(1, Math.round(num(r.bytes, 0) / 1024)) + ' KB · ' + num(r.bones, 0) + ' ' + T('Knochen') + ' · ' + num(r.morphs, 0) + ' ' + T('Morphs'));
+            toast('\uE000 ' + T('Export erstellt – Speicherort wählen.'));
         }).catch(e => { exStatus(''); toast(e.message, true); }).finally(() => { ex.busy = false; const b2 = box && box.querySelector('[data-dx="export"]'); if (b2) b2.disabled = !(st && st.loaded); });
     }
     function exCampath() {
@@ -378,11 +378,11 @@
         if (file.size > 64 * 1024 * 1024) { toast(T('Die Datei ist zu groß (höchstens 64 MB).'), true); return; }
         try { ex[k] = { name: file.name, b64: await readB64(file) }; view(); } catch (e) { toast(e.message, true); }
     }
-    function cardStatus() { return card('📡 ' + esc(T('Status')), '<div data-dn-status></div>', 'm', 'status'); }
+    function cardStatus() { return card('\uE057 ' + esc(T('Status')), '<div data-dn-status></div>', 'm', 'status'); }
 
     function view() {
         if (!box) return;
-        if (st && st.available === false) { box.innerHTML = '<div class="nc-grid">' + card('💃 ' + esc(T('Tanz-Studio')), '<p>' + esc(T('Das Tanz-Studio gibt es nur in der Windows-App.')) + '</p>', 'xl', 'na') + '</div>'; return; }
+        if (st && st.available === false) { box.innerHTML = '<div class="nc-grid">' + card('\uE039 ' + esc(T('Tanz-Studio')), '<p>' + esc(T('Das Tanz-Studio gibt es nur in der Windows-App.')) + '</p>', 'xl', 'na') + '</div>'; return; }
         box.innerHTML = '<div class="dn-bar" data-dn-bar></div><div class="nc-grid dn">' + cardTimeline() + cardFiles() + cardPreview() + cardBody() + cardTrackers() + cardMode() + cardMusic() + cardStatus() + cardExport() + '</div>';
         figure = box.querySelector('#dnCanvas'); sizeCanvas(); prevDirty = true;
         if (ro) ro.disconnect();
@@ -396,15 +396,15 @@
         const d = duration(), t = clamp(now(), 0, d || Infinity), l = st && st.loaded;
         const pausedMid = !playing && t > 0.05;
         const bar = box.querySelector('[data-dn-bar]');
-        const barH = playing || cal ? '<span class="cv-state on"><span class="cv-dot" aria-hidden="true"></span> <b>' + esc(cal ? T('Kalibrierung …') : T('Tanz läuft')) + '</b></span><button type="button" class="btn btn-danger" data-dn="stop">⏹ ' + esc(T('Stopp')) + '</button>' : '';
+        const barH = playing || cal ? '<span class="cv-state on"><span class="cv-dot" aria-hidden="true"></span> <b>' + esc(cal ? T('Kalibrierung …') : T('Tanz läuft')) + '</b></span><button type="button" class="btn btn-danger" data-dn="stop">\uE036 ' + esc(T('Stopp')) + '</button>' : '';
         if (bar && bar.dataset.h !== barH) { bar.dataset.h = barH; bar.innerHTML = barH; }
         const btns = box.querySelector('[data-dn-btns]');
         if (btns) {
             const av = avatar(), key = (playing ? 'p' : pausedMid ? 'm' : 'i') + (l ? 1 : 0) + (av ? 'a' : '');
             if (btns.dataset.k !== key || force) {
                 btns.dataset.k = key;
-                btns.innerHTML = playing ? '<button type="button" class="btn btn-danger dn-big" data-dn="stop">⏹ ' + esc(T('Stopp')) + '</button>' + (av ? '' : ' <button type="button" class="btn" data-dn="pause">⏸ ' + esc(T('Pause')) + '</button>')
-                    : '<button type="button" class="btn btn-gold dn-big" data-dn="play"' + (l || av ? '' : ' disabled') + '>▶ ' + esc(pausedMid ? T('Weiter') : T('Start')) + '</button>' + (pausedMid ? ' <button type="button" class="btn" data-dn="stop">⏹ ' + esc(T('Stopp')) + '</button>' : '');
+                btns.innerHTML = playing ? '<button type="button" class="btn btn-danger dn-big" data-dn="stop">\uE036 ' + esc(T('Stopp')) + '</button>' + (av ? '' : ' <button type="button" class="btn" data-dn="pause">\uE035 ' + esc(T('Pause')) + '</button>')
+                    : '<button type="button" class="btn btn-gold dn-big" data-dn="play"' + (l || av ? '' : ' disabled') + '>▶ ' + esc(pausedMid ? T('Weiter') : T('Start')) + '</button>' + (pausedMid ? ' <button type="button" class="btn" data-dn="stop">\uE036 ' + esc(T('Stopp')) + '</button>' : '');
             }
         }
         const tm = box.querySelector('[data-dn-time]'); if (tm) tm.textContent = fmtT(t) + ' / ' + fmtT(d);
@@ -412,20 +412,20 @@
         if (sk) { sk.max = Math.max(1, Math.round(d * 10) / 10); sk.disabled = !d; if (!dragging) sk.value = String(t); }
         const vn = box.querySelector('[data-dn-vmdname]');
         if (vn && !force) vn.textContent = l ? (l.name || '') + ' · ' + fmtT(l.duration) + (l.kind && l.kind !== 'motion' ? ' · ' + T('keine Körper-Bewegung') : '') : T('Noch keine Datei geladen.');
-        const cb = box.querySelector('[data-dn-cal]'); if (cb) { cb.textContent = cal ? '✕ ' + T('Abbrechen') + ' (' + cal + ')' : '🎯 ' + T('Kalibrieren'); cb.dataset.dn = cal ? 'cal-stop' : 'cal'; }
+        const cb = box.querySelector('[data-dn-cal]'); if (cb) { cb.textContent = cal ? '✕ ' + T('Abbrechen') + ' (' + cal + ')' : '\uE070 ' + T('Kalibrieren'); cb.dataset.dn = cal ? 'cal-stop' : 'cal'; }
         const cn = box.querySelector('[data-dn-calnote]'); if (cn) cn.textContent = cal ? T('Bleib stehen – Kalibrierung in') + ' ' + cal + ' s' : T('Stell dich aufrecht hin, Blick nach vorne, dann drück Kalibrieren.');
         const s = box.querySelector('[data-dn-status]'); if (s) { const h = statusHtml(); if (s.dataset.h !== h) { s.dataset.h = h; s.innerHTML = h; } }
     }
     function statusHtml() {
         const vr = !!(st && (st.vr && typeof st.vr === 'object' ? st.vr.running : st.vr)), osc = !!(st && st.osc), n = num(st && st.sending, 0);
-        const row = (ok, label, why) => '<li class="dn-st ' + (ok ? 'ok' : 'off') + '"><span aria-hidden="true">' + (ok ? '✔' : '✕') + '</span> <b>' + esc(T(label)) + '</b> <span class="small muted">' + esc(ok ? T('ja') : T(why)) + '</span></li>';
+        const row = (ok, label, why) => '<li class="dn-st ' + (ok ? 'ok' : 'off') + '"><span aria-hidden="true">' + (ok ? '\uE00C' : '✕') + '</span> <b>' + esc(T(label)) + '</b> <span class="small muted">' + esc(ok ? T('ja') : T(why)) + '</span></li>';
         const hints = [];
         if (avatar()) {
             const sent = num(st && st.avatar && st.avatar.sent, 0);
             if (!osc) hints.push(T('In VRChat OSC einschalten (Aktionsmenü → Optionen → OSC).'));   // Hinweis zur Tanz-Ebene steht in der Modus-Kachel
             return '<ul class="dn-stl">' + row(osc, 'OSC an', 'nein') + row(playing && sent > 0, 'Avatar-Tanz läuft', playing ? 'noch nicht' : 'nein') + '</ul>'
                 + (playing && sent ? '<p class="small">' + esc('NexusDance = ' + sent) + '</p>' : '')
-                + (hints.length ? '<ul class="dn-hints">' + hints.map(h => '<li>💡 ' + esc(h) + '</li>').join('') + '</ul>' : '')
+                + (hints.length ? '<ul class="dn-hints">' + hints.map(h => '<li>\uE06B ' + esc(h) + '</li>').join('') + '</ul>' : '')
                 + (st && st.last_stop && !playing ? '<p class="small muted">' + esc(T('Zuletzt gestoppt')) + ': ' + esc(T(String(st.last_stop))) + '</p>' : '');
         }
         if (!vr) hints.push(T('SteamVR läuft nicht – du siehst nur die Vorschau, es werden keine Tracker gesendet.'));
@@ -434,7 +434,7 @@
         if (st && Array.isArray(st.hints)) st.hints.forEach(h => hints.push(String(h)));
         return '<ul class="dn-stl">' + row(vr, 'VR aktiv', 'nein') + row(osc, 'OSC an', 'nein') + row(playing && n > 0, 'Tracker senden', playing ? 'noch nicht' : 'nein') + '</ul>'
             + (playing && n ? '<p class="small">' + esc(n + ' ' + T('Tracker werden gesendet.')) + '</p>' : '')
-            + (hints.length ? '<ul class="dn-hints">' + hints.map(h => '<li>💡 ' + esc(h) + '</li>').join('') + '</ul>' : '')
+            + (hints.length ? '<ul class="dn-hints">' + hints.map(h => '<li>\uE06B ' + esc(h) + '</li>').join('') + '</ul>' : '')
             + (st && st.last_stop && !playing ? '<p class="small muted">' + esc(T('Zuletzt gestoppt')) + ': ' + esc(T(String(st.last_stop))) + '</p>' : '');
     }
 
