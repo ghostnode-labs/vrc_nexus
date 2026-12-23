@@ -39,7 +39,7 @@ const AUSNAHMEN = {
     'vrc-nexus/renderer/js/nexus-tools9.js': [2, NOTIZ + ', Vorgabe-Text des Timers in der Chatbox'],
     'vrc-nexus/renderer/js/nexus-translate.js': [16, WAHL],
     'vrc-nexus/renderer/js/nexus.js': [2, NOTIZ],
-    'vrc-nexus/backend/account.js': [1, NOTIZ], 'vrc-nexus/backend/gnaccount.js': [1, 'Seite im externen Browser; Datei gleich wie in D2 Nexus'], 'vrc-nexus/backend/admin.js': [31, CHATBOX], 'vrc-nexus/backend/app.js': [6, NOTIZ + '; 18+-Zeile im Changelog'],
+    'vrc-nexus/backend/account.js': [1, NOTIZ], 'vrc-nexus/backend/extra.js': [1, 'gespeicherter Benachrichtigungs-Text (Einladung mit Weltname)'], 'vrc-nexus/backend/gnaccount.js': [1, 'Seite im externen Browser; Datei gleich wie in D2 Nexus'], 'vrc-nexus/backend/admin.js': [31, CHATBOX], 'vrc-nexus/backend/app.js': [6, NOTIZ + '; 18+-Zeile im Changelog'],
     'vrc-nexus/backend/buttons.js': [6, 'gespeicherte Vorgabe-Knöpfe (Anzeige über GN_Z.sym)'], 'vrc-nexus/backend/chat.js': [24, 'Chat-Verlauf und Zitate (Nachrichten)'],
     'vrc-nexus/backend/chatmods.js': [60, CHATBOX], 'vrc-nexus/backend/clips.js': [1, NOTIZ], 'vrc-nexus/backend/coach.js': [12, NOTIZ], 'vrc-nexus/backend/comfort.js': [8, NOTIZ + ', ' + CHATBOX],
     'vrc-nexus/backend/companion.js': [14, CHATBOX], 'vrc-nexus/backend/diag.js': [5, 'Export-Bericht'], 'vrc-nexus/backend/diary.js': [18, 'Stimmungen von Menschen, Export-Datei'],

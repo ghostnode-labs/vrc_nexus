@@ -163,7 +163,7 @@ class Extra {
         let d = n.details || {};
         if (typeof d === 'string') { try { d = JSON.parse(d) || {}; } catch (e) { d = {}; } }
         let msg = str(n.message);
-        if (d.worldName) msg = ('\uE03D ' + d.worldName + (msg ? ' · ' + msg : '')).trim();
+        if (d.worldName) msg = ('🌐 ' + d.worldName + (msg ? ' · ' + msg : '')).trim();
         for (const k of ['inviteMessage', 'requestMessage', 'responseMessage']) if (d[k]) msg = (msg + ' „' + d[k] + '“').trim();
         return { id: str(n.id), src: 'v1', type: str(n.type), created: U.ts(n.created_at) || now(), sender_id: str(n.senderUserId), sender_name: str(n.senderUsername),
             group_id: '', group_name: '', image: '', title: '', message: cut(msg, 1000), link: '', responses: [], seen: !!n.seen, can_delete: true };

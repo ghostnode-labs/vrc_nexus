@@ -78,8 +78,7 @@ class Remote {
         if (req.method === 'GET' && url.pathname === '/state') {
             const n = this.app.nsfw.state();
             return this.json(res, 200, { private: n.private, pairs: (n.cfg && n.cfg.pairs || []).map(p => ({ name: p.name, nsfw: n.current_avatar === p.nsfw })), boundaries: !!(n.cfg && (n.cfg.yes || n.cfg.maybe || n.cfg.no)),
-                // Überraschung: welches Muster läuft, bleibt auch in den Daten geheim
-                toys: n.toys && n.toys.pattern && n.toys.pattern.surprise ? Object.assign({}, n.toys, { pattern: Object.assign({}, n.toys.pattern, { id: '' }) }) : n.toys, world: this.app.game.state.worldName || '' });
+                toys: n.toys, world: this.app.game.state.worldName || '' });
         }
         if (req.method === 'POST' && url.pathname === '/act') {
             let d; try { d = JSON.parse(body || '{}'); } catch (e) { throw new UserError('Ungültig.'); }

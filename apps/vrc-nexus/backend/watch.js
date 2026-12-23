@@ -295,7 +295,7 @@ class Watch {
         const p = t.pat, pn = p ? (p.surprise ? '🎁 Überraschung' : (patterns.find(x => x.id === p.id) || { name: '?' }).name) : '';
         return { connected: t.state === 'verbunden' || !!t.ws, devices: t.devices ? t.devices.size : 0, consent: t.consent || 'green',
             level: t.manual ? pct(t.manual) : 0, out: t.cur ? pct(t.cur) : 0,
-            pattern: p ? { id: p.id, name: pn, left: p.until ? Math.max(0, Math.round((p.until - Date.now()) / 1000)) : 0 } : null,
+            pattern: p ? { id: p.surprise ? '' : p.id, name: pn, left: p.until ? Math.max(0, Math.round((p.until - Date.now()) / 1000)) : 0 } : null,
             paused: !!(t.paused && Date.now() < t.paused.until), patterns };
     }
 

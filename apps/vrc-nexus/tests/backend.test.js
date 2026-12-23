@@ -4894,7 +4894,7 @@ test('8.2: Uhr – 18+-Freigabe beim Koppeln (nur wenn der PC frei ist, weg bei 
         x = await call('/watch/action', { a: 'toy_pattern', id: 'welle' }, w2.token); assert.ok(x.j.ok && x.j.state.toys.pattern && x.j.state.toys.pattern.id === 'welle');
         x = await call('/watch/action', { a: 'toy_pattern', id: 'gibtsnicht' }, w2.token); assert.ok(x.status === 400 && /Unbekannt/.test(x.j.error));
         x = await call('/watch/action', { a: 'toy_pattern_stop' }, w2.token); assert.strictEqual(x.j.state.toys.pattern, null);
-        x = await call('/watch/action', { a: 'toy_surprise' }, w2.token); assert.ok(x.j.state.toys.pattern && /Überraschung/.test(x.j.state.toys.pattern.name), 'Muster bleibt geheim');
+        x = await call('/watch/action', { a: 'toy_surprise' }, w2.token); assert.ok(x.j.state.toys.pattern && /Überraschung/.test(x.j.state.toys.pattern.name) && !x.j.state.toys.pattern.id, 'Muster bleibt geheim');
         x = await call('/watch/action', { a: 'toys_stop' }, w2.token); assert.strictEqual(x.j.state.toys.pattern, null);
         // Geräte-Schalter „🔞 ausblenden“ bleibt erhalten
         const id2 = app.watch.cfg().devices.find(d => d.name === 'Uhr 2').id;
