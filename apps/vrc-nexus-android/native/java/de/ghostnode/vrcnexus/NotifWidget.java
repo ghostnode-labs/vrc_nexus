@@ -25,7 +25,7 @@ public class NotifWidget extends AppWidgetProvider {
         JSONObject o = WidgetKit.data(ctx);
         int n = o == null ? 0 : o.optInt("notifs", 0), count = WidgetCfg.num(ctx, id, "count", 4, 1, 6);
         boolean msg = WidgetCfg.on(ctx, id, "msg", true);
-        String head = "🔔 " + WidgetKit.L(o, "notifs", "Benachrichtigungen");
+        String head = WidgetKit.L(o, "notifs", "Benachrichtigungen");
         StringBuilder sb = new StringBuilder();
         JSONArray it = o == null ? null : o.optJSONArray("notif_items");
         if (it != null) for (int i = 0; i < it.length() && i < count; i++) {
@@ -34,7 +34,7 @@ public class NotifWidget extends AppWidgetProvider {
             String m = msg ? x.optString("message", "") : "";
             sb.append(sb.length() > 0 ? "\n" : "").append("• ").append(x.optString("title", "")).append(m.isEmpty() ? "" : ": " + m);
         }
-        if (sb.length() == 0) sb.append(o == null ? WidgetKit.L(o, "no_data", "Noch keine Daten – App einmal öffnen.") : WidgetKit.L(o, "no_notifs", "Alles gelesen 🎉"));
+        if (sb.length() == 0) sb.append(o == null ? WidgetKit.L(o, "no_data", "Noch keine Daten – App einmal öffnen.") : WidgetKit.L(o, "no_notifs", "Alles gelesen"));
         v.setTextViewText(R.id.wn_head, head);
         v.setTextViewText(R.id.wn_count, n > 0 && WidgetCfg.on(ctx, id, "badge", true) ? String.valueOf(n) : "");
         v.setTextViewText(R.id.wn_list, sb.toString());

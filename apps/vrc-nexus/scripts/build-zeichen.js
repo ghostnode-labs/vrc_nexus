@@ -188,6 +188,12 @@ const files = {
     'renderer/js/gn-zeichen.js': Buffer.from(js()),
     'backend/zeichen.js': Buffer.from(js()),
 };
+// Android: dieselben Motive als Vektorbilder für die Homescreen-Widgets (dort gibt es unsere Schrift nicht)
+const ANDROID = { personen: '#8B9AAE', kalender: '#8B9AAE', haus: '#8B9AAE', zahnrad: '#8B9AAE', glocke: '#8B9AAE', monitor: '#8B9AAE', herz: '#FF5C7A', stopp: '#FF5C7A' };
+for (const [name, farbe] of Object.entries(ANDROID)) {
+    const pfade = UI.find(([n]) => n === name)[1].split(';').map(f => '    <path android:fillColor="' + farbe + '" android:fillType="evenOdd" android:pathData="' + pathData(f) + '" />\n').join('');
+    files['../vrc-nexus-android/native/res/drawable/gn_' + name + '.xml'] = Buffer.from('<?xml version="1.0" encoding="utf-8"?>\n<!-- erzeugt von apps/vrc-nexus/scripts/build-zeichen.js -->\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="18dp" android:height="18dp" android:viewportWidth="24" android:viewportHeight="24">\n' + pfade + '</vector>\n');
+}
 module.exports = { files, code, dots };
 if (require.main === module) {
     const check = process.argv.includes('--check');

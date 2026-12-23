@@ -28,7 +28,7 @@ import org.json.JSONObject;
 
 /**
  * 7.3.3: Einstellungen für ein einzelnes Homescreen-Widget.
- * Öffnet sich beim Hinzufügen (ältere Android-Versionen), über „Widget anpassen“ (Android 12+) und über ⚙ im Widget.
+ * Öffnet sich beim Hinzufügen (ältere Android-Versionen), über „Widget anpassen“ (Android 12+) und über das Zahnrad im Widget.
  * Zurück ohne Speichern behält das Widget mit den bisherigen Werten. Texte kommen übersetzt aus der App (Feld „L“), sonst Deutsch.
  */
 public class WidgetConfigActivity extends Activity {
@@ -66,12 +66,12 @@ public class WidgetConfigActivity extends Activity {
         t.setPadding(0, 0, 0, dp(10));
         root.addView(t);
 
-        LinearLayout look = card(root, "🎨 " + L("cfg_look", "Aussehen"));
+        LinearLayout look = card(root, L("cfg_look", "Aussehen"));
         radio(look, L("cfg_theme", "Design"), "theme", WidgetCfg.THEMES, new String[] { L("theme_dark", "Dunkel"), L("theme_light", "Hell"), L("theme_clear", "Durchsichtig") }, "dark");
         radio(look, L("cfg_size", "Schriftgröße"), "size", WidgetCfg.SIZES, new String[] { L("size_s", "Klein"), L("size_m", "Normal"), L("size_l", "Groß") }, "m");
         if (!"QuickWidget".equals(kind)) check(look, L("cfg_foot", "„Stand“ (Uhrzeit der Daten) zeigen"), "foot", true);
 
-        LinearLayout c = card(root, "⚙ " + L("cfg_content", "Inhalt"));
+        LinearLayout c = card(root, L("cfg_content", "Inhalt"));
         switch (kind) {
             case "NexusWidget":
                 slider(c, L("cfg_rows", "Freunde in der Liste"), "rows", 5, 0, 8);
@@ -87,7 +87,7 @@ public class WidgetConfigActivity extends Activity {
                 break;
             case "EventWidget":
                 slider(c, L("cfg_count", "Anzahl Events"), "count", 3, 1, 6);
-                check(c, L("cfg_star", "Nur Gruppen, denen ich folge (⭐)"), "star", false);
+                check(c, L("cfg_star", "Nur Gruppen, denen ich folge"), "star", false);
                 check(c, L("cfg_anniv", "Jubiläen und Geburtstage"), "anniv", true);
                 tap(c, "calendar");
                 break;
@@ -101,7 +101,7 @@ public class WidgetConfigActivity extends Activity {
                 String[] labels = new String[QuickWidget.SLOTS.length];
                 for (int i = 0; i < labels.length; i++) labels[i] = QuickWidget.icon(QuickWidget.SLOTS[i]) + " " + QuickWidget.label(o, QuickWidget.SLOTS[i]);
                 for (int i = 0; i < 4; i++) spinner(c, L("cfg_btn", "Knopf") + " " + (i + 1), "b" + (i + 1), QuickWidget.SLOTS, labels, QuickWidget.DEFAULTS[i]);
-                check(c, L("cfg_panic", "🛑 Panik-Knopf zeigen"), "panic", true);
+                check(c, L("cfg_panic", "Panik-Knopf zeigen"), "panic", true);
                 break;
             default:
                 c.addView(text(L("cfg_unknown", "Dieses Widget hat keine weiteren Einstellungen."), 13, MUTED));
@@ -237,9 +237,9 @@ public class WidgetConfigActivity extends Activity {
     }
     private static String tabName(String t) {
         switch (t) {
-            case "home": return "🏠 Start"; case "friends": return "👥 Freunde"; case "community": return "🫂 Community"; case "clubs": return "🏠 Clubs";
-            case "calendar": return "📅 Kalender"; case "notifs": return "🔔 Benachrichtigungen"; case "buttons": return "🎛 Knöpfe"; case "pc": return "🖥 PC";
-            case "nsfw": return "🔞 18+"; case "settings": return "⚙ Einstellungen"; default: return t;
+            case "home": return "Start"; case "friends": return "Freunde"; case "community": return "Community"; case "clubs": return "Clubs";
+            case "calendar": return "Kalender"; case "notifs": return "Benachrichtigungen"; case "buttons": return "Knöpfe"; case "pc": return "PC";
+            case "nsfw": return "18+"; case "settings": return "Einstellungen"; default: return t;
         }
     }
 

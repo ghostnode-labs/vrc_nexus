@@ -26,12 +26,12 @@
         }
         if (d.kinds[b.kind] && d.kinds[b.kind][2] === 'Anzeige') f += '<p class="nx-hint">' + esc(T('Zeigt den aktuellen Wert und öffnet beim Antippen den passenden Bereich.')) +  '</p>';
         return '<form class="nc-card bt-form"><h4>✎ ' + esc(T('Knopf')) + '</h4>'
-            + '<div class="nc-row"><input type="text" name="icon" maxlength="4" value="' + esc(b.icon) + '" style="width:64px;text-align:center"><input type="text" name="label" maxlength="30" placeholder="' + esc(T('Beschriftung')) + '" value="' + esc(b.label) + '" style="flex:1"></div>'
+            + '<div class="nc-row"><input type="text" name="icon" maxlength="4" value="' + esc(window.GN_Z.sym(b.icon)) + '" style="width:64px;text-align:center"><input type="text" name="label" maxlength="30" placeholder="' + esc(T('Beschriftung')) + '" value="' + esc(b.label) + '" style="flex:1"></div>'
             + '<div class="bt-colors">' + d.colors.map(c => '<button type="button" class="bt-c bt-' + (c || 'none') + (c === b.color ? ' on' : '') + '" data-bcol="' + c + '" title="' + esc(c || T('Standard')) + '"></button>').join('') + '</div>'
             + '<select name="kind">' + Object.entries(k).map(([key, v]) => '<option value="' + key + '"' + (key === b.kind ? ' selected' : '') + '>' + v[0] + ' ' + esc(T(v[1])) + ' (' + esc(T(v[2])) + ')</option>').join('') + '</select>' + f
             + '<div class="nc-row"><button type="button" class="btn btn-sm" data-bmv="-1">◀</button><button type="button" class="btn btn-sm" data-bmv="1">▶</button>'
             + (d.cfg.pages.length > 1 ? '<select name="topage" data-bpage="1"><option value="">' + esc(T('auf Seite …')) + '</option>' + d.cfg.pages.map((p, i) => i === page ? '' : '<option value="' + i + '">' + esc(p.name) + '</option>').join('') + '</select>' : '')
-            + '<button type="button" class="btn btn-sm btn-danger" data-bdel="1" style="margin-left:auto">\uE001</button><button class="btn btn-sm btn-gold">' + esc(T('Fertig')) + '</button></div></form>';
+            + '<button title="Knopf löschen" aria-label="Knopf löschen" type="button" class="btn btn-sm btn-danger" data-bdel="1" style="margin-left:auto">\uE001</button><button class="btn btn-sm btn-gold">' + esc(T('Fertig')) + '</button></div></form>';
     }
     function render() {
         if (!box || !d) return;
@@ -44,7 +44,7 @@
                 + '<label class="small">' + esc(T('Spalten')) + ' <select data-bcols="1">' + [2, 3, 4, 5, 6].map(n => '<option' + (n === d.cfg.cols ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>'
                 + '<button type="button" class="nc-link" data-breset="1">' + esc(T('Beispiel-Knöpfe')) + '</button></div>' : '')
             + '<div class="bt-grid' + (edit ? ' editing' : '') + '" style="--cols:' + d.cfg.cols + '">' + p.buttons.map(x => '<button type="button" class="bt-key bt-' + (x.color || 'none') + (x.id === sel ? ' sel' : '') + '" data-bid="' + esc(x.id) + '">'
-                + '<span class="bt-ic">' + esc(x.icon) + '</span>' + (live[x.id] !== undefined ? '<b class="bt-v">' + esc(live[x.id]) + '</b>' : '') + '<span class="bt-l">' + esc(x.label || T(d.kinds[x.kind][1])) + '</span>' + (edit ? '<i>✎</i>' : '') + '</button>').join('')
+                + '<span class="bt-ic">' + esc(window.GN_Z.sym(x.icon)) + '</span>' + (live[x.id] !== undefined ? '<b class="bt-v">' + esc(live[x.id]) + '</b>' : '') + '<span class="bt-l">' + esc(x.label || T(d.kinds[x.kind][1])) + '</span>' + (edit ? '<i>✎</i>' : '') + '</button>').join('')
             + (!p.buttons.length ? '<p class="vx-empty">' + esc(T('Noch keine Knöpfe – „Bearbeiten“ → „＋ Knopf“.')) + '</p>' : '') + '</div>'
             + (edit && b ? form(b) : '')
             + '<p class="vx-small">' + esc(T('Status, Avatar, Freunde und Instanzen laufen über die VRChat-API, OSC-Knöpfe über die eigene OSC-Verbindung des Handys (Menü → \uE057 OSC).')) + ' · ' + esc(T('Idee von Natsu')) + ' \uE06B</p>';
@@ -88,7 +88,7 @@
             if (t.matches('[data-bpage]') && t.value !== '') { readForm(t.form, b); p.buttons.splice(p.buttons.indexOf(b), 1); d.cfg.pages[+t.value].buttons.push(b); sel = ''; return save(true); }
             if (t.name === 'kind') {
                 const old = d.kinds[b.kind] ? d.kinds[b.kind][0] : '';
-                const keep = b.icon && b.icon !== old && b.icon !== '\uE02E';
+                const keep = b.icon && window.GN_Z.sym(b.icon) !== window.GN_Z.sym(old) && window.GN_Z.sym(b.icon) !== window.GN_Z.sym('⭐');   // alte Knöpfe haben das Emoji gespeichert
                 readForm(t.form, b);
                 if (!keep && d.kinds[b.kind]) b.icon = d.kinds[b.kind][0];     // Symbol passend zur Aktion, solange kein eigenes gewählt ist
                 return render();

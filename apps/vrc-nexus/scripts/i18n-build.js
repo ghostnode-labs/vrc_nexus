@@ -22,6 +22,12 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.tsv')).sort()) {
         n++;
     });
 }
+// Tooltips, Auswahllisten und Benachrichtigungen bekommen reinen Text (ohne unsere Zeichen) → dafür dieselben Einträge ohne Zeichen
+const Z = require('../backend/zeichen');
+for (const l of Object.keys(out)) for (const [k, v] of Object.entries(out[l])) {
+    const rein = Z.klar(k).replace(/\s+/g, ' ').trim();
+    if (rein && rein !== k && out[l][rein] === undefined) out[l][rein] = Z.klar(v).replace(/\s+/g, ' ').trim();
+}
 const js = '/* automatisch erzeugt von scripts/i18n-build.js – nicht von Hand bearbeiten, sondern renderer/i18n/*.tsv */\n'
     + 'window.NexusDict = ' + JSON.stringify(Object.assign(out, { rx: {} })) + ';\n';
 fs.writeFileSync(path.join(__dirname, '..', 'renderer', 'js', 'i18n-dict.js'), js);

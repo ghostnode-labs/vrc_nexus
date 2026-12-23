@@ -25,12 +25,24 @@
     function klar(s) {
         if (typeof s !== 'string' || !PUA.test(s)) return s;
         const t = s.replace(AMPEL, (m, z) => WORT[z] + ' = ');
-        const out = t.replace(/[\uE000-\uE1FF] ?/g, '');
+        const out = t.replace(/ ?[(（][\uE000-\uE1FF\s]+[)）]/g, '').replace(/[\uE000-\uE1FF] ?/g, '');   // „(Zeichen)“ verschwindet samt Klammern
         return out.trim() ? out.replace(/ +$/, '') : '';
     }
-    /** wie klar(), für ganze Datensätze (Parameter aus der Oberfläche) */
+    // Zeichen → Ausgangs-Emoji (erstes je Zeichen): Ein Wert, der NUR aus einem Zeichen besteht, ist eine gespeicherte Angabe
+    // (Symbol eines Knopfs, Arbeitsbereichs …). Sie bleibt als Emoji erhalten – angezeigt wird sie über sym() wieder als Zeichen.
+    const rueck = {};
+    for (const [e, n] of Object.entries(D.map)) { const z = Object.hasOwn(D.code, n) && String.fromCharCode(D.code[n]); if (z && !rueck[z]) rueck[z] = e; }
+    for (const [e, [z]] of Object.entries(D.dots)) rueck[z] = e;
+    const wert = s => [...s.trim()].map(z => rueck[z] || '').join('');
+    /** Parameter aus der Oberfläche: nur-Zeichen-Werte (auch in JSON) zurück zum Emoji, Zeichen in Sätzen entfernen */
+    function eingabe(s) {
+        if (!PUA.test(s)) return s;
+        if (NUR.test(s)) return wert(s);
+        return klar(s.replace(/"([\uE000-\uE1FF]+)"/g, (m, z) => JSON.stringify(wert(z))));
+    }
+    /** wie eingabe(), für ganze Datensätze */
     function klarAlles(v, tiefe = 0) {
-        if (typeof v === 'string') return klar(v);
+        if (typeof v === 'string') return eingabe(v);
         if (!v || typeof v !== 'object' || tiefe > 6) return v;
         if (Array.isArray(v)) return v.map(x => klarAlles(x, tiefe + 1));
         if (Object.getPrototypeOf(v) !== Object.prototype && Object.getPrototypeOf(v) !== null) return v;
@@ -47,7 +59,7 @@
         if (Object.hasOwn(D.map, k)) return zeichen(D.map[k]) || String(v);
         return String(v || '');
     }
-    const api = { klar, klarAlles, sym, zeichen, name: z => name[z] || '' };
+    const api = { klar, klarAlles, eingabe, sym, zeichen, name: z => name[z] || '' };
     if (typeof module === 'object' && module.exports) module.exports = api;
     global.GN_Z = api;
     const doc = global.document;

@@ -26,16 +26,16 @@ public class PulseWidget extends AppWidgetProvider {
         boolean world = WidgetCfg.on(ctx, id, "world", true), players = WidgetCfg.on(ctx, id, "players", true);
         if (pc != null && pc.optBoolean("paired", false)) {
             int bpm = pc.optInt("bpm", 0);
-            big = bpm > 0 ? "❤ " + bpm : "❤ –";
+            big = bpm > 0 ? bpm + " bpm" : "–";
             long now = System.currentTimeMillis() / 1000, at = pc.optLong("at", 0);
-            String name = "🖥 " + pc.optString("name", "PC");
-            if (!pc.optString("error", "").isEmpty()) line = "⚠ " + pc.optString("error");
+            String name = pc.optString("name", "PC");
+            if (!pc.optString("error", "").isEmpty()) line = WidgetKit.L(o, "error", "Fehler") + ": " + pc.optString("error");
             else if (at > 0 && now - at > 600) line = WidgetKit.L(o, "pc_old", "PC gerade nicht erreichbar");
             else if (!pc.optBoolean("running", false)) line = name + " · " + WidgetKit.L(o, "vrc_off", "VRChat aus");
-            else if (pc.optBoolean("private", false)) line = name + " · 🔒 " + WidgetKit.L(o, "private", "Privat-Modus");
-            else if (world) line = "🌐 " + pc.optString("world", "") + (players ? " · 👥 " + pc.optInt("players", 0) : "");
-            else line = name + (players ? " · 👥 " + pc.optInt("players", 0) : "");
-            if (pc.optBoolean("sleeping", false) && WidgetCfg.on(ctx, id, "sleep", true)) sub = "😴 " + WidgetKit.L(o, "sleep", "Schlafmodus an");
+            else if (pc.optBoolean("private", false)) line = name + " · " + WidgetKit.L(o, "private", "Privat-Modus");
+            else if (world) line = pc.optString("world", "") + (players ? " · " + pc.optInt("players", 0) + " " + WidgetKit.L(o, "players", "Spieler") : "");
+            else line = name + (players ? " · " + pc.optInt("players", 0) + " " + WidgetKit.L(o, "players", "Spieler") : "");
+            if (pc.optBoolean("sleeping", false) && WidgetCfg.on(ctx, id, "sleep", true)) sub = WidgetKit.L(o, "sleep", "Schlafmodus an");
         }
         String foot = WidgetCfg.on(ctx, id, "foot", true) ? WidgetKit.foot(o) : "";
         v.setTextViewText(R.id.wp_bpm, big);

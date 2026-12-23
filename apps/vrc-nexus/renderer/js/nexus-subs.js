@@ -181,7 +181,7 @@
         e.preventDefault();
         const data = {};
         for (const el of e.target.elements) if (el.name) data[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value;
-        const so = e.target.elements.source; if (so) data.source_label = (so.selectedOptions[0] ? so.selectedOptions[0].textContent : '').replace(/^\S+\s/, '');
+        const so = e.target.elements.source; if (so) data.source_label = (so.selectedOptions[0] ? so.selectedOptions[0].textContent : '').trim();   // Auswahllisten zeigen reinen Text
         if (cap && st && data.source !== st.cfg.source) { stop(); setTimeout(start, 400); }   // Quelle gewechselt → neu starten
         api('subs_cfg', data).then(d => { st = d; toast(d.msg); document.activeElement.blur(); if (!d.cfg.enabled) stop(); render(); }).catch(x => toast('\uE01E ' + x.message, true));
     });

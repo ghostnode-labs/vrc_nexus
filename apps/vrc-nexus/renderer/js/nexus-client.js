@@ -47,48 +47,48 @@
             <div class="nc-kpis" id="ncKpis"></div>
             <nav class="nc-sub" id="ncSub">
                 <span class="nc-subsec" role="separator">Live</span>
-                <button type="button" class="chip" data-sub="live">📡 Live &amp; OSC</button>
-                <button type="button" class="chip" data-sub="mods">🧩 Chatbox-Module</button>
-                <button type="button" class="chip" data-sub="heart">💓 Puls</button>
-                <button type="button" class="chip" data-sub="cam">📷 Kamera</button>
+                <button type="button" class="chip" data-sub="live">\uE057 Live &amp; OSC</button>
+                <button type="button" class="chip" data-sub="mods">\uE05E Chatbox-Module</button>
+                <button type="button" class="chip" data-sub="heart">\uE02F Puls</button>
+                <button type="button" class="chip" data-sub="cam">\uE046 Kamera</button>
                 <span class="nc-subsec" role="separator">Avatar &amp; OSC</span>
-                <button type="button" class="chip" data-sub="params">🎚 Parameter</button>
-                <button type="button" class="chip" data-sub="debug">🐞 Avatar-Debugger</button>
-                <button type="button" class="chip" data-sub="osclog">🧾 OSC-Log</button>
-                <button type="button" class="chip" data-sub="osctools">🧰 OSC-Werkzeuge</button>
+                <button type="button" class="chip" data-sub="params">\uE03B Parameter</button>
+                <button type="button" class="chip" data-sub="debug">\uE03C Avatar-Debugger</button>
+                <button type="button" class="chip" data-sub="osclog">\uE044 OSC-Log</button>
+                <button type="button" class="chip" data-sub="osctools">\uE03C OSC-Werkzeuge</button>
                 <span class="nc-subsec" role="separator">Stimme &amp; Übersetzung</span>
-                <button type="button" class="chip" data-sub="speech">🎙 Spracheingabe</button>
-                <button type="button" class="chip" data-sub="tts">🔊 Sprachausgabe</button>
-                <button type="button" class="chip" data-sub="subs">🈯 Übersetzer</button>
+                <button type="button" class="chip" data-sub="speech">\uE04B Spracheingabe</button>
+                <button type="button" class="chip" data-sub="tts">\uE049 Sprachausgabe</button>
+                <button type="button" class="chip" data-sub="subs">\uE03D Übersetzer</button>
                 <span class="nc-subsec" role="separator">Automatik &amp; Komfort</span>
-                <button type="button" class="chip" data-sub="macros">⚡ Makros</button>
-                <button type="button" class="chip" data-sub="auto">🤖 Automatik</button>
-                <button type="button" class="chip" data-sub="comfort">🌙 Komfort</button>
-                <button type="button" class="chip nc-pc-only" data-sub="space">🚀 VR-Bewegung</button>
+                <button type="button" class="chip" data-sub="macros">\uE065 Makros</button>
+                <button type="button" class="chip" data-sub="auto">\uE06E Automatik</button>
+                <button type="button" class="chip" data-sub="comfort">\uE068 Komfort</button>
+                <button type="button" class="chip nc-pc-only" data-sub="space">\uE065 VR-Bewegung</button>
                 <span class="nc-subsec" role="separator">Stream &amp; Poster</span>
-                <button type="button" class="chip nc-pc-only" data-sub="obs">🎥 OBS</button>
-                <button type="button" class="chip" data-sub="posters">🖼 Poster</button>
+                <button type="button" class="chip nc-pc-only" data-sub="obs">\uE047 OBS</button>
+                <button type="button" class="chip" data-sub="posters">\uE045 Poster</button>
                 <span class="nc-subsec" role="separator">Verlauf</span>
-                <button type="button" class="chip" data-sub="log">📜 Spiel-Log</button>
-                <button type="button" class="chip" data-sub="people">🧑‍🤝‍🧑 Getroffen</button>
-                <button type="button" class="chip" data-sub="visits">🌐 Besuche</button>
+                <button type="button" class="chip" data-sub="log">\uE044 Spiel-Log</button>
+                <button type="button" class="chip" data-sub="people">\uE03A Getroffen</button>
+                <button type="button" class="chip" data-sub="visits">\uE03D Besuche</button>
             </nav>
             <div class="nc-pane" data-p="live">
                 <div class="nc-grid">
                     <form class="nc-card" id="ncChat">
-                        <h4>💬 Chatbox</h4>
+                        <h4>\uE03F Chatbox</h4>
                         <textarea name="text" maxlength="400" rows="3" placeholder="Text für die VRChat-Chatbox (144 Zeichen je Nachricht, längere werden aufgeteilt) – Platzhalter wie {uhr} {musik} gehen auch"></textarea>
                         <div class="cbx-prev" id="cbxPrev" hidden></div>
                         <div class="nc-row"><span class="muted small" id="ncChatN">0 / 144</span>
                             <label class="check small"><input type="checkbox" name="sound" checked> Ton</label>
-                            <button type="button" class="btn btn-sm" data-typing="1" title="Tipp-Anzeige ein">⌨️ tippt …</button>
-                            <button type="button" class="btn btn-sm" data-typing="0" title="Tipp-Anzeige aus">⌨️ aus</button>
+                            <button type="button" class="btn btn-sm" data-typing="1" title="Tipp-Anzeige ein">\uE05A tippt …</button>
+                            <button type="button" class="btn btn-sm" data-typing="0" title="Tipp-Anzeige aus">\uE05A aus</button>
                             <button class="btn btn-sm btn-gold">Senden</button></div>
                         <button type="button" class="nc-link" data-save="chatbox">☆ als Schnellknopf speichern</button>
                     </form>
                     <div class="nc-card" id="cbxBox"></div>
                     <form class="nc-card" id="ncParam">
-                        <h4>🎛️ Avatar-Parameter</h4>
+                        <h4>\uE03B Avatar-Parameter</h4>
                         <div class="nc-row"><input type="text" name="name" placeholder="Parametername, z. B. Ears_Wiggle" list="ncParamList" required>
                             <select name="type"><option value="bool">An/Aus</option><option value="int">Ganzzahl</option><option value="float">Kommazahl</option></select></div>
                         <datalist id="ncParamList"></datalist>
@@ -96,26 +96,26 @@
                         <div class="nc-row"><button class="btn btn-sm btn-gold">Setzen</button><button type="button" class="nc-link" data-save="param">☆ als Schnellknopf speichern</button></div>
                     </form>
                     <div class="nc-card">
-                        <h4>🎮 Eingaben</h4>
+                        <h4>\uE05C Eingaben</h4>
                         <div class="nc-inputs">
                             <button type="button" class="btn btn-sm" data-input="Jump">⤒ Springen</button>
-                            <button type="button" class="btn btn-sm" data-input="Voice">🎙️ Mikro an/aus</button>
+                            <button type="button" class="btn btn-sm" data-input="Voice">\uE04B Mikro an/aus</button>
                             <button type="button" class="btn btn-sm" data-input="LookLeft">↶ Drehen</button>
                             <button type="button" class="btn btn-sm" data-input="LookRight">↷ Drehen</button>
                             <button type="button" class="btn btn-sm" data-input="QuickMenuToggleLeft">☰ Schnellmenü</button>
                         </div>
-                        <h4 style="margin-top: 14px;">⭐ Schnellknöpfe</h4>
+                        <h4 style="margin-top: 14px;">\uE02E Schnellknöpfe</h4>
                         <div class="nc-presets" id="ncPresets"></div>
                     </div>
                 </div>
-                <div class="nc-card"><h4>🕒 Zuletzt gesendet</h4><div id="ncOsc"></div></div>
+                <div class="nc-card"><h4>\uE02A Zuletzt gesendet</h4><div id="ncOsc"></div></div>
             </div>
             <div class="nc-pane" data-p="params" hidden>
                 <div class="nc-row nc-filter">
-                    <input type="search" id="ncPQ" placeholder="🔎 Parameter suchen …">
+                    <input type="search" id="ncPQ" placeholder="\uE004 Parameter suchen …">
                     <label class="check small"><input type="checkbox" id="ncPBuiltin"> VRChat-eigene zeigen</label>
                     <label class="check small"><input type="checkbox" id="ncPFav"> nur ★</label>
-                    <button type="button" class="btn btn-sm" id="ncPLive" aria-pressed="false" title="Nur Parameter, deren Wert VRChat gerade meldet">📡 nur live</button>
+                    <button type="button" class="btn btn-sm" id="ncPLive" aria-pressed="false" title="Nur Parameter, deren Wert VRChat gerade meldet">\uE057 nur live</button>
                     <button type="button" class="btn btn-sm" id="ncPReload">↻</button>
                 </div>
                 <div class="muted small" id="ncPInfo"></div>
@@ -131,7 +131,7 @@
             <div class="nc-pane" data-p="comfort" hidden><div id="cfBox"></div></div>
             <div class="nc-pane" data-p="obs" hidden><div id="obsBox"></div></div>
             <div class="nc-pane" data-p="mods" hidden><div id="cmBox"></div>
-                <section class="cm-row nc-rotrow" id="ncRotRow"><span class="cm-ic">🔁</span>
+                <section class="cm-row nc-rotrow" id="ncRotRow"><span class="cm-ic">\uE00D</span>
                     <div class="cm-txt"><b>Chatbox-Rotator</b> <small class="cm-note" id="ncRotNote"></small><p>Eigene Texte im Wechsel in die Chatbox – mit Platzhaltern wie {zeit}, {welt}, {spieler}. Läuft, wenn die Module oben aus sind.</p></div>
                     <div class="cm-ctl"><span class="cm-btns"><button type="button" class="cm-open" id="ncRotOpen">Anpassen ›</button></span></div>
                     <label class="switch cm-sw" title="automatisch Status in die Chatbox schreiben"><input form="ncCfg" type="checkbox" name="rotator_enabled" id="ncRotOn"><i></i></label>
@@ -145,8 +145,8 @@
                         <label class="check"><input form="ncCfg" type="checkbox" name="rotator_only_game"> nur wenn VRChat läuft</label>
                         <p class="muted small"><b>/n</b> = neue Zeile · Platzhalter: {zeit} {zeit_s} {uhr} {datum} {wochentag} {welt} {zugang} {region} {spieler} {avatar} {dauer} {name}
                             {freunde} {freunde_online} {status} {statustext} {countdown:2026-12-24 18:00} {zufall:a|b|c} {musik} {musik_titel} {musik_kuenstler} {musik_app} {musik_zeit} {afk} {afk_zeit} {spieler_neu}</p>
-                        <div class="nc-row"><button type="button" class="btn btn-sm" id="ncRotPrev">👁 Vorschau</button><span class="small" id="ncRotOut" style="white-space: pre-wrap;"></span></div>
-                        <button class="btn btn-sm btn-gold" form="ncCfg">💾 Speichern</button>
+                        <div class="nc-row"><button type="button" class="btn btn-sm" id="ncRotPrev">\uE032 Vorschau</button><span class="small" id="ncRotOut" style="white-space: pre-wrap;"></span></div>
+                        <button class="btn btn-sm btn-gold" form="ncCfg">\uE000 Speichern</button>
                     </div>
                 </section></div>
             <div class="nc-pane" data-p="posters" hidden><div id="psBox"></div></div>
@@ -157,52 +157,52 @@
             <div class="nc-pane" data-p="osclog" hidden>
                 <div class="nc-row nc-filter">
                     <select id="olRange"><option value="live">Live (Speicher)</option><option value="today">Heute</option><option value="7">7 Tage</option><option value="30">30 Tage</option><option value="all">Alles</option></select>
-                    <select id="olDir"><option value="">⇄ beide Richtungen</option><option value="in">⬅ von VRChat</option><option value="out">➡ an VRChat</option></select>
+                    <select id="olDir"><option value="">⇄ beide Richtungen</option><option value="in">\uE00E von VRChat</option><option value="out">\uE00F an VRChat</option></select>
                     <select id="olAv"><option value="">alle Avatare</option></select>
-                    <input type="search" id="olQ" placeholder="🔎 Parameter / Wert">
+                    <input type="search" id="olQ" placeholder="\uE004 Parameter / Wert">
                     <label class="check small"><input type="checkbox" id="olLive" checked> mitlaufen</label>
-                    <a class="btn btn-sm" id="olCsv" href="#">⬇ CSV</a>
-                    <button type="button" class="btn btn-sm" id="olClear">🗑</button>
+                    <a class="btn btn-sm" id="olCsv" href="#">\uE006 CSV</a>
+                    <button type="button" class="btn btn-sm" id="olClear">\uE001</button>
                 </div>
                 <div class="ol-cats" id="olCats"></div>
                 <div class="nc-grid ol-grid">
                     <div class="nc-card ol-list"><div class="muted small" id="olInfo"></div><div id="olRows"></div></div>
-                    <div class="nc-card"><h4>📊 Am häufigsten</h4><div id="olTop"></div><h4 style="margin-top:10px">💾 Tagesdateien</h4><div id="olFiles" class="small"></div></div>
+                    <div class="nc-card"><h4>\uE054 Am häufigsten</h4><div id="olTop"></div><h4 style="margin-top:10px">\uE000 Tagesdateien</h4><div id="olFiles" class="small"></div></div>
                 </div>
             </div>
             <div class="nc-pane" data-p="cam" hidden>
                 <div class="muted small" id="ncCInfo"></div>
                 <div class="nc-grid">
-                    <div class="nc-card"><h4>📷 Auslösen</h4>
+                    <div class="nc-card"><h4>\uE046 Auslösen</h4>
                         <div class="nc-row" id="ncCModes"></div>
-                        <div class="nc-row"><button type="button" class="btn btn-gold" data-cam="Capture">📸 Foto</button>
-                            <button type="button" class="btn btn-sm" data-cam="CaptureDelayed">⏱ Selbstauslöser</button>
-                            <button type="button" class="btn btn-sm" data-cam="Close">✖ Kamera zu</button></div>
+                        <div class="nc-row"><button type="button" class="btn btn-gold" data-cam="Capture">\uE046 Foto</button>
+                            <button type="button" class="btn btn-sm" data-cam="CaptureDelayed">\uE02A Selbstauslöser</button>
+                            <button type="button" class="btn btn-sm" data-cam="Close">\uE00B Kamera zu</button></div>
                         <form class="nc-row" id="ncCBurst"><b class="small">Serie:</b> <input type="number" name="count" value="5" min="1" max="100" style="width:64px"> Fotos alle
                             <input type="number" name="seconds" value="2" min="0.3" step="0.1" style="width:64px"> s, Start nach <input type="number" name="delay" value="0" min="0" max="60" style="width:56px"> s
                             <button class="btn btn-sm">▶ Start</button><button type="button" class="btn btn-sm" id="ncCStop">■</button></form>
-                        <div class="nc-row nc-pc-only"><button type="button" class="btn btn-sm" id="ncCStudio">🎬 Kamera-Fahrten &amp; Serien mit Bewegung (Foto-Studio)</button></div>
-                        <h4 style="margin-top:12px">💾 Vorlagen</h4>
+                        <div class="nc-row nc-pc-only"><button type="button" class="btn btn-sm" id="ncCStudio">\uE047 Kamera-Fahrten &amp; Serien mit Bewegung (Foto-Studio)</button></div>
+                        <h4 style="margin-top:12px">\uE000 Vorlagen</h4>
                         <div class="nc-presets" id="ncCPresets"></div>
                         <form class="nc-row" id="ncCSave"><input type="text" name="name" placeholder="Name der Vorlage (Pose + Werte)" maxlength="40"><button class="btn btn-sm">Speichern</button></form>
                     </div>
-                    <div class="nc-card"><h4>🎚 Einstellungen</h4><div id="ncCSliders"></div></div>
-                    <div class="nc-card"><h4>🔘 Schalter</h4><div class="nc-ctog" id="ncCToggles"></div>
-                        <h4 style="margin-top:12px">📍 Pose</h4><div class="small mono" id="ncCPose">–</div>
+                    <div class="nc-card"><h4>\uE03B Einstellungen</h4><div id="ncCSliders"></div></div>
+                    <div class="nc-card"><h4>\uE02D Schalter</h4><div class="nc-ctog" id="ncCToggles"></div>
+                        <h4 style="margin-top:12px">\uE04E Pose</h4><div class="small mono" id="ncCPose">–</div>
                         <form class="nc-row" id="ncCPoseF"><input type="text" name="pose" placeholder="X Y Z  RX RY RZ" style="flex:1"><button class="btn btn-sm">Setzen</button></form></div>
                 </div>
             </div>
             <div class="nc-pane" data-p="macros" hidden>
                 <div class="nc-grid">
-                    <div class="nc-card"><h4>⚡ Gespeicherte Makros</h4><div id="ncMList"></div>
+                    <div class="nc-card"><h4>\uE065 Gespeicherte Makros</h4><div id="ncMList"></div>
                         <div class="nc-row"><button type="button" class="btn btn-sm" id="ncMNew">＋ Neues Makro</button><button type="button" class="btn btn-sm" id="ncMStop">■ Alle stoppen</button></div></div>
-                    <form class="nc-card" id="ncMForm"><h4>✏️ Makro bearbeiten</h4>
+                    <form class="nc-card" id="ncMForm"><h4>\uE002 Makro bearbeiten</h4>
                         <input type="hidden" name="id">
                         <div class="nc-row"><input type="text" name="name" maxlength="40" placeholder="Name, z. B. Ohren wackeln" required style="flex:1"></div>
                         <div class="mb-bar" id="ncMBar"></div><div class="mb-list" id="ncMBlocks"></div>
-                        <details class="small"><summary>✍ Als Text bearbeiten</summary>
+                        <details class="small"><summary>\uE002 Als Text bearbeiten</summary>
                         <textarea name="script" rows="9" class="mono" placeholder="chatbox Hallo {name}!&#10;param Ears = 1&#10;wait 1.5&#10;param Ears = 0"></textarea></details>
-                        <div class="nc-row"><button class="btn btn-sm btn-gold">💾 Speichern</button><button type="button" class="btn btn-sm" id="ncMTry">▶ Testen</button></div>
+                        <div class="nc-row"><button class="btn btn-sm btn-gold">\uE000 Speichern</button><button type="button" class="btn btn-sm" id="ncMTry">▶ Testen</button></div>
                         <details class="small"><summary>Schritte</summary><div class="muted">
                             <code>chatbox Text</code> (Platzhalter, /n) · <code>typing an|aus</code> · <code>param Name = Wert</code> · <code>toggle Name</code> · <code>wait Sekunden</code> ·
                             <code>input Jump|Voice|…</code> · <code>cam Capture|CaptureDelayed|Zoom 80|Mode 1</code> · <code>status join_me|active|ask_me|busy Text</code> ·
@@ -213,20 +213,20 @@
             <div class="nc-pane" data-p="auto" hidden>
                 <div class="muted small" id="ncAInfo"></div>
                 <div class="nc-grid">
-                    <div class="nc-card"><h4>🤖 Regeln</h4><div id="ncAList"></div>
-                        <h4 style="margin-top:12px">✨ Vorlagen (Chat-Widgets)</h4><div class="nc-presets" id="ncATpl"></div>
-                        <div class="nc-row" style="margin-top:10px"><a class="btn btn-sm" href="nexus.php?tools_export=automation">⬇ Regeln teilen (Datei)</a><label class="btn btn-sm">⬆ Regeln importieren<input type="file" accept=".json" id="ncAImp" hidden></label></div></div>
-                    <form class="nc-card" id="ncAForm"><h4>✏️ Regel</h4>
+                    <div class="nc-card"><h4>\uE06E Regeln</h4><div id="ncAList"></div>
+                        <h4 style="margin-top:12px">\uE071 Vorlagen (Chat-Widgets)</h4><div class="nc-presets" id="ncATpl"></div>
+                        <div class="nc-row" style="margin-top:10px"><a class="btn btn-sm" href="nexus.php?tools_export=automation">\uE006 Regeln teilen (Datei)</a><label class="btn btn-sm">\uE007 Regeln importieren<input type="file" accept=".json" id="ncAImp" hidden></label></div></div>
+                    <form class="nc-card" id="ncAForm"><h4>\uE002 Regel</h4>
                         <input type="hidden" name="id">
                         <div class="nc-row"><input type="text" name="name" maxlength="50" placeholder="Name" style="flex:1"></div>
                         <div class="nc-row"><b class="small">Wenn</b><select name="trigger" id="ncATrig"></select><input type="text" name="arg" placeholder="" style="flex:1"></div>
                         <div class="nc-row"><b class="small">Dann</b><span class="muted small">(Makro-Schritte, eine Zeile pro Schritt)</span></div>
-                        <textarea name="script" rows="6" class="mono" placeholder="chatbox Willkommen {spieler_name}! 👋"></textarea>
+                        <textarea name="script" rows="6" class="mono" placeholder="chatbox Willkommen {spieler_name}! \uE039"></textarea>
                         <div class="nc-row"><label class="small">Pause danach <input type="number" name="cooldown" value="30" min="0" style="width:70px"> s</label>
                             <label class="check small"><input type="checkbox" name="only_game" checked> nur wenn VRChat läuft</label>
-                            <label class="small">🕒 nur <input type="text" name="window" maxlength="11" placeholder="18:00-23:00" style="width:100px" title="Zeitfenster (leer = immer), auch über Mitternacht"></label></div>
-                        <div class="nc-row"><button class="btn btn-sm btn-gold">💾 Speichern</button><button type="button" class="btn btn-sm" id="ncANew">＋ Neu</button></div>
-                        <p class="muted small">Zusätzliche Platzhalter: {spieler_name} {welt_name} {param_name} {param_wert} {afk_dauer} {puls} – und alle aus dem Rotator. Regeln mit „🎛 Stream Deck / Knopf“ startest du mit ▶ oder der Stream-Deck-Taste „Automatik-Regel“.</p>
+                            <label class="small">\uE02A nur <input type="text" name="window" maxlength="11" placeholder="18:00-23:00" style="width:100px" title="Zeitfenster (leer = immer), auch über Mitternacht"></label></div>
+                        <div class="nc-row"><button class="btn btn-sm btn-gold">\uE000 Speichern</button><button type="button" class="btn btn-sm" id="ncANew">＋ Neu</button></div>
+                        <p class="muted small">Zusätzliche Platzhalter: {spieler_name} {welt_name} {param_name} {param_wert} {afk_dauer} {puls} – und alle aus dem Rotator. Regeln mit „\uE03B Stream Deck / Knopf“ startest du mit ▶ oder der Stream-Deck-Taste „Automatik-Regel“.</p>
                     </form>
                 </div>
             </div>
@@ -238,7 +238,7 @@
                     <input type="date" id="ncDay">
                     <span id="ncPlayerChip"></span>
                     <a class="btn btn-sm" href="nexus.php?client_export=csv">⇩ CSV</a>
-                    <button type="button" class="btn btn-sm btn-danger" id="ncClear">🗑 Log leeren</button>
+                    <button type="button" class="btn btn-sm btn-danger" id="ncClear">\uE001 Log leeren</button>
                 </div>
                 <div id="ncLog" class="nc-log"></div>
                 <button type="button" class="btn btn-sm" id="ncMore" hidden>Ältere laden</button>

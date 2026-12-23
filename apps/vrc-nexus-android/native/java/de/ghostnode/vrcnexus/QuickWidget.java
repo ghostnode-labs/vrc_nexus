@@ -8,7 +8,7 @@ import android.widget.RemoteViews;
 import org.json.JSONObject;
 
 /**
- * 7.0.1: Widget „Schnellzugriff“ – vier Bereiche mit einem Tippen; dazu 🛑 Panik für den gekoppelten PC
+ * 7.0.1: Widget „Schnellzugriff“ – vier Bereiche mit einem Tippen; dazu Panik für den gekoppelten PC
  * (stoppt dort sofort Spielzeug, Szenen und NSFW – also nur in die sichere Richtung). Die App führt es nach dem Öffnen aus.
  * 7.3.3 Einstellungen: welche vier Bereiche, Panik-Knopf ein/aus, Design, Schriftgröße.
  */
@@ -25,10 +25,11 @@ public class QuickWidget extends AppWidgetProvider {
     @Override
     public void onDeleted(Context ctx, int[] ids) { WidgetCfg.forget(ctx, ids); }
 
-    static String icon(String tab) {
+    static int icon(String tab) {
         switch (tab) {
-            case "friends": return "👥"; case "calendar": return "📅"; case "clubs": return "🏠"; case "buttons": return "🎛";
-            case "community": return "🫂"; case "notifs": return "🔔"; case "pc": return "🖥"; case "home": return "🏠"; default: return "⚙";
+            case "friends": case "community": return R.drawable.gn_personen; case "calendar": return R.drawable.gn_kalender;
+            case "clubs": case "home": return R.drawable.gn_haus; case "notifs": return R.drawable.gn_glocke; case "pc": return R.drawable.gn_monitor;
+            default: return R.drawable.gn_zahnrad;
         }
     }
     static String label(JSONObject o, String tab) {
@@ -47,13 +48,14 @@ public class QuickWidget extends AppWidgetProvider {
         int[][] st = new int[btn.length + 2][];
         for (int i = 0; i < btn.length; i++) {
             String tab = WidgetCfg.str(ctx, id, "b" + (i + 1), DEFAULTS[i], SLOTS);
-            v.setTextViewText(btn[i], icon(tab) + "\n" + label(o, tab));
+            v.setTextViewText(btn[i], label(o, tab));
+            v.setTextViewCompoundDrawables(btn[i], 0, icon(tab), 0, 0);
             v.setOnClickPendingIntent(btn[i], WidgetKit.open(ctx, "open", tab));
             st[i] = new int[] { btn[i], WidgetCfg.TEXT, 11 };
         }
         boolean panic = WidgetCfg.on(ctx, id, "panic", true);
         v.setViewVisibility(R.id.wq_panic, panic ? View.VISIBLE : View.GONE);
-        v.setTextViewText(R.id.wq_panic, "🛑\n" + WidgetKit.L(o, "q_panic", "Panik"));
+        v.setTextViewText(R.id.wq_panic, WidgetKit.L(o, "q_panic", "Panik"));
         v.setOnClickPendingIntent(R.id.wq_panic, WidgetKit.open(ctx, "act", "panic"));
         st[btn.length] = new int[] { R.id.wq_panic, WidgetCfg.ALERT, 11 };
         st[btn.length + 1] = new int[] { R.id.wq_cfg, WidgetCfg.MUTED, 12 };

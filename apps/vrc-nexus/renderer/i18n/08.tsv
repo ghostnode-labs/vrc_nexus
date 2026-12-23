@@ -38,7 +38,7 @@ Beschriftung für den Schnellknopf	Label for the quick button	Libellé du bouton
 Besitzer – alle Rechte	Owner – all rights	Propriétaire – tous les droits	オーナー – 全権限
 Bestätigen	Confirm	Confirmer	確認
 Bilddatei	Image file	Fichier image	画像ファイル
-Bildern. Mit „“ markierte haben Welt-/Spieler-Infos	images. Those marked “” have world/player info	images. Celles marquées « » ont des infos monde/joueurs	枚。「」付きはワールド/プレイヤー情報あり
+Bildern. Mit „“ markierte haben Welt-/Spieler-Infos	images. Those marked “” have world/player info	images. Celles marquées «  » ont des infos monde/joueurs	枚。「」付きはワールド/プレイヤー情報あり
 Bio geändert	Bio changed	Bio modifiée	自己紹介を変更
 Bitte mindestens eine Person auswählen	Please select at least one person	Sélectionne au moins une personne	少なくとも1人選んでください
 Blockieren beendet auch eine Freundschaft	Blocking also ends a friendship	Bloquer met aussi fin à une amitié	ブロックするとフレンドも解除されます
@@ -56,7 +56,7 @@ Der Browser erlaubt das Lesen der Zwischenablage nicht – einfach Strg+V drück
 Der Download wurde stattdessen im Browser geöffnet	The download was opened in the browser instead	Le téléchargement a été ouvert dans le navigateur à la place	代わりにブラウザでダウンロードを開きました
 Der Instanz-Verlauf kommt aus dem Spiel-Log vom PC – in der Windows-App	The instance history comes from the PC game log – in the Windows app	L'historique des instances vient du journal de jeu du PC – dans l'appli Windows	インスタンス履歴はPCのゲームログから取得 – Windowsアプリで
 Der Rückblick braucht das Spiel-Log vom PC – in der Windows-App	The recap needs the PC game log – in the Windows app	Le bilan nécessite le journal de jeu du PC – dans l'appli Windows	振り返りにはPCのゲームログが必要です – Windowsアプリで
-Dialog unter „Merken in“ hinzufügen	Add the dialog under “ Save in”	Ajouter la boîte de dialogue sous « Mémoriser dans »	「 保存先」の下にダイアログを追加
+Dialog unter „ Merken in“ hinzufügen	Add the dialog under “ Save in”	Ajouter la boîte de dialogue sous «  Mémoriser dans »	「 保存先」の下にダイアログを追加
 Die Fotos liegen auf dem PC – in der Windows-App	The photos are on the PC – in the Windows app	Les photos sont sur le PC – dans l'appli Windows	写真はPCにあります – Windowsアプリで
 Die Instanz ist voll	The instance is full	L'instance est pleine	インスタンスは満員です
 Die Instanz wurde geschlossen	The instance was closed	L'instance a été fermée	インスタンスは閉じられました
@@ -79,7 +79,7 @@ Durchsucht öffentliche Avatare über eine Avatar-Datenbank (z. B. avtrdb). Gefu
 Einladungen senden	Send invites	Envoyer des invitations	招待を送る
 Einladungs-Anfragen automatisch beantworten	Answer invite requests automatically	Répondre automatiquement aux demandes d'invitation	招待リクエストに自動返信
 Einladungslink kopiert – zum Teilen einfügen	Invite link copied – paste to share	Lien d'invitation copié – colle-le pour partager	招待リンクをコピーしました – 貼り付けて共有
-Einstellungen → Dashboard: Adresse und Geräte-Token eintragen, Verbindung einschalten	Settings → Dashboard: enter address and device token, enable the connection	Paramètres → Tableau de bord : saisis adresse et jeton d'appareil, active la connexion	設定 → ダッシュボード: アドレスとデバイストークンを入力し、接続をオン
+Einstellungen →  Dashboard: Adresse und Geräte-Token eintragen, Verbindung einschalten	Settings →  Dashboard: enter address and device token, enable the connection	Paramètres →  Tableau de bord : saisis adresse et jeton d'appareil, active la connexion	設定 →  ダッシュボード: アドレスとデバイストークンを入力し、接続をオン
 Eintrag löschen	Delete entry	Supprimer l'entrée	項目を削除
 Einträge	Entries	Entrées	項目
 Einträge entfernen	Remove entries	Retirer les entrées	項目を削除
@@ -111,7 +111,7 @@ Für Creator: lokale Test-Builds neu laden	For creators: reload local test build
 Für Gruppen-Instanzen einmal den Reiter „Gruppen“ öffnen	For group instances, open the “Groups” tab once	Pour les instances de groupe, ouvre une fois l'onglet « Groupes »	グループインスタンスには一度「グループ」タブを開いてください
 Für die Kalender-Verbindung fehlt dir das Recht „Kalender bearbeiten	For the calendar connection you lack the right “Edit calendar	Il te manque le droit « Modifier le calendrier » pour la connexion	カレンダー連携には「カレンダー編集」権限が必要です
 Für diesen Tag ist nichts aufgezeichnet	Nothing recorded for this day	Rien d'enregistré pour ce jour	この日の記録はありません
-Geburtstage: in die Notiz eines Freundes „Geburtstag #.“ oder „#.“ schreiben	Birthdays: write “Geburtstag #.” or “ #.” into a friend's note	Anniversaires : écris « Geburtstag #. » ou « #. » dans la note d'un ami	誕生日: フレンドのメモに「Geburtstag #.」または「 #.」と書く
+Geburtstage: in die Notiz eines Freundes „Geburtstag #.“ oder „ #.“ schreiben	Birthdays: write “Geburtstag #.” or “ #.” into a friend's note	Anniversaires : écris « Geburtstag #. » ou «  #. » dans la note d'un ami	誕生日: フレンドのメモに「Geburtstag #.」または「 #.」と書く
 Geplanten Beitrag löschen	Delete scheduled post	Supprimer la publication planifiée	予約投稿を削除
 Geprüft	Checked	Vérifié	確認済み
 Gerade ist kein Freund in einer öffentlich sichtbaren Welt	No friend is in a publicly visible world right now	Aucun ami n'est dans un monde visible publiquement	公開ワールドにいるフレンドはいません
@@ -162,7 +162,7 @@ Keine Angebote gefunden	No listings found	Aucune offre trouvée	出品が見つ�
 Keine Avatare	No avatars	Aucun avatar	アバターなし
 Keine Daten	No data	Aucune donnée	データなし
 Keine Einträge	No entries	Aucune entrée	項目なし
-Keine Einträge. VRC Nexus liest die VRChat-Logs automatisch mit – oder unter Einstellungen alte Logs einlesen	No entries. VRC Nexus reads the VRChat logs automatically – or import old logs under Settings	Aucune entrée. VRC Nexus lit les logs VRChat automatiquement – ou importe d'anciens logs dans Paramètres	項目なし。VRC NexusはVRChatログを自動で読みます – または 設定で過去のログを読み込み
+Keine Einträge. VRC Nexus liest die VRChat-Logs automatisch mit – oder unter  Einstellungen alte Logs einlesen	No entries. VRC Nexus reads the VRChat logs automatically – or import old logs under  Settings	Aucune entrée. VRC Nexus lit les logs VRChat automatiquement – ou importe d'anciens logs dans  Paramètres	項目なし。VRC NexusはVRChatログを自動で読みます – または  設定で過去のログを読み込み
 Keine Gruppe mit dem Kürzel	No group with the short code	Aucun groupe avec le code	該当する略称のグループはありません
 Keine Gruppen gefunden	No groups found	Aucun groupe trouvé	グループが見つかりません
 Keine Liste ausgewählt	No list selected	Aucune liste sélectionnée	リストが選択されていません

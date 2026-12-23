@@ -74,8 +74,8 @@
             + '<label class="check small"><input type="checkbox" data-x8c="snap"' + (ed.snap ? ' checked' : '') + '> ' + esc(T('am Raster einrasten')) + '</label></div>'
             + '<div class="x8-canvas">' + svgEd() + '</div>' + beatHtml()
             + '<div class="nc-row x8-pt-row"><b class="small">' + esc(T('Punkt')) + ' ' + (ed.sel + 1) + '/' + ed.pts.length + '</b>'
-            + '<label class="small">\uE02A <input type="number" step="0.5" min="0" max="600" data-x8c="pt_t" value="' + p.t + '" style="width:72px"> s</label>'
-            + '<label class="small">\uE065 <input type="number" step="5" min="0" max="100" data-x8c="pt_v" value="' + p.v + '" style="width:64px"> %</label>'
+            + '<label class="small">\uE02A ' + esc(T('Zeit')) + ' <input type="number" step="0.5" min="0" max="600" data-x8c="pt_t" value="' + p.t + '" style="width:72px"> s</label>'
+            + '<label class="small">\uE065 ' + esc(T('Stärke')) + ' <input type="number" step="5" min="0" max="100" data-x8c="pt_v" value="' + p.v + '" style="width:64px"> %</label>'
             + '<select data-x8c="pt_s">' + SHAPES.map(([k, l]) => '<option value="' + k + '"' + (p.s === k ? ' selected' : '') + '>' + esc(T(l)) + '</option>').join('') + '</select>'
             + '<button type="button" class="btn btn-sm" data-x8="pt_del" title="' + esc(T('Punkt löschen')) + '">\uE001</button><span style="flex:1"></span>'
             + '<button type="button" class="btn btn-sm" data-x8="undo"' + (undo.length ? '' : ' disabled') + '>↶ ' + esc(T('Rückgängig')) + '</button></div>'
@@ -159,7 +159,7 @@
                 + '<input type="text" maxlength="24" value="' + esc(s.name) + '" data-x8s="name" data-i="' + i + '" style="width:120px" placeholder="' + esc(T('Name')) + '">'
                 + '<input type="text" maxlength="144" value="' + esc(s.chat) + '" data-x8s="chat" data-i="' + i + '" style="flex:1;min-width:140px" placeholder="' + esc(T('Chatbox-Text (leer = nichts)')) + '">'
                 + '<input type="text" maxlength="80" value="' + esc(s.param) + '" data-x8s="param" data-i="' + i + '" style="width:130px" placeholder="' + esc(T('Avatar-Parameter')) + '">'
-                + '<label class="small" title="' + esc(T('Höchststärke in dieser Stufe')) + '">\uE065≤<input type="number" min="5" max="100" step="5" value="' + s.cap + '" data-x8s="cap" data-i="' + i + '" style="width:58px">%</label>'
+                + '<label class="small" title="' + esc(T('Höchststärke in dieser Stufe')) + '">\uE065 max. <input type="number" min="5" max="100" step="5" value="' + s.cap + '" data-x8s="cap" data-i="' + i + '" style="width:58px">%</label>'
                 + '<label class="check small"><input type="checkbox" data-x8s="notify" data-i="' + i + '"' + (s.notify ? ' checked' : '') + '> \uE030</label>'
                 + '<button type="button" class="nc-x" data-x8="st_del" data-i="' + i + '" title="' + esc(T('Entfernen')) + '">✕</button></div>').join('') + '</div>'
                 : '<p class="small muted">' + esc(T('Noch keine Stufen – z. B. „warm“ ab 30 %, „heiß“ ab 60 %, „kurz davor“ ab 85 %.')) + '</p>')

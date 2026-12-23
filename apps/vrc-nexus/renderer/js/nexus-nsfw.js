@@ -135,7 +135,7 @@
             + '<label><span class="small">\uE103 Nein</span><input type="text" id="nsNo" value="' + esc(c.no) + '" maxlength="200"></label></div><div class="nc-row"><button type="button" class="btn btn-sm" data-ns="save_bnd">\uE000 Speichern</button><button type="button" class="btn btn-sm btn-gold" data-ns="boundaries">\uE008 In die Chatbox</button></div>');
         // 18+-Instanz
         h += sec('18+-Instanz', '<p class="muted small">Neue Instanz in deiner aktuellen Welt + Einladung an dich.</p><div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-ns="inst_invite">\uE026 Invite-Instanz</button><button type="button" class="btn btn-sm" data-ns="inst_group"' + (c.group ? '' : ' disabled') + '>\uE029 18+-Gruppen-Instanz</button></div>'
-            + '<div class="nc-row"><span class="small">18+-Gruppe</span><input type="text" id="nsGroup" value="' + esc(c.group) + '" placeholder="grp_… (mit Altersschranke)" style="flex:1"><button type="button" class="btn btn-sm" data-ns="save_group">\uE000</button></div>');
+            + '<div class="nc-row"><span class="small">18+-Gruppe</span><input type="text" id="nsGroup" value="' + esc(c.group) + '" placeholder="grp_… (mit Altersschranke)" style="flex:1"><button title="Speichern" aria-label="Speichern" type="button" class="btn btn-sm" data-ns="save_group">\uE000</button></div>');
         if (a.owner) h += '<div class="nc-card"><h4>\uE064 Admin</h4><p class="small">Schlüssel-Generator & Besitzer-Werkzeuge haben jetzt einen eigenen Menüpunkt.</p><button type="button" class="btn btn-sm" data-tab-go="admin">\uE064 Zum Admin</button></div>';
         }
         // Spielzeug
@@ -162,7 +162,7 @@
         if (sub === 'phone' && has('remote') && r) {
             h += sec('\uE05B Handy-Fernbedienung', chk('remote_on', r.on, 'an (im Heimnetz über die IP dieses PCs)')
                 + (r.on ? (r.running ? '<p class="small">Am Handy öffnen (gleiches WLAN):</p>' + r.urls.map(u => '<div class="nc-row"><code class="ns-url">' + esc(u) + '</code><button type="button" class="vx-copy" data-copy="' + esc(u) + '">⧉</button></div>').join('') : '<p class="small bad">\uE01E ' + esc(r.error || 'startet …') + '</p>') : '')
-                + '<div class="nc-row"><span class="small">Port</span><input type="number" id="nsPort" value="' + r.port + '" min="1024" max="65535" style="width:90px"><button type="button" class="btn btn-sm" data-ns="save_port">\uE000</button><button type="button" class="btn btn-sm" data-ns="new_token">\uE00D Neuer Schlüssel</button></div>'
+                + '<div class="nc-row"><span class="small">Port</span><input type="number" id="nsPort" value="' + r.port + '" min="1024" max="65535" style="width:90px"><button title="Speichern" aria-label="Speichern" type="button" class="btn btn-sm" data-ns="save_port">\uE000</button><button type="button" class="btn btn-sm" data-ns="new_token">\uE00D Neuer Schlüssel</button></div>'
                 + '<p class="muted small">Panik, Privat-Modus, Avatar-Paare, Grenzen-Karte und Spielzeug-Regler. Der Schlüssel steht nur hinter dem # im Link und wird nie mitgeschickt – jede Anfrage ist signiert. Link nicht teilen; alte Links (vor 9.4) gehen nicht mehr. Windows fragt beim ersten Start evtl. nach der Firewall (privates Netz erlauben).</p>');
         }
         box.innerHTML = h + '</div>';
@@ -198,7 +198,7 @@
                 + '<p class="muted small">seit ' + esc(new Date(s.since || Date.now()).toLocaleTimeString(window.nxLoc ? nxLoc() : 'de-DE', { hour: '2-digit', minute: '2-digit' })) + ' · nur auf diesem PC, wird nicht gespeichert</p><button type="button" class="btn btn-sm" data-ns="stats_reset">\uE00D Zurücksetzen</button>');
         }
         h += sec('\uE03F Stimmung', '<p class="muted small">Ein Klick → Chatbox.</p><div class="ns-moods">' + MOODS.map((m, i) => '<button type="button" class="btn btn-sm" data-mood="' + i + '">' + esc(m) + '</button>').join('') + '</div>'
-            + '<div class="nc-row"><input type="text" id="nsMood" maxlength="144" placeholder="eigener Text …" style="flex:1"><button type="button" class="btn btn-sm" data-ns="mood_own">\uE008</button></div>');
+            + '<div class="nc-row"><input type="text" id="nsMood" maxlength="144" placeholder="eigener Text …" style="flex:1"><button title="Senden" aria-label="Senden" type="button" class="btn btn-sm" data-ns="mood_own">\uE008</button></div>');
         h += sec('\uE03A Consent-Check', '<p class="muted small">Fragt in der Chatbox nach: „Alles okay für dich? \uE100 weiter · \uE101 langsamer · \uE103 stopp“. Auch auf dem Handy.</p><div class="nc-row"><button type="button" class="btn btn-gold" data-ns="consent">\uE03A Nachfragen</button><button type="button" class="btn btn-sm" data-ns="boundaries">\uE100\uE101\uE103 Grenzen-Karte</button></div>');
         h += sec('\uE070 Wahrheit oder Pflicht', '<div class="nc-row"><button type="button" class="btn btn-sm" data-tod="t">\uE03F Wahrheit</button><button type="button" class="btn btn-sm" data-tod="d">\uE066 Pflicht</button></div>'
             + (tod ? '<p class="ns-card-big">' + esc(tod) + '</p><div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-ns="tod_send">\uE008 In die Chatbox</button></div>' : '<p class="muted small">Zieh eine Karte – sie wird erst auf Klick in die Chatbox geschickt.</p>'));

@@ -56,7 +56,7 @@
         try { d = await api('svr_x_state'); } catch (e) { set(card('\uE01E', '<p class="small">' + esc(e.message) + '</p>')); return; }
         const when = t => new Date(t).toLocaleString(window.nxLoc ? nxLoc() : 'de-DE', { dateStyle: 'short', timeStyle: 'short' });
         const row = p => '<div class="nc-mrow"><span class="t9-ic">\uE002</span>'
-            + (renameId === p.id ? '<input type="text" id="t9Ren" maxlength="60" value="' + esc(p.name) + '"><button type="button" class="btn btn-sm btn-gold" data-t9="aren" data-id="' + esc(p.id) + '">\uE00C</button><button type="button" class="btn btn-sm" data-t9="arencancel">✕</button>'
+            + (renameId === p.id ? '<input type="text" id="t9Ren" maxlength="60" value="' + esc(p.name) + '"><button title="Bestätigen" aria-label="Bestätigen" type="button" class="btn btn-sm btn-gold" data-t9="aren" data-id="' + esc(p.id) + '">\uE00C</button><button type="button" class="btn btn-sm" data-t9="arencancel">✕</button>'
                 : '<b>' + esc(p.name) + '</b><span class="small muted">' + (p.size ? esc(p.size[0].toFixed(2)) + ' × ' + esc(p.size[1].toFixed(2)) + ' m · ' : '') + esc(when(p.at)) + '</span>'
                 + '<button type="button" class="btn btn-sm btn-gold" data-t9="aapply" data-id="' + esc(p.id) + '" data-n="' + esc(p.name) + '">▶ ' + esc(T('Anwenden')) + '</button>'
                 + '<button type="button" class="btn btn-sm" data-t9="arenstart" data-id="' + esc(p.id) + '" title="' + esc(T('Umbenennen')) + '">✎</button>'

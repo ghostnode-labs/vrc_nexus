@@ -53,9 +53,9 @@
             + sEd.steps.map((x, i) => '<div class="nc-row n2-bstep" data-si="' + i + '"><b class="small">' + (i + 1) + '.</b>'
                 + (x.pause ? '<span class="small" style="flex:1">\uE035 ' + esc(T('Pause')) + '</span>'
                     : '<select data-ss="pattern" style="flex:1">' + pats.map(p => '<option value="' + esc(p.id) + '"' + (p.id === x.pattern ? ' selected' : '') + '>' + esc(T(p.name)) + '</option>').join('') + '</select>'
-                    + '<label class="small">\uE065 <input type="number" data-ss="strength" value="' + x.strength + '" min="5" max="100" style="width:56px"> %</label>'
-                    + '<label class="small">\uE065 <input type="number" data-ss="speed" value="' + x.speed + '" min="0.25" max="3" step="0.25" style="width:60px">×</label>')
-                + '<label class="small">\uE02A <input type="number" data-ss="seconds" value="' + x.seconds + '" min="5" max="600" style="width:64px"> s</label>'
+                    + '<label class="small">\uE065 ' + esc(T('Stärke')) + ' <input type="number" data-ss="strength" value="' + x.strength + '" min="5" max="100" style="width:56px"> %</label>'
+                    + '<label class="small">\uE065 ' + esc(T('Tempo')) + ' <input type="number" data-ss="speed" value="' + x.speed + '" min="0.25" max="3" step="0.25" style="width:60px">×</label>')
+                + '<label class="small">\uE02A ' + esc(T('Dauer')) + ' <input type="number" data-ss="seconds" value="' + x.seconds + '" min="5" max="600" style="width:64px"> s</label>'
                 + '<button type="button" class="nc-link" data-n2a="bup" data-i="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="' + esc(T('Nach oben')) + '">↑</button><button type="button" class="nc-link" data-n2a="bdown" data-i="' + i + '"' + (i < sEd.steps.length - 1 ? '' : ' disabled') + ' aria-label="' + esc(T('Nach unten')) + '">↓</button>'
                 + '<button type="button" class="nc-link" data-n2a="bdup" data-i="' + i + '" aria-label="' + esc(T('Schritt duplizieren')) + '" title="' + esc(T('Schritt duplizieren')) + '">⧉</button><button type="button" class="nc-x" data-n2a="bsdel" data-i="' + i + '">✕</button></div>').join('')
             + '<div class="nc-row"><button type="button" class="btn btn-sm" data-n2a="badd">＋ ' + esc(T('Muster')) + '</button><button type="button" class="btn btn-sm" data-n2a="baddp">＋ \uE035 ' + esc(T('Pause')) + '</button>'
@@ -155,7 +155,7 @@
                 + (d.battery !== null && d.battery !== undefined ? '<span class="vx-pill' + (d.battery <= (c.battery_warn || 0) ? ' bad' : '') + '">\uE073 ' + d.battery + ' %</span>' : '') + (d.rssi !== null && d.rssi !== undefined ? '<span class="vx-pill">\uE05B ' + d.rssi + ' dBm</span>' : '')
                 + (d.pressure !== null && d.pressure !== undefined ? '<span class="vx-pill">\uE011 ' + d.pressure + '</span>' : '') + '</span>'
                 + '<span class="n2-out">' + bar(d.out) + '<span class="small">' + d.out + ' %</span></span>'
-                + '<button type="button" class="btn btn-sm" data-n2a="tap" data-dev="' + d.index + '" title="' + esc(T('kurz antippen – welches Gerät ist das?')) + '">\uE010</button><button type="button" class="btn btn-sm" data-n2a="stopdev" data-dev="' + d.index + '">\uE036</button>'
+                + '<button type="button" class="btn btn-sm" data-n2a="tap" data-dev="' + d.index + '" title="' + esc(T('kurz antippen – welches Gerät ist das?')) + '">\uE010</button><button title="Gerät stoppen" aria-label="Gerät stoppen" type="button" class="btn btn-sm" data-n2a="stopdev" data-dev="' + d.index + '">\uE036</button>'
                 + '<button type="button" class="btn btn-sm" data-n2a="devopen" data-name="' + esc(d.name) + '">' + (open ? '▴' : '\uE03B') + '</button></div>'
                 + (open ? devBody(d, c) : '') + '</div>';
         }).join('') + '<div class="nc-row"><button type="button" class="btn btn-sm" data-n2a="sensors">\uE073 ' + esc(T('Akku & Sensoren lesen')) + '</button></div>';
@@ -199,7 +199,7 @@
         h += sec('\uE02F ' + T('Lust-Meter'), '<div class="n2-lust"><b>' + L.v + ' %</b>' + bar(L.v, 'lust') + (L.edging ? '<span class="vx-pill bad">\uE070 ' + esc(T('Edging-Bremse')) + '</span>' : '') + '</div>' + spark(L.hist)
             + '<p class="muted small">' + esc(L.ext ? T('Quelle: PCS (pcs/satisfaction/lust).') : T('Quelle: eigene Berechnung aus der Spielzeug-Stärke – steigt mit der Zeit, sinkt in Pausen.')) + ' · \uE065 ' + L.climaxes + '×</p>'
             + '<div class="nc-row small">' + esc(T('Quelle')) + ' <select data-n2="lust.source">' + [['auto', 'automatisch'], ['pcs', 'nur PCS'], ['own', 'eigene Berechnung']].map(([k, l]) => '<option value="' + k + '"' + (c.lust.source === k ? ' selected' : '') + '>' + esc(T(l)) + '</option>').join('') + '</select>'
-            + sw('lust.chat_show', c.lust.chat_show, T('in der Chatbox zeigen')) + '<button type="button" class="btn btn-sm" data-n2a="lustreset">\uE00D</button></div>'
+            + sw('lust.chat_show', c.lust.chat_show, T('in der Chatbox zeigen')) + '<button title="Zurücksetzen" aria-label="Zurücksetzen" type="button" class="btn btn-sm" data-n2a="lustreset">\uE00D</button></div>'
             + '<p class="muted small">' + esc(T('Im SteamVR-HUD: unter Einstellungen → VR → HUD-Infos „lust“ und „toy“ eintragen.')) + '</p>');
         // N4 Höhepunkt
         h += sec('\uE065 ' + T('Höhepunkt'), sw('lust.climax', c.lust.climax, T('bei 100 % (oder PCS-Ereignis 10) auslösen'))
@@ -266,7 +266,7 @@
         let h = sec('\uE002 ' + T('Eigene Muster'), '<p class="muted small">' + esc(T('Werte 0–100, getrennt mit Komma; dazwischen wird weich übergeblendet.')) + '</p>'
             + cus.map((c, i) => '<div class="nc-row small"><b>' + esc(c.name) + '</b><span class="muted">' + c.steps.length + ' × ' + c.step_ms + ' ms</span><span class="n2-sp"></span><button type="button" class="btn btn-sm" data-n2a="patedit" data-i="' + i + '">✎</button><button type="button" class="btn btn-sm" data-n2a="patdel" data-i="' + i + '">✕</button><button type="button" class="btn btn-sm" data-n2a="patshare" data-i="' + i + '" title="' + esc(T('Verschlüsselt teilen')) + '">\uE007</button></div>').join('')
             + '<div class="n2-ped"><input type="text" id="n2PatName" maxlength="30" placeholder="' + esc(T('Name')) + '" value="' + esc(patEd ? patEd.name : '') + '"><input type="text" id="n2PatSteps" placeholder="0, 20, 60, 100, 60, 20" value="' + esc(patEd ? patEd.steps.join(', ') : '') + '" style="flex:1">'
-            + '<input type="number" id="n2PatMs" min="50" max="5000" step="50" value="' + (patEd ? patEd.step_ms : 400) + '" style="width:80px"> ms<button type="button" class="btn btn-sm btn-gold" data-n2a="patsave">\uE000</button></div>'
+            + '<input type="number" id="n2PatMs" min="50" max="5000" step="50" value="' + (patEd ? patEd.step_ms : 400) + '" style="width:80px"> ms<button title="Speichern" aria-label="Speichern" type="button" class="btn btn-sm btn-gold" data-n2a="patsave">\uE000</button></div>'
             + '<div class="nc-row small"><input type="text" id="n2PatCode" placeholder="NXP1.…" aria-label="' + esc(T('Muster-Code')) + '" style="flex:1"><button type="button" class="btn btn-sm" data-n2a="patimport">\uE041 ' + esc(T('Importieren')) + '</button></div>'
             + '<p class="muted small">\uE026 ' + esc(T('Geteilt wird nur verschlüsselt: Code und Passwort getrennt weitergeben – ohne Passwort kann niemand das Muster lesen, auch der Server nicht.')) + '</p>');
         h += sec('\uE06E ' + T('Szenen-Ideen'), '<button type="button" class="btn btn-sm" data-n2a="scenegen">\uE06F ' + esc(T('Neue Idee')) + '</button>'

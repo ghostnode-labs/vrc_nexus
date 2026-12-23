@@ -1,4 +1,4 @@
-# Einträge · gerade kein OSC von VRChat	# entries · no OSC from VRChat right now	# entrées · aucun OSC de VRChat pour le moment	# 件 · 現在VRChatからOSCを受信していません
+# Einträge ·  gerade kein OSC von VRChat	# entries ·  no OSC from VRChat right now	# entrées ·  aucun OSC de VRChat pour le moment	# 件 ·  現在VRChatからOSCを受信していません
 # Events · abgerufen vor # min	# events · fetched # min ago	# événements · récupérés il y a # min	# 件のイベント · # 分前に取得
 # Freunde	# friends	# amis	# 人のフレンド
 # Gruppen · # mit Kick-Rechten	# groups · # with kick rights	# groupes · # avec droit d'expulsion	# グループ · キック権限 # 件
@@ -11,7 +11,7 @@
 # Mitglieder · du bist auch Mitglied	# members · you are a member too	# membres · tu es aussi membre	# 人のメンバー · あなたもメンバーです
 # Nachrichten · vor # Std	# messages · # h ago	# messages · il y a # h	# 件のメッセージ · # 時間前
 # Nachrichten · –	# messages · –	# messages · –	# 件のメッセージ · –
-# Parameter · Kein OSC empfangen – in VRChat: Action-Menü → Optionen → OSC → Aktiviert	# parameters · No OSC received – in VRChat: Action Menu → Options → OSC → Enabled	# paramètres · Aucun OSC reçu – dans VRChat : menu d'action → Options → OSC → Activé	# パラメーター · OSC未受信 – VRChatで アクションメニュー → オプション → OSC → 有効
+# Parameter ·  Kein OSC empfangen – in VRChat: Action-Menü → Optionen → OSC → Aktiviert	# parameters ·  No OSC received – in VRChat: Action Menu → Options → OSC → Enabled	# paramètres ·  Aucun OSC reçu – dans VRChat : menu d'action → Options → OSC → Activé	# パラメーター ·  OSC未受信 – VRChatで アクションメニュー → オプション → OSC → 有効
 # Schritte	# steps	# étapes	# ステップ
 # Spalten	# columns	# colonnes	# 列
 # Std	# h	# h	# 時間
@@ -35,7 +35,7 @@
 (nur für dich	(only for you	(seulement pour toi	(自分だけ
 (nächste # Tage	(next # days	(# prochains jours	(今後 # 日
 (nächster Abgleich in # s möglich	(next sync possible in # s	(prochaine synchro possible dans # s	(次の同期は # 秒後に可能
-(oder „Direkt-Zugriff“). Erkannt werden	(or “ Quick access”). Recognised	(ou « Accès direct »). Reconnus	(または「 ダイレクトアクセス」)。認識されるもの
+(oder „ Direkt-Zugriff“). Erkannt werden	(or “ Quick access”). Recognised	(ou «  Accès direct »). Reconnus	(または「 ダイレクトアクセス」)。認識されるもの
 (vorlesen	(read aloud	(lecture à voix haute	(読み上げ
 (über # Tage	(over # days	(plus de # jours	(# 日以上
 AFK	AFK	AFK	AFK
@@ -102,7 +102,7 @@ Annehmen	Accept	Accepter	承認
 Anpassen	Customise	Personnaliser	カスタマイズ
 Antwort im Chat	Reply in chat	Réponse dans le chat	チャットでの返信
 Antwort im Chat, z. B. {user} hat „Ohren“ eingelöst!	Reply in chat, e.g. {user} redeemed “Ears”!	Réponse dans le chat, p. ex. {user} a utilisé « Oreilles » !	チャットでの返信 例: {user} が「みみ」を交換しました！
-Antwort im Chat, z. B. {user} hat die Farbe auf {#} gestellt	Reply in chat, e.g. {user} set the colour to {#}	Réponse dans le chat, p. ex. {user} a mis la couleur sur {#}	チャットでの返信 例: {user} が色を {#} にしました
+Antwort im Chat, z. B.  {user} hat die Farbe auf {#} gestellt	Reply in chat, e.g.  {user} set the colour to {#}	Réponse dans le chat, p. ex.  {user} a mis la couleur sur {#}	チャットでの返信 例:  {user} が色を {#} にしました
 Antworten – eine pro Zeile	Answers – one per line	Réponses – une par ligne	回答 – 1行に1つ
 Anzahl Sicherungen behalten	Number of backups to keep	Nombre de sauvegardes à conserver	保持するバックアップ数
 Anzeigedauer (Sekunden	Display time (seconds	Durée d'affichage (secondes	表示時間 (秒
@@ -117,7 +117,7 @@ Auch Gesendetes loggen (Chatbox, Parameter, Kamera	Also log what is sent (chatbo
 Auch im OBS-Chat-Overlay sichtbar. Im Chat: !stimme #	Also visible in the OBS chat overlay. In chat: !stimme #	Aussi visible dans l'overlay de chat OBS. Dans le chat : !stimme #	OBSチャットオーバーレイにも表示。チャットで: !stimme #
 Auch per Stream-Deck-Taste „Spracheingabe“, im SteamVR-Overlay und auf der Startseite	Also via the Stream Deck key “Voice input”, in the SteamVR overlay and on the home page	Aussi via la touche Stream Deck « Saisie vocale », dans l'overlay SteamVR et sur l'accueil	Stream Deckの「音声入力」キー、SteamVRオーバーレイ、ホームからも使えます
 Auch über die Flagge unten rechts umschaltbar	Can also be switched with the flag at the bottom right	Aussi modifiable via le drapeau en bas à droite	右下の国旗からも切り替えられます
-Auch über unten rechts umschaltbar	Can also be switched with at the bottom right	Aussi modifiable via en bas à droite	右下のからも切り替えられます
+Auch über  unten rechts umschaltbar	Can also be switched with  at the bottom right	Aussi modifiable via  en bas à droite	右下のからも切り替えられます
 Aufbewahren (Tage	Keep (days	Conserver (jours	保存期間 (日
 Aufbewahrt: # Tage	Kept: # days	Conservé : # jours	保存: # 日
 Auftritt	Entrance	Entrée	登場
@@ -173,7 +173,7 @@ Benachrichtigungen & Anzeige	Notifications & display	Notifications & affichage	�
 Benachrichtigungen in XSOverlay anzeigen	Show notifications in XSOverlay	Afficher les notifications dans XSOverlay	XSOverlayに通知を表示
 Benachrichtigungen vorlesen	Read notifications aloud	Lire les notifications à voix haute	通知を読み上げる
 Benutzer	Users	Utilisateurs	ユーザー
-Beobachten: im Profil das-Symbol	Watch: the icon in the profile	Suivre : l'icône dans le profil	ウォッチ: プロフィールのアイコン
+Beobachten: im Profil das -Symbol	Watch: the  icon in the profile	Suivre : l'icône  dans le profil	ウォッチ: プロフィールのアイコン
 Beobachtete Freunde	Watched friends	Amis suivis	ウォッチ中のフレンド
 Beobachtete Freunde kommen online	Watched friends come online	Les amis suivis se connectent	ウォッチ中のフレンドがオンラインに
 Beschreibung	Description	Description	説明

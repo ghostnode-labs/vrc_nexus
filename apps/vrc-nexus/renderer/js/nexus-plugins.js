@@ -57,7 +57,7 @@
             + '<button type="button" class="btn btn-sm" data-plact="restart" title="' + esc(T('Neu starten')) + '">⟳</button>'
             + '' + (p.dev && d.dev ? '<button type="button" class="btn btn-sm" data-pldevreload="' + esc(p.id) + '" title="' + esc(T('Ordner erneut einlesen und prüfen')) + '">\uE00D</button>' : '') + '<button type="button" class="btn btn-sm" data-plact="log">\uE044 ' + esc(T('Protokoll')) + '</button>'
             + '<button type="button" class="btn btn-sm" data-plbakexp="' + esc(p.id) + '" title="' + esc(T('Einstellungen und Daten dieses Plugins in eine Datei sichern')) + '">\uE000</button>'
-            + '<button type="button" class="btn btn-sm btn-danger" data-plact="remove">\uE001</button></div></div>'
+            + '<button title="Entfernen" aria-label="Entfernen" type="button" class="btn btn-sm btn-danger" data-plact="remove">\uE001</button></div></div>'
             + (page ? (p.enabled ? (p.ui && p.ui.length ? '<div class="pl-ui">' + p.ui.map(w => widget(p, w)).join('') + '</div>' : p.panel || (p.settings || []).length ? '' : '<p class="small muted">' + esc(T('Dieses Plugin hat keine eigene Oberfläche.')) + '</p>')
                 : '<p class="small muted">' + esc(T('Plugin ist aus – oben einschalten, dann erscheint hier seine Oberfläche.')) + '</p>')
                 : (p.ui && p.ui.length ? '<div class="nc-row"><button type="button" class="btn btn-sm" data-pltab="' + esc(p.id) + '">→ ' + esc(T('Zum Plugin')) + '</button></div>' : ''))
@@ -193,7 +193,7 @@
         }
     }
     /** 4.4: Marktplatz – geprüfte Plugins von der GhostNode-Website */
-    const PL = { chatbox: '💬', osc: '\uE03B', notify: '\uE030', game: '\uE05C', net: '\uE03D', vrchat: '\uE02C', ghostnode: '◈', destiny: '\uE064', adult: '18+' };
+    const PL = { chatbox: '\uE03F', osc: '\uE03B', notify: '\uE030', game: '\uE05C', net: '\uE03D', vrchat: '\uE02C', ghostnode: '◈', destiny: '\uE064', adult: '18+' };
     /** 8.1: GhostNode-Konto (gemeinsam mit D2 Nexus) + mitgelieferte Plugins */
     /** 9.9: Sicherung der Plugin-Daten (Datei .nxpbak) – Vorschau vor dem Einspielen, nie Rechte oder Zugangsdaten */
     function download(name, b64) {
@@ -241,7 +241,7 @@
     }
     function loadGn() { return api('plug_gn_status').then(r => { gn = r; render(); }).catch(() => {}); }
     /** 9.9: Kategorien (Schlüssel wie auf der Webseite), Sterne und Bilder aus dem signierten Katalog (nur lesen) */
-    const CATL = { tools: '\uE03C Werkzeuge', chatbox: '💬 Chatbox', osc: '\uE03B OSC & Avatar', social: '\uE03A Freunde, Clan & Gruppen', stream: '\uE047 Stream', inventory: '\uE05F Inventar & Loadouts', stats: '\uE054 Statistik', admin: '\uE029 Admin & Moderation', fun: '\uE071 Spaß', other: '\uE05E Sonstiges' };
+    const CATL = { tools: '\uE03C Werkzeuge', chatbox: '\uE03F Chatbox', osc: '\uE03B OSC & Avatar', social: '\uE03A Freunde, Clan & Gruppen', stream: '\uE047 Stream', inventory: '\uE05F Inventar & Loadouts', stats: '\uE054 Statistik', admin: '\uE029 Admin & Moderation', fun: '\uE071 Spaß', other: '\uE05E Sonstiges' };
     const SORTS = { name: 'Name A–Z', rating: 'Beste Bewertung', dl: 'Beliebt (Downloads)', new: 'Neueste zuerst' };
     function stars(i) {
         if (!i.votes) return '<span class="small muted">' + esc(T('noch keine Bewertung')) + '</span>';

@@ -3,11 +3,11 @@
     android:id="@+id/wp_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:padding="12dp" android:gravity="center_vertical" android:background="@drawable/nexus_widget_bg">
     <TextView android:id="@+id/wp_bpm" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textColor="#FF5C7A" android:textSize="30sp" android:textStyle="bold" android:maxLines="1" android:text="❤ –" />
+        android:textColor="#FF5C7A" android:textSize="30sp" android:textStyle="bold" android:maxLines="1" android:drawableLeft="@drawable/gn_herz" android:drawablePadding="4dp" android:text="–" />
     <TextView android:id="@+id/wp_line" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:textColor="#38D5E6" android:textSize="12sp" android:maxLines="2" android:ellipsize="end" android:text="Puls &amp; PC" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:id="@+id/wp_cfg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingRight="8dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#7A8794" android:textSize="12sp" android:text="⚙" android:contentDescription="@string/nexus_w_cfg" />
+        <TextView android:id="@+id/wp_cfg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingRight="8dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#7A8794" android:textSize="12sp" android:drawableLeft="@drawable/gn_zahnrad" android:contentDescription="@string/nexus_w_cfg" />
         <TextView android:id="@+id/wp_sub" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
         android:textColor="#7A8794" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" />
     </LinearLayout>

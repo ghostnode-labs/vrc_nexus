@@ -33,7 +33,7 @@
             h += '<div class="nc-card pc-safe"><h4>18+ ' + esc(T('Notfall')) + '</h4>'
                 + '<button type="button" class="btn ns-stop pc-panic" data-pc="panic">\uE01E ' + esc(T('PANIK')) + '</button>'
                 + '<div class="nc-row">' + (s.private ? '<button type="button" class="btn btn-sm" data-pc="allclear">\uE01F ' + esc(T('Entwarnung')) + '</button>' : '<button type="button" class="btn btn-sm" data-pc="private">\uE05D ' + esc(T('Privat-Modus')) + '</button>') + '</div>'
-                + (toys ? '<div class="nc-row pc-light"><button type="button" class="btn btn-sm" data-pcl="green">\uE100</button><button type="button" class="btn btn-sm" data-pcl="yellow">\uE101</button><button type="button" class="btn btn-sm" data-pcl="red">\uE103</button>'
+                + (toys ? '<div class="nc-row pc-light"><button title="Grün" aria-label="Grün" type="button" class="btn btn-sm" data-pcl="green">\uE100</button><button title="Gelb" aria-label="Gelb" type="button" class="btn btn-sm" data-pcl="yellow">\uE101</button><button title="Rot" aria-label="Rot" type="button" class="btn btn-sm" data-pcl="red">\uE103</button>'
                     + '<button type="button" class="btn btn-sm" data-pc="toys_stop">\uE036 ' + esc(T('Spielzeug stoppen')) + '</button></div>' : '')
                 + '</div>';
         } else if (s.nsfw_reason) h += '<p class="small muted">18+ ' + esc(T('gesperrt')) + ': ' + esc(T(s.nsfw_reason)) + '</p>';

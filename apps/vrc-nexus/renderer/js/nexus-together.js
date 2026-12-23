@@ -35,7 +35,7 @@
                 + '<span class="nw-muted">\uE100 ' + g.in_game + ' · ' + g.members.length + '</span></div>'
                 + '<div class="tg-mem">' + g.members.slice().sort((a, b) => (a.state === 'offline') - (b.state === 'offline')).slice(0, 12).map(m => '<span title="' + esc(m.world) + '">' + dot(m.state) + ' ' + esc(m.name) + '</span>').join('') + '</div>'
                 + '<div class="nw-row" style="margin-top:8px"><button type="button" class="btn btn-sm btn-gold" data-inv' + (g.in_game ? '' : ' disabled') + '>\uE008 Alle im Spiel einladen</button><span class="sp"></span>'
-                + '<button type="button" class="btn btn-sm" data-edit>\uE002</button><button type="button" class="btn btn-sm" data-del>\uE001</button></div></div>').join('') + '</div>'
+                + '<button title="Bearbeiten" aria-label="Bearbeiten" type="button" class="btn btn-sm" data-edit>\uE002</button><button title="Löschen" aria-label="Löschen" type="button" class="btn btn-sm" data-del>\uE001</button></div></div>').join('') + '</div>'
                 : '<div class="nw-card nw-muted">Noch keine Gruppen – z. B. „Freitagsrunde“ oder „Club-Team“.</div>');
         $('[data-new]', body).onclick = () => { editGroup = { id: '', name: '', emoji: '👥', ids: [] }; render(); };
         $$('[data-g]', body).forEach(el => {
@@ -74,7 +74,7 @@
             + (d.plans.length ? d.plans.map(p => '<div class="nw-card' + (p.past ? ' tg-past' : '') + '" data-p="' + esc(p.id) + '"><div class="nw-row"><b>\uE04D ' + esc(p.title) + '</b><span class="sp"></span><span class="nw-muted">' + esc(dt(p.when)) + '</span></div>'
                 + (p.place ? '<div class="nw-muted">\uE04E ' + esc(p.place) + '</div>' : '') + (p.group_name ? '<div class="nw-muted">' + esc(p.group_name) + '</div>' : '') + (p.note ? '<div class="nw-text">' + esc(p.note) + '</div>' : '')
                 + '<div class="nw-row" style="margin-top:6px"><span class="nw-muted">' + (p.remind ? '\uE02A ' + p.remind + ' min' : '') + '</span><span class="sp"></span>'
-                + (p.group ? '<button type="button" class="btn btn-sm" data-ginv>\uE008 ' + esc(T('Gruppe einladen')) + '</button>' : '') + '<button type="button" class="btn btn-sm" data-copy>\uE005</button><button type="button" class="btn btn-sm" data-del>\uE001</button></div></div>').join('')
+                + (p.group ? '<button type="button" class="btn btn-sm" data-ginv>\uE008 ' + esc(T('Gruppe einladen')) + '</button>' : '') + '<button title="Kopieren" aria-label="Kopieren" type="button" class="btn btn-sm" data-copy>\uE005</button><button title="Löschen" aria-label="Löschen" type="button" class="btn btn-sm" data-del>\uE001</button></div></div>').join('')
                 : '<div class="nw-muted">' + esc(T('Noch keine Treffen geplant.')) + '</div>');
         const f = k => $('[data-f="' + k + '"]', body);
         $('[data-add]', body).onclick = () => api('tg_plan_save', { title: f('title').value, when: Math.floor(new Date(f('when').value).getTime() / 1000), remind: f('remind').value, place: f('place').value, group: f('group').value, note: f('note').value })

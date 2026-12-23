@@ -87,7 +87,7 @@
         if (how !== 'boot') UI.store.set('workspace', active);   // boot: gemerkter Bereich noch unbekannt (eingebaute Bereiche kommen gleich) – Wahl nicht überschreiben
         applyMenu(ws);
         if (window.NexusHome && window.NexusHome.pin) window.NexusHome.pin(ws.id === 'all' ? null : ws, how === 'switch');
-        if (how === 'switch') { if (ws.id !== 'all') goStart(ws); toast(T('Arbeitsbereich:') + ' ' + ws.icon + ' ' + label(ws)); }
+        if (how === 'switch') { if (ws.id !== 'all') goStart(ws); toast(T('Arbeitsbereich:') + ' ' + label(ws)); }
         else if (how === 'init' && ws.id !== 'all' && ws.start) {
             const cur = UI.store.get('tab', 'home');
             if (!(ui()['ui.start_tab'] === 'last' || !ui()['ui.start_tab']) || !reachable(cur)) goStart(ws);
@@ -100,7 +100,7 @@
     function fill(el) {
         if (!el.dataset.nxwid) el.dataset.nxwid = String(++uid);
         const id = 'nxwSel' + el.dataset.nxwid, l = [ALL].concat(list());
-        const opts = l.map(w => '<option value="' + esc(w.id) + '"' + (w.id === active ? ' selected' : '') + '>' + esc(w.icon + ' ' + label(w)) + '</option>').join('');
+        const opts = l.map(w => '<option value="' + esc(w.id) + '"' + (w.id === active ? ' selected' : '') + '>' + esc(label(w)) + '</option>').join('');
         const sel = el.querySelector('select');
         if (sel && sel.dataset.sig === opts) { sel.value = active; return; }
         el.innerHTML = '<label class="nxw-lab" for="' + id + '">' + esc(T('Arbeitsbereich')) + '</label>'
@@ -149,7 +149,7 @@
         });
     }
     function editorHtml() {
-        const rows = list().map(w => '<div class="nxw-li' + (w.id === active ? ' on' : '') + '"><span class="nxw-ic" aria-hidden="true">' + esc(w.icon) + '</span><b>' + esc(label(w)) + '</b>'
+        const rows = list().map(w => '<div class="nxw-li' + (w.id === active ? ' on' : '') + '"><span class="nxw-ic" aria-hidden="true">' + esc(window.GN_Z.sym(w.icon)) + '</span><b>' + esc(label(w)) + '</b>'
             + '<small>' + (w.builtin ? esc(w.edited ? T('eingebaut, angepasst') : T('eingebaut')) : esc(T('eigener'))) + ' · ' + w.menu.length + ' ' + esc(T('Einträge')) + '</small>'
             + '<span class="nxw-acts"><button type="button" class="btn btn-sm" data-nxw="open" data-id="' + esc(w.id) + '">' + esc(T('Bearbeiten')) + '</button>'
             + '<button type="button" class="btn btn-sm" data-nxw="dup" data-id="' + esc(w.id) + '">' + esc(T('Duplizieren')) + '</button>'
@@ -167,7 +167,7 @@
         const so = startOpts();
         return '<div class="nxw-dlg"><h2>✎ ' + esc(T('Arbeitsbereich bearbeiten')) + '</h2>'
             + '<div class="nxw-f"><label for="nxwName">' + esc(T('Name')) + '</label><input type="text" id="nxwName" maxlength="40" value="' + esc(w.builtin && !w.edited ? T(w.name) : w.name) + '">'
-            + '<label for="nxwIcon">' + esc(T('Symbol')) + '</label><input type="text" id="nxwIcon" maxlength="8" value="' + esc(w.icon) + '" class="nxw-icin">'
+            + '<label for="nxwIcon">' + esc(T('Symbol')) + '</label><input type="text" id="nxwIcon" maxlength="8" value="' + esc(window.GN_Z.sym(w.icon)) + '" class="nxw-icin">'
             + '<label for="nxwStart">' + esc(T('Startseite beim Wechsel')) + '</label><select id="nxwStart"><option value="">' + esc(T('– Seite nicht wechseln –')) + '</option>'
             + so.map(o => '<option value="' + esc(o.k) + '"' + (o.k === w.start ? ' selected' : '') + '>' + esc(o.l) + '</option>').join('') + '</select></div>'
             + '<fieldset class="nxw-fs"><legend>' + esc(T('Menü-Einträge (Reihenfolge mit ↑ ↓)')) + '</legend><div class="nxw-menu" id="nxwMenu">'

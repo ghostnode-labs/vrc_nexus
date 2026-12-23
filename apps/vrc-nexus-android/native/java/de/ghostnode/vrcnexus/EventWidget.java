@@ -9,7 +9,7 @@ import org.json.JSONObject;
 
 /**
  * 7.0.1: Widget „Nächste Events“ – kommende Gruppen-Events mit Countdown, darunter Jubiläen und Geburtstage.
- * 7.3.3 Einstellungen: Design, Schriftgröße, Anzahl Events (1–6), nur ⭐ gefolgte, Jubiläen/Geburtstage, „Stand“, Ziel beim Tippen.
+ * 7.3.3 Einstellungen: Design, Schriftgröße, Anzahl Events (1–6), nur gefolgte, Jubiläen/Geburtstage, „Stand“, Ziel beim Tippen.
  */
 public class EventWidget extends AppWidgetProvider {
     @Override
@@ -25,7 +25,7 @@ public class EventWidget extends AppWidgetProvider {
         JSONObject o = WidgetKit.data(ctx);
         int count = WidgetCfg.num(ctx, id, "count", 3, 1, 6);
         boolean star = WidgetCfg.on(ctx, id, "star", false), anniv = WidgetCfg.on(ctx, id, "anniv", true);
-        String head = "📅 " + WidgetKit.L(o, "events", "Nächste Events"), first = WidgetKit.L(o, "no_events", "Keine Events geplant."), firstSub = "";
+        String head = WidgetKit.L(o, "events", "Nächste Events"), first = WidgetKit.L(o, "no_events", "Keine Events geplant."), firstSub = "";
         StringBuilder rest = new StringBuilder();
         if (o == null) first = WidgetKit.L(o, "no_data", "Noch keine Daten – App einmal öffnen.");
         JSONArray ev = o == null ? null : o.optJSONArray("events");
@@ -37,7 +37,7 @@ public class EventWidget extends AppWidgetProvider {
             long s = e.optLong("start", 0), en = e.optLong("end", 0);
             if ((en > 0 ? en : s) < now) continue;   // inzwischen vorbei (Daten können bis 30 min alt sein)
             if (star && !e.optBoolean("following", false)) continue;
-            String t = (e.optBoolean("following", false) ? "⭐ " : "") + e.optString("title", "");
+            String t = (e.optBoolean("following", false) ? "★ " : "") + e.optString("title", "");
             if (shown == 0) { first = t; firstSub = WidgetKit.until(o, s, en) + (e.optString("group", "").isEmpty() ? "" : " · " + e.optString("group")); }
             else if (shown < count) rest.append(rest.length() > 0 ? "\n" : "").append("• ").append(WidgetKit.day(s)).append("  ").append(t);
             shown++;
@@ -48,7 +48,7 @@ public class EventWidget extends AppWidgetProvider {
             if (a == null || a.optString("name", "").isEmpty()) continue;
             int d = a.optInt("in_days", 0);
             String when = d == 0 ? WidgetKit.L(o, "today", "heute") : WidgetKit.L(o, "in", "in") + " " + d + " " + WidgetKit.L(o, "days", "Tagen");
-            String what = "birthday".equals(a.optString("kind")) ? "🎂 " + a.optString("name") : "💛 " + a.optString("name") + " · " + a.optInt("years", 0) + " " + WidgetKit.L(o, "years", "Jahre");
+            String what = "birthday".equals(a.optString("kind")) ? WidgetKit.L(o, "birthday", "Geburtstag") + ": " + a.optString("name") : a.optString("name") + " · " + a.optInt("years", 0) + " " + WidgetKit.L(o, "years", "Jahre");
             rest.append(rest.length() > 0 ? "\n" : "").append(what).append(" – ").append(when);
         }
         v.setTextViewText(R.id.we_head, head);

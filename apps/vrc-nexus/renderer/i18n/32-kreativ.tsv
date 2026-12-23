@@ -148,7 +148,7 @@ Nexus-Rückkanal (Ampel, Stärke, Lust, Stufen)	Nexus back channel (traffic ligh
 Die Menü-Vorlage erzeugt passende Parameter zum Nachbauen in Unity.	The menu template creates matching parameters to rebuild in Unity.	Le modèle de menu crée des paramètres adaptés à reproduire dans Unity.	メニューテンプレートがUnityで再現できるパラメーターを作成します。
 Ampel (Int 0–2), Spielzeug-Stärke und Lust (Float 0–1), Stufen-Schalter (Bool)	Traffic light (int 0–2), toy strength and arousal (float 0–1), stage switches (bool)	Feu (int 0–2), intensité du jouet et excitation (float 0–1), interrupteurs de palier (bool)	信号（Int 0–2）、トイの強さと興奮（Float 0–1）、ステージスイッチ（Bool）
 Eigene Kontakt-/Nähe-Parameter (nach Namen erkannt)	Custom contact/proximity parameters (detected by name)	Paramètres de contact/proximité personnalisés (détectés par nom)	独自の接触／近接パラメーター（名前で検出）
-Über Spielzeug → Eigene Regeln als Quelle nutzbar. Erkennung nur nach Namen – bitte prüfen.	Usable as a source via Toys → Custom rules. Detection by name only – please check.	Utilisable comme source via Jouets → Règles perso. Détection par nom uniquement – à vérifier.	トイ → 独自ルールでソースとして使えます。名前のみで判定 – 確認してください。
+Über  Spielzeug → Eigene Regeln als Quelle nutzbar. Erkennung nur nach Namen – bitte prüfen.	Usable as a source via  Toys → Custom rules. Detection by name only – please check.	Utilisable comme source via  Jouets → Règles perso. Détection par nom uniquement – à vérifier.	トイ → 独自ルールでソースとして使えます。名前のみで判定 – 確認してください。
 Float 0–1 als eigene Regel	Float 0–1 as a custom rule	Float 0–1 comme règle perso	独自ルールとしてFloat 0–1
 Eigene Haptik-/Stärke-Parameter (nach Namen erkannt)	Custom haptic/strength parameters (detected by name)	Paramètres haptiques/d'intensité personnalisés (détectés par nom)	独自のハプティクス／強さパラメーター（名前で検出）
 Erkennung nur nach Namen – der Kompatibilitäts-Test zeigt, ob der Avatar reagiert.	Detection by name only – the compatibility test shows whether the avatar responds.	Détection par nom uniquement – le test de compatibilité montre si l'avatar réagit.	名前のみで判定 – 互換性テストでアバターの反応を確認できます。
@@ -158,11 +158,11 @@ Nexus setzt solche Schalter nur im Kompatibilitäts-Test und stellt sie danach z
 Bool/Int-Schalter	Bool/int switches	Interrupteurs bool/int	Bool/Intスイッチ
 Safeword-/Stopp-Geste im Avatar	Safeword/stop gesture in the avatar	Geste safeword/stop dans l'avatar	アバター内のセーフワード／停止ジェスチャー
 Als Safeword-Parameter eintragen, dann stoppt die Geste alles.	Enter it as the safeword parameter, then the gesture stops everything.	Indique-le comme paramètre safeword, le geste arrête alors tout.	セーフワードパラメーターとして登録すると、ジェスチャーですべて停止します。
-Geste → Safeword (Grenzen & Sicherheit)	Gesture → safeword (Limits & safety)	Geste → safeword (Limites et sécurité)	ジェスチャー → セーフワード（ 境界と安全）
+Geste → Safeword ( Grenzen & Sicherheit)	Gesture → safeword ( Limits & safety)	Geste → safeword ( Limites et sécurité)	ジェスチャー → セーフワード（ 境界と安全）
 Vibration, ein Motor	Vibration, one motor	Vibration, un moteur	振動（モーター1つ）
 Alle Quellen, Muster und Szenen.	All sources, patterns and scenes.	Toutes les sources, motifs et scènes.	すべてのソース、パターン、シーン。
 Vibration, mehrere Motoren	Vibration, several motors	Vibration, plusieurs moteurs	振動（複数モーター）
-Motoren einzeln gewichtbar (je Gerät).	Motors can be weighted individually (per device).	Moteurs pondérables individuellement (par appareil).	モーターごとに重み付け可能（ デバイスごと）。
+Motoren einzeln gewichtbar ( je Gerät).	Motors can be weighted individually ( per device).	Moteurs pondérables individuellement ( par appareil).	モーターごとに重み付け可能（ デバイスごと）。
 Richtung fest, wechselnd oder folgt rein/raus.	Direction fixed, alternating or following in/out.	Sens fixe, alterné ou suivant l'entrée/sortie.	方向は固定、交互、または出入りに追従。
 Hub / Linear (Stroker)	Stroke / linear (stroker)	Course / linéaire (stroker)	ストローク／リニア（ストローカー）
 Folgt Tiefe (Position) oder Stärke (Hubtempo); Funscripts.	Follows depth (position) or strength (stroke speed); funscripts.	Suit la profondeur (position) ou l'intensité (vitesse de course) ; funscripts.	深さ（位置）または強さ（ストローク速度）に追従。Funscript対応。
