@@ -34,7 +34,7 @@
         for (const b of r.querySelectorAll('button:not([aria-label]), a[href]:not([aria-label])')) {
             const sym = (b.textContent || '').trim();
             if (SYM[sym]) { const c = CTX.find(x => b.matches(x[0])); b.setAttribute('aria-label', T(c ? c[1] : (b.title || SYM[sym]))); continue; }   // 9.1: ↻ ■ ◀ ▶ ↺ nach Aktion
-            const txt = (b.textContent || '').replace(/[\p{Extended_Pictographic}️‍\s·•…×✕✖⚙]+/gu, '');
+            const txt = (b.textContent || '').replace(/[\p{Extended_Pictographic}\uE000-\uE1FF️‍\s·•…×✕✖⚙]+/gu, '');
             if (txt.length < 2 && b.title) b.setAttribute('aria-label', b.title);
             else if (txt.length < 2 && GLYPH[(b.textContent || '').trim()]) b.setAttribute('aria-label', T(GLYPH[(b.textContent || '').trim()]));   // 9.0: reine Symbol-Knöpfe ohne Tooltip
         }
