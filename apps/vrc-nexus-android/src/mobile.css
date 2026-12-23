@@ -23,8 +23,8 @@ body.m-ui .wrapper { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 /* Kopfzeile: eine Zeile, klein */
 body.m-ui .vx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; padding: 0 0 8px; }
 body.m-ui .vx-head h1 { font-size: 1rem; letter-spacing: .5px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* schmale Handys: Schriftzug und Knöpfe rücken zusammen, nichts überlappt */
-@media (max-width: 380px) { body.m-ui .vx-head { gap: 4px; } body.m-ui .vx-head h1 { font-size: .82rem; letter-spacing: 0; } body.m-ui .vx-head-r { gap: 3px; } body.m-ui .vx-head-r .vx-hbtn { width: 36px; } }
+/* schmale Handys: Schriftzug zweizeilig, Knöpfe rücken zusammen – nichts überlappt oder wird abgeschnitten */
+@media (max-width: 380px) { body.m-ui .vx-head { gap: 4px; } body.m-ui .vx-head h1 { font-size: .9rem; letter-spacing: 0; white-space: normal; line-height: 1.1; } body.m-ui .vx-head-r { gap: 3px; } body.m-ui .vx-head-r .vx-hbtn { width: 36px; } }
 body.m-ui .vx-head-r { display: flex; align-items: center; gap: 6px; }
 body.m-ui .vx-head-r .vx-hbtn { width: 40px; height: 40px; min-width: 0; padding: 0; }
 body.m-ui .vx-head-r .vx-hbtn span { font-size: 1.1rem; }
