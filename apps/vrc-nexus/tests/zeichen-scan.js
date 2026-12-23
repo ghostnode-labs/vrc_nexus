@@ -13,7 +13,10 @@ function files(dir, re) {
     }
     return out;
 }
-const rel = f => path.relative(APPS, f).split(path.sep).join('/');
+// Der Windows-Build hat nur den App-Ordner (unter anderem Namen, ohne Android-Teil): Namen immer als „vrc-nexus/…“, Android nur im vollen Checkout (Test-Job)
+const ANDROID = path.join(APPS, 'vrc-nexus-android'), VOLL = fs.existsSync(path.join(ANDROID, 'native'));
+const rel = f => { const r = path.relative(APP, f); return (r.startsWith('..') ? path.relative(APPS, f) : path.join('vrc-nexus', r)).split(path.sep).join('/'); };
+const datei = r => r.startsWith('vrc-nexus/') ? path.join(APP, r.slice(10)) : path.join(APPS, r);
 /** Quelltext ohne Kommentare (Zeilennummern bleiben) */
 function ohneKommentare(f) {
     const nl = m => '\n'.repeat(m.split('\n').length - 1);
@@ -39,4 +42,4 @@ function knoepfe(src) {
     }
     return out;
 }
-module.exports = { APP, APPS, EMOJI, files, rel, ohneKommentare, knoepfe };
+module.exports = { APP, ANDROID, VOLL, EMOJI, files, rel, datei, ohneKommentare, knoepfe };

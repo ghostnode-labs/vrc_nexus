@@ -56,7 +56,7 @@ const AUSNAHMEN = {
     'vrc-nexus/backend/worldauto.js': [1, NOTIZ], 'vrc-nexus/backend/worldstats.js': [1, NOTIZ], 'vrc-nexus/vroverlay.js': [1, NOTIZ],
 };
 const quellen = () => S.files(R, /\.(js|html|css|md|json|tsv)$/).concat(S.files(path.join(APP, 'backend'), /\.(js|json)$/),
-    S.files(path.join(S.APPS, 'vrc-nexus-android', 'src'), /\.(js|css)$/), S.files(path.join(S.APPS, 'vrc-nexus-android', 'native'), /\.(java|xml)$/),
+    S.VOLL ? S.files(path.join(S.ANDROID, 'src'), /\.(js|css)$/).concat(S.files(path.join(S.ANDROID, 'native'), /\.(java|xml)$/)) : [],
     ['main.js', 'preload.js', 'vroverlay.js'].map(f => path.join(APP, f)))
     .filter(f => !/i18n-dict\.js$|gn-zeichen\.js$|backend[\\/]zeichen\.js$|changelog|supporters|links\.json/i.test(f));
 
@@ -68,11 +68,11 @@ module.exports = function (test) {
             if (n > (a ? a[0] : 0)) zuviel.push(S.rel(f) + ': ' + n + (a ? ' (erlaubt ' + a[0] + ')' : ''));
         }
         assert.deepStrictEqual(zuviel, []);
-        for (const [f, [, grund]] of Object.entries(AUSNAHMEN)) assert.ok(grund && fs.existsSync(path.join(S.APPS, f)), 'Ausnahme ohne Datei oder Grund: ' + f);
+        for (const [f, [, grund]] of Object.entries(AUSNAHMEN)) assert.ok(grund && fs.existsSync(S.datei(f)), 'Ausnahme ohne Datei oder Grund: ' + f);
     });
     test('Zeichen: Schrift, Bilder und Laufzeit entsprechen den Generatoren; jeder Zeichenpunkt und jedes Bild gibt es', () => {
         const zeichen = require('../scripts/build-zeichen');
-        for (const [rel, data] of Object.entries(zeichen.files)) assert.ok(fs.readFileSync(path.join(APP, rel)).equals(data), 'veraltet: ' + rel + ' (node scripts/build-zeichen.js)');
+        for (const [rel, data] of Object.entries(zeichen.files)) if (S.VOLL || !rel.startsWith('../')) assert.ok(fs.readFileSync(path.join(APP, rel)).equals(data), 'veraltet: ' + rel + ' (node scripts/build-zeichen.js)');
         const bilder = require('../scripts/build-page-icons');
         assert.deepStrictEqual(fs.readdirSync(bilder.dir).sort(), Object.keys(bilder.files).sort());
         for (const [f, data] of Object.entries(bilder.files)) assert.strictEqual(fs.readFileSync(path.join(bilder.dir, f), 'utf8'), data, 'veraltet: ' + f);
@@ -123,7 +123,7 @@ module.exports = function (test) {
     });
     test('Zeichen: Panik, Stopp und 18+ bleiben mit Wort erkennbar', () => {
         const dict = q => fs.readFileSync(path.join(APP, q), 'utf8');
-        assert.match(dict('../vrc-nexus-android/native/res/layout/nexus_widget_quick.xml'), /wq_panic"[^>]*android:text="Panik"/);
+        if (S.VOLL) assert.match(dict('../vrc-nexus-android/native/res/layout/nexus_widget_quick.xml'), /wq_panic"[^>]*android:text="Panik"/);
         assert.ok(!/(^|[^0-9+])-Bereich/.test(dict('backend/nsfwhub.js').replace(/[A-Za-zÄÖÜäöü]-Bereich/g, '')));
         assert.match(dict('backend/nsfwhub.js'), /label: '18\+-Bereich'/);
     });
