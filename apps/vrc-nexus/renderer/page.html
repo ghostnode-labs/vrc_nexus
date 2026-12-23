@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VRC Nexus</title>
     <link rel="icon" href="icon.png">
+    <link rel="stylesheet" href="css/gn-zeichen.css">
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/hud.css">
     <link rel="stylesheet" href="css/nexus.css">
@@ -99,91 +100,91 @@
 {{END_LOGIN}}{{IF_CONNECTED}}
     <nav class="vx-menu" id="tabs" role="menubar">
         <div class="vx-sidebrand">VRC <b>Nexus</b></div>
-        <button type="button" class="vx-tabbtn" data-tab="home"><span>🏠</span><em>Start</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="feed"><span>📰</span><em>Verlauf</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="notifs"><span>🔔</span><em>Benachrichtigungen</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="search"><span>🔍</span><em>Suche</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="home"><span class="vx-pg"><img src="img/pages/dashboard.svg" alt=""></span><em>Start</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="feed"><span class="vx-pg"><img src="img/pages/feed.svg" alt=""></span><em>Verlauf</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="notifs"><span class="vx-pg"><img src="img/pages/glocke-pers.svg" alt=""></span><em>Benachrichtigungen</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="search"><span class="vx-pg"><img src="img/pages/suche.svg" alt=""></span><em>Suche</em></button>
         <div class="vx-msec" role="separator">Leute</div>
-        <button type="button" class="vx-tabbtn" data-tab="locations"><span>📍</span><em>Freunde-Orte</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="players"><span>👥</span><em>Spielerliste</em></button>
-        <div class="vx-mgroup" data-ws="grp:community"><button type="button" class="vx-mtop" aria-haspopup="true"><span>🫂</span><em>Community</em><i>▾</i></button>
+        <button type="button" class="vx-tabbtn" data-tab="locations"><span class="vx-pg"><img src="img/pages/ort.svg" alt=""></span><em>Freunde-Orte</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="players"><span class="vx-pg"><img src="img/pages/spieler.svg" alt=""></span><em>Spielerliste</em></button>
+        <div class="vx-mgroup" data-ws="grp:community"><button type="button" class="vx-mtop" aria-haspopup="true"><span class="vx-pg"><img src="img/pages/g-community.svg" alt=""></span><em>Community</em><i>▾</i></button>
             <div class="vx-mdrop" role="menu">
                 <div class="vx-msec" role="separator">Ich</div>
-                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="profile"><span>👤</span><em>Mein Profil</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="following"><span>⭐</span><em>Folge ich</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="saved"><span>🔖</span><em>Gemerkt</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="profile"><span class="vx-pg"><img src="img/pages/gc-ich.svg" alt=""></span><em>Mein Profil</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="following"><span class="vx-pg"><img src="img/pages/gc-folge.svg" alt=""></span><em>Folge ich</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="saved"><span class="vx-pg"><img src="img/pages/gc-gemerkt.svg" alt=""></span><em>Gemerkt</em></button>
                 <div class="vx-msec" role="separator">Freunde</div>
-                <button type="button" class="vx-tabbtn" data-tab="friends"><span>👥</span><em>Freundesliste</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="feed" data-msub="friendlog"><span>📜</span><em>Freundes-Log</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="netgraph"><span>🕸</span><em>Gemeinsames Netzwerk</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="moderation"><span>🚫</span><em>Blockiert &amp; stumm</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="friends"><span class="vx-pg"><img src="img/pages/freunde.svg" alt=""></span><em>Freundesliste</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="feed" data-msub="friendlog"><span class="vx-pg"><img src="img/pages/freundeslog.svg" alt=""></span><em>Freundes-Log</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="netgraph"><span class="vx-pg"><img src="img/pages/gc-netz.svg" alt=""></span><em>Gemeinsames Netzwerk</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="moderation"><span class="vx-pg"><img src="img/pages/gc-blockiert.svg" alt=""></span><em>Blockiert &amp; stumm</em></button>
                 <div class="vx-msec" role="separator">Gruppen &amp; Events</div>
-                <button type="button" class="vx-tabbtn" data-tab="groups"><span>🛡️</span><em>Gruppen</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="clubs" data-msub="browse"><span>🏠</span><em>Clubs</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="clubs" data-msub="cal"><span>🗓️</span><em>Event-Kalender</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="together"><span>🎉</span><em>Gemeinsam</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="groups"><span class="vx-pg"><img src="img/pages/vrc-gruppe.svg" alt=""></span><em>Gruppen</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="clubs" data-msub="browse"><span class="vx-pg"><img src="img/pages/gc-clubs.svg" alt=""></span><em>Clubs</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="clubs" data-msub="cal"><span class="vx-pg"><img src="img/pages/gc-termine.svg" alt=""></span><em>Event-Kalender</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="together"><span class="vx-pg"><img src="img/pages/gc-gemeinsam.svg" alt=""></span><em>Gemeinsam</em></button>
                 <div class="vx-msec" role="separator">Austausch</div>
-                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="chat"><span>💬</span><em>Chat</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="feed"><span>🗨️</span><em>Chaträume</em></button>
-                <button type="button" class="vx-tabbtn nc-pc-only" data-tab="voice2"><span>🎙</span><em>Sprachräume</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="albums"><span>📸</span><em>Foto-Alben</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="wiki"><span>📚</span><em>Steckbriefe</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="discover"><span>🔥</span><em>Entdecken</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="chat"><span class="vx-pg"><img src="img/pages/gc-chat.svg" alt=""></span><em>Chat</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="feed"><span class="vx-pg"><img src="img/pages/gc-chatraeume.svg" alt=""></span><em>Chaträume</em></button>
+                <button type="button" class="vx-tabbtn nc-pc-only" data-tab="voice2"><span class="vx-pg"><img src="img/pages/ghostvoice.svg" alt=""></span><em>Sprachräume</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="albums"><span class="vx-pg"><img src="img/pages/gc-alben.svg" alt=""></span><em>Foto-Alben</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="wiki"><span class="vx-pg"><img src="img/pages/steckbriefe.svg" alt=""></span><em>Steckbriefe</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="community" data-msub="discover"><span class="vx-pg"><img src="img/pages/entdecken.svg" alt=""></span><em>Entdecken</em></button>
                 <div class="vx-msec cm-nsfw-only" role="separator" hidden>🔞 18+</div>
-                <button type="button" class="vx-tabbtn cm-nsfw-only" data-tab="community" data-msub="nsfw" hidden><span>🔞</span><em>NSFW-Feed</em></button>
-                <button type="button" class="vx-tabbtn cm-nsfw-only" data-tab="community" data-msub="links18" hidden><span>💌</span><em>18+-Anfragen</em></button>
+                <button type="button" class="vx-tabbtn cm-nsfw-only" data-tab="community" data-msub="nsfw" hidden><span class="vx-pg"><img src="img/pages/feed18.svg" alt=""></span><em>NSFW-Feed</em></button>
+                <button type="button" class="vx-tabbtn cm-nsfw-only" data-tab="community" data-msub="links18" hidden><span class="vx-pg"><img src="img/pages/anfragen18.svg" alt=""></span><em>18+-Anfragen</em></button>
                 <div class="vx-msec cm-mod-only" role="separator" hidden>Moderation</div>
-                <button type="button" class="vx-tabbtn cm-mod-only" data-tab="community" data-msub="mod" hidden><span>🛡</span><em>Community-Moderation</em></button>
+                <button type="button" class="vx-tabbtn cm-mod-only" data-tab="community" data-msub="mod" hidden><span class="vx-pg"><img src="img/pages/moderation.svg" alt=""></span><em>Community-Moderation</em></button>
             </div></div>
-        <button type="button" class="vx-tabbtn" data-tab="pulse"><span>📡</span><em>Nexus Pulse</em></button>
-        <div class="vx-mgroup" data-ws="grp:favs"><button type="button" class="vx-mtop" aria-haspopup="true"><span>⭐</span><em>Favoriten</em><i>▾</i></button>
+        <button type="button" class="vx-tabbtn" data-tab="pulse"><span class="vx-pg"><img src="img/pages/puls.svg" alt=""></span><em>Nexus Pulse</em></button>
+        <div class="vx-mgroup" data-ws="grp:favs"><button type="button" class="vx-mtop" aria-haspopup="true"><span class="vx-pg"><img src="img/pages/favoriten.svg" alt=""></span><em>Favoriten</em><i>▾</i></button>
             <div class="vx-mdrop" role="menu">
-                <button type="button" class="vx-tabbtn" data-tab="favs" data-msub="friend"><span>👤</span><em>Lieblings-Freunde</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="favs" data-msub="world"><span>🌐</span><em>Lieblings-Welten</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="favs" data-msub="avatar"><span>🎭</span><em>Lieblings-Avatare</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="coll"><span>📚</span><em>Sammlungen mit Tags</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="favs" data-msub="friend"><span class="vx-pg"><img src="img/pages/fav-freunde.svg" alt=""></span><em>Lieblings-Freunde</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="favs" data-msub="world"><span class="vx-pg"><img src="img/pages/fav-welten.svg" alt=""></span><em>Lieblings-Welten</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="favs" data-msub="avatar"><span class="vx-pg"><img src="img/pages/fav-avatare.svg" alt=""></span><em>Lieblings-Avatare</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="coll"><span class="vx-pg"><img src="img/pages/sammlung.svg" alt=""></span><em>Sammlungen mit Tags</em></button>
             </div></div>
         <div class="vx-msec" role="separator">Spiel und Mehr</div>
-        <button type="button" class="vx-tabbtn" data-tab="client"><span>🎮</span><em>Spiel &amp; OSC</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="client" data-msub="log"><span>🕘</span><em>Spiel-Log</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="client"><span class="vx-pg"><img src="img/pages/ghostgames.svg" alt=""></span><em>Spiel &amp; OSC</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="client" data-msub="log"><span class="vx-pg"><img src="img/pages/audit.svg" alt=""></span><em>Spiel-Log</em></button>
         <!-- 9.3: Werkzeuge ohne Unter-Reiter – Tagebuch, Leistung, Smart-Home, Warnliste, Mod-Zentrale … sind Kacheln unter „Werkzeuge“ -->
-        <button type="button" class="vx-tabbtn" data-tab="tools"><span>🧰</span><em>Werkzeuge</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="tools"><span class="vx-pg"><img src="img/pages/g-werkzeuge.svg" alt=""></span><em>Werkzeuge</em></button>
         <div class="vx-tools-sub" hidden>
-                <button type="button" class="vx-tabbtn" data-tab="diary"><span>📔</span><em>Tagebuch &amp; Pausen</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="perf"><span>📈</span><em>Leistung &amp; Diagnose</em></button>
-                <button type="button" class="vx-tabbtn nc-pc-only" data-tab="smarthome"><span>💡</span><em>Smart-Home &amp; Energie</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="warn"><span>⚠</span><em>Warnliste</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="mod"><span>🛡</span><em>Mod-Zentrale (Gruppen)</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="calendar"><span>📅</span><em>Gruppen-Kalender</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="gallery"><span>🖼️</span><em>Galerie &amp; Inventar</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="shop"><span>🛒</span><em>Shop &amp; Käufe</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="settings" hidden><span>⚙</span><em>Einstellungen</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="diary"><span class="vx-pg"><img src="img/pages/v-tagebuch.svg" alt=""></span><em>Tagebuch &amp; Pausen</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="perf"><span class="vx-pg"><img src="img/pages/leistung.svg" alt=""></span><em>Leistung &amp; Diagnose</em></button>
+                <button type="button" class="vx-tabbtn nc-pc-only" data-tab="smarthome"><span class="vx-pg"><img src="img/pages/smarthome.svg" alt=""></span><em>Smart-Home &amp; Energie</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="warn"><span class="vx-pg"><img src="img/pages/warn.svg" alt=""></span><em>Warnliste</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="mod"><span class="vx-pg"><img src="img/pages/gruppen-mod.svg" alt=""></span><em>Mod-Zentrale (Gruppen)</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="calendar"><span class="vx-pg"><img src="img/pages/kalender.svg" alt=""></span><em>Gruppen-Kalender</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="gallery"><span class="vx-pg"><img src="img/pages/v-galerie.svg" alt=""></span><em>Galerie &amp; Inventar</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="shop"><span class="vx-pg"><img src="img/pages/korb.svg" alt=""></span><em>Shop &amp; Käufe</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="settings" hidden><span class="vx-pg"><img src="img/pages/einstellungen.svg" alt=""></span><em>Einstellungen</em></button>
         </div>
-        <button type="button" class="vx-tabbtn" data-tab="stream"><span>📺</span><em>Stream-Bot</em></button>
-        <button type="button" class="vx-tabbtn nc-pc-only" data-tab="studio"><span>🎬</span><em>Stream-Studio</em></button>
-        <button type="button" class="vx-tabbtn nc-pc-only" data-tab="plugins"><span>🧩</span><em>Plugins</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="help"><span>❓</span><em>Hilfe</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="assist"><span>💡</span><em>Assistent</em></button>
-        <button type="button" class="vx-tabbtn ns-tab" data-tab="nsfw" hidden><span>❤️</span><em>NSFW / ERP</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="remote" data-mobile><span>🎮</span><em>PC-Fernbedienung</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="buttons" data-mobile><span>🎛</span><em>Nexus-Knöpfe</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="osc" data-mobile><span>📡</span><em>OSC &amp; Parameter</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="stream"><span class="vx-pg"><img src="img/pages/stream.svg" alt=""></span><em>Stream-Bot</em></button>
+        <button type="button" class="vx-tabbtn nc-pc-only" data-tab="studio"><span class="vx-pg"><img src="img/pages/studio.svg" alt=""></span><em>Stream-Studio</em></button>
+        <button type="button" class="vx-tabbtn nc-pc-only" data-tab="plugins"><span class="vx-pg"><img src="img/pages/marktplatz.svg" alt=""></span><em>Plugins</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="help"><span class="vx-pg"><img src="img/pages/hilfe.svg" alt=""></span><em>Hilfe</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="assist"><span class="vx-pg"><img src="img/pages/assistent.svg" alt=""></span><em>Assistent</em></button>
+        <button type="button" class="vx-tabbtn ns-tab" data-tab="nsfw" hidden><span class="vx-pg"><img src="img/pages/nsfw.svg" alt=""></span><em>NSFW / ERP</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="remote" data-mobile><span class="vx-pg"><img src="img/pages/fernbedienung.svg" alt=""></span><em>PC-Fernbedienung</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="buttons" data-mobile><span class="vx-pg"><img src="img/pages/knoepfe.svg" alt=""></span><em>Nexus-Knöpfe</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="osc" data-mobile><span class="vx-pg"><img src="img/pages/osc.svg" alt=""></span><em>OSC &amp; Parameter</em></button>
         <div class="vx-msec" role="separator">Inhalte</div>
-        <button type="button" class="vx-tabbtn" data-tab="avatars"><span>🎭</span><em>Meine Avatare</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="worlds"><span>🌐</span><em>Meine Welten</em></button>
-        <div class="vx-mgroup" data-ws="grp:charts"><button type="button" class="vx-mtop" aria-haspopup="true"><span>📊</span><em>Diagramme</em><i>▾</i></button>
+        <button type="button" class="vx-tabbtn" data-tab="avatars"><span class="vx-pg"><img src="img/pages/avatarbasen.svg" alt=""></span><em>Meine Avatare</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="worlds"><span class="vx-pg"><img src="img/pages/nx-welten.svg" alt=""></span><em>Meine Welten</em></button>
+        <div class="vx-mgroup" data-ws="grp:charts"><button type="button" class="vx-mtop" aria-haspopup="true"><span class="vx-pg"><img src="img/pages/statistik.svg" alt=""></span><em>Diagramme</em><i>▾</i></button>
             <div class="vx-mdrop" role="menu">
-                <button type="button" class="vx-tabbtn" data-tab="activity"><span>📈</span><em>Instanz-Aktivität</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="network"><span>🕸</span><em>Gemeinsame Freunde</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="global"><span>🔥</span><em>Beliebte Welten &amp; VRChat weltweit</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="stats"><span>⏱</span><em>Statistik &amp; Spielzeit</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="recap"><span>🎁</span><em>Rückblick &amp; Freunde-Pflege</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="year"><span>🎉</span><em>Mein VRChat-Jahr</em></button>
-                <button type="button" class="vx-tabbtn" data-tab="timeline"><span>🗓</span><em>Zeitleiste</em></button>
-                <button type="button" class="vx-tabbtn nc-pc-only" data-tab="worldstudio"><span>🌍</span><em>Welt-Statistik &amp; Planer</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="activity"><span class="vx-pg"><img src="img/pages/aktivitaet.svg" alt=""></span><em>Instanz-Aktivität</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="network"><span class="vx-pg"><img src="img/pages/gemeinsame.svg" alt=""></span><em>Gemeinsame Freunde</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="global"><span class="vx-pg"><img src="img/pages/weltweit.svg" alt=""></span><em>Beliebte Welten &amp; VRChat weltweit</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="stats"><span class="vx-pg"><img src="img/pages/uhr.svg" alt=""></span><em>Statistik &amp; Spielzeit</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="recap"><span class="vx-pg"><img src="img/pages/rueckblick.svg" alt=""></span><em>Rückblick &amp; Freunde-Pflege</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="year"><span class="vx-pg"><img src="img/pages/jahr.svg" alt=""></span><em>Mein VRChat-Jahr</em></button>
+                <button type="button" class="vx-tabbtn" data-tab="timeline"><span class="vx-pg"><img src="img/pages/zeitleiste.svg" alt=""></span><em>Zeitleiste</em></button>
+                <button type="button" class="vx-tabbtn nc-pc-only" data-tab="worldstudio"><span class="vx-pg"><img src="img/pages/weltstatistik.svg" alt=""></span><em>Welt-Statistik &amp; Planer</em></button>
             </div></div>
-        <button type="button" class="vx-tabbtn ad-tab" data-tab="admin" hidden><span>👑</span><em>Admin</em></button>
-        <button type="button" class="vx-tabbtn" data-tab="design" hidden><span>🎨</span><em>Design-System</em></button>
+        <button type="button" class="vx-tabbtn ad-tab" data-tab="admin" hidden><span class="vx-pg"><img src="img/pages/rootadmin.svg" alt=""></span><em>Admin</em></button>
+        <button type="button" class="vx-tabbtn" data-tab="design" hidden><span class="vx-pg"><img src="img/pages/design.svg" alt=""></span><em>Design-System</em></button>
     </nav>
     <nav class="vx-subnav" id="subNav" hidden></nav>
     <div class="vx-bar" id="syncBar">
@@ -538,6 +539,7 @@
 {{END_CONNECTED}}
 </div>
 <script type="application/json" id="vrcxBoot">{{VRCX_JSON}}</script>
+<script src="js/gn-zeichen.js"></script>
 <script src="js/nexus-boot.js"></script>
 <script src="js/i18n-dict.js"></script>
 <script src="js/nexus-i18n-tools.js"></script>
@@ -659,5 +661,6 @@
 <script src="js/nexus-studio.js"></script>
 <script src="js/nexus-mod.js"></script>
 <script src="js/nexus-stream.js"></script>
+<script src="js/nexus-seitenbild.js"></script>
 </body>
 </html>

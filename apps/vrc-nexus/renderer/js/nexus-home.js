@@ -367,7 +367,7 @@
             if (MOBILE && b.classList.contains('nc-pc-only')) return;
             const id = b.dataset.tab + (b.dataset.msub ? '|' + b.dataset.msub : '');
             if (seen.has(id)) return; seen.add(id);
-            out.push({ id, icon: (b.querySelector('span') || {}).textContent || '•', label: (b.querySelector('em') || b).textContent.trim() });
+            out.push({ id, img: (b.querySelector('.vx-pg img') || { getAttribute: () => '' }).getAttribute('src'), label: (b.querySelector('em') || b).textContent.trim() });
         });
         return out;
     }
@@ -376,9 +376,9 @@
             const cfg = UI.store.get('homeLinks', { tabs: LINK_DEF, own: [] }), tabs = appTabs();
             const pick = (cfg.tabs || []).map(id => tabs.find(t => t.id === id)).filter(Boolean);
             const own = (cfg.own || []).filter(o => /^https:\/\//i.test(o.url));
-            return '<div class="hm-links' + (z === 's' ? ' sm' : '') + '">' + pick.map(t => { const [tb, sub] = t.id.split('|'); return '<button type="button" class="hm-lk" data-h="tab" data-v="' + esc(tb) + '" data-sub="' + esc(sub || '') + '"><span>' + esc(t.icon) + '</span><em>' + esc(t.label) + '</em></button>'; }).join('')
+            return '<div class="hm-links' + (z === 's' ? ' sm' : '') + '">' + pick.map(t => { const [tb, sub] = t.id.split('|'); return '<button type="button" class="hm-lk" data-h="tab" data-v="' + esc(tb) + '" data-sub="' + esc(sub || '') + '"><span class="vx-pg"><img src="' + esc(t.img) + '" alt=""></span><em>' + esc(t.label) + '</em></button>'; }).join('')
                 + own.map(o => '<a class="hm-lk own" href="' + esc(o.url) + '" target="_blank" rel="noopener"><span>' + esc(o.icon || '🔗') + '</span><em>' + esc(o.name || o.url) + '</em></a>').join('') + '</div>'
-                + '<details class="hm-lkedit small"><summary>' + esc(T('Verknüpfungen bearbeiten')) + '</summary><div class="hm-lkpick">' + tabs.map(t => '<label><input type="checkbox" data-lktab="' + esc(t.id) + '"' + ((cfg.tabs || []).includes(t.id) ? ' checked' : '') + '> ' + esc(t.icon + ' ' + t.label) + '</label>').join('') + '</div>'
+                + '<details class="hm-lkedit small"><summary>' + esc(T('Verknüpfungen bearbeiten')) + '</summary><div class="hm-lkpick">' + tabs.map(t => '<label><input type="checkbox" data-lktab="' + esc(t.id) + '"' + ((cfg.tabs || []).includes(t.id) ? ' checked' : '') + '> ' + esc(t.label) + '</label>').join('') + '</div>'
                 + '<form id="hmLkAdd" class="nx-row"><input type="text" name="icon" placeholder="🔗" maxlength="4" style="width:46px"><input type="text" name="name" placeholder="' + esc(T('Name')) + '" maxlength="40" style="width:120px"><input type="url" name="url" placeholder="https://…" required style="flex:1"><button class="btn btn-sm">＋</button></form>'
                 + (own.length ? '<div class="hm-btns">' + own.map((o, i) => '<button type="button" class="chip" data-lkdel="' + i + '" title="' + esc(T('entfernen')) + '">✕ ' + esc(o.name || o.url) + '</button>').join('') + '</div>' : '') + '</details>';
         },

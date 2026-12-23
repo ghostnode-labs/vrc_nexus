@@ -61,7 +61,7 @@
             const key = b.dataset.tab + '|' + (b.dataset.msub || '');
             if (seen.has(key)) return; seen.add(key);
             const grp = b.closest('.vx-mgroup'), gname = grp ? (grp.querySelector('.vx-mtop em') || {}).textContent || '' : '';
-            out.push({ b, key, tab: b.dataset.tab, sub: b.dataset.msub || '', ic: (b.querySelector('span') || {}).textContent || '•', label: (b.querySelector('em') || {}).textContent || b.textContent.trim(), group: gname,
+            out.push({ b, key, tab: b.dataset.tab, sub: b.dataset.msub || '', ic: (b.querySelector('.vx-pg') || {}).outerHTML || '', label: (b.querySelector('em') || {}).textContent || b.textContent.trim(), group: gname,
                 badge: (b.querySelector('.vx-badge') || {}).textContent || '', active: b.classList.contains('active') });
         });
         return out;

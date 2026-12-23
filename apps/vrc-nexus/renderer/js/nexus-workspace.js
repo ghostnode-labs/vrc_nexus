@@ -128,7 +128,7 @@
     // ---------- Editor ----------
     let draft = null;   // Arbeitsbereich in Bearbeitung
     const rid = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); return 'c-' + Array.from(a, x => (x % 36).toString(36)).join(''); };
-    const entryLabel = x => { const em = x.matches('.vx-mgroup') ? x.querySelector('.vx-mtop em') : x.querySelector('em'); const ic = (x.matches('.vx-mgroup') ? x.querySelector('.vx-mtop > span') : x.querySelector('span')) || {}; return ((ic.textContent || '') + ' ' + (em ? em.textContent : x.textContent)).trim(); };
+    const entryLabel = x => { const em = x.matches('.vx-mgroup') ? x.querySelector('.vx-mtop em') : x.querySelector('em'); return (em ? em.textContent : x.textContent).trim(); };
     const candidates = () => entries().filter(avail).map(x => ({ k: keyOf(x), l: entryLabel(x) })).filter((e, i, a) => e.k && a.findIndex(y => y.k === e.k) === i);
     const startOpts = () => {
         const seen = new Set(), out = [];

@@ -2385,3 +2385,15 @@ body.nav-side .vx-sidesub-items .nc-subdrop { position: static; min-width: 0; pa
 body.nav-side .vx-sidesub-items .nc-subsec { display: block; margin: 12px 12px 4px; padding-top: 10px; border-top: 1px solid var(--border-color); font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); opacity: 0.8; }
 body.nav-side .vx-sidesub-items .nc-subsec:first-child { margin-top: 4px; }
 body.no-caps .nc-subsec { text-transform: none !important; letter-spacing: 0.2px !important; }
+
+/* Seitenbilder (scripts/build-page-icons.js): in der Seitenleiste, im Handy-Menü, in den Verknüpfungen und an der Überschrift der Seite */
+.vx-pg { display: inline-flex; align-items: center; justify-content: center; line-height: 0; flex: 0 0 auto; }
+.vx-pg img { width: 1.5em; height: 1.5em; display: block; }
+body.nav-side .vx-menu .vx-tabbtn > .vx-pg, body.nav-side .vx-mtop > .vx-pg { width: 24px; flex: 0 0 24px; }
+body.nav-side .vx-pg img { width: 24px; height: 24px; }
+body.nav-side .vx-mdrop .vx-pg img { width: 22px; height: 22px; }
+.hm-lk .vx-pg img { width: 36px; height: 36px; }
+.m-tile .vx-pg img { width: 40px; height: 40px; }
+img.vx-h-img { width: 40px; height: 40px; vertical-align: middle; margin-right: .5em; flex: 0 0 40px; }
+.vx-seitenkopf { display: flex; align-items: center; margin: 0 0 12px; }
+.vx-seitenkopf h2 { margin: 0; font-size: 1.25rem; }
