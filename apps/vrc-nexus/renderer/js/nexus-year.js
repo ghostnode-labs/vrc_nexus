@@ -102,7 +102,7 @@
     function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
     function drawCard(cv, d, hideNames) {
         if (!cv || !cv.getContext) return;
-        const c = cv.getContext('2d'), W = 1080, H = 1350, F = 'system-ui, "Segoe UI", Roboto, Arial, sans-serif', t = d.totals;
+        const c = cv.getContext('2d'), W = 1080, H = 1350, F = '"GN Zeichen", system-ui, "Segoe UI", Roboto, Arial, sans-serif', t = d.totals;
         const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#06101c'); g.addColorStop(1, '#14233a');
         c.fillStyle = g; c.fillRect(0, 0, W, H);
         c.fillStyle = 'rgba(56,213,230,0.10)'; c.beginPath(); c.arc(W - 120, 140, 260, 0, Math.PI * 2); c.fill();

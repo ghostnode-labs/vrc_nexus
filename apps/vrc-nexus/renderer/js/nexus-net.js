@@ -208,15 +208,15 @@
             if (!n.friend) { ctx.setLineDash([3, 3]); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
             // weitere Communities als Punkte am Rand (Mehrfachzugehörigkeit)
             n.groups.slice(1, 5).forEach((g, i) => { const a = -Math.PI / 4 + i * 0.5; ctx.beginPath(); ctx.arc(x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), 3.2, 0, Math.PI * 2); ctx.fillStyle = colorOf(g); ctx.fill(); });
-            if (n.p.fixed) { ctx.font = (10 / Math.max(1, V.k * 0.8)) + 'px Segoe UI Emoji, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\uE04E', x - r * 0.75, y - r * 0.75); }   // 3.8.2 fest
+            if (n.p.fixed) { ctx.font = (10 / Math.max(1, V.k * 0.8)) + 'px "GN Zeichen", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\uE04E', x - r * 0.75, y - r * 0.75); }   // 3.8.2 fest
             if (n.state && n.state !== 'offline') { ctx.beginPath(); ctx.arc(x + r * 0.7, y + r * 0.7, 4, 0, Math.PI * 2); ctx.fillStyle = ST[n.status] || '#51e57e'; ctx.fill(); ctx.strokeStyle = '#0b121b'; ctx.lineWidth = 1.5; ctx.stroke(); }
-            if (V.k > 0.85 || n === sel || n.id === S.hover || match) { ctx.font = '600 ' + (11 / Math.max(1, V.k * 0.9)) + 'px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#e2e8f0'; ctx.fillText(n.name, x, y + r + 4); }
+            if (V.k > 0.85 || n === sel || n.id === S.hover || match) { ctx.font = '600 ' + (11 / Math.max(1, V.k * 0.9)) + 'px "GN Zeichen", Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#e2e8f0'; ctx.fillText(n.name, x, y + r + 4); }
             ctx.globalAlpha = 1;
         }
         // Insel-Namen zuletzt, mit dunklem Rand (lesbar über Linien und Bildern); sich überdeckende Namen weglassen
         if (V.k > 0.18) {
             const fs = 13 / V.k, boxes = [];
-            ctx.font = '700 ' + fs + 'px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round';
+            ctx.font = '700 ' + fs + 'px "GN Zeichen", Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round';
             for (const l of labels) {
                 const w = ctx.measureText(l.t).width, bx = { x0: l.x - w / 2, x1: l.x + w / 2, y0: l.y - fs, y1: l.y };
                 if (boxes.some(b => b.x0 < bx.x1 && bx.x0 < b.x1 && b.y0 < bx.y1 && bx.y0 < b.y1)) continue;

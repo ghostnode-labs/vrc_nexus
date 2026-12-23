@@ -49,7 +49,7 @@
 .fe { display: flex; flex-direction: column; gap: 0; width: 100%; text-transform: none; letter-spacing: 0; margin-top: 4px; }
 .fe-bar { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; border: 1px solid var(--border-color, rgba(var(--accent-rgb), 0.3)); border-bottom: none; background: rgba(var(--accent-rgb), 0.05); align-items: center; }
 .fe-bar button, .fe-bar span.fe-color { min-width: 28px; height: 28px; padding: 0 6px; background: transparent; border: 1px solid transparent; color: var(--text-main, var(--text-main)); cursor: pointer;
-    font: 700 0.8rem/1 "Segoe UI", Roboto, sans-serif; letter-spacing: 0; text-transform: none; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+    font: 700 0.8rem/1 "GN Zeichen", "Segoe UI", Roboto, sans-serif; letter-spacing: 0; text-transform: none; display: inline-flex; align-items: center; justify-content: center; position: relative; }
 .fe-bar button:hover, .fe-bar span.fe-color:hover { border-color: var(--accent-cyan, #38d5e6); color: var(--accent-cyan, #38d5e6); background: rgba(var(--accent-rgb), 0.08); }
 .fe-bar button.on { background: rgba(var(--gold-rgb), 0.15); border-color: var(--accent-gold, #f3c262); color: var(--accent-gold, #f3c262); }
 .fe-bar .fe-sep { width: 1px; height: 18px; background: var(--border-color, rgba(var(--accent-rgb), 0.3)); margin: 0 3px; }

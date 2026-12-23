@@ -26,6 +26,9 @@
             const img = kopf.querySelector('img'), h = kopf.querySelector('h2');
             if (img.getAttribute('src') !== e[0]) img.setAttribute('src', e[0]);
             if (h.textContent !== e[1]) h.textContent = e[1];
+            // Beginnt die Seite selbst mit derselben Überschrift, zeigt nur der Seitenkopf sie
+            const h2 = [...sec.querySelectorAll('h2')].find(x => !kopf.contains(x));
+            if (h2) h2.classList.toggle('vx-dop', schlicht(h2.textContent) === schlicht(e[1]));
         });
     }
     let offen = false;
@@ -34,7 +37,7 @@
         const m = menu();
         if (!m) return;
         new MutationObserver(bald).observe(m, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
-        document.querySelectorAll('section.vx-tab').forEach(s => new MutationObserver(bald).observe(s, { childList: true, attributes: true, attributeFilter: ['hidden'] }));
+        document.querySelectorAll('section.vx-tab').forEach(s => new MutationObserver(bald).observe(s, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] }));
         bald();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

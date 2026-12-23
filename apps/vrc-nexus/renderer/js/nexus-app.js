@@ -67,10 +67,10 @@
         ownFrame();
     }
     // ---------- 5.5: Oberfläche 2.0 ----------
-    const FONT_STACK = { system: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif', bahn: 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif',
-        readable: 'Verdana, Tahoma, "DejaVu Sans", sans-serif', trebuchet: '"Trebuchet MS", "Segoe UI", sans-serif', serif: 'Cambria, Georgia, "Noto Serif", serif',
-        mono: '"Cascadia Mono", Consolas, "Roboto Mono", monospace', comic: '"Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive', impact: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif',
-        custom: '"NexusCustom", "Segoe UI", sans-serif' };
+    const FONT_STACK = { system: '"GN Zeichen", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif', bahn: '"GN Zeichen", Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif',
+        readable: '"GN Zeichen", Verdana, Tahoma, "DejaVu Sans", sans-serif', trebuchet: '"GN Zeichen", "Trebuchet MS", "Segoe UI", sans-serif', serif: '"GN Zeichen", Cambria, Georgia, "Noto Serif", serif',
+        mono: '"GN Zeichen", "Cascadia Mono", Consolas, "Roboto Mono", monospace', comic: '"GN Zeichen", "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive', impact: '"GN Zeichen", Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif',
+        custom: '"GN Zeichen", "NexusCustom", "Segoe UI", sans-serif' };
     const CVD = { protan: '0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0', deutan: '0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0',
         tritan: '0.95 0.05 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0', gray: '0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0 0 0 1 0' };
     function applyLook(s) {
@@ -721,7 +721,7 @@
                 + '<div class="set-bgbtns"><button type="button" class="btn btn-sm" data-act="bg:gal">\uE045 Eigene &amp; Galerie</button><label class="btn btn-sm">\uE043 Datei …<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" id="bgFile" hidden></label>'
                 + '<button type="button" class="btn btn-sm" data-act="bg:url">\uE013 Adresse</button>' + (u ? '<button type="button" class="btn btn-sm btn-danger" data-act="bg:off">✕ Entfernen</button>' : '') + '</div></div>'; }
             case 'fontfile': return '<div class="set-bgbtns"><label class="btn btn-sm">\uE043 ' + esc(T('Schrift-Datei …')) + '<input type="file" accept=".ttf,.otf,.woff,.woff2,font/*" id="fontFile" hidden></label>'
-                + (v ? '<span class="vx-small" style="font-family:NexusCustom">Aa Bb 123 · ' + esc(T('eigene Schrift aktiv')) + '</span><button type="button" class="btn btn-sm btn-danger" data-act="font:off">✕ ' + esc(T('Entfernen')) + '</button>' : '') + '</div>';
+                + (v ? '<span class="vx-small" style="font-family:&quot;GN Zeichen&quot;,NexusCustom">Aa Bb 123 · ' + esc(T('eigene Schrift aktiv')) + '</span><button type="button" class="btn btn-sm btn-danger" data-act="font:off">✕ ' + esc(T('Entfernen')) + '</button>' : '') + '</div>';
             case 'time': return '<input type="time" data-k="' + k + '" value="' + esc(v) + '">';
             case 'textarea': return '<textarea data-k="' + k + '" rows="5" style="width:100%">' + esc(v) + '</textarea>';
             case 'secret': return '<div class="nx-row" style="margin:0"><input type="text" readonly value="' + esc(v) + '" style="flex:1"><button type="button" class="btn btn-sm" data-act="token">\uE00D Neu</button></div>';

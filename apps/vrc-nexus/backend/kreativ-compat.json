@@ -9,19 +9,19 @@
         { "id": "contact-depth", "cat": "kontakt", "label": "Tiefen-System (Wurzel-/Eingangs-Werte)", "detect": ["tps"], "reads": "Tiefe von anderen (0–1)", "drives": "–", "hint": "Nur die Tiefen-Werte zählen als Quelle, interne Hilfswerte werden ignoriert." },
         { "id": "state-system", "cat": "zustand", "label": "Zustands-System mit Ausgängen und Menü", "detect": ["pcs"], "reads": "Ausgänge, Zonen-Auswahl, Erregungs-Wert", "drives": "–", "hint": "Kann den Lust-Wert direkt liefern (Lust-Quelle „automatisch“)." },
         { "id": "nexus-out", "cat": "nexus", "label": "Nexus-Rückkanal (Ampel, Stärke, Lust, Stufen)", "detect": ["nexus"], "reads": "–", "drives": "Ampel (Int 0–2), Spielzeug-Stärke und Lust (Float 0–1), Stufen-Schalter (Bool)", "hint": "Die Menü-Vorlage erzeugt passende Parameter zum Nachbauen in Unity." },
-        { "id": "generic-contact", "cat": "allgemein", "label": "Eigene Kontakt-/Nähe-Parameter (nach Namen erkannt)", "detect": ["h:contact"], "reads": "Float 0–1 als eigene Regel", "drives": "–", "hint": "Über 🎮 Spielzeug → Eigene Regeln als Quelle nutzbar. Erkennung nur nach Namen – bitte prüfen." },
+        { "id": "generic-contact", "cat": "allgemein", "label": "Eigene Kontakt-/Nähe-Parameter (nach Namen erkannt)", "detect": ["h:contact"], "reads": "Float 0–1 als eigene Regel", "drives": "–", "hint": "Über  Spielzeug → Eigene Regeln als Quelle nutzbar. Erkennung nur nach Namen – bitte prüfen." },
         { "id": "generic-haptic", "cat": "allgemein", "label": "Eigene Haptik-/Stärke-Parameter (nach Namen erkannt)", "detect": ["h:haptic"], "reads": "Float 0–1 als eigene Regel", "drives": "möglich, wenn als Eingang angelegt", "hint": "Erkennung nur nach Namen – der Kompatibilitäts-Test zeigt, ob der Avatar reagiert." },
         { "id": "generic-menu", "cat": "allgemein", "label": "Menü-Schalter eines 18+-Systems", "detect": ["h:menu"], "reads": "–", "drives": "Bool/Int-Schalter", "hint": "Nexus setzt solche Schalter nur im Kompatibilitäts-Test und stellt sie danach zurück." },
-        { "id": "generic-safety", "cat": "sicherheit", "label": "Safeword-/Stopp-Geste im Avatar", "detect": ["h:safety"], "reads": "Geste → Safeword (🛡 Grenzen & Sicherheit)", "drives": "–", "hint": "Als Safeword-Parameter eintragen, dann stoppt die Geste alles." }
+        { "id": "generic-safety", "cat": "sicherheit", "label": "Safeword-/Stopp-Geste im Avatar", "detect": ["h:safety"], "reads": "Geste → Safeword ( Grenzen & Sicherheit)", "drives": "–", "hint": "Als Safeword-Parameter eintragen, dann stoppt die Geste alles." }
     ],
     "devices": [
         { "id": "dev-vibe1", "label": "Vibration, ein Motor", "caps": ["Vibrate"], "hint": "Alle Quellen, Muster und Szenen." },
-        { "id": "dev-vibeN", "label": "Vibration, mehrere Motoren", "caps": ["Vibrate"], "multi": true, "hint": "Motoren einzeln gewichtbar (⚙ je Gerät)." },
+        { "id": "dev-vibeN", "label": "Vibration, mehrere Motoren", "caps": ["Vibrate"], "multi": true, "hint": "Motoren einzeln gewichtbar ( je Gerät)." },
         { "id": "dev-rotate", "label": "Rotation", "caps": ["Rotate"], "hint": "Richtung fest, wechselnd oder folgt rein/raus." },
         { "id": "dev-linear", "label": "Hub / Linear (Stroker)", "caps": ["Position"], "hint": "Folgt Tiefe (Position) oder Stärke (Hubtempo); Funscripts." },
         { "id": "dev-oscillate", "label": "Oszillierend", "caps": ["Oscillate"], "hint": "Wie Vibration, eigene Gewichtung." },
         { "id": "dev-constrict", "label": "Druck / Saugen", "caps": ["Constrict"], "hint": "Standard-Gewichtung 60 % – vorsichtig steigern." },
         { "id": "dev-inflate", "label": "Aufblasbar", "caps": ["Inflate"], "hint": "Standard-Gewichtung 60 % – langsam und mit Pausen." },
-        { "id": "dev-virtual", "label": "🧪 Test-Spielzeug (virtuell)", "caps": ["Virtual"], "hint": "Zeigt die Stärke nur in der Oberfläche – echte Geräte bekommen im Test-Modus keine Befehle." }
+        { "id": "dev-virtual", "label": " Test-Spielzeug (virtuell)", "caps": ["Virtual"], "hint": "Zeigt die Stärke nur in der Oberfläche – echte Geräte bekommen im Test-Modus keine Befehle." }
     ]
 }

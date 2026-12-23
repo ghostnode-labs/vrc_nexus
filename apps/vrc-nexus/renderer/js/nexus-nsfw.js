@@ -203,7 +203,7 @@
         h += sec('\uE070 Wahrheit oder Pflicht', '<div class="nc-row"><button type="button" class="btn btn-sm" data-tod="t">\uE03F Wahrheit</button><button type="button" class="btn btn-sm" data-tod="d">\uE066 Pflicht</button></div>'
             + (tod ? '<p class="ns-card-big">' + esc(tod) + '</p><div class="nc-row"><button type="button" class="btn btn-sm btn-gold" data-ns="tod_send">\uE008 In die Chatbox</button></div>' : '<p class="muted small">Zieh eine Karte – sie wird erst auf Klick in die Chatbox geschickt.</p>'));
         h += sec('\uE06F Flirt-Würfel', '<button type="button" class="btn btn-sm" data-ns="dice">\uE06F Würfeln</button>' + (dice ? '<p class="ns-card-big">' + esc(dice) + '</p><button type="button" class="btn btn-sm btn-gold" data-ns="dice_send">\uE008 In die Chatbox</button>' : '<p class="muted small">Würfelt eine Aktion und eine Stelle.</p>'));
-        h += sec('⏳ Countdown', '<p class="muted small">Zählt in der Chatbox runter.</p><div class="nc-row">' + [3, 5, 10].map(n => '<button type="button" class="btn btn-sm" data-cd="' + n + '">' + n + '</button>').join('') + '<input type="text" id="nsCdEnd" maxlength="40" value="' + esc(ls('cdend', 'Los! 💋')) + '" style="flex:1"></div>');
+        h += sec('\uE02B Countdown', '<p class="muted small">Zählt in der Chatbox runter.</p><div class="nc-row">' + [3, 5, 10].map(n => '<button type="button" class="btn btn-sm" data-cd="' + n + '">' + n + '</button>').join('') + '<input type="text" id="nsCdEnd" maxlength="40" value="' + esc(ls('cdend', 'Los! 💋')) + '" style="flex:1"></div>');
         return h;
     }
     const ago = ms => { const s = Math.round((Date.now() - ms) / 1000); return s < 60 ? 'vor ' + s + ' s' : 'vor ' + Math.round(s / 60) + ' min'; };

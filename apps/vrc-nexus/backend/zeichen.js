@@ -59,7 +59,12 @@
         if (Object.hasOwn(D.map, k)) return zeichen(D.map[k]) || String(v);
         return String(v || '');
     }
-    const api = { klar, klarAlles, eingabe, sym, zeichen, name: z => name[z] || '' };
+    /** Emojis aus eigenen, mitgelieferten Texten nehmen (Versionshinweise) – nie auf Texte von Menschen anwenden */
+    function ohne(s) {
+        return String(s || '').replace(/\u{1F51E}\uFE0F? ?(?=18)/gu, '').replace(/\u{1F51E}\uFE0F?/gu, '18+')
+            .replace(/(?:(?![©®™‼⁉↔↕↖↗↘↙↩↪▪▫▶◀◻◼◽◾✓✕✗★☆])\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u20E3|\u200D\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])* ?/gu, '');
+    }
+    const api = { klar, klarAlles, eingabe, ohne, sym, zeichen, name: z => name[z] || '' };
     if (typeof module === 'object' && module.exports) module.exports = api;
     global.GN_Z = api;
     const doc = global.document;

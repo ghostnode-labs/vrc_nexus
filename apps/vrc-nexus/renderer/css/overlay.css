@@ -12,11 +12,11 @@
     --o-red: var(--accent-red, #ff5c6c);
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; width: 1024px; height: 640px; overflow: hidden; color: var(--o-text); font: 22px/1.3 "Segoe UI", system-ui, sans-serif; user-select: none; }
+html, body { margin: 0; width: 1024px; height: 640px; overflow: hidden; color: var(--o-text); font: 22px/1.3 "GN Zeichen", "Segoe UI", system-ui, sans-serif; user-select: none; }
 body { background: radial-gradient(120% 90% at 0% 0%, rgba(var(--accent-rgb, 56, 213, 230), 0.16), transparent 55%), radial-gradient(90% 80% at 100% 100%, rgba(var(--gold-rgb, 243, 194, 98), 0.12), transparent 60%), var(--o-bg); }
 .ov-top { display: flex; align-items: center; gap: 16px; height: 58px; padding: 0 20px; background: linear-gradient(90deg, rgba(var(--accent-rgb, 56, 213, 230), 0.20), rgba(var(--panel-rgb, 10, 16, 24), 0.6)); border-bottom: 1px solid var(--o-line); }
 .ov-logo { font-weight: 800; letter-spacing: 0.14em; font-size: 23px; background: linear-gradient(90deg, var(--o-gold), var(--o-accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.ov-clock { font-family: Consolas, monospace; font-size: 26px; color: var(--o-accent); font-weight: 600; }
+.ov-clock { font-family: "GN Zeichen", Consolas, monospace; font-size: 26px; color: var(--o-accent); font-weight: 600; }
 .ov-info { margin-left: auto; color: var(--o-muted); font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
 .ov-tabs { display: flex; gap: 6px; height: 66px; padding: 8px 10px; }
 .ov-tabs button { flex: 1; background: var(--o-panel); border: 1px solid var(--o-line); border-radius: 14px; color: var(--o-muted); font: inherit; font-size: 17px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }

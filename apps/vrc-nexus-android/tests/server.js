@@ -13,7 +13,7 @@ const port = +(process.argv[2] || 8120);
 const API = process.argv[3] || 'http://127.0.0.1:8792/api/1';
 const SITE = (process.argv[4] || 'http://127.0.0.1:8902').replace(/\/+$/, '');   // GhostNode-Testkopie (nexusacct/nexuscomm/…)
 const WWW = path.join(__dirname, '..', 'www');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.wasm': 'application/wasm' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
 const jar = {};
 
 const TEST_JS = `<script>

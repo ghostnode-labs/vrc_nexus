@@ -159,7 +159,7 @@ html[data-scheme="light"] [style*="#cccccc"] { color: #6b7280 !important; }
 .i18n-menu .th-sw { display: flex; } .i18n-menu .th-sw span { flex: 1; }
 .i18n-menu button small { margin-left: auto; color: var(--text-muted); }
 body.mobile .i18n-corner { bottom: 70px; right: 10px; }
-html[data-lang="ja"] body { font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+html[data-lang="ja"] body { font-family: "GN Zeichen", "Segoe UI", "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans JP", sans-serif; }
 html[data-lang="ja"] .vx-tabbtn em, html[data-lang="ja"] h1, html[data-lang="ja"] .panel-title { letter-spacing: 0.04em; }
 
 /* Tastatur-Fokus gut sichtbar (Barrierefreiheit) */

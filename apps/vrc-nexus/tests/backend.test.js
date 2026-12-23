@@ -7488,6 +7488,7 @@ require('./cloudpack99.test')(test);
 require('./license99.test')(test);   // 9.9: Lizenzen 2.0 in der App (Gerät, Übersicht, Geräte entfernen)
 // 9.2 Öffnung & Föderation: Community-Übersetzungen (Prüfung, CLI, eigene Ersatz-Datei)
 require('./i18ncommunity.test')(test);
+require('./zeichen.test')(test);   // eigene Zeichen und Seitenbilder statt Emojis
 // 9.3 Kreativ: Welt-Statistiken für eigene Welten + Welt-Planer (Mocks)
 require('./worldstats.test')(test);
 // 9.4: sichere Heimnetz-Verbindung (NXL1) – Vektoren, Kopplung, Uhr-Java

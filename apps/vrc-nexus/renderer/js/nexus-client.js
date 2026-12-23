@@ -162,7 +162,7 @@
                     <input type="search" id="olQ" placeholder="\uE004 Parameter / Wert">
                     <label class="check small"><input type="checkbox" id="olLive" checked> mitlaufen</label>
                     <a class="btn btn-sm" id="olCsv" href="#">\uE006 CSV</a>
-                    <button type="button" class="btn btn-sm" id="olClear">\uE001</button>
+                    <button type="button" class="btn btn-sm" id="olClear" title="Liste leeren" aria-label="Liste leeren">\uE001</button>
                 </div>
                 <div class="ol-cats" id="olCats"></div>
                 <div class="nc-grid ol-grid">

@@ -1,7 +1,7 @@
 /* GhostNode Design-Tokens 1.0.0 – ERZEUGT aus renderer/design/tokens.json mit node scripts/build-tokens.js, nicht von Hand ändern.
- * Quelle sha256:93e01b03f554c3f4c4ffdcc052cdf7cd1a84a0a7698f1a97981ada388230f1a0 · Ziel: app */
+ * Quelle sha256:f11b2d5eeea9350e301705a7c5a04b7c7a189cb1e8bfaa0b3aeec6f5c48e2e05 · Ziel: app */
 :root {
-    --gn-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+    --gn-font-mono: "GN Zeichen", ui-monospace, "SF Mono", "Cascadia Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
     --gn-text-xs: 0.75rem;
     --gn-text-sm: 0.875rem;
     --gn-text-md: 1rem;
@@ -68,8 +68,8 @@
     --gn-on-danger-rgb: 4, 6, 9;
     --gn-focus: #f3c262;
     --gn-focus-rgb: 243, 194, 98;
-    --gn-font-heading: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
-    --gn-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
+    --gn-font-heading: "GN Zeichen", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
+    --gn-font-body: "GN Zeichen", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
 }
 /* Thema light – Hell (Schnee) */
 html[data-theme="snow"] {
@@ -112,8 +112,8 @@ html[data-theme="snow"] {
     --gn-on-danger-rgb: 255, 255, 255;
     --gn-focus: #07688a;
     --gn-focus-rgb: 7, 104, 138;
-    --gn-font-heading: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
-    --gn-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
+    --gn-font-heading: "GN Zeichen", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
+    --gn-font-body: "GN Zeichen", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
 }
 /* Thema warm – Warm (hell, optional) */
 html[data-theme="warm"] {
@@ -159,8 +159,8 @@ html[data-theme="warm"] {
     --gn-on-danger-rgb: 250, 249, 245;
     --gn-focus: #2d5a87;
     --gn-focus-rgb: 45, 90, 135;
-    --gn-font-heading: Poppins, Arial, "Helvetica Neue", sans-serif;
-    --gn-font-body: Lora, Georgia, "Times New Roman", serif;
+    --gn-font-heading: "GN Zeichen", Poppins, Arial, "Helvetica Neue", sans-serif;
+    --gn-font-body: "GN Zeichen", Lora, Georgia, "Times New Roman", serif;
 }
 @media (pointer: coarse) {
     :root { --gn-hit: 44px; }
