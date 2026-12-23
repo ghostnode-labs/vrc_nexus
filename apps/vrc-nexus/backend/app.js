@@ -335,7 +335,8 @@ class NexusApp {
         return p.includes('*') || p.includes('group-calendar-manage');
     }
     async post(input, files) {
-        input = Z.klarAlles(input);   // Vorgaben aus der Oberfläche können eigene Zeichen enthalten → nie speichern oder verschicken
+        // Vorgaben aus der Oberfläche können eigene Zeichen enthalten → nie speichern oder verschicken. Geheimnisse bleiben Byte für Byte.
+        input = Object.fromEntries(Object.entries(input || {}).map(([k, v]) => [k, /pass|^pw|_pw$|token|secret|key|^code$/i.test(k) ? v : Z.klarAlles(v)]));
         const act = str(input.act), id = str(input.id), user = str(input.user);
         const valid = U.valid;
         // 9.4 Familien-Profile: gesperrtes Profil (PIN), Kinder/Jugend (kein 18+), ausgeblendete Werkzeuge, Gast-Rechte – Panik/Safeword/Stopp gehen immer
