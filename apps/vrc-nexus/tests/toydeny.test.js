@@ -26,4 +26,42 @@ module.exports = test => {
             set.toyremote_cfg = JSON.stringify(Object.assign({}, cfg, { recv_on: false })); await poll([403, { error: 'x' }]); assert.strictEqual(stops, 3, 'ohne Empfang keine Abfrage');
         } finally { global.fetch = alt; if (R.udp) R.udp.close(); }
     });
+
+    const ME = 'usr_11111111-1111-4111-8111-111111111111', P = 'usr_22222222-2222-4222-8222-222222222222', wait = ms => new Promise(r => setTimeout(r, ms));
+    const bau = peerMs => {
+        const crypto = require('crypto'), log = [], zugang = { ok: true };
+        const set = { toyremote_cfg: JSON.stringify({ recv_on: true, lan: true, web: true, web_url: 'https://attrappe.test', allow: [{ uid: P, name: 'P' }] }) };
+        const toys = { ws: {}, devices: new Map([[0, {}]]), level: new Map(), pat: null, scenes: { stop() {} }, stopAll: async () => { log.push('STOP'); toys.level.clear(); toys.pat = null; },
+            set: async (d, l) => { log.push('set ' + l); toys.level.set(0, l); }, startPattern(x) { log.push('muster'); return toys.pat = { id: x.id }; } };
+        const app = { db: { setting: (k, d) => (set[k] === undefined ? d : set[k]), setSetting: (k, v) => { set[k] = v; } }, toys,
+            nsfw: { myId: () => ME, access: () => ({ unlocked: zugang.ok, features: ['toys'] }) },
+            account: { current: () => null, peer: async () => { await wait(peerMs); return true; }, refresh: async f => { log.push('konto ' + f); zugang.ok = false; } } };
+        const R = new ToyRemote(app); clearInterval(R.timer); R.apply = () => {}; R.syncKeys = async () => {}; R.reply = async () => {};
+        const key = crypto.randomBytes(32), o = R.keys(); o.host[P] = { k: key.toString('base64') }; R.saveKeys(o);
+        const cmd = (c, a) => R.signCmd({ v: 1, from: P, to: ME, ts: Date.now(), n: crypto.randomBytes(10).toString('hex'), c, a }, key);
+        const deny = async (text = '{"error":"x"}') => { global.fetch = async () => ({ ok: false, status: 403, url: 'https://attrappe.test/', text: async () => text }); R.lastPollAt = 0; await R.pollWeb(); };
+        return { R, app, toys, log, cmd, deny };
+    };
+    test('Fernsteuerung: nach Verweigerung oder Panik startet kein laufender Befehl mehr, Live-Verbindung zu, Kontostand neu, „Stopp“ geht immer', async () => {
+        const alt = global.fetch, altWs = global.WebSocket, altEnv = process.env.NEXUS_NO_LIVE;
+        try {
+            let t = bau(60), q = t.R.dispatch(t.cmd('pattern', { id: 'welle' }), 'web'); await wait(10); await t.deny(); await q;
+            assert.ok(t.log.includes('STOP') && !t.log.includes('muster'), 'laufender Befehl startet nach der Verweigerung nichts');
+            assert.ok(t.log.includes('konto true'));
+            await t.R.dispatch(t.cmd('set', { lv: 1 }), 'lan'); assert.ok(!t.log.some(x => x.startsWith('set ')), 'ohne Freigabe auch nicht über das Heimnetz');
+            t = bau(60); q = t.R.dispatch(t.cmd('pattern', { id: 'welle' }), 'web'); await wait(10); await t.toys.stopAll(); t.R.panic(); await q;
+            assert.ok(!t.log.includes('muster'), 'laufender Befehl startet nach Panik nichts');
+            t = bau(60); q = t.R.dispatch(t.cmd('stop', {}), 'web'); await wait(10); t.R.epoch++; await q; assert.ok(t.log.includes('set 0'), '„Stopp“ geht immer');
+            t = bau(0); await t.R.dispatch(t.cmd('pattern', { id: 'welle' }), 'web'); assert.ok(t.log.includes('muster'), 'normal startet es');
+            await t.deny('{"error":"Dieser Briefkasten gehört einer anderen App-Installation."}'); assert.ok(!t.log.includes('STOP') && !t.R.webDenied, 'zweiter PC ist kein Entzug');
+            t = bau(0); t.toys.scenes.stop = () => { throw new Error('x'); }; await t.deny(); assert.ok(t.log.includes('STOP'), 'ein Fehler in den Szenen hält den Stopp nicht auf');
+            // Live-Dienst: Schluss mit 4003 hält an; Nachrichten einer alten Verbindung zählen nicht mehr
+            delete process.env.NEXUS_NO_LIVE; const socks = []; global.WebSocket = class { constructor() { socks.push(this); } send() {} close() { this.zu = true; } };
+            t = bau(0); t.app.account.current = () => ({ token: 'tok' }); t.R.liveWanted = () => 'tok'; t.R.liveTick(); const ws = socks[0]; ws.onmessage({ data: '{"t":"ready"}' }); assert.ok(t.R.liveOk);
+            await t.deny(); assert.ok(ws.zu && !t.R.liveOk && !t.R.live);
+            let kam = 0; t.R.dispatch = async () => { kam++; }; ws.onmessage({ data: JSON.stringify({ t: 'msg', msg: '{}' }) }); assert.strictEqual(kam, 0);
+            t = bau(0); t.R.liveWanted = () => 'tok'; t.R.liveTick(); socks[1].onclose({ code: 1006 }); await wait(5); assert.ok(!t.log.includes('STOP'), 'Abbruch der Leitung ist kein Entzug');
+            t.R.liveRetryAt = 0; t.R.liveTick(); socks[2].onclose({ code: 4003 }); await wait(5); assert.ok(t.log.includes('STOP'), '4003 hält an');
+        } finally { global.fetch = alt; global.WebSocket = altWs; if (altEnv !== undefined) process.env.NEXUS_NO_LIVE = altEnv; }
+    });
 };
