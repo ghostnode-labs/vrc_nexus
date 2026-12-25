@@ -217,4 +217,112 @@ module.exports = test => {
         await b.sync();
         assert.ok(!b.group(conv).members.includes(BAD));
     });
+    // ---- B1–B4 ----
+    const skewed = async (ms, fn) => { const real = Date.now; Date.now = () => real() + ms; try { return await fn(); } finally { Date.now = real; } };
+    const envelopes = (x, uid) => x.sent.filter(m => m.from === uid && m.body.startsWith('{"g"')).map(m => Object.assign(JSON.parse(m.body), { dev: m.dev }));
+    for (const [label, when] of [['beim Stand', 'sync'], ['beim Schlüssel', 'key']]) {
+        test('Chat-Gruppen: wird jemand während des Verteilens (' + label + ') entfernt, bekommt die Person den neuen Schlüssel nicht', async () => {
+            const { x, a, b, c, conv, gid } = await trio();
+            const sp = a.sendPayload.bind(a), late = [];
+            let removed = false, hit = false, done;
+            a.sendPayload = async (u, p, o) => {
+                if (!hit && p.op === when && u === B) { hit = true; done = a.act('chat_group_members', { uid: conv, remove: C }).then(() => { removed = true; }); await done; }
+                const r = await sp(u, p, o);
+                if (removed && u === C && p.op === 'key') late.push(p.sid);
+                return r;
+            };
+            await a.send(conv, 'nach dem Entfernen verschickt');
+            assert.ok(removed);
+            const env = envelopes(x, A).pop();
+            assert.ok(!late.includes(env.s), 'C hat den Schlüssel der Nachricht bekommen');
+            assert.ok(!envelopes(x, A).some(e => e.s === env.s && e.dev === Object.keys(x.devs).find(d => x.devs[d].uid === C)));
+            await c.sync();
+            assert.ok(!c.group(conv) || !(c.group(conv).peers || {})[A + '|' + env.s]);
+            await b.sync(); await b.sync();
+            assert.deepStrictEqual(b.txt(conv), ['nach dem Entfernen verschickt']);
+        });
+    }
+    test('Chat-Gruppen: ändern sich die Mitglieder ständig, wird nach wenigen Versuchen abgebrochen – nichts Verschlüsseltes geht hinaus', async () => {
+        const { x, a, conv, gid } = await trio();
+        const es = a.ensureSender.bind(a);
+        let n = 0;
+        a.ensureSender = async id => { const r = await es(id); n++; const g = a.groups(); g[id].rotate = true; a.saveGroups(g); return r; };
+        const before = envelopes(x, A).length;
+        await assert.rejects(() => a.send(conv, 'x'), /gerade geändert/);
+        assert.ok(n <= 4, String(n));
+        assert.strictEqual(envelopes(x, A).length, before);
+    });
+    test('Chat-Gruppen: geht der Schlüssel wegen eines Netzfehlers nicht an alle, wird es genannt und neu verteilt', async () => {
+        const { a, b, c, conv, gid } = await trio();
+        const sp = a.sendPayload.bind(a);
+        let failed = 0;
+        a.sendPayload = async (u, p, o) => { if (u === B && p.op === 'key' && !failed++) throw Object.assign(new Error('Netz'), { net: true }); return sp(u, p, o); };
+        await a.send(conv, 'm0');
+        assert.ok(a.group(conv).rotate);
+        assert.ok(a.convs()[conv].some(m => m.sys && /Nicht erreicht/.test(m.text)));
+        const sid = a.group(conv).my.sid;
+        await a.send(conv, 'm1');
+        assert.notStrictEqual(a.group(conv).my.sid, sid);
+        assert.ok(!a.group(conv).rotate);
+        await b.sync(); await b.sync(); await c.sync(); await c.sync();
+        assert.deepStrictEqual(b.txt(conv), ['m1']);
+        assert.deepStrictEqual(c.txt(conv), ['m0', 'm1']);
+    });
+    test('Chat-Gruppen: ohne Gerät beim Gegenüber wird nicht ständig neu verteilt', async () => {
+        const { x, a, conv } = await trio();
+        for (const [d, v] of Object.entries(x.devs)) if (v.uid === C) delete x.devs[d];
+        await a.send(conv, 'ohne C');
+        assert.ok(!a.group(conv).rotate);
+    });
+    for (const [label, skew] of [['1 h vor', 3600000], ['4 min vor', 240000]]) {
+        test('Chat-Gruppen: Uhr des Erstellers geht ' + label + ' – ein zurückgehaltener alter Stand holt Entfernte nicht zurück', async () => {
+            const { x, a, b, conv } = await trio();
+            const fast = fn => skewed(skew, fn), wait = () => new Promise(r => setTimeout(r, 20));
+            await fast(() => a.act('chat_group_members', { uid: conv, name: 'Z' }));
+            const later = x.hold(await b.dev());
+            await fast(() => a.act('chat_group_members', { uid: conv, remove: C })); await b.sync(); await wait();
+            await fast(() => a.act('chat_group_members', { uid: conv, name: 'ZZ' })); await b.sync(); await wait();
+            later(); await b.sync();
+            assert.deepStrictEqual(b.group(conv).members.sort(), [A, B].sort());
+            assert.strictEqual(b.group(conv).name, 'ZZ');
+        });
+    }
+    test('Chat-Gruppen: Uhr des Erstellers richtig gestellt – nichts friert ein, Alte bleiben alt', async () => {
+        const { x, a, b, conv } = await trio();
+        await skewed(3600000, () => a.act('chat_group_members', { uid: conv, name: 'alt' }));
+        const later = x.hold(await b.dev());
+        await a.act('chat_group_members', { uid: conv, remove: C }); await b.sync();
+        await a.act('chat_group_members', { uid: conv, name: 'neu' }); await b.sync();
+        later(); await b.sync();
+        assert.deepStrictEqual(b.group(conv).members.sort(), [A, B].sort());
+        assert.strictEqual(b.group(conv).name, 'neu');
+        await a.act('chat_group_members', { uid: conv, add: C }); await b.sync();
+        assert.ok(b.group(conv).members.includes(C));
+    });
+    test('Chat-Gruppen: alter Austritt (nie neu aufgenommen, Uhr 1 h vor) kommt nach der Wieder-Aufnahme an – sie gewinnt', async () => {
+        const { x, a, b, c, conv } = await trio();
+        await skewed(3600000, () => c.act('chat_group_leave', { uid: conv }));
+        const later = x.hold(await b.dev());
+        await a.sync();
+        await a.act('chat_group_members', { uid: conv, add: C }); await b.sync(); await c.sync();
+        later(); await b.sync();
+        assert.ok(b.group(conv).members.includes(C));
+        assert.ok(c.group(conv));
+    });
+    test('Chat-Gruppen: beim Wieder-Beitritt wird der noch nicht zugestellte eigene Austritt verworfen', async () => {
+        const { x, a, b, c, conv, gid } = await trio();
+        x.fail = (u, act) => u === C && act === 'devices';
+        await c.act('chat_group_leave', { uid: conv });
+        assert.ok(Object.keys(c.gNotes()).length);
+        await a.act('chat_group_members', { uid: conv, remove: C });
+        await a.act('chat_group_members', { uid: conv, add: C });
+        x.fail = (u, act) => u === C && act === 'devices';
+        await c.sync().catch(() => {});
+        x.fail = null;
+        assert.ok(c.group(conv));
+        assert.ok(!Object.values(c.gNotes()).some(n => n.payload.op === 'leave'));
+        c.noteAt && c.noteAt.clear();
+        await c.sync(); await a.sync(); await b.sync();
+        assert.ok(a.group(conv).members.includes(C) && b.group(conv).members.includes(C));
+    });
 };
