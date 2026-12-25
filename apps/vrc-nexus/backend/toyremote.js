@@ -287,12 +287,26 @@ class ToyRemote {
         if (this.webBusy) return; this.webBusy = true;
         try {
             const r = await fetch(url + '/toyrelay.php?a=poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: relayBody(this.app, url, { to: uidHash(this.myId()), key: this.inboxKey() }), signal: AbortSignal.timeout(8000) });
+            if (host && (r.status === 401 || r.status === 403)) await this.webDeny();   // zuerst anhalten, dann die Antwort lesen
             const d = await require('./servers').readJson(r, 'toyrelay.php');
             if (d.error) throw new Error(d.error);
+            if (r.ok !== false) this.webDenied = false;
             if (host) this.st.web = { ok: true, err: '', at: Date.now() };
             // 9.4: der Server trägt den Absender ein (im Text oder als {from, msg})
             for (const m of arr(d.msgs)) { try { const o = m && typeof m === 'object' ? Object.assign(JSON.parse(str(m.msg)), UIDRE.test(str(m.from)) ? { from: str(m.from) } : {}) : JSON.parse(m); await this.dispatch(o, 'web'); } catch (e) { /* ungültig */ } }
         } catch (e) { if (host) this.st.web = { ok: false, err: e.message === 'fetch failed' ? 'Webseite nicht erreichbar' : e.message, at: 0 }; } finally { this.webBusy = false; }
+    }
+    /**
+     * Die Webseite verweigert den Zugang (Freigabe weg, gesperrt, Not-Aus, Sitzung ungültig): ein „Stopp“ käme nicht mehr an –
+     * deshalb einmal alles anhalten. Erst nach einer erfolgreichen Abfrage zählt die nächste Verweigerung wieder;
+     * schlägt das Anhalten fehl, versucht es die nächste Abfrage erneut.
+     */
+    async webDeny() {
+        if (this.webDenied) return;
+        this.webDenied = true; this.remoteLv = 0; this.active = null;
+        const t = this.app.toys;
+        try { if (t) { t.pat = null; if (t.scenes) t.scenes.stop(); await t.stopAll(); } } catch (e) { this.webDenied = false; }
+        this.note('Webseite', '\uE02B Zugang verweigert – alles gestoppt');
     }
     async listenPub(code) {
         const ab = new AbortController(), uid = this.myId(), t = topic(uid, code);
