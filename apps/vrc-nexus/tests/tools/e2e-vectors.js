@@ -297,6 +297,7 @@ async function extras() {
     const ck0 = session.ck, out = [], groups = { [gid]: { id: gid, members: [me], my: session } };
     const fake = {
         me: () => ({ account: { vrc_id: me } }), device: async () => ({ id: '0'.repeat(16) }), groups: () => groups, saveGroups: () => {}, ensureSender: async () => {},
+        gBad: () => ({}), gWaiting: () => false, key: k => k, put: () => {},   // keine Abstände nach Fehlschlägen
         trust: { assess: () => [{ device: '1'.repeat(16) }] },
         call: async (a, b) => { if (a === 'devices') return { devices: [] }; if (a === 'send') out.push(...b.msgs); return {}; },
     };

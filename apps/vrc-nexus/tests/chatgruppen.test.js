@@ -258,7 +258,7 @@ module.exports = test => {
         let failed = 0;
         a.sendPayload = async (u, p, o) => { if (u === B && p.op === 'key' && !failed++) throw Object.assign(new Error('Netz'), { net: true }); return sp(u, p, o); };
         await a.send(conv, 'm0');
-        assert.ok(a.group(conv).rotate);
+        assert.ok(a.gBad()[gid + '|' + B].need);
         assert.ok(a.convs()[conv].some(m => m.sys && /Nicht erreicht/.test(m.text)));
         const sid = a.group(conv).my.sid;
         await a.send(conv, 'm1');
@@ -324,5 +324,89 @@ module.exports = test => {
         c.noteAt && c.noteAt.clear();
         await c.sync(); await a.sync(); await b.sync();
         assert.ok(a.group(conv).members.includes(C) && b.group(conv).members.includes(C));
+    });
+    // ---- C1–C4 ----
+    const MIN = 60000;
+    const sidsOf = (x, uid) => new Set(envelopes(x, uid).map(e => e.s)).size;
+    const hints = (c, conv) => (c.convs()[conv] || []).filter(m => m.sys && /Nicht erreicht/.test(m.text)).length;
+    test('Chat-Gruppen: eine unmögliche Kennung in einer alten Gruppe wird übersprungen – kein neuer Schlüssel je Nachricht, kein Hinweis', async () => {
+        const { x, a, b, conv, gid } = await trio();
+        await a.send(conv, 'vor');
+        const all = a.groups(); all[gid].members.push('usr_' + '-'.repeat(36)); all[gid].rotate = true; a.saveGroups(all);
+        for (let i = 0; i < 8; i++) await a.send(conv, 'm' + i);
+        assert.strictEqual(sidsOf(x, A), 2);
+        assert.strictEqual(hints(a, conv), 0);
+        await b.sync(); await b.sync();
+        assert.strictEqual(b.txt(conv).length, 9);
+    });
+    test('Chat-Gruppen: scheitert jemand dauerhaft, gibt es EINEN Hinweis und nicht je Nachricht neue Schlüssel; später bekommt die Person den Schlüssel', async () => {
+        const { x, a, b, c, conv } = await trio();
+        const sp = a.sendPayload.bind(a);
+        let down = true, tries = 0;
+        a.sendPayload = async (u, p, o) => { if (down && u === C && p.op === 'key') { tries++; throw Object.assign(new Error('Zu viele Anfragen'), { status: 429 }); } return sp(u, p, o); };
+        for (let i = 0; i < 8; i++) await a.send(conv, 'm' + i);
+        assert.strictEqual(tries, 1);
+        assert.strictEqual(sidsOf(x, A), 1);
+        assert.strictEqual(hints(a, conv), 1);
+        await b.sync(); await b.sync();
+        assert.strictEqual(b.txt(conv).length, 8);
+        down = false;
+        await skewed(11 * MIN, () => a.send(conv, 'wieder'));
+        await c.sync(); await c.sync();
+        assert.ok(c.txt(conv).includes('wieder'));
+        assert.strictEqual(Object.keys(a.gBad()).length, 0);
+    });
+    test('Chat-Gruppen: ein einzelnes unbrauchbares Gerät – nach dem Abstand bekommt es den Schlüssel, vorher ändert sich nichts', async () => {
+        const { x, a, conv } = await trio();
+        const c2 = client(x, C), dev = await c2.dev(), good = x.devs[dev].spk;
+        x.devs[dev].spk = Object.assign({}, good, { pub: Buffer.alloc(32).toString('base64') });
+        for (let i = 0; i < 6; i++) await a.send(conv, 'm' + i);
+        assert.strictEqual(sidsOf(x, A), 1);
+        x.devs[dev].spk = good;
+        await skewed(11 * MIN, () => a.send(conv, 'repariert'));
+        assert.strictEqual(sidsOf(x, A), 2);
+        await c2.sync();
+        assert.ok(Object.keys((c2.groups()[conv.slice(2)] || { peers: {} }).peers || {}).length || envelopes(x, A).some(e => e.dev === dev));
+    });
+    test('Chat-Gruppen: höchstens 64 alte Schlüsselketten je Person', async () => {
+        const { a, b, conv, gid } = await trio();
+        await a.send(conv, 'x'); await b.sync();
+        for (let i = 0; i < 70; i++) b.groupCtl(A, { t: 'gctl', op: 'key', gid, sid: i.toString(16).padStart(16, '0'), ck: Buffer.alloc(32, i).toString('base64'), idx: 0, sigPub: Buffer.alloc(32, i + 100).toString('base64') }, B, 'd');
+        const chains = Object.keys(b.group(conv).peers).filter(k => k.startsWith(A + '|'));
+        assert.strictEqual(chains.length, 64);
+        assert.ok(chains.includes(A + '|' + (69).toString(16).padStart(16, '0')));
+    });
+    // Stände direkt anwenden: D = Gerät des Erstellers
+    const sync = (who, gid, o) => who.groupCtl(A, Object.assign({ t: 'gctl', op: 'sync', gid, name: 'G', admin: A, members: [A, B, C] }, o), B, 'D');
+    const G1 = 'aaaaaaaaaaaaaaaa';
+    test('Chat-Gruppen: nach einem Stand der alten Version mit vorgehender Uhr gilt der richtige Stand der neuen Version', async () => {
+        const b = client(mailbox(), B); await b.dev();
+        sync(b, G1, { at: Date.now() + 86400000, members: [A, B] });
+        sync(b, G1, { at: Date.now(), name: 'neu', gone: {}, back: {} });
+        assert.strictEqual(b.groups()[G1].name, 'neu');
+        assert.strictEqual(b.groups()[G1].members.length, 3);
+    });
+    test('Chat-Gruppen: zurückgespielte Sicherung am Gerät des Erstellers (gemerkter Stand in der Zukunft) – der neue gilt', async () => {
+        const b = client(mailbox(), B); await b.dev();
+        sync(b, G1, { at: Date.now() + 86400000, name: 'Zukunft', gone: {}, back: {} });
+        sync(b, G1, { at: Date.now(), name: 'nachher', gone: {}, back: {} });
+        assert.strictEqual(b.groups()[G1].name, 'nachher');
+    });
+    test('Chat-Gruppen: ein noch einmal zugestellter alter Stand hebt keine Entfernung auf', async () => {
+        const b = client(mailbox(), B); await b.dev();
+        const old = { at: Date.now() - 1000, gone: {}, back: {} };
+        sync(b, G1, old);
+        const at = Date.now() + 3600000;
+        sync(b, G1, { at, members: [A, B], gone: { [C]: at }, back: {} });
+        sync(b, G1, old);
+        assert.deepStrictEqual(b.groups()[G1].members.sort(), [A, B].sort());
+    });
+    test('Chat-Gruppen: bei Ständen neuer Versionen wird keine Aufnahmezeit erfunden – der spätere Austritt wirkt', async () => {
+        const b = client(mailbox(), B); await b.dev();
+        sync(b, G1, { at: Date.now() - 1000, members: [A, B], gone: {}, back: {} });
+        sync(b, G1, { at: Date.now(), gone: {}, back: {} });   // C kommt dazu, ohne genannte Aufnahmezeit
+        assert.ok(!(b.groups()[G1].back || {})[C]);
+        b.groupCtl(C, { t: 'gctl', op: 'leave', gid: G1, at: Date.now() - 500, v: 2, back: 0 }, B, 'x');
+        assert.deepStrictEqual(b.groups()[G1].members.sort(), [A, B].sort());
     });
 };
