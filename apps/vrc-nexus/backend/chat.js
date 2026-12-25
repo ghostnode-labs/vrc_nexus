@@ -330,6 +330,7 @@ class Chat {
         await this.call('send', { device: dev.id, msgs: out }, opts.as, opts.still ? () => (kept = opts.still()) : undefined);
         if (!kept) throw gone();
         if (opts.report) opts.report(devices);
+        if (opts.copied && !self) opts.copied(out.filter(x => x.to === mine).map(x => x.dev));
         return msg;
     }
     /** verschlüsselt die Nachricht für alle erlaubten Geräte (nur unter lock); fehlende Sitzungen werden aufgebaut */
@@ -970,7 +971,7 @@ class Chat {
     gBad() { return this.get(this.key('chat_gbad'), {}); }
     gSoonMap() { return (this.gSoon = this.gSoon || new Map()); }
     gHeld(u, d) {
-        const k = u + '|' + d, soon = this.gSoonMap().get(k) || 0, b = this.gBad()[k];
+        const k = u + '|' + d, soon = (this.gSoonMap().get(k) || {}).until || 0, b = this.gBad()[k];
         return (soon > Date.now() && soon <= Date.now() + G_SOON_MAX) || (!!b && Date.now() < b.at && Date.now() > b.at - G_BAD_MAX);
     }
     gHeldDevices(u) {
@@ -978,7 +979,12 @@ class Chat {
         for (const k of new Set([...Object.keys(this.gBad()), ...this.gSoonMap().keys()])) { const [who, d] = k.split('|'); if (who === u && d !== '*' && this.gHeld(u, d)) out.add(d); }
         return out;
     }
-    gPause(k, e) { this.gSoonMap().set(k, Date.now() + (e && e.status === 429 ? Math.min(G_SOON_MAX, Math.max(G_SOON_MS, (e.retryAfter || 0) * 1000)) : G_SOON_MS)); }
+    /** kurze Pause, die bei wiederholtem Scheitern wächst (5, 10, 20, 40, 60 s; nach Erfolg wieder 5); bei 429 mindestens wie verlangt */
+    gPause(k, e) {
+        const last = this.gSoonMap().get(k), wait = last ? Math.min(G_SOON_MAX, last.wait * 2) : G_SOON_MS;
+        const asked = e && e.status === 429 ? Math.min(G_SOON_MAX, (e.retryAfter || 0) * 1000) : 0;
+        this.gSoonMap().set(k, { until: Date.now() + Math.max(wait, asked), wait });
+    }
     gLong(k) {
         const bad = this.gBad(), b = bad[k], wait = b ? Math.min(G_BAD_MAX, b.wait * 2) : G_BAD_MS;
         bad[k] = { at: Date.now() + wait, wait };
@@ -1011,7 +1017,7 @@ class Chat {
         all[gid] = g; this.saveGroups(all);
         // der Ersteller schickt vor jedem neuen Schlüssel den aktuellen Stand mit: wer eine Änderung verpasst hat, holt sie hier nach
         const group = () => { const x = this.groups()[gid]; return x && !x.left ? x : null; };
-        if (g.admin === this.me().account.vrc_id) await this.groupTell(g.members, () => { const x = group(); return x ? this.gState(x) : null; }, true, u => !!group() && group().members.includes(u) && !this.gSoonMap().has(u + '|*'));
+        if (g.admin === this.me().account.vrc_id) await this.groupTell(g.members, () => { const x = group(); return x ? this.gState(x) : null; }, true, u => !!group() && group().members.includes(u) && !this.gHeld(u, '*'));
     }
     /**
      * den laufenden Schlüssel (ab seinem jetzigen Stand) an jedes Gerät eines Mitglieds, das ihn noch nicht hat und dessen Abstand nicht
@@ -1023,13 +1029,14 @@ class Chat {
         const group = () => { const x = this.groups()[gid]; return x && !x.left ? x : null; };
         const my = group() && group().my;
         if (!my || !my.got) return failed;   // Schlüssel einer älteren Version: schon an alle verteilt
-        for (const u of group().members) {
-            if (u === mine || !GUID.test(u)) continue;
+        // die eigenen anderen Geräte genauso – zuletzt, denn als Kopie bekommen sie den Schlüssel meist schon beim Senden an die anderen
+        for (const u of group().members.filter(x => x !== mine).concat(mine)) {
+            if (!GUID.test(u)) continue;
             const cur = group();
             if (!cur || !cur.my || cur.my.sid !== my.sid) break;
             if (!cur.members.includes(u)) continue;
             const list = lists[u] || [], need = list.filter(d => !cur.my.got.includes(u + '|' + d.device) && !this.gHeld(u, d.device));
-            if (!need.length && (list.length || !first || this.gSoonMap().has(u + '|*'))) continue;
+            if (!need.length && (u === mine || list.length || !first || this.gHeld(u, '*'))) continue;
             const skip = new Set(list.filter(d => !need.includes(d)).map(d => d.device));
             const still = () => { const x = group(); return !!x && x.members.includes(u) && !!x.my && x.my.sid === my.sid; };
             const report = devices => {
@@ -1039,8 +1046,14 @@ class Chat {
                 for (const d of devices) if (d.ok && !x.my.got.includes(u + '|' + d.device)) x.my.got.push(u + '|' + d.device);
                 this.saveGroups(all);
             };
+            const copied = devices => {   // eigene Geräte, die ihn gerade als Kopie bekommen haben
+                const all = this.groups(), x = all[gid];
+                if (!x || !x.my || x.my.sid !== my.sid) return;
+                for (const d of devices) { this.gClear(mine + '|' + d); if (!x.my.got.includes(mine + '|' + d)) x.my.got.push(mine + '|' + d); }
+                this.saveGroups(all);
+            };
             try {
-                await this.sendPayload(u, { t: 'gctl', id: rid(), at: Date.now(), op: 'key', gid, sid: my.sid, ck: cur.my.ck, idx: cur.my.idx, sigPub: my.sigPub }, { still, skip, report });
+                await this.sendPayload(u, { t: 'gctl', id: rid(), at: Date.now(), op: 'key', gid, sid: my.sid, ck: cur.my.ck, idx: cur.my.idx, sigPub: my.sigPub }, Object.assign({ still, skip, report, copied }, u === mine ? { own: true } : {}));
             } catch (e) {
                 if (e.code === 'GONE' || e.code === 'NODEV') continue;
                 if (e.code === 'TRUST') { this.gTell(gid, u + '|trust', 'Nicht erreicht: ' + nm(u) + '. Öffne den Chat mit dieser Person und entscheide dort über ihr Gerät – danach liest sie hier wieder mit.'); continue; }
@@ -1081,7 +1094,7 @@ class Chat {
             if (round >= 3) throw new UserError('Die Mitglieder haben sich gerade geändert, bitte noch einmal senden.');
         }
         // wer liest diese Nachricht? Geräte mit Schlüssel (die eigenen bekommen ihn als Kopie)
-        const got = g.my.got, has = (u, d) => u === mine || !got || got.includes(u + '|' + d.device);
+        const got = g.my.got, has = (u, d) => !got || got.includes(u + '|' + d.device);
         const others = g.members.filter(u => u !== mine && GUID.test(u)), missed = others.filter(u => !(lists[u] || []).some(d => has(u, d)));
         if (others.length && missed.length === others.length) throw new UserError(G_UNREACHABLE);   // der Text bleibt im Eingabefeld
         const names = this.names(), nm = u => names[u] || u.slice(0, 12) + '…';

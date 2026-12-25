@@ -485,4 +485,32 @@ module.exports = test => {
         assert.ok(!envelopes(x, A).some(e => e.dev === cd && x.sent.indexOf(e) >= n));
         assert.ok(!a.group(conv).my.got.some(k => k.startsWith(C + '|')));
     });
+    test('Chat-Gruppen: die kurze Pause wächst bei wiederholtem Scheitern (5, 10, 20, 40, 60 s) und beginnt nach Erfolg wieder bei 5', async () => {
+        const c = client(mailbox(), A), e = Object.assign(new Error('x'), { status: 503 }), waits = [];
+        for (let i = 0; i < 6; i++) { c.gPause('k|d', e); waits.push(Math.round((c.gSoonMap().get('k|d').until - Date.now()) / 1000)); }
+        assert.deepStrictEqual(waits, [5, 10, 20, 40, 60, 60]);
+        c.gClear('k|d');
+        c.gPause('k|d', e);
+        assert.strictEqual(Math.round((c.gSoonMap().get('k|d').until - Date.now()) / 1000), 5);
+        c.gPause('k|z', { status: 429, retryAfter: 30 });
+        assert.strictEqual(Math.round((c.gSoonMap().get('k|z').until - Date.now()) / 1000), 30);
+    });
+    for (const fails of [1, 2]) {
+        test('Chat-Gruppen: eigenes zweites Gerät, ' + fails + ' gescheiterte Paket-Abfrage(n) – es bekommt den Schlüssel wie ein fremdes und liest alles', async () => {
+            const x = mailbox(), a = client(x, A), b = client(x, B);
+            await a.dev(); await b.dev();
+            const conv = (await a.act('chat_group_create', { name: 'G', members: B })).uid, gid = conv.slice(2);
+            await b.sync(); await a.send(conv, 'eins');
+            const a2 = client(x, A);
+            await a2.dev(); await a.ownDevices(); a.decide(A, await a2.dev(), true); await a2.ownDevices(); a2.decide(A, await a.dev(), true);
+            const call = a.call;
+            let n = 0;
+            a.call = async (act, body, as, last) => { if (act === 'bundles' && body.uid === A && n++ < fails) throw Object.assign(new Error('x'), { status: 503 }); return call(act, body, as, last); };
+            for (let i = 0; i < 3; i++) await a.send(conv, 'm' + i);
+            await skewed(7000, async () => { for (let i = 3; i < 6; i++) await a.send(conv, 'm' + i); });
+            const g = a2.groups(); g[gid] = g[gid] || { id: gid, name: 'G', admin: A, members: [A, B], peers: {}, created: 1 }; a2.saveGroups(g);
+            await a2.sync(); await a2.sync();
+            assert.deepStrictEqual(a2.txt(conv), ['m0', 'm1', 'm2', 'm3', 'm4', 'm5']);
+        });
+    }
 };
