@@ -130,7 +130,7 @@ class NsfwSafe {
             try { if (a.toyremote && a.toyremote.cfg().recv_on) { a.toyremote.panic(); done.push('Fernsteuerung aus'); } } catch (e) { /* darf das Safeword nie aufhalten */ }
             try { if (a.g18remote && a.g18remote.cfg().recv_on) { Promise.resolve(a.g18remote.panic()).catch(() => {}); done.push('Ghost18-Fernsteuerung aus'); } } catch (e) { /* darf das Safeword nie aufhalten */ }
         }
-        if (c.toys && a.toys) { if (a.toys.scenes) a.toys.scenes.stop(); await a.toys.stopAll().catch(() => {}); done.push('Spielzeug aus'); }
+        if (c.toys && a.toys) { try { if (a.toys.scenes) a.toys.scenes.stop(); } catch (e) { /* darf das Safeword nie aufhalten */ } await a.toys.stopAll().catch(() => {}); done.push('Spielzeug aus'); }
         if (c.consent_red && a.toys) { await a.toys.setConsent('red').catch(() => {}); done.push('Ampel rot'); }
         if (c.scenes && a.toys && a.toys.scene) { a.toys.scene = null; done.push('Szene beendet'); }
         if (c.private && a.nsfw) { a.nsfw.private = true; done.push('Privat-Modus'); }

@@ -114,11 +114,17 @@ module.exports = test => {
             }
             // Antippen und Gruppen-Regler schalten nach einem Stopp nichts wieder ein
             x = neu(1); await x.t.set('all', 0.5); await x.t.tap(0); await x.t.stopAll(); await wait(750); assert.ok(!x.an(), 'Antippen');
+            for (const wie of ['Partner-Stopp', 'Gerät stoppen']) {   // auch mit nur einem Gerät
+                x = neu(1); x.t.devices.delete(1); await x.t.set('all', 0.5); await x.t.tap(0);
+                if (wie === 'Partner-Stopp') await lauf(x, 'stop', {}); else await x.t.stopDevice(0);
+                await wait(750); assert.ok(!x.an(), wie);
+            }
+            x = neu(1); await x.t.set('all', 0.5); await x.t.tap(0); await wait(750); assert.strictEqual(x.t.level.get(0), 0.5, 'ohne Stopp kommt der alte Wert zurück');
             x = neu(40); x.t.lab.groupDevices = () => ({ g: { name: 'G' }, devs: [...x.t.devices.values()] });
             q = x.t.lab.action('toys_lab_group_set', { group: 'g', level: 1 }); await wait(10); await x.t.stopAll(); await q; assert.ok(!x.an(), 'Gruppe');
             // Safeword beendet auch den Fernempfang
             const { NsfwSafe } = require('../backend/nsfwsafe');
-            x = neu(1); await lauf(x, 'pattern', { id: 'welle' });
+            x = neu(1); await lauf(x, 'pattern', { id: 'welle' }); if (x.t.scenes) x.t.scenes.stop = () => { throw new Error('x'); }; else x.t.scenes = { stop() { throw new Error('x'); } };
             const r = await NsfwSafe.prototype.safeword.call({ app: x.app, lastSw: 0, log() {}, cfg: () => ({ safeword: { toys: true } }) }, 'Test');
             assert.ok(r.done.includes('Fernsteuerung aus') && !x.R.cfg().recv_on && !x.an()); await assert.rejects(lauf(x, 'pattern', { id: 'welle' }), /aus/);
         } finally { global.fetch = alt; offen.forEach(x => x.zu()); }

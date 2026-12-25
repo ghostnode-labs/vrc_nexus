@@ -544,7 +544,7 @@ class Toys {
         const d = this.devices.get(int(index)); if (!d) throw new UserError('Gerät nicht gefunden.');
         const before = this.level.get(d.index) || 0, seq = this.stopSeq;
         this.level.set(d.index, 0.6); await this.drive(d, true);
-        setTimeout(() => { if (seq !== this.stopSeq) return;   // inzwischen gestoppt: nicht wieder einschalten
+        setTimeout(() => { if (seq !== this.stopSeq || this.level.get(d.index) !== 0.6) return;   // inzwischen gestoppt oder neu eingestellt: nicht überschreiben
             this.level.set(d.index, before); this.drive(d, true).catch(() => {}); }, 600);
         return this.status();
     }
