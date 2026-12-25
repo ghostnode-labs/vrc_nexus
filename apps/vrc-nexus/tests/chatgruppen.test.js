@@ -14,6 +14,7 @@ function mailbox() {
     const x = { devs: {}, inbox: [], id: 1 };
     x.fail = null;   // (uid, aktion) → true = Netzfehler
     x.sent = [];
+    x.noBundle = new Set();
     x.api = uid => async (a, b = {}) => {
         b = copy(b);
         if (x.fail && x.fail(uid, a)) throw Object.assign(new Error('Netz weg'), { net: true });
@@ -26,7 +27,8 @@ function mailbox() {
             return { device: id, opks: d.opks.length, protos: d.protos };
         }
         if (a === 'devices') return { devices: of(b.uid).map(([device, d]) => ({ device, ik_dh: d.ik_dh, ik_sig: d.ik_sig, spk: d.spk, protos: d.protos, created: 1 })) };
-        if (a === 'bundles') return { bundles: of(b.uid).filter(([id]) => !(b.skip || []).includes(id)).map(([device, d]) => ({ device, ik_dh: d.ik_dh, ik_sig: d.ik_sig, spk: d.spk, opk: d.opks.shift() || null })) };
+        // x.noBundle: für diese Geräte gibt der Server kein Schlüssel-Paket (unbrauchbar)
+        if (a === 'bundles') return { bundles: of(b.uid).filter(([id]) => !(b.skip || []).includes(id) && !x.noBundle.has(id)).map(([device, d]) => ({ device, ik_dh: d.ik_dh, ik_sig: d.ik_sig, spk: d.spk, opk: d.opks.shift() || null })) };
         if (a === 'send') { for (const m of b.msgs) x.inbox.push({ id: x.id++, to: m.dev, from: uid, from_dev: b.device, body: m.body, at: Math.floor(Date.now() / 1000) }); return { ok: b.msgs.length }; }
         if (a === 'fetch') return { msgs: copy(x.inbox.filter(m => m.to === b.device)), opks: x.devs[b.device].opks.length };
         if (a === 'ack') { x.inbox = x.inbox.filter(m => !(m.to === b.device && b.ids.includes(m.id))); return { ok: true }; }
@@ -252,18 +254,16 @@ module.exports = test => {
         assert.ok(n <= 4, String(n));
         assert.strictEqual(envelopes(x, A).length, before);
     });
-    test('Chat-Gruppen: geht der Schlüssel wegen eines Netzfehlers nicht an alle, wird es genannt und neu verteilt', async () => {
-        const { a, b, c, conv, gid } = await trio();
+    test('Chat-Gruppen: geht der Schlüssel wegen eines Netzfehlers nicht an alle, wird es genannt; nach der Pause holt die Person auf – ohne neuen Schlüssel', async () => {
+        const { a, b, c, conv } = await trio();
         const sp = a.sendPayload.bind(a);
         let failed = 0;
         a.sendPayload = async (u, p, o) => { if (u === B && p.op === 'key' && !failed++) throw Object.assign(new Error('Netz'), { net: true }); return sp(u, p, o); };
         await a.send(conv, 'm0');
-        assert.ok(a.gBad()[gid + '|' + B].need);
         assert.ok(a.convs()[conv].some(m => m.sys && /Nicht erreicht/.test(m.text)));
         const sid = a.group(conv).my.sid;
-        await a.send(conv, 'm1');
-        assert.notStrictEqual(a.group(conv).my.sid, sid);
-        assert.ok(!a.group(conv).rotate);
+        await skewed(6000, () => a.send(conv, 'm1'));
+        assert.strictEqual(a.group(conv).my.sid, sid);
         await b.sync(); await b.sync(); await c.sync(); await c.sync();
         assert.deepStrictEqual(b.txt(conv), ['m1']);
         assert.deepStrictEqual(c.txt(conv), ['m0', 'm1']);
@@ -358,15 +358,18 @@ module.exports = test => {
     });
     test('Chat-Gruppen: ein einzelnes unbrauchbares Gerät – nach dem Abstand bekommt es den Schlüssel, vorher ändert sich nichts', async () => {
         const { x, a, conv } = await trio();
-        const c2 = client(x, C), dev = await c2.dev(), good = x.devs[dev].spk;
-        x.devs[dev].spk = Object.assign({}, good, { pub: Buffer.alloc(32).toString('base64') });
+        const c2 = client(x, C), dev = await c2.dev();
+        x.noBundle.add(dev);
+        const asked = [], call = a.call;
+        a.call = async (act, body, as, last) => { if (act === 'bundles' && body.uid === C) asked.push(1); return call(act, body, as, last); };
         for (let i = 0; i < 6; i++) await a.send(conv, 'm' + i);
         assert.strictEqual(sidsOf(x, A), 1);
-        x.devs[dev].spk = good;
+        assert.strictEqual(asked.length, 1, 'Paket-Abfragen vor Ablauf');
+        assert.ok(a.gBad()[C + '|' + dev]);
+        x.noBundle.clear();
         await skewed(11 * MIN, () => a.send(conv, 'repariert'));
-        assert.strictEqual(sidsOf(x, A), 2);
-        await c2.sync();
-        assert.ok(Object.keys((c2.groups()[conv.slice(2)] || { peers: {} }).peers || {}).length || envelopes(x, A).some(e => e.dev === dev));
+        assert.ok(a.group(conv).my.got.includes(C + '|' + dev));
+        assert.strictEqual(a.gBad()[C + '|' + dev], undefined);
     });
     test('Chat-Gruppen: höchstens 64 alte Schlüsselketten je Person', async () => {
         const { a, b, conv, gid } = await trio();
@@ -408,5 +411,78 @@ module.exports = test => {
         assert.ok(!(b.groups()[G1].back || {})[C]);
         b.groupCtl(C, { t: 'gctl', op: 'leave', gid: G1, at: Date.now() - 500, v: 2, back: 0 }, B, 'x');
         assert.deepStrictEqual(b.groups()[G1].members.sort(), [A, B].sort());
+    });
+    // ---- D1–D4: vorübergehende Fehler, Abstände je Gerät ----
+    const err503 = () => Object.assign(new Error('Fehler 503.'), { status: 503 });
+    const own = (c, conv) => (c.convs()[conv] || []).filter(m => m.me && !m.sys);
+    test('Chat-Gruppen: Webseite kurz gestört, danach normal – nichts wird als gesendet gezeigt, was niemand liest; nach der Pause kommt alles an', async () => {
+        const { x, a, b, c, conv } = await trio();
+        await a.send(conv, 'vorher'); await b.sync(); await c.sync();
+        x.fail = u => u === A;
+        await assert.rejects(() => a.send(conv, 'während'));
+        x.fail = null;
+        await skewed(6000, async () => { for (let i = 0; i < 3; i++) await a.send(conv, 'danach ' + i); });
+        await b.sync(); await b.sync(); await c.sync(); await c.sync();
+        const want = ['vorher', 'danach 0', 'danach 1', 'danach 2'];
+        assert.deepStrictEqual(b.txt(conv), want);
+        assert.deepStrictEqual(c.txt(conv), want);
+        assert.ok(!own(a, conv).some(m => m.text === 'während'));
+    });
+    test('Chat-Gruppen: eine Abfrage scheitert einmal mit 503 – die Nachricht ist gekennzeichnet, nach 5 Sekunden liest die Person wieder', async () => {
+        const { a, b, c, conv } = await trio();
+        await a.send(conv, 'vorher'); await b.sync();
+        const call = a.call;
+        let n = 0;
+        a.call = async (act, body, as, last) => { if (act === 'devices' && body.uid === B && !n++) throw err503(); return call(act, body, as, last); };
+        await a.send(conv, 'm0'); await a.send(conv, 'm1');
+        assert.deepStrictEqual(own(a, conv).slice(-2).map(m => m.missed), [[B], [B]], 'jede nicht zugestellte Nachricht gekennzeichnet');
+        await skewed(6000, () => a.send(conv, 'm2'));
+        assert.ok(!own(a, conv).pop().missed);
+        await b.sync(); await b.sync(); await c.sync(); await c.sync();
+        assert.deepStrictEqual(b.txt(conv), ['vorher', 'm2']);
+        assert.deepStrictEqual(c.txt(conv), ['vorher', 'm0', 'm1', 'm2']);
+        assert.strictEqual(Object.keys(a.gBad()).length, 0, 'Vorübergehendes wird nicht gemerkt');
+    });
+    test('Chat-Gruppen: bleibt niemand übrig, kommt ein Fehler und nichts steht als gesendet da', async () => {
+        const { x, a, conv } = await trio();
+        const sp = a.sendPayload.bind(a);
+        a.sendPayload = async (u, p, o) => { if (p.op === 'key') throw err503(); return sp(u, p, o); };
+        await assert.rejects(() => a.send(conv, 'ins Leere'), /kein Mitglied erreichbar/);
+        assert.strictEqual(own(a, conv).length, 0);
+        assert.strictEqual(envelopes(x, A).length, 0);
+    });
+    test('Chat-Gruppen: ein kaputtes Zweitgerät nimmt das gute nicht mit – auch nach einem Mitgliederwechsel; ein leiser Hinweis je Gerät', async () => {
+        const { x, a, b, c, conv } = await trio(), D2 = client(x, U('d'));
+        await D2.dev(); await a.send(conv, 'eins'); await c.sync();
+        const c2 = client(x, C), dev = await c2.dev();
+        x.noBundle.add(dev);
+        await a.send(conv, 'zwei');
+        await a.act('chat_group_members', { uid: conv, add: U('d') }); await D2.sync();
+        for (let i = 0; i < 4; i++) await a.send(conv, 'nach Wechsel ' + i);
+        for (let i = 0; i < 3; i++) { await c.sync(); await b.sync(); }
+        assert.deepStrictEqual(c.txt(conv), ['eins', 'zwei', 'nach Wechsel 0', 'nach Wechsel 1', 'nach Wechsel 2', 'nach Wechsel 3']);
+        assert.strictEqual(a.convs()[conv].filter(m => m.sys && /Ein Gerät von/.test(m.text)).length, 1);
+        assert.ok(!own(a, conv).some(m => m.missed));
+        x.noBundle.clear();
+        await skewed(11 * MIN, () => a.send(conv, 'repariert'));
+        assert.ok(a.group(conv).my.got.includes(C + '|' + dev));
+    });
+    test('Chat-Gruppen: nach dem Zurückspielen einer Sicherung wird der Ersteller gebeten, die Mitglieder zu prüfen', async () => {
+        const { a, conv } = await trio();
+        a.afterRestore(a.get(a.key('chat_dev'), null));
+        assert.ok(a.convs()[conv].some(m => m.sys && m.kind === 'hint' && /prüfe die Mitglieder/.test(m.text)));
+    });
+    test('Chat-Gruppen (Schutz): nach dem Entfernen bekommt die Person auch beim Aufholen keinen Schlüssel', async () => {
+        const { x, a, c, conv } = await trio(), cd = await c.dev();
+        const sp = a.sendPayload.bind(a);
+        let down = true;
+        a.sendPayload = async (u, p, o) => { if (down && u === C && p.op === 'key') throw err503(); return sp(u, p, o); };
+        await a.send(conv, 'm0');
+        await a.act('chat_group_members', { uid: conv, remove: C });
+        down = false;
+        const n = x.sent.length;
+        await skewed(60000, () => a.send(conv, 'ohne C'));
+        assert.ok(!envelopes(x, A).some(e => e.dev === cd && x.sent.indexOf(e) >= n));
+        assert.ok(!a.group(conv).my.got.some(k => k.startsWith(C + '|')));
     });
 };

@@ -49,7 +49,7 @@
             if (m.voice && window.NexusChatVoice) body += o ? window.NexusChatVoice.msgHtml(m, conv, o) : '<div class="muted">\uE04B ' + esc(T('Sprach-Nachricht')) + '</div>';
             if (m.text) body += '<div class="md">' + md(m.text) + '</div>' + (window.NexusCards && !plain ? window.NexusCards.html(m.text) : '');
         }
-        if (m.sys && (m.kind === 'cert' || m.kind === 'rev')) body = '<div class="md">' + esc(T(m.text)) + '</div>';   // Hinweise „bestätigtes Gerät dazu“ / „Gerät entfernt“
+        if (m.sys && (m.kind === 'cert' || m.kind === 'rev' || m.kind === 'hint')) body = '<div class="md">' + esc(T(m.text)) + '</div>';   // Hinweise „bestätigtes Gerät dazu“ / „Gerät entfernt“
         const reacts = Object.entries(m.reacts || {}).map(([e, who]) => '<button type="button" class="ch-react' + (who.includes('me') ? ' on' : '') + '"' + (o ? ' data-chreact="' + esc(e) + '" data-ref="' + esc(m.id) + '"' : '') + '>' + e + (who.length > 1 ? ' ' + who.length : '') + '</button>').join('');
         const fav = o && (o.favs || []).includes(m.id), pin = o && (o.pins || []).includes(m.id);
         const b = (a, ic, tt, on) => '<button type="button" data-chact="' + a + '" data-ref="' + esc(m.id) + '" title="' + esc(T(tt)) + '"' + (on ? ' class="on"' : '') + '>' + ic + '</button>';
@@ -57,6 +57,7 @@
             + b('pin', '\uE04E', 'Anheften', pin) + b('fav', '★', 'Merken', fav) + (m.me ? b('del', '\uE001', 'Löschen') : '') + '</span>';
         return '<div class="ch-msg' + (m.me ? ' me' : '') + (m.sys ? ' sys' : '') + (plain ? ' plain' : '') + '" data-mid="' + esc(m.id || '') + '">' + acts + body + (reacts ? '<div class="ch-reacts">' + reacts + '</div>' : '')
             + '<small>' + esc(when) + (m.edited && !m.deleted ? ' · ' + esc(T('bearbeitet')) : '')
+            + (m.me && (m.missed || []).length && !m.deleted ? ' · <span class="ch-wfail">' + esc(T('Nicht erreicht:')) + ' ' + esc(m.missed.map(u => ((o || {}).names || {})[u] || nameOf(u)).join(', ')) + '</span>' : '')
             + (m.wait && !m.deleted ? ' · <span class="ch-wait" title="' + esc(T('Bleibt verschlüsselt auf diesem Gerät, bis die Person Nexus nutzt und deine Anfrage annimmt.')) + '">\uE02B ' + esc(T('wartet auf Zustellung')) + '</span>' : '')
             + (m.waitFail && !m.deleted ? ' · <span class="ch-wfail">\uE01E ' + esc(T(m.waitFail === 'cancel' ? 'zurückgezogen' : 'nicht zugestellt')) + '</span>' : '')
             + (m.me && !m.sys && !m.wait && !m.waitFail ? ' <span class="ch-tick' + (m.read ? ' read' : '') + '" title="' + esc(T(m.read ? 'gelesen' : 'gesendet')) + '">' + (m.read ? '✓✓' : '✓') + '</span>' : '') + '</small></div>';
