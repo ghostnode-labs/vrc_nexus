@@ -12,8 +12,12 @@ const copy = x => JSON.parse(JSON.stringify(x));
 
 function mailbox() {
     const x = { devs: {}, inbox: [], id: 1 };
+    x.fail = null;   // (uid, aktion) → true = Netzfehler
+    x.sent = [];
     x.api = uid => async (a, b = {}) => {
         b = copy(b);
+        if (x.fail && x.fail(uid, a)) throw Object.assign(new Error('Netz weg'), { net: true });
+        if (a === 'send') x.sent.push(...b.msgs.map(m => Object.assign({ from: uid }, m)));
         const of = u => Object.entries(x.devs).filter(([, d]) => d.uid === u);
         if (a === 'publish') {
             const id = E.deviceId(b.ik_sig), d = x.devs[id] = x.devs[id] || { uid, opks: [] };
@@ -33,8 +37,8 @@ function mailbox() {
     x.hold = id => { const held = x.inbox.filter(m => m.to === id); x.inbox = x.inbox.filter(m => m.to !== id); return () => x.inbox.push(...held); };
     return x;
 }
-function client(x, uid) {
-    const mem = {};
+function client(x, uid, mem = {}) {
+    
     const app = { db: { setting: (k, d) => (k in mem ? mem[k] : d), setSetting: (k, v) => { mem[k] = String(v); } }, account: { current: () => ({ token: 't', account: { vrc_id: uid } }) }, vrc: { friendList: () => [] }, tools: { host: { notify() {} } } };
     const c = new Chat(app, { encrypt: s => s, decrypt: s => s });
     c.noSignal = true; c.call = x.api(uid);
@@ -43,6 +47,7 @@ function client(x, uid) {
     c.txt = u => (c.convs()[u] || []).filter(m => !m.sys).map(m => m.text);
     c.act = (act, input) => c.action(act, input || {});
     c.group = conv => c.groups()[conv.slice(2)];
+    c.mem = mem;
     return c;
 }
 async function trio() {
@@ -105,12 +110,111 @@ module.exports = test => {
         assert.notStrictEqual(a.group(conv).my.sid, sid);
         assert.ok(x.inbox.filter(m => m.to === id2).length >= 2, 'neuer Schlüssel und die Nachricht');
     });
-    test('Chat-Gruppen: derselbe Signaturschlüssel wird nie für zwei Personen angenommen', async () => {
+    test('Chat-Gruppen: derselbe Signaturschlüssel bei zwei Personen wird erkannt, nichts wird stillschweigend zugeordnet', async () => {
         const { a, b, c, conv, gid } = await trio();
         await a.send(conv, 'von A'); await c.sync(); await b.sync();
         const [key, peer] = Object.entries(c.group(conv).peers).find(([k]) => k.startsWith(A));
         await c.sendPayload(B, { t: 'gctl', op: 'key', id: 'k', at: Date.now(), gid, sid: key.split('|')[1], ck: peer.ck, idx: peer.idx, sigPub: peer.sigPub });
         await b.sync();
-        assert.ok(!Object.keys(b.group(conv).peers).some(k => k.startsWith(C + '|') && b.group(conv).peers[k].sigPub === peer.sigPub));
+        const twins = Object.values(b.group(conv).peers).filter(x => x.sigPub === peer.sigPub);
+        assert.strictEqual(twins.length, 2);
+        assert.ok(twins.every(x => x.dup));
+    });
+    test('Chat-Gruppen: Entfernen bei Netzfehler wird vorgemerkt, übersteht einen Neustart und wird nachgeholt', async () => {
+        const { x, a, b, c, conv, gid } = await trio();
+        x.fail = (u, act) => u === A && act === 'devices';
+        const r = await a.act('chat_group_members', { uid: conv, remove: C });
+        assert.ok(/noch nicht allen/.test(r.msg), r.msg);
+        assert.strictEqual(r.group.pending.length, 2);
+        const again = client(x, A, a.mem);   // Neustart
+        x.fail = null;
+        await again.sync(); await b.sync(); await c.sync();
+        assert.deepStrictEqual(b.group(conv).members.sort(), [A, B].sort());
+        assert.ok(c.group(conv).left);
+        assert.deepStrictEqual(again.gPending(gid), []);
+        assert.strictEqual(again.groupOpen(conv).group.pending.length, 0);
+    });
+    test('Chat-Gruppen: der Ersteller schickt vor jedem neuen Schlüssel den Stand mit – eine verlorene Änderung kommt nach', async () => {
+        const { x, a, b, c, conv } = await trio();
+        await a.act('chat_group_members', { uid: conv, remove: C });
+        x.hold(await b.dev());   // geht verloren
+        await c.sync();
+        await a.send(conv, 'nach dem Entfernen'); await b.sync(); await b.sync();
+        assert.deepStrictEqual(b.group(conv).members.sort(), [A, B].sort());
+        assert.deepStrictEqual(b.txt(conv), ['nach dem Entfernen']);
+    });
+    test('Chat-Gruppen: Verlassen überschreibt nichts, was während des Sendens dazukam', async () => {
+        const { x, a, b, conv } = await trio();
+        const other = (await a.act('chat_group_create', { name: 'Zweite', members: B })).uid;
+        await b.sync();
+        const call = b.call;
+        b.call = async (act, body, as) => { if (act === 'send') { const g = b.groups(); g[other.slice(2)].name = 'inzwischen geändert'; b.saveGroups(g); } return call(act, body, as); };
+        await b.act('chat_group_leave', { uid: conv });
+        assert.ok(!b.group(conv));
+        assert.strictEqual(b.group(other).name, 'inzwischen geändert');
+        await a.sync();
+        assert.ok(!a.group(conv).members.includes(B));
+    });
+    for (const [label, skew] of [['3 min nach', -180000], ['1 h nach', -3600000], ['1 h vor', 3600000]]) {
+        test('Chat-Gruppen: Uhr des Austretenden geht ' + label + ' – Austritt kommt an, Wieder-Aufnahme klappt', async () => {
+            const { x, a, b, c, conv } = await trio();
+            const real = Date.now, late = async fn => { Date.now = () => real() + skew; try { return await fn(); } finally { Date.now = real; } };
+            await a.act('chat_group_members', { uid: conv, remove: B }); await late(() => b.sync());
+            await a.act('chat_group_members', { uid: conv, add: B }); await late(() => b.sync()); await c.sync();
+            await a.act('chat_group_members', { uid: conv, name: 'alt' });
+            const stale = x.hold(await b.dev());
+            await late(() => b.act('chat_group_leave', { uid: conv })); await a.sync(); await c.sync();
+            assert.ok(!a.group(conv).members.includes(B), 'A');
+            assert.ok(!c.group(conv).members.includes(B), 'C');
+            stale(); await late(() => b.sync());
+            assert.ok(!b.group(conv), 'alte Verwaltung holt B zurück');
+            await a.act('chat_group_members', { uid: conv, add: B }); await late(() => b.sync()); await c.sync();
+            assert.ok(b.group(conv) && !b.group(conv).left, 'Wieder-Aufnahme kommt nicht an');
+            assert.ok(c.group(conv).members.includes(B));
+        });
+    }
+    test('Chat-Gruppen: fremder Umschlag unter eigenem Namen wird verworfen, auch wenn der Schlüssel zuerst kam', async () => {
+        const { x, a, b, c, conv, gid } = await trio();
+        await a.send(conv, 'eins'); await c.sync();
+        const bDev = await b.dev(); await b.sync();
+        const peer = Object.entries(c.group(conv).peers).find(([k]) => k.startsWith(A));
+        const later = x.hold(bDev);
+        await c.sendPayload(B, { t: 'gctl', id: 'k1', gid, op: 'key', sid: peer[0].split('|')[1], ck: peer[1].ck, idx: peer[1].idx, sigPub: peer[1].sigPub, at: Date.now() });
+        await a.send(conv, 'das sagt A');
+        const env = x.sent.filter(m => m.from === A && m.body.startsWith('{"g"')).pop().body;
+        await b.sync(); later(); await b.sync();
+        x.inbox = x.inbox.filter(m => m.to !== bDev);
+        x.inbox.push({ id: x.id++, to: bDev, from: C, from_dev: await c.dev(), body: env, at: Math.floor(Date.now() / 1000) });
+        await b.sync();
+        assert.ok(!(b.convs()[conv] || []).some(m => m.from === C && m.text === 'das sagt A'));
+    });
+    test('Chat-Gruppen: Nachrichten ohne „by“ (ältere Version) unter doppeltem Schlüssel werden gekennzeichnet', async () => {
+        const { x, a, b, c, conv, gid } = await trio();
+        const send = a.groupSend.bind(a), by = JSON.stringify;
+        JSON.stringify = (v, ...r) => { if (v && v.by === A && v.conv) { v = Object.assign({}, v); delete v.by; } return by(v, ...r); };
+        try { await send(gid, { t: 'msg', id: 'alt1', text: 'ohne Absender', at: Date.now() }); } finally { JSON.stringify = by; }
+        await b.sync(); await b.sync(); await c.sync(); await c.sync();
+        const got = () => b.convs()[conv].find(m => m.id === 'alt1');
+        assert.ok(got() && !got().unsure);
+        const peer = Object.entries(c.group(conv).peers).find(([k]) => k.startsWith(A));
+        await c.sendPayload(B, { t: 'gctl', id: 'k2', gid, op: 'key', sid: peer[0].split('|')[1], ck: peer[1].ck, idx: peer[1].idx, sigPub: peer[1].sigPub, at: Date.now() });
+        await b.sync();
+        assert.strictEqual(got().unsure, true);
+    });
+    test('Chat-Gruppen: Bearbeitung im selben Abruf wie der verspätete Schlüssel kommt an', async () => {
+        const { x, a, b, conv } = await trio(), bDev = await b.dev();
+        const sent = await a.send(conv, 'falsch'); await a.control(conv, { t: 'edit', ref: sent.id, text: 'richtig' });
+        const mine = x.inbox.filter(m => m.to === bDev), grp = mine.filter(m => m.body.startsWith('{"g"')), rest = mine.filter(m => !m.body.startsWith('{"g"'));
+        x.inbox = x.inbox.filter(m => m.to !== bDev).concat([grp[0]], rest, grp.slice(1));
+        await b.sync(); await b.sync();
+        assert.deepStrictEqual(b.txt(conv), ['richtig']);
+    });
+    test('Chat-Gruppen: unmögliche Kennung wird beim Anlegen genannt und aus Mitgliederlisten entfernt', async () => {
+        const { a, b, conv, gid } = await trio(), BAD = 'usr_' + '-'.repeat(36);
+        await assert.rejects(() => a.act('chat_group_create', { name: 'X', members: B + ' ' + BAD }), /keine VRChat-User-ID/);
+        await assert.rejects(() => a.act('chat_group_members', { uid: conv, add: BAD }), /keine VRChat-User-ID/);
+        await a.sendPayload(B, { t: 'gctl', id: 'bad1', op: 'sync', gid, name: 'G', admin: A, members: [A, B, BAD], at: Date.now() + 1000, gone: {}, back: {} });
+        await b.sync();
+        assert.ok(!b.group(conv).members.includes(BAD));
     });
 };

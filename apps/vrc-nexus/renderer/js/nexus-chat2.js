@@ -41,6 +41,7 @@
         const conv = o ? o.uid : '';
         let body = m.deleted ? '<i class="muted">\uE001 ' + esc(T('Nachricht gelöscht')) + '</i>' : '';
         if (!m.deleted) {
+            if (m.unsure) body += '<p class="small bad">' + esc(T('Absender nicht eindeutig: Der Schlüssel dieser Nachricht wurde auch unter einem anderen Namen geschickt.')) + '</p>';
             if (o && o.group && !m.me && !m.sys && m.from) body += '<b class="ch-from">' + esc((o.names || {})[m.from] || nameOf(m.from)) + '</b>';
             if (m.reply) body += '<div class="ch-quote">↩ ' + esc(m.reply.text || T('gelöscht')) + '</div>';
             if (m.img) body += '<a class="ch-img" href="nexus.php?chimg=' + esc(conv + ':' + m.id) + '" target="_blank" rel="noopener"><img src="nexus.php?chimg=' + esc(conv + ':' + m.id) + '" alt="" loading="lazy"></a>';
@@ -159,7 +160,7 @@
                 + (window.NexusVoice && o.ready ? '<button type="button" class="btn btn-sm" data-chcall="1" title="' + esc(T('Sprachanruf (Ende-zu-Ende-verschlüsselt)')) + '" style="margin-left:auto">\uE042 ' + esc(T('Anrufen')) + '</button>' : '')
                 + '<button type="button" class="nc-link" data-chsafety="1"' + (window.NexusVoice && o.ready ? '' : ' style="margin-left:auto"') + '>\uE026 ' + esc(T('Sicherheitsnummer')) + '</button>'
                 + '<button type="button" class="nc-link" data-chblock="' + esc(o.uid) + '" title="' + esc(T('Diese Person blockieren – ihre Nachrichten kommen nicht mehr an')) + '">\uE025 ' + esc(T('Blockieren')) + '</button></div>';
-        const gmem = !g ? '' : (g.left ? '<p class="small bad">' + esc(T('Du bist nicht mehr in dieser Gruppe.')) + ' <button type="button" class="nc-link" data-chgleave="1">' + esc(T('Aus der Liste entfernen')) + '</button></p>' : '')
+        const gmem = !g ? '' : ((g.pending || []).length ? '<p class="small" role="status">\uE01E ' + esc(T('Noch nicht allen mitgeteilt:')) + ' ' + esc(g.pending.join(', ')) + ' – ' + esc(T('Es wird weiter versucht, solange VRC Nexus läuft.')) + '</p>' : '') + (g.left ? '<p class="small bad">' + esc(T('Du bist nicht mehr in dieser Gruppe.')) + ' <button type="button" class="nc-link" data-chgleave="1">' + esc(T('Aus der Liste entfernen')) + '</button></p>' : '')
             + (S.showMembers && !g.left ? '<div class="tts-help ch-gmem">' + g.members.map(x => '<div class="nc-row"><button type="button" class="nc-link" data-chopen="' + esc(x.uid) + '"' + (x.me ? ' disabled' : '') + '>' + esc(gname(x)) + '</button>' + (x.admin ? ' <small class="muted">(' + esc(T('Admin')) + ')</small>' : '')
                 + (g.is_admin && !x.me ? '<button type="button" class="nc-x" data-chgrm="' + esc(x.uid) + '" title="' + esc(T('Entfernen')) + '" style="margin-left:auto">✕</button>' : '') + '</div>').join('')
                 + (g.is_admin ? '<form class="nc-row ch-gadd"><input type="text" name="add" placeholder="' + esc(T('VRChat-User-ID oder Profil-Link')) + '" style="flex:1"><button class="btn btn-sm">＋</button></form>'

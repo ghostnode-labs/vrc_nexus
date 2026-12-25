@@ -59,13 +59,16 @@ const CONV = /^(?:usr_[0-9a-f-]{36}|[0-9a-z]{10}|g:[0-9a-f]{16})$/;   // 1:1 (VR
 const isGroup = c => /^g:[0-9a-f]{16}$/.test(str(c));
 const GMAX = 50;              // Mitglieder je Gruppe
 const G_SKEW_MS = 5 * 60000, G_TOMB_MAX = 100;   // vorgehende Uhr höchstens so weit glauben; Merker je Gruppe
+const G_NOTE_MS = 30 * 86400000, G_NOTE_WAIT_MS = 20000, G_NOTE_WAIT_MAX = 3600000;   // Vorgemerktes: so lange und in diesen Abständen
+// Mitglieder einer Gruppe: Kennungen genau wie der Server (NW_UID) – mit einer anderen scheiterte jede Anfrage
+const GUID = /^(?:usr_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-z]{10})$/;
 /*
  * Alte und gleichzeitige Änderungen an Gruppen (wie assets/js/gchat-groups.js der Webseite): „at“ je Gruppe und die Merker „gone“/„back“
  * (entfernt/wieder aufgenommen je Person, Zeit). Entfernen gewinnt, nur ein ausdrückliches Aufnehmen holt jemanden zurück.
  */
 const gTombs = (v, cap) => {
     const out = {};
-    if (v && typeof v === 'object') for (const [k, at] of Object.entries(v).slice(0, 200)) if (UID.test(k) && int(at) > 0) out[k] = Math.min(int(at), cap);
+    if (v && typeof v === 'object') for (const [k, at] of Object.entries(v).slice(0, 200)) if (GUID.test(k) && int(at) > 0) out[k] = Math.min(int(at), cap);
     return out;
 };
 const gMerge = (a, b) => {
@@ -584,6 +587,7 @@ class Chat {
             try { if (this.get(this.key('chat_revq'), []).length) await this.revTick(); } catch (e) { /* beim nächsten Abruf wieder */ }
             if (Date.now() - (this.ownAt || 0) > OWN_CHECK_MS) { this.ownAt = Date.now(); await this.ownDevices().catch(() => {}); }
             try { await this.wait.tick(); } catch (e) { /* 9.9: Warte-Nachrichten – beim nächsten Abruf wieder */ }
+            try { await this.groupNotify(); } catch (e) { /* Vorgemerktes – beim nächsten Abruf wieder */ }
             if (got && this.app.tools && this.app.tools.host && this.app.tools.host.notify && !this.focus) this.app.tools.host.notify('💬 Neue Nachricht', got + ' neue verschlüsselte Nachricht' + (got === 1 ? '' : 'en'), false);
             return got;
         })().catch(e => { this.error = e.message; throw e; }).finally(() => { this.busy = null; this.taking = false; });
@@ -864,21 +868,66 @@ class Chat {
     saveGroups(g) { this.put(this.key('chat_groups'), g); }
     names() { const n = {}; try { for (const f of this.app.vrc.friendList()) n[f.id] = f.name; } catch (e) { /* egal */ } return n; }
     sysNote(gid, text) { this.store('g:' + gid, { id: 's' + rid(), sys: true, text, at: Date.now() }); }
-    /** Gruppen-Steuerung an alle Mitglieder (je 1:1-E2E); wer den Chat nicht eingerichtet hat, wird übersprungen */
-    async groupTell(members, payload) {
-        const mine = this.me().account.vrc_id, failed = [], wait = [];
-        for (const u of members) { if (u === mine) continue; try { await this.sendPayload(u, Object.assign({ t: 'gctl', id: rid(), at: Date.now() }, payload)); } catch (e) { failed.push(u); if (e.code === 'TRUST') wait.push(u); } }
-        if (wait.length && payload.op !== 'leave') { const n = this.names(); this.sysNote(payload.gid, '⚠ Nicht erreicht: ' + wait.map(u => n[u] || u.slice(0, 12) + '…').join(', ') + '. Öffne den Chat mit dieser Person und entscheide dort über ihr Gerät – danach liest sie hier wieder mit.'); }
+    /*
+     * Verwaltungs-Mitteilungen (Anlegen, Entfernen, Aufnehmen, Umbenennen, Verlassen) gehen nie verloren: erst vorgemerkt (chat_gnote,
+     * übersteht einen Neustart), nach dem Senden gestrichen, sonst beim Abruf wiederholt. Je Gruppe und Person zählt die neueste.
+     */
+    gNotes() { return this.get(this.key('chat_gnote'), {}); }
+    saveNotes(n) { this.put(this.key('chat_gnote'), n); }
+    gForget(k, payload) { const n = this.gNotes(); if (n[k] && JSON.stringify(n[k].payload) === JSON.stringify(payload)) { delete n[k]; this.saveNotes(n); } }
+    /** wem eine Änderung dieser Gruppe noch nicht mitgeteilt werden konnte */
+    gPending(gid) { return Object.keys(this.gNotes()).filter(k => k.startsWith(gid + '|')).map(k => k.split('|')[1]); }
+    /** Gruppen-Steuerung an alle Mitglieder (je 1:1-E2E) → nicht Erreichte. quiet: ohne Hinweiszeile im Verlauf */
+    async groupTell(members, payload, quiet) {
+        const mine = this.me().account.vrc_id, failed = [], wait = [], keep = payload.op !== 'key', others = members.filter(u => u !== mine);
+        if (keep) {
+            const notes = this.gNotes();
+            for (const u of others) notes[payload.gid + '|' + u] = { payload, since: Date.now() };
+            this.saveNotes(notes);
+        }
+        for (const u of others) {
+            try {
+                await this.sendPayload(u, Object.assign({ t: 'gctl', id: rid(), at: Date.now() }, payload));
+                if (keep) this.gForget(payload.gid + '|' + u, payload);
+            } catch (e) { failed.push(u); if (e.code === 'TRUST') wait.push(u); }
+        }
+        if (!quiet && wait.length && payload.op !== 'leave') { const n = this.names(); this.sysNote(payload.gid, '⚠ Nicht erreicht: ' + wait.map(u => n[u] || u.slice(0, 12) + '…').join(', ') + '. Öffne den Chat mit dieser Person und entscheide dort über ihr Gerät – danach liest sie hier wieder mit.'); }
         return failed;
     }
+    /** Vorgemerktes noch einmal senden (beim Abruf); bleibt es liegen, wird der Abstand größer */
+    async groupNotify() {
+        if (this.noting) return;
+        this.noting = true;
+        this.noteAt = this.noteAt || new Map();
+        try {
+            for (const k of Object.keys(this.gNotes())) {
+                const n = this.gNotes()[k], wait = this.noteAt.get(k);
+                if (!n) continue;
+                const [gid, u] = k.split('|');
+                if (Date.now() - n.since > G_NOTE_MS || !GUID.test(u) || (n.payload.op === 'sync' && !this.groups()[gid])) { this.gForget(k, n.payload); continue; }
+                if (wait && Date.now() < wait.at && Date.now() > wait.at - G_NOTE_WAIT_MAX) continue;
+                try {
+                    await this.sendPayload(u, Object.assign({ t: 'gctl', id: rid(), at: Date.now() }, n.payload));
+                    this.gForget(k, n.payload);
+                    this.noteAt.delete(k);
+                } catch (e) { const ms = wait ? Math.min(G_NOTE_WAIT_MAX, wait.ms * 2) : G_NOTE_WAIT_MS; this.noteAt.set(k, { at: Date.now() + ms, ms }); }
+            }
+        } finally { this.noting = false; }
+    }
+    /** der Stand einer Gruppe, wie ihn der Ersteller mitteilt */
+    gState(g) { return { op: 'sync', gid: g.id, at: g.at || g.created, name: g.name, admin: g.admin, members: g.members, gone: g.gone || {}, back: g.back || {} }; }
     /** eigene Sender-Sitzung (neu bei Mitgliederwechsel, nach 100 Nachrichten oder 7 Tagen) – an alle Mitglieder verteilen */
     async ensureSender(gid) {
         const all = this.groups(), g = all[gid];
         if (g.my && !g.rotate && g.my.count < G_ROTATE_N && Date.now() - g.my.created < G_ROTATE_MS) return g;
         g.my = gNewSession(); g.rotate = false;
         all[gid] = g; this.saveGroups(all);
-        await this.groupTell(g.members, { op: 'key', gid, sid: g.my.sid, ck: g.my.ck, idx: g.my.idx, sigPub: g.my.sigPub });
-        return g;
+        const my = g.my;
+        // der Ersteller schickt vor jedem neuen Schlüssel den aktuellen Stand mit: wer eine Änderung verpasst hat, holt sie hier nach
+        if (g.admin === this.me().account.vrc_id) await this.groupTell(g.members, this.gState(g), true);
+        const now = this.groups()[gid];
+        if (now && !now.left) await this.groupTell(now.members, { op: 'key', gid, sid: my.sid, ck: my.ck, idx: my.idx, sigPub: my.sigPub });
+        return now;
     }
     async groupSend(gid, msg) {
         const mine = this.me().account.vrc_id, dev = await this.device();
@@ -892,10 +941,11 @@ class Chat {
         }
         await this.ensureSender(gid);
         all = this.groups(); g = all[gid];
+        if (!g || g.left || !g.my) throw new UserError('Gruppe nicht gefunden oder verlassen.');   // inzwischen verlassen oder entfernt
         const s = g.my, ck = Buffer.from(s.ck, 'base64'), mk = ghmac(ck, 1), [key, iv] = gKeys(mk);
         const aad = Buffer.from(gid + '|' + s.sid + '|' + s.idx);
         const c = crypto.createCipheriv('aes-256-gcm', key, iv); c.setAAD(aad);
-        const ct = Buffer.concat([c.update(Buffer.from(JSON.stringify(Object.assign({}, msg, { conv: 'g:' + gid })), 'utf8')), c.final(), c.getAuthTag()]);
+        const ct = Buffer.concat([c.update(Buffer.from(JSON.stringify(Object.assign({}, msg, { conv: 'g:' + gid, by: mine })), 'utf8')), c.final(), c.getAuthTag()]);
         const env = { g: gid, s: s.sid, i: s.idx, c: ct.toString('base64'), sig: gSign(s.sigPriv, Buffer.concat([aad, ct])) };
         s.ck = ghmac(ck, 2).toString('base64'); s.idx++; s.count++;
         all[gid] = g; this.saveGroups(all);
@@ -911,7 +961,10 @@ class Chat {
         const pk = m.from + '|' + str(env.s), peer = g.peers && g.peers[pk];
         const st = peer && peer.dev ? (this.trust.pin(m.from, peer.dev) || {}).st : '';   // Gerät inzwischen abgelehnt oder wieder offen?
         if (st === 'no') return null;
-        if (!peer || st === 'new') {   // Schlüssel noch nicht da – kurz aufheben und nach dem nächsten Abholen erneut versuchen
+        // wartet schon eine frühere Nachricht dieser Person, deren Schlüssel jetzt da ist, kommt diese dahinter (sonst ginge z. B. eine
+        // Bearbeitung aus demselben Abruf ins Leere)
+        const behind = !retry && this.get(this.key('chat_gpend'), []).some(x => x.from === m.from && str(x.env.g) === g.id && g.peers && g.peers[m.from + '|' + str(x.env.s)]);
+        if (!peer || st === 'new' || behind) {   // Schlüssel noch nicht da – kurz aufheben und nach dem nächsten Abholen erneut versuchen
             if (!retry) { const pend = this.get(this.key('chat_gpend'), []); pend.push({ from: m.from, at: m.at, env, id: m.id }); this.put(this.key('chat_gpend'), pend.slice(-300)); }
             return { pending: true };
         }
@@ -931,9 +984,13 @@ class Chat {
         d.setAAD(aad); d.setAuthTag(ct.subarray(ct.length - 16));
         const p = JSON.parse(Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]).toString('utf8'));
         this.saveGroups(all);
+        // wer geschrieben hat, steht unter Signatur und Verschlüsselung; passt es nicht zum Umschlag, hat jemand Fremdes weitergereicht
+        if (p.by !== undefined && str(p.by).toLowerCase() !== str(m.from).toLowerCase()) throw new Error('Absender passt nicht.');
         if (!p.at) p.at = m.at * 1000;
         const conv = 'g:' + g.id;
         const added = this.apply(conv, p, m.from === mine, m.from);
+        // ältere Version ohne „by“: merken, mit welchem Schlüssel – taucht er unter zweitem Namen auf, wird die Nachricht gekennzeichnet
+        if (added && p.by === undefined && m.from !== mine) this.patchMsg(conv, p.id, x => { x.ks = pk; if (peer.dup) x.unsure = true; });
         return { conv, counted: added && m.from !== mine && (p.t === 'msg' || p.t === 'hr') };
     }
     groupRetry(mine) {
@@ -956,15 +1013,16 @@ class Chat {
         const cap = Date.now() + G_SKEW_MS, raw = Math.max(0, int(p.at)), at = Math.min(cap, raw || Date.now());
         const left = () => this.get(this.key('chat_gleft'), {});
         if (p.op === 'sync') {
-            const listed = [...new Set([].concat(p.members || []).map(x => str(x).toLowerCase()).filter(x => UID.test(x)))].slice(0, GMAX);
-            const modern = !!p.gone && typeof p.gone === 'object', gone = gTombs(p.gone, cap), back = gTombs(p.back, cap);
+            const listed = [...new Set([].concat(p.members || []).map(x => str(x).toLowerCase()).filter(x => GUID.test(x)))].slice(0, GMAX);
+            const modern = !!p.gone && typeof p.gone === 'object', gone = gTombs(p.gone, cap), back = gTombs(p.back, cap), mineBack = Math.max(0, int((p.back || {})[mine]));
             if (!listed.includes(str(from))) return;
             if (!g) {
                 if (!listed.includes(mine) || str(p.admin) !== from) return;
                 const gl = left(), was = gl[gid];
-                // selbst verlassen: zurück nur durch ausdrückliches Aufnehmen (ältere Versionen sagen das nicht dazu)
-                if (was && modern && !((back[mine] || 0) > was.at)) return;
-                const next = { id: gid, name: cut(str(p.name), 40) || 'Gruppe', admin: from, members: listed, created: Date.now(), peers: {}, my: null, rotate: true, at, raw, gone, back };
+                // selbst verlassen: zurück nur durch ein Aufnehmen, das jünger ist als das beim Austritt bekannte (beides nach der Uhr der
+                // Gruppe, die eigene spielt keine Rolle); ältere Versionen sagen das nicht dazu
+                if (was && modern && !(mineBack > (was.back || 0))) return;
+                const next = { id: gid, name: cut(str(p.name), 40) || 'Gruppe', admin: from, members: listed, created: Date.now(), peers: {}, my: null, rotate: true, at, raw, gone, back, selfBack: mineBack };
                 next.members = listed.filter(u => !gRemoved(next, u));
                 if (!next.members.includes(mine)) return;
                 if (was) { delete gl[gid]; this.put(this.key('chat_gleft'), gl); }
@@ -974,6 +1032,7 @@ class Chat {
                 return;
             }
             if (g.admin !== from) return;
+            g.selfBack = Math.max(g.selfBack || 0, mineBack);
             const before = g.members.slice(), older = raw < (g.raw || 0) && at < (g.at || 0);
             g.gone = gMerge(g.gone || {}, gone);
             g.back = gMerge(g.back || {}, back);
@@ -1010,12 +1069,22 @@ class Chat {
             g.peers = g.peers || {};
             const k = from + '|' + str(p.sid);
             // derselbe Signaturschlüssel nie für zwei Personen: sonst ließe sich eine fremde Nachricht als eigene ausgeben
-            if (Object.entries(g.peers).some(([key, x]) => x.sigPub === str(p.sigPub) && key.split('|')[0] !== from)) return;
+            // Derselbe Signaturschlüssel bei zwei Personen: eine gibt Fremdes als eigenes aus, welche, ist nicht zu sehen. Beide Ketten
+            // werden gemerkt (dup): Nachrichten mit „by“ prüfen den Absender selbst, ältere – auch schon gezeigte – werden gekennzeichnet
+            const twins = Object.entries(g.peers).filter(([key, x]) => x.sigPub === str(p.sigPub) && key.split('|')[0] !== from);
             if (!g.peers[k]) g.peers[k] = { ck: str(p.ck), idx: Math.max(0, int(p.idx)), sigPub: str(p.sigPub), dev: str(dev), skipped: {} };
+            if (twins.length) {
+                const marked = new Set([k].concat(twins.map(([key]) => key)));
+                for (const key of marked) g.peers[key].dup = true;
+                this.patchConv('g:' + gid, l => { for (const x of l) if (x.ks && marked.has(x.ks)) x.unsure = true; });
+            }
             this.saveGroups(all);
         } else if (p.op === 'leave') {
-            if (!g || !g.members.includes(from) || ((g.back || {})[from] || 0) > at) return;   // inzwischen wieder aufgenommen: veraltet
-            g.gone = gMerge(g.gone || {}, { [from]: at });
+            if (!g || !g.members.includes(from)) return;
+            // veraltet, wenn inzwischen wieder aufgenommen: verglichen werden Zeiten der Gruppe („back“), die eigene Uhr der Person nur ohne sie
+            const knew = Math.max(0, int(p.back)), had = (g.back || {})[from] || 0;
+            if (knew ? had > knew : had > at) return;
+            g.gone = gMerge(g.gone || {}, { [from]: Math.max(had, Math.min(knew, cap)) + 1 });
             if (from === mine) { g.left = true; g.my = null; this.saveGroups(all); }
             else { g.members = g.members.filter(x => x !== from); g.rotate = true; this.saveGroups(all); this.sysNote(gid, '🚪 ' + nm(from) + ' hat die Gruppe verlassen.'); }
             for (const k of Object.keys(g.peers || {})) if (k.split('|')[0] === from) delete g.peers[k];
@@ -1027,7 +1096,8 @@ class Chat {
         if (!g) throw new UserError('Gruppe nicht gefunden.');
         const u = this.get(this.key('chat_unread'), {}); delete u[uid]; this.put(this.key('chat_unread'), u);
         const names = this.names(), mine = this.me().account.vrc_id, cm = this.meta()[uid] || {};
-        return { uid, group: { id: g.id, name: g.name, admin: g.admin, is_admin: g.admin === mine, left: !!g.left, members: g.members.map(x => ({ uid: x, name: names[x] || (x === mine ? '' : ''), me: x === mine, admin: x === g.admin })) },
+        const pending = g.left ? [] : this.gPending(g.id).map(x => names[x] || x.slice(0, 12) + '…');
+        return { uid, group: { id: g.id, name: g.name, admin: g.admin, is_admin: g.admin === mine, left: !!g.left, pending, members: g.members.map(x => ({ uid: x, name: names[x] || (x === mine ? '' : ''), me: x === mine, admin: x === g.admin })) },
             messages: this.convs()[uid] || [], pins: cm.pins || [], favs: this.favs().filter(f => f.conv === uid).map(f => f.id), emoji: EMOJI, prefs: this.prefs(), names,
             safety: '', devices: [], ready: !g.left, verified: false, changed: false, error: this.error, can_wait: false, waiting: null, voice: this.voice.state() };
     }
@@ -1077,7 +1147,7 @@ class Chat {
                 const name = cut(str(input.name).trim(), 40);
                 if (!name) throw new UserError('Bitte einen Gruppennamen angeben.');
                 const others = this.parseMembers(input.members).filter(x => x !== mine);
-                for (const x of others) if (!UID.test(x)) throw new UserError('„' + cut(x, 40) + '“ ist keine VRChat-User-ID.');
+                for (const x of others) if (!GUID.test(x)) throw new UserError('„' + cut(x, 40) + '“ ist keine VRChat-User-ID.');
                 if (!others.length) throw new UserError('Mindestens eine weitere Person auswählen.');
                 if (others.length + 1 > GMAX) throw new UserError('Höchstens ' + GMAX + ' Mitglieder.');
                 const gid = crypto.randomBytes(8).toString('hex'), members = [mine].concat(others);
@@ -1090,7 +1160,8 @@ class Chat {
                 const uid = str(input.uid).toLowerCase(), all = this.groups(), g = all[uid.slice(2)], mine = this.me().account.vrc_id;
                 if (!g || g.left) throw new UserError('Gruppe nicht gefunden.');
                 if (g.admin !== mine) throw new UserError('Nur wer die Gruppe erstellt hat, kann Mitglieder ändern.');
-                const add = this.parseMembers(input.add).filter(x => UID.test(x) && !g.members.includes(x)), rm = this.parseMembers(input.remove).filter(x => x !== mine);
+                for (const x of this.parseMembers(input.add)) if (!GUID.test(x)) throw new UserError('„' + cut(x, 40) + '“ ist keine VRChat-User-ID.');
+                const add = this.parseMembers(input.add).filter(x => !g.members.includes(x)), rm = this.parseMembers(input.remove).filter(x => x !== mine);
                 const before = g.members.slice();
                 g.members = g.members.filter(x => !rm.includes(x)).concat(add).slice(0, GMAX);
                 if (input.name !== undefined && str(input.name).trim()) g.name = cut(str(input.name).trim(), 40);
@@ -1101,21 +1172,25 @@ class Chat {
                 Object.assign(g, { at, raw: at, gone, back });
                 for (const k of Object.keys(g.peers || {})) if (!g.members.includes(k.split('|')[0])) delete g.peers[k];
                 this.saveGroups(all);
-                await this.groupTell([...new Set(before.concat(g.members))], { op: 'sync', gid: g.id, name: g.name, admin: g.admin, members: g.members, at: g.at, gone: g.gone, back: g.back });
                 if (add.length) this.sysNote(g.id, '➕ ' + add.length + ' hinzugefügt.');
                 if (rm.length) this.sysNote(g.id, '➖ ' + rm.length + ' entfernt – neue Schlüssel.');
-                return await this.groupOpen(uid);
+                const missed = await this.groupTell([...new Set(before.concat(g.members))], this.gState(g));
+                return Object.assign(await this.groupOpen(uid), missed.length ? { msg: 'Gespeichert – noch nicht allen mitgeteilt. Es wird weiter versucht, solange VRC Nexus läuft.' } : {});
             }
             case 'chat_group_leave': {
                 const uid = str(input.uid).toLowerCase(), all = this.groups(), g = all[uid.slice(2)];
                 if (!g) throw new UserError('Gruppe nicht gefunden.');
-                // merken, dass ich selbst gegangen bin: eine alte Verwaltungs-Nachricht legt die Gruppe nicht wieder an
-                const gl = this.get(this.key('chat_gleft'), {}); gl[g.id] = { at: Math.max(Date.now(), (g.at || 0) + 1) };
+                // EINE Zeit für den Austritt, hier gemerkt und an die anderen: jünger als alles, was diese Gruppe über mich weiß – auch wenn
+                // meine Uhr nachgeht. Gemerkt wird auch, dass ich selbst gegangen bin: eine alte Verwaltung legt die Gruppe nicht wieder an
+                const at = Math.max(Date.now(), (g.at || 0) + 1, (g.selfBack || 0) + 1);
+                const gl = this.get(this.key('chat_gleft'), {}); gl[g.id] = { at, back: g.selfBack || 0 };
                 for (const k of Object.keys(gl).slice(0, Math.max(0, Object.keys(gl).length - 200))) delete gl[k];
                 this.put(this.key('chat_gleft'), gl);
-                if (!g.left) await this.groupTell(g.members, { op: 'leave', gid: g.id });
+                // erst hier alles entfernen, dann mitteilen: während des Sendens kann sich der Stand ändern
                 delete all[g.id]; this.saveGroups(all);
                 const c = this.convs(); delete c[uid]; this.put(this.key('chat_msgs'), c);
+                const notes = this.gNotes(); for (const k of Object.keys(notes)) if (k.startsWith(g.id + '|')) delete notes[k]; this.saveNotes(notes);
+                if (!g.left) await this.groupTell(g.members, { op: 'leave', gid: g.id, at, back: g.selfBack || 0 });
                 return { items: this.list(), msg: 'Gruppe verlassen.' };
             }
             // ---- 3.4 ----
