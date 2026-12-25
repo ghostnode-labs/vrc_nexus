@@ -7557,6 +7557,7 @@ require('./chat2.test')(test);
 require('./chattrust.test')(test);
 require('./chatpair.test')(test);   // E5-B8: Browser koppeln, entferntes Gerät
 // Selbst-Chat: kein Chat mit sich selbst (Fehler „An dich selbst geht nicht.“)
+require('./chatgruppen.test')(test);   // Gruppen: alte Verwaltung, Wieder-Aufnahme, neue Geräte
 require('./selfchat.test')(test);
 // 9.5 Chaträume: 🔒 Kanäle (roomcrypt), rooms.js, Live-Raum-Kanal, openWith (Attrappen)
 require('./rooms.test')(test);

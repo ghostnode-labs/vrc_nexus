@@ -78,7 +78,7 @@ class ChatTrust {
     assess(uid, devs) {
         uid = this.uid(uid);
         const k = this.all(), before = JSON.stringify(k), first = !(k[uid] && k[uid].dev), e = this.entry(k, uid), own = this.isOwn(uid), had = Object.keys(e.dev).length > 0, ok = [], warn = {};
-        let fresh = 0;
+        let fresh = 0, added = 0;
         const upgraded = [], told = [];
         const tell = (id, p) => { if (!p.told) { p.told = 1; told.push({ id, by: p.by }); } };
         for (const d of devs) {
@@ -97,7 +97,7 @@ class ChatTrust {
                 if (cert) { p.by = cert; if (own || had) tell(id, p); }
                 if (own && first) p.old = 1;   // war schon da, als dieses Gerät die Liste zum ersten Mal geprüft hat
                 if (p.st === 'new') fresh++;
-                else if (had && !cert) e.changed = true;
+                else { added++; if (had && !cert) e.changed = true; }
             } else if (bound && p.st === 'new' && p.how === 'tofu') {   // das Zertifikat kam erst jetzt (oder sein Aussteller ist erst jetzt bestätigt)
                 const by = this.certified(e, d, uid);
                 if (by) { Object.assign(p, { st: 'ok', how: 'cert', by }); delete p.old; upgraded.push(id); tell(id, p); }
@@ -114,6 +114,7 @@ class ChatTrust {
         if (JSON.stringify(k) !== before) this.save(k);
         if (own && fresh && this.chat.onOwnDevice) this.chat.onOwnDevice(first);
         if (upgraded.length && this.chat.onCertified) this.chat.onCertified(uid, upgraded);
+        if (added && this.chat.onNewDevice) this.chat.onNewDevice(uid);
         if (told.length && this.chat.onCertDevice) this.chat.onCertDevice(uid, told);
         return ok;
     }
