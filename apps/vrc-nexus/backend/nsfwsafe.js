@@ -126,6 +126,10 @@ class NsfwSafe {
         this.lastSw = Date.now();
         const c = this.cfg().safeword, a = this.app, done = [];
         try { if (a.nsfwkreativ) a.nsfwkreativ.halt('safeword'); } catch (e) { /* darf das Safeword nie aufhalten */ }   // 9.3: Test-Modus & Aufnahme aus
+        if (c.toys) {   // Fernempfang zuerst aus, sonst steuert die andere Seite nach dem Safeword weiter
+            try { if (a.toyremote && a.toyremote.cfg().recv_on) { a.toyremote.panic(); done.push('Fernsteuerung aus'); } } catch (e) { /* darf das Safeword nie aufhalten */ }
+            try { if (a.g18remote && a.g18remote.cfg().recv_on) { Promise.resolve(a.g18remote.panic()).catch(() => {}); done.push('Ghost18-Fernsteuerung aus'); } } catch (e) { /* darf das Safeword nie aufhalten */ }
+        }
         if (c.toys && a.toys) { if (a.toys.scenes) a.toys.scenes.stop(); await a.toys.stopAll().catch(() => {}); done.push('Spielzeug aus'); }
         if (c.consent_red && a.toys) { await a.toys.setConsent('red').catch(() => {}); done.push('Ampel rot'); }
         if (c.scenes && a.toys && a.toys.scene) { a.toys.scene = null; done.push('Szene beendet'); }

@@ -112,6 +112,15 @@ module.exports = test => {
                 const lief = wie === 'assist' ? new Assist(x.app).stop() : Nsfw.prototype.panic.call({ app: Object.assign(x.app, { captureBlock() {}, tools: {} }), cfg: () => ({ panic_toys: true }) });
                 await wait(10); await assert.rejects(lauf(x, 'pattern', { id: 'welle' }), /aus/, wie); await lief; assert.ok(!x.an() && !x.R.cfg().recv_on, wie);
             }
+            // Antippen und Gruppen-Regler schalten nach einem Stopp nichts wieder ein
+            x = neu(1); await x.t.set('all', 0.5); await x.t.tap(0); await x.t.stopAll(); await wait(750); assert.ok(!x.an(), 'Antippen');
+            x = neu(40); x.t.lab.groupDevices = () => ({ g: { name: 'G' }, devs: [...x.t.devices.values()] });
+            q = x.t.lab.action('toys_lab_group_set', { group: 'g', level: 1 }); await wait(10); await x.t.stopAll(); await q; assert.ok(!x.an(), 'Gruppe');
+            // Safeword beendet auch den Fernempfang
+            const { NsfwSafe } = require('../backend/nsfwsafe');
+            x = neu(1); await lauf(x, 'pattern', { id: 'welle' });
+            const r = await NsfwSafe.prototype.safeword.call({ app: x.app, lastSw: 0, log() {}, cfg: () => ({ safeword: { toys: true } }) }, 'Test');
+            assert.ok(r.done.includes('Fernsteuerung aus') && !x.R.cfg().recv_on && !x.an()); await assert.rejects(lauf(x, 'pattern', { id: 'welle' }), /aus/);
         } finally { global.fetch = alt; offen.forEach(x => x.zu()); }
     });
 };

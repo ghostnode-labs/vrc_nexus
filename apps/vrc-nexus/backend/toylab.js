@@ -248,7 +248,9 @@ class ToyLab {
                 const { g, devs } = this.groupDevices(input.group);
                 if (!devs.length) throw new UserError('Kein Gerät dieser Gruppe ist verbunden.');
                 const lv = clamp(input.level);
-                for (const d of devs) { this.toys.manual.set(d.index, { lv, at: Date.now() }); await this.toys.set(String(d.index), lv); }
+                const seq = this.toys.stopSeq;
+                for (const d of devs) { if (seq !== this.toys.stopSeq) break;   // Stopp zwischen zwei Geräten
+                    this.toys.manual.set(d.index, { lv, at: Date.now() }); await this.toys.set(String(d.index), lv); }
                 return Object.assign(this.status(), { msg: '\uE03A ' + g.name + ': ' + Math.round(lv * 100) + ' %' });
             }
             case 'toys_lab_group_stop': {

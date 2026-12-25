@@ -542,9 +542,10 @@ class Toys {
     /** T17: Gerät kurz antippen (zum Erkennen) */
     async tap(index) {
         const d = this.devices.get(int(index)); if (!d) throw new UserError('Gerät nicht gefunden.');
-        const before = this.level.get(d.index) || 0;
+        const before = this.level.get(d.index) || 0, seq = this.stopSeq;
         this.level.set(d.index, 0.6); await this.drive(d, true);
-        setTimeout(() => { this.level.set(d.index, before); this.drive(d, true).catch(() => {}); }, 600);
+        setTimeout(() => { if (seq !== this.stopSeq) return;   // inzwischen gestoppt: nicht wieder einschalten
+            this.level.set(d.index, before); this.drive(d, true).catch(() => {}); }, 600);
         return this.status();
     }
 
