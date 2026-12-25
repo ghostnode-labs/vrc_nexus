@@ -2244,7 +2244,8 @@ test('2.12.0 / 9.4: Spielzeug-Fernsteuerung über User-ID – Schlüssel je Part
     await O.toyremote.receive(m, 'lan');
     await assert.rejects(O.toyremote.receive(m, 'lan'), /doppelt/);
     peers.delete(PART);
-    await assert.rejects(O.toyremote.receive(signed({ n: 'cd'.repeat(10) }), 'lan'), /keine NSFW-Freigabe/);
+    await assert.rejects(O.toyremote.receive(signed({ n: 'cd'.repeat(10), c: 'set', a: { lv: 1 } }), 'lan'), /keine NSFW-Freigabe/);
+    assert.ok((await O.toyremote.receive(signed({ n: 'ce'.repeat(10) }), 'lan')).ok, '„Stopp“ geht auch, wenn die Freigabe des Partners weg ist');
     peers.add(PART);
     await assert.rejects(O.toyremote.receive(signed({ n: 'ef'.repeat(10), ts: Date.now() - 61000 }), 'lan'), /zu alt/);
     // ohne Lebenszeichen → aus

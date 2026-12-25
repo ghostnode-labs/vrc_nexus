@@ -362,6 +362,9 @@ class Nsfw {
         try { this.app.captureBlock(true); } catch (e) { /* Aufnahme-Puffer verwerfen (9.3) – darf die Panik nie aufhalten */ }
         let vpw = 0; try { if (this.app.vaccounts) vpw = this.app.vaccounts.panic(); } catch (e) { /* 9.9.4: gespeicherte VRChat-Passwörter löschen – darf die Panik nie aufhalten */ }
         const c = this.cfg(), done = v2 ? [v2] : [];
+        // Empfang ZUERST aus: solange die Geräte noch antworten, darf kein neuer Befehl mehr durchkommen
+        let tr = false; try { if (this.app.toyremote) { tr = !!this.app.toyremote.cfg().recv_on; if (tr) this.app.toyremote.panic(); } } catch (e) { /* darf die Panik nie aufhalten */ }
+        let g18 = null, g18on = false; try { if (this.app.g18remote) { g18on = !!this.app.g18remote.cfg().recv_on; g18 = Promise.resolve(this.app.g18remote.panic()).catch(() => {}); } } catch (e) { /* darf die Panik nie aufhalten */ }   // Ghost18 E6
         if (vpw) done.push('gespeicherte VRChat-Passwörter gelöscht');
         if (!opts.remote && this.app.lansync) Promise.resolve().then(() => this.app.lansync.panicOut()).catch(() => {});   // 8.2: andere gekoppelte PCs stoppen mit
         if (opts.remote) done.push('ausgelöst von einem gekoppelten PC');
@@ -369,8 +372,9 @@ class Nsfw {
         if (this.app.smarthome) Promise.resolve(this.app.smarthome.onPanic()).catch(() => {});   // 8.0.1: Panik-Licht
         if (c.panic_toys && this.app.toys) { await this.app.toys.stopAll().catch(() => {}); done.push('Spielzeug gestoppt'); }
         else if (this.app.toys && this.app.toys.scenes && this.app.toys.scenes.run) { this.app.toys.scenes.stop(); await this.app.toys.stopAll().catch(() => {}); done.push('Szene beendet'); }   // 6.2: laufende Szene endet immer
-        if (this.app.toyremote && this.app.toyremote.cfg().recv_on) { this.app.toyremote.panic(); done.push('Fernsteuerung aus'); }
-        if (this.app.g18remote) { try { const on = this.app.g18remote.cfg().recv_on; await this.app.g18remote.panic(); if (on) done.push('Ghost18-Fernsteuerung aus'); } catch (e) { /* darf die Panik nie aufhalten */ } }   // Ghost18 E6
+        if (tr) done.push('Fernsteuerung aus');
+        if (g18) await g18;
+        if (g18on) done.push('Ghost18-Fernsteuerung aus');
         if (c.panic_private) { this.private = true; done.push('Privat-Modus an'); }
         if (c.panic_chat) {
             const g = this.app.game; g.suppressRotator = true;

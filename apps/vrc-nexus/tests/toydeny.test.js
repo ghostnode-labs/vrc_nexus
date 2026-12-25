@@ -54,6 +54,7 @@ module.exports = test => {
             t = bau(60); q = t.R.dispatch(t.cmd('stop', {}), 'web'); await wait(10); t.R.epoch++; await q; assert.ok(t.log.includes('set 0'), '„Stopp“ geht immer');
             t = bau(0); await t.R.dispatch(t.cmd('pattern', { id: 'welle' }), 'web'); assert.ok(t.log.includes('muster'), 'normal startet es');
             await t.deny('{"error":"Dieser Briefkasten gehört einer anderen App-Installation."}'); assert.ok(!t.log.includes('STOP') && !t.R.webDenied, 'zweiter PC ist kein Entzug');
+            t.R.webDenied = true; await t.deny('{"error":"Dieser Briefkasten gehört einer anderen App-Installation."}'); assert.strictEqual(t.R.webDenied, false, 'danach zählt der nächste Entzug wieder');
             t = bau(0); t.toys.scenes.stop = () => { throw new Error('x'); }; await t.deny(); assert.ok(t.log.includes('STOP'), 'ein Fehler in den Szenen hält den Stopp nicht auf');
             // Live-Dienst: Schluss mit 4003 hält an; Nachrichten einer alten Verbindung zählen nicht mehr
             delete process.env.NEXUS_NO_LIVE; const socks = []; global.WebSocket = class { constructor() { socks.push(this); } send() {} close() { this.zu = true; } };
@@ -61,7 +62,56 @@ module.exports = test => {
             await t.deny(); assert.ok(ws.zu && !t.R.liveOk && !t.R.live);
             let kam = 0; t.R.dispatch = async () => { kam++; }; ws.onmessage({ data: JSON.stringify({ t: 'msg', msg: '{}' }) }); assert.strictEqual(kam, 0);
             t = bau(0); t.R.liveWanted = () => 'tok'; t.R.liveTick(); socks[1].onclose({ code: 1006 }); await wait(5); assert.ok(!t.log.includes('STOP'), 'Abbruch der Leitung ist kein Entzug');
-            t.R.liveRetryAt = 0; t.R.liveTick(); socks[2].onclose({ code: 4003 }); await wait(5); assert.ok(t.log.includes('STOP'), '4003 hält an');
+            t.R.liveRetryAt = 0; t.R.liveTick(); socks[2].onclose({ code: 4003 }); await wait(5); assert.ok(!t.log.includes('STOP'), '4003 vor „ready“ kann auch eine Störung sein');
+            t.R.liveRetryAt = 0; t.R.liveTick(); socks[3].onmessage({ data: '{"t":"ready"}' }); socks[3].onclose({ code: 4003 }); await wait(5); assert.ok(t.log.includes('STOP'), '4003 nach „ready“ hält an');
         } finally { global.fetch = alt; global.WebSocket = altWs; if (altEnv !== undefined) process.env.NEXUS_NO_LIVE = altEnv; }
+    });
+
+    // echte Toys-Klasse mit nachgebautem Intiface: zwei Geräte, jede Antwort dauert `lat` ms
+    const echt = lat => {
+        const { Toys } = require('../backend/toys'), b = bau(0), app = b.app, t = new Toys(app); app.toys = t; app.toyremote = b.R; app.nsfw.need = () => {}; app.nsfw.myId = () => ME;
+        app.nsfw.access = () => ({ unlocked: true, features: ['toys'], roles: [], tags: [] }); app.account.refresh = async () => {};
+        t.ws = { readyState: 1, close() {}, send(s) { for (const m of JSON.parse(s)) { const id = Object.values(m)[0].Id; setTimeout(() => { const w = t.wait.get(id); t.wait.delete(id); if (w) w.res({}); }, lat); } } };
+        for (const i of [0, 1]) t.addDevice({ DeviceIndex: i, DeviceName: 'D' + i, DeviceMessages: { ScalarCmd: [{ StepCount: 20, ActuatorType: 'Vibrate' }], StopDeviceCmd: {} } });
+        return Object.assign(b, { t, an: () => !!t.pat || [...t.level.values()].some(v => v > 0), zu: () => { for (const k of ['linkTimer', 'driveTimer', 'timer']) if (t[k]) clearInterval(t[k]); } });
+    };
+    test('Fernsteuerung: ein Stopp mitten im Befehl gilt für alle Geräte und Muster (echte Spielzeug-Klasse, Intiface nachgebaut)', async () => {
+        const alt = global.fetch, offen = []; const neu = l => { const x = echt(l); offen.push(x); return x; };
+        const lauf = (x, c, a, via = 'lan') => x.R.receive(x.cmd(c, a), via);
+        try {
+            // (b) Stopp, während set() auf Gerät 1 wartet: Gerät 2 geht nicht mehr an
+            for (const wie of ['webDeny', 'stopAll', 'partner', 'null']) {
+                const x = neu(30), q = lauf(x, 'set', { lv: 1 }).catch(() => {}); await wait(10); assert.ok(x.an(), wie + ': läuft vorher');
+                if (wie === 'webDeny') await x.R.webDeny(); else if (wie === 'stopAll') await x.t.stopAll(); else if (wie === 'partner') await lauf(x, 'stop', {}); else await x.t.set('all', 0);
+                await q; await wait(80); assert.ok(!x.an(), wie + ': danach alles aus');
+            }
+            // (a) nur der Zähler: Zugang gilt weiter, Empfang bleibt an, der wartende Befehl startet trotzdem nicht
+            let x = neu(1); x.app.account.peer = async () => { await wait(40); return true; };
+            let q = lauf(x, 'pattern', { id: 'welle' }); await wait(5); await x.t.stopAll(); await assert.rejects(q, /Inzwischen gestoppt/); assert.ok(!x.an() && x.R.cfg().recv_on);
+            // (e) Partner-Stopp überholt ein wartendes Muster
+            q = lauf(x, 'pattern', { id: 'welle' }); await wait(5); assert.ok((await lauf(x, 'stop', {})).ok); await assert.rejects(q, /Inzwischen gestoppt/); assert.ok(!x.an());
+            // (d) Stopp geht ohne Webseite: signiert, unsigniert und ohne gespeicherten Schlüssel; andere Befehle nicht
+            x = neu(1);
+            for (const art of ['signiert', 'unsigniert', 'ohne Schlüssel']) {
+                x.app.account.peer = async () => true; const o = x.R.keys(); if (!o.host[P]) { o.host[P] = x.merk; x.R.saveKeys(o); }
+                await lauf(x, 'pattern', { id: 'welle' }); assert.ok(x.an()); x.app.account.peer = async () => { throw new Error('nicht erreichbar'); };
+                const m = x.cmd('stop', {}); if (art === 'unsigniert') { delete m.h; delete m.p; }
+                if (art === 'ohne Schlüssel') { m.c = 'stop'; const k = x.R.keys(); x.merk = k.host[P]; delete k.host[P]; x.R.saveKeys(k); }
+                assert.ok((await x.R.receive(m, 'lan')).ok, art); assert.ok(!x.an(), art);
+            }
+            const k = x.R.keys(); k.host[P] = x.merk; x.R.saveKeys(k); await assert.rejects(lauf(x, 'set', { lv: 1 }), /nicht prüfbar/);
+            await assert.rejects(x.R.receive(Object.assign(x.cmd('stop', {}), { from: 'usr_33333333-3333-4333-8333-333333333333' }), 'lan'), /Freigabeliste/);
+            // (f) Rauswurf und Zeitlimit beenden auch ein Muster
+            x = neu(1); await lauf(x, 'pattern', { id: 'welle' }); await x.R.action('tremote_kick', {}); assert.ok(!x.an() && !x.R.cfg().recv_on);
+            x.R.saveCfg({ recv_on: '1', limit_min: 1 }); await lauf(x, 'pattern', { id: 'welle' }); x.R.recvSince = Date.now() - 120000; x.R.liveTick = () => {}; x.R.pollWeb = async () => {}; x.R.tick(); await wait(20);
+            assert.ok(!x.an() && !x.R.cfg().recv_on);
+            // (c) Befehl, während stopAll() noch auf Intiface wartet: Panik und Assistent-Stopp nehmen nichts mehr an
+            const { Nsfw } = require('../backend/nsfw'), { Assist } = require('../backend/assist');
+            for (const wie of ['assist', 'panik']) {
+                x = neu(40); await lauf(x, 'pattern', { id: 'welle' });
+                const lief = wie === 'assist' ? new Assist(x.app).stop() : Nsfw.prototype.panic.call({ app: Object.assign(x.app, { captureBlock() {}, tools: {} }), cfg: () => ({ panic_toys: true }) });
+                await wait(10); await assert.rejects(lauf(x, 'pattern', { id: 'welle' }), /aus/, wie); await lief; assert.ok(!x.an() && !x.R.cfg().recv_on, wie);
+            }
+        } finally { global.fetch = alt; offen.forEach(x => x.zu()); }
     });
 };

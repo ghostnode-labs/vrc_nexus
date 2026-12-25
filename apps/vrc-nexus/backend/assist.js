@@ -22,9 +22,10 @@ class Assist {
     /** Stopp: alle Spielzeuge sofort aus (ohne Freischaltung – Stoppen ist immer erlaubt) */
     async stop() {
         const done = [];
-        try { if (this.app.toys) { await this.app.toys.stopAll(); done.push('Spielzeug gestoppt'); } } catch (e) { done.push('\uE01E ' + e.message); }
+        // Empfang zuerst aus: während die Geräte noch antworten, darf kein neuer Befehl durchkommen
         try { if (this.app.toyremote && this.app.toyremote.cfg().recv_on) { this.app.toyremote.panic(); done.push('Fernsteuerung aus'); } } catch (e) { /* darf den Stopp nie aufhalten */ }
         try { if (this.app.g18remote && this.app.g18remote.cfg().recv_on) { this.app.g18remote.userStop(); done.push('Ghost18-Fernsteuerung aus'); } } catch (e) { /* Ghost18 E6 – darf den Stopp nie aufhalten */ }
+        try { if (this.app.toys) { await this.app.toys.stopAll(); done.push('Spielzeug gestoppt'); } } catch (e) { done.push('\uE01E ' + e.message); }
         return { ok: true, msg: '\uE036 ' + (done.length ? done.join(' · ') : 'Gestoppt.') };
     }
     set(key, value) {

@@ -96,6 +96,7 @@ class Toys {
     constructor(app) {
         this.play3 = new (require('./toyplay').ToyPlay)(app, this);   // NSFW 3.0
         this.lab = new (require('./toylab').ToyLab)(app, this);   // 8.2: Spielzeug-Labor (Zeitleiste, Mixer, Puls-Deckel, Sanft an & aus, Gruppen, Statistik)
+        this.stopSeq = 0;   // steigt mit jedem Stopp: eine set()-Schleife, die davor begann, schaltet danach nichts mehr ein
         this.app = app; this.ws = null; this.id = 1; this.wait = new Map(); this.devices = new Map(); this.state = 'aus'; this.error = '';
         this.level = new Map(); this.sentAt = 0; this.pending = null; this.lastParam = 0;
         this.zones = { plugs: {}, sockets: {}, touch: {} }; this.zm = new ZoneModel(); this.pvals = {}; this.linkSent = new Map(); this.linkLevel = new Map();
@@ -423,7 +424,10 @@ class Toys {
         const max = this.cfg().max / 100;
         const lv = clamp(level) * max;
         const targets = device === 'all' || device === undefined || device === '' ? [...this.devices.keys()] : [int(device)];
+        if (lv <= 0 && targets.length !== 1) this.stopSeq++;   // „alles auf 0“ zählt wie ein Stopp
+        const seq = this.stopSeq;
         for (const i of targets) {
+            if (seq !== this.stopSeq && lv > 0) break;   // Stopp während des Wartens auf Intiface: kein weiteres Gerät einschalten
             const d = this.devices.get(i);
             if (!d || !(this.norm(d).motors.length || d.rot.length || d.lin.length)) continue;
             this.level.set(i, lv); if (lv > this.stats.peak) this.stats.peak = lv;
@@ -520,6 +524,8 @@ class Toys {
         return this.status();
     }
     async stopAll() {
+        this.stopSeq++;   // zuerst: laufende set()-Schleifen brechen ab …
+        if (this.app.toyremote) this.app.toyremote.epoch++;   // … und wartende Fernsteuer-Befehle starten nicht mehr
         if (this.app.dance) { try { this.app.dance.stop('toys'); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.5.1: Tanz endet mit jedem Stopp
         if (this.app.nsfwkreativ) { try { this.app.nsfwkreativ.halt('stop'); } catch (e) { /* Stopp nie aufhalten */ } }   // 9.3: Test-Modus/Aufnahme enden mit jedem Stopp
         if (this.lab) this.lab.halt();   // 8.2: Ausklingen-Timer & Sanftanlauf enden mit jedem Stopp
