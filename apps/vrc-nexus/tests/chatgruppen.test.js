@@ -485,6 +485,25 @@ module.exports = test => {
         assert.ok(!envelopes(x, A).some(e => e.dev === cd && x.sent.indexOf(e) >= n));
         assert.ok(!a.group(conv).my.got.some(k => k.startsWith(C + '|')));
     });
+    for (const [label, make, want] of [
+        ['vorübergehend', (a, dev) => { const call = a.call; a.call = async (act, body, as, last) => { if (act === 'bundles' && body.uid === A) throw Object.assign(new Error('x'), { status: 503 }); return call(act, body, as, last); }; }, /anderes Gerät von dir bekommt gerade keine/],
+        ['ohne Schlüssel-Paket', (a, dev, x) => { x.noBundle.add(dev); }, /anderes Gerät von dir bekommt gerade keine/],
+    ]) {
+        test('Chat-Gruppen: fehlt dem eigenen zweiten Gerät der Schlüssel (' + label + '), steht EIN Hinweis mit richtigem Text da', async () => {
+            const x = mailbox(), a = client(x, A), b = client(x, B);
+            await a.dev(); await b.dev();
+            const conv = (await a.act('chat_group_create', { name: 'G', members: B })).uid;
+            await b.sync();
+            const a2 = client(x, A), dev = await a2.dev();
+            await a.ownDevices(); a.decide(A, dev, true);
+            make(a, dev, x);
+            for (let i = 0; i < 3; i++) await a.send(conv, 'm' + i);
+            const hints2 = a.convs()[conv].filter(m => m.sys && want.test(m.text));
+            assert.strictEqual(hints2.length, 1);
+            assert.strictEqual(hints2[0].kind, 'hint');
+            assert.ok(!a.convs()[conv].some(m => m.sys && /Ein Gerät von usr_aaaa|Nicht erreicht/.test(m.text)));
+        });
+    }
     test('Chat-Gruppen: die kurze Pause wächst bei wiederholtem Scheitern (5, 10, 20, 40, 60 s) und beginnt nach Erfolg wieder bei 5', async () => {
         const c = client(mailbox(), A), e = Object.assign(new Error('x'), { status: 503 }), waits = [];
         for (let i = 0; i < 6; i++) { c.gPause('k|d', e); waits.push(Math.round((c.gSoonMap().get('k|d').until - Date.now()) / 1000)); }
