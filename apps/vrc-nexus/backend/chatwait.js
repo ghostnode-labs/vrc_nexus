@@ -35,7 +35,8 @@ class ChatWait {
         const r = await this.chat.call('wait_put', { device: dev.id, to: uid });
         if (r.ready) return 'ready';
         const now = Date.now();
-        const entry = e || { since: now, expires: Math.min(now + TTL, (Number(r.expires) || 0) * 1000 || now + TTL), msgs: [] };
+        const entry = e || { since: now, expires: Math.min(now + TTL, (Number(r.expires) || 0) * 1000 || now + TTL), msgs: [], tried: {} };
+        if (!entry.tried) entry.tried = Object.fromEntries(entry.msgs.map(m => [m.id, 1]));   // älterer Eintrag: vorhandene gelten als versucht
         entry.msgs.push(Object.assign({}, msg));
         all[uid] = entry; this.saveQ(all);
         return 'queued';
@@ -54,6 +55,15 @@ class ChatWait {
         if (!e.msgs.length) { delete all[uid]; this.chat.call('wait_cancel', { to: uid }).catch(() => {}); }
         this.saveQ(all);
         return true;
+    }
+    /** wurde die Zustellung dieser wartenden Nachricht schon versucht? Einträge ohne Merker (ältere Version) gelten als versucht */
+    tried(uid, id) { const e = this.q()[uid]; return !!e && e.msgs.some(m => m.id === id) && (!e.tried || !!e.tried[id]); }
+    /** Merker dauerhaft am Warteschlangen-Eintrag (nie in der gesendeten Nachricht) */
+    mark(uid, id, on) {
+        const all = this.q(), e = all[uid];
+        if (!e || !e.tried) return;
+        if (on) e.tried[id] = 1; else delete e.tried[id];
+        this.saveQ(all);
     }
     /** auf eine laufende Zustellung warten, höchstens settleMs → false: sie läuft noch */
     async settle(run) {
@@ -96,8 +106,13 @@ class ChatWait {
                 for (const id of e.msgs.map(m => m.id)) {
                     const m = ((this.q()[uid] || {}).msgs || []).find(x => x.id === id);   // heutiger Stand: inzwischen gelöscht oder bearbeitet?
                     if (!m) continue;
+                    const before = this.tried(uid, id);
+                    this.mark(uid, id, true);   // VOR dem Senden: auch eine verlorene Antwort kann „angekommen“ heißen
                     try { await this.chat.sendPayload(uid, m, { wait: true }); }   // nur an Geräte des annehmenden GhostNode-Kontos
-                    catch (err) { if (err && (err.code === 'NODEV' || err.code === 'TRUST')) break; throw err; }   // TRUST: wartet weiter, Hinweis steht im Chat
+                    catch (err) {
+                        if (err && (err.code === 'NODEV' || err.code === 'TRUST')) { if (!before) this.mark(uid, id, false); break; }   // sicher nicht gesendet; TRUST: wartet weiter, Hinweis steht im Chat
+                        throw err;
+                    }
                     const cur = this.q();
                     if (cur[uid]) { cur[uid].msgs = cur[uid].msgs.filter(x => x.id !== m.id); if (!cur[uid].msgs.length) delete cur[uid]; this.saveQ(cur); }
                     this.chat.patchConv(uid, l => { const x = l.find(y => y.id === m.id); if (x) delete x.wait; });
