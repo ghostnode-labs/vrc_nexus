@@ -2,6 +2,10 @@
 
 Shown in the app under “About” only when NSFW is unlocked. README, GitHub release and Discord show “🔞 ***” instead.
 
+### New in 2026.3.0
+- 🛑 **Stop means stop – for everything:** a stop now applies to all devices and to commands that are still waiting. Tapping, group sliders and patterns can no longer continue or restart anything after a stop, and the safeword runs through completely even if one device reports an error.
+- 🔐 **Access refused = everything off:** if the website refuses access to remote control, the app stops all toys once, discards running commands and closes the live connection. Stopping also works without the website.
+
 ### New in 9.9.9
 - 🔐 **Remote control from the website (Ghost18):** the app can now receive the website's browser remote control (Ghost18 → remote control). Switch it on under 18+ → 🌐 Remote control → “Ghost18 remote control (website)” – off by default. The app connects to the live service as a pure receiver (new connection type `toyapp`, separate from the app's own partner connections) and gets the active permissions of your website account (who may control you, their public key, cap, expiry).
 - ✍️ **Every command is checked on this device:** ECDSA P-256 signature with the public key of the permitted person (same protocol `g18r1` as the browser), sender set by the live service must match the permission, timestamp at most 10 s off, counter must rise (no replay, also not after a restart), values must be within the allowed range. Unsigned or invalid commands are discarded and logged with a reason only – never with strength, pattern or signature.

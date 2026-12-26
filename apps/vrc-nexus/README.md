@@ -26,6 +26,13 @@ Versions are **Year.Version.Patch** since the end of the beta (e.g. `2026.1.0`):
 
 ## Changelog
 
+### New in 2026.3.0 – groups in the browser and safer chat
+- 👥 **Groups, pictures and voice messages in the browser:** encrypted groups now work together with the browser chat on the website, as soon as it is switched on there. Please update before you use both.
+- 🔐 **Groups keep themselves in order:** members who leave, return or get a new device receive exactly the keys they should have. If a message could not reach a device, the chat says so.
+- 🗑 **Deleting and editing are more reliable:** a deleted or edited message is no longer delivered later with its old text, and quotes of deleted messages are emptied. If a deletion could not be sent, you see an error and can try again.
+- 🚩 **Reporting:** posts and comments can be reported for suspected minors – these reports go to the website team first.
+- 🔞 ***
+
 ### New in 2026.2.0 – own icons and chat in the browser
 - 🎨 **Own icons instead of emojis:** every page has its own picture, and buttons, headings and menus use our own signs – on the PC and on the phone. Your own emojis (statuses, reactions, stickers, chatbox templates, buttons) stay exactly as you chose them.
 - 💬 **Chat in the browser:** pair a browser with the app (Chat → Devices) and continue your encrypted chats on the website, as soon as the browser chat is switched on there. Keys never reach the server.
