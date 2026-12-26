@@ -367,4 +367,73 @@ module.exports = test => {
             assert.ok(!all(c).includes('GEHEIM'), 'später eintreffendes Zitat bleibt leer');
         } finally { for (const x of [a, c]) x.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
     });
+
+    test('Wartende Nachrichten: Antwort verloren, dann offline gelöscht oder bearbeitet → Fehler, Nachricht bleibt stehen (auch nach Neustart)', async () => {
+        const st = mailbox();
+        await new Promise(r => st.srv.listen(0, '127.0.0.1', r));
+        process.env.NEXUS_CHAT_BASE = 'http://127.0.0.1:' + st.srv.address().port;
+        const A = uidOf('a'), apps = [];
+        try {
+            const a = await mkApp(A); apps.push(a);
+            await a.post({ act: 'chat_list' }, {});
+            const { ChatWait } = require('../backend/chatwait'), real = a.chat.call.bind(a.chat);
+            let mode = '';
+            a.chat.call = async (x, ...rest) => {
+                if (mode === 'offline') throw new Error('offline');
+                const res = await real(x, ...rest);
+                if (mode === 'lost' && x === 'send') throw new Error('Antwort verloren');
+                return res;
+            };
+            let i = 0;
+            for (const act of ['chat_delete', 'chat_edit']) for (const restart of [false, true]) {
+                const who = uidOf(String(++i)), label = act + (restart ? ' nach Neustart' : '');
+                const ref = (await a.post({ act: 'chat_send', uid: who, text: 'ALT' }, {})).messages[0].id;
+                const p = await mkApp(who); apps.push(p); st.link[who] = true; await p.post({ act: 'chat_list' }, {});
+                await p.post({ act: 'chat_request_answer', from: A, answer: 'accept' }, {});
+                mode = 'lost';
+                await a.post({ act: 'chat_wait_tick' }, {}).catch(() => {});
+                if (restart) a.chat.wait = new ChatWait(a.chat);
+                mode = 'offline';
+                await assert.rejects(a.post({ act, uid: who, ref, text: 'NEU' }, {}), /offline/, label);
+                mode = '';
+                const m = a.chat.convs()[who].find(x => x.id === ref);
+                assert.deepStrictEqual([m.text, !!m.deleted], ['ALT', false], label + ': bleibt stehen');
+                if (act === 'chat_delete') assert.ok(!m.wait, label);
+                await a.post({ act: 'chat_wait_tick' }, {});
+                const o = await p.post({ act: 'chat_open', uid: A }, {});
+                assert.deepStrictEqual(o.messages.filter(x => !x.sys).map(x => x.text), ['ALT'], label + ': Empfänger');
+            }
+            // nie versucht: die Änderung geht auch offline, ohne Fehler
+            const who = uidOf('9');
+            const ref = (await a.post({ act: 'chat_send', uid: who, text: 'ALT' }, {})).messages[0].id;
+            mode = 'offline';
+            await a.chat.control(who, { t: 'del', ref });
+            assert.ok(a.chat.convs()[who][0].deleted);
+        } finally { for (const x of apps) x.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
+    });
+
+    test('Wartende Nachrichten: Bearbeiten bei hängender Zustellung – der Empfänger zeigt den neuen Text', async () => {
+        const st = mailbox();
+        await new Promise(r => st.srv.listen(0, '127.0.0.1', r));
+        process.env.NEXUS_CHAT_BASE = 'http://127.0.0.1:' + st.srv.address().port;
+        const A = uidOf('a'), C = uidOf('c');
+        const a = await mkApp(A), c = await mkApp(C);
+        try {
+            await a.post({ act: 'chat_list' }, {});
+            const ref = (await a.post({ act: 'chat_send', uid: C, text: 'ALT' }, {})).messages[0].id;
+            st.link[C] = true; await c.post({ act: 'chat_list' }, {});
+            await c.post({ act: 'chat_request_answer', from: A, answer: 'accept' }, {});
+            const real = a.chat.call.bind(a.chat), pause = ms => new Promise(r => setTimeout(r, ms));
+            let release, held = false;
+            const hold = new Promise(f => { release = f; });
+            a.chat.call = async (x, ...rest) => { if (x === 'send' && !held) { held = true; await hold; } return real(x, ...rest); };
+            const tick = a.post({ act: 'chat_wait_tick' }, {});
+            for (let i = 0; i < 200 && !held; i++) await pause(10);
+            a.chat.wait.settleMs = 50;
+            await a.post({ act: 'chat_edit', uid: C, ref, text: 'NEU' }, {});
+            release(); await tick; await pause(300);
+            const o = await c.post({ act: 'chat_open', uid: A }, {});
+            assert.deepStrictEqual(o.messages.filter(x => !x.sys).map(x => x.text), ['NEU']);
+        } finally { for (const x of [a, c]) x.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
+    });
 };
