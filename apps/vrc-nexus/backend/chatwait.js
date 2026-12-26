@@ -44,7 +44,10 @@ class ChatWait {
         const all = this.q(), e = all[uid];
         if (!e) return false;
         const i = e.msgs.findIndex(m => m.id === str(p.ref));
-        if (i < 0) return false;
+        // ein wartendes Zitat der gelöschten Nachricht geht ohne ihren Text
+        let quoted = false;
+        if (p.t === 'del') for (const m of e.msgs) if (m.reply && m.reply.id === str(p.ref) && m.reply.text) { m.reply = Object.assign({}, m.reply, { text: '' }); quoted = true; }
+        if (i < 0) { if (quoted) this.saveQ(all); return false; }
         if (p.t === 'edit') e.msgs[i].text = cut(str(p.text), 4000);
         else if (p.t === 'del') e.msgs.splice(i, 1);
         if (!e.msgs.length) { delete all[uid]; this.chat.call('wait_cancel', { to: uid }).catch(() => {}); }
@@ -82,7 +85,9 @@ class ChatWait {
                 if (Date.now() > e.expires || !srv[uid]) { this.fail(uid, 'expired'); continue; }   // abgelaufen (oder Verknüpfung verfallen)
                 if (srv[uid] !== 'ready') continue;
                 // angenommen + Gerät da → jetzt E2E, in der ursprünglichen Reihenfolge
-                for (const m of e.msgs.slice()) {
+                for (const id of e.msgs.map(m => m.id)) {
+                    const m = ((this.q()[uid] || {}).msgs || []).find(x => x.id === id);   // heutiger Stand: inzwischen gelöscht oder bearbeitet?
+                    if (!m) continue;
                     try { await this.chat.sendPayload(uid, m, { wait: true }); }   // nur an Geräte des annehmenden GhostNode-Kontos
                     catch (err) { if (err && (err.code === 'NODEV' || err.code === 'TRUST')) break; throw err; }   // TRUST: wartet weiter, Hinweis steht im Chat
                     const cur = this.q();
