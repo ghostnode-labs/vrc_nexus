@@ -36,7 +36,7 @@ class ChatWait {
         if (r.ready) return 'ready';
         const now = Date.now();
         const entry = e || { since: now, expires: Math.min(now + TTL, (Number(r.expires) || 0) * 1000 || now + TTL), msgs: [], tried: {} };
-        if (!entry.tried) entry.tried = Object.fromEntries(entry.msgs.map(m => [m.id, 1]));   // älterer Eintrag: vorhandene gelten als versucht
+        if (!entry.tried) entry.tried = Object.fromEntries(entry.msgs.map(m => [m.id, 2]));   // älterer Eintrag: vorhandene gelten als versucht
         entry.msgs.push(Object.assign({}, msg));
         all[uid] = entry; this.saveQ(all);
         return 'queued';
@@ -57,12 +57,12 @@ class ChatWait {
         return true;
     }
     /** wurde die Zustellung dieser wartenden Nachricht schon versucht? Einträge ohne Merker (ältere Version) gelten als versucht */
-    tried(uid, id) { const e = this.q()[uid]; return !!e && e.msgs.some(m => m.id === id) && (!e.tried || !!e.tried[id]); }
+    tried(uid, id) { const e = this.q()[uid]; return !e || !e.msgs.some(m => m.id === id) ? 0 : e.tried ? e.tried[id] || 0 : 2; }
     /** Merker dauerhaft am Warteschlangen-Eintrag (nie in der gesendeten Nachricht) */
     mark(uid, id, on) {
         const all = this.q(), e = all[uid];
         if (!e || !e.tried) return;
-        if (on) e.tried[id] = 1; else delete e.tried[id];
+        if (on) e.tried[id] = on; else delete e.tried[id];
         this.saveQ(all);
     }
     /** auf eine laufende Zustellung warten, höchstens settleMs → false: sie läuft noch */
@@ -107,10 +107,10 @@ class ChatWait {
                     const m = ((this.q()[uid] || {}).msgs || []).find(x => x.id === id);   // heutiger Stand: inzwischen gelöscht oder bearbeitet?
                     if (!m) continue;
                     const before = this.tried(uid, id);
-                    this.mark(uid, id, true);   // VOR dem Senden: auch eine verlorene Antwort kann „angekommen“ heißen
+                    this.mark(uid, id, 1);   // VOR dem Senden: auch eine verlorene Antwort kann „angekommen“ heißen
                     try { await this.chat.sendPayload(uid, m, { wait: true }); }   // nur an Geräte des annehmenden GhostNode-Kontos
                     catch (err) {
-                        if (err && (err.code === 'NODEV' || err.code === 'TRUST')) { if (!before) this.mark(uid, id, false); break; }   // sicher nicht gesendet; TRUST: wartet weiter, Hinweis steht im Chat
+                        if (err && (err.code === 'NODEV' || err.code === 'TRUST')) { this.mark(uid, id, before); break; }   // sicher nicht gesendet; TRUST: wartet weiter, Hinweis steht im Chat
                         throw err;
                     }
                     const cur = this.q();
