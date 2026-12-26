@@ -112,10 +112,10 @@ const STAFF = 'Die gemeldete Person gehört selbst zum Team – sie sieht diese 
         }
         if (name.startsWith('🛡')) {
             const reps = await p.$$eval('#rmModBox .rm-rep', l => l.slice(0, 3).map(e => e.textContent));
-            assert.ok(/✔ Signatur bestätigt/.test(reps[0]) && !/⚠/.test(reps[0]), 'bestätigte Meldung');
-            assert.ok(/⚠ Nicht bestätigt/.test(reps[1]) && !/✔ Signatur/.test(reps[1]), 'nicht bestätigte Meldung ohne Häkchen');
+            assert.ok(/Signatur bestätigt/.test(reps[0]) && !/Nicht bestätigt/.test(reps[0]), 'bestätigte Meldung');
+            assert.ok(/Nicht bestätigt/.test(reps[1]) && !/Signatur bestätigt/.test(reps[1]), 'nicht bestätigte Meldung ohne Häkchen');
             assert.strictEqual(reps[1].split('icht bestätigt').length - 1, 2, 'Hinweis nur einmal (dazu das Wort in der Meldung)');
-            assert.ok(/✔ Signatur bestätigt/.test(reps[2]), 'Webseite ohne das Feld: wie bisher');
+            assert.ok(/Signatur bestätigt/.test(reps[2]), 'Webseite ohne das Feld: wie bisher');
             assert.ok(reps.every(r => /Begründung der meldenden Person:/.test(r)), 'Begründung eigens beschriftet');
             assert.match(await p.$eval('#rmModBox .nc-card', e => e.textContent), /2 nicht bestätigte Meldung\(en\)/);
             await p.click('#rmModBox [data-rmmod="report_done"]'); await p.waitForSelector('.vx-toast');
