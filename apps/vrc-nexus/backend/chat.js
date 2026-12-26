@@ -65,6 +65,7 @@ const G_BAD_MS = 10 * 60000, G_BAD_MAX = 6 * 3600000, G_SOON_MS = 5000, G_SOON_M
 const G_UNREACHABLE = 'Nicht gesendet: Gerade ist kein Mitglied erreichbar. Bitte später noch einmal versuchen.';
 const G_RESTORED = 'Nach dem Wiederherstellen: Bitte prüfe die Mitglieder deiner Gruppen.';
 const G_OWN_MISSING = 'Hinweis: Ein anderes Gerät von dir bekommt gerade keine Nachrichten dieser Gruppe.';
+const G_NO_DEVICE = 'Nicht erreicht: {name} hat gerade kein erreichbares Gerät. Es wird weiter versucht.';
 const G_OWN_TRUST = 'Nicht erreicht: dein anderes Gerät. Entscheide unter Chat → Geräte darüber – danach liest es hier wieder mit.';
 const G_NOTE_MS = 30 * 86400000, G_NOTE_WAIT_MS = 20000, G_NOTE_WAIT_MAX = 3600000;   // Vorgemerktes: so lange und in diesen Abständen
 // Mitglieder einer Gruppe: Kennungen genau wie der Server (NW_UID) – mit einer anderen scheiterte jede Anfrage
@@ -904,7 +905,11 @@ class Chat {
     groups() { return this.get(this.key('chat_groups'), {}); }
     saveGroups(g) { this.put(this.key('chat_groups'), g); }
     names() { const n = {}; try { for (const f of this.app.vrc.friendList()) n[f.id] = f.name; } catch (e) { /* egal */ } return n; }
-    sysNote(gid, text, kind) { this.store('g:' + gid, Object.assign({ id: 's' + rid(), sys: true, text, at: Date.now() }, kind ? { kind } : {})); }
+    sysNote(gid, text, kind, extra) { this.store('g:' + gid, Object.assign({ id: 's' + rid(), sys: true, text, at: Date.now() }, kind ? { kind } : {}, extra || {})); }
+    /** wartet bei dieser Person wirklich etwas auf eine Entscheidung? (sonst fehlt nur ein erreichbares Gerät) */
+    gDecide(u) { return this.trust.notices(u).some(x => x.why === 'new' || x.why === 'no' || x.why === DOWN); }
+    /** Hinweis ohne Entscheidung: als Vorlage mit Name gespeichert, damit die Oberfläche ihn übersetzen kann */
+    gNoDevice(u) { const name = this.names()[u] || u.slice(0, 12) + '…'; return { text: G_NO_DEVICE.replace('{name}', () => name), extra: { tpl: G_NO_DEVICE, name } }; }
     /*
      * Verwaltungs-Mitteilungen (Anlegen, Entfernen, Aufnehmen, Umbenennen, Verlassen) gehen nie verloren: erst vorgemerkt (chat_gnote,
      * übersteht einen Neustart), nach dem Senden gestrichen, sonst beim Abruf wiederholt. Je Gruppe und Person zählt die neueste.
@@ -939,7 +944,11 @@ class Chat {
                 if (e.code === 'TRUST') wait.push(u);
             }
         }
-        if (!quiet && wait.length && first.op !== 'leave') { const n = this.names(); this.sysNote(gid, '⚠ Nicht erreicht: ' + wait.map(u => n[u] || u.slice(0, 12) + '…').join(', ') + '. Öffne den Chat mit dieser Person und entscheide dort über ihr Gerät – danach liest sie hier wieder mit.'); }
+        if (!quiet && wait.length && first.op !== 'leave') {
+            const n = this.names(), ask = wait.filter(u => this.gDecide(u));
+            if (ask.length) this.sysNote(gid, '⚠ Nicht erreicht: ' + ask.map(u => n[u] || u.slice(0, 12) + '…').join(', ') + '. Öffne den Chat mit dieser Person und entscheide dort über ihr Gerät – danach liest sie hier wieder mit.');
+            for (const u of wait.filter(x => !ask.includes(x))) { const h = this.gNoDevice(u); this.sysNote(gid, h.text, 'hint', h.extra); }
+        }
         return failed;
     }
     /** Vorgemerktes noch einmal senden (beim Abruf); bleibt es liegen, wird der Abstand größer */
@@ -1003,13 +1012,13 @@ class Chat {
         }
     }
     /** Hinweiszeile höchstens einmal je Zeitraum und Anlass */
-    gTell(gid, what, text, kind) {
+    gTell(gid, what, text, kind, extra) {
         const told = this.get(this.key('chat_gtold'), {}), k = gid + '|' + what;
         if (Date.now() - (told[k] || 0) < G_TOLD_MS) return;
         for (const [x, at] of Object.entries(told)) if (Date.now() - at >= G_TOLD_MS) delete told[x];
         told[k] = Date.now();
         this.put(this.key('chat_gtold'), told);
-        this.sysNote(gid, text, kind);
+        this.sysNote(gid, text, kind, extra);
     }
     /** eigene Sender-Sitzung: neu bei Mitgliederwechsel, nach 100 Nachrichten oder 7 Tagen. got = Geräte, die den Schlüssel haben */
     async ensureSender(gid) {
@@ -1063,7 +1072,11 @@ class Chat {
                     if (this.trust.notices(u).some(x => x.why === 'new' || x.why === 'no')) this.gTell(gid, u + '|trust', G_OWN_TRUST, 'hint');
                     continue;
                 }
-                if (e.code === 'TRUST') { this.gTell(gid, u + '|trust', 'Nicht erreicht: ' + nm(u) + '. Öffne den Chat mit dieser Person und entscheide dort über ihr Gerät – danach liest sie hier wieder mit.'); continue; }
+                if (e.code === 'TRUST') {
+                    // ohne offene Entscheidung (z. B. kein Schlüssel-Paket) nennt der Hinweis weiter unten, dass kein Gerät erreichbar ist
+                    if (this.gDecide(u)) this.gTell(gid, u + '|trust', 'Nicht erreicht: ' + nm(u) + '. Öffne den Chat mit dieser Person und entscheide dort über ihr Gerät – danach liest sie hier wieder mit.');
+                    continue;
+                }
                 failed.add(u);
                 for (const d of need) this.gPause(u + '|' + d.device, e);
                 if (!need.length) this.gPause(u + '|*', e);
@@ -1105,7 +1118,7 @@ class Chat {
         const others = g.members.filter(u => u !== mine && GUID.test(u)), missed = others.filter(u => !(lists[u] || []).some(d => has(u, d)));
         if (others.length && missed.length === others.length) throw new UserError(G_UNREACHABLE);   // der Text bleibt im Eingabefeld
         const names = this.names(), nm = u => names[u] || u.slice(0, 12) + '…';
-        for (const u of missed) if (lost.has(u) || failed.has(u) || (lists[u] || []).length) this.gTell(gid, u, 'Nicht erreicht: ' + nm(u) + '. Nachrichten sind dort vorerst nicht lesbar – es wird weiter versucht.');
+        for (const u of missed) if ((lost.has(u) || failed.has(u) || (lists[u] || []).length) && !this.gDecide(u)) { const h = this.gNoDevice(u); this.gTell(gid, u, h.text, 'hint', h.extra); }
         // eines meiner anderen Geräte fehlt (auch nach einem vorübergehenden Fehler)
         if (lost.has(mine)) this.gTell(gid, mine + '|*', G_OWN_MISSING, 'hint');
         for (const d of lists[mine] || []) if (!has(mine, d)) this.gTell(gid, mine + '|' + d.device, G_OWN_MISSING, 'hint');

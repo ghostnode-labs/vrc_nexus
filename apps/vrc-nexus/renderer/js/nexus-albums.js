@@ -126,7 +126,7 @@
         const rep = e.target.closest('[data-alrep]');
         if (rep) {
             const why = await REP.ask(T('Warum meldest du dieses Bild? Nur dieses eine Bild und die Signatur der Autorin/des Autors gehen an die Leitung des Albums.'));
-            if (why) act('al_report', { album: id, photo: rep.dataset.alrep, reason: why.reason, category: why.category });
+            if (why) act('al_report', { album: id, photo: rep.dataset.alrep, reason: why.reason, category: why.category }, () => REP.done(why.category));
             return;
         }
         const rm = e.target.closest('[data-alrm]'); if (rm) { if (await UI.confirmAsk(T('Aus dem Album entfernen? Neue Bilder sieht diese Person dann nicht mehr.'))) act('al_remove', { album: id, vrc_id: rm.dataset.alrm }, () => openAlbum(id)); return; }

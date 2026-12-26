@@ -49,7 +49,7 @@
             if (m.voice && window.NexusChatVoice) body += o ? window.NexusChatVoice.msgHtml(m, conv, o) : '<div class="muted">\uE04B ' + esc(T('Sprach-Nachricht')) + '</div>';
             if (m.text) body += '<div class="md">' + md(m.text) + '</div>' + (window.NexusCards && !plain ? window.NexusCards.html(m.text) : '');
         }
-        if (m.sys && (m.kind === 'cert' || m.kind === 'rev' || m.kind === 'hint')) body = '<div class="md">' + esc(T(m.text)) + '</div>';   // Hinweise „bestätigtes Gerät dazu“ / „Gerät entfernt“
+        if (m.sys && (m.kind === 'cert' || m.kind === 'rev' || m.kind === 'hint')) body = '<div class="md">' + esc(m.tpl ? T(m.tpl).replace('{name}', () => m.name || '') : T(m.text)) + '</div>';   // Hinweise „bestätigtes Gerät dazu“ / „Gerät entfernt“
         const reacts = Object.entries(m.reacts || {}).map(([e, who]) => '<button type="button" class="ch-react' + (who.includes('me') ? ' on' : '') + '"' + (o ? ' data-chreact="' + esc(e) + '" data-ref="' + esc(m.id) + '"' : '') + '>' + e + (who.length > 1 ? ' ' + who.length : '') + '</button>').join('');
         const fav = o && (o.favs || []).includes(m.id), pin = o && (o.pins || []).includes(m.id);
         const b = (a, ic, tt, on) => '<button type="button" data-chact="' + a + '" data-ref="' + esc(m.id) + '" title="' + esc(T(tt)) + '"' + (on ? ' class="on"' : '') + '>' + ic + '</button>';

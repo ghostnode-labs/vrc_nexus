@@ -104,9 +104,11 @@ const STAFF = 'Die gemeldete Person gehört selbst zum Team – sie sieht diese 
             // Melden: Grund auswählen, Rückmeldung vollständig
             await p.click('#cmtBox .rm-msg[data-rmid="5"] [data-rmact="report"]'); await p.waitForSelector('.nx-dlg-sel');
             await p.selectOption('.nx-dlg-sel', 'minor'); await p.fill('.nx-dlg-in', 'sagt es selbst'); await p.click('.nx-dlg-ok');
-            await p.waitForSelector('.vx-toast'); assert.deepStrictEqual(calls.filter(c => c[0] === 'rooms_enc_report'), [['rooms_enc_report', 'Möglicherweise minderjährig: sagt es selbst', 'minor']]);
+            await p.waitForSelector('.vx-toast'); assert.deepStrictEqual(calls.filter(c => c[0] === 'rooms_enc_report'), [['rooms_enc_report', 'Verdacht auf Minderjährige: sagt es selbst', 'minor']]);
             const toast = await p.$eval('.vx-toast', e => e.textContent); assert.ok(/nicht bestätigt/.test(toast) && toast.endsWith(STAFF), toast);
             await p.evaluate(() => document.querySelectorAll('.vx-toast').forEach(x => x.remove()));
+            await p.waitForSelector('.nx-dlg-ok'); assert.match(await p.$eval('.nx-dlg-msg', e => e.textContent), /nichts herunterladen oder weiterschicken/);
+            await p.click('.nx-dlg-ok');
         }
         if (name.startsWith('🛡')) {
             const reps = await p.$$eval('#rmModBox .rm-rep', l => l.slice(0, 3).map(e => e.textContent));

@@ -532,4 +532,32 @@ module.exports = test => {
             assert.deepStrictEqual(a2.txt(conv), ['m0', 'm1', 'm2', 'm3', 'm4', 'm5']);
         });
     }
+    test('Chat-Gruppen: fremdes Gerät ohne Schlüssel-Paket – kein „entscheide“, sondern „kein erreichbares Gerät“', async () => {
+        const x = mailbox(), a = client(x, A), b = client(x, B), c = client(x, C);
+        for (const y of [a, b, c]) await y.dev();
+        x.noBundle.add(await c.dev());
+        const conv = (await a.act('chat_group_create', { name: 'G', members: B + ',' + C })).uid;
+        await b.sync(); await a.send(conv, 'm0'); await a.send(conv, 'm1');
+        const sys = a.convs()[conv].filter(m => m.sys).map(m => m.text);
+        assert.ok(!sys.some(t => /entscheide/.test(t)), sys.join(' | '));
+        const hint = a.convs()[conv].filter(m => m.sys && m.tpl);
+        assert.ok(hint.length >= 1 && hint.every(m => m.kind === 'hint' && /kein erreichbares Gerät/.test(m.text) && m.name && m.tpl.includes('{name}')));
+    });
+    test('Melden: Community-Beiträge bieten „Verdacht auf Minderjährige“ mit Kennung minor; die App reicht sie durch', async () => {
+        const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'renderer', 'js', 'nexus-encreport.js'), 'utf8');
+        let asked;
+        const win = { t: s => s, NexusUI: { esc: s => s, ask: async (m, o) => { asked = o; return { text: 'Notiz', choice: 'minor' }; }, notice: async m => m } };
+        new Function('window', src)(win);
+        assert.deepStrictEqual(await win.NexusReport.ask('?'), { reason: 'Verdacht auf Minderjährige: Notiz', category: 'minor' });
+        assert.ok(asked.choice.options.some(o => o[0] === 'minor' && o[1] === 'Verdacht auf Minderjährige'));
+        assert.strictEqual(await win.NexusReport.done('minor'), 'Bitte nichts herunterladen oder weiterschicken.');
+        assert.strictEqual(win.NexusReport.done(''), undefined);
+        const { Community } = require('../backend/community'), sent = [];
+        const C2 = new Community({ nsfw: { access: () => ({ unlocked: false }) } });
+        C2.call = async (act, body) => { sent.push([act, body]); return { msg: 'ok' }; };
+        await C2.action('comm_report', { id: '5', reason: 'Verdacht auf Minderjährige', category: 'minor' });
+        assert.deepStrictEqual(sent, [['report', { id: 5, reason: 'Verdacht auf Minderjährige', category: 'minor' }]]);
+        const ui = require('fs').readFileSync(require('path').join(__dirname, '..', 'renderer', 'js', 'nexus-community.js'), 'utf8');
+        assert.ok(/NexusReport\.ask\(T\('Warum meldest du diesen Beitrag\?'\)\)/.test(ui) && /api\('comm_report', \{[^}]*category: r\.category/.test(ui));
+    });
 };
