@@ -2244,7 +2244,8 @@ test('2.12.0 / 9.4: Spielzeug-Fernsteuerung über User-ID – Schlüssel je Part
     await O.toyremote.receive(m, 'lan');
     await assert.rejects(O.toyremote.receive(m, 'lan'), /doppelt/);
     peers.delete(PART);
-    await assert.rejects(O.toyremote.receive(signed({ n: 'cd'.repeat(10) }), 'lan'), /keine NSFW-Freigabe/);
+    await assert.rejects(O.toyremote.receive(signed({ n: 'cd'.repeat(10), c: 'set', a: { lv: 1 } }), 'lan'), /keine NSFW-Freigabe/);
+    assert.ok((await O.toyremote.receive(signed({ n: 'ce'.repeat(10) }), 'lan')).ok, '„Stopp“ geht auch, wenn die Freigabe des Partners weg ist');
     peers.add(PART);
     await assert.rejects(O.toyremote.receive(signed({ n: 'ef'.repeat(10), ts: Date.now() - 61000 }), 'lan'), /zu alt/);
     // ohne Lebenszeichen → aus
@@ -7499,6 +7500,7 @@ require('./lanlink.test')(test);
 // 9.4: GhostNode Live – Absender vom Dienst, Grenzen
 require('./live94.test')(test);
 require('./toyweb.test')(test);   // Ghost18 E5: Live-Dienst, Browser-Fernsteuerung
+require('./toydeny.test')(test);   // Fernsteuerung: Zugang verweigert → alles anhalten
 require('./g18e6.test')(test);   // Ghost18 E6: neues Kink-Format, signierte Fernsteuerung von der Webseite (App-Empfang „toyapp“)
 // 9.3 Clip-Rückblick + Musik-Visualisierung (Attrappen: Aufnahme, Ton, Uhr)
 require('./capture.test')(test);

@@ -75,6 +75,7 @@ class ToyRemote {
         this.app = app; this.seen = new Map(); this.log = []; this.active = null;
         this.st = { lan: { ok: false, err: '' }, web: { ok: false, err: '', at: 0 }, pub: { ok: false, err: '' } };
         this.remoteLv = 0; this.remoteAt = 0;
+        this.epoch = 0;   // steigt mit jedem Not-Stopp: ein Befehl, der davor begann, startet danach nichts mehr
         this.ctrl = { lv: 0, sentAt: 0, at: 0, ack: null, err: '', addr: '' };
         this.streams = new Map();
         this.live = null; this.liveOk = false; this.liveRetryAt = 0; this.liveBackoff = 5000; this.lastPollAt = 0;
@@ -256,6 +257,7 @@ class ToyRemote {
         const L = this.live = { ws, tok };
         ws.onopen = () => { try { ws.send(JSON.stringify({ t: 'hello', token: tok })); } catch (e) { /* zu */ } };
         ws.onmessage = ev => {
+            if (this.live !== L) return;   // alte Verbindung: nichts mehr ausführen
             let m; try { m = JSON.parse(String(ev.data)); } catch (e) { return; }
             if (m.t === 'ready') { this.liveOk = true; this.liveSendOk = m.send !== false; this.liveBackoff = 5000; if (this.cfg().recv_on) this.st.web = { ok: true, err: '', at: Date.now(), live: true }; return; }
             if (m.t === 'msg') { let o; try { o = JSON.parse(str(m.msg)); } catch (e) { return; } if (o && typeof o === 'object' && UIDRE.test(str(m.from))) o.from = str(m.from); this.dispatch(o, 'web').catch(() => {}); return; }   // 9.4: Absender vom Live-Dienst
@@ -267,7 +269,10 @@ class ToyRemote {
             this.liveRetryAt = Date.now() + this.liveBackoff; this.liveBackoff = Math.min(this.liveBackoff * 2, 60000);
             if (this.st.web.live) this.st.web = Object.assign({}, this.st.web, { live: false });
         };
-        ws.onclose = gone; ws.onerror = gone;
+        // 4003 nach „ready“ = die Webseite hat die Freigabe entzogen: wie beim Briefkasten sofort anhalten. Vor „ready“ heißt 4003 auch
+        // „Webseite nicht erreichbar“ oder „zu viele Verbindungen“ – eine echte Verweigerung sieht dann die Briefkasten-Abfrage
+        ws.onclose = ev => { const denied = this.live === L && this.liveOk && ev && ev.code === 4003 && this.cfg().recv_on; gone(); if (denied) this.webDeny().catch(() => {}); };
+        ws.onerror = gone;
     }
     liveClose() { const L = this.live; this.live = null; this.liveOk = false; if (L) { try { L.ws.close(); } catch (e) { /* egal */ } } }
     /** über den Live-Dienst schicken (true) – sonst false, dann geht es über den Briefkasten */
@@ -287,12 +292,39 @@ class ToyRemote {
         if (this.webBusy) return; this.webBusy = true;
         try {
             const r = await fetch(url + '/toyrelay.php?a=poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: relayBody(this.app, url, { to: uidHash(this.myId()), key: this.inboxKey() }), signal: AbortSignal.timeout(8000) });
-            const d = await require('./servers').readJson(r, 'toyrelay.php');
+            const lesen = require('./servers').readJson(r, 'toyrelay.php');
+            if (host && (r.status === 401 || r.status === 403)) {
+                // Kein Entzug: der Briefkasten gehört einer anderen Installation (zweiter PC). Antwort höchstens 1 s abwarten, sonst anhalten.
+                const x = await Promise.race([lesen.catch(() => null), new Promise(f => { const t = setTimeout(f, 1000, null); if (t.unref) t.unref(); })]);
+                if (!x || !/anderen App-Installation/.test(str(x.error))) await this.webDeny(); else this.webDenied = false;   // Konto und Freigabe gelten
+            }
+            const d = await lesen;
             if (d.error) throw new Error(d.error);
+            if (r.ok !== false) this.webDenied = false;
             if (host) this.st.web = { ok: true, err: '', at: Date.now() };
             // 9.4: der Server trägt den Absender ein (im Text oder als {from, msg})
             for (const m of arr(d.msgs)) { try { const o = m && typeof m === 'object' ? Object.assign(JSON.parse(str(m.msg)), UIDRE.test(str(m.from)) ? { from: str(m.from) } : {}) : JSON.parse(m); await this.dispatch(o, 'web'); } catch (e) { /* ungültig */ } }
         } catch (e) { if (host) this.st.web = { ok: false, err: e.message === 'fetch failed' ? 'Webseite nicht erreichbar' : e.message, at: 0 }; } finally { this.webBusy = false; }
+    }
+    /**
+     * Die Webseite verweigert den Zugang (Freigabe weg, gesperrt, Not-Aus, Sitzung ungültig): ein „Stopp“ käme nicht mehr an –
+     * deshalb einmal alles anhalten. Erst nach einer erfolgreichen Abfrage zählt die nächste Verweigerung wieder;
+     * wirft das Anhalten selbst einen Fehler, versucht es die nächste Abfrage erneut.
+     */
+    async webDeny() {
+        if (this.webDenied) return;
+        this.webDenied = true; this.epoch++; this.remoteLv = 0; this.active = null;
+        // Live-Verbindung schließen (der Neuaufbau fragt die Webseite frisch) und den Kontostand sofort neu holen:
+        // ist die Freigabe wirklich weg, sperrt allowed() danach auch Heimnetz und ntfy
+        this.liveClose(); this.liveRetryAt = Date.now() + 5000;
+        const a = this.app.account; if (a && a.refresh) Promise.resolve().then(() => a.refresh(true)).catch(() => {});
+        const t = this.app.toys;
+        if (t) {
+            t.pat = null;
+            try { if (t.scenes) t.scenes.stop(); } catch (e) { /* Stopp nie aufhalten */ }
+            try { await t.stopAll(); } catch (e) { this.webDenied = false; }
+        }
+        this.note('Webseite', '\uE02B Zugang verweigert – alles gestoppt');
     }
     async listenPub(code) {
         const ab = new AbortController(), uid = this.myId(), t = topic(uid, code);
@@ -337,7 +369,7 @@ class ToyRemote {
     }
     /** Befehl prüfen und ausführen */
     async receive(m, via) {
-        const c = this.cfg(), me = this.myId();
+        const c = this.cfg(), me = this.myId(), epoch = this.epoch;
         if (!c.recv_on || !c[via]) throw new UserError('Fernsteuerung ist hier aus.');
         if (!this.allowed()) throw new UserError('Spielzeug ist hier nicht freigeschaltet.');
         if (!m || m.v !== 1 || !me || str(m.to).toLowerCase() !== me.toLowerCase()) throw new UserError('Falsche Empfänger-ID.');
@@ -347,11 +379,11 @@ class ToyRemote {
         if (!who) { this.note(from, '\uE024 nicht auf der Freigabeliste'); throw new UserError('Du stehst nicht auf der Freigabeliste.'); }
         // 9.4: Signatur mit dem Schlüssel dieses Partner-Paares – ohne Signatur nur „Stopp“
         let cmd = str(m.c), a = m.a || {};
-        if (!m.h) {
+        const key = m.h ? (self ? this.selfKey() : this.hostKey(from)) : null;
+        if (!m.h || (!key && cmd === 'stop')) {   // signiertes „Stopp“ ohne Schlüssel zählt wie ein unsigniertes
             if (cmd !== 'stop') { this.note(who.name || from, '\uE024 ohne Signatur (alte Version)'); throw new UserError(OLDCLIENT); }
             a = {};
         } else {
-            const key = self ? this.selfKey() : this.hostKey(from);
             if (!key) { this.note(who.name || from, '\uE024 noch kein Schlüssel'); this.syncKeys(true).catch(() => {}); throw new UserError(NOKEY); }
             if (!macOk(key, cmdBase(m), m.h)) { this.note(who.name || from, '\uE024 Signatur falsch'); throw new UserError('Befehl nicht echt (Signatur falsch).'); }
             let pl; try { pl = JSON.parse(str(m.p)); } catch (e) { pl = null; }
@@ -364,8 +396,13 @@ class ToyRemote {
         if (!/^[0-9a-f]{16,40}$/.test(nonce) || this.seen.has(nonce)) throw new UserError('Befehl doppelt.');
         // seit 3.0: Absender muss „Verified 18+“ mit NSFW an sein – geprüft über GhostNode (nicht mehr per NXK1)
         let peerOk = self;
-        if (!self) { try { peerOk = await this.app.account.peer(from); } catch (e) { this.note(who.name || from, '\uE024 ' + e.message); throw new UserError('Freigabe nicht prüfbar: ' + e.message); } }
-        if (!peerOk) { this.note(who.name || from, '\uE024 ohne Verified 18+ / NSFW'); throw new UserError('Absender hat keine NSFW-Freigabe (Verified 18+).'); }
+        if (!self && cmd !== 'stop') { try { peerOk = await this.app.account.peer(from); } catch (e) { this.note(who.name || from, '\uE024 ' + e.message); throw new UserError('Freigabe nicht prüfbar: ' + e.message); } }
+        if (!peerOk && cmd !== 'stop') {   // „Stopp“ von der Freigabeliste wartet nie auf die Webseite
+            this.note(who.name || from, '\uE024 ohne Verified 18+ / NSFW'); throw new UserError('Absender hat keine NSFW-Freigabe (Verified 18+).'); }
+        // Während der Freigabe-Prüfung kann Panik/Safeword/Verweigerung gekommen sein: dann startet hier nichts mehr („Stopp“ geht immer)
+        const jetzt = this.cfg();
+        if (cmd !== 'stop' && (epoch !== this.epoch || !jetzt.recv_on || !jetzt[via] || !this.allowed())) throw new UserError('Inzwischen gestoppt.');
+        if (cmd !== 'stop' && this.seen.has(nonce)) throw new UserError('Befehl doppelt.');
         this.seen.set(nonce, Date.now());
         if (this.seen.size > 2000) for (const [k, t] of this.seen) if (Date.now() - t > 120000) this.seen.delete(k);
         // 9.4: gemeinsame 18+-Grenzen (18+-Zentrale): Fernsteuerung an + Einverständnis, Stärke nie über der Fernsteuer-Grenze – „Stopp“ geht immer
@@ -379,7 +416,7 @@ class ToyRemote {
         const lvNow = () => Math.round(Math.max(0, ...[...t.level.values(), 0]) * 100);
         if (cmd === 'ping') return { ok: true, msg: '✔ verbunden mit ' + (this.app.vrc.account() || {}).display_name + ' · ' + t.devices.size + ' Gerät(e) · max. ' + max + ' %', lv: lvNow() };
         if (!t.ws || !t.devices.size) throw new UserError('Beim Empfänger ist kein Spielzeug verbunden.');
-        if (cmd === 'stop') { t.pat = null; this.remoteLv = 0; await t.set('all', 0); this.note(name, '⏹ gestoppt'); return { ok: true, msg: '⏹ gestoppt', lv: 0 }; }
+        if (cmd === 'stop') { this.epoch++; t.pat = null; this.remoteLv = 0; await t.set('all', 0); this.note(name, '⏹ gestoppt'); return { ok: true, msg: '⏹ gestoppt', lv: 0 }; }
         if (cmd === 'set') {
             const lv = Math.max(0, Math.min(1, Number(a.lv) || 0)) * cap;
             this.remoteLv = lv; this.remoteAt = Date.now();
@@ -398,7 +435,7 @@ class ToyRemote {
         const lc = this.cfg();
         if (lc.recv_on && !this.recvSince) this.recvSince = Date.now();
         if (lc.recv_on && lc.limit_min > 0 && this.recvSince && Date.now() - this.recvSince > lc.limit_min * 60000) {
-            this.saveCfg({ recv_on: '0' }); this.remoteLv = 0; if (this.app.toys) this.app.toys.set('all', 0).catch(() => {});
+            this.epoch++; this.saveCfg({ recv_on: '0' }); this.remoteLv = 0; if (this.app.toys) this.app.toys.stopAll().catch(() => {});
             this.note('Zeitlimit', '\uE02B ' + lc.limit_min + ' min vorbei – Empfang aus');
         }
         // Regler vom Partner ohne Lebenszeichen → aus
@@ -410,7 +447,7 @@ class ToyRemote {
         if (this.cfg().recv_on || this.ctrlActive()) this.syncKeys().catch(() => {});   // 9.4
         if (this.pubCheckAt === undefined || Date.now() - this.pubCheckAt > 10000) { this.pubCheckAt = Date.now(); this.apply(); }
     }
-    panic() { const c = this.cfg(); this.ctrl.lv = 0; this.remoteLv = 0; this.lanCode = null; if (c.recv_on) { this.saveCfg({ recv_on: false }); this.note('Panik', '\uE01E Empfang ausgeschaltet'); } }
+    panic() { this.epoch++; const c = this.cfg(); this.ctrl.lv = 0; this.remoteLv = 0; this.lanCode = null; if (c.recv_on) { this.saveCfg({ recv_on: false }); this.note('Panik', '\uE01E Empfang ausgeschaltet'); } }
 
     // ---------- 9.4: Heimnetz-Kopplung mit einmaligem Code (am empfangenden PC angezeigt) ----------
     lanCodeNew() { this.lanCode = { code: code8(), exp: Date.now() + 10 * 60000, fails: [] }; return this.lanCode.code; }
@@ -549,13 +586,13 @@ class ToyRemote {
             case 'tremote_find': { const c = this.cfg(); if (!UIDRE.test(c.t_uid)) throw new UserError('Erst die User-ID eintragen.'); const a = await this.discover(c.t_uid); this.ctrl.addr = a; return Object.assign(this.status(), { msg: a ? '\uE00C gefunden: ' + a : 'Nicht gefunden.' }); }
             case 'tremote_send': { const r = await this.send(str(input.c), { lv: input.lv, id: input.id, speed: input.speed, strength: input.strength, seconds: input.seconds }).catch(e => { this.ctrl.err = e.message; this.ctrl.ack = null; throw e; }); return Object.assign(this.status(), { msg: r.msg || 'gesendet' }); }
             case 'tremote_safeword': {   // NSFW 3.0: Safeword – sofort alles aus, Empfang aus, Partner wird abgewiesen
-                this.saveCfg({ recv_on: '0' }); this.remoteLv = 0; this.ctrl.lv = 0;
+                this.epoch++; this.saveCfg({ recv_on: '0' }); this.remoteLv = 0; this.ctrl.lv = 0;
                 if (this.app.toys) await this.app.toys.stopAll().catch(() => {});
                 this.note('Du', '\uE024 Safeword – alles gestoppt');
                 if (this.app.tools && this.app.tools.alert) this.app.tools.alert('🛑 Safeword', 'Alles gestoppt, Fernsteuerung aus.');
                 return Object.assign(this.status(), { msg: '\uE024 Safeword – alles gestoppt.' });
             }
-            case 'tremote_kick': { this.saveCfg({ recv_on: '0' }); if (this.app.toys) await this.app.toys.set('all', 0); this.remoteLv = 0; this.note('Du', '\uE025 Fernsteuerung beendet'); return Object.assign(this.status(), { msg: '\uE025 Fernsteuerung aus.' }); }
+            case 'tremote_kick': { this.epoch++; this.saveCfg({ recv_on: '0' }); this.remoteLv = 0; if (this.app.toys) await this.app.toys.stopAll().catch(() => {}); this.note('Du', '\uE025 Fernsteuerung beendet'); return Object.assign(this.status(), { msg: '\uE025 Fernsteuerung aus.' }); }
         }
         throw new UserError('Unbekannte Aktion.');
     }
