@@ -310,4 +310,61 @@ module.exports = test => {
             assert.ok(!JSON.stringify(oc.messages).includes('GEHEIM'));
         } finally { for (const x of [a, c]) if (x) x.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
     });
+
+    test('Wartende Nachrichten: während der Zustellung gelöscht – die Löschung geht erst danach hinaus, hängt die Zustellung, wird nicht gewartet', async () => {
+        const st = mailbox();
+        await new Promise(r => st.srv.listen(0, '127.0.0.1', r));
+        process.env.NEXUS_CHAT_BASE = 'http://127.0.0.1:' + st.srv.address().port;
+        const A = uidOf('a'), C = uidOf('c'), D = uidOf('d');
+        const a = await mkApp(A), others = [];
+        try {
+            await a.post({ act: 'chat_list' }, {});
+            const real = a.chat.call.bind(a.chat);
+            let hold = null, held = 0;
+            a.chat.call = async (x, ...rest) => { const h = hold; if (x === 'send' && h) { hold = null; held++; await h; } return real(x, ...rest); };
+            const pause = ms => new Promise(r => setTimeout(r, ms));
+            for (const [who, hangs] of [[C, false], [D, true]]) {
+                const r = await a.post({ act: 'chat_send', uid: who, text: 'GEHEIM' }, {});
+                const ref = r.messages.find(x => x.text === 'GEHEIM').id;
+                const p = await mkApp(who); others.push(p); st.link[who] = true; await p.post({ act: 'chat_list' }, {});
+                await p.post({ act: 'chat_request_answer', from: A, answer: 'accept' }, {});
+                let release;
+                hold = new Promise(f => { release = f; });
+                const n = held, tick = a.post({ act: 'chat_wait_tick' }, {});
+                for (let i = 0; i < 200 && held === n; i++) await pause(10);
+                assert.strictEqual(held, n + 1, 'Zustellung läuft');
+                a.chat.wait.settleMs = hangs ? 50 : 5000;
+                const del = a.post({ act: 'chat_delete', uid: who, ref }, {});
+                if (hangs) { await del; release(); await tick; await pause(300); }   // hängt nicht; die Löschung folgt nach der Zustellung noch einmal
+                else { await pause(100); release(); await tick; await del; }
+                const o = await p.post({ act: 'chat_open', uid: A }, {});
+                assert.ok(o.messages.some(x => x.deleted), 'angekommen und gelöscht');
+                assert.ok(!JSON.stringify(o.messages).includes('GEHEIM'), hangs ? 'hängende Zustellung' : 'laufende Zustellung');
+            }
+        } finally { for (const x of [a, ...others]) x.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
+    });
+
+    test('Löschen leert die Zitate der Nachricht im Verlauf, auch beim Empfänger', async () => {
+        const st = mailbox();
+        await new Promise(r => st.srv.listen(0, '127.0.0.1', r));
+        process.env.NEXUS_CHAT_BASE = 'http://127.0.0.1:' + st.srv.address().port;
+        const A = uidOf('a'), C = uidOf('c');
+        const a = await mkApp(A), c = await mkApp(C);
+        try {
+            await a.post({ act: 'chat_list' }, {}); await c.post({ act: 'chat_list' }, {});
+            const id = (await a.post({ act: 'chat_send', uid: C, text: 'GEHEIM' }, {})).messages[0].id;
+            await c.post({ act: 'chat_open', uid: A }, {}); await c.post({ act: 'chat_list', poll: '1' }, {});
+            await c.post({ act: 'chat_send', uid: A, text: 'dazu', reply: JSON.stringify({ id }) }, {});
+            const reply = app => app.chat.apply(app === a ? C : A, { t: 'msg', id: 'q' + id.slice(1), text: 'Zitat', at: Date.now(), reply: { id, text: 'GEHEIM' } }, false);
+            reply(a); reply(c);
+            const all = app => JSON.stringify(app.chat.convs()[app === a ? C : A]);
+            assert.ok(all(c).includes('"text":"GEHEIM","me"'), 'vorher zitiert');
+            await a.post({ act: 'chat_delete', uid: C, ref: id }, {});
+            await c.post({ act: 'chat_list', poll: '1' }, {});
+            assert.ok(!all(a).includes('GEHEIM'), 'eigener Verlauf');
+            assert.ok(!all(c).includes('GEHEIM'), 'beim Empfang');
+            c.chat.apply(A, { t: 'msg', id: 'z' + id.slice(1), text: 'spät', at: Date.now(), reply: { id, text: 'GEHEIM' } }, false);
+            assert.ok(!all(c).includes('GEHEIM'), 'später eintreffendes Zitat bleibt leer');
+        } finally { for (const x of [a, c]) x.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
+    });
 };

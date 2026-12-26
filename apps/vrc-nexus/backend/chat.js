@@ -287,14 +287,19 @@ class Chat {
     async control(uid, p) {
         uid = str(uid).toLowerCase();
         const msg = Object.assign({ id: rid(), at: Date.now(), conv: uid }, p);
-        const changes = p.t === 'edit' || p.t === 'del';
-        try { await this.sendPayload(uid, msg); }
-        catch (e) {
-            // 9.9: noch wartende Nachricht bearbeiten/löschen geht nur lokal; alles andere braucht ein Gerät der Gegenseite
-            if (!(changes && e && (e.code === 'NODEV' || e.code === 'TRUST') && this.wait.has(uid, str(p.ref)))) throw e;
+        const changes = p.t === 'edit' || p.t === 'del', as = this.account();
+        // noch wartend (9.9): ERST aus der Warteschlange nehmen bzw. dort ändern, dann eine laufende Zustellung abwarten (mit Zeitgrenze) und erst
+        // danach senden – so geht nie der alte Inhalt hinter der Löschung her
+        const waiting = changes && this.wait.local(uid, msg), run = waiting ? this.wait.ticking : null;
+        if (run && !(await this.wait.settle(run)) && p.t === 'del') {   // hängt noch: nach ihrem Ende die Löschung noch einmal
+            const again = () => this.sendPayload(uid, msg, { as }).catch(() => {});
+            run.then(again, again);
         }
-        // auch wenn die Person inzwischen ein Gerät hat: was noch wartet, geht nie mit dem alten Inhalt hinaus
-        if (changes) this.wait.local(uid, msg);
+        try { await this.sendPayload(uid, msg, { as }); }
+        catch (e) {
+            // nie zugestellt (steht noch auf „wartet“): die Änderung ist hier schon vollständig; alles andere braucht die Gegenseite
+            if (!(waiting && (this.convs()[uid] || []).some(m => m.id === str(p.ref) && m.wait))) throw e;
+        }
         this.apply(uid, msg, true);
         return msg;
     }
@@ -551,7 +556,7 @@ class Chat {
             if (find(p.id)) return false;
             const m = { id: str(p.id), me: fromMe, text: cut(str(p.text), 4000), at };
             if (grp && !fromMe) m.from = str(from);
-            if (p.reply && typeof p.reply === 'object') m.reply = { id: str(p.reply.id), text: cut(str(p.reply.text), 140), me: !!p.reply.me };
+            if (p.reply && typeof p.reply === 'object') m.reply = { id: str(p.reply.id), text: (find(p.reply.id) || {}).deleted ? '' : cut(str(p.reply.text), 140), me: !!p.reply.me };
             if (p.img && typeof p.img === 'object' && /^[0-9a-f]{32}$/.test(str(p.img.b))) m.img = { b: str(p.img.b), k: str(p.img.k), n: str(p.img.n), m: /^image\/(png|jpeg|gif|webp)$/.test(str(p.img.m)) ? str(p.img.m) : 'image/png', s: int(p.img.s) };
             if (p.t === 'hr') m.hr = Math.max(0, Math.min(300, int(p.hr)));
             if (p.voice) { const v = CV.clean(p.voice); if (v) m.voice = v; else if (!m.text) return false; }   // 9.9 Sprach-Nachricht
@@ -569,7 +574,12 @@ class Chat {
             const m = find(p.ref); if (!m || m.me !== fromMe || m.deleted || (grp && !fromMe && m.from !== str(from))) return false;
             m.text = cut(str(p.text), 4000); m.edited = at;
         } else if (p.t === 'del') {
-            const m = find(p.ref); if (!m || m.me !== fromMe || (grp && !fromMe && m.from !== str(from))) return false;
+            const m = find(p.ref);
+            // Zitate der gelöschten Nachricht im eigenen Verlauf leeren
+            const unquote = () => { let n = 0; for (const x of l) if (x.reply && x.reply.id === str(p.ref) && x.reply.text) { x.reply.text = ''; n++; } return n; };
+            if (!m) { if (unquote()) this.put(this.key('chat_msgs'), c); return false; }
+            if (m.me !== fromMe || (grp && !fromMe && m.from !== str(from))) return false;
+            unquote();
             if (m.voice) this.voice.cache.delete(m.voice.b);   // 9.9: entschlüsselte Daten sofort aus dem Speicher (auch beim Empfänger)
             if (m.img) this.imgs.delete(m.img.b);
             Object.assign(m, { deleted: true, text: '', reacts: {} }); delete m.img; delete m.hr; delete m.reply; delete m.voice; delete m.wait;

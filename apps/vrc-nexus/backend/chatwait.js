@@ -17,9 +17,10 @@ const TTL = 30 * 86400000;
 const MAX_Q = 20;
 const TICK_MS = 60000;
 const REQ_MS = 120000;
+const SETTLE_MS = 8000;   // so lange wartet Löschen/Bearbeiten höchstens auf eine laufende Zustellung
 
 class ChatWait {
-    constructor(chat) { this.chat = chat; this.lastTick = 0; this.lastReq = 0; this.reqs = []; this.reqErr = ''; this.ticking = null; }
+    constructor(chat) { this.chat = chat; this.lastTick = 0; this.lastReq = 0; this.reqs = []; this.reqErr = ''; this.ticking = null; this.settleMs = SETTLE_MS; }
     q() { return this.chat.get(this.chat.key('chat_waitq'), {}); }
     saveQ(v) { this.chat.put(this.chat.key('chat_waitq'), v); }
     has(uid, id) { const e = this.q()[uid]; return !!(e && e.msgs.some(m => m.id === id)); }
@@ -53,6 +54,13 @@ class ChatWait {
         if (!e.msgs.length) { delete all[uid]; this.chat.call('wait_cancel', { to: uid }).catch(() => {}); }
         this.saveQ(all);
         return true;
+    }
+    /** auf eine laufende Zustellung warten, höchstens settleMs → false: sie läuft noch */
+    async settle(run) {
+        let timer;
+        const late = new Promise(r => { timer = setTimeout(() => r(false), this.settleMs); });
+        try { return await Promise.race([run.then(() => true, () => true), late]); }
+        finally { clearTimeout(timer); }
     }
     /** Alle wartenden Nachrichten an uid als „nicht zugestellt“ markieren und die Warteschlange leeren */
     fail(uid, why) {
