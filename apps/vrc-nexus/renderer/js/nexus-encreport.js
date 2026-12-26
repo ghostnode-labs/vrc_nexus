@@ -6,7 +6,7 @@
     'use strict';
     const T = s => (typeof window.t === 'function' ? window.t(s) : s);
     const esc = s => window.NexusUI.esc(s);
-    const MINOR = 'Möglicherweise minderjährig';
+    const MINOR = 'Verdacht auf Minderjährige';   // derselbe Wortlaut wie auf der Webseite (NC_MINOR_LABEL), Kennung category 'minor'
     const STAFF = /\s*(Die gemeldete Person gehört selbst zum Team[\s\S]*)$/;
     /** Webseite hat den Inhalt nicht geprüft? (ohne Angabe: ältere Webseite nimmt nur Geprüftes an) */
     const unproven = r => !!r.unverified || r.verified === false;
@@ -28,6 +28,8 @@
             if (!minor && !text) return null;
             return { reason: minor ? MINOR + (text ? ': ' + text : '') : text, category: minor ? 'minor' : '' };
         },
+        /** nach einer abgeschickten Meldung mit diesem Grund: deutlich sagen, nichts zu sichern */
+        done(category) { if (category === 'minor') return window.NexusUI.notice(T('Bitte nichts herunterladen oder weiterschicken.')); },
         /** „Meldung nicht gefunden.“ (schon erledigt o. Ä.) ist kein Fehler */
         gone: e => /^Meldung nicht gefunden/.test(String(e && e.message)),
     };

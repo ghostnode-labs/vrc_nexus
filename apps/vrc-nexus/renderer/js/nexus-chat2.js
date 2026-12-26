@@ -41,6 +41,7 @@
         const conv = o ? o.uid : '';
         let body = m.deleted ? '<i class="muted">\uE001 ' + esc(T('Nachricht gelöscht')) + '</i>' : '';
         if (!m.deleted) {
+            if (m.unsure) body += '<p class="small bad">' + esc(T('Absender nicht eindeutig: Der Schlüssel dieser Nachricht wurde auch unter einem anderen Namen geschickt.')) + '</p>';
             if (o && o.group && !m.me && !m.sys && m.from) body += '<b class="ch-from">' + esc((o.names || {})[m.from] || nameOf(m.from)) + '</b>';
             if (m.reply) body += '<div class="ch-quote">↩ ' + esc(m.reply.text || T('gelöscht')) + '</div>';
             if (m.img) body += '<a class="ch-img" href="nexus.php?chimg=' + esc(conv + ':' + m.id) + '" target="_blank" rel="noopener"><img src="nexus.php?chimg=' + esc(conv + ':' + m.id) + '" alt="" loading="lazy"></a>';
@@ -48,7 +49,7 @@
             if (m.voice && window.NexusChatVoice) body += o ? window.NexusChatVoice.msgHtml(m, conv, o) : '<div class="muted">\uE04B ' + esc(T('Sprach-Nachricht')) + '</div>';
             if (m.text) body += '<div class="md">' + md(m.text) + '</div>' + (window.NexusCards && !plain ? window.NexusCards.html(m.text) : '');
         }
-        if (m.sys && (m.kind === 'cert' || m.kind === 'rev')) body = '<div class="md">' + esc(T(m.text)) + '</div>';   // Hinweise „bestätigtes Gerät dazu“ / „Gerät entfernt“
+        if (m.sys && (m.kind === 'cert' || m.kind === 'rev' || m.kind === 'hint')) body = '<div class="md">' + esc(m.tpl ? T(m.tpl).replace('{name}', () => m.name || '') : T(m.text)) + '</div>';   // Hinweise „bestätigtes Gerät dazu“ / „Gerät entfernt“
         const reacts = Object.entries(m.reacts || {}).map(([e, who]) => '<button type="button" class="ch-react' + (who.includes('me') ? ' on' : '') + '"' + (o ? ' data-chreact="' + esc(e) + '" data-ref="' + esc(m.id) + '"' : '') + '>' + e + (who.length > 1 ? ' ' + who.length : '') + '</button>').join('');
         const fav = o && (o.favs || []).includes(m.id), pin = o && (o.pins || []).includes(m.id);
         const b = (a, ic, tt, on) => '<button type="button" data-chact="' + a + '" data-ref="' + esc(m.id) + '" title="' + esc(T(tt)) + '"' + (on ? ' class="on"' : '') + '>' + ic + '</button>';
@@ -56,6 +57,7 @@
             + b('pin', '\uE04E', 'Anheften', pin) + b('fav', '★', 'Merken', fav) + (m.me ? b('del', '\uE001', 'Löschen') : '') + '</span>';
         return '<div class="ch-msg' + (m.me ? ' me' : '') + (m.sys ? ' sys' : '') + (plain ? ' plain' : '') + '" data-mid="' + esc(m.id || '') + '">' + acts + body + (reacts ? '<div class="ch-reacts">' + reacts + '</div>' : '')
             + '<small>' + esc(when) + (m.edited && !m.deleted ? ' · ' + esc(T('bearbeitet')) : '')
+            + (m.me && (m.missed || []).length && !m.deleted ? ' · <span class="ch-wfail">' + esc(T('Nicht erreicht:')) + ' ' + esc(m.missed.map(u => ((o || {}).names || {})[u] || nameOf(u)).join(', ')) + '</span>' : '')
             + (m.wait && !m.deleted ? ' · <span class="ch-wait" title="' + esc(T('Bleibt verschlüsselt auf diesem Gerät, bis die Person Nexus nutzt und deine Anfrage annimmt.')) + '">\uE02B ' + esc(T('wartet auf Zustellung')) + '</span>' : '')
             + (m.waitFail && !m.deleted ? ' · <span class="ch-wfail">\uE01E ' + esc(T(m.waitFail === 'cancel' ? 'zurückgezogen' : 'nicht zugestellt')) + '</span>' : '')
             + (m.me && !m.sys && !m.wait && !m.waitFail ? ' <span class="ch-tick' + (m.read ? ' read' : '') + '" title="' + esc(T(m.read ? 'gelesen' : 'gesendet')) + '">' + (m.read ? '✓✓' : '✓') + '</span>' : '') + '</small></div>';
@@ -159,7 +161,7 @@
                 + (window.NexusVoice && o.ready ? '<button type="button" class="btn btn-sm" data-chcall="1" title="' + esc(T('Sprachanruf (Ende-zu-Ende-verschlüsselt)')) + '" style="margin-left:auto">\uE042 ' + esc(T('Anrufen')) + '</button>' : '')
                 + '<button type="button" class="nc-link" data-chsafety="1"' + (window.NexusVoice && o.ready ? '' : ' style="margin-left:auto"') + '>\uE026 ' + esc(T('Sicherheitsnummer')) + '</button>'
                 + '<button type="button" class="nc-link" data-chblock="' + esc(o.uid) + '" title="' + esc(T('Diese Person blockieren – ihre Nachrichten kommen nicht mehr an')) + '">\uE025 ' + esc(T('Blockieren')) + '</button></div>';
-        const gmem = !g ? '' : (g.left ? '<p class="small bad">' + esc(T('Du bist nicht mehr in dieser Gruppe.')) + ' <button type="button" class="nc-link" data-chgleave="1">' + esc(T('Aus der Liste entfernen')) + '</button></p>' : '')
+        const gmem = !g ? '' : ((g.pending || []).length ? '<p class="small" role="status">\uE01E ' + esc(T('Noch nicht allen mitgeteilt:')) + ' ' + esc(g.pending.join(', ')) + ' – ' + esc(T('Es wird weiter versucht, solange VRC Nexus läuft.')) + '</p>' : '') + (g.left ? '<p class="small bad">' + esc(T('Du bist nicht mehr in dieser Gruppe.')) + ' <button type="button" class="nc-link" data-chgleave="1">' + esc(T('Aus der Liste entfernen')) + '</button></p>' : '')
             + (S.showMembers && !g.left ? '<div class="tts-help ch-gmem">' + g.members.map(x => '<div class="nc-row"><button type="button" class="nc-link" data-chopen="' + esc(x.uid) + '"' + (x.me ? ' disabled' : '') + '>' + esc(gname(x)) + '</button>' + (x.admin ? ' <small class="muted">(' + esc(T('Admin')) + ')</small>' : '')
                 + (g.is_admin && !x.me ? '<button type="button" class="nc-x" data-chgrm="' + esc(x.uid) + '" title="' + esc(T('Entfernen')) + '" style="margin-left:auto">✕</button>' : '') + '</div>').join('')
                 + (g.is_admin ? '<form class="nc-row ch-gadd"><input type="text" name="add" placeholder="' + esc(T('VRChat-User-ID oder Profil-Link')) + '" style="flex:1"><button class="btn btn-sm">＋</button></form>'

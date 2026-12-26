@@ -297,13 +297,14 @@ async function extras() {
     const ck0 = session.ck, out = [], groups = { [gid]: { id: gid, members: [me], my: session } };
     const fake = {
         me: () => ({ account: { vrc_id: me } }), device: async () => ({ id: '0'.repeat(16) }), groups: () => groups, saveGroups: () => {}, ensureSender: async () => {},
+        box: () => ({ has: () => false }), gBad: () => ({}), gHeld: () => false, gSoonMap: () => new Map(), giveKey: async () => new Set(), names: () => ({}), gTell: () => {},   // keine Abstände nach Fehlschlägen
         trust: { assess: () => [{ device: '1'.repeat(16) }] },
         call: async (a, b) => { if (a === 'devices') return { devices: [] }; if (a === 'send') out.push(...b.msgs); return {}; },
     };
     const payload = { t: 'msg', id: '0011223344556677', text: 'Hallo Gruppe 🦊', at: T0 };
     await Chat.prototype.groupSend.call(fake, gid, payload);
     const env = JSON.parse(out[0].body), mk = ghmac(un(ck0), 1), [key, iv] = gKeys(mk);
-    const group = { gid, sid: session.sid, ck: ck0, idx: env.i, sig_pub: session.sigPub, env, next_ck: session.ck, key_hex: hex(key), nonce_hex: hex(iv), aad: gid + '|' + session.sid + '|' + env.i, plaintext: JSON.stringify(Object.assign({}, payload, { conv: 'g:' + gid })) };
+    const group = { gid, sid: session.sid, ck: ck0, idx: env.i, sig_pub: session.sigPub, env, next_ck: session.ck, key_hex: hex(key), nonce_hex: hex(iv), aad: gid + '|' + session.sid + '|' + env.i, plaintext: JSON.stringify(Object.assign({}, payload, { conv: 'g:' + gid, by: me })) };
 
     const img = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.from('TESTBILD nur Daten')]);
     let blob, ref;
