@@ -290,21 +290,21 @@ class Chat {
         const changes = p.t === 'edit' || p.t === 'del', as = this.account();
         // noch wartend (9.9): ERST aus der Warteschlange nehmen bzw. dort ändern, dann eine laufende Zustellung abwarten (mit Zeitgrenze) und erst
         // danach senden – so geht nie der alte Inhalt hinter der Löschung her
-        const ref = str(p.ref), tried = changes && this.wait.tried(uid, ref), old = changes && (this.convs()[uid] || []).find(m => m.id === ref);
+        const ref = str(p.ref), tried = changes && this.wait.tried(uid, ref), legacy = changes && this.wait.tried(uid, ref) === 2, old = changes && (this.convs()[uid] || []).find(m => m.id === ref);
         const waiting = changes && this.wait.local(uid, msg), run = waiting ? this.wait.ticking : null;
         const hangs = !!run && !(await this.wait.settle(run));
         try { await this.sendPayload(uid, msg, { as }); }
         catch (e) {
             // wurde die Zustellung nie versucht, ist die Änderung hier schon vollständig. Sonst kann die Nachricht angekommen sein (auch ohne
             // Antwort): Fehler zeigen und die Nachricht stehen lassen
-            if (!(waiting && !tried)) {
+            if (!(waiting && (!tried || (legacy && e && e.code === 'NODEV')))) {
                 if (waiting && p.t === 'edit' && old) this.wait.local(uid, { t: 'edit', ref, text: old.text });
                 if (waiting && p.t === 'del') this.patchConv(uid, l => { const x = l.find(y => y.id === ref); if (x) delete x.wait; });
                 throw e;
             }
         }
         if (hangs) {   // die Zustellung hängt noch: nach ihrem Ende die Änderung noch einmal (vorher kann die Gegenseite sie nicht zuordnen)
-            const again = () => this.sendPayload(uid, msg, { as }).catch(() => {});
+            const again = () => (p.t === 'edit' && ((this.convs()[uid] || []).find(m => m.id === ref) || {}).text !== cut(str(p.text), 4000) ? null : this.sendPayload(uid, msg, { as }).catch(() => {}));
             run.then(again, again);
         }
         this.apply(uid, msg, true);

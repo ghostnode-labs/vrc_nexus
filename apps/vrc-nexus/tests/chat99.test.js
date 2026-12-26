@@ -436,4 +436,58 @@ module.exports = test => {
             assert.deepStrictEqual(o.messages.filter(x => !x.sys).map(x => x.text), ['NEU']);
         } finally { for (const x of [a, c]) x.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
     });
+
+    test('Alt-Eintrag ohne Merker, Person ohne Gerät: Löschen und Bearbeiten gehen lokal ohne Fehler (auch mit neu dazugekommener Nachricht)', async () => {
+        const st = mailbox();
+        await new Promise(r => st.srv.listen(0, '127.0.0.1', r));
+        process.env.NEXUS_CHAT_BASE = 'http://127.0.0.1:' + st.srv.address().port;
+        const a = await mkApp(uidOf('a'));
+        try {
+            await a.post({ act: 'chat_list' }, {});
+            let i = 0;
+            for (const added of [false, true]) {
+                const who = uidOf(String(++i)), label = added ? 'mit neuer Nachricht' : 'nur alte';
+                const send = async text => (await a.post({ act: 'chat_send', uid: who, text }, {})).messages.find(x => x.text === text).id;
+                const one = await send('eins'), two = await send('zwei');
+                const q = a.chat.wait.q(); delete q[who].tried; a.chat.wait.saveQ(q);   // so hat es eine ältere Version gespeichert
+                const three = added ? await send('drei') : '';
+                await a.post({ act: 'chat_delete', uid: who, ref: one }, {});
+                await a.post({ act: 'chat_edit', uid: who, ref: two, text: 'zwei NEU' }, {});
+                if (added) await a.post({ act: 'chat_delete', uid: who, ref: three }, {});
+                assert.deepStrictEqual(a.chat.convs()[who].filter(x => !x.sys && !x.deleted).map(x => x.text), ['zwei NEU'], label);
+                assert.deepStrictEqual(a.chat.wait.q()[who].msgs.map(x => x.text), ['zwei NEU'], label + ': Warteschlange');
+            }
+        } finally { a.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
+    });
+
+    test('Wartende Nachrichten: zwei Bearbeitungen bei hängender Zustellung – der letzte Text gewinnt', async () => {
+        const st = mailbox();
+        await new Promise(r => st.srv.listen(0, '127.0.0.1', r));
+        process.env.NEXUS_CHAT_BASE = 'http://127.0.0.1:' + st.srv.address().port;
+        const A = uidOf('a'), C = uidOf('c');
+        const a = await mkApp(A), c = await mkApp(C);
+        try {
+            await a.post({ act: 'chat_list' }, {});
+            const ref = (await a.post({ act: 'chat_send', uid: C, text: 'ALT' }, {})).messages[0].id;
+            st.link[C] = true; await c.post({ act: 'chat_list' }, {});
+            await c.post({ act: 'chat_request_answer', from: A, answer: 'accept' }, {});
+            const real = a.chat.call.bind(a.chat), pause = ms => new Promise(r => setTimeout(r, ms));
+            let release, held = false, slow = false;
+            const hold = new Promise(f => { release = f; });
+            a.chat.call = async (x, ...rest) => {
+                if (x === 'send' && !held) { held = true; await hold; }
+                else if (x === 'send' && slow) { slow = false; await pause(300); }   // die erste Sendung nach der Zustellung kommt verspätet an
+                return real(x, ...rest);
+            };
+            const tick = a.post({ act: 'chat_wait_tick' }, {});
+            for (let i = 0; i < 200 && !held; i++) await pause(10);
+            a.chat.wait.settleMs = 50;
+            await a.post({ act: 'chat_edit', uid: C, ref, text: 'NEU 1' }, {});
+            await a.post({ act: 'chat_edit', uid: C, ref, text: 'NEU 2' }, {});
+            slow = true;
+            release(); await tick; await pause(800);
+            const o = await c.post({ act: 'chat_open', uid: A }, {});
+            assert.deepStrictEqual(o.messages.filter(x => !x.sys).map(x => x.text), ['NEU 2']);
+        } finally { for (const x of [a, c]) x.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
+    });
 };
