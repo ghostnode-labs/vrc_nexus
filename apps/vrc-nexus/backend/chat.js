@@ -287,12 +287,14 @@ class Chat {
     async control(uid, p) {
         uid = str(uid).toLowerCase();
         const msg = Object.assign({ id: rid(), at: Date.now(), conv: uid }, p);
+        const changes = p.t === 'edit' || p.t === 'del';
         try { await this.sendPayload(uid, msg); }
         catch (e) {
-            if (!e || e.code !== 'NODEV') throw e;
             // 9.9: noch wartende Nachricht bearbeiten/löschen geht nur lokal; alles andere braucht ein Gerät der Gegenseite
-            if (!((p.t === 'edit' || p.t === 'del') && this.wait.local(uid, msg))) throw e;
+            if (!(changes && e && (e.code === 'NODEV' || e.code === 'TRUST') && this.wait.has(uid, str(p.ref)))) throw e;
         }
+        // auch wenn die Person inzwischen ein Gerät hat: was noch wartet, geht nie mit dem alten Inhalt hinaus
+        if (changes) this.wait.local(uid, msg);
         this.apply(uid, msg, true);
         return msg;
     }

@@ -286,4 +286,28 @@ module.exports = test => {
             assert.ok((await a.post({ act: 'chat_open', uid: M }, {})).messages.some(x => x.text === 'normal'));
         } finally { for (const x of [a, m, c, d]) if (x) x.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
     });
+
+    test('Wartende Nachrichten: Löschen und Bearbeiten, nachdem die Person inzwischen ein Gerät hat – es geht nie der alte Inhalt hinaus', async () => {
+        const st = mailbox();
+        await new Promise(r => st.srv.listen(0, '127.0.0.1', r));
+        process.env.NEXUS_CHAT_BASE = 'http://127.0.0.1:' + st.srv.address().port;
+        const A = uidOf('a'), C = uidOf('c');
+        const a = await mkApp(A);
+        let c = null;
+        try {
+            await a.post({ act: 'chat_list' }, {});
+            await a.post({ act: 'chat_send', uid: C, text: 'GEHEIM-weg' }, {});
+            const r = await a.post({ act: 'chat_send', uid: C, text: 'GEHEIM-alt' }, {});
+            const id = t => r.messages.find(x => x.text === t).id;
+            c = await mkApp(C); st.link[C] = true; await c.post({ act: 'chat_list' }, {});
+            await c.post({ act: 'chat_request_answer', from: A, answer: 'accept' }, {});
+            // noch nichts zugestellt (kein Abruf) → die Steuernachrichten gehen normal hinaus, die Warteschlange zieht mit
+            await a.post({ act: 'chat_delete', uid: C, ref: id('GEHEIM-weg') }, {});
+            await a.post({ act: 'chat_edit', uid: C, ref: id('GEHEIM-alt'), text: 'KORRIGIERT' }, {});
+            assert.strictEqual((await a.post({ act: 'chat_wait_tick' }, {})).sent, 1);
+            const oc = await c.post({ act: 'chat_open', uid: A }, {});
+            assert.deepStrictEqual(oc.messages.filter(x => !x.sys && !x.deleted).map(x => x.text), ['KORRIGIERT']);
+            assert.ok(!JSON.stringify(oc.messages).includes('GEHEIM'));
+        } finally { for (const x of [a, c]) if (x) x.tools.stop(); delete process.env.NEXUS_CHAT_BASE; st.srv.close(); }
+    });
 };
